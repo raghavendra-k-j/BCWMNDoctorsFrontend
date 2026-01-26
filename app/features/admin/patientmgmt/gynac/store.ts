@@ -3,13 +3,17 @@ import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
+import dayjs from "dayjs";
 import { generateVisitPrintHTML } from "./print/multipleprint";
 import { PrintTemplate } from "./print/printtemplate";
 
 
 
+import type { SessionStore } from "@/features/session/store";
+
 type VisitListStoreProps = {
   navigate: NavigateFunction;
+  sessionStore: SessionStore;
 };
 
 import { GynacService } from "./api/services";
@@ -45,11 +49,13 @@ export class VisitListStore {
   showPrintView: boolean = false;
   printData: VisitItem[] = [];
   currentPatientId: string = "";
+  sessionStore: SessionStore;
 
   private debouncedLoadAppointments: () => void;
 
-  constructor({ navigate }: VisitListStoreProps) {
+  constructor({ navigate, sessionStore }: VisitListStoreProps) {
     this.navigate = navigate;
+    this.sessionStore = sessionStore;
     makeObservable(this, {
       searchQuery: observable,
       currentPage: observable,
@@ -207,73 +213,118 @@ export class VisitListStore {
     this.printData = [];
   }
 
-  printSingleVisit(id: number) {
-    const visit = this.appointments.find((item) => item.id === id);
-    if (!visit) return;
+  async printSingleVisit(id: number) {
+    if (!this.currentPatientId) return;
 
-    PrintTemplate.print({
-      visit,
-      patientName: "Jane Doe",
-      mrn: "MH202501",
-      age: "27 years",
-      gravidaPara: "G1P0"
-    });
+    try {
+      // Fetch visit details and patient details in parallel
+      const [visitResult, patientResult] = await Promise.all([
+        GynacService.getVisitDetails(this.currentPatientId, id.toString()),
+        GynacService.getPatientDetails(this.currentPatientId)
+      ]);
+
+      let visitDetails = null;
+      if (visitResult.isData()) {
+        visitDetails = visitResult.getData();
+      } else {
+        console.error("Failed to fetch visit details for print", visitResult.getError());
+        return;
+      }
+
+      let patientDetails = null;
+      if (patientResult.isData()) {
+        patientDetails = patientResult.getData();
+      } else {
+        console.warn("Failed to fetch patient details for print", patientResult.getError());
+      }
+
+      this.triggerPrint([visitDetails], patientDetails);
+
+    } catch (error) {
+      console.error("Print error", error);
+    }
   }
 
-  printSelectedVisits() {
-    const visits =
+  async printSelectedVisits() {
+    if (!this.currentPatientId) return;
+
+    const visitsToPrint =
       this.selectedItemsArray.length > 0
         ? this.selectedItemsArray
-        : this.appointments;
+        : [];
 
-    if (!visits.length) return;
+    if (!visitsToPrint.length) return;
 
+    try {
+      const detailsPromises = visitsToPrint.map(v =>
+        GynacService.getVisitDetails(this.currentPatientId, v.id.toString())
+      );
+
+      // Fetch patient details once
+      const patientPromise = GynacService.getPatientDetails(this.currentPatientId);
+
+      const [results, patientResult] = await Promise.all([
+        Promise.all(detailsPromises),
+        patientPromise
+      ]);
+
+      const successfulDetails: any[] = [];
+      for (const res of results) {
+        if (res.isData()) {
+          successfulDetails.push(res.getData());
+        }
+      }
+
+      let patientDetails = null;
+      if (patientResult.isData()) {
+        patientDetails = patientResult.getData();
+      }
+
+      if (successfulDetails.length > 0) {
+        this.triggerPrint(successfulDetails, patientDetails);
+      }
+
+    } catch (error) {
+      console.error("Batch print error", error);
+    }
+  }
+
+  private triggerPrint(visits: any[], patientDetails: any = null) { // typed as any[] here to avoid circular dep or import issues in store
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
     const now = new Date();
-    const printDateTime =
-      now.toLocaleDateString("en-US", {
-        month: "2-digit",
-        day: "2-digit",
-        year: "2-digit"
-      }) +
-      ", " +
-      now.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true
-      });
+    const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
+    const printDateFull = dayjs(now).format('DD-MM-YY');
 
-    const printDateFull = now.toLocaleDateString("en-US", {
-      month: "2-digit",
-      day: "2-digit",
-      year: "numeric"
-    });
+    const currentUserFullName = this.sessionStore.currentUser?.fullName || "";
 
     const htmlContent = generateVisitPrintHTML(
       visits,
+      patientDetails,
       printDateTime,
-      printDateFull
+      printDateFull,
+      currentUserFullName
     );
 
     printWindow.document.write(htmlContent);
     printWindow.document.close();
 
+    // Use a small timeout to ensure styles load (especially tailwind cdn)
     setTimeout(() => {
       printWindow.print();
-    }, 500);
+    }, 1000);
   }
 
   //  Load from API
   async loadAppointments(patientId?: string) {
     if (patientId) {
-        this.currentPatientId = patientId;
+      this.currentPatientId = patientId;
     }
-    
+
     if (!this.currentPatientId) {
-        console.warn("loadAppointments called without patientId");
-        return;
+      console.warn("loadAppointments called without patientId");
+      return;
     }
 
     try {
@@ -300,7 +351,7 @@ export class VisitListStore {
       }
 
       const response = result.getData();
-      
+
       this.totalElements = response.totalElements;
 
       const data: VisitItem[] = response.content.map(apiItem => ({

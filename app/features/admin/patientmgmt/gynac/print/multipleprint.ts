@@ -1,124 +1,198 @@
-// src/utils/generateVisitPrintHTML.ts
+import dayjs from "dayjs";
+import type { VisitDetailsResponse, PatientDetails } from "../api/model-schema";
 
-export function generateVisitPrintHTML(visits: any[], printDateTime: string, printDateFull: string) {
-    const formatDate = (date: any): string => {
-        if (!date) return '';
-        const d = new Date(date);
-        return d.toLocaleDateString('en-US', { 
-            day: 'numeric',
-            month: 'short', 
-            year: 'numeric'
-        });
+export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDetails: PatientDetails | null, printDateTime: string, printDateFull: string, currentUserFullName: string) {
+    const formatDate = (dateString: string | null | undefined): string => {
+        if (!dateString) return '-';
+        return dayjs(dateString).format('DD-MM-YY');
     };
 
-    const visitsHTML = visits.map((visit: any, index: number) => `
-        <div class="max-w-4xl mx-auto border-[3px] border-black ${index > 0 ? 'mt-8 page-break' : ''}">
-            <div class="flex justify-between px-5 py-2.5 text-[11px] bg-gray-50 print-bg">
-                <span>${printDateTime}</span>
-                <span>Medical Report - Prenatal Visit</span>
+    const formatTiming = (timing: string | null | undefined): string => {
+        if (!timing) return '-';
+        return timing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    };
+
+    // Format patient details
+    const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
+    const age = patientDetails?.age ? `${patientDetails.age}y` : '';
+    const gender = "Female"; // Gynac module implies Female
+    const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
+    const patientInfo = `${age} / ${gender} ${bloodGroup}`;
+    const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
+    // const mrn = patientDetails?.hospitalNo || '-';
+    // const phone = patientDetails?.phone || '-';
+
+    const visitsHTML = visits.map((visit, index) => {
+        const header = visit.visitHeaderEntity;
+        const exam = visit.examinationEntity;
+        const cardio = visit.gynaecologyEntity; // Using gynaecologyEntity for complaints/history
+        const prescriptions = visit.prescriptionDetailsEntities || [];
+        const investigations = visit.investigationHistoryEntity || [];
+
+        const recordId = `#VISIT-${header?.visitId || '000'}`;
+
+        // Seen By logic: use historical data if available, else fallback to current user
+        const seenBy = header?.doctorName || header?.seenBy || currentUserFullName || '-';
+
+        // Complaints processing
+        const complaintsList = cardio?.presentComplaints
+            ? cardio.presentComplaints.split('\n').filter(c => c.trim()).map(c => `<li>${c}</li>`).join('')
+            : '<li>-</li>';
+
+        // Investigations split
+        const labTests = investigations.filter(i => i.test).map(i => i.test).join(', ') || "-";
+        const scans = investigations.filter(i => i.scans).map(i => i.scans).join(', ') || "-";
+
+        return `
+        <div class="max-w-4xl mx-auto bg-white p-8 ${index > 0 ? 'page-break mt-10' : ''}">
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 uppercase tracking-tight">Medical Visit Summary</h1>
+                    <div class="text-xs text-gray-500 mt-1">Record ID: ${recordId}</div>
+                    <div class="text-xs text-gray-500">Report Generated: ${printDateTime}</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Patient Information</div>
+                    <h2 class="text-xl font-bold text-gray-900">${patientName}</h2>
+                    <div class="text-sm text-gray-600">${patientInfo}</div>
+                    <div class="text-xs text-gray-500 mt-1">DOB: ${dob}</div>
+                </div>
             </div>
 
-            <div class="border-b-[3px] border-black px-6 py-5 bg-white">
-                <h1 class="text-2xl font-bold mb-2 tracking-wide">MEDIHEALTH CLINIC</h1>
-                <div class="text-[11px] text-gray-700 mb-1">Obstetrics • Gynecology • Maternal-Fetal Medicine</div>
-                <div class="text-[11px] text-gray-700">Reg. No: HMC-39482 | 123 Wellness Ave, Health City | +1 (555) 123-4567</div>
+            <hr class="border-gray-200 mb-8">
+
+            <!-- Visit Details Grid -->
+            <div class="mb-8">
+                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Visit Details</div>
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <div class="grid grid-cols-4 divide-x divide-gray-200 bg-gray-50 border-b border-gray-200">
+                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Visit Number</div>
+                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Visit Date</div>
+                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Visit Mode</div>
+                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Seen By</div>
+                    </div>
+                    <div class="grid grid-cols-4 divide-x divide-gray-200 bg-white">
+                        <div class="px-4 py-3 text-sm font-medium text-gray-900">#${header?.visitId || '-'}</div>
+                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${formatDate(header?.visitDate)}</div>
+                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${header?.consultationMode || 'In-Person'}</div>
+                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${seenBy}</div>
+                    </div>
+                </div>
             </div>
 
-            <table class="w-full border-collapse">
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold w-[18%] bg-white">Patient Name</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-[32%]">Jane Doe</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold w-[18%] bg-white">MRN</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-[32%]">MH202501</td>
-                </tr>
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Age</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">27 years</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Gravida/Para</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">G1P0</td>
-                </tr>
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Visit Date</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">${formatDate(visit.visit_date)}</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Physician</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">${visit.seen_by}, MD</td>
-                </tr>
-            </table>
-
-            <div class="bg-gray-300 px-4 py-2.5 font-bold text-xs uppercase tracking-widest text-gray-600 border-t-[3px] border-b-2 border-black">
-                MATERNAL EXAMINATION
+            <!-- Complaints & Remarks -->
+            <div class="grid grid-cols-2 gap-8 mb-8">
+                <div>
+                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Complaints</div>
+                    <ul class="list-disc list-inside text-sm text-gray-700 space-y-1">
+                        ${complaintsList}
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Remarks</div>
+                    <div class="text-sm text-gray-600 italic leading-relaxed">
+                        "${header?.advice || '-'}"
+                    </div>
+                </div>
             </div>
 
-            <table class="w-full border-collapse">
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/4"><span class="cell-label">BP</span>${visit.bp} mmHg</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/4"><span class="cell-label">Pulse</span>${visit.pulse || 'N/A'} bpm</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/4"><span class="cell-label">Weight</span>${visit.weight} kg</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/4"><span class="cell-label">SFH</span>${visit.sfh || 'N/A'} cm</td>
-                </tr>
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs"><span class="cell-label">Gestational Age</span>${visit.gest_age_weeks}w + ${visit.gest_age_days}d</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs"><span class="cell-label">Presentation</span>${visit.presentation || 'Not assessed'}</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs"><span class="cell-label">FHR</span>${visit.fetal_heart || 'Not recorded'}</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs"></td>
-                </tr>
-            </table>
+            <hr class="border-gray-200 mb-8">
 
-            <div class="bg-gray-300 px-4 py-2.5 font-bold text-xs uppercase tracking-widest text-gray-600 border-t-[3px] border-b-2 border-black">
-                CLINICAL NOTES
+            <!-- Investigations -->
+            <div class="grid grid-cols-2 gap-8 mb-8">
+                <div>
+                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Lab Tests</div>
+                    <div class="text-sm text-gray-900 font-medium">${labTests}</div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Scans</div>
+                    <div class="text-sm text-gray-900 font-medium">${scans}</div>
+                </div>
             </div>
 
-            <table class="w-full border-collapse">
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Complaints</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">${visit.complaints}</td>
-                </tr>
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Risks</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">${visit.risks}</td>
-                </tr>
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs font-bold bg-white">Assessment / Plan</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs">${visit.plan_of_management || 'N/A'}</td>
-                </tr>
-            </table>
+            <hr class="border-gray-200 mb-8">
 
-            <div class="bg-gray-300 px-4 py-2.5 font-bold text-xs uppercase tracking-widest text-gray-600 border-t-[3px] border-b-2 border-black">
-                FOLLOW-UP & BILLING
+            <!-- Prescriptions -->
+            <div class="mb-8">
+                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Prescriptions</div>
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-200">
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-1/4">Medicine Name</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-20">Dose</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-24">Timing</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-24">Frequency</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-20">Duration</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Instructions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            ${prescriptions.length > 0 ? prescriptions.map(p => `
+                                <tr>
+                                    <td class="px-4 py-3">
+                                        <div class="text-sm font-bold text-gray-900">${p.medName || '-'}</div>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">${p.dose || '-'}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">${formatTiming(p.medIntakeTiming)}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-700 font-mono text-xs">${p.frequency || '-'}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">${p.duration || '-'}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-500">${p.instructions || '-'}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No prescriptions recorded for this visit.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <table class="w-full border-collapse">
-                <tr>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/2"><span class="cell-label">Next Visit</span>${formatDate(visit.next_visit)}</td>
-                    <td class="border-2 border-black px-4 py-3 text-xs w-1/2"><span class="cell-label">Amount to Collect</span>₹${visit.amount_to_collect || 0}</td>
-                </tr>
-            </table>
+            <hr class="border-gray-200 mb-8">
 
-            <div class="flex mt-10 px-6">
-                <div class="flex-1 pt-12 pb-2.5 text-center"><div class="border-t-2 border-black pt-2 text-xs w-72 mx-auto">Doctor's Signature</div></div>
-                <div class="flex-1 pt-12 pb-2.5 text-center"><div class="border-t-2 border-black pt-2 text-xs w-72 mx-auto">Patient Signature</div></div>
+            <!-- Follow-up -->
+            <div class="mb-12">
+                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up</div>
+                <div class="text-sm font-bold text-gray-900">Recommended Date: ${header?.followUpDate ? formatDate(header.followUpDate) : '-'}</div>
             </div>
 
-            <div class="text-center px-4 py-4 text-[10px] border-t-[3px] border-black text-gray-700 bg-gray-50 print-bg">
-                Confidential Medical Record — Printed on: ${printDateFull}
+            <hr class="border-gray-800 mb-6">
+
+            <!-- Footer -->
+            <div class="flex justify-between items-end">
+                <div class="text-[10px] text-gray-400">
+                    CITY HEALTH HOSPITAL | 123 HEALTHCARE AVE, METRO CITY<br>
+                    DIGITAL REPORT ID: ${recordId.replace('#', '')}
+                </div>
+                <div class="text-right">
+                    <div class="text-sm font-bold text-gray-900">Dr. Sarah Jenkins</div>
+                    <div class="text-[10px] text-gray-500">Senior Consultant Physician, MD</div>
+                </div>
             </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
 
     return `
         <!DOCTYPE html>
         <html>
             <head>
                 <meta charset="UTF-8">
-                <title>Medical Report</title>
+                <title>Medical Summary Report - ${printDateFull}</title>
                 <script src="https://cdn.tailwindcss.com"></script>
                 <style>
-                    @page { margin: 15mm; size: A4; }
-                    @media print { .page-break { page-break-before: always; } }
-                    .cell-label { font-weight: 700; margin-right: 1.25rem; }
+                    @page { margin: 0; size: A4; }
+                    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background-color: #f3f4f6; }
+                    @media print { 
+                        body { background-color: white; }
+                        .page-break { page-break-before: always; } 
+                        .max-w-4xl { max-width: none; width: 100%; box-shadow: none; border: none; padding: 4rem 3rem !important; }
+                    }
                 </style>
             </head>
-            <body class="p-10 bg-white">
+            <body class="py-10">
                 ${visitsHTML}
             </body>
         </html>

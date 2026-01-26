@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint } from "./gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint } from "./gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -10,10 +10,23 @@ import {
     PaginatedVisitHistoryResponseSchema,
     type PaginatedVisitHistoryResponse,
     VisitDetailsResponseSchema,
-    type VisitDetailsResponse
+    type VisitDetailsResponse,
+    PatientDetailsSchema,
+    type PatientDetails
 } from "./model-schema";
 
 export class GynacService {
+    static async getPatientDetails(patientId: string): Promise<ResEither<AppError, PatientDetails>> {
+        try {
+            const url = getPatientDetailsEndpoint(patientId);
+            const response = await api.client.get(url);
+            const data = PatientDetailsSchema.parse(response.data);
+            return ResEither.data(data);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
     static async getVisitNumber(patientId: string): Promise<ResEither<AppError, number>> {
         try {
             const url = getVisitNumberEndpoint(patientId);

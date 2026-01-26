@@ -154,6 +154,7 @@ export class GynacAddStore {
 
   // Follow-up & Billing
   nextVisitDate!: FieldState<Date | null>;
+  nextVisitMode!: FieldState<string | null>;
   followUpOption!: FieldState<string>;
   numberOfDays!: FieldState<string>;
   instructionsForNextVisit!: FieldState<string>;
@@ -564,6 +565,7 @@ export class GynacAddStore {
 
     // Follow-up & Billing
     this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
+    this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "in_person");
     this.followUpOption = this.form.field<string>("followUpOption", "none");
     this.numberOfDays = this.form.field<string>("numberOfDays", "", {
       validator: buildNumberOfDaysValidator({
@@ -599,7 +601,14 @@ export class GynacAddStore {
     } else if (option === "none") {
       this.followUpDate.value = null;
       this.numberOfDays.value = "";
-    } else if (option === "specificDate") {
+      this.nextVisitMode.set(null);
+    } else {
+      if (!this.nextVisitMode.value) {
+        this.nextVisitMode.set("in_person");
+      }
+    }
+
+    if (option === "specificDate") {
       // Do nothing, user sets manually
     }
   }

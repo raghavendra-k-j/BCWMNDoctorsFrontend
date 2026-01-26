@@ -19,6 +19,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { VisitListContext, useVisitListStore } from "./context";
+import { useSessionStore } from "@/features/session/context";
 import { Header } from "./header";
 import { VisitListStore, type VisitItem } from "./store";
 import GynacAdd from "./addeditgynac/add-gynac";
@@ -30,10 +31,11 @@ import { buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
   const navigate = useNavigate();
+  const sessionStore = useSessionStore();
 
 
   if (!storeRef.current) {
-    storeRef.current = new VisitListStore({ navigate });
+    storeRef.current = new VisitListStore({ navigate, sessionStore });
   }
 
   return (

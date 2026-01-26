@@ -174,7 +174,7 @@ export const CreateGynacVisitReqSchema = z.object({
     diagnosisReqList: z.array(DiagnosisReqSchema).optional(),
     diagnosisFollowUpReqList: z.array(DiagnosisFollowUpReqSchema).optional(),
     medicalHistoryDataList: z.array(MedicalHistoryDataSchema).optional()
-}).passthrough(); 
+}).passthrough();
 
 export type CreateGynacVisitReq = z.infer<typeof CreateGynacVisitReqSchema>;
 
@@ -333,3 +333,17 @@ export const VisitDetailsResponseSchema = z.object({
 }).passthrough();
 
 export type VisitDetailsResponse = z.infer<typeof VisitDetailsResponseSchema>;
+
+export const PatientDetailsSchema = z.object({
+    patientId: z.string(),
+    name: z.string().nullish(),
+    age: z.number().nullish(),
+    dob: z.string().nullish(),
+    bloodGroup: z.string().nullish(),
+    bloodRhFactor: z.string().nullish(),
+    hospitalNo: z.string().nullish(),
+    phone: z.string().nullish(),
+    regDate: z.string().nullish()
+}).passthrough();
+
+export type PatientDetails = z.infer<typeof PatientDetailsSchema>;

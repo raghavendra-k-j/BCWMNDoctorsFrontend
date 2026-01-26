@@ -63,6 +63,7 @@ const patientRecordsRoutes = [
     route("consultation-form/:patientId/edit/:consultationId", "./features/patient/consultation-form/with-id.tsx", { id: "patient-consultation-form-edit" }),
     route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
     route("new-appointment", "./features/patient/new-appointments/page.tsx"),
+    route("gynaecology-records", "./features/patient/gynaecology-records/page.tsx"),
 ];
 
 // Patient misc routes
