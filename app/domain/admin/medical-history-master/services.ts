@@ -1,196 +1,105 @@
 import { AppError } from "@/core/error/app-error";
-import { calculateMaxDisplayOrder } from "./utils";
 import { ResEither } from "@/core/utils/res-either";
-import {  type MedicalHistoryMasterItem, type QueryMedicalHistoryMasterReq, type QueryMedicalHistoryMasterRes } from "./models";
+import { type MedicalHistoryMasterItem, type QueryMedicalHistoryMasterReq, type QueryMedicalHistoryMasterRes, type CreateMedicalHistoryMasterReq, MedicalHistoryCategory } from "./models";
+import { api } from "@/infra/api/api";
+import { 
+    createMedicalHistoryMasterEndpoint, 
+    getMedicalHistoryMasterEndpoint, 
+    updateMedicalHistoryMasterEndpoint 
+} from "./endpoints";
 
-// Sample Data
-// Initial Sample Data
-const INITIAL_DATA: MedicalHistoryMasterItem[] = [
-    {
-        id: "1",
-        category: "Past Medical History",
-        displayName: "Diabetes",
-        inputType: "Single select",
-        options: "No, Type 1, Type 2, GDM",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "2",
-        category: "Past Medical History",
-        displayName: "Hypertension",
-        inputType: "Single select",
-        options: "No, Essential, Others",
-        displayDefault: true,
-        displayOrder: 2,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "3",
-        category: "Past Medical History",
-        displayName: "Asthma",
-        inputType: "Single select",
-        options: "No, Well Controlled, Partially, Uncontrolled",
-        displayDefault: true,
-        displayOrder: 3,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "4",
-        category: "Past Medical History",
-        displayName: "Thyroid Disorders",
-        inputType: "Single select",
-        options: "No, Hypothyroid, Hyperthyroid",
-        displayDefault: true,
-        displayOrder: 4,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "5",
-        category: "Family History",
-        displayName: "Family History of Cancer",
-        inputType: "Multi select",
-        options: "None, Breast, Colon, Ovarian, Prostate, Others",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "6",
-        category: "Family History",
-        displayName: "Family History of Heart Disease",
-        inputType: "Single select",
-        options: "No, Yes",
-        displayDefault: true,
-        displayOrder: 2,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "7",
-        category: "Drug Allergy History",
-        displayName: "Penicillin Allergy",
-        inputType: "Single select",
-        options: "No, Yes, Unknown",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "8",
-        category: "Drug Allergy History",
-        displayName: "Sulfa Allergy",
-        inputType: "Single select",
-        options: "No, Yes, Unknown",
-        displayDefault: true,
-        displayOrder: 2,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "9",
-        category: "Surgical History",
-        displayName: "Appendectomy",
-        inputType: "Single select",
-        options: "No, Yes",
-        displayDefault: false,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    },
-    {
-        id: "10",
-        category: "Personal History",
-        displayName: "Smoking",
-        inputType: "Single select",
-        options: "Non-smoker, Smoker, Ex-smoker",
-        displayDefault: true,
-        displayOrder: 1,
-        active: true,
-        createdAt: new Date().toISOString(),
-        createdBy: "Admin",
-        updatedAt: new Date().toISOString(),
-        updatedBy: "Admin"
-    }
-];
-
-const STORAGE_KEY = 'gyancl_medhis_master_v3';
-
-function getItems(): MedicalHistoryMasterItem[] {
-    if (typeof window === 'undefined') return INITIAL_DATA;
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
-        return INITIAL_DATA;
-    }
-    try {
-        return JSON.parse(saved);
-    } catch (error) {
-        console.error('Error parsing medical history master', error);
-        return INITIAL_DATA;
-    }
+// Internal interface for the raw API response structure
+interface ApiMedicalHistoryMasterItem {
+    medicalHistoryMasterId: number;
+    category: string;
+    name: string;
+    inputType: string;
+    options: string;
+    displayDefault: string; // "Yes" | "No"
+    displayOrder: number;
+    isActive: boolean;
+    createdAt?: string; // fallback if backend uses different field or omitted
+    createdBy?: string;
+    updatedAt?: string;
+    updatedBy?: string;
+    inactivatedAt?: string;
+    // ... other fields from screenshot
 }
 
-function saveItems(items: MedicalHistoryMasterItem[]) {
-    if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+// Mapper to convert API response to Frontend Model
+function mapToDomain(apiItem: ApiMedicalHistoryMasterItem): MedicalHistoryMasterItem {
+    return {
+        id: String(apiItem.medicalHistoryMasterId),
+        category: apiItem.category as any, // Cast to string/enum
+        displayName: apiItem.name,
+        inputType: apiItem.inputType as any,
+        options: apiItem.options,
+        displayDefault: apiItem.displayDefault === "Yes", // Convert "Yes"/"No" to boolean
+        displayOrder: apiItem.displayOrder,
+        active: apiItem.isActive,
+        createdAt: apiItem.createdAt || new Date().toISOString(),
+        createdBy: apiItem.createdBy || "System",
+        updatedAt: apiItem.updatedAt || new Date().toISOString(),
+        updatedBy: apiItem.updatedBy || "System",
+        inactivatedAt: apiItem.inactivatedAt || undefined
+    };
+}
+
+export async function createMedicalHistoryMaster(req: CreateMedicalHistoryMasterReq): Promise<ResEither<AppError, MedicalHistoryMasterItem>> {
+    try {
+        const response = await api.client.post(createMedicalHistoryMasterEndpoint, req);
+        return ResEither.data(mapToDomain(response.data));
+    } catch (error) {
+        return ResEither.error(AppError.fromAny(error));
     }
 }
 
 export async function queryMedicalHistoryMaster(req: QueryMedicalHistoryMasterReq): Promise<ResEither<AppError, QueryMedicalHistoryMasterRes>> {
     try {
-        const allItems = getItems();
-        let filtered = allItems.filter(item => {
-            const matchesSearch = !req.searchQuery || item.displayName.toLowerCase().includes(req.searchQuery.toLowerCase());
-            const matchesCategory = !req.categories || req.categories.length === 0 || req.categories.includes(item.category);
-            const matchesStatus = !req.statuses || req.statuses.length === 0 || (item.active ? req.statuses.includes('Active') : req.statuses.includes('Inactive'));
-            return matchesSearch && matchesCategory && matchesStatus;
-        });
+        let apiPromises: Promise<any>[];
+        
+        // If specific categories requested, fetch them.
+        if (req.categories && req.categories.length > 0) {
+            apiPromises = req.categories.map(cat => api.client.get(getMedicalHistoryMasterEndpoint(cat)));
+        } else {
+            // Else, fetch ALL defined categories to simulate a "Get All"
+            const allCategories = Object.values(MedicalHistoryCategory);
+            apiPromises = allCategories.map(cat => api.client.get(getMedicalHistoryMasterEndpoint(cat)));
+        }
 
-        filtered.sort((a, b) => {
-            if (a.category !== b.category) return a.category.localeCompare(b.category);
-            return a.displayOrder - b.displayOrder;
-        });
+        // Wait for all requests
+        const responses = await Promise.all(apiPromises);
+        
+        // Aggregate results
+        let allItems: MedicalHistoryMasterItem[] = [];
+        for (const res of responses) {
+             if (Array.isArray(res.data)) {
+                 const mapped = (res.data as ApiMedicalHistoryMasterItem[]).map(mapToDomain);
+                 allItems = allItems.concat(mapped);
+             }
+        }
+        
+        let items = allItems;
+        
+        if (req.searchQuery) {
+            const query = req.searchQuery.toLowerCase();
+            items = items.filter(i => i.displayName.toLowerCase().includes(query));
+        }
 
-        const pagedItems = filtered.slice((req.page - 1) * req.pageSize, req.page * req.pageSize);
+        if (req.statuses && req.statuses.length > 0) {
+            items = items.filter(item => 
+                 item.active ? req.statuses?.includes('Active') : req.statuses?.includes('Inactive')
+            );
+        }
+
+        const total = items.length;
+        const startIndex = (req.page - 1) * req.pageSize;
+        const pagedItems = items.slice(startIndex, startIndex + req.pageSize);
+        
         return ResEither.data({
             items: pagedItems,
-            totalCount: allItems.length,
-            filteredCount: filtered.length
+            totalCount: total,
+            filteredCount: items.length
         });
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
@@ -199,124 +108,57 @@ export async function queryMedicalHistoryMaster(req: QueryMedicalHistoryMasterRe
 
 export async function upsertMedicalHistoryMaster(item: Partial<MedicalHistoryMasterItem>): Promise<ResEither<AppError, MedicalHistoryMasterItem>> {
     try {
-        const allItems = getItems();
-        let result: MedicalHistoryMasterItem;
+        // Need to map Domain item back to API request structure if needed?
+        // The service signature takes Partial<MedicalHistoryMasterItem>.
+        // But the API likely expects the same payload as Create (CreateMedicalHistoryMasterReq).
+        // OR the update endpoint takes a specific structure.
+        // Assuming we send what we have, but mapped correctly.
+        
+        // Mapper from Domain back to API Payload (for update)
+        const payload = {
+            medicalHistoryMasterId: item.id ? Number(item.id) : undefined,
+            category: item.category,
+            name: item.displayName,
+            inputType: item.inputType,
+            options: item.options,
+            displayDefault: typeof item.displayDefault === 'boolean' 
+                ? (item.displayDefault ? "Yes" : "No") 
+                : item.displayDefault,
+            displayOrder: item.displayOrder,
+            isActive: item.active,
+            // inactivatedReason: ... (not present in item usually)
+        };
 
         if (item.id) {
-            const index = allItems.findIndex(i => i.id === item.id);
-            if (index !== -1) {
-                allItems[index] = { ...allItems[index], ...item, updatedAt: new Date().toISOString(), updatedBy: 'Admin' } as MedicalHistoryMasterItem;
-                result = allItems[index];
-            } else {
-                throw new Error("Item not found");
-            }
+            const response = await api.client.post(updateMedicalHistoryMasterEndpoint(item.id), payload);
+            return ResEither.data(mapToDomain(response.data));
         } else {
-            result = {
-                id: (Math.max(0, ...allItems.map(i => parseInt(i.id))) + 1).toString(),
-                category: item.category!,
-                displayName: item.displayName!,
-                inputType: item.inputType!,
-                options: item.options || "",
-                displayDefault: item.displayDefault || false,
-                displayOrder: item.displayOrder || 1,
-                active: item.active !== undefined ? item.active : true,
-                createdAt: new Date().toISOString(),
-                createdBy: 'Admin',
-                updatedAt: new Date().toISOString(),
-                updatedBy: 'Admin',
-                ...item
-            } as MedicalHistoryMasterItem;
-            allItems.push(result);
+            const response = await api.client.post(createMedicalHistoryMasterEndpoint, payload);
+            return ResEither.data(mapToDomain(response.data));
         }
-        
-        saveItems(allItems);
-        return ResEither.data(result);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
     }
 }
 
-export async function updateDisplayOrder(
-    itemId: string,
-    newOrder: number,
-    category: string
-): Promise<ResEither<AppError, boolean>> {
+export async function getMedicalHistoryMasterByCategory(category: string): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
     try {
-        const allItems = getItems();
-        const targetItem = allItems.find(i => i.id === itemId);
-        
-        if (!targetItem) {
-            throw new Error("Item not found");
-        }
-
-        // Validate that the category matches
-        if (targetItem.category !== category) {
-            throw new Error(`Category mismatch: item belongs to ${targetItem.category}, not ${category}`);
-        }
-
-        const oldOrder = targetItem.displayOrder;
-        
-        // Validate newOrder range
-        const maxOrder = calculateMaxDisplayOrder(allItems, category, itemId);
-        if (newOrder < 1 || newOrder > maxOrder) {
-            return ResEither.error(new AppError({ 
-                message: "Invalid Configuration", 
-                description: `Display order must be between 1 and ${maxOrder} for this category`
-            }));
-        }
-        
-        // If order hasn't changed, no need to do anything
-        if (oldOrder === newOrder) {
-            return ResEither.data(true);
-        }
-
-        // Get all items in the same category
-        const categoryItems = allItems.filter(i => i.category === category && i.id !== itemId);
-
-        // Auto-shift logic: shift items between old and new positions
-        categoryItems.forEach(item => {
-            if (newOrder < oldOrder) {
-                // Moving up: shift items down that are >= newOrder and < oldOrder
-                if (item.displayOrder >= newOrder && item.displayOrder < oldOrder) {
-                    item.displayOrder += 1;
-                    item.updatedAt = new Date().toISOString();
-                    item.updatedBy = 'Admin';
-                }
-            } else {
-                // Moving down: shift items up that are > oldOrder and <= newOrder
-                if (item.displayOrder > oldOrder && item.displayOrder <= newOrder) {
-                    item.displayOrder -= 1;
-                    item.updatedAt = new Date().toISOString();
-                    item.updatedBy = 'Admin';
-                }
-            }
-        });
-
-        // Update target item
-        targetItem.displayOrder = newOrder;
-        targetItem.updatedAt = new Date().toISOString();
-        targetItem.updatedBy = 'Admin';
-
-        saveItems(allItems);
-        return ResEither.data(true);
+        const response = await api.client.get(getMedicalHistoryMasterEndpoint(category));
+        const items = (response.data as ApiMedicalHistoryMasterItem[]).map(mapToDomain);
+        return ResEither.data(items);
     } catch (error) {
         return ResEither.error(AppError.fromAny(error));
     }
 }
 
 export async function deleteMedicalHistoryMaster(id: string): Promise<ResEither<AppError, boolean>> {
-    try {
-        const remaining = getItems().filter(i => i.id !== id);
-        saveItems(remaining);
-        return ResEither.data(true);
-    } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
-    }
+    return ResEither.error(new AppError({ message: "Delete operation is not supported", description: null }));
 }
 
-// Temporary function to reset data for testing
+export async function updateDisplayOrder(itemId: string, newOrder: number, category: string): Promise<ResEither<AppError, boolean>> {
+     return ResEither.error(new AppError({ message: "Reordering not supported", description: null }));
+}
+
 export async function resetMedicalHistoryData(): Promise<void> {
-    saveItems(INITIAL_DATA);
-    window.location.reload();
+    
 }
-
