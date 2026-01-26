@@ -81,10 +81,18 @@ Available form fields and their valid values:
 - recentWeightChange: one of [${RecentWeightChange.values.map(o => `"${o.value}"`).join(', ')}]
 - recentWeightChangeComments: string
 
+**Diagnosis:**
+- diagnoses: array of objects with the following fields:
+  - diagnosis: string (Diagnosis Search/Name)
+  - icd: string (ICD Code)
+  - status: one of ["CLINICAL", "CONFIRMED"] (Origin)
+  - Treatment/plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
+  - advice: string (Advice/Notes for this diagnosis)
+
 **Investigations:**
 - labTest: string (lab tests ordered)
 - scans: string (scans or imaging ordered)
-- advice: string (advice or summary)
+- remarks: string (remarks or advice/summary)
 
 **Follow-up Details:**
 - followUpOption: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
@@ -144,9 +152,18 @@ export interface GynacFormFieldValues {
   cervix?: string;
   uterus?: string;
   adnexa?: string;
+  diagnoses?: {
+    diagnosis: string;
+    icd?: string;
+    status?: string;
+    plan?: string;
+    "Treatment/plan"?: string;
+    advice?: string;
+    notes?: string;
+  }[];
   labTest?: string;
   scans?: string;
-  advice?: string;
+  remarks?: string;
   followUpOption?: string;
   numberOfDays?: string;
   followUpDate?: string;
@@ -221,10 +238,41 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.uterus) store.uterus.set(data.uterus);
   if (data.adnexa) store.adnexa.set(data.adnexa);
 
+
+  // Diagnosis
+  if (data.diagnoses && Array.isArray(data.diagnoses)) {
+    data.diagnoses.forEach((d) => {
+      let targetRow = null;
+      // Check if the last row is empty (has no diagnosis name) to reuse it
+      const lastRow = store.diagnosisRows.length > 0 ? store.diagnosisRows[store.diagnosisRows.length - 1] : null;
+
+      if (lastRow && !lastRow.diagnosis) {
+        targetRow = lastRow;
+        if (d.diagnosis) store.updateDiagnosisRow(targetRow.id, 'diagnosis', d.diagnosis);
+        if (d.icd) store.updateDiagnosisRow(targetRow.id, 'icd', d.icd);
+      } else {
+        store.addDiagnosisRow(d.diagnosis || "", d.icd || "");
+        targetRow = store.diagnosisRows[store.diagnosisRows.length - 1];
+      }
+
+      if (targetRow) {
+        if (d.status) store.updateDiagnosisRow(targetRow.id, 'status', d.status.toUpperCase() === 'CONFIRMED' ? 'CONFIRMED' : 'CLINICAL');
+
+        // Handle Plan (mapped from plan or Treatment/plan)
+        const plan = d.plan || d["Treatment/plan"];
+        if (plan) store.updateDiagnosisRow(targetRow.id, 'plan', plan);
+
+        // Handle Notes/Advice
+        const notes = d.notes || d.advice;
+        if (notes) store.updateDiagnosisRow(targetRow.id, 'notes', notes);
+      }
+    });
+  }
+
   // Investigations
   if (data.labTest) store.labTest.set(data.labTest);
   if (data.scans) store.scans.set(data.scans);
-  if (data.advice) store.advice.set(data.advice);
+  if (data.remarks) store.advice.set(data.remarks);
 
   // Follow-up Details
   if (data.followUpOption) store.followUpOption.set(data.followUpOption);
