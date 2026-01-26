@@ -1,5 +1,5 @@
 import { UserType } from "@/domain/common/models/user-type";
-import { ApptComputedPaymentStatus, ApptComputedStatus, PaymentStatusCategory } from "../models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "../models/appt-common-types";
 import type { MeetingParticipant } from "../models/appt-meeting-details";
 import { ApptStatus } from "../models/appt-status";
 
@@ -177,22 +177,22 @@ export function getMeetingParticipantForUserType(participants: MeetingParticipan
  * Groups ApptComputedPaymentStatus into categories for UI display logic.
  * Code Review: COMPLETED
  */
-export function getPaymentStatusCategory(status: ApptComputedPaymentStatus): PaymentStatusCategory {
+export function getPaymentStatusCategory(status: ApptComputedPaymentStatus): ApptComputedPaymentStatusCategory {
     switch (status) {
         case ApptComputedPaymentStatus.FREE:
-            return PaymentStatusCategory.FREE;
+            return ApptComputedPaymentStatusCategory.FREE;
         case ApptComputedPaymentStatus.UNPAID_PENDING:
         case ApptComputedPaymentStatus.UNPAID_CANCELLED:
         case ApptComputedPaymentStatus.UNPAID_EXPIRED:
-            return PaymentStatusCategory.UNPAID;
+            return ApptComputedPaymentStatusCategory.UNPAID;
         case ApptComputedPaymentStatus.RECEIVED_CONFIRMED:
         case ApptComputedPaymentStatus.RECEIVED_CANCELLED:
         case ApptComputedPaymentStatus.RECEIVED_POST_CANCELLATION:
-            return PaymentStatusCategory.RECEIVED;
+            return ApptComputedPaymentStatusCategory.RECEIVED;
         case ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT:
         case ApptComputedPaymentStatus.APPROVED_CANCELLED:
         case ApptComputedPaymentStatus.APPROVED_EXPIRED:
-            return PaymentStatusCategory.APPROVED;
+            return ApptComputedPaymentStatusCategory.APPROVED;
         default:
             throw new Error(`Unknown payment status: ${status}`);
     }

@@ -4,7 +4,6 @@ import { ApptPaymentStatus } from "./appt-payment-status";
 
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
-    apptCode: z.string(),
     patientId: z.coerce.string(),
     patientName: z.string(),
     doctorId: z.coerce.string(),

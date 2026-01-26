@@ -13,8 +13,7 @@ import {
 } from "@/ui/components/dialog/action-dialog";
 import { Button } from "@/ui/components/button";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { AlertCircle, Ban, CheckCircle2, CircleAlert, HelpCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle, Ban, CheckCircle2, CircleAlert, HelpCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -214,7 +213,7 @@ function BlockedView() {
 //#region Cancel Form View
 /**
  * Renders the form for cancellation inputs.
- * Includes refund info (if applicable), reason field, and staff override options.
+ * Includes refund info (if applicable) and reason field.
  */
 function CancelFormView() {
     const store = useCancelApptStore();
@@ -244,11 +243,6 @@ function CancelFormView() {
                     )}
                 </Observer>
             </div>
-
-            {/* Staff Custom Refund Option */}
-            <Observer>
-                {() => (store.isStaffUser && store.canEditRefund) ? <StaffRefundSection /> : null}
-            </Observer>
         </div>
     );
 }
@@ -264,7 +258,7 @@ function RefundInfoSection() {
     const store = useCancelApptStore();
     const t = store.t;
     const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
-    const refundCalc = store.previewData?.refundCalculation;
+    const refundCalc = store.previewData?.payment?.refundCalculation;
 
     // If no refund calculation available, don't render
     if (!refundCalc) return null;
@@ -280,11 +274,11 @@ function RefundInfoSection() {
                 <Observer>
                     {() => (
                         <div className={`px-4 py-3 flex items-center gap-2 border-b ${
-                            store.isEarlyRefund 
+                            store.isFullRefund 
                                 ? 'bg-success-50 border-success-200' 
                                 : 'bg-warning-50 border-warning-200'
                         }`}>
-                            {store.isEarlyRefund ? (
+                            {store.isFullRefund ? (
                                 <>
                                     <CheckCircle2 className="size-4 text-success-600" />
                                     <span className="text-success-700 text-sm font-medium">
@@ -312,10 +306,10 @@ function RefundInfoSection() {
                     </div>
 
                     {/* PG Fee (if applicable) */}
-                    {refundCalc.pgFee > 0 && (
+                    {store.pgFee > 0 && (
                         <div className="flex items-center justify-between">
                             <span className="text-secondary text-sm">{t(`${prefix}.refund.pgFee`)}</span>
-                            <span className="text-strong">-{formatAmtWithSymbol(refundCalc.pgFee)}</span>
+                            <span className="text-strong">-{formatAmtWithSymbol(store.pgFee)}</span>
                         </div>
                     )}
 
@@ -341,10 +335,27 @@ function RefundInfoSection() {
                 </div>
             </div>
 
+            {/* Below Minimum Threshold Warning */}
+            <Observer>
+                {() => {
+                    if (store.isBelowMinThreshold) {
+                        return (
+                            <div className="mt-3 flex items-start gap-2 p-3 rounded-md bg-warning-50 border border-warning-200">
+                                <AlertTriangle className="size-4 text-warning-600 mt-0.5 shrink-0" />
+                                <span className="text-warning-700 text-sm">
+                                    {t(`${prefix}.refund.belowMinThreshold`)}
+                                </span>
+                            </div>
+                        );
+                    }
+                    return null;
+                }}
+            </Observer>
+
             {/* Additional Note for late refund tier */}
             <Observer>
                 {() => {
-                    if (!store.isEarlyRefund) {
+                    if (!store.isFullRefund && !store.isBelowMinThreshold) {
                         return (
                             <p className="text-xs text-tertiary mt-3 flex items-start gap-1.5">
                                 <HelpCircle className="size-3.5 mt-0.5 shrink-0" />
@@ -353,55 +364,6 @@ function RefundInfoSection() {
                         );
                     }
                     return null;
-                }}
-            </Observer>
-        </div>
-    );
-}
-//#endregion
-
-
-//#region Staff Refund Section
-/**
- * Renders optional fields for staff users to override the refund amount.
- * Includes custom amount input and reason for editing.
- */
-function StaffRefundSection() {
-    const store = useCancelApptStore();
-    const t = store.t;
-
-    return (
-        <div className="p-5 bg-border-tertiary space-y-4">
-            {/* Custom Refund Input */}
-            <Observer>
-                {() => (
-                    <TextFormField
-                        id="custom-refund-amount"
-                        label={t('cancelAppt.staff.override.customRefund')}
-                        placeholder="0.00"
-                        field={store.customRefundAmount}
-                        description={t('cancelAppt.staff.override.hint')}
-                        type="number"
-                    />
-                )}
-            </Observer>
-
-            {/* Reason for editing (shown when custom amount is provided) */}
-            <Observer>
-                {() => {
-                    const hasCustomAmount = store.customRefundAmount.value?.trim() !== '';
-                    if (!hasCustomAmount) return null;
-                    
-                    return (
-                        <TextareaFormField
-                            id="amount-edited-reason"
-                            label={t('cancelAppt.staff.override.editReason')}
-                            placeholder={t('cancelAppt.staff.override.editReasonPlaceholder')}
-                            field={store.amountEditedReason}
-                            rows={2}
-                            required
-                        />
-                    );
                 }}
             </Observer>
         </div>

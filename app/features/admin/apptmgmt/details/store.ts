@@ -1,5 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { ApptComputedPaymentStatus, ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
@@ -54,6 +54,7 @@ export class ApptDetailsStore {
     private _apptDetails: ApptDetails | null = null;
     private _computedApptStatus: ApptComputedStatus | null = null;
     private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
+    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null; 
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
     isCancellationDetailsDialogOpen: boolean = false;
@@ -155,6 +156,10 @@ export class ApptDetailsStore {
         return this._computedPaymentStatus!;
     }
 
+    get computedPaymentStatusCategory() {
+        return this._computedPaymentStatusCategory!;
+    }
+
     updateAppointmentDetails(details: ApptDetails) {
         this.loadAppointmentDetails();
     }
@@ -170,8 +175,10 @@ export class ApptDetailsStore {
             const details = (await getApptDetails(this.apptId)).getOrThrow();
             const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
             let computedApptPaymentStatus: ApptComputedPaymentStatus;
+            let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
             if (details.isFreeAppointment) {
                 computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+                computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
             }
             else {
                 const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
@@ -187,6 +194,7 @@ export class ApptDetailsStore {
                 this._apptDetails = details;
                 this._computedApptStatus = computedStatus;
                 this._computedPaymentStatus = computedApptPaymentStatus;
+                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
                 this.initDataState = DataState.data(undefined);
             });
         }

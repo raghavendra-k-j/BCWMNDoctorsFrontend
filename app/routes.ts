@@ -29,18 +29,7 @@ const patientHomeRoutes = [
 // Patient appointment routes
 const patientApptRoutes = [
     route("appointments", "./features/patient/appointments/page.tsx"),
-    route("appointments/:appointmentId", "./features/patient/appointments/details/view.tsx"),
-    // route(
-    //     "appointments-details",
-    //     "./features/patient/appointments/details/view.tsx",
-    //     [
-    //         index("./features/patient/appointments/details/redirect.tsx"),
-    //         route(
-    //             "overview/:apptId",
-    //             "./features/patient/appointments/overview/page.tsx"
-    //         ),
-    //     ]
-    // ),
+    route("appointments/:apptId", "./features/patient/appointments/details/view.tsx"),
 ];
 
 // Patient profile routes

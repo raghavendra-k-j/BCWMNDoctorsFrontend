@@ -9,7 +9,7 @@ export const PateintDetailOverviewRoute = "/admin/users/:userId/overview";
 // export const adminUserDetailProfileRoute = "/admin/users/:userId/profile";
 export const patientHomePageRoute = "/patient/home"
 export const patientAppointmentListRoute = "/patient/appointments"
-export const patientAppointmentDetailsRoute = "/patient/appointments/:appointmentId"
+export const patientAppointmentDetailsRoute = "/patient/appointments/:apptId"
 export const patientApptPgRoute = "/pay/appointments/:appointmentId"
 
 export const PatientProfileRoute="/patient/profile"

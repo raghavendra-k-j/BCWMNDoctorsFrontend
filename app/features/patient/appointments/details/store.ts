@@ -1,115 +1,230 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { logger } from "@/core/utils/logger";
+import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { computeApptComputedPaymentStatus, computeApptComputedStatus, getPaymentStatusCategory } from "@/domain/appt/utils/appt-common-utils";
+import type { InAppMeetingStore } from "@/features/meeting/in-app";
+import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { NavigateFunction } from "react-router";
 
-export const AppointmentDetailsContext = createContext<AppointmentDetailsStore | null>(null);
-
-export const useAppointmentDetailsStore = () => {
-    const context = useContext(AppointmentDetailsContext);
-    if (!context) {
-        throw new Error("useAppointmentDetailsStore must be used within AppointmentDetailsContext.Provider");
+//#region Context and Hooks
+// Code Review: COMPLETED
+export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
+export function useApptDetailsStore(): ApptDetailsStore {
+    const store = useContext(ApptDetailsContext);
+    if (!store) {
+        throw new Error("useApptDetailsStore must be used within a ApptDetailsContext.Provider");
     }
-    return context;
+    return store;
 }
+//#endregion
 
-/** Store managing appointment details page state and data loading. */
-export class AppointmentDetailsStore {
 
-    appointmentId: string;
+
+//#region Types and Interfaces
+// Code Review: COMPLETED
+type ApptDetailsStoreProps = {
+    navigate: NavigateFunction;
+    apptId: string;
+    sessionStore: SessionStore;
+    inAppMeetingStore: InAppMeetingStore | null;
+    t: TFunction;
+};
+//#endregion
+
+
+//#region Store
+// Code Review: COMPLETED
+export class ApptDetailsStore {
+
+    // Props
+    navigate: NavigateFunction;
+    apptId: string;
+    sessionStore: SessionStore;
+    inAppMeetingStore: InAppMeetingStore | null;
     t: TFunction;
 
-    private _apptDetails: ApptDetails | null = null;
-    private _paymentInfo: ApptPaymentInfo | null = null;
-
+    // States
     initDataState: DataState<void> = DataState.init();
+    private _apptDetails: ApptDetails | null = null;
+    private _computedApptStatus: ApptComputedStatus | null = null;
+    private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
+    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null; 
+    isCancelDialogOpen: boolean = false;
+    resheduleDialogOpen: boolean = false;
+    isCancellationDetailsDialogOpen: boolean = false;
+    isRescheduleDetailsDialogOpen: boolean = false;
 
-    apptDetailsLastUpdated: Date | null = null;
-    paymentLastUpdated: Date | null = null;
-    isCancelDialogOpen = false;
-    isRescheduleDialogOpen = false;
-
-    constructor({ appointmentId, t }: { appointmentId: string, t: TFunction }) {
-        this.appointmentId = appointmentId;
-        this.t = t;
-        makeObservable<AppointmentDetailsStore, "_apptDetails" | "_paymentInfo">(this, {
-            _apptDetails: observable.ref,
-            _paymentInfo: observable.ref,
+    //#region Constructor
+    constructor(props: ApptDetailsStoreProps) {
+        this.apptId = props.apptId;
+        this.navigate = props.navigate;
+        this.sessionStore = props.sessionStore;
+        this.inAppMeetingStore = props.inAppMeetingStore;
+        this.t = props.t;
+        makeObservable<ApptDetailsStore, "_apptDetails" | "_computedApptStatus" | "_computedPaymentStatus">(this, {
             initDataState: observable.ref,
-            apptDetailsLastUpdated: observable.ref,
-            paymentLastUpdated: observable.ref,
+            _apptDetails: observable.ref,
+            _computedApptStatus: observable,
+            _computedPaymentStatus: observable,
             isCancelDialogOpen: observable,
-            setCancelDialogOpen: action,
-            isRescheduleDialogOpen: observable,
-            setRescheduleDialogOpen: action,
+            resheduleDialogOpen: observable,
+            isCancellationDetailsDialogOpen: observable,
+            isRescheduleDetailsDialogOpen: observable,
         });
     }
+    //#endregion
 
+
+    //#region Layout Lifecycle
     mount() {
         if (this.initDataState.isInit) {
-            this.loadInitData();
+            this.loadAppointmentDetails();
         }
     }
 
-    unmount() {}
+    unmount() {
+        // Cleanup if needed
+    }
+    //#endregion
 
-    setCancelDialogOpen(open: boolean) {
-        this.isCancelDialogOpen = open;
+
+
+
+    //#region Cancel and Reschedule Dialogs
+    setCancelDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancelDialogOpen = isOpen;
+        });
     }
 
-    setRescheduleDialogOpen(open: boolean) {
-        this.isRescheduleDialogOpen = open;
+    setRescheduleDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.resheduleDialogOpen = isOpen;
+        });
     }
 
-    onApptCancelled() {
+    setCancellationDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancellationDetailsDialogOpen = isOpen;
+        });
+        if (isOpen) {
+            console.log("Open Cancellation Details Dialog");
+        }
+    }
+
+    setRescheduleDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isRescheduleDetailsDialogOpen = isOpen;
+        });
+        if (isOpen) {
+            console.log("Open Reschedule Details Dialog");
+        }
+    }
+
+    onAppointmentCancelled() {
         this.setCancelDialogOpen(false);
-        this.loadInitData();
+        this.loadAppointmentDetails();
     }
 
-    onApptRescheduled() {
+    onAppointmentRescheduled() {
         this.setRescheduleDialogOpen(false);
-        this.loadInitData();
+        this.loadAppointmentDetails();
+    }
+    //#endregion
+
+
+    //#region Common Getters and Setters
+    get actor() {
+        return this.sessionStore.currentUser;
     }
 
-    get apptDetails(): ApptDetails {
+    get apptDetails() {
         return this._apptDetails!;
     }
 
-    get paymentInfo(): ApptPaymentInfo | null {
-        return this._paymentInfo;
+    get computedApptStatus() {
+        return this._computedApptStatus!;
     }
 
-    async loadInitData() {
+    get computedPaymentStatus() {
+        return this._computedPaymentStatus!;
+    }
+
+    get computedPaymentStatusCategory() {
+        return this._computedPaymentStatusCategory!;
+    }
+
+    updateAppointmentDetails(details: ApptDetails) {
+        this.loadAppointmentDetails();
+    }
+    //#endregion
+
+
+    //#region Load Appointment Details
+    async loadAppointmentDetails() {
         try {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-
-            const apptDetails = (await getApptDetails(this.appointmentId)).getOrThrow();
-
+            const details = (await getApptDetails(this.apptId)).getOrThrow();
+            const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+            let computedApptPaymentStatus: ApptComputedPaymentStatus;
+            let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
+            if (details.isFreeAppointment) {
+                computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+                computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
+            }
+            else {
+                const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
+                computedApptPaymentStatus = computeApptComputedPaymentStatus({
+                    isReceived: paymentInfo.isPaymentReceived,
+                    isApproved: paymentInfo.isPaymentApproved,
+                    isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
+                    isHoldExpired: details.slotInfo.isHoldExpired,
+                    apptStatus: details.status
+                });
+                computedApptPaymentStatusCategory = getPaymentStatusCategory(computedApptPaymentStatus);
+            }
             runInAction(() => {
-                this._apptDetails = apptDetails;
-                this.apptDetailsLastUpdated = new Date();
-
-                if (apptDetails.paymentInfo) {
-                    this._paymentInfo = apptDetails.paymentInfo;
-                    this.paymentLastUpdated = new Date();
-                }
-
+                this._apptDetails = details;
+                this._computedApptStatus = computedStatus;
+                this._computedPaymentStatus = computedApptPaymentStatus;
+                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
                 this.initDataState = DataState.data(undefined);
             });
         }
         catch (error) {
-            logger.error("Error loading appointment details:", error);
+            console.error("Error loading appointment details:", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.initDataState = DataState.error(appError);
             });
         }
     }
+    //#endregion
+
+    //#region Actions
+    joinMeetingInApp() {
+        if (!this.inAppMeetingStore) return;
+        const meetingDetails = this.apptDetails.meetingDetails;
+        const participant = meetingDetails?.participants?.[0];
+        if (!meetingDetails || !participant) return;
+        this.inAppMeetingStore.joinMeeting({
+            meetingLink: meetingDetails.apptMeetingId,
+            participantId: participant.meetingParticipantId,
+            password: participant.password ?? ''
+        });
+    }
+
+    viewVisit() {
+        console.log("View Visit", this.apptDetails.visitId);
+    }
+    //#endregion
 }
+//#endregion

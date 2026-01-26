@@ -10,9 +10,10 @@ import {
 } from "@/features/common/apptmgmt/components/appt-state-views";
 import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
-import { PaymentDetailsCard } from "@/features/common/apptmgmt/components/payment-details-card";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { useInAppMeetingStore } from "@/features/meeting/in-app";
+import { useApptId } from "@/features/patient/details/utils";
 import { useSessionStore } from "@/features/session/context";
 import { AdminBackButton } from "@/features/shared/components/admin-containers/admin-app-bar";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -30,9 +31,8 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ApptBasicInfo } from "./appt-basic-info";
+import { ApptBasicInfo } from "../../../common/apptmgmt/components/appt-basic-info";
 import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "./store";
-import { useApptId } from "./utils";
 
 
 //#region Main View
@@ -142,10 +142,13 @@ function MainContentBody() {
                     </div>
 
                     {/* Payment Details */}
-                    <PaymentDetailsCard
+                    <ApptPaymentInfoView
+                        apptId={store.apptId}
                         paymentInfo={apptDetails.paymentInfo}
                         computedPaymentStatus={store.computedPaymentStatus}
-                        actor={store.actor}
+                        computedPaymentStatusCategory={store.computedPaymentStatusCategory}
+                        actorType={store.actor.userType}
+                        onPaymentReconciled={() => store.loadAppointmentDetails()}
                         t={store.t}
                         className="@4xl/appt-details:col-span-5 self-start"
                     />

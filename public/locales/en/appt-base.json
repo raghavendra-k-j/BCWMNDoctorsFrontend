@@ -10,6 +10,7 @@
         "consulationDetails": "Consultation Details",
         "paymentInfo": "Payment Information",
         "totalAmount": "Total Amount",
+        "consultationFee": "Consultation Fee",
         "paymentDate": "Payment Date",
         "freeAppt": "Free Consultation",
         "refundStatus": "Refund Status",
@@ -24,7 +25,8 @@
         "patient": "Patient",
         "doctor": "Doctor",
         "cancelledAt": "Cancelled At",
-        "at": "at"
+        "at": "at",
+        "refundDays": "5-7 business days"
     },
     "apptStatus": {
         "tentative": "Payment Pending",
@@ -44,7 +46,12 @@
         "completed": "Your appointment has been successfully completed. Thank you for using our service.",
         "freeApptPatient": "This appointment is free of charge. No payment is required.",
         "freeApptStaff": "This is a free appointment. No fee was collected.",
-        "linkCopied": "Link copied to clipboard"
+        "linkCopied": "Link copied to clipboard",
+        "refundInDays": "Your amount will be refunded within {{days}}.",
+        "fullRefundSoon": "A full refund will be issued shortly.",
+        "noPaymentMade": "No payment was made for this appointment.",
+        "reconcileSuccess": "Payment status verified successfully.",
+        "reconcileError": "Failed to verify payment status. Please try again."
     },
     "countdown": {
         "days_one": "{{count}} day",
@@ -69,14 +76,18 @@
         "viewRescheduleDetails": "View Reschedule Details",
         "cancelAppt": "Cancel Appointment",
         "rescheduleAppt": "Reschedule Appointment",
-        "payNow": "Make Payment"
+        "payNow": "Make Payment",
+        "reconcilePayment": "Verify Payment Status"
     },
     "paymentStatus": {
         "paid": "Paid",
-        "pending": "Awaiting Payment",
+        "pending": "Payment Pending",
+        "processing": "Processing",
         "success": "Payment Successful",
         "failed": "Payment Unsuccessful",
         "cancelled": "Cancelled",
+        "expired": "Expired",
+        "receivedPostCancel": "Received After Cancel",
         "refundPending": "Refund Pending",
         "refundProcessing": "Refund in Progress",
         "refunded": "Refund Complete",

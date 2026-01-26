@@ -19,7 +19,6 @@ import { Outlet } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
 
 
 /* 
@@ -46,7 +45,7 @@ export default function ApptDetailsLayout() {
     // Auto-refresh payment details if status is INITIATED
     useEffect(() => {
         const disposer = reaction(
-            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.INITIATED.value,
+            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.PENDING.value,
             (shouldAutoRefresh) => {
                 if (shouldAutoRefresh) {
                     store.startAutoRefreshPaymentDetails();
@@ -205,7 +204,6 @@ export function AppointmentDetailsHeader() {
     const apptId = store.apptId!;
 
     const handleCopyLink = () => {
-        copyPatientApptLink(store);
     };
 
     return (
@@ -223,7 +221,7 @@ export function AppointmentDetailsHeader() {
                     <AdminPageCrumbSeparator />
                     <AdminPageCrumb
                         title={<AppointmentTitleView
-                            apptCode={apptDetails.apptCode}
+                            apptCode={apptDetails.apptId}
                             status={apptDetails.status}
                         />}
                         variant="active"

@@ -235,7 +235,7 @@ export class AppointmentStore {
 
   //region Navigation
   navigateToAppointmentDetails(apptId: string) {
-    this.navigate(replaceRouteParams(patientAppointmentDetailsRoute, { appointmentId: apptId }));
+    this.navigate(replaceRouteParams(patientAppointmentDetailsRoute, { apptId }));
   }
 
   navigateToPatientUploadReportsRoute(apptId: string) {

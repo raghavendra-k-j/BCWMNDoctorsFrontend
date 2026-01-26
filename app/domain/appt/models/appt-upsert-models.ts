@@ -22,11 +22,7 @@ export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
  */
 export const CancellationReqSchema = z.object({
     /** Reason for cancelling the appointment */
-    cancellationReason: z.string(),
-    /** Staff override: Custom final refund amount (ignored for patients) */
-    customRefundAmount: z.number().optional().nullable(),
-    /** Staff override: Reason for editing the refund amount (ignored for patients) */
-    amountEditedReason: z.string().optional().nullable(),
+    reason: z.string(),
 });
 
 export type CancellationReq = z.infer<typeof CancellationReqSchema>;

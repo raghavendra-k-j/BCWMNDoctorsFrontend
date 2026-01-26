@@ -90,11 +90,11 @@ export enum ApptComputedPaymentStatus {
 
 
 /*
- * Payment status category for UI rendering decisions.
+ * ApptComputedPaymentStatusCategory for UI rendering decisions.
  * Groups ApptComputedPaymentStatus into broader categories.
  * Code Review: COMPLETED
  */
-export enum PaymentStatusCategory {
+export enum ApptComputedPaymentStatusCategory {
     FREE = "free",
     UNPAID = "unpaid",
     APPROVED = "approved",

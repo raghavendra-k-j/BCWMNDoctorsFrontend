@@ -38,8 +38,8 @@ export function ConsultationDetails({
                 iconColorClass="text-(--color-emerald-on-soft)"
             />
 
-            <div className="flex flex-col">
-                <div className="grid grid-cols-1 @xl/consultation:grid-cols-2 border-b border-default divide-y @xl/consultation:divide-y-0 @xl/consultation:divide-x divide-default">
+            <div className="flex flex-col divide-y divide-default">
+                <div className="grid grid-cols-1 @xl/consultation:grid-cols-2 divide-y @xl/consultation:divide-y-0 @xl/consultation:divide-x divide-default">
                     <ApptDetailItem
                         label={t("labels.apptClinicalCategory", { ns: apptBaseNamespace })}
                         value={clinicalCategory.name}
