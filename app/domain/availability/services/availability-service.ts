@@ -12,6 +12,7 @@ import { sampleFacilityAvailabilities } from "@/fakedb/facility-unavailability";
 import { sampleUserNonWorkingDays } from "@/fakedb/user-non-working-days";
 import { sampleWorkingScheduleTemplates, sampleWorkingScheduleWindows } from "@/fakedb/working-schedule-templates";
 import { api } from "@/infra/api/api";
+import { parseApiError } from "@/infra/api/api-error-utils";
 
 
 export async function queryFacilityUnavailabilities(
@@ -36,7 +37,7 @@ export async function queryFacilityUnavailabilities(
         return ResEither.data(res);
     }
     catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        return ResEither.error(parseApiError(error));
     }
 }
 
@@ -55,7 +56,7 @@ export async function getFacilityUnavailabilityById(transId: number): Promise<Re
         return ResEither.data(FacilityUnavailability.fromJson(item));
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -72,7 +73,7 @@ export async function upsertFacilityUnavailability(
         return ResEither.data(createdHolidayId);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -87,7 +88,7 @@ export async function updateFacilityUnavailability(
         return ResEither.data(null as any);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -106,7 +107,7 @@ export async function deleteFacilityUnavailability(
         return ResEither.data(null as any);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -158,7 +159,7 @@ export async function queryNonWorkingDays(req: QueryNonWorkingDaysReq): Promise<
         return ResEither.data(res);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -175,7 +176,7 @@ export async function getUserNonWorkingDayById(id: NonWorkingDayId): Promise<Res
         return ResEither.data(item);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -187,7 +188,7 @@ export async function upsertUserNonWorkingDay(req: { id: NonWorkingDayId | null;
         return ResEither.data(id);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -226,7 +227,7 @@ export async function queryWorkingScheduleTemplates(req: QueryWorkingScheduleTem
         return ResEither.data(res);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -242,7 +243,7 @@ export async function getWorkingScheduleTemplateById(id: number): Promise<ResEit
         return ResEither.data(item);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -254,7 +255,7 @@ export async function upsertWorkingScheduleTemplate(req: UpsertWorkingScheduleTe
         return ResEither.data(id);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }

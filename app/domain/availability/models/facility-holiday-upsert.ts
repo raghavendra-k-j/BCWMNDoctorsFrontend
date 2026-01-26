@@ -55,6 +55,7 @@ export class UpsertFacilityUnavailabilityReq {
 
     toJson(): JsonObject {
         const json: JsonObject = {
+            facilityId:this.facilityId,
             holidayId: this.holidayId,
             holidayDate: formatLocalDateIso(this.fromDate),
             description: this.description,

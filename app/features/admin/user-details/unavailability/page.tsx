@@ -123,7 +123,7 @@ function DoctorUnavailabilityTable() {
                     <DateCell item={item} />
                 </div>
             ),
-            width: { kind: "fixed", value: 260, min: 260 },
+            width: { kind: "fixed", value: 350, min: 300 },
         },
         {
             id: "reason",

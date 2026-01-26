@@ -1,5 +1,6 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
+import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
+//import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
@@ -91,11 +92,13 @@ function PageInner() {
 }
 
 function DateCell({ item }: { item: FacilityUnavailability }) {
-    const primaryText = formatDateRange(item.startDate, item.endDate);
+    //const primaryText = formatDateRange(item.startDate, item.endDate);
+    const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+    const primaryText = isSameDay ? formatDate(item.startDate) : `${formatDate(item.startDate)} - ${formatDate(item.endDate)}`;
 
     let secondaryText = null;
     if (item.isFullDate) {
-        const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+        //const isSameDay = isSameLocalDay(item.startDate, item.endDate);
         secondaryText = isSameDay ? "Full day" : "All days";
     } else if (item.startTime && item.endTime) {
         secondaryText = formatTimeRange(item.startTime, item.endTime);
@@ -124,7 +127,7 @@ function FacilityUnavailabilityTable() {
                     <DateCell item={item} />
                 </div>
             ),
-            width: { kind: "fixed", value: 260, min: 260 },
+            width: { kind: "fixed", value: 350, min: 300 },
         },
         {
             id: "reason",

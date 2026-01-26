@@ -34,7 +34,7 @@ export async function queryDoctorUnavailabilitiesNew(
         return ResEither.data(res);
     } catch (error) {
         logger.error("Error querying doctor availabilities", error);
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -52,7 +52,7 @@ export async function getDoctorUnavailabilityNewById(
         }
         return ResEither.data(DoctorUnavailabilityNew.fromJson(item));
     } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        return ResEither.error(parseApiError(error));
     }
 }
 
@@ -98,6 +98,6 @@ export async function deleteDoctorUnavailabilityNew(
 
         return ResEither.data(null as any);
     } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        return ResEither.error(parseApiError(error));
     }
 }
