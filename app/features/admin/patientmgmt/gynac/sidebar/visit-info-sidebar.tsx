@@ -23,6 +23,8 @@ import {
     ExpandAllButton
 } from "@/features/shared/components/admin-containers/visit-info-sidebar-components";
 import { AppointmentDetailsView } from "../apptdetails/page";
+import { formatTime } from "@/core/utils/date-fmt";
+import dayjs from "dayjs";
 
 
 
@@ -50,8 +52,8 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
     const [isSidebarsCollapsed, setIsSidebarsCollapsed] = useState(false);
 
     // Independent states for each block's accordion items (internal expansion)
-    const [apptOpenItems, setApptOpenItems] = useState<string[]>(["appt-status"]);
-    const [summaryOpenItems, setSummaryOpenItems] = useState<string[]>(SECTION_KEYS.slice(1));
+    const [apptOpenItems, setApptOpenItems] = useState<string[]>([]);
+    const [summaryOpenItems, setSummaryOpenItems] = useState<string[]>([]);
 
     return (
         <Observer>
@@ -128,11 +130,11 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                         bgClass="bg-blue-100/50"
                                     >
                                         <SectionWrapper>
-                                            <InfoRow label="Visit No" value={store.visitNumber.value} />
-                                            <InfoRow label="Date" value={store.visitDate.value} />
-                                            <InfoRow label="Time" value={store.visitTime.value} />
-                                            <InfoRow label="Mode" value={store.consultationMode.value} />
-                                            <InfoRow label="Seen By" value={store.seenBy.value} />
+                                            <InfoRow label="Visit No" value={store.previousVisitData?.visitHeaderEntity?.visitId?.toString() || "-"} />
+                                            <InfoRow label="Date" value={store.previousVisitData?.visitHeaderEntity?.visitDate ? new Date(store.previousVisitData.visitHeaderEntity.visitDate) : null} />
+                                            <InfoRow label="Time" value={store.previousVisitData?.visitHeaderEntity?.visitTime ? formatTime(dayjs(`2000-01-01T${store.previousVisitData.visitHeaderEntity.visitTime}`).toDate()) : "-"} />
+                                            <InfoRow label="Mode" value={store.previousVisitData?.visitHeaderEntity?.consultationMode} />
+                                            <InfoRow label="Seen By" value={store.previousVisitData?.visitHeaderEntity?.doctorName || store.previousVisitData?.visitHeaderEntity?.seenBy?.toString() || store.sessionStore.currentUser?.fullName} />
                                         </SectionWrapper>
                                     </SidebarSection>
 
@@ -145,7 +147,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                         bgClass="bg-orange-100/50"
                                     >
                                         <DetailsComment
-                                            text={store.complaints.value}
+                                            text={store.previousVisitData?.gynaecologyEntity?.presentComplaints || ""}
                                             variant="orange"
                                             maxChars={120}
                                         />
@@ -160,12 +162,12 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                         bgClass="bg-purple-100/50"
                                     >
                                         <SectionWrapper>
-                                            <InfoRow label="Screening Done" value={store.cervicalScreeningDone.value} />
-                                            {store.cervicalScreeningDone.value === "yes" && (
+                                            <InfoRow label="Screening Done" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDone} />
+                                            {store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDone === "yes" && (
                                                 <NestedFieldGroup>
-                                                    <InfoRow label="Type" value={store.cervicalScreeningType.value} />
-                                                    <InfoRow label="Last Test" value={store.cervicalScreeningLastDate.value} />
-                                                    <InfoRow label="Result" value={store.cervicalScreeningResult.value} />
+                                                    <InfoRow label="Type" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningType} />
+                                                    <InfoRow label="Last Test" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDate ? new Date(store.previousVisitData.gynaecologyEntity.cervicalScreeningDate) : null} />
+                                                    <InfoRow label="Result" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningResult} />
                                                 </NestedFieldGroup>
                                             )}
                                         </SectionWrapper>
@@ -180,32 +182,32 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                         bgClass="bg-pink-100/50"
                                     >
                                         <SectionWrapper>
-                                            <InfoRow label="Status" value={store.menstrualStatus.value} variant="subtle" />
+                                            <InfoRow label="Status" value={store.previousVisitData?.gynaecologyEntity?.menstrualStatus} variant="subtle" />
 
-                                            {store.menstrualStatus.value === "Reproductive" && (
-                                                <InfoRow label="LMP" value={store.lmp.value} variant="pink" />
+                                            {store.previousVisitData?.gynaecologyEntity?.menstrualStatus === "Reproductive" && (
+                                                <InfoRow label="LMP" value={store.previousVisitData?.gynaecologyEntity?.lmp} variant="pink" />
                                             )}
-                                            {store.menstrualStatus.value === "post Menarche" && (
-                                                <InfoRow label="Menopause Year" value={store.menopauseAttainedYear.value} />
+                                            {store.previousVisitData?.gynaecologyEntity?.menstrualStatus === "post Menarche" && (
+                                                <InfoRow label="Menopause Year" value={store.previousVisitData?.gynaecologyEntity?.menarche?.toString()} />
                                             )}
 
-                                            <InfoRow label="Para" value={store.para.value} />
-                                            <InfoRow label="Contraception" value={store.contraception.value} />
-                                            <InfoRow label="Pattern" value={store.menstrualPattern.value} />
-                                            <InfoRow label="Menarche Age" value={store.menarcheAge.value} />
-                                            <InfoRow label="Flow" value={store.flow.value} />
+                                            <InfoRow label="Para" value={store.previousVisitData?.gynaecologyEntity?.para?.toString()} />
+                                            <InfoRow label="Contraception" value={store.previousVisitData?.gynaecologyEntity?.contraception} />
+                                            <InfoRow label="Pattern" value={store.previousVisitData?.gynaecologyEntity?.menstrualPattern} />
+                                            <InfoRow label="Menarche Age" value={store.previousVisitData?.gynaecologyEntity?.menarche?.toString()} />
+                                            <InfoRow label="Flow" value={store.previousVisitData?.gynaecologyEntity?.flow} />
 
-                                            <InfoRow label="Cycle Length" value={store.cycleLength.value ? `${store.cycleLength.value} Days` : "-"} />
-                                            <InfoRow label="Bleeding Duration" value={store.bleedingDuration.value ? `${store.bleedingDuration.value} Days` : "-"} />
+                                            <InfoRow label="Cycle Length" value={store.previousVisitData?.gynaecologyEntity?.cycleLength ? `${store.previousVisitData.gynaecologyEntity.cycleLength} Days` : "-"} />
+                                            <InfoRow label="Bleeding Duration" value={store.previousVisitData?.gynaecologyEntity?.bleedingDuration ? `${store.previousVisitData.gynaecologyEntity.bleedingDuration} Days` : "-"} />
 
-                                            <InfoRow label="Pain" value={store.painWithPeriods.value} />
-                                            {store.painWithPeriods.value === "yes" && (
-                                                <PainDurationBadge value={store.durationOfPain.value} />
+                                            <InfoRow label="Pain" value={store.previousVisitData?.gynaecologyEntity?.painWithPeriods} />
+                                            {store.previousVisitData?.gynaecologyEntity?.painWithPeriods === "yes" && (
+                                                <PainDurationBadge value={store.previousVisitData?.gynaecologyEntity?.painDuration ? [store.previousVisitData.gynaecologyEntity.painDuration.toString()] : []} />
                                             )}
 
                                             <InfoRow
                                                 label="Inter-menstrual Spotting"
-                                                value={store.interMenstrualBleeding.value}
+                                                value={store.previousVisitData?.gynaecologyEntity?.interMenstrualSpotting ? "yes" : "no"}
                                                 variant="subtle"
                                             />
                                         </SectionWrapper>
@@ -221,9 +223,9 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                     >
                                         <SectionList
                                             items={[
-                                                { label: "Micturition", value: store.micturition.value, comments: store.micturitionComments.value },
-                                                { label: "Bowels", value: store.bowels.value, comments: store.bowelsComments.value },
-                                                { label: "Weight Change", value: store.recentWeightChange.value, comments: store.recentWeightChangeComments.value }
+                                                { label: "Micturition", value: store.previousVisitData?.gynaecologyEntity?.micturition, comments: store.previousVisitData?.gynaecologyEntity?.micturitionComments },
+                                                { label: "Bowels", value: store.previousVisitData?.gynaecologyEntity?.bowels, comments: store.previousVisitData?.gynaecologyEntity?.bowelsComments },
+                                                { label: "Weight Change", value: store.previousVisitData?.gynaecologyEntity?.weightChanges, comments: store.previousVisitData?.gynaecologyEntity?.weightChangeComments }
                                             ]}
                                         />
                                     </SidebarSection>
@@ -234,7 +236,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                                 "bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center transition-all duration-300",
                                 isSidebarsCollapsed ? "p-2 h-12" : "p-6 flex-1"
                             )}>
-
+                                {/* <span className="text-gray-400 text-sm">No previous visit data available</span> */}
                             </div>
                         )}
                     </div>
