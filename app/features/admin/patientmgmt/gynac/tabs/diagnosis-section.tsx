@@ -22,6 +22,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { SearchInput } from "@/ui/components/search-input/search-input";
+import { PreviousVisitsView } from "./diagnosis/previous-visits-view";
 
 const MOCK_ICD: Record<string, string> = {
     "Heavy menstrual bleeding": "N92.0",
@@ -376,29 +377,61 @@ export function DiagnosisView() {
         {
             id: "status",
             header: "Origin",
-            width: "15%",
+            width: "12%",
             cellRender: (row) => (
-                <span className="px-2 py-1 text-[10px] font-bold rounded border uppercase text-gray-600 bg-white border-gray-200">
+                <span className={cn(
+                    "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                    row.status === 'CLINICAL'
+                        ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                        : "bg-green-50 text-green-700 border-green-200"
+                )}>
                     {row.status}
                 </span>
             )
         },
         {
+            id: "action_status",
+            header: "Status",
+            width: "13%",
+            cellRender: (row) => {
+                // Determine status based on row.action or default to "Active"
+                const status = row.action || "active";
+                const statusConfig = {
+                    maintain: { label: "Active", color: "green" },
+                    active: { label: "Active", color: "green" },
+                    resolved: { label: "Resolved", color: "blue" },
+                    ruled_out: { label: "Ruled Out", color: "gray" }
+                };
+                const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.active;
+
+                return (
+                    <span className={cn(
+                        "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                        config.color === "green" && "bg-green-50 text-green-700 border-green-200",
+                        config.color === "blue" && "bg-blue-50 text-blue-700 border-blue-200",
+                        config.color === "gray" && "bg-gray-50 text-gray-700 border-gray-200"
+                    )}>
+                        {config.label}
+                    </span>
+                );
+            }
+        },
+        {
             id: "plan",
             header: "Treatment / Plan",
-            width: "20%",
+            width: "15%",
             cellRender: (row) => <div className="text-sm font-medium">{row.plan}</div>
         },
         {
             id: "notes",
-            header: "Notes",
-            width: "20%",
+            header: "Advice",
+            width: "18%",
             cellRender: (row) => <div className="text-sm italic text-gray-500">"{row.notes}"</div>
         },
         {
             id: "visit_date",
             header: "Visit Date",
-            width: "10%",
+            width: "12%",
             cellRender: () => <div className="text-sm text-gray-500">{formatDate(new Date())}</div>
         }
     ], []);
@@ -507,16 +540,10 @@ export function DiagnosisView() {
                                 }}
                             </Observer>
                         </SquareTabContent>
-                        <SquareTabContent value="previous" className="p-4">
+                        <SquareTabContent value="previous" className="p-0">
                             <Observer>
                                 {() => (
-                                    <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-visible">
-                                        <TableWithForm
-                                            columns={previousColumns}
-                                            data={store.previousDiagnoses}
-                                            compact
-                                        />
-                                    </div>
+                                    <PreviousVisitsView diagnoses={store.previousDiagnoses} />
                                 )}
                             </Observer>
                         </SquareTabContent>

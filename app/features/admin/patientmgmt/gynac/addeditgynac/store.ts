@@ -1203,17 +1203,28 @@ export class GynacAddStore {
   }
 
   get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
-    return this.activeDiagnoses.map(row => ({
-      diagnosisFollowupId: this.diagnosisFollowupIds.get(row.id) || 0,
-      patientId: this.currentPatientId,
-      visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || 0, // Extract numeric ID if possible
-      visitId: this.currentVisitId,
-      visitType: this.visitType.value,
-      initialOrigin: true, // As per requirements
-      diagnosisStatus: row.status,
-      treatment: row.plan,
-      notes: row.notes
-    }));
+    // Generate follow-up entries for ALL active diagnoses
+    // This ensures that even if user doesn't fill new fields, we still track the diagnosis
+    return this.activeDiagnoses.map(row => {
+      // Determine if this is a new follow-up entry or updating existing one
+      const existingFollowupId = this.diagnosisFollowupIds.get(row.id) || 0;
+      const isNewFollowup = existingFollowupId === 0;
+
+      return {
+        diagnosisFollowupId: existingFollowupId,
+        patientId: this.currentPatientId,
+        visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || 0,
+        visitId: this.currentVisitId,
+        visitType: this.visitType.value || "GYNAEcologicalVisit",
+        // initialOrigin: true only for the first follow-up entry
+        initialOrigin: isNewFollowup,
+        // Use NEW values if provided, otherwise use original values
+        // This ensures we always send valid data even if fields are empty
+        diagnosisStatus: row.newStatus || row.status || "CLINICAL",
+        treatment: row.newPlan || row.plan || "",
+        notes: row.newNotes || row.notes || ""
+      };
+    });
   }
 
   get medicalHistoryDataListPayload(): MedicalHistoryData[] {
