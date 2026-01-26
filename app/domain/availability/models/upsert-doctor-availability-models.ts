@@ -3,6 +3,7 @@ import type { StaffId } from "@/domain/common/types/staff-id";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
 import { BreakSlot } from "./break-slot";
+import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
 
 export type UpsertDoctorAvailabilityReqProps = {
     id: number | null;
@@ -68,31 +69,27 @@ export class UpsertDoctorAvailabilityReq {
     }
 
     toJson(): JsonObject {
-        const formatTime = (time: { hours: number; minutes: number }) => {
-            const hours = String(time.hours).padStart(2, '0');
-            const minutes = String(time.minutes).padStart(2, '0');
-            return `${hours}:${minutes}:00`;
-        };
+    
 
         return {
             doctorAvailabilityId: this.id,
             doctorId: this.userId,
             consultationType: "ONLINE",
             dayOfWeek: this.daysOfWeek.map(d => d.value.toUpperCase()),
-            startTime: formatTime(this.startTime),
-            endTime: formatTime(this.endTime),
+            startTime: formatTimeIso(this.startTime),
+            endTime:   formatTimeIso(this.endTime),
             slotDuration: this.slotDuration,
             breakSlots: this.breakSlots.flatMap(b =>
                 b.slots.map(s => ({
                     day: b.dayOfWeek.value.toUpperCase(),
-                    start: formatTime(s.startTime),
-                    end: formatTime(s.endTime)
+                    start: formatTimeIso(s.startTime),
+                    end: formatTimeIso(s.endTime)
                 }))
             ),
             bufferTime: 0,
             isRecurring: this.isRecurring,
-            effectiveFrom: `${this.effectiveFrom.getFullYear()}-${String(this.effectiveFrom.getMonth() + 1).padStart(2, '0')}-${String(this.effectiveFrom.getDate()).padStart(2, '0')}`,
-            effectiveTo: `${this.effectiveTo.getFullYear()}-${String(this.effectiveTo.getMonth() + 1).padStart(2, '0')}-${String(this.effectiveTo.getDate()).padStart(2, '0')}`,
+            effectiveFrom: formatLocalDateIso(this.effectiveFrom),
+            effectiveTo: formatLocalDateIso(this.effectiveTo),
             generateSlotsOnHolidays: this.generateSlotsOnHolidays,
             isActive: this.isActive
         };

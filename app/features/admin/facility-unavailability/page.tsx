@@ -1,5 +1,6 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
+import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
+//import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
@@ -71,8 +72,8 @@ function PageInner() {
                     if (!store.isDeleteConfirmationOpen) {
                         return null;
                     }
-                    const deleteHolidayId = store.deletingHolidayId;
-                    if (deleteHolidayId === null) {
+                    const deleteTransId = store.deletingTransId;
+                    if (deleteTransId === null) {
                         return null;
                     }
                     return (<DeleteConfirmationDialog
@@ -82,7 +83,7 @@ function PageInner() {
                         }}
                         title="Confirm Deletion"
                         description="Are you sure you want to delete this offline hours entry? This action cannot be undone."
-                        onConfirm={() => store.deleteUnavailability(deleteHolidayId)}
+                        onConfirm={() => store.deleteUnavailability(deleteTransId)}
                     />);
                 }}
             </Observer>
@@ -91,11 +92,13 @@ function PageInner() {
 }
 
 function DateCell({ item }: { item: FacilityUnavailability }) {
-    const primaryText = formatDateRange(item.startDate, item.endDate);
+    //const primaryText = formatDateRange(item.startDate, item.endDate);
+    const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+    const primaryText = isSameDay ? formatDate(item.startDate) : `${formatDate(item.startDate)} - ${formatDate(item.endDate)}`;
 
     let secondaryText = null;
     if (item.isFullDate) {
-        const isSameDay = isSameLocalDay(item.startDate, item.endDate);
+        //const isSameDay = isSameLocalDay(item.startDate, item.endDate);
         secondaryText = isSameDay ? "Full day" : "All days";
     } else if (item.startTime && item.endTime) {
         secondaryText = formatTimeRange(item.startTime, item.endTime);
@@ -124,7 +127,7 @@ function FacilityUnavailabilityTable() {
                     <DateCell item={item} />
                 </div>
             ),
-            width: { kind: "fixed", value: 260, min: 260 },
+            width: { kind: "fixed", value: 350, min: 300 },
         },
         {
             id: "reason",
@@ -139,9 +142,14 @@ function FacilityUnavailabilityTable() {
                 <ActionCell
                     actions={[
                         {
+                            label: "Edit",
+                            icon: Edit,
+                            onClick: () => store.onClickEdit(item.transId)
+                        },
+                        {
                             label: "Delete",
                             icon: Trash2,
-                            onClick: () => store.onClickDelete(item.holidayId),
+                            onClick: () => store.onClickDelete(item.transId),
                             variant: "destructive"
                         }
                     ]}

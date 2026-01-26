@@ -123,7 +123,7 @@ function DoctorUnavailabilityTable() {
                     <DateCell item={item} />
                 </div>
             ),
-            width: { kind: "fixed", value: 260, min: 260 },
+            width: { kind: "fixed", value: 350, min: 300 },
         },
         {
             id: "reason",
@@ -138,6 +138,11 @@ function DoctorUnavailabilityTable() {
                 <ActionCell
                     actions={[
                         {
+                            label: "Edit",
+                            icon: Edit,
+                            onClick: () => store.onClickEdit(item.batchId)
+                        },
+                        {
                             label: "Delete",
                             icon: Trash2,
                             onClick: () => store.onClickDelete(item.doctorId, item.batchId),
@@ -146,7 +151,7 @@ function DoctorUnavailabilityTable() {
                     ]}
                 />
             ),
-            width: { kind: "fixed", value: 80, min: 80 },
+            width: { kind: "fixed", value: 120, min: 120 },
         },
     ], [store]);
     return (
@@ -208,15 +213,17 @@ function DoctorUnavailabilityUpsertDrawer({ staffId }: { staffId: string }) {
                     }}
                 >
                     <DrawerContent className="max-w-lg!">
-                        <UpsertDoctorUnavailabilityView
-                            staffId={staffId}
-                            id={store.unavailabilityId}
-                            onClose={() => store.closeUpsertDrawer()}
-                            onSave={(id: number) => {
-                                store.closeUpsertDrawer();
-                                store.loadUnavailabilityList();
-                            }}
-                        />
+                        {store.isUpsertDrawerOpen && (
+                            <UpsertDoctorUnavailabilityView
+                                staffId={staffId}
+                                id={store.unavailabilityBatchId}
+                                onClose={() => store.closeUpsertDrawer()}
+                                onSave={(id: number) => {
+                                    store.closeUpsertDrawer();
+                                    store.loadUnavailabilityList();
+                                }}
+                            />
+                        )}
                     </DrawerContent>
                 </Drawer>
             )}

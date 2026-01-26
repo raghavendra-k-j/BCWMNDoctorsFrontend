@@ -144,7 +144,7 @@ export class UploadFileStore {
         if (file) {
             const error = validateReportFile(file);
             if (error) {
-                toast.error("please upload valid file type and size");
+                toast.error("please upload a valid file");
                 this.modalFile = null;
                 this.markTouched("file");
                 this.setErrors({ ...this.errors, file: error });

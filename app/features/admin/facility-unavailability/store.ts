@@ -14,10 +14,10 @@ export class FacilityUnavailabilityStore {
     unavailabilityListState: DataState<QueryFacilityUnavailabilityRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
-    unavailabilityHolidayId: number | null = null;
+    unavailabilityTransId: number | null = null;
 
     isDeleteConfirmationOpen: boolean = false;
-    deletingHolidayId: number | null = null;
+    deletingTransId: number | null = null;
     isDeleteInProgress: boolean = false;
 
     private debouncedLoadList: () => void;
@@ -29,7 +29,7 @@ export class FacilityUnavailabilityStore {
             pageSize: observable,
             unavailabilityListState: observable.ref,
             isUpsertDrawerOpen: observable,
-            unavailabilityHolidayId: observable,
+            unavailabilityTransId: observable,
             changeSearchQuery: action,
             changePageSize: action,
             changePage: action,
@@ -37,7 +37,7 @@ export class FacilityUnavailabilityStore {
             closeUpsertDrawer: action,
 
             isDeleteConfirmationOpen: observable,
-            deletingHolidayId: observable,
+            deletingTransId: observable,
             isDeleteInProgress: observable,
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
@@ -93,8 +93,8 @@ export class FacilityUnavailabilityStore {
         }
     }
 
-    onClickEdit(holidayId: number) {
-        this.openUpsertDrawer(holidayId);
+    onClickEdit(transId: number) {
+        this.openUpsertDrawer(transId);
     }
 
     onClickDelete(transId: number) {
@@ -102,13 +102,13 @@ export class FacilityUnavailabilityStore {
     }
 
     openDeleteConfirmation(transId: number) {
-        this.deletingHolidayId = transId;
+        this.deletingTransId = transId;
         this.isDeleteConfirmationOpen = true;
     }
 
     closeDeleteConfirmation() {
         this.isDeleteConfirmationOpen = false;
-        this.deletingHolidayId = null;
+        this.deletingTransId = null;
     }
 
     async deleteUnavailability(transId: number) {
@@ -116,19 +116,19 @@ export class FacilityUnavailabilityStore {
             runInAction(() => {
                 this.isDeleteInProgress = true;
             });
-            
+
             // Call the actual delete API
             const result = await deleteFacilityUnavailability(transId);
-            
+
             if (result.isError()) {
                 throw result.error;
             }
-            
+
             toast.success("Offline hours deleted successfully");
-            
+
             // Close the confirmation dialog
             this.closeDeleteConfirmation();
-            
+
             // Reload the list after successful deletion
             await this.loadUnavailabilityList();
         }
@@ -146,13 +146,13 @@ export class FacilityUnavailabilityStore {
         }
     }
 
-    openUpsertDrawer(holidayId: number | null = null) {
-        this.unavailabilityHolidayId = holidayId;
+    openUpsertDrawer(transId: number | null = null) {
+        this.unavailabilityTransId = transId;
         this.isUpsertDrawerOpen = true;
     }
 
     closeUpsertDrawer() {
         this.isUpsertDrawerOpen = false;
-        this.unavailabilityHolidayId = null;
+        this.unavailabilityTransId = null;
     }
 }

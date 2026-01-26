@@ -12,7 +12,7 @@ import { doctorAvailabilityJson } from "@/fakedb/doctor-availability";
 import { doctorUnavailabilityJson } from "@/fakedb/doctor-unavailability";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import {queryDoctorAvailabilitiesEndpoint,upsertDoctorAvailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
+import { queryDoctorAvailabilitiesEndpoint, upsertDoctorAvailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 
 export async function queryDoctorAvailabilities(
     req: { doctorId: string } & QueryDoctorAvailabilityReq
@@ -32,7 +32,7 @@ export async function queryDoctorAvailabilities(
         return ResEither.data(res);
     } catch (error) {
         logger.error("Error querying doctor availabilities", error);
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -43,14 +43,14 @@ export async function upsertDoctorAvailability(
     req: UpsertDoctorAvailabilityReq
 ): Promise<ResEither<AppError, number>> {
     try {
-    
+
 
         const response = await api.client.post(upsertDoctorAvailabilityEndpoint, req.toJson());
 
         //const id = response.data.id;
 
         return ResEither.data(response.data);
-    } 
+    }
     catch (error) {
         logger.error("Error saving doctor availability:", error);
         const appError = parseApiError(error);
@@ -69,7 +69,7 @@ export async function getDoctorAvailabilityById(id: number): Promise<ResEither<A
         return ResEither.data(availability);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -80,7 +80,7 @@ export async function deleteDoctorAvailability(id: number): Promise<ResEither<Ap
         return ResEither.data(undefined);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -137,7 +137,7 @@ export async function queryDoctorUnavailabilities(req: QueryDoctorUnavailability
         return ResEither.data(res);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -150,7 +150,7 @@ export async function upsertDoctorUnavailability(req: UpsertDoctorUnavailability
         return ResEither.data(id);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -166,7 +166,7 @@ export async function getDoctorUnavailabilityById(id: number): Promise<ResEither
         return ResEither.data(unavailability);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
@@ -177,7 +177,7 @@ export async function deleteDoctorUnavailability(id: number): Promise<ResEither<
         return ResEither.data(undefined);
     }
     catch (error) {
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }

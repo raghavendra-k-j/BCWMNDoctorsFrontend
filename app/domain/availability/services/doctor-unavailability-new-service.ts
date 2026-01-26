@@ -9,7 +9,7 @@ import { TimeValue } from "@/domain/common/models/time-value";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
-import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
+import { queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint } from "@/features/shared/endpoints/staff-mgmt";
 // DUMMY DATA AND SERVICES - TO BE REPLACED WITH ACTUAL API CALLS
 
 
@@ -17,7 +17,7 @@ import {queryDoctorUnavailabilitiesEndpoint, upsertDoctorUnavailabilityEndpoint 
 let nextId = 4;
 
 export async function queryDoctorUnavailabilitiesNew(
-    req:{ doctorId: string } & QueryDoctorUnavailabilityNewReq
+    req: { doctorId: string } & QueryDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, QueryDoctorUnavailabilityNewRes>> {
     try {
         const response = await api.client.get(queryDoctorUnavailabilitiesEndpoint(req.doctorId));
@@ -34,35 +34,51 @@ export async function queryDoctorUnavailabilitiesNew(
         return ResEither.data(res);
     } catch (error) {
         logger.error("Error querying doctor availabilities", error);
-        const apiError = AppError.fromAny(error);
+        const apiError = parseApiError(error);
         return ResEither.error(apiError);
     }
 }
 
-// export async function getDoctorUnavailabilityNewById(
-//     id: number
-// ): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
-//     try {
-//         // Simulate API delay
-//         await new Promise(resolve => setTimeout(resolve, 300));
+export async function getDoctorUnavailabilityNewById(
+    doctorId: string,
+    batchId: number
+): Promise<ResEither<AppError, DoctorUnavailabilityNew>> {
+    try {
+        const response = await api.client.get(`/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}`);
+        // Backend returns an array -> first element contains the details
+        const item = response.data?.[0];
+        if (!item) {
+            return ResEither.error(new AppError({ message: "Not Found", description: "Doctor unavailability not found", code: "404" }));
+        }
+        return ResEither.data(DoctorUnavailabilityNew.fromJson(item));
+    } catch (error) {
+        return ResEither.error(parseApiError(error));
+    }
+}
 
-//         const item = dummyData.find(item => item.id === id);
-//         if (!item) {
-//             return ResEither.error(AppError.fromAny(new Error(`Doctor unavailability with id ${id} not found`)));
-//         }
-//         return ResEither.data(item);
-//     } catch (error) {
-//         return ResEither.error(AppError.fromAny(error));
-//     }
-// }
+export async function updateDoctorUnavailabilityNew(
+    doctorId: string,
+    batchId: number,
+    req: UpsertDoctorUnavailabilityNewReq
+): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(`/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}/update`, req);
+        return ResEither.data(null as any);
+    }
+    catch (error) {
+        logger.error("Error updating doctor availability:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
 
 export async function upsertDoctorUnavailabilityNew(
     req: UpsertDoctorUnavailabilityNewReq
 ): Promise<ResEither<AppError, void>> {
     try {
         const response = await api.client.post(upsertDoctorUnavailabilityEndpoint, req);
-        return ResEither.data(undefined);
-    } 
+        return ResEither.data(null as any);
+    }
     catch (error) {
         logger.error("Error saving doctor availability:", error);
         const appError = parseApiError(error);
@@ -79,9 +95,9 @@ export async function deleteDoctorUnavailabilityNew(
         await api.client.post(
             `/dev/api/doctor/nonworkingdays/${doctorId}/${batchId}/cancel`
         );
-        
-        return ResEither.data(undefined);
+
+        return ResEither.data(null as any);
     } catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        return ResEither.error(parseApiError(error));
     }
 }

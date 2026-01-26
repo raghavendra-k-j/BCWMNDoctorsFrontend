@@ -211,10 +211,10 @@ export default function ProfileContent() {
               </DetailPanelHeader>
 
               <DetailPanelContent className="grid grid-cols-1 gap-4 p-4 lg:p-6">
-                <DetailPanelItem
+                {/* <DetailPanelItem
                   label={t("registered_risk_factors_label",{ns:patientMgmtNamespace})}
                   value={<div className="whitespace-pre-line">{w.regRiskFactors || "-"}</div>}
-                />
+                /> */}
 
                 <DetailPanelItem
                   label={t("comments_label",{ns:patientMgmtNamespace})}

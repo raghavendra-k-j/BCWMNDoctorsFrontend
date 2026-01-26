@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { useFacilityUnavailabilityStore } from "./context";
 import { UpsertFacilityUnavailabilityContext, useUpsertFacilityUnavailabilityStore } from "./upsert-context";
 import { UpsertFacilityUnavailabilityStore } from "./upsert-store";
+import { logger } from "@/core/utils/logger";
 
 export type UpsertFacilityUnavailabilityViewProps = {
     id: number | null;
@@ -24,6 +25,7 @@ export type UpsertFacilityUnavailabilityViewProps = {
 
 export function UpsertFacilityUnavailabilityView(props: UpsertFacilityUnavailabilityViewProps) {
     const store = useRef<UpsertFacilityUnavailabilityStore | null>(null);
+    logger.debug("Rendering UpsertFacilityUnavailabilityView", { id: props.id });
     if (!store.current) {
         store.current = new UpsertFacilityUnavailabilityStore({
             id: props.id,
@@ -82,14 +84,16 @@ export function FacilityUnavailabilityUpsertDrawer() {
                     }}
                 >
                     <DrawerContent className="!max-w-lg">
-                        <UpsertFacilityUnavailabilityView
-                            id={store.unavailabilityHolidayId}
-                            onClose={() => store.closeUpsertDrawer()}
-                            onSave={(id: number) => {
-                                store.closeUpsertDrawer();
-                                store.loadUnavailabilityList();
-                            }}
-                        />
+                        {store.isUpsertDrawerOpen && (
+                            <UpsertFacilityUnavailabilityView
+                                id={store.unavailabilityTransId}
+                                onClose={() => store.closeUpsertDrawer()}
+                                onSave={(id: number) => {
+                                    store.closeUpsertDrawer();
+                                    store.loadUnavailabilityList();
+                                }}
+                            />
+                        )}
                     </DrawerContent>
                 </Drawer>
             )}

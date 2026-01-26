@@ -152,7 +152,7 @@ function MedicalInformationView() {
             <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
                 <FormDataItem label={t('field_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.bloodGroup?.label} className="lg:col-span-4" />
                 <FormDataItem label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })} value={patientDetails.menstrualCycle?.label} className="lg:col-span-4" />
-                <FormDataItem label={t('field_risk_factors_label', { ns: patientManagementNamespace })} value={patientDetails.riskFactors} className="lg:col-span-4 xl:col-start-1" />
+                {/* <FormDataItem label={t('field_risk_factors_label', { ns: patientManagementNamespace })} value={patientDetails.riskFactors} className="lg:col-span-4 xl:col-start-1" /> */}
                 {/* <FormDataItem label={t('field_plan_of_management_label', { ns: patientManagementNamespace })} value={patientDetails.planOfManagement} className="lg:col-span-4" /> */}
                 <FormDataItem label={t('field_basic_comments_label', { ns: patientManagementNamespace })} value={patientDetails.basicComments} className="lg:col-span-4" />
                 {/* <FormDataItem label={t('field_consultant_incharge_label', { ns: patientManagementNamespace })} value={patientDetails.consultantIncharge} className="lg:col-span-12" /> */}
