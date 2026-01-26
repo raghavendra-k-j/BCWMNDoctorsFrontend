@@ -3,7 +3,12 @@
     "rootPage": "Appointments"
   },
   "apptsList": {
-    "pageTitle": "Online Appointments"
+    "pageTitle": "Online Appointments",
+    "myApptsPageTitle": "My Appointments",
+    "allApptsPageTitle": "All Appointments",
+    "searchPlaceholder": "Search appointments...",
+    "noDataDescription": "No appointments found.",
+    "noResultsDescription": "No appointments match your search or filters."
   },
   "apptDetails": {
     "pageTitle": "Appointment Details"
@@ -290,6 +295,43 @@
     },
     "errors": {
       "loadFailed": "Failed to load cancellation details. Please try again."
+    }
+  },
+  "apptListTable": {
+    "id": "Appointment ID",
+    "patientName": "Patient Name",
+    "doctorName": "Doctor Name",
+    "appointmentDate": "Appointment Date",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "reports": "Reports",
+    "status": "Status",
+    "paymentStatus": "Payment Status",
+    "createdAt": "Created Date",
+    "actions": "",
+    "actionView": "View",
+    "actionCancel": "Cancel",
+    "actionReschedule": "Reschedule",
+    "actionUploadReports": "Upload Reports"
+  },
+  "list": {
+    "status": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "actions": {
+      "view": "View",
+      "upload": {
+        "reports": "Upload Reports"
+      }
+    },
+    "columns": {
+      "medical": {
+        "records": "Medical Records"
+      },
+      "reports": {
+        "uploaded": "Reports Uploaded"
+      }
     }
   }
 }

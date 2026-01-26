@@ -49,7 +49,7 @@ function DataTableInner<T = any>() {
     return (
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
-                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs">
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs text-xs font-normal">
                     <TableRow>
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);
@@ -116,7 +116,7 @@ function DataTableInner<T = any>() {
 function DataTableSpanRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
     return (
         <TableRow>
-            <TableCell colSpan={colSpan}>
+            <TableCell colSpan={colSpan} className="text-sm">
                 {children}
             </TableCell>
         </TableRow>
@@ -171,6 +171,7 @@ function MainTableBody<T = any>() {
                                 <TableCell
                                     key={col.id}
                                     style={combinedStyles}
+                                    className="text-sm"
                                 >
                                     {col.cellRenderFn(row) ?? store.nullValueRenderer()}
                                 </TableCell>

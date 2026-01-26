@@ -7,7 +7,7 @@ export const adminAppointmentRoutes = [
     route("calendar", "./features/admin/apptmgmt/calendar/page.tsx", {
         id: "appointments-calendar",
     }),
-    route("appointments", "./features/admin/apptmgmt/all-appts/page.tsx", {
+    route("appointments", "./features/admin/apptmgmt/appt-list/page.tsx", {
         id: "appointments-list",
     }),
     route("appointments/:apptId", "./features/admin/apptmgmt/details/view.tsx", {
