@@ -28,7 +28,7 @@ export class DoctorUnavailabilityNew {
     public readonly startTime: TimeValue | null;
     public readonly endTime: TimeValue | null;
     public readonly description: string | null;
-  
+
 
     constructor(props: DoctorUnavailabilityNewProps) {
         this.batchId = props.batchId;
@@ -41,23 +41,22 @@ export class DoctorUnavailabilityNew {
         this.startTime = props.startTime;
         this.endTime = props.endTime;
         this.description = props.description;
-    
+
     }
 
-    static fromJson(json: JsonObject): DoctorUnavailabilityNew {
+    static fromJson(json: any): DoctorUnavailabilityNew {
         return new DoctorUnavailabilityNew({
             // Map backend fields to frontend fields
             doctorId: json.doctorId,
             batchId: json.batchId,
-            userId: json.doctorId,
+            userId: String(json.doctorId),
             reason: json.reason || "",
-            startDate: new Date(json.fromDate),
-            endDate: new Date(json.toDate),
-            isFullDate: json.fullDay !== null ? json.fullDay : true,
-            startTime: json.fromTime ? TimeValue.from24Format(json.fromTime) : null,
-            endTime: json.toTime ? TimeValue.from24Format(json.toTime) : null,
+            startDate: new Date(json.leaveFromDate || json.fromDate),
+            endDate: new Date(json.leaveToDate || json.toDate),
+            isFullDate: json.isFullDay ?? json.fullDay ?? true,
+            startTime: json.fromTime && json.fromTime !== 'string' ? TimeValue.from24Format(json.fromTime) : null,
+            endTime: json.toTime && json.toTime !== 'string' ? TimeValue.from24Format(json.toTime) : null,
             description: json.description || null,
-
         });
     }
 }

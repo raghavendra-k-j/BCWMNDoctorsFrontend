@@ -13,6 +13,7 @@ export interface ReportFormFields {
   facilityName: string;
   isEditMode: boolean;
   file: File | null;
+  isExistingFileRemoved?: boolean;
 }
 
 export interface ReportFormErrors {
@@ -67,17 +68,17 @@ export function validateDateOfTest(dateStr: string): string | null {
 /** Validate facility name - real-time validation */
 export function validateFacilityName(name: string): string | null {
   const trimmed = name.trim();
-  
+
   if (!trimmed) return "Facility name is required.";
-  
+
   if (trimmed.length < 2) {
     return "Facility name must be at least 2 characters.";
   }
-  
+
   if (trimmed.length > 100) {
     return "Facility name cannot exceed 100 characters.";
   }
-  
+
   return null;
 }
 
@@ -109,8 +110,10 @@ export function validateReportForm(fields: ReportFormFields): ReportFormErrors {
   const facilityError = validateFacilityName(fields.facilityName);
   if (facilityError) errors.facilityName = facilityError;
 
-  if (!fields.isEditMode && !fields.file) {
-    errors.file = "Please upload a report file.";
+  if (!fields.file) {
+    if (!fields.isEditMode || fields.isExistingFileRemoved) {
+      errors.file = "Please upload a report file.";
+    }
   }
 
   if (fields.file) {

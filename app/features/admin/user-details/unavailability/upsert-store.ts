@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
-import {  upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import { upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { TimeValue } from "@/domain/common/models/time-value";
 import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/doctor-unavailability-new-validations";
@@ -89,7 +89,7 @@ export class UpsertDoctorUnavailabilityStore {
         this.form.register("startTime", this.startTime, {
             isActive: () => !this.isFullDate
         });
-        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay);
+        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay, this.startDate.value);
 
         this.form.register("endTime", this.endTime, {
             isActive: () => !this.isFullDate
@@ -110,6 +110,35 @@ export class UpsertDoctorUnavailabilityStore {
                 }
             },
             { fireImmediately: true }
+        );
+
+        reaction(
+            () => this.startDate.value,
+            () => {
+                if (this.endDate.error) this.endDate.validate();
+                if (this.startTime.error || this.startDate.value) this.startTime.validate();
+            }
+        );
+
+        reaction(
+            () => this.endDate.value,
+            () => {
+                if (this.startDate.error) this.startDate.validate();
+            }
+        );
+
+        reaction(
+            () => this.startTime.value,
+            () => {
+                if (this.endTime.error) this.endTime.validate();
+            }
+        );
+
+        reaction(
+            () => this.endTime.value,
+            () => {
+                if (this.startTime.error) this.startTime.validate();
+            }
         );
     }
 
@@ -177,43 +206,44 @@ export class UpsertDoctorUnavailabilityStore {
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
-            
+
             const upsertRequest = new UpsertDoctorUnavailabilityNewReq({
-                id: this.id,
+                id: 0, // For new records, or if we have a separate ID we should use it. 
+                batchId: this.id, // Current item ID is the batchId
                 doctorId: this.staffId,
                 reason: this.reason.value,
                 leaveFromDate: this.startDate.value!,
                 leaveToDate: this.endDate.value!,
                 isFullDay: this.isFullDate,
                 fromTime: this.isFullDate ? null : this.startTime.value,
-                toTime: this.isFullDate ? null : this.endTime.value, 
+                toTime: this.isFullDate ? null : this.endTime.value,
                 description: this.description.value || null
             });
-            
+
             console.log('upsertRequest:', upsertRequest);
             console.log('upsertRequest.doctorId:', upsertRequest.doctorId);
-            
+
             const savedId = (await upsertDoctorUnavailabilityNew(upsertRequest));
-            if(savedId.isError()) {
+            if (savedId.isError()) {
                 throw savedId.error;
             }
 
-            
+
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
-            
+
             toast.success("Unavailability saved successfully.");
             this.onSave(0);
         }
         catch (error) {
             logger.error("Failed to submit doctor unavailability form", error);
             const appError = toAppError(error);
-            
+
             runInAction(() => {
                 this.saveState = DataState.error(appError);
             });
-            
+
             toast.error(appError.message, {
                 description: appError.description
             });

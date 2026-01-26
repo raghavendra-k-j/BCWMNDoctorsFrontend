@@ -83,7 +83,7 @@ export function FacilityUnavailabilityUpsertDrawer() {
                 >
                     <DrawerContent className="!max-w-lg">
                         <UpsertFacilityUnavailabilityView
-                            id={store. unavailabilityHolidayId}
+                            id={store.unavailabilityHolidayId}
                             onClose={() => store.closeUpsertDrawer()}
                             onSave={(id: number) => {
                                 store.closeUpsertDrawer();
@@ -150,7 +150,7 @@ function UpsertForm() {
                     if (!store.fromDate.value || !store.toDate.value) {
                         return null;
                     }
-                    return (<>
+                    return (
                         <div className="space-y-3">
                             <RadioGroup
                                 value={store.isFullDate ? 'full' : 'custom'}
@@ -168,26 +168,32 @@ function UpsertForm() {
                                     label="Specific hours"
                                 />
                             </RadioGroup>
-                            {store.fromDate.value && store.toDate.value && !store.isFullDate && (<div className="grid grid-cols-2 gap-4">
-                                <TimeField
-                                    label="From Time"
-                                    field={store.startTime}
-                                />
-                                <TimeField
-                                    label="To Time"
-                                    field={store.endTime}
-                                />
-                            </div>)}
+
+                            <Observer>
+                                {() => (!store.isFullDate ? (
+                                    <div className="grid grid-cols-2 gap-4 pt-2">
+                                        <TimeField
+                                            label="From Time"
+                                            field={store.startTime}
+                                        />
+                                        <TimeField
+                                            label="To Time"
+                                            field={store.endTime}
+                                        />
+                                    </div>
+                                ) : null)}
+                            </Observer>
                         </div>
-                        <TextAreaField
-                            label="Additional Notes (Optional)"
-                            field={store.description}
-                            placeholder="Add any additional information"
-                            rows={2}
-                        />
-                    </>);
+                    );
                 }}
             </Observer>
+
+            <TextAreaField
+                label="Additional Notes (Optional)"
+                field={store.description}
+                placeholder="Add any additional information"
+                rows={2}
+            />
         </div>
     );
 }

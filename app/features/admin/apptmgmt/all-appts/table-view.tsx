@@ -100,7 +100,7 @@ export function ApptsListTable() {
                         onClick: () => { store.navigateToAppointmentDetails(appt.apptId) }
                     }
                 ];
-                if (canManagePatientRecords(store.actor)) {
+                if (canManagePatientRecords(store.actor)&& appt.status.isConfirmed) {
                     actions.push({
                         label: t("list.actions.upload.reports", { ns: apptMgmtOldNamespace }),
                         icon: UploadCloud,
