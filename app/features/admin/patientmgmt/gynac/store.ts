@@ -48,6 +48,8 @@ export class VisitListStore {
 
   showPrintView: boolean = false;
   printData: VisitItem[] = [];
+  viewData: any | null = null;
+  showViewPage: boolean = false;
   currentPatientId: string = "";
   sessionStore: SessionStore;
 
@@ -72,6 +74,8 @@ export class VisitListStore {
       isWomanActive: observable,
       showPrintView: observable,
       printData: observable,
+      viewData: observable,
+      showViewPage: observable,
       changeSearchQuery: action,
       changePageSize: action,
       changePage: action,
@@ -87,7 +91,9 @@ export class VisitListStore {
       selectAllItems: action,
       clearSelection: action,
       openPrintView: action,
-      closePrintView: action
+      closePrintView: action,
+      viewVisit: action,
+      closeView: action
     });
 
     this.debouncedLoadAppointments = debounce({
@@ -211,6 +217,36 @@ export class VisitListStore {
   closePrintView() {
     this.showPrintView = false;
     this.printData = [];
+  }
+
+  //  async viewVisit(id: number) {
+  //   console.log("viewVisit called for ID:", id, "PatientID:", this.currentPatientId);
+  //   if (!this.currentPatientId) {
+  //     console.warn("viewVisit ignored: No currentPatientId");
+  //     return;
+  //   }
+  async viewVisit(id: number) {
+    if (!this.currentPatientId) return;
+
+    try {
+      const result = await GynacService.getVisitDetails(this.currentPatientId, id.toString());
+
+      if (result.isData()) {
+        runInAction(() => {
+          this.viewData = result.getData();
+          this.showViewPage = true;
+        });
+      } else {
+        console.error("Failed to fetch visit details for view", result.getError());
+      }
+    } catch (error) {
+      console.error("View error", error);
+    }
+  }
+
+  closeView() {
+    this.showViewPage = false;
+    this.viewData = null;
   }
 
   async printSingleVisit(id: number) {

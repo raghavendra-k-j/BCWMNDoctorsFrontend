@@ -12,12 +12,14 @@ import {
 } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Edit, Printer } from "lucide-react";
+import { Edit, Printer, Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { DataState } from "@/ui/utils/data-state";
 import { Button } from "@/ui/components/button";
+
+import { ViewPatientDetails } from "./view-patient";
 
 // Define the shape of a VisitItem (duplicated from store for now to avoid circular deps if store imports this, 
 // strictly it should be in a shared types file)
@@ -50,6 +52,10 @@ export interface IVisitTableStore {
     loadAppointments: () => void;
     changePage: (page: number) => void;
     changePageSize: (size: number) => void;
+    viewVisit: (id: number) => void;
+    closeView: () => void;
+    viewData: any;
+    showViewPage: boolean;
 }
 
 interface VisitTableProps {
@@ -167,18 +173,29 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                                         onClick: () => onEdit(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
+                                    // Only show View if mode is patient
+                                    ...(mode === "patient" ? [{
+                                        label: "View",
+                                        icon: Eye,
+                                        onClick: () => store.viewVisit(anc.id),
+                                        disabled: store.selectedItems.size > 0,
+                                    }] : []),
+
+
                                     {
                                         label: "Print",
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     },
-                                    {
+                                    // Only show Edit if mode is admin and onEdit is provided
+                                    ...(mode === "admin" && onEdit ? [{
                                         label: "Follw-up",
-                                        icon: Printer,
-                                        onClick: () => store.printSingleVisit(anc.id),
+                                        icon: Edit,
+                                        onClick: () => onEdit(anc.id),
                                         disabled: store.selectedItems.size > 0,
-                                    },
+                                    }] : []),
+
                                 ]}
                             />
                         )}
@@ -192,60 +209,75 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
     );
 
     return (
-        <>
-            <DataTable
-                columns={columns}
-                isInit={() => store.appointmentsState.isInit}
-                isLoading={() => store.appointmentsState.isLoading}
-                isError={() => store.appointmentsState.isError}
-                isLoaded={() => store.appointmentsState.isLoaded}
-                getError={() => store.appointmentsState.error as any}
-                getData={() => store.paginatedAppointments}
-                errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+        <Observer>
+            {() => {
+                if (store.showViewPage && store.viewData && mode === "patient") {
                     return (
-                        <DataTableError
-                            message={appError.message}
-                            description={appError.description}
-                            retryOptions={{ onRetry: () => store.loadAppointments() }}
+                        <ViewPatientDetails
+                            data={store.viewData}
+                            onBack={() => store.closeView()}
                         />
                     );
-                }}
-                emptyRenderFn={() => (
-                    <DataTableEmpty description="No appointments found" />
-                )}
-            />
-            <Observer>
-                {() =>
-                    store.appointmentsState.isLoaded ? (
-                        <DataTableFooter
-                            currentPage={store.currentPage}
-                            pageSize={store.pageSize}
-                            totalItems={store.totalItems}
-                            onPageChange={(page) => store.changePage(page)}
-                            onPageSizeChange={(size) => store.changePageSize(size)}
-                        />
-                    ) : null
                 }
-            </Observer>
 
-            {/* Preview Modal */}
-            {modalData && (
-                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
-                        <h2 className="text-lg font-bold mb-3">{modalData.title}</h2>
-                        <p className="text-gray-700 mb-6 whitespace-pre-wrap">{modalData.content}</p>
-                        <div className="flex justify-end">
-                            <Button
-                                onClick={() => setModalData(null)}
-                                variant="outline"
-                            >
-                                Close
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </>
+                return (
+                    <>
+                        <DataTable
+                            columns={columns}
+                            isInit={() => store.appointmentsState.isInit}
+                            isLoading={() => store.appointmentsState.isLoading}
+                            isError={() => store.appointmentsState.isError}
+                            isLoaded={() => store.appointmentsState.isLoaded}
+                            getError={() => store.appointmentsState.error as any}
+                            getData={() => store.paginatedAppointments}
+                            errorRenderFn={(error) => {
+                                const appError = AppError.fromAny(error);
+                                return (
+                                    <DataTableError
+                                        message={appError.message}
+                                        description={appError.description}
+                                        retryOptions={{ onRetry: () => store.loadAppointments() }}
+                                    />
+                                );
+                            }}
+                            emptyRenderFn={() => (
+                                <DataTableEmpty description="No appointments found" />
+                            )}
+                        />
+                        <Observer>
+                            {() =>
+                                store.appointmentsState.isLoaded ? (
+                                    <DataTableFooter
+                                        currentPage={store.currentPage}
+                                        pageSize={store.pageSize}
+                                        totalItems={store.totalItems}
+                                        onPageChange={(page) => store.changePage(page)}
+                                        onPageSizeChange={(size) => store.changePageSize(size)}
+                                    />
+                                ) : null
+                            }
+                        </Observer>
+
+                        {/* Preview Modal */}
+                        {modalData && (
+                            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+                                <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+                                    <h2 className="text-lg font-bold mb-3">{modalData.title}</h2>
+                                    <p className="text-gray-700 mb-6 whitespace-pre-wrap">{modalData.content}</p>
+                                    <div className="flex justify-end">
+                                        <Button
+                                            onClick={() => setModalData(null)}
+                                            variant="outline"
+                                        >
+                                            Close
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </>
+                );
+            }}
+        </Observer>
     );
 }
