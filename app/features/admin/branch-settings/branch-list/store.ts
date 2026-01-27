@@ -1,175 +1,150 @@
-// import { action, makeObservable, observable, runInAction } from "mobx";
-// import { createContext, useContext } from "react";
-// import type { TFunction } from "i18next";
-// import type { NavigateFunction } from "react-router";
-// import { DataState } from "@/ui/utils/data-state";
-// import { getFacilitiesDummy, deleteFacility } from "@/domain/branch-management/services/facility-service";
-// import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
-// import { adminFacilitySettings, facilityView } from "@/features/shared/routes/admin-routes";
-// import { logger } from "@/core/utils/logger";
-// import { AppError } from "@/core/error/app-error";
-// import { toast } from "@/ui/components/toast";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { TFunction } from "i18next";
+import type { NavigateFunction } from "react-router";
+import { DataState } from "@/ui/utils/data-state";
+import { getBranchList, deleteBranch } from "@/domain/branch-management/services/facility-service";
+import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
+import { branchUpdate } from "@/features/shared/routes/admin-routes";
+import { logger } from "@/core/utils/logger";
+import { AppError } from "@/core/error/app-error";
+import { toast } from "@/ui/components/toast";
 
-// export class FacilityListPageStore {
-//   t: TFunction;
-//   navigate: NavigateFunction;
+export class BranchListPageStore {
+    t: TFunction;
+    navigate: NavigateFunction;
 
-//   // Search / Filters / Pagination
-//   searchQuery: string = "";
-//   currentPage = 1;
-//   pageSize = 10;
-//   totalItems = 0;
-//   statusFilter: boolean | null = null;
-//   typeFilter: string | null = null;
-//   cityFilter: string | null = null;
+    // Pagination
+    currentPage = 1;
+    pageSize = 10;
+    totalItems = 0;
 
-//   facilityListState: DataState<FacilityListItem[]> = DataState.init();
+    branchListState: DataState<FacilityListItem[]> = DataState.init();
 
-//   // Delete state
-//   isDeleteConfirmationOpen: boolean = false;
-//   deletingFacilityId: string | null = null;
-//   isDeleteInProgress: boolean = false;
+    // Delete state
+    isDeleteConfirmationOpen: boolean = false;
+    deletingBranchId: string | null = null;
+    deletingFacilityId: string | null = null;
+    isDeleteInProgress: boolean = false;
 
-//   constructor({ t, navigate }: { t: TFunction; navigate: NavigateFunction }) {
-//     this.t = t;
-//     this.navigate = navigate;
+    constructor({ t, navigate }: { t: TFunction; navigate: NavigateFunction }) {
+        this.t = t;
+        this.navigate = navigate;
 
-//     makeObservable(this, {
-//       currentPage: observable,
-//       pageSize: observable,
-//       totalItems: observable,
-//       // filters
-//       searchQuery: observable,
-//       statusFilter: observable,
-//       typeFilter: observable,
-//       cityFilter: observable,
-//       facilityListState: observable.ref,
-//       // delete
-//       isDeleteConfirmationOpen: observable,
-//       deletingFacilityId: observable,
-//       isDeleteInProgress: observable,
-//       changePage: action,
-//       changePageSize: action,
-//       updateFiltersWithoutLoad: action,
-//       applyFilters: action,
-//       openDeleteConfirmation: action,
-//       closeDeleteConfirmation: action,
-//     });
-//   }
+        makeObservable(this, {
+            currentPage: observable,
+            pageSize: observable,
+            totalItems: observable,
+            branchListState: observable.ref,
+            // delete
+            isDeleteConfirmationOpen: observable,
+            deletingBranchId: observable,
+            deletingFacilityId: observable,
+            isDeleteInProgress: observable,
+            changePage: action,
+            changePageSize: action,
+            openDeleteConfirmation: action,
+            closeDeleteConfirmation: action,
+        });
+    }
 
-//   get facilities() {
-//     return this.facilityListState.value || [];
-//   }
+    get branches() {
+        return this.branchListState.value || [];
+    }
 
-//   async loadFacilities() {
-//     runInAction(() => {
-//       this.facilityListState = DataState.loading();
-//     });
-//     const res = await getFacilitiesDummy(this.currentPage, this.pageSize, {
-//       searchQuery: this.searchQuery,
-//       statusFilter: this.statusFilter,
-//       typeFilter: this.typeFilter,
-//       cityFilter: this.cityFilter,
-//     });
+    async loadBranches() {
+        runInAction(() => {
+            this.branchListState = DataState.loading();
+        });
+        // For now using facilityId 1 as per user's example
+        const res = await getBranchList(1, this.currentPage, this.pageSize);
 
-//     runInAction(() => {
-//       if (res.isError()) {
-//         this.facilityListState = DataState.error(res.getError());
-//         this.totalItems = 0;
-//         return;
-//       }
+        runInAction(() => {
+            if (res.isError()) {
+                this.branchListState = DataState.error(res.getError());
+                this.totalItems = 0;
+                return;
+            }
 
-//       const data = res.getData();
-//       this.facilityListState = DataState.data(data.items);
-//       this.totalItems = data.total;
-//     });
-//   }
+            const data = res.getData();
+            this.branchListState = DataState.data(data.items);
+            this.totalItems = data.total;
+        });
+    }
 
-//   changePage(page: number) {
-//     this.currentPage = page;
-//     this.loadFacilities();
-//   }
+    changePage(page: number) {
+        this.currentPage = page;
+        this.loadBranches();
+    }
 
-//   changePageSize(size: number) {
-//     this.pageSize = size;
-//     this.currentPage = 1;
-//     this.loadFacilities();
-//   }
+    changePageSize(size: number) {
+        this.pageSize = size;
+        this.currentPage = 1;
+        this.loadBranches();
+    }
 
-//   // Batch update filters without triggering load
-//   updateFiltersWithoutLoad(updates: { 
-//     searchQuery?: string; 
-//     statusFilter?: boolean | null; 
-//     typeFilter?: string | null; 
-//     cityFilter?: string | null 
-//   }) {
-//     if (updates.searchQuery !== undefined) this.searchQuery = updates.searchQuery;
-//     if (updates.statusFilter !== undefined) this.statusFilter = updates.statusFilter;
-//     if (updates.typeFilter !== undefined) this.typeFilter = updates.typeFilter;
-//     if (updates.cityFilter !== undefined) this.cityFilter = updates.cityFilter;
-//   }
+    navigateToEdit(facilityId: number, branchId: number) {
+        this.navigate(branchUpdate(facilityId.toString(), branchId.toString()));
+    }
 
-//   applyFilters() {
-//     this.currentPage = 1;
-//     this.loadFacilities();
-//   }
+    onClickDelete(facilityId: number, branchId: number) {
+        this.openDeleteConfirmation(facilityId.toString(), branchId.toString());
+    }
 
-//   navigateToDetails(facilityId: string) {
-//     this.navigate(facilityView(facilityId));
-//   }
+    openDeleteConfirmation(facilityId: string, branchId: string) {
+        this.deletingFacilityId = facilityId;
+        this.deletingBranchId = branchId;
+        this.isDeleteConfirmationOpen = true;
+    }
 
-//   onClickDelete(facilityId: string) {
-//     this.openDeleteConfirmation(facilityId);
-//   }
+    closeDeleteConfirmation() {
+        this.isDeleteConfirmationOpen = false;
+        this.deletingBranchId = null;
+        this.deletingFacilityId = null;
+    }
 
-//   openDeleteConfirmation(facilityId: string) {
-//     this.deletingFacilityId = facilityId;
-//     this.isDeleteConfirmationOpen = true;
-//   }
+    async deleteBranchAction() {
+        if (!this.deletingBranchId || !this.deletingFacilityId) {
+            logger.error("Attempted to delete without deletingBranchId or deletingFacilityId set");
+            return;
+        }
 
-//   closeDeleteConfirmation() {
-//     this.isDeleteConfirmationOpen = false;
-//     this.deletingFacilityId = null;
-//   }
+        try {
+            runInAction(() => {
+                this.isDeleteInProgress = true;
+            });
 
-//   async deleteFacility(facilityId: string) {
-//     if (!this.deletingFacilityId) {
-//       logger.error("Attempted to delete without deletingFacilityId set");
-//       return;
-//     }
+            const res = await deleteBranch(
+                this.deletingFacilityId,
+                this.deletingBranchId,
+                "Branch deleted by admin"
+            );
 
-//     try {
-//       runInAction(() => {
-//         this.isDeleteInProgress = true;
-//       });
+            if (res.isError()) {
+                throw res.getError();
+            }
 
-//       const res = await deleteFacility(facilityId);
+            toast.success("Branch deleted successfully");
+            this.closeDeleteConfirmation();
+            await this.loadBranches();
+        } catch (error) {
+            logger.error("Failed to delete branch", error);
+            const appError = AppError.fromAny(error);
+            toast.error(appError.message, {
+                description: appError.description,
+            });
+        } finally {
+            runInAction(() => {
+                this.isDeleteInProgress = false;
+            });
+        }
+    }
+}
 
-//       if (res.isError()) {
-//         throw res.getError();
-//       }
-
-//       toast.success("Facility deleted successfully");
-//       this.closeDeleteConfirmation();
-//       await this.loadFacilities();
-//     } catch (error) {
-//       logger.error("Failed to delete facility", error);
-//       const appError = AppError.fromAny(error);
-//       toast.error(appError.message, {
-//         description: appError.description,
-//       });
-//     } finally {
-//       runInAction(() => {
-//         this.isDeleteInProgress = false;
-//       });
-//     }
-//   }
-// }
-
-// /* Context */
-// export const FacilityListContext = createContext<FacilityListPageStore | null>(null);
-// export const useFacilityListStore = () => {
-//   const store = useContext(FacilityListContext);
-//   if (!store) throw new Error("useFacilityListStore must be used within provider");
-//   return store;
-// };
+/* Context */
+export const BranchListContext = createContext<BranchListPageStore | null>(null);
+export const useBranchListStore = () => {
+    const store = useContext(BranchListContext);
+    if (!store) throw new Error("useBranchListStore must be used within provider");
+    return store;
+};

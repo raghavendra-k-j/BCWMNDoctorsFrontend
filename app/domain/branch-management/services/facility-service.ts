@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { parseFacilityDetails, type FacilityDetails, } from "@/domain/facilitymgmt/models/facility-details";
 import type { FacilityUpdateReq } from "@/domain/branch-management/models/facility-upsert-models";
-import {createBranchEndpoint, deleteFacilityEndpoint, getbranchDetailsEndpoint, getFacilitiesEndpoint, getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint } from "@/features/shared/endpoints/facility-mgmt";
+import { createBranchEndpoint, deleteFacilityEndpoint, getbranchDetailsEndpoint, getFacilitiesEndpoint, getFacilityDetailsEndpoint, updateFacilityDetailsEndpoint, updateFacilityLogoEndpoint, getBranchListByFacilityIdEndpoint, getBranchDetailsEndpoint, updateBranchEndpoint, updateBranchLogoEndpoint, deleteBranchEndpoint } from "@/features/shared/endpoints/facility-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parseFacilityType, type FacilityType } from "../models/facility-type";
@@ -103,10 +103,12 @@ type FacilitySearchResponse = {
   last: boolean;
 };
 
-export async function getFacilitiesDummy(): Promise<ResEither<AppError, { items: FacilityListItem[]; total: number }>> {
+
+export async function getBranchList(facilityId: number | string, page: number, size: number): Promise<ResEither<AppError, { items: FacilityListItem[]; total: number }>> {
   try {
     const response = await api.client.post<FacilitySearchResponse>(
-      getbranchDetailsEndpoint,
+      getBranchListByFacilityIdEndpoint(facilityId),
+      { page: page - 1, size } // API is 0-indexed
     );
 
     return ResEither.data({
@@ -114,7 +116,7 @@ export async function getFacilitiesDummy(): Promise<ResEither<AppError, { items:
       total: response.data.totalElements,
     });
   } catch (error) {
-    logger.error("Error fetching facilities:", error);
+    logger.error("Error fetching branches:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }
@@ -134,5 +136,85 @@ export async function deleteFacility(
   catch (error) {
     const apiError = AppError.fromAny(error);
     return ResEither.error(apiError);
+  }
+}
+
+// Get branch details by facilityId and branchId
+export async function getBranchById(
+  facilityId: number | string,
+  branchId: number | string
+): Promise<ResEither<AppError, FacilityListItem>> {
+  try {
+    const response = await api.client.get(
+      getBranchDetailsEndpoint(facilityId, branchId)
+    );
+    return ResEither.data(response.data);
+  } catch (error) {
+    logger.error("Error fetching branch details:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
+// Update branch details
+export async function updateBranch(
+  facilityId: number | string,
+  branchId: number | string,
+  req: FacilityUpdateReq
+): Promise<ResEither<AppError, FacilityListItem>> {
+  try {
+    const response = await api.client.post(
+      updateBranchEndpoint(facilityId, branchId),
+      req
+    );
+    return ResEither.data(response.data);
+  } catch (error) {
+    logger.error("Error updating branch:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
+// Upload branch logo
+export async function uploadBranchLogo(
+  facilityId: number | string,
+  branchId: number | string,
+  logoFile: File | null
+): Promise<ResEither<AppError, FacilityListItem>> {
+  try {
+    const formData = new FormData();
+    if (logoFile) {
+      formData.append('file', logoFile);
+    }
+    const endpoint = updateBranchLogoEndpoint(facilityId, branchId);
+    const response = await api.client.post(endpoint, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return ResEither.data(response.data);
+  } catch (error) {
+    logger.error("Error uploading branch logo:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
+  }
+}
+
+// Delete branch with reason
+export async function deleteBranch(
+  facilityId: number | string,
+  branchId: number | string,
+  reason: string
+): Promise<ResEither<AppError, void>> {
+  try {
+    await api.client.post(
+      deleteBranchEndpoint(facilityId, branchId),
+      { reason }
+    );
+    return ResEither.data(undefined);
+  } catch (error) {
+    logger.error("Error deleting branch:", error);
+    const appError = parseApiError(error);
+    return ResEither.error(appError);
   }
 }

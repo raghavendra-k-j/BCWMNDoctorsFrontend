@@ -451,6 +451,15 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}   
                                 />
                             )}
+                            {canViewFacilitySettings && (
+                                <MenuItem
+                                    to={branchList}
+                                    label= {t("navmenu.all-branches")}
+                                    icon={Settings}
+                                    iconColor="settings"
+                                    isCollapsed={isCollapsed}   
+                                />
+                            )}
                             
                             {canViewFacilitySettings && (
                                 <MenuItem

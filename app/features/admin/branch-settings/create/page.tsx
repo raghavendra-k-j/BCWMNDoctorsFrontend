@@ -42,12 +42,12 @@ export default function FacilityCreatePage() {
         <AdminPageHeaderBar>
           <AdminTitleGroup>
             <AdminPageCrumb
-                                    title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
-                                    variant="inactive"
-                                    to={branchList}
-                                    icon={Building2}
-                                />
-                                <AdminPageCrumbSeparator />
+              title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
+              variant="inactive"
+              to={branchList}
+              icon={Building2}
+            />
+            <AdminPageCrumbSeparator />
             <AdminPageCrumb title="New Branch" variant="active"
               icon={Building} />
           </AdminTitleGroup>

@@ -181,6 +181,7 @@ const adminFacilityRoutes = [
 const adminBranchRoutes = [
     route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
     route("branch-list", "./features/admin/branch-settings/branch-list/page.tsx"),
+    route("branch-update/:facilityId/:branchId", "./features/admin/branch-settings/update/page.tsx"),
 ]
 const adminMasterDataRoutes = [
     route("master-data/medical-history", "./features/admin/mastermgmt/medical-history/page.tsx"),

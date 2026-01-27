@@ -14,6 +14,8 @@ export const FacilityUpdateReqSchema = z.object({
     branchContactNumber: z.string(),
     branchWebsite: optionalString,
     branchEmail: optionalString,
+    facilityId: z.string(),
+
 });
 
 export type FacilityUpdateReq = z.infer<typeof FacilityUpdateReqSchema>;

@@ -117,11 +117,12 @@ export const adminFacilitySettings = "/admin/facility-settings";
 export const adminFacilityUnavailability = "/admin/facility-unavailability";
 export const adminConfigurations = "/admin/configurations";
 
-export const facilitySettings="/admin/new-facility";
-export const allFacilities="/admin/all-facilities";
-export const facilityUpdate="/admin/facility-update/:facilityId";
-export const facilityView=(facilityId:string) => `/admin/facility-view/${facilityId}`;
+export const facilitySettings = "/admin/new-facility";
+export const allFacilities = "/admin/all-facilities";
+export const facilityUpdate = "/admin/facility-update/:facilityId";
+export const facilityView = (facilityId: string) => `/admin/facility-view/${facilityId}`;
 
-export const createBranch=(facilityId:string)=>`/admin/create-branch/${facilityId}`;
-export const branchList="/admin/branch-list";
+export const createBranch = (facilityId: string) => `/admin/create-branch/${facilityId}`;
+export const branchList = "/admin/branch-list";
+export const branchUpdate = (facilityId: string, branchId: string) => `/admin/branch-update/${facilityId}/${branchId}`;
 

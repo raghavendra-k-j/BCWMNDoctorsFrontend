@@ -7,3 +7,8 @@ export const deleteFacilityEndpoint = (facilityId: string) => `dev/api/v2/facili
 export const createBranchEndpoint = () => '/dev/api/facilitybranch';
 export const getbranchDetailsEndpoint = `/dev/api/facilitybranch/search`;
 export const getBranchesByFacilityIdEndpoint = (facilityId: number | string) => `/dev/api/facilitybranch/${facilityId}/branches`;
+export const getBranchListByFacilityIdEndpoint = (facilityId: number | string) => `/dev/api/facilitybranch/${facilityId}`;
+export const getBranchDetailsEndpoint = (facilityId: number | string, branchId: number | string) => `/dev/api/facilitybranch/${facilityId}/${branchId}`;
+export const updateBranchEndpoint = (facilityId: number | string, branchId: number | string) => `/dev/api/facilitybranch/${facilityId}/${branchId}/update`;
+export const updateBranchLogoEndpoint = (facilityId: number | string, branchId: number | string) => `/dev/api/facilitybranch/${facilityId}/${branchId}/logo`;
+export const deleteBranchEndpoint = (facilityId: number | string, branchId: number | string) => `/dev/api/facilitybranch/${facilityId}/${branchId}/delete`;

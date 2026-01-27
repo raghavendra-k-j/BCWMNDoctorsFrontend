@@ -1,8 +1,19 @@
 export type FacilityListItem = {
-  facilityId: string;
+  branchId: number;
+  facilityId: number;
   branchName: string;
   branchType: string;
-  branchContactNumber: string;
+  branchLogo: string | null;
+  branchAddressLine1: string;
+  branchAddressLandmark: string;
   branchCity: string;
-  isActive: boolean;
+  branchState: string;
+  branchPincode: string;
+  branchCountry: string;
+  branchContactNumber: string;
+  branchWebsite: string;
+  branchEmail: string;
+  branchIsActive: boolean;
+  branchInactivatedAt: string | null;
+  branchInactiveReason: string | null;
 };

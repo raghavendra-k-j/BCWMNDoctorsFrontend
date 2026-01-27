@@ -14,6 +14,8 @@ import { facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
 import type { FacilityType } from "@/domain/branch-management/models/facility-type";
 import { logger } from "@/core/utils/logger";
+import { facilityConfig } from "@/core/config/facility-config";
+
 
 export class FacilityCreateStore {
   t: TFunction;
@@ -29,7 +31,7 @@ export class FacilityCreateStore {
   phone!: FieldState<string>;
   email!: FieldState<string>;
   website!: FieldState<string>;
-  
+
 
   addressLine1!: FieldState<string>;
   addressLandmark!: FieldState<string>;
@@ -89,14 +91,17 @@ export class FacilityCreateStore {
       branchContactNumber: this.phone.value,
       branchEmail: this.email.value,
       branchWebsite: this.website.value,
-      
+
       branchAddressLine1: this.addressLine1.value,
       branchAddressLandmark: this.addressLandmark.value,
       branchCity: this.city.value,
       branchState: this.state.value,
       branchCountry: this.country.value,
       branchPincode: this.pincode.value,
+      facilityId: facilityConfig.facilityId,
     });
+
+
   }
 
   async create() {
