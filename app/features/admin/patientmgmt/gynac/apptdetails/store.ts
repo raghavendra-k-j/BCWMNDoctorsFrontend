@@ -14,7 +14,7 @@ export class AppointmentDetailsStore {
         });
     }
 
-    async loadAppointmentDetails(patientId: string | number) {
+    async loadAppointmentDetails(patientId: string) {
         if (this.appointmentState.isLoaded || this.appointmentState.isLoading) return;
 
         try {

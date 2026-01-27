@@ -28,7 +28,8 @@ import {
     RecentWeightChange,
     CervicalScreeningType,
     CervicalScreeningResult,
-    PainDuration
+    PainDuration,
+    VisitCategory
 } from "@/domain/common/models/gyanerecord";
 import { LMPFormField } from "./lmp-field";
 import { alphanumericFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
@@ -97,6 +98,30 @@ export function HOPiFormContent() {
                             label={t("visit.details.seen.by")}
                             field={store.seenBy}
                         />
+
+                        <SelectFormField
+                            id="input-visit-category"
+                            label="Visit Category"
+                            required
+                            className="flex-1 min-w-[200px]"
+                            field={store.visitCategory}
+                            options={VisitCategory.getValues()}
+                            optionValue={(value: string) => value}
+                            optionLabel={(value: string) => VisitCategory.getLabel(value)}
+                        />
+
+                        <Observer>{() => (
+                            <SelectFormField
+                                id="input-branch"
+                                label="Branch"
+                                placeholder="Select Branch"
+                                className="flex-1 min-w-[200px]"
+                                field={store.branch}
+                                options={store.branchOptions}
+                                optionValue={(option: any) => option.branchId}
+                                optionLabel={(option: any) => option.branchName}
+                            />
+                        )}</Observer>
                     </div>
                 </FormSectionContent>
             </FormCardSection>
@@ -109,10 +134,20 @@ export function HOPiFormContent() {
                     <div className="grid grid-cols-12 gap-6">
                         <TextareaFormField
                             id="input-complaints"
-                            className="col-span-12"
+                            className="col-span-12 md:col-span-6"
                             label={t("present.complaint.label")}
                             field={store.complaints}
                             placeholder="Enter complaints..."
+                            rows={4}
+                        />
+
+                        <TextareaFormField
+                            id="input-doctor-private-notes"
+                            className="col-span-12 md:col-span-6"
+                            label="Doctor Private Notes"
+                            field={store.doctorPrivateNotes}
+                            placeholder="Enter private notes (not visible to patient)..."
+                            rows={4}
                         />
                     </div>
                 </FormSectionContent>

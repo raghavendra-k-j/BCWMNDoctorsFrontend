@@ -269,6 +269,21 @@ export class FollowUpOption extends GynacOption {
     );
 }
 
+export class VisitCategory extends GynacOption {
+    static NORMAL = new VisitCategory({ value: "Normal", label: "Normal" });
+    static FOLLOW_UP = new VisitCategory({ value: "Follow-up", label: "Follow-up" });
+    static TRIAGE = new VisitCategory({ value: "Triage", label: "Triage" });
+
+    static readonly values = [
+        VisitCategory.NORMAL,
+        VisitCategory.FOLLOW_UP,
+        VisitCategory.TRIAGE
+    ];
+    private static readonly _optionsMap = new Map<string, VisitCategory>(
+        VisitCategory.values.map(o => [o.value, o])
+    );
+}
+
 export class FilterConsultationMode extends GynacOption {
     static ONLINE = new FilterConsultationMode({ value: "online", label: "Online" });
     static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "Inperson" });
