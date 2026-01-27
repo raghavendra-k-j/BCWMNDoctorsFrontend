@@ -19,11 +19,12 @@ interface DiagnosisRow {
 
 interface PreviousVisitsViewProps {
     diagnoses: DiagnosisRow[];
+    isLoading?: boolean;
 }
 
 type ViewMode = 'normal' | 'previous-full' | 'last-full';
 
-export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
+export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVisitsViewProps) {
     const [selectedDiagnoses, setSelectedDiagnoses] = useState<string[]>([]);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [currentVisitIndex, setCurrentVisitIndex] = useState(0);
@@ -140,7 +141,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                     )}
                                                 </button>
                                                 <span>
-                                                    Diagnosis History
+                                                    All Previous Diagnosis History
                                                     {viewMode === 'previous-full' && ' (Expand View)'}
                                                 </span>
                                             </div>
@@ -323,7 +324,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                             <table className="w-full">
                                                 <thead>
                                                     <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
-                                                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-16">Visit #</th>
+                                                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-16">Visit </th>
                                                         {viewMode === 'last-full' && (
                                                             <>
                                                                 <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Diagnosis</th>

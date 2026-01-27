@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { toast } from "sonner";
 import { usegyaneStore } from "../addeditgynac/context";
@@ -23,6 +23,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { PreviousVisitsView } from "./diagnosis/previous-visits-view";
+import { GynacService } from "../api/services";
+import type { PreviousDiagnosisItem } from "../api/model-schema";
 
 const MOCK_ICD: Record<string, string> = {
     "Heavy menstrual bleeding": "N92.0",
@@ -36,6 +38,33 @@ export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
     const [isActiveDiagnosesExpanded, setIsActiveDiagnosesExpanded] = useState(true);
+    const [previousDiagnosisData, setPreviousDiagnosisData] = useState<PreviousDiagnosisItem[]>([]);
+    const [isLoadingPreviousDiagnosis, setIsLoadingPreviousDiagnosis] = useState(false);
+
+    // Fetch previous diagnosis data from API
+    useEffect(() => {
+        const fetchPreviousDiagnosis = async () => {
+            const patientId = store.currentPatientId;
+            const visitId = store.currentVisitId;
+
+            if (!patientId || !visitId || visitId === 0) {
+                return;
+            }
+
+            setIsLoadingPreviousDiagnosis(true);
+            const result = await GynacService.getPreviousDiagnosis(patientId, visitId);
+
+            if (result.isData()) {
+                setPreviousDiagnosisData(result.data);
+            } else {
+                console.error("Failed to fetch previous diagnosis:", result.error);
+                toast.error("Failed to load previous diagnosis data");
+            }
+            setIsLoadingPreviousDiagnosis(false);
+        };
+
+        fetchPreviousDiagnosis();
+    }, [store.currentPatientId, store.currentVisitId]);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -453,9 +482,7 @@ export function DiagnosisView() {
                             <SquareTabTrigger value="previous" className="uppercase">
                                 <History className="w-4 h-4 mr-2 text-orange-500" />
                                 {t("management.diagnosis.previous_visits", "Previous Visits ")}
-                                <Observer>
-                                    {() => <span className="ml-1">({store.previousDiagnoses.length})</span>}
-                                </Observer>
+                                <span className="ml-1">({previousDiagnosisData.length})</span>
                             </SquareTabTrigger>
                         </SquareTabList>
                         <SquareTabContent value="current" className="p-4">
@@ -490,8 +517,6 @@ export function DiagnosisView() {
                                                     </div>
                                                     {isActiveDiagnosesExpanded && (
                                                         <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-auto min-h-[100px] max-h-[250px] relative">
-                                                            {/* Continuous vertical divider line */}
-                                                            <div className="absolute top-0 bottom-0 left-[60%] w-0.5 bg-gray-300 pointer-events-none z-10" />
                                                             <div className="min-w-[1600px]">
                                                                 <TableWithForm
                                                                     columns={activeColumns}
@@ -558,9 +583,26 @@ export function DiagnosisView() {
                         </SquareTabContent>
                         <SquareTabContent value="previous" className="p-0">
                             <Observer>
-                                {() => (
-                                    <PreviousVisitsView diagnoses={store.previousDiagnoses} />
-                                )}
+                                {() => {
+                                    // Transform API data to DiagnosisRow format
+                                    const transformedDiagnoses = previousDiagnosisData.map((item) => ({
+                                        id: `api-${item.visitDiagnosisId}`,
+                                        diagnosis: item.icdCode || "Unknown Diagnosis",
+                                        icd: item.icdCode || "",
+                                        status: item.diagnosisInitialStatus || "CLINICAL",
+                                        plan: item.diagnosisTreatment || "",
+                                        notes: item.notes || "",
+                                        action: item.diagnosisFinalStatus?.toLowerCase() || "active",
+                                        visitNumber: item.visitId
+                                    }));
+
+                                    return (
+                                        <PreviousVisitsView
+                                            diagnoses={transformedDiagnoses}
+                                            isLoading={isLoadingPreviousDiagnosis}
+                                        />
+                                    );
+                                }}
                             </Observer>
                         </SquareTabContent>
                     </SquareTab>

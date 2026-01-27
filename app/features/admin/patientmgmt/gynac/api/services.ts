@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint } from "./gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint } from "./gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -12,7 +12,9 @@ import {
     VisitDetailsResponseSchema,
     type VisitDetailsResponse,
     PatientDetailsSchema,
-    type PatientDetails
+    type PatientDetails,
+    PreviousDiagnosisResponseSchema,
+    type PreviousDiagnosisResponse
 } from "./model-schema";
 
 export class GynacService {
@@ -94,6 +96,23 @@ export class GynacService {
             const visitDetails = VisitDetailsResponseSchema.parse(response.data);
 
             return ResEither.data(visitDetails);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
+    static async getPreviousDiagnosis(
+        patientId: string,
+        visitId: number | string
+    ): Promise<ResEither<AppError, PreviousDiagnosisResponse>> {
+        try {
+            const url = getPreviousDiagnosisEndpoint(patientId, visitId);
+            const response = await api.client.get(url);
+
+            // Validate and parse the response
+            const previousDiagnosis = PreviousDiagnosisResponseSchema.parse(response.data);
+
+            return ResEither.data(previousDiagnosis);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
         }
