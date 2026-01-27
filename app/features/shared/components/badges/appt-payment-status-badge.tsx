@@ -1,5 +1,5 @@
 import type { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
-import type { ApptRefundStatus } from "@/domain/appt/models/appt-refund-status";
+import type { CancellationRefundStatus } from "@/domain/appt/models/cancellation-refund-status";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 type ComputedStatus = 
     | "paid" | "pending" | "success" | "failed" | "cancelled" | "free"
-    | "refundPending" | "refundProcessing" | "refunded" | "refundFailed"
+    | "refundPending" | "refundProcessing" | "refunded" | "refundFailed" | "refundIneligible"
     | "unknown";
 
 interface StatusConfig {
@@ -70,6 +70,11 @@ const STATUS_CONFIG: Record<ComputedStatus, StatusConfig> = {
         filled: "bg-destructive text-on-destructive border-transparent hover:bg-destructive hover:text-on-destructive",
         outline: "bg-red-50 text-red-700 border-red-200 hover:bg-red-50 hover:text-red-700",
     },
+    refundIneligible: {
+        icon: XCircle,
+        filled: "bg-amber-500 text-white border-transparent hover:bg-amber-500 hover:text-white",
+        outline: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-50 hover:text-amber-700",
+    },
     unknown: {
         icon: HelpCircle,
         filled: "bg-neutral-400 text-white border-transparent hover:bg-neutral-400 hover:text-white",
@@ -118,7 +123,7 @@ export const ApptPaymentStatusBadge = memo(ApptPaymentStatusBadgeComponent);
 
 // Refund Status Badge
 interface ApptRefundStatusBadgeProps {
-    status: ApptRefundStatus | null;
+    status: CancellationRefundStatus | null;
     isFreeAppointment?: boolean;
     variant?: "filled" | "outline";
     showIcon?: boolean;
@@ -139,11 +144,11 @@ function ApptRefundStatusBadgeComponent({
         computedStatus = "free";
     } else if (status) {
         switch (status.value) {
-            case "PENDING": computedStatus = "refundPending"; break;
+            case "CREATED": computedStatus = "refundPending"; break;
             case "PROCESSING": computedStatus = "refundProcessing"; break;
-            case "SUCCESS": computedStatus = "refunded"; break;
-            case "FAILED":
-            case "CANCELLED": computedStatus = "refundFailed"; break;
+            case "COMPLETED": computedStatus = "refunded"; break;
+            case "FAILED": computedStatus = "refundFailed"; break;
+            case "INELIGIBLE": computedStatus = "refundIneligible"; break;
         }
     }
 
@@ -165,7 +170,7 @@ export const ApptRefundStatusBadge = memo(ApptRefundStatusBadgeComponent);
 // Combined Payment & Refund Badge - refund takes priority
 interface ApptPaymentRefundStatusBadgeProps {
     paymentStatus: ApptPaymentStatus | null;
-    refundStatus?: ApptRefundStatus | null;
+    refundStatus?: CancellationRefundStatus | null;
     isFreeAppointment?: boolean;
     variant?: "filled" | "outline";
     showIcon?: boolean;
@@ -174,7 +179,7 @@ interface ApptPaymentRefundStatusBadgeProps {
 
 function computeStatus(
     paymentStatus: ApptPaymentStatus | null,
-    refundStatus: ApptRefundStatus | null | undefined,
+    refundStatus: CancellationRefundStatus | null | undefined,
     isFreeAppointment: boolean = false
 ): ComputedStatus {
     if (isFreeAppointment) {
@@ -183,11 +188,11 @@ function computeStatus(
     
     if (refundStatus) {
         switch (refundStatus.value) {
-            case "PENDING": return "refundPending";
+            case "CREATED": return "refundPending";
             case "PROCESSING": return "refundProcessing";
-            case "SUCCESS": return "refunded";
-            case "FAILED":
-            case "CANCELLED": return "refundFailed";
+            case "COMPLETED": return "refunded";
+            case "FAILED": return "refundFailed";
+            case "INELIGIBLE": return "refundIneligible";
         }
     }
 

@@ -5,13 +5,13 @@ import type { ApptRefundInfo } from "@/domain/appt/models/appt-refund-info";
 import { reconcileApptPayment } from "@/domain/appt/services/apptmgmt-service";
 import type { UserType } from "@/domain/common/models/user-type";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
-import { ApptRefundStatusBadge, ApptPaymentStatusBadge as SharedApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
-import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
+import { ApptRefundStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
+import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { AlertTriangle, BadgeCheck, CheckCircle, Clock, IndianRupee, Loader2, RefreshCw, XCircle, type LucideIcon } from "lucide-react";
+import { CheckCircle, Clock, IndianRupee, Loader2, RefreshCw, XCircle, RotateCcw, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ApptCard, ApptCardHeader } from "./appt-card";
@@ -110,10 +110,10 @@ function PaidApptPaymentInfoView({
 }: PaidApptPaymentInfoViewProps) {
     const totalAmount = paymentInfo.totalAmount;
     const badgeConfig = getPaymentStatusBadgeConfig(computedPaymentStatus);
-    const statusMessage = getStatusMessage(computedPaymentStatus, actorType.isPatient, t);
+    const hasRefund = !!paymentInfo?.refundInfo;
+    const statusMessage = getStatusMessage(computedPaymentStatus, actorType.isPatient, hasRefund, t);
     const showRefundMessage = shouldShowRefundMessage(computedPaymentStatus);
     const showReconcileButton = computedPaymentStatus === ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT;
-    const hasRefund = !!paymentInfo?.refundInfo;
 
     return (
         <div className="flex flex-col divide-y divide-default">
@@ -127,6 +127,11 @@ function PaidApptPaymentInfoView({
                         <span className="text-xl font-bold text-default">
                             {formatAmtWithSymbol(totalAmount)}
                         </span>
+                        {paymentInfo.pgPaymentId && (
+                            <span className="text-xs text-secondary">
+                                {t("labels.transactionId", { ns: apptBaseNamespace })}: {paymentInfo.pgPaymentId}
+                            </span>
+                        )}
                     </div>
                     <PaymentStatusBadge config={badgeConfig} t={t} />
                 </div>
@@ -151,26 +156,13 @@ function PaidApptPaymentInfoView({
                 </div>
             )}
 
-            {/* Refund Row - Only if refundInfo exists */}
+            {/* Refund Section - Full Details */}
             {hasRefund && paymentInfo?.refundInfo && (
-                <div className="px-4 py-3">
-                    <div className="flex items-center justify-between">
-                        <div className="flex flex-col gap-0.5">
-                            <span className="text-xs text-secondary tracking-wide">
-                                {t("labels.refundAmount", { ns: apptBaseNamespace })}
-                            </span>
-                            <span className="text-lg font-semibold text-default">
-                                {formatAmtWithSymbol(paymentInfo.refundInfo.refundAmount)}
-                            </span>
-                        </div>
-                        <ApptRefundStatusBadge
-                            status={paymentInfo.refundInfo.status}
-                            variant="filled"
-                            showIcon
-                            className="font-medium"
-                        />
-                    </div>
-                </div>
+                <RefundSection 
+                    refundInfo={paymentInfo.refundInfo} 
+                    paymentInfo={paymentInfo} 
+                    t={t} 
+                />
             )}
 
             {/* Reconcile Button for Approved Pending Receipt */}
@@ -294,6 +286,7 @@ function PaymentStatusBadge({ config, t }: { config: PaymentBadgeData; t: TFunct
 function getStatusMessage(
     status: ApptComputedPaymentStatus,
     isPatient: boolean,
+    hasRefund: boolean,
     t: TFunction
 ): string | null {
     const key = isPatient ? "patient" : "staff";
@@ -308,8 +301,10 @@ function getStatusMessage(
         case ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT:
             return t(`computedPaymentStatus.approvedPendingReceipt.${key}`, { ns });
         case ApptComputedPaymentStatus.RECEIVED_CANCELLED:
-            return t(`computedPaymentStatus.receivedCancelled.${key}`, { ns });
+            // Hide message when refund section is visible (avoids redundancy)
+            return hasRefund ? null : t(`computedPaymentStatus.receivedCancelled.${key}`, { ns });
         case ApptComputedPaymentStatus.RECEIVED_POST_CANCELLATION:
+            // Always show for edge case - user needs to understand the situation
             return t("messages.fullRefundSoon", { ns });
         default:
             return null;
@@ -324,59 +319,138 @@ function shouldShowRefundMessage(status: ApptComputedPaymentStatus): boolean {
 }
 //#endregion
 
-//#region Payment Amount Section (Standalone)
+//#region Refund Section (Integrated)
 /**
- * Displays payment amount, date, and transaction references.
- * Only shown for approved and received payment states.
- * Code Review: COMPLETED
+ * Section displaying refund details with a complete calculation breakdown.
+ * Shows: Amount Paid, Processing Fee, Net Refundable, Refund Rate, Calculated & Final Refund.
  */
-export function PaymentAmountSection({ paymentInfo, t }: { paymentInfo: ApptPaymentInfo; t: TFunction }) {
+export function RefundSection({ refundInfo, paymentInfo, t }: { refundInfo: ApptRefundInfo; paymentInfo: ApptPaymentInfo; t: TFunction }) {
+    const totalAmount = paymentInfo.totalAmount;
+    const pgFee = paymentInfo.pgFee ?? 0;
+    const netRefundable = totalAmount - pgFee;
+    const hasRefundDifference = refundInfo.calculatedRefundAmount !== refundInfo.refundAmount;
+
     return (
-        <div className="p-4 space-y-3">
-            <div className="flex items-start justify-between">
-                <div>
-                    <span className="text-xs text-secondary tracking-wide block mb-1">
-                        {t("labels.totalAmount", { ns: apptBaseNamespace })}
-                    </span>
-                    <div className="text-xl font-bold text-default">
-                        {formatAmtWithSymbol(paymentInfo.totalAmount)}
+        <div className="p-4">
+            {/* Header with Status */}
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-md bg-amber-100 text-amber-700">
+                        <RotateCcw className="size-4" />
                     </div>
+                    <span className="text-sm font-bold text-default tracking-wide">
+                        {t("labels.refundDetails", { ns: apptBaseNamespace })}
+                    </span>
                 </div>
-                <SharedApptPaymentStatusBadge
-                    status={paymentInfo.status}
+                <ApptRefundStatusBadge
+                    status={refundInfo.refundStatus}
                     variant="filled"
                     showIcon
                     className="font-semibold"
                 />
             </div>
 
-            <div className="flex flex-col gap-2 text-sm">
-                <PaymentDetailRow
-                    label={paymentInfo.status?.value === "SUCCESS"
-                        ? t("labels.paymentDate", { ns: apptBaseNamespace })
-                        : t("labels.lastUpdatedAt", { ns: baseNamespace })
-                    }
-                    value={formatDateTime(paymentInfo.updatedAt)}
-                />
+            {/* Calculation Box */}
+            <div className="bg-neutral-50 rounded-lg border border-neutral-200/60 p-3">
+                {/* 1. Amount Paid */}
+                <div className="flex justify-between items-center py-1">
+                    <span className="text-secondary text-sm">
+                        {t("labels.amountPaid", { ns: apptBaseNamespace })}
+                    </span>
+                    <span className="font-medium text-default text-sm tabular-nums">
+                        {formatAmtWithSymbol(totalAmount)}
+                    </span>
+                </div>
 
-                <PaymentDetailRow
-                    label={t("labels.txnRef", { ns: baseNamespace })}
-                    value={paymentInfo.apptPaymentId}
-                    mono
-                />
+                {/* 2. Less: Processing Fee */}
+                {pgFee > 0 && (
+                    <div className="flex justify-between items-center py-1">
+                        <span className="text-secondary text-sm">
+                            {t("labels.lessPgFee", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="font-medium text-destructive text-sm tabular-nums">
+                            - {formatAmtWithSymbol(pgFee)}
+                        </span>
+                    </div>
+                )}
 
-                {paymentInfo.pgOrderId && (
-                    <PaymentDetailRow
-                        label={t("labels.pgRef", { ns: baseNamespace })}
-                        value={paymentInfo.pgOrderId}
-                        mono
-                        breakAll
-                    />
+                {/* Divider 1: Net Refundable subtotal (Full Width) */}
+                {pgFee > 0 && (
+                    <div className="border-t border-neutral-200 -mx-3 my-2" />
+                )}
+
+                {/* 3. Net Refundable (if PG fee exists) */}
+                {pgFee > 0 && (
+                    <div className="flex justify-between items-center py-1">
+                        <span className="text-default text-sm font-medium">
+                            {t("labels.netRefundable", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="font-semibold text-default text-sm tabular-nums">
+                            {formatAmtWithSymbol(netRefundable)}
+                        </span>
+                    </div>
+                )}
+
+                {/* 4. Refund Rate (Tier) */}
+                <div className="flex justify-between items-center py-1">
+                    <span className="text-secondary text-sm">
+                        {t("labels.refundRate", { ns: apptBaseNamespace })} ({t(`refundTier.${refundInfo.refundTier.value}`, { ns: apptBaseNamespace, defaultValue: refundInfo.refundTier.label })})
+                    </span>
+                    <span className="font-medium text-default text-sm tabular-nums">
+                        {refundInfo.refundPercentage}%
+                    </span>
+                </div>
+
+                {/* Divider 2: Calculated Refund (Full Width) */}
+                {hasRefundDifference && (
+                    <div className="border-t border-neutral-200 -mx-3 my-2" />
+                )}
+
+                {/* 5. Calculated Refund (only if different from final) */}
+                {hasRefundDifference && (
+                    <div className="flex justify-between items-center py-1">
+                        <span className="text-secondary text-sm">
+                            {t("labels.calculatedRefund", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="text-tertiary text-sm line-through tabular-nums">
+                            {formatAmtWithSymbol(refundInfo.calculatedRefundAmount)}
+                        </span>
+                    </div>
+                )}
+
+                {/* Final Amount - Highlighted Section */}
+                <div className="-mx-3 -mb-3 mt-3 bg-neutral-100 px-3 py-3 border-t border-neutral-200 flex items-center justify-between">
+                    <span className="text-default text-sm font-bold">
+                        {t("labels.yourRefund", { ns: apptBaseNamespace })}
+                    </span>
+                    <span className={cn(
+                        "text-xl font-bold tabular-nums",
+                        refundInfo.refundAmount > 0 ? "text-primary" : "text-destructive"
+                    )}>
+                        {formatAmtWithSymbol(refundInfo.refundAmount)}
+                    </span>
+                </div>
+            </div>
+
+            {/* Footer Metadata (Mode, Reason) */}
+            <div className="flex flex-col gap-2 mt-3 text-xs">
+                {refundInfo.refundMode && (
+                    <div className="flex justify-between items-center">
+                        <span className="text-secondary">{t("labels.refundMode", { ns: apptBaseNamespace })}</span>
+                        <span className="font-medium text-default">{refundInfo.refundMode.label}</span>
+                    </div>
+                )}
+                {refundInfo.ineligibleReason && (
+                    <div className="flex justify-between items-center pt-1 border-t border-default/10">
+                        <span className="text-secondary">{t("labels.ineligibleReason", { ns: apptBaseNamespace })}</span>
+                        <span className="font-medium text-amber-600">{refundInfo.ineligibleReason.label}</span>
+                    </div>
                 )}
             </div>
         </div>
     );
 }
+//#endregion
 
 /**
  * Reusable row component for displaying label-value pairs.
@@ -395,179 +469,11 @@ export function PaymentDetailRow({
 }) {
     return (
         <div>
-            <span className="text-secondary">{label}:</span>{" "}
+            <span className="text-default">{label}:</span>{" "}
             <span className={`text-default ${mono ? "font-mono text-xs" : "font-medium"} ${breakAll ? "break-all" : ""}`}>
                 {value}
             </span>
         </div>
     );
-}
-//#endregion
-
-//#region Refund Section (Standalone)
-/**
- * Section displaying refund details if a refund exists.
- * Shows refund amount, status, and last updated date.
- * Code Review: COMPLETED
- */
-export function RefundSection({ refundInfo, t }: { refundInfo: ApptRefundInfo; t: TFunction }) {
-    return (
-        <div className="p-4 space-y-3">
-            <div className="flex items-start justify-between">
-                <div>
-                    <span className="text-xs text-secondary tracking-wide block mb-1">
-                        {t("labels.refundAmount", { ns: apptBaseNamespace })}
-                    </span>
-                    <div className="text-xl font-bold text-default">
-                        {formatAmtWithSymbol(refundInfo.refundAmount)}
-                    </div>
-                </div>
-                <ApptRefundStatusBadge
-                    status={refundInfo.status}
-                    variant="filled"
-                    showIcon
-                    className="font-semibold"
-                />
-            </div>
-
-            {refundInfo.status && refundInfo.status.value !== "SUCCESS" && (
-                <PaymentDetailRow
-                    label={t("labels.lastUpdatedAt", { ns: baseNamespace })}
-                    value={formatDateTime(refundInfo.updatedAt)}
-                />
-            )}
-        </div>
-    );
-}
-//#endregion
-
-//#region Payment Status Message (Standalone)
-/**
- * Displays contextual message based on payment status and actor.
- * Uses icons and colors to indicate status category.
- * Code Review: COMPLETED
- */
-export function PaymentStatusMessage({
-    computedPaymentStatus,
-    category,
-    isPatient,
-    t
-}: {
-    computedPaymentStatus: ApptComputedPaymentStatus;
-    category: ApptComputedPaymentStatusCategory;
-    isPatient: boolean;
-    t: TFunction;
-}) {
-    const statusConfig = getStatusConfig(category, computedPaymentStatus);
-    const actorKey = isPatient ? "patient" : "staff";
-    const translationKey = `computedPaymentStatus.${computedPaymentStatus}`;
-
-    const title = t(`${translationKey}.title`, { ns: apptBaseNamespace });
-    const message = t(`${translationKey}.${actorKey}`, { ns: apptBaseNamespace });
-
-    return (
-        <div className={`p-4 flex items-start gap-3 ${statusConfig.bgClass}`}>
-            <div className={`flex items-center justify-center size-10 rounded-full shrink-0 ${statusConfig.iconBgClass}`}>
-                <statusConfig.icon className={`size-5 ${statusConfig.iconColorClass}`} />
-            </div>
-            <div className="flex flex-col gap-0.5">
-                <span className={`text-base font-semibold ${statusConfig.titleColorClass}`}>
-                    {title}
-                </span>
-                <span className="text-sm text-secondary">
-                    {message}
-                </span>
-            </div>
-        </div>
-    );
-}
-
-/**
- * Returns styling configuration based on payment status category.
- * Code Review: COMPLETED
- */
-function getStatusConfig(category: ApptComputedPaymentStatusCategory, status: ApptComputedPaymentStatus) {
-    // Special handling for edge case
-    if (status === ApptComputedPaymentStatus.RECEIVED_POST_CANCELLATION) {
-        return {
-            icon: AlertTriangle,
-            bgClass: "bg-amber-50",
-            iconBgClass: "bg-(--color-amber-soft)",
-            iconColorClass: "text-(--color-amber-on-soft)",
-            titleColorClass: "text-amber-700"
-        };
-    }
-
-    switch (category) {
-        case ApptComputedPaymentStatusCategory.FREE:
-            return {
-                icon: BadgeCheck,
-                bgClass: "",
-                iconBgClass: "bg-(--color-emerald-soft)",
-                iconColorClass: "text-(--color-emerald-on-soft)",
-                titleColorClass: "text-success-700"
-            };
-        case ApptComputedPaymentStatusCategory.UNPAID:
-            // Distinguish between pending (action needed) and terminal states
-            if (status === ApptComputedPaymentStatus.UNPAID_PENDING) {
-                return {
-                    icon: Clock,
-                    bgClass: "",
-                    iconBgClass: "bg-(--color-amber-soft)",
-                    iconColorClass: "text-(--color-amber-on-soft)",
-                    titleColorClass: "text-amber-700"
-                };
-            }
-            return {
-                icon: XCircle,
-                bgClass: "",
-                iconBgClass: "bg-(--color-slate-soft)",
-                iconColorClass: "text-(--color-slate-on-soft)",
-                titleColorClass: "text-secondary"
-            };
-        case ApptComputedPaymentStatusCategory.APPROVED:
-            if (status === ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT) {
-                return {
-                    icon: Clock,
-                    bgClass: "",
-                    iconBgClass: "bg-(--color-blue-soft)",
-                    iconColorClass: "text-(--color-blue-on-soft)",
-                    titleColorClass: "text-blue-700"
-                };
-            }
-            return {
-                icon: XCircle,
-                bgClass: "",
-                iconBgClass: "bg-(--color-slate-soft)",
-                iconColorClass: "text-(--color-slate-on-soft)",
-                titleColorClass: "text-secondary"
-            };
-        case ApptComputedPaymentStatusCategory.RECEIVED:
-            if (status === ApptComputedPaymentStatus.RECEIVED_CONFIRMED) {
-                return {
-                    icon: BadgeCheck,
-                    bgClass: "",
-                    iconBgClass: "bg-(--color-emerald-soft)",
-                    iconColorClass: "text-(--color-emerald-on-soft)",
-                    titleColorClass: "text-success-700"
-                };
-            }
-            // RECEIVED_CANCELLED
-            return {
-                icon: XCircle,
-                bgClass: "",
-                iconBgClass: "bg-(--color-amber-soft)",
-                iconColorClass: "text-(--color-amber-on-soft)",
-                titleColorClass: "text-amber-700"
-            };
-        default:
-            return {
-                icon: IndianRupee,
-                bgClass: "",
-                iconBgClass: "bg-(--color-slate-soft)",
-                iconColorClass: "text-(--color-slate-on-soft)",
-                titleColorClass: "text-default"
-            };
-    }
 }
 //#endregion

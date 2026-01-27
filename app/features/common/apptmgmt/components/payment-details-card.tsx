@@ -172,7 +172,7 @@ function PaidApptPaymentInfoView({
                             </span>
                         </div>
                         <ApptRefundStatusBadge
-                            status={paymentInfo.refundInfo.status}
+                            status={paymentInfo.refundInfo.refundStatus}
                             variant="filled"
                             showIcon
                             className="font-medium"
