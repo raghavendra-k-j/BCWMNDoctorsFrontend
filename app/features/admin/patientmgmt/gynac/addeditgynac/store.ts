@@ -168,24 +168,7 @@ export class GynacAddStore {
   // Diagnosis
   diagnosisRows: DiagnosisRow[] = [];
   activeDiagnoses: DiagnosisRow[] = [];
-  previousDiagnoses: DiagnosisRow[] = [
-    {
-      id: "prev-1",
-      diagnosis: "Anemia",
-      icd: "D50.9",
-      status: "CONFIRMED",
-      plan: "Medical",
-      notes: "ferrous sulphate prescribed",
-    },
-    {
-      id: "prev-2",
-      diagnosis: "Vitamin D Deficiency",
-      icd: "E55.9",
-      status: "CLINICAL",
-      plan: "Medical",
-      notes: "Sachet weekly once",
-    }
-  ];
+  previousDiagnoses: DiagnosisRow[] = [];
 
   // State Management
   submitState: DataState<void> = DataState.init();

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { FilterConsultationMode, FilterSeenBy } from "@/domain/common/models/gyanerecord";
-import { Observer } from "mobx-react-lite";
+import { facilityConfig } from "@/core/config/facility-config";
+import { Observer, observer } from "mobx-react-lite";
 import { useVisitListStore } from "./context";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -11,7 +12,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { SearchInput } from "@/ui/components/search-input";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { Calendar, Filter, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList } from "lucide-react";
+import { Calendar, Filter, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList, Eye } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { useNavigate, useParams } from "react-router";
@@ -210,10 +211,10 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
 // ================= ADD/EDIT HEADER COMPONENT =================
 
 interface AddEditHeaderProps {
-  mode: "add" | "edit";
+  mode: "add" | "edit" | "view";
   patientId: string;
-  onBackClick?: () => void;  // Make it optional now
-  to?: string;                // Add the 'to' prop
+  onBackClick?: () => void;
+  to?: string;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   formId: string;
   submitButtonText?: string;
@@ -271,7 +272,7 @@ export function AddEditHeader({
           <AdminPageCrumbSeparator />
           {/* Static Title: Add or Edit */}
           <AdminPageCrumb
-            title={mode === "add" ? t("header.add.visit") : t("actions.update")}
+            title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
             variant="active"
             icon={Calendar}
           />
@@ -414,11 +415,48 @@ export function AddEditHeader({
 
 // ================= MAIN HEADER COMPONENT =================
 
-export function Header() {
+interface HeaderProps {
+  mode?: 'admin' | 'patient';
+}
+
+export const Header = observer(function Header({ mode = 'admin' }: HeaderProps = {}) {
   const store = useVisitListStore();
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const { patientId } = useParams();
+
+  const isAdminMode = mode === 'admin';
+
+  // Helper to get view data for breadcrumbs
+  const visitNumber = store.viewData?.visitHeaderEntity?.visitId;
+  const visitDate = store.viewData?.visitHeaderEntity?.visitDate
+    ? dayjs(store.viewData.visitHeaderEntity.visitDate).format(facilityConfig.dateFormat)
+    : null;
+
+  // Handle Patient View Mode
+  if (mode === 'patient' && store.showViewPage) {
+    return (
+      <AdminPageHeaderBar>
+        <AdminTitleGroup>
+          <AdminPageCrumb
+            title={t("header.title")}
+            variant="inactive"
+            onClick={() => store.closeView()}
+            icon={Calendar}
+          />
+          <AdminPageCrumbSeparator />
+          <AdminPageCrumb
+            title={t("actions.view")}
+            variant="active"
+
+          />
+
+
+
+        </AdminTitleGroup>
+      </AdminPageHeaderBar>
+    );
+  }
 
   return (
     <AdminHeaderContainer>
@@ -444,17 +482,19 @@ export function Header() {
           }
         </Observer>
 
-        <Observer>
-          {() =>
-            store.isWomanActive ? (
-              <CreateButton
-                onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                text={t("header.add.visit")}
-                disabled={store.selectedItems.size > 0}
-              />
-            ) : null
-          }
-        </Observer>
+        {isAdminMode && (
+          <Observer>
+            {() =>
+              store.isWomanActive ? (
+                <CreateButton
+                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+                  text={t("header.add.visit")}
+                  disabled={store.selectedItems.size > 0}
+                />
+              ) : null
+            }
+          </Observer>
+        )}
       </div>
 
       <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
@@ -466,17 +506,19 @@ export function Header() {
 
         <div className="flex items-center gap-2 w-full">
           <FilterPopover includeSearch />
-          <Observer>
-            {() =>
-              store.isWomanActive ? (
-                <CreateButton
-                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                  text="Add"
-                  disabled={store.selectedItems.size > 0}
-                />
-              ) : null
-            }
-          </Observer>
+          {isAdminMode && (
+            <Observer>
+              {() =>
+                store.isWomanActive ? (
+                  <CreateButton
+                    onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+                    text="Add"
+                    disabled={store.selectedItems.size > 0}
+                  />
+                ) : null
+              }
+            </Observer>
+          )}
         </div>
 
         <Observer>
@@ -492,4 +534,4 @@ export function Header() {
       </div>
     </AdminHeaderContainer>
   );
-}
+});

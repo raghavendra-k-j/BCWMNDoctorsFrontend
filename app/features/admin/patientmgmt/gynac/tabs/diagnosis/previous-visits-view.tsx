@@ -232,7 +232,7 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
                                                             <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Origin</th>
                                                             <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Status</th>
                                                             <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Plan</th>
-                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 w-32">Notes</th>
+                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 w-32">Advice</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -334,7 +334,7 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">ORIGIN</th>
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">Status</th>
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Plan</th>
-                                                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Notes</th>
+                                                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Advice</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>

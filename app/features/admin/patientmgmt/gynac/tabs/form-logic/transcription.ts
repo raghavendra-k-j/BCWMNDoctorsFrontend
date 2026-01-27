@@ -26,9 +26,12 @@ Available form fields and their valid values:
 - visitTime: string in HH:MM format
 - consultationMode: one of ["In-person", "Online"]
 - seenBy: string (doctor's name)
+- visitCategory: one of ["Normal", "Emergency", "Follow-up"]
+- branch: string (branch name)
 
 **Present Complaint:**
 - complaints: string (free text description)
+- doctorPrivateNotes: string (private notes not visible to patient)
 
 **Physical Examination:**
 - height: string (in cm)
@@ -98,6 +101,7 @@ Available form fields and their valid values:
 - followUpOption: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
 - numberOfDays: string (number of days/weeks)
 - followUpDate: date string in YYYY-MM-DD format
+- nextVisitMode: one of ["in_person", "online"]
 - instructionsForNextVisit: string
 
 Example response:
@@ -112,7 +116,10 @@ export interface GynacFormFieldValues {
   visitTime?: string;
   consultationMode?: string;
   seenBy?: string;
+  visitCategory?: string;
+  branch?: string;
   complaints?: string;
+  doctorPrivateNotes?: string;
   menstrualStatus?: string;
   menopauseAttainedYear?: string;
   lmp?: string;
@@ -167,6 +174,7 @@ export interface GynacFormFieldValues {
   followUpOption?: string;
   numberOfDays?: string;
   followUpDate?: string;
+  nextVisitMode?: string;
   instructionsForNextVisit?: string;
 }
 
@@ -178,9 +186,23 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.visitTime) store.visitTime.set(data.visitTime);
   if (data.consultationMode) store.consultationMode.set(data.consultationMode);
   if (data.seenBy) store.seenBy.set(data.seenBy);
+  if (data.visitCategory) store.visitCategory.set(data.visitCategory);
+  if (data.branch) {
+    // Try to find matching branch by name
+    const matchingBranch = store.branchOptions.find((b: any) =>
+      b.branchName.toLowerCase().includes(data.branch!.toLowerCase())
+    );
+    if (matchingBranch) {
+      store.branch.set(matchingBranch.branchId);
+    }
+  }
   if (data.complaints) {
     const current = store.complaints.value || "";
     store.complaints.set(current + (current ? "\n\n" : "") + data.complaints);
+  }
+  if (data.doctorPrivateNotes) {
+    const current = store.doctorPrivateNotes.value || "";
+    store.doctorPrivateNotes.set(current + (current ? "\n\n" : "") + data.doctorPrivateNotes);
   }
   if (data.menstrualStatus) store.menstrualStatus.set(data.menstrualStatus);
   if (data.menopauseAttainedYear) store.menopauseAttainedYear.set(data.menopauseAttainedYear);
@@ -283,6 +305,7 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
       store.followUpDate.set(fuDate.toDate());
     }
   }
+  if (data.nextVisitMode) store.nextVisitMode.set(data.nextVisitMode);
   if (data.instructionsForNextVisit) store.instructionsForNextVisit.set(data.instructionsForNextVisit);
 }
 

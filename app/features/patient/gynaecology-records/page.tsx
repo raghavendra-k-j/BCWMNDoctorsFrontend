@@ -3,8 +3,10 @@ import { useNavigate } from "react-router";
 
 import { useSessionStore } from "@/features/session/context";
 import { VisitListStore } from "@/features/admin/patientmgmt/gynac/store";
+import { VisitListContext } from "@/features/admin/patientmgmt/gynac/context";
+import { Header } from "@/features/admin/patientmgmt/gynac/header";
 
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { VisitTable } from "@/features/admin/patientmgmt/gynac/visit-table";
 
@@ -29,10 +31,13 @@ export default function PatientGynaecologyRecordsPage() {
     }, [store, patientId]);
 
     return (
-        <AdminFixedMain>
-            <AdminDataTableContainer>
-                <VisitTable store={store as any} mode="patient" />
-            </AdminDataTableContainer>
-        </AdminFixedMain>
+        <VisitListContext.Provider value={store}>
+            <AdminMain>
+                <Header mode="patient" />
+                <AdminDataTableContainer>
+                    <VisitTable store={store as any} mode="patient" />
+                </AdminDataTableContainer>
+            </AdminMain>
+        </VisitListContext.Provider>
     );
 }
