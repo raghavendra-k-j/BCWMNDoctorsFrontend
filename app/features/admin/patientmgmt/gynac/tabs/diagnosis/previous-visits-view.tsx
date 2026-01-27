@@ -107,24 +107,23 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                         >
                             <Triangle className="w-3 h-3 fill-white rotate-90" />
                         </button>
-                        <span>Previous Visits (Collapsed)</span>
+                        <span>Previous History (Collapsed)</span>
                     </div>
                 ) : (
                     <>
                         {/* Split View Table */}
                         <div className="overflow-x-auto scrollbar pb-2" style={{ scrollbarWidth: 'auto' }}>
                             <div className="flex min-w-[1200px]">
-                                {/* Left Side - Previous Visit Display */}
+                                {/* Left Side - Previous History Display */}
                                 {viewMode !== 'last-full' && (
                                     <div
                                         className={cn(
-                                            "border-r-2 border-black-900",
                                             viewMode === 'previous-full' ? 'flex-1' : 'flex-1'
                                         )}
                                     >
                                         {/* Header - Always Visible */}
                                         <div
-                                            className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between"
+                                            className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between border-r-2 border-white border-b border-gray-300"
                                             style={{ backgroundColor: 'var(--appbar-bg)' }}
                                         >
                                             <div className="flex items-center gap-2">
@@ -141,7 +140,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                     )}
                                                 </button>
                                                 <span>
-                                                    Previous All Visit
+                                                    Diagnosis History
                                                     {viewMode === 'previous-full' && ' (Expand View)'}
                                                 </span>
                                             </div>
@@ -209,7 +208,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                     type="button"
                                                     onClick={() => setViewMode(viewMode === 'previous-full' ? 'normal' : 'previous-full')}
                                                     className="text-white hover:text-gray-200 transition-colors"
-                                                    title={viewMode === 'previous-full' ? 'Collapse View' : 'Expand Previous Visit'}
+                                                    title={viewMode === 'previous-full' ? 'Collapse View' : 'Expand Previous History'}
                                                 >
                                                     {viewMode === 'previous-full' ? (
                                                         <Minimize2 className="w-4 h-4" />
@@ -222,7 +221,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
 
                                         {/* Table Content - Conditionally Rendered */}
                                         {!isTableCollapsed && (
-                                            <div className="overflow-y-auto max-h-[400px]">
+                                            <div className="overflow-y-auto max-h-[400px] border-r-2 border-blue-500">
                                                 <table className="w-full">
                                                     <thead>
                                                         <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
@@ -298,11 +297,11 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                     )}>
                                         {/* Header */}
                                         <div
-                                            className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between"
+                                            className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between border-b border-gray-300"
                                             style={{ backgroundColor: 'var(--appbar-bg)' }}
                                         >
                                             <span>
-                                                Last visit
+                                                Review Changes
                                                 {viewMode === 'last-full' && ' (Expand View)'}
                                             </span>
                                             <button
@@ -325,6 +324,12 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                 <thead>
                                                     <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-16">Visit #</th>
+                                                        {viewMode === 'last-full' && (
+                                                            <>
+                                                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Diagnosis</th>
+                                                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">ICD</th>
+                                                            </>
+                                                        )}
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">ORIGIN</th>
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">Status</th>
                                                         <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Plan</th>
@@ -337,6 +342,16 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                             <td className="px-2 py-3 text-sm text-gray-900 border-r border-gray-200 text-center">
                                                                 {lastVisit.visitNum}
                                                             </td>
+                                                            {viewMode === 'last-full' && (
+                                                                <>
+                                                                    <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200">
+                                                                        {row.diagnosis}
+                                                                    </td>
+                                                                    <td className="px-3 py-3 text-xs font-mono text-gray-600 border-r border-gray-200">
+                                                                        {row.icd || ""}
+                                                                    </td>
+                                                                </>
+                                                            )}
                                                             <td className="px-2 py-3 border-r border-gray-200">
                                                                 <span className={cn(
                                                                     "px-2 py-0.5 text-[10px] font-medium rounded border inline-block",
@@ -363,7 +378,7 @@ export function PreviousVisitsView({ diagnoses }: PreviousVisitsViewProps) {
                                                     ))}
                                                     {!lastVisit && (
                                                         <tr>
-                                                            <td colSpan={5} className="px-2 py-8 text-center text-sm text-gray-500">
+                                                            <td colSpan={viewMode === 'last-full' ? 7 : 5} className="px-2 py-8 text-center text-sm text-gray-500">
                                                                 No last visit data
                                                             </td>
                                                         </tr>
