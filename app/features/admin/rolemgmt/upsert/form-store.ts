@@ -27,7 +27,7 @@ export class RoleUpsertFormStore {
     }
 
     private initFields(): void {
-        this.type = this.form.field<StaffRoleType | null>("type", StaffRoleType.ADMIN, {
+        this.type = this.form.field<StaffRoleType | null>("type", StaffRoleType.STAFF, {
             validator: buildNotNullValidator("Role type is required"),
         });
 

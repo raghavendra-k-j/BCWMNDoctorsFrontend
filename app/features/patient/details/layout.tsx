@@ -6,7 +6,7 @@ import { AdminFixedContainer } from "@/features/shared/components/admin-containe
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import {adminAppointmentDetailsOverviewRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
+import {adminAppointmentDetailsRoute,adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
@@ -19,7 +19,6 @@ import { Outlet } from "react-router";
 import { ApptDetailsContext, useApptDetailsStore } from "../details/context";
 import { ApptDetailsStore } from "./store";
 import { useApptId } from "./utils";
-import { copyPatientApptLink } from "../utils/copy-patient-link";
 
 
 /* 
@@ -46,7 +45,7 @@ export default function ApptDetailsLayout() {
     // Auto-refresh payment details if status is INITIATED
     useEffect(() => {
         const disposer = reaction(
-            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.INITIATED.value,
+            () => store.paymentDetailsState.isLoaded && store.paymentDetails?.status.value === ApptPaymentStatus.PENDING.value,
             (shouldAutoRefresh) => {
                 if (shouldAutoRefresh) {
                     store.startAutoRefreshPaymentDetails();
@@ -205,7 +204,6 @@ export function AppointmentDetailsHeader() {
     const apptId = store.apptId!;
 
     const handleCopyLink = () => {
-        copyPatientApptLink(store);
     };
 
     return (
@@ -223,7 +221,7 @@ export function AppointmentDetailsHeader() {
                     <AdminPageCrumbSeparator />
                     <AdminPageCrumb
                         title={<AppointmentTitleView
-                            apptCode={apptDetails.apptCode}
+                            apptCode={apptDetails.apptId}
                             status={apptDetails.status}
                         />}
                         variant="active"
@@ -253,7 +251,7 @@ export function AppointmentDetailsHeader() {
             <AdminNavTabs className="px-6">
                 <AdminNavTabsList>
                     <AdminNavTabsTrigger
-                        to={replaceRouteParams(adminAppointmentDetailsOverviewRoute, { appointmentId: apptId })}>
+                        to={replaceRouteParams(adminAppointmentDetailsRoute, { appointmentId: apptId })}>
                         Overview
                     </AdminNavTabsTrigger>
                 </AdminNavTabsList>

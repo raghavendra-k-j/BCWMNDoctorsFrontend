@@ -1,6 +1,10 @@
 import { cn } from "@/ui/utils/cn";
 import type { ReactNode } from "react";
 
+/** Flexible container for page headers with standard background, border, and height.
+ * Use this as the main wrapper for headers in admin pages.
+ * Code Review: COMPLETED
+ */
 export function AdminHeaderContainer({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
         <div className={cn("bg-surface border-b border-default flex justify-between items-center px-6 py-2 min-h-[52px]", className)}>
@@ -9,6 +13,10 @@ export function AdminHeaderContainer({ children, className }: { children: React.
     );
 }
 
+/** Flex column container for complex headers that need stacking (e.g., title + tabs).
+ * Useful when the header requires multiple rows or sections.
+ * Code Review: COMPLETED
+ */
 export function AdminFlexHeaderContainer({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
         <div className={cn("bg-surface border-b border-default flex flex-col", className)}>
@@ -18,6 +26,10 @@ export function AdminFlexHeaderContainer({ children, className }: { children: Re
 }
 
 
+/** Container for the title section within a AdminFlexHeaderContainer.
+ * Ensures proper padding and alignment for titles within a flex header.
+ * Code Review: COMPLETED
+ */
 export function AdminFlexHeaderTitleContainer({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
         <div className={cn("flex items-center px-6 py-2 min-h-[52px] bg-surface", className)}>
@@ -27,7 +39,10 @@ export function AdminFlexHeaderTitleContainer({ children, className }: { childre
 }
 
 
-// The Page Header Bar - Container for the page header
+/** Standard header bar with space-between layout for title and actions.
+ * Simplest choice for pages with just a title on left and actions on right.
+ * Code Review: COMPLETED
+ */
 export function AdminPageHeaderBar({ children, className }: { children: React.ReactNode; className?: string }) {
     return (
         <div className={cn("bg-surface border-b border-default flex gap-4 justify-between items-center px-6 py-2 min-h-[52px]", className)}>
@@ -36,7 +51,10 @@ export function AdminPageHeaderBar({ children, className }: { children: React.Re
     );
 }
 
-// The Tabbed Page Header Bar - Container for page header with tabs below
+/** Header bar that accepts a title group and a tabs component for navigation.
+ * Expects exactly two children: the title group and the tabs component.
+ * Code Review: COMPLETED
+ */
 export function AdminTabbedPageHeaderBar({ children, className }: { children: [ReactNode, ReactNode]; className?: string }) {
     const [titleGroup, tabs] = children;
     return (
@@ -51,7 +69,10 @@ export function AdminTabbedPageHeaderBar({ children, className }: { children: [R
     );
 }
 
-// The Page Title Group - A Container for Title or Title Group
+/** Wrapper for breadcrumbs or page titles, aligned to the left.
+ * Use this to group `AdminPageCrumb` items together.
+ * Code Review: COMPLETED
+ */
 export function AdminTitleGroup({ children, className }: { children: ReactNode; className?: string }) {
     return (<div className={cn("flex flex-row items-center", className)}>
         {children}
@@ -59,7 +80,10 @@ export function AdminTitleGroup({ children, className }: { children: ReactNode; 
 }
 
 
-// The Page Actions Group - A Container for Action Buttons
+/** Wrapper for action buttons, aligned to the right.
+ * Groups action buttons/popovers and pushes them to the far right.
+ * Code Review: COMPLETED
+ */
 export function AdminActionsGroup({ children, className }: { children: ReactNode; className?: string }) {
     return (<div className={cn("flex flex-row items-center space-x-2 flex-1 justify-end", className)}>
         {children}

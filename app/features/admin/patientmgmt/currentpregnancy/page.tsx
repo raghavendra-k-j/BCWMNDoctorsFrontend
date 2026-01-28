@@ -26,6 +26,7 @@ import {
   generateCurrentPregnancyPrompt,
   useTranscriptionHandler
 } from "./form";
+import { string } from "zod";
 
 // ============================================================================
 // UNIFIED PREGNANCY FORM COMPONENT
@@ -171,7 +172,7 @@ function PageInner() {
   useEffect(() => {
     if (patientId && !hasLoadedRef.current) {
       console.log("Loading pregnancy data for patient:", patientId);
-      store.loadPregnancyData(Number(patientId));
+      store.loadPregnancyData(patientId);
       hasLoadedRef.current = true;
     }
   }, [patientId, store]);
@@ -222,7 +223,7 @@ function PageInner() {
                     onRetry={() => {
                       if (patientId) {
                         hasLoadedRef.current = false;
-                        store.loadPregnancyData(Number(patientId));
+                        store.loadPregnancyData(patientId);
                         hasLoadedRef.current = true;
                       }
                     }}

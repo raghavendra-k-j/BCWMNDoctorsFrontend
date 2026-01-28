@@ -19,16 +19,17 @@ export interface MedicalHistoryDataPayload {
     facilityId: number;
     branchId: number;
     patientId: number;
+    visitId?: number;
+    visitType?: string;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
-    meddIsRisk: string;
+    meddIsRisk: boolean;
     meddNotes: string;
     meddPlanOfManagement: string;
     meddComments: string;
 }
 
-// ✅ NEW: Response from backend when fetching patient data
 export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
@@ -37,7 +38,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
-    meddIsRisk: string; // Will be "0" or "1" from backend
+    meddIsRisk: boolean;
     meddNotes: string;
     meddPlanOfManagement: string;
     meddComments: string;
@@ -65,23 +66,27 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ NEW: Fetch existing patient data
     static async getPatientData(
         patientId: number,
-        category: string = 'Family History'
+        visitId: number = 1,
+        visitType: string = 'Fam'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/${patientId}/medicalhistorydata/${encodeURIComponent(category)}`;
-            logger.debug('[FamilyHistoryService] Fetching patient data from:', url);
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
             const response = await api.client.get(url);
             
-            logger.debug('[FamilyHistoryService] Patient data response:', response.data);
+            logger.info('[FamilyHistoryService] Patient data loaded successfully');
             return ResEither.data(response.data);
+            
         } catch (e: any) {
-            // If 404, patient has no history yet - return empty array
             if (e.response?.status === 404) {
-                logger.info('[FamilyHistoryService] No existing data for patient:', patientId);
+                logger.info('[FamilyHistoryService] No data found for patient');
+                return ResEither.data([]);
+            }
+            
+            if (e.response?.status === 401 || e.response?.status === 403) {
+                logger.warn('[FamilyHistoryService] Authorization error');
                 return ResEither.data([]);
             }
             
@@ -103,75 +108,55 @@ export class FamilyHistoryService {
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            const firstItem = payload[0];
-            if (!firstItem.patientId || firstItem.patientId === 0) {
-                logger.warn('[FamilyHistoryService] Invalid patient ID:', firstItem.patientId);
-                return ResEither.error(new AppError('Invalid patient ID', 400));
-            }
-            
-            logger.debug('[FamilyHistoryService] Saving to:', url);
-            logger.debug('[FamilyHistoryService] Number of items:', payload.length);
-            payload.forEach((item, index) => {
-                logger.debug(`[FamilyHistoryService] Item ${index}:`, {
-                    medicalHistoryMasterId: item.medicalHistoryMasterId,
-                    selectedOption: item.meddSelectedOption,
-                    since: item.meddSince,
-                    isRisk: item.meddIsRisk,
-                    hasNotes: !!item.meddNotes,
-                    hasPlan: !!item.meddPlanOfManagement
-                });
-            });
-            logger.debug('[FamilyHistoryService] Full payload:', JSON.stringify(payload, null, 2));
-            
             const response = await api.client.post(url, payload);
             
-            logger.info('[FamilyHistoryService] Save successful:', response.data);
+            logger.info('[FamilyHistoryService] Save successful');
             return ResEither.data(response.data);
             
         } catch (e: any) {
             logger.error('[FamilyHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                statusText: e.response?.statusText,
-                responseData: e.response?.data,
-                requestPayload: JSON.stringify(payload, null, 2),
-                stack: e.stack
+                data: e.response?.data
             });
             
             let errorMessage = 'Failed to save family history';
-            let errorDetails = '';
             
             if (e.response?.data?.exceptionMessage) {
-                // Extract the actual error from the backend
                 errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
             } else if (e.response?.data?.detail) {
                 errorMessage = e.response.data.detail;
-                errorDetails = e.response.data.message || '';
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
-            } else if (e.response?.status === 404) {
-                errorMessage = 'Patient not found. Please verify the patient ID.';
-            } else if (e.response?.status === 500) {
-                errorMessage = 'Server error occurred while saving';
-                errorDetails = 'This might be due to: missing required fields, invalid data format, or database constraints. Check the console for details.';
-            } else if (e.response?.status === 400) {
-                errorMessage = 'Invalid data format';
-                errorDetails = e.response.data?.error || 'Please check your input';
             }
             
-            const fullErrorMessage = errorDetails 
-                ? `${errorMessage}. ${errorDetails}` 
-                : errorMessage;
+            return ResEither.error(new AppError(errorMessage, e.response?.status));
+        }
+    }
+
+    static async update(
+        patientId: number,
+        visitId: number,
+        visitType: string,
+        payload: MedicalHistoryDataPayload[]
+    ): Promise<ResEither<AppError, any>> {
+        try {
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
-            console.error('=== DETAILED ERROR ===');
-            console.error('Status:', e.response?.status);
-            console.error('Message:', errorMessage);
-            console.error('Details:', errorDetails);
-            console.error('Response:', e.response?.data);
-            console.error('Payload sent:', payload);
-            console.error('=====================');
+            const response = await api.client.post(url, payload);
             
-            return ResEither.error(new AppError(fullErrorMessage, e.response?.status));
+            logger.info('[FamilyHistoryService] Update successful');
+            return ResEither.data(response.data);
+            
+        } catch (e: any) {
+            logger.error('[FamilyHistoryService] Update failed:', e);
+            
+            let errorMessage = 'Failed to update family history';
+            if (e.response?.data?.detail) {
+                errorMessage = e.response.data.detail;
+            }
+            
+            return ResEither.error(new AppError(errorMessage, e.response?.status));
         }
     }
 }

@@ -48,8 +48,6 @@ export class CancelApptStore {
 
     readonly form = new FieldsController();
     reason: FieldState<string>;
-    customRefundAmount: FieldState<string>;
-    amountEditedReason: FieldState<string>;
 
     previewState: DataState<ApptCancellationPreview> = DataState.init();
     cancelState: DataState<void> = DataState.init();
@@ -72,11 +70,20 @@ export class CancelApptStore {
             canCancel: computed,
             cannotCancelReason: computed,
             showRefundInfo: computed,
-            canEditRefund: computed,
             displayRefundAmount: computed,
-            isEarlyRefund: computed,
+            isFullRefund: computed,
             refundPercentage: computed,
             paidAmount: computed,
+            netAmount: computed,
+            isBelowMinThreshold: computed,
+            minRefundThreshold: computed,
+            earlyRefundPercentage: computed,
+            lateRefundPercentage: computed,
+            refundTier: computed,
+            calculatedRefundAmount: computed,
+            hasRefundDifference: computed,
+            earlyRefundCutoffTime: computed,
+            earlyRefundCutoffHours: computed,
         });
 
         // Initialize form fields
@@ -90,38 +97,6 @@ export class CancelApptStore {
                 }
                 if (value.length > CHANGE_REASON_MAX_LENGTH) {
                     return this.t('cancelAppt.validation.reasonMaxLength', { max: CHANGE_REASON_MAX_LENGTH });
-                }
-                return null;
-            },
-        });
-
-        this.customRefundAmount = this.form.field<string>('customRefundAmount', '', {
-            validator: (value) => {
-                if (!value || value.trim() === '') return null; // Optional field
-                const amount = parseFloat(value);
-                if (isNaN(amount)) {
-                    return this.t('cancelAppt.validation.invalidAmount');
-                }
-                if (amount < 0) {
-                    return this.t('cancelAppt.validation.negativeAmount');
-                }
-                // Validate against amount paid (after PG fee deduction)
-                const maxRefundable = this.previewData?.refundCalculation?.amountAfterPgFee ?? 0;
-                if (amount > maxRefundable) {
-                    return this.t('cancelAppt.validation.exceedsPayment');
-                }
-                return null;
-            },
-        });
-
-        this.amountEditedReason = this.form.field<string>('amountEditedReason', '', {
-            validator: (value) => {
-                // Required only if custom refund amount is provided
-                const customAmount = this.customRefundAmount.value;
-                if (customAmount && customAmount.trim() !== '') {
-                    if (!value || value.trim() === '') {
-                        return this.t('cancelAppt.validation.amountEditedReasonRequired');
-                    }
                 }
                 return null;
             },
@@ -161,59 +136,122 @@ export class CancelApptStore {
     }
 
     /**
-     * Show refund information if payment is done and it's not a free appointment.
+     * Show refund information if payment is received and it's not a free appointment.
      */
     get showRefundInfo(): boolean {
         if (!this.previewData) return false;
-        return this.previewData.paymentDone && !this.previewData.freeAppointment;
+        const payment = this.previewData.payment;
+        return !this.previewData.isFreeAppointment && (payment?.isPaymentReceived ?? false);
     }
 
     /**
-     * Whether the staff can edit the refund amount.
+     * Whether the cancellation qualifies for full refund (EARLY or FULL_REFUND tier).
      */
-    get canEditRefund(): boolean {
-        return this.isStaffUser && (this.previewData?.canStaffEditRefundAmount ?? false);
-    }
-
-    /**
-     * Whether the cancellation is within the early refund window (full refund tier).
-     */
-    get isEarlyRefund(): boolean {
-        const refundTier = this.previewData?.refundCalculation?.refundTier;
-        return refundTier?.value === RefundTier.EARLY.value;
+    get isFullRefund(): boolean {
+        const refundTier = this.previewData?.payment?.refundCalculation?.refundTier;
+        if (!refundTier) return false;
+        return refundTier.value === RefundTier.EARLY.value || refundTier.value === RefundTier.FULL_REFUND.value;
     }
 
     /**
      * The refund percentage based on the cancellation tier.
      */
     get refundPercentage(): number {
-        return this.previewData?.refundCalculation?.refundPercentage ?? 0;
+        return this.previewData?.payment?.refundCalculation?.refundPercentage ?? 0;
     }
 
     /**
-     * The amount paid by the patient.
+     * The total amount paid by the patient.
      */
     get paidAmount(): number {
-        return this.previewData?.refundCalculation?.amountPaid ?? 0;
+        return this.previewData?.payment?.totalAmount ?? 0;
     }
 
     /**
-     * Computes the display refund amount considering staff custom amount.
+     * The PG fee deducted from the payment.
+     */
+    get pgFee(): number {
+        return this.previewData?.payment?.pgFee ?? 0;
+    }
+
+    /**
+     * The net amount after PG fee deduction (refundable base amount).
+     */
+    get netAmount(): number {
+        return this.previewData?.payment?.netAmount ?? 0;
+    }
+
+    /**
+     * The final refund amount to be processed.
      */
     get displayRefundAmount(): number {
-        if (!this.previewData) return 0;
+        return this.previewData?.payment?.refundCalculation?.refundAmount ?? 0;
+    }
 
-        // If staff has entered a custom amount, use that
-        const customValue = this.customRefundAmount.value;
-        if (this.canEditRefund && customValue && customValue.trim() !== '') {
-            const custom = parseFloat(customValue);
-            if (!isNaN(custom) && custom >= 0) {
-                return custom;
-            }
-        }
+    /**
+     * Whether the calculated refund is below the minimum threshold.
+     * If true, no refund will be processed.
+     */
+    get isBelowMinThreshold(): boolean {
+        return this.previewData?.payment?.refundCalculation?.isBelowMinRefundThreshold ?? false;
+    }
 
-        // Otherwise use calculated refund amount from refund calculation
-        return this.previewData.refundCalculation?.calculatedRefundAmount ?? 0;
+    /**
+     * The minimum refund processing threshold amount.
+     */
+    get minRefundThreshold(): number {
+        return this.previewData?.payment?.refundCalculation?.minRefundProcessingThreshold ?? 0;
+    }
+
+    /**
+     * The refund percentage for early cancellations.
+     */
+    get earlyRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo?.earlyPercentage ?? 0;
+    }
+
+    /**
+     * The refund percentage for late cancellations.
+     */
+    get lateRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo?.latePercentage ?? 0;
+    }
+
+    /**
+     * The refund tier for the current cancellation.
+     */
+    get refundTier(): RefundTier | null {
+        return this.previewData?.payment?.refundCalculation?.refundTier ?? null;
+    }
+
+    /**
+     * The calculated refund amount before any adjustments (e.g., before threshold check).
+     */
+    get calculatedRefundAmount(): number {
+        return this.previewData?.payment?.refundCalculation?.calculatedRefundAmount ?? 0;
+    }
+
+    /**
+     * Whether the calculated refund differs from the final refund amount.
+     * True when refund is reduced (e.g., due to minimum threshold).
+     */
+    get hasRefundDifference(): boolean {
+        return this.calculatedRefundAmount !== this.displayRefundAmount;
+    }
+
+    /**
+     * The cutoff time for early/full refund eligibility.
+     */
+    get earlyRefundCutoffTime(): Date | null {
+        return this.previewData?.payment?.refundCalculation?.earlyRefundCutoffTime ?? null;
+    }
+
+    /**
+     * The cutoff hours before appointment for early refund eligibility.
+     */
+    get earlyRefundCutoffHours(): number {
+        const minutes = this.previewData?.payment?.refundCalculation?.earlyRefundCutoffMinutes ?? 0;
+        return Math.floor(minutes / 60);
     }
     //#endregion
 
@@ -261,30 +299,10 @@ export class CancelApptStore {
                 this.cancelState = DataState.loading();
             });
 
-            // Build request with optional staff custom refund
-            const request: {
-                cancellationReason: string;
-                customRefundAmount?: number | null;
-                amountEditedReason?: string | null;
-            } = {
-                cancellationReason: this.reason.value,
+            // Simplified request - only reason required
+            const request = {
+                reason: this.reason.value,
             };
-
-            // Add staff custom refund if applicable
-            if (this.isStaffUser && this.canEditRefund) {
-                const customValue = this.customRefundAmount.value;
-                if (customValue && customValue.trim() !== '') {
-                    const custom = parseFloat(customValue);
-                    if (!isNaN(custom) && custom >= 0) {
-                        request.customRefundAmount = custom;
-                        // Include reason for editing the refund amount
-                        const editReason = this.amountEditedReason.value;
-                        if (editReason && editReason.trim() !== '') {
-                            request.amountEditedReason = editReason;
-                        }
-                    }
-                }
-            }
 
             const result = await cancelAppointment(this.apptId, request);
             result.getOrThrow();

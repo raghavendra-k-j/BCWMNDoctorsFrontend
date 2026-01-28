@@ -1,5 +1,20 @@
+import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
+import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
+import { ApptBasicInfo } from "@/features/common/apptmgmt/components/appt-basic-info";
+import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
+import {
+    ApptCancellationSection,
+    ApptSlotExpiredView,
+    ApptTentativeView
+} from "@/features/common/apptmgmt/components/appt-state-views";
+import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
+import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
+import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
+import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
+import { useSessionStore } from "@/features/session/context";
 import {
     PatientAppBarButton,
     PatientAppBarLeading,
@@ -12,27 +27,31 @@ import { PatientPageLoader } from "@/features/shared/components/states/patient-p
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
-
 import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
-import { ApptOverviewCard, ConsulationDetailsView, PaymentDetailsCard } from "./components";
-import { AppointmentDetailsContext, AppointmentDetailsStore, useAppointmentDetailsStore } from "./store";
+import { useNavigate } from "react-router";
+import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "./store";
 
+
+//#region Main View
+// Code Review: COMPLETED
 export default function AppointmentDetailsView() {
-    const { appointmentId } = useParams<{ appointmentId: string }>();
-    if (!appointmentId) {
-        throw new Error("AppointmentDetailsView must be used with an appointmentId param");
-    }
+    const apptId = useApptId();
+    const navigate = useNavigate();
+    const sessionStore = useSessionStore();
+    const inAppMeetingStore = useOptionalInAppMeetingStore();
+    const { t } = useTranslation([patientApptNamespace, apptBaseNamespace, baseNamespace]);
 
-    const { t } = useTranslation([patientApptNamespace, baseNamespace, apptBaseNamespace]);
-    const store = useMemo(() => new AppointmentDetailsStore({
-        appointmentId: appointmentId,
+    const store = useMemo(() => new ApptDetailsStore({
+        apptId: apptId,
+        navigate: navigate,
+        sessionStore: sessionStore,
+        inAppMeetingStore: inAppMeetingStore,
         t: t
-    }), [appointmentId]);
+    }), [apptId, navigate, sessionStore, inAppMeetingStore]);
 
     useEffect(() => {
         store.mount();
@@ -40,100 +59,117 @@ export default function AppointmentDetailsView() {
     }, [store]);
 
     return (
-        <AppointmentDetailsContext.Provider value={store}>
-            <Observer>
-                {() => {
-                    const initDataState = store.initDataState;
-                    switch (initDataState.state) {
-                        case DataStatus.INIT:
-                        case DataStatus.LOADING:
-                            return (<PatientCenteredMain>
-                                <PatientPageLoader />
-                            </PatientCenteredMain>);
-                        case DataStatus.LOADED:
-                            return (<LoadedView />);
-                        case DataStatus.ERROR:
-                            return (
-                                <PatientCenteredMain>
-                                    <PatientPageError
-                                        appError={initDataState.error}
-                                        onRetry={() => store.loadInitData()}
-                                    />
-                                </PatientCenteredMain>
-                            );
-                        default:
-                            return null;
-                    }
-                }}
-            </Observer>
-        </AppointmentDetailsContext.Provider>
+        <ApptDetailsContext.Provider value={store}>
+            <PatientPageContainer scrollable={false}>
+                <ApptDetailsPageHeader />
+                <Observer>
+                    {() => {
+                        const state = store.initDataState;
+                        switch (state.state) {
+                            case DataStatus.INIT:
+                            case DataStatus.LOADING:
+                                return (
+                                    <PatientCenteredMain>
+                                        <PatientPageLoader />
+                                    </PatientCenteredMain>
+                                );
+                            case DataStatus.LOADED:
+                                return <MainContentBody />;
+                            case DataStatus.ERROR:
+                                return (
+                                    <PatientCenteredMain>
+                                        <PatientPageError
+                                            appError={state.error}
+                                            onRetry={() => store.loadAppointmentDetails()}
+                                        />
+                                    </PatientCenteredMain>
+                                );
+                            default:
+                                return null;
+                        }
+                    }}
+                </Observer>
+            </PatientPageContainer>
+        </ApptDetailsContext.Provider>
     );
 }
+//#endregion
 
-function LoadedView() {
-    const store = useAppointmentDetailsStore();
-    const t = store.t;
+
+//#region MainContentBody
+// Code Review: COMPLETED
+function MainContentBody() {
+    const store = useApptDetailsStore();
+    const apptDetails = store.apptDetails;
 
     return (
-        <PatientPageContainer scrollable={false}>
-            <ApptDetailsAppBar />
-            <PatientPageMain scrollable={true}>
+        <>
+            {/* Cancel Modal */}
+            <Observer>
+                {() => store.isCancelDialogOpen ? (
+                    <CancelAppointmentDialog
+                        appointmentId={apptDetails.apptId}
+                        onAppointmentCancelled={() => { store.onAppointmentCancelled(); }}
+                        onClose={() => store.setCancelDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
+            {/* Reschedule Modal */}
+            <Observer>
+                {() => store.resheduleDialogOpen ? (
+                    <RescheduleAppointmentModel
+                        apptId={apptDetails.apptId}
+                        onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        onClose={() => store.setRescheduleDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
+            {/* Main Content */}
+            <PatientPageMain scrollable={true} className="p-4 @container/appt-details">
                 <div className="w-full max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        {/* Left column: Overview + Consultation Details */}
-                        <div className="lg:col-span-2 space-y-4">
+                    <div className="grid grid-cols-1 @4xl/appt-details:grid-cols-12 gap-6">
+
+                        {/* Overview and Consultation Details */}
+                        <div className="flex flex-col gap-6 @4xl/appt-details:col-span-7">
                             <ApptOverviewCard />
-                            <ConsulationDetailsView />
+                            <ConsultationDetails
+                                clinicalCategory={apptDetails.clinicalCategory}
+                                apptType={apptDetails.apptType}
+                                reason={apptDetails.reason}
+                                symptoms={apptDetails.symptoms}
+                                t={store.t}
+                            />
                         </div>
 
-                        {/* Right column: Payment Details */}
-                        <div className="lg:col-span-1">
-                            <PaymentDetailsCard />
-                        </div>
+                        {/* Payment Details */}
+                        <ApptPaymentInfoView
+                            apptId={store.apptId}
+                            paymentInfo={apptDetails.paymentInfo}
+                            computedPaymentStatus={store.computedPaymentStatus}
+                            computedPaymentStatusCategory={store.computedPaymentStatusCategory}
+                            actorType={store.actor.userType}
+                            onPaymentReconciled={() => store.loadAppointmentDetails()}
+                            t={store.t}
+                            className="@4xl/appt-details:col-span-5 self-start"
+                        />
                     </div>
                 </div>
             </PatientPageMain>
-
-            {/* Cancel Dialog */}
-            <Observer>
-                {() => {
-                    if (!store.isCancelDialogOpen) {
-                        return null;
-                    }
-                    return (
-                        <CancelAppointmentDialog
-                            appointmentId={store.appointmentId}
-                            onAppointmentCancelled={() => store.onApptCancelled()}
-                            onClose={() => store.setCancelDialogOpen(false)}
-                        />
-                    );
-                }}
-            </Observer>
-
-            {/* Reschedule Dialog */}
-            <Observer>
-                {() => {
-                    if (!store.isRescheduleDialogOpen) {
-                        return null;
-                    }
-                    return (
-                        <RescheduleAppointmentModel
-                            apptId={store.appointmentId}
-                            onApptRescheduled={() => store.onApptRescheduled()}
-                            onClose={() => store.setRescheduleDialogOpen(false)}
-                        />
-                    );
-                }}
-            </Observer>
-
-        </PatientPageContainer>
+        </>
     );
 }
+//#endregion
 
-export function ApptDetailsAppBar() {
-    const store = useAppointmentDetailsStore();
-    const t = store.t;
+
+//#region Appointment Details Page Header
+// Code Review: COMPLETED
+function ApptDetailsPageHeader() {
+    const store = useApptDetailsStore();
     const navigate = useNavigate();
+    const { t } = store;
+
     return (
         <PatientPageAppBar
             leading={
@@ -149,3 +185,82 @@ export function ApptDetailsAppBar() {
         />
     );
 }
+//#endregion
+
+
+//#region Appt Overview Card
+// Code Review: COMPLETED
+function ApptOverviewCard({ className }: { className?: string }) {
+    const store = useApptDetailsStore();
+    const apptDetails = store.apptDetails;
+    const computedApptStatus = store.computedApptStatus;
+
+    return (
+        <ApptCard className={className}>
+            {/* Status Header */}
+            <ApptStatusHeader
+                status={computedApptStatus}
+                t={store.t}
+            />
+
+            {/* Reservation Expired */}
+            {computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED && (
+                <ApptSlotExpiredView
+                    actor={store.actor}
+                    patientId={apptDetails.patientInfo.patientId}
+                    t={store.t}
+                />
+            )}
+
+            {/* Awaiting Confirmation */}
+            {computedApptStatus === ApptComputedStatus.AWAITING_CONFIRMATION && (
+                <ApptTentativeView
+                    actor={store.actor}
+                    patientId={apptDetails.patientInfo.patientId}
+                    appointmentId={store.apptId}
+                    holdExpiresAt={apptDetails.slotInfo.holdExpiresAt!}
+                    totalAmount={apptDetails.paymentInfo?.totalAmount!}
+                    t={store.t}
+                />
+            )}
+
+            {/* Cancelled */}
+            {computedApptStatus === ApptComputedStatus.CANCELLED && (
+                <ApptCancellationSection
+                    cancellationInfo={apptDetails.cancellationInfo!}
+                    t={store.t}
+                />
+            )}
+
+            {/* Basic Info: Date, Doctor, Patient */}
+            <ApptBasicInfo
+                slotInfo={apptDetails.slotInfo}
+                patientInfo={apptDetails.patientInfo}
+                doctorInfo={apptDetails.doctorInfo}
+                lastRescheduleInfo={apptDetails.lastRescheduleInfo}
+                onViewRescheduleDetails={() => store.setRescheduleDetailsDialogOpen(true)}
+            />
+
+            {/* Actions Section */}
+            <div className="border-t border-default">
+                <ApptActionsView
+                    status={apptDetails.status}
+                    actor={store.actor}
+                    doctorId={apptDetails.doctorInfo.doctorId}
+                    patientId={apptDetails.patientInfo.patientId}
+                    meetingDetails={apptDetails.meetingDetails}
+                    consultationMode={apptDetails.consultationMode}
+                    visitId={apptDetails.visitId}
+                    cancellationInfo={apptDetails.cancellationInfo}
+                    onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
+                    onViewVisit={() => store.viewVisit()}
+                    onViewCancellation={() => store.setCancellationDetailsDialogOpen(true)}
+                    onReschedule={() => store.setRescheduleDialogOpen(true)}
+                    onCancel={() => store.setCancelDialogOpen(true)}
+                    t={store.t}
+                />
+            </div>
+        </ApptCard>
+    );
+}
+//#endregion

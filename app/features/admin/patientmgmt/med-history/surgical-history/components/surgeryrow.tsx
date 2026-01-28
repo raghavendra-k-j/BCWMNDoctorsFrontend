@@ -79,7 +79,7 @@ export const SurgeryRow = observer(({ entry, index }: SurgeryRowProps) => {
                             value={entry.selectedOption as string}
                             onChange={(e) => store.updateSurgeryOption(index, e.target.value)}
                             placeholder="Enter value..."
-                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                         />
                     )}
                 </div>
@@ -92,9 +92,9 @@ export const SurgeryRow = observer(({ entry, index }: SurgeryRowProps) => {
                         onChange={(e) => store.updateSurgeryNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         }`}
                     />
@@ -125,9 +125,9 @@ export const SurgeryRow = observer(({ entry, index }: SurgeryRowProps) => {
                         onChange={(e) => store.updateSurgeryPlanOfManagement(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         }`}
                     />

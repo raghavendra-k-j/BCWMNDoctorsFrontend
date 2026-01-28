@@ -1,8 +1,12 @@
+/**
+ * Code Review: COMPLETED
+*/
+
 import { z } from "zod";
 import { RescheduleSlotInfoSchema } from "./reschedule-slot-info";
 
 /**
- * Simplified reschedule info schema for ApptDetails.
+ * Last reschedule info schema for ApptDetails.
  * Shows only the most recent reschedule with previous slot info.
  */
 export const LastRescheduleInfoSchema = z.object({
@@ -10,11 +14,7 @@ export const LastRescheduleInfoSchema = z.object({
     previousSlot: RescheduleSlotInfoSchema,
     rescheduleReason: z.string().nullable(),
     rescheduledAt: z.coerce.date(),
-    totalRescheduleCount: z.number().default(0),
+    totalRescheduleCount: z.number(),
 });
 
 export type LastRescheduleInfo = z.infer<typeof LastRescheduleInfoSchema>;
-
-export function parseLastRescheduleInfo(json: unknown): LastRescheduleInfo {
-    return LastRescheduleInfoSchema.parse(json);
-}

@@ -14,6 +14,9 @@ import { AppError } from "@/core/error/app-error";
 import { toast } from "sonner";
 import type { VisitItem } from "../store";
 import { VisitStorage } from "../store";
+import { GynacService } from "../api/services";
+import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq, DiagnosisReq, DiagnosisFollowUpReq, MedicalHistoryData } from "../api/model-schema";
+import type { MedicalHistoryDataPayload } from "../gynac-medical-history-context";
 
 import {
   buildSeenByValidator,
@@ -52,14 +55,29 @@ import {
   buildNumberOfDaysValidator
 } from "@/domain/validation/gynac-validations";
 import type { SessionStore } from "@/features/session/store";
+import type { Branch } from "@/domain/branch-management/models/branch";
+import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 import { PrescriptionStore } from "../presciption/prescription-store";
 import type { PrescriptionData } from "../presciption/prescription-store";
 import { AppointmentDetailsStore } from "../apptdetails/store";
 
+export interface DiagnosisRow {
+  id: string;
+  diagnosis: string;
+  icd: string;
+  status: 'CLINICAL' | 'CONFIRMED';
+  plan: string;
+  notes: string;
+  newPlan?: string;
+  newNotes?: string;
+  newStatus?: 'CLINICAL' | 'CONFIRMED';
+  action?: string;
+}
+
 export class GynacAddStore {
   form = new FieldsController();
   sessionStore: SessionStore;
-  
+
   // Visit Details
   visitType!: FieldState<string>;
   visitNumber!: FieldState<string>;
@@ -67,6 +85,10 @@ export class GynacAddStore {
   visitTime!: FieldState<string>;
   seenBy!: FieldState<string>;
   consultationMode!: FieldState<string | null>;
+  visitCategory!: FieldState<string | null>;
+  branch!: FieldState<number | null>;
+  doctorPrivateNotes!: FieldState<string>;
+
 
   // Obstetric History
   menstrualStatus!: FieldState<string | null>;
@@ -80,7 +102,7 @@ export class GynacAddStore {
   cervicalScreeningResult!: FieldState<string | null>;
   previousSmear!: FieldState<string>;
   menstrualCycles!: FieldState<string>;
-  
+
   // Menstrual Pattern
   menstrualPattern!: FieldState<string | null>;
   menarcheAge!: FieldState<string>;
@@ -125,6 +147,7 @@ export class GynacAddStore {
   impression!: FieldState<string>;
   risks!: FieldState<string>;
   doctorNotes!: FieldState<string>;
+  doctorName!: FieldState<string>;
 
   // Investigations
   labTest!: FieldState<string>;
@@ -137,14 +160,52 @@ export class GynacAddStore {
 
   // Follow-up & Billing
   nextVisitDate!: FieldState<Date | null>;
+  nextVisitMode!: FieldState<string | null>;
   followUpOption!: FieldState<string>;
   numberOfDays!: FieldState<string>;
   instructionsForNextVisit!: FieldState<string>;
+
+  // Diagnosis
+  diagnosisRows: DiagnosisRow[] = [];
+  activeDiagnoses: DiagnosisRow[] = [];
+  previousDiagnoses: DiagnosisRow[] = [
+    {
+      id: "prev-1",
+      diagnosis: "Anemia",
+      icd: "D50.9",
+      status: "CONFIRMED",
+      plan: "Medical",
+      notes: "ferrous sulphate prescribed",
+    },
+    {
+      id: "prev-2",
+      diagnosis: "Vitamin D Deficiency",
+      icd: "E55.9",
+      status: "CLINICAL",
+      plan: "Medical",
+      notes: "Sachet weekly once",
+    }
+  ];
 
   // State Management
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
   editData: VisitItem | null = null;
+
+  // Medical History Data
+  medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
+
+  // Entity IDs for Update Operations
+  private visitHeaderId: number = 0;
+  private visitExaminationId: number = 0;
+  private gyneVisitId: number = 0;
+  private diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
+  private diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+  private prescriptionIds: Map<number, number> = new Map(); // prescription row index -> prescriptionId
+  private investigationIds: Map<number, number> = new Map(); // investigation row index -> investigationId
+
+  // Branch Options
+  branchOptions: Branch[] = [];
 
   // Unsaved Changes Tracking
   private initialFormState: Record<string, any> = {};
@@ -162,7 +223,21 @@ export class GynacAddStore {
       hasUnsavedChanges: computed,
       markAsSaved: action,
       markAsTouched: action,
-      loadAppointmentDetails: action
+      loadAppointmentDetails: action,
+      diagnosisRows: observable,
+      addDiagnosisRow: action,
+      removeDiagnosisRow: action,
+      updateDiagnosisRow: action,
+      clearAllDiagnoses: action,
+      activeDiagnoses: observable,
+      saveDiagnoses: action,
+      updateActiveDiagnosisRow: action,
+      medicalHistoryDataList: observable,
+      setMedicalHistoryData: action,
+      clearMedicalHistoryData: action,
+      previousDiagnoses: observable,
+      currentVisitId: observable,
+      previousVisitData: observable.ref
     });
     this.initFormSchema();
     this.setupChangeTracking();
@@ -170,6 +245,7 @@ export class GynacAddStore {
     this.setupFollowUpDateCalculation();
     this.setupScreeningReset();
     this.setupMenstrualReset();
+    this.loadBranchOptions();
   }
 
   private setupMenstrualReset() {
@@ -260,6 +336,7 @@ export class GynacAddStore {
       doctorNotes: this.doctorNotes.value,
       scans: this.scans.value,
       advice: this.advice.value,
+      diagnosisRows: this.diagnosisRows,
       nextVisitDate: this.nextVisitDate.value,
       amountToCollect: this.amountToCollect.value,
       lmp: this.lmp.value,
@@ -389,8 +466,15 @@ export class GynacAddStore {
     this.visitNumber = this.form.field<string>("visitNumber", "");
     this.visitDate = this.form.field<Date | null>("visitDate", new Date());
     this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
-    this.seenBy = this.form.field<string>("seenBy", "", { validator: buildSeenByValidator() });
+    const defaultSeenBy = this.sessionStore.isLoggedIn ? this.sessionStore.currentUser.fullName : "";
+    this.seenBy = this.form.field<string>("seenBy", defaultSeenBy, {
+      validator: buildSeenByValidator({ isRequired: () => !this.isEdit })
+    });
     this.consultationMode = this.form.field<string | null>("consultationMode", "");
+    this.visitCategory = this.form.field<string | null>("visitCategory", "Normal");
+    this.branch = this.form.field<number | null>("branch", null);
+    this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
+
 
     // Obstetric History
     this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
@@ -398,7 +482,10 @@ export class GynacAddStore {
       validator: buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "post Menarche" })
     });
     this.lmp = this.form.field<string>("lmp", "", {
-      validator: buildLmpValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" })
+      validator: (value) => {
+        if (this.isEdit) return null;
+        return buildLmpValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" })(value);
+      }
     });
     this.para = this.form.field<string>("para", "", {
       validator: buildParaValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "post Menarche" })
@@ -474,7 +561,9 @@ export class GynacAddStore {
     // Clinical Assessment
     this.impression = this.form.field<string>("impression", "", { validator: buildImpressionValidator() });
     this.risks = this.form.field<string>("risks", "", { validator: buildRisksValidator() });
+    this.risks = this.form.field<string>("risks", "", { validator: buildRisksValidator() });
     this.doctorNotes = this.form.field<string>("doctorNotes", "", { validator: buildDoctorNotesValidator() });
+    this.doctorName = this.form.field<string>("doctorName", "");
 
     // Investigations
     this.labTest = this.form.field<string>("labTest", "", { validator: buildTestsValidator() });
@@ -490,6 +579,7 @@ export class GynacAddStore {
 
     // Follow-up & Billing
     this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
+    this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "in_person");
     this.followUpOption = this.form.field<string>("followUpOption", "none");
     this.numberOfDays = this.form.field<string>("numberOfDays", "", {
       validator: buildNumberOfDaysValidator({
@@ -525,9 +615,93 @@ export class GynacAddStore {
     } else if (option === "none") {
       this.followUpDate.value = null;
       this.numberOfDays.value = "";
-    } else if (option === "specificDate") {
+      this.nextVisitMode.set(null);
+    } else {
+      if (!this.nextVisitMode.value) {
+        this.nextVisitMode.set("in_person");
+      }
+    }
+
+    if (option === "specificDate") {
       // Do nothing, user sets manually
     }
+  }
+
+  addDiagnosisRow(diagnosis = "", icd = "") {
+    this.diagnosisRows.push({
+      id: crypto.randomUUID(),
+      diagnosis,
+      icd,
+      status: 'CLINICAL',
+      plan: "",
+      notes: ""
+    });
+  }
+
+  removeDiagnosisRow(id: string) {
+    this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
+  }
+
+  updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+    const row = this.diagnosisRows.find(r => r.id === id);
+    if (row) {
+      if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+      (row as any)[field] = value;
+    }
+  }
+
+  clearAllDiagnoses() {
+    this.diagnosisRows = [];
+  }
+
+  saveDiagnoses() {
+    // 1. Move 'resolved' or 'ruled_out' diagnoses to previous
+    const toArchive = this.activeDiagnoses.filter(
+      r => r.action === 'resolved' || r.action === 'ruled_out'
+    );
+    const toKeep = this.activeDiagnoses.filter(
+      r => r.action !== 'resolved' && r.action !== 'ruled_out'
+    );
+
+    if (toArchive.length > 0) {
+      this.previousDiagnoses = [...this.previousDiagnoses, ...toArchive];
+      this.activeDiagnoses = toKeep;
+    }
+
+    // 2. Add new diagnoses to active
+    if (this.diagnosisRows.length > 0) {
+      this.activeDiagnoses = [...this.activeDiagnoses, ...this.diagnosisRows];
+      this.diagnosisRows = [];
+    }
+  }
+
+  updateActiveDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+    const row = this.activeDiagnoses.find(r => r.id === id);
+    if (row) {
+      if (field === 'status' && (value === 'CLINICAL' || value === 'CONFIRMED')) {
+        row.status = value;
+      } else {
+        (row as any)[field] = value;
+      }
+    }
+  }
+
+  setMedicalHistoryData(data: MedicalHistoryDataPayload[]) {
+    // Append new data instead of replacing
+    // Filter out duplicates based on category and name
+    const existingCategories = new Set(
+      this.medicalHistoryDataList.map(item => `${item.category}-${item.name}`)
+    );
+
+    const newData = data.filter(
+      item => !existingCategories.has(`${item.category}-${item.name}`)
+    );
+
+    this.medicalHistoryDataList = [...this.medicalHistoryDataList, ...newData];
+  }
+
+  clearMedicalHistoryData() {
+    this.medicalHistoryDataList = [];
   }
 
   get isEdit() {
@@ -563,10 +737,10 @@ export class GynacAddStore {
         : null;
       this.amountToCollect.value = data.amount_to_collect?.toString() || "";
 
-      this.lmp.value = data.lmp || "";
+      this.lmp.value = data.lmp ? dayjs(data.lmp, "YYYY-DD-MM").format("DD-MM-YYYY") : "";
       this.para.value = data.para || "";
       this.contraception.value = data.contraception || "";
-      
+
       this.cervicalScreeningDone.value = data.cervical_screening_done || ((data as any).pap_smear_done === 'yes' || (data as any).hpv_test_done === 'yes' ? 'yes' : null);
       this.cervicalScreeningType.value = data.cervical_screening_type || ((data as any).pap_smear_done === 'yes' ? 'Pap smear' : (data as any).hpv_test_done === 'yes' ? 'HPV' : null);
       this.cervicalScreeningLastDate.value = data.cervical_screening_last_date ? new Date(data.cervical_screening_last_date) : ((data as any).last_pap_smear_date ? new Date((data as any).last_pap_smear_date) : ((data as any).last_hpv_test_date ? new Date((data as any).last_hpv_test_date) : null));
@@ -621,6 +795,12 @@ export class GynacAddStore {
         this.prescriptionStore.loadPrescriptions(data.prescriptions_data as PrescriptionData[]);
       } else {
         this.prescriptionStore.clearPrescriptions();
+      }
+
+      if ((data as any).diagnosis_data) {
+        this.diagnosisRows = (data as any).diagnosis_data;
+      } else {
+        this.diagnosisRows = [];
       }
 
       this.saveInitialFormState();
@@ -725,7 +905,7 @@ export class GynacAddStore {
       this.labTest.error = undefined;
 
       this.followUpDate.value = null;
-this.followUpDate.error = undefined;
+      this.followUpDate.error = undefined;
 
       this.followUpOption.value = "none";
       this.followUpOption.error = undefined;
@@ -733,9 +913,9 @@ this.followUpDate.error = undefined;
       this.numberOfDays.error = undefined;
       this.instructionsForNextVisit.value = "";
       this.instructionsForNextVisit.error = undefined;
-
+      this.diagnosisRows = [];
       this.prescriptionStore.clearPrescriptions();
-
+      this.clearMedicalHistoryData();
 
       this.saveInitialFormState();
     });
@@ -789,10 +969,8 @@ this.followUpDate.error = undefined;
 
   // ✅ UPDATED SUBMIT METHOD - Saves to VisitStorage
   async submit(onSuccess: () => void) {
-    if (!this.hasAnyData) {
-      toast.error("Please fill at least one field to save");
-      return;
-    }
+    // Allow saving with medical history or minimal data
+    // Removed hasAnyData check as it was too restrictive
 
     if (!this.validateForm()) return;
 
@@ -801,87 +979,52 @@ this.followUpDate.error = undefined;
         this.submitState = DataState.loading();
       });
 
-      await new Promise((res) => setTimeout(res, 1000));
+      // Add Logic: Call API
+      if (!this.isEdit) {
+        const payload = {
+          visitHeaderReq: this.visitHeaderReqPayload,
+          gynaecologyReq: this.gynaecologyReqPayload,
+          examinationReq: this.examinationReqPayload,
+          prescriptionReqList: this.prescriptionReqListPayload,
+          investigationReqList: this.investigationReqListPayload,
+          diagnosisReqList: this.diagnosisReqListPayload,
+          diagnosisFollowUpReqList: this.diagnosisFollowUpReqListPayload,
+          medicalHistoryDataList: this.medicalHistoryDataListPayload
+        };
 
-      // ✅ Prepare data in correct format matching VisitItem interface
-      const formData = {
-        visit_type: this.visitType.value || "General Checkup",
-        visit_date: this.visitDate.value 
-          ? this.visitDate.value.toISOString().split('T')[0] 
-          : new Date().toISOString().split('T')[0],
-        visit_time: this.visitTime.value,
-        seen_by: this.seenBy.value,
-        consultation_mode: this.consultationMode.value as any,
-        menstrual_status: this.menstrualStatus.value || undefined,
-        menopause_attained_year: this.menopauseAttainedYear.value || undefined,
-        recent_weight_change: this.recentWeightChange.value || undefined,
-        recent_weight_change_comments: this.recentWeightChangeComments.value || undefined,
-        weight: parseFloat(this.weight.value) || 0,
-        bp: `${this.bpSystolic.value}/${this.bpDiastolic.value}`,
-        pulse: parseInt(this.pulse.value) || undefined,
-        complaints: this.complaints.value,
-        risks: this.risks.value,
-        doctor_notes: this.doctorNotes.value || undefined,
-        next_visit: this.nextVisitDate.value
-          ? this.nextVisitDate.value.toISOString().split('T')[0]
-          : undefined,
-        advice: this.advice.value || undefined,
-        prescriptions_data: this.prescriptionStore.getPrescriptionsForAPI(),
-        scans: this.scans.value || undefined,
-        amount_to_collect: parseFloat(this.amountToCollect.value) || undefined,
-        
-        // Gynac specific fields
-        lmp: this.lmp.value || undefined,
-        para: this.para.value || undefined,
-        contraception: this.contraception.value || undefined,
-        previous_smear: this.previousSmear.value || undefined,
-        menstrual_cycles: this.menstrualCycles.value || undefined,
-        
-        // Menstrual Pattern fields
-        menstrual_pattern: this.menstrualPattern.value || undefined,
-        menarche_age: this.menarcheAge.value || undefined,
-        flow: this.flow.value || undefined,
-        cycle_length: this.cycleLength.value || undefined,
-        bleeding_duration: this.bleedingDuration.value || undefined,
-        pain_with_periods: this.painWithPeriods.value || undefined,
-        duration_of_pain: this.durationOfPain.value,
-        inter_menstrual_bleeding: this.interMenstrualBleeding.value || "no",
-        post_coital_bleeding: this.postCoitalBleeding.value || "no",
+        const result = await GynacService.createVisit(payload);
 
-        micturition: this.micturition.value || undefined,
-        bowels: this.bowels.value || undefined,
-        height: parseFloat(this.height.value) || undefined,
-        bmi: parseFloat(this.bmi.value) || undefined,
-        pallor: this.pallor.value || undefined,
-        goiter: this.goiter.value || undefined,
-        cvs: this.cvs.value || undefined,
-        breasts: this.breasts.value || undefined,
-        rs: this.rs.value || undefined,
-        pa: this.pa.value || undefined,
-        ve_vv: this.veVV.value || undefined,
-        cervix: this.cervix.value || undefined,
-        uterus: this.uterus.value || undefined,
-        adnexa: this.adnexa.value || undefined,
-        impression: this.impression.value || undefined,
-        lab_test: this.labTest.value || undefined,
+        if (result.isError()) {
+          throw result.getError();
+        }
 
-        follow_up_date: this.followUpDate.value
-  ? this.followUpDate.value.toISOString().split('T')[0]
-  : undefined,
-        follow_up_option: this.followUpOption.value || "none",
-        number_of_days: this.numberOfDays.value || undefined,
-        instructions_for_next_visit: this.instructionsForNextVisit.value || undefined,
-
-      };
-
-      // ✅ Save to VisitStorage
-      if (this.isEdit && this.editData) {
-        VisitStorage.update(this.editData.id, formData);
-        console.log("✅ Updated gynac visit ID:", this.editData.id);
+        console.log("✅ Created new gynac visit via API", result.getData());
       } else {
-        const newVisit = VisitStorage.add(formData);
-        console.log("✅ Created new gynac visit:", newVisit);
+        // Update Logic
+        const payload = {
+          visitHeaderReq: this.visitHeaderReqPayload,
+          gynaecologyReq: this.gynaecologyReqPayload,
+          examinationReq: this.examinationReqPayload,
+          prescriptionReqList: this.prescriptionReqListPayload,
+          investigationReqList: this.investigationReqListPayload,
+          diagnosisReqList: this.diagnosisReqListPayload,
+          diagnosisFollowUpReqList: this.diagnosisFollowUpReqListPayload,
+          medicalHistoryDataList: this.medicalHistoryDataListPayload
+        };
+
+        const result = await GynacService.updateVisit(
+          this.currentPatientId,
+          this.currentVisitId.toString(),
+          payload
+        );
+
+        if (result.isError()) {
+          throw result.getError();
+        }
+
+        console.log("✅ Updated gynac visit via API", result.getData());
       }
+
 
       runInAction(() => {
         this.submitState = DataState.data(undefined);
@@ -908,7 +1051,487 @@ this.followUpDate.error = undefined;
     }
   }
 
-  async loadAppointmentDetails(patientId: string | number) {
+  get examinationReqPayload(): ExaminationReq {
+    const pId = this.currentPatientId || this.visitHeaderReqPayload.patientId;
+
+    if (!pId) {
+      throw new Error("Patient ID is missing for Examination Payload");
+    }
+
+    return {
+      visitExaminationId: this.visitExaminationId || 0,
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value || "GYNAEcologicalVisit",
+      patientId: pId,
+      height: this.height.value ? parseFloat(this.height.value) : undefined,
+      weight: this.weight.value ? parseFloat(this.weight.value) : undefined,
+      bmi: this.bmi.value ? parseFloat(this.bmi.value) : undefined,
+      pulse: this.pulse.value ? parseInt(this.pulse.value) : undefined,
+      bpSystolic: this.bpSystolic.value ? parseInt(this.bpSystolic.value) : undefined,
+      bpDiastolic: this.bpDiastolic.value ? parseInt(this.bpDiastolic.value) : undefined,
+      pallor: this.pallor.value || null,
+      tyroid: this.goiter.value || null,
+      cvs: this.cvs.value || null,
+      breasts: this.breasts.value || null,
+      respiratorySystem: this.rs.value || null,
+      perAbdomen: this.pa.value || null,
+      vaginaVulva: this.veVV.value || null,
+      cervix: this.cervix.value || null,
+      uterus: this.uterus.value || null,
+      adnexa: this.adnexa.value || null
+    };
+  }
+
+  get visitHeaderReqPayload(): VisitHeaderReq {
+    return {
+      visitHeaderId: this.visitHeaderId || 0,
+      facilityId: 0,
+      branchId: 0,
+      patientId: this.currentPatientId,
+      appointmentId: 0,
+      consultationMode: this.consultationMode.value,
+      seenBy: null, // As requested
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value,
+      visitCategory: "Gynaecology", // Or dynamic if available
+      visitDate: this.visitDate.value ? this.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      visitTime: this.visitTime.value,
+      advice: this.advice.value,
+      followUpDate: this.followUpDate.value ? this.followUpDate.value.toISOString().split('T')[0] : undefined
+    };
+  }
+
+  get gynaecologyReqPayload(): GynaecologyReq {
+    return {
+      gyneVisitId: this.gyneVisitId || 0,
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId,
+      presentComplaints: this.complaints.value,
+      menstrualStatus: this.menstrualStatus.value,
+      cervicalScreeningDone: this.cervicalScreeningDone.value,
+      cervicalScreeningType: this.cervicalScreeningType.value,
+      cervicalScreeningDate: this.cervicalScreeningLastDate.value ? this.cervicalScreeningLastDate.value.toISOString().split('T')[0] : undefined,
+      cervicalScreeningResult: this.cervicalScreeningResult.value,
+
+      // Ensure LMP is YYYY-MM-DD if value exists
+      lmp: this.lmp.value ?
+        (dayjs(this.lmp.value).isValid() ? dayjs(this.lmp.value).format('YYYY-MM-DD') : this.lmp.value)
+        : undefined,
+
+      // Strict Number conversion or undefined
+      para: this.para.value ? parseInt(this.para.value) : undefined,
+
+      contraception: this.contraception.value,
+      menstrualPattern: this.menstrualPattern.value,
+
+      menarche: this.menarcheAge.value ? parseInt(this.menarcheAge.value) : undefined,
+      flow: this.flow.value,
+      cycleLength: this.cycleLength.value ? parseInt(this.cycleLength.value) : undefined,
+      bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
+      painWithPeriods: this.painWithPeriods.value,
+
+      // Derive painDuration from durationOfPain array length, or undefined if empty
+      painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
+
+      interMenstrualSpotting: this.interMenstrualBleeding.value === "yes",
+      postcoitalBleeding: this.postCoitalBleeding.value === "yes",
+      micturition: this.micturition.value,
+      bowels: this.bowels.value,
+      weightChanges: this.recentWeightChange.value,
+      micturitionComments: this.micturitionComments.value,
+      bowelsComments: this.bowelsComments.value,
+      weightChangeComments: this.recentWeightChangeComments.value
+    };
+  }
+
+  get prescriptionReqListPayload(): PrescriptionReq[] {
+    return this.prescriptionStore.prescriptionsList.map(p => ({
+      id: p.id || 0,
+      patientId: this.currentPatientId,
+      doctorId: 0,
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value,
+      noteId: 0,
+      visitDate: this.visitDate.value ? this.visitDate.value.toISOString() : new Date().toISOString(),
+      medName: p.medicineName.value,
+      dose: p.dose.value,
+      frequency: p.frequency.value,
+      duration: p.duration.value,
+      instructions: p.instructions.value,
+      url: "",
+      medIntakeTiming: p.medIntakeTiming.value,
+    }));
+  }
+
+  get investigationReqListPayload(): InvestigationReq[] {
+    // Assuming store has investigations state structured similarly or we parse strings
+    // Since labTest and scans are single text fields in current store, we might need to split them or send as single entry?
+    // Based on payload structure it seems to expect a list. If `labTest` contains multiple, logic might be needed.
+    // For now, mapping the single field to one entry if populated.
+    const list: InvestigationReq[] = [];
+    if (this.labTest.value || this.scans.value) {
+      list.push({
+        id: this.investigationIds.get(0) || 0,
+        patientId: this.currentPatientId,
+        doctorId: 0,
+        noteId: 0,
+        prescribedAt: new Date().toISOString(),
+        test: this.labTest.value,
+        scans: this.scans.value,
+        doctorPresUrl: "",
+        testUpdatedStatus: "Pending",
+        scanUpdatedStatus: "Pending"
+      });
+    }
+    return list;
+  }
+
+  get diagnosisReqListPayload(): DiagnosisReq[] {
+    return this.diagnosisRows.map(row => ({
+      visitDiagnosisId: this.diagnosisEntityIds.get(row.id) || 0,
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId,
+      visitType: this.visitType.value,
+      icdCode: row.icd,
+      diagnosisInitialStatus: row.status,
+      diagnosisTreatment: row.plan,
+      diagnosisFinalStatus: row.action === 'resolved' ? 'RESOLVED' : 'ACTIVE',
+      diagnosisFinalVisitId: 0,
+      diagnosisResolvedDate: row.action === 'resolved' ? new Date().toISOString().split('T')[0] : undefined,
+      notes: row.notes
+    }));
+  }
+
+  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
+    // Generate follow-up entries for ALL active diagnoses
+    // This ensures that even if user doesn't fill new fields, we still track the diagnosis
+    return this.activeDiagnoses.map(row => {
+      // Determine if this is a new follow-up entry or updating existing one
+      const existingFollowupId = this.diagnosisFollowupIds.get(row.id) || 0;
+      const isNewFollowup = existingFollowupId === 0;
+
+      return {
+        diagnosisFollowupId: existingFollowupId,
+        patientId: this.currentPatientId,
+        visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || 0,
+        visitId: this.currentVisitId,
+        visitType: this.visitType.value || "GYNAEcologicalVisit",
+        // initialOrigin: true only for the first follow-up entry
+        initialOrigin: isNewFollowup,
+        // Use NEW values if provided, otherwise use original values
+        // This ensures we always send valid data even if fields are empty
+        diagnosisStatus: row.newStatus || row.status || "CLINICAL",
+        treatment: row.newPlan || row.plan || "",
+        notes: row.newNotes || row.notes || ""
+      };
+    });
+  }
+
+  get medicalHistoryDataListPayload(): MedicalHistoryData[] {
+    // Return the medical history data collected from the Medical History tab
+    // The data is populated when user saves Past History in the Medical History tab
+    return this.medicalHistoryDataList as MedicalHistoryData[];
+  }
+
+
+  currentPatientId: string = "";
+  currentVisitId: number = 0;
+
+  async loadBranchOptions() {
+    try {
+      const result = await getBranchOptions();
+      if (result.isData()) {
+        runInAction(() => {
+          this.branchOptions = result.getData();
+        });
+      }
+    } catch (error) {
+      console.error("Failed to load branch options:", error);
+    }
+  }
+
+  async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
+    this.currentPatientId = patientId;
     await this.appointmentDetailsStore.loadAppointmentDetails(patientId);
+
+    // Fetch visit number only in Add mode
+    if (!isEditMode && !this.editData) {
+      const result = await GynacService.getVisitNumber(patientId.toString());
+      if (result.isData()) {
+        runInAction(() => {
+          const num = result.getData();
+          this.visitNumber.value = num.toString();
+          this.currentVisitId = num;
+
+          // Load Previous Visit Data (currentVisitId - 1)
+          this.loadPreviousVisitData(patientId, num);
+        });
+      }
+    }
+  }
+  async loadVisitData(patientId: string, visitId: string) {
+    runInAction(() => {
+      this.initDataLoadState = DataState.loading();
+    });
+
+    const response = await GynacService.getVisitDetails(patientId, visitId);
+
+    if (response.isError()) {
+      runInAction(() => {
+        this.initDataLoadState = DataState.error(response.getError());
+      });
+      return;
+    }
+
+    const data = response.getData();
+
+    runInAction(() => {
+      // Visit Details
+      if (data.visitHeaderEntity) {
+        this.visitHeaderId = data.visitHeaderEntity.visitHeaderId || 0; // Store for update
+        this.visitType.set(data.visitHeaderEntity.visitType || "");
+        this.visitNumber.set(data.visitHeaderEntity.visitId?.toString() || "");
+        this.currentVisitId = data.visitHeaderEntity.visitId || 0;
+        this.visitDate.set(data.visitHeaderEntity.visitDate ? new Date(data.visitHeaderEntity.visitDate) : null);
+        this.visitTime.set(data.visitHeaderEntity.visitTime || "");
+        // Default to logged-in user if seenBy is empty, falling back to empty string
+        const fallbackSeenBy = this.sessionStore.isLoggedIn ? this.sessionStore.currentUser.fullName : "";
+        this.seenBy.set(data.visitHeaderEntity.seenBy?.toString() || fallbackSeenBy);
+        this.consultationMode.set(data.visitHeaderEntity.consultationMode || null);
+        this.advice.set(data.visitHeaderEntity.advice || "");
+        this.doctorName.set(data.visitHeaderEntity.doctorName || "");
+
+        if (data.visitHeaderEntity.followUpDate) {
+          this.followUpOption.set("specificDate");
+          this.followUpDate.set(new Date(data.visitHeaderEntity.followUpDate));
+        } else {
+          this.followUpOption.set("none");
+        }
+      }
+
+      // Gynaecology Entity
+      if (data.gynaecologyEntity) {
+        this.gyneVisitId = data.gynaecologyEntity.gyneVisitId || 0; // Store for update
+        const gyn = data.gynaecologyEntity;
+        this.menstrualStatus.set(gyn.menstrualStatus || null);
+        this.menopauseAttainedYear.set(gyn.menarche?.toString() || "");
+        this.lmp.set(gyn.lmp ? dayjs(gyn.lmp, "YYYY-DD-MM").format("DD-MM-YYYY") : "");
+        this.para.set(gyn.para?.toString() || "");
+        this.contraception.set(gyn.contraception || null);
+
+        this.menstrualPattern.set(gyn.menstrualPattern || null);
+        this.menarcheAge.set(gyn.menarche?.toString() || "");
+        this.flow.set(gyn.flow || null);
+        this.cycleLength.set(gyn.cycleLength?.toString() || "");
+        this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
+        this.painWithPeriods.set(gyn.painWithPeriods || null);
+        // painDuration
+        if (gyn.painDuration) {
+          const days = [];
+          for (let i = 1; i <= gyn.painDuration; i++) days.push(i.toString());
+          this.durationOfPain.set(days);
+        }
+
+        this.interMenstrualBleeding.set(gyn.interMenstrualSpotting ? "yes" : "no");
+        this.postCoitalBleeding.set(gyn.postcoitalBleeding ? "yes" : "no");
+
+        this.micturition.set(gyn.micturition || null);
+        this.micturitionComments.set(gyn.micturitionComments || "");
+        this.bowels.set(gyn.bowels || null);
+        this.bowelsComments.set(gyn.bowelsComments || "");
+        this.complaints.set(gyn.presentComplaints || "");
+        this.recentWeightChange.set(gyn.weightChanges || null);
+        this.recentWeightChangeComments.set(gyn.weightChangeComments || "");
+
+        this.cervicalScreeningDone.set(gyn.cervicalScreeningDone || null);
+        this.cervicalScreeningType.set(gyn.cervicalScreeningType || null);
+        this.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null);
+        this.cervicalScreeningResult.set(gyn.cervicalScreeningResult || null);
+      }
+
+      // Examination Entity
+      if (data.examinationEntity) {
+        this.visitExaminationId = data.examinationEntity.visitExaminationId || 0; // Store for update
+        const exam = data.examinationEntity;
+        this.height.set(exam.examHeight?.toString() || "");
+        this.weight.set(exam.examWeight?.toString() || "");
+        this.bmi.set(exam.examBmi?.toString() || "");
+        this.pulse.set(exam.examPulse?.toString() || "");
+        this.bpSystolic.set(exam.examBpSystolic?.toString() || "");
+        this.bpDiastolic.set(exam.examBpDiastolic?.toString() || "");
+        this.pallor.set(exam.pallor || "");
+        this.goiter.set(exam.thyroid || "");
+        this.cvs.set(exam.cvs || "");
+        this.breasts.set(exam.breats || "");
+        this.rs.set(exam.respiratorySystem || "");
+        this.pa.set(exam.perAbdomen || "");
+        this.veVV.set(exam.vaginaVulva || "");
+        this.cervix.set(exam.cervix || "");
+        this.uterus.set(exam.uterus || "");
+        this.adnexa.set(exam.adnexa || "");
+      }
+
+      // Diagnosis
+      this.diagnosisEntityIds.clear();
+      this.diagnosisFollowupIds.clear();
+
+      if (data.diagnosisEntityList) {
+        // Map API response to UI rows
+        this.diagnosisRows = data.diagnosisEntityList.map((d, index) => {
+          const rowId = `curr-${index + 1}`;
+          if (d.visitDiagnosisId) {
+            this.diagnosisEntityIds.set(rowId, d.visitDiagnosisId); // Store ID map
+          }
+          return {
+            id: rowId,
+            diagnosis: d.icdCode || "", // Using icdCode as name based on API sample
+            icd: d.icdCode || "",
+            status: (d.diagnosisInitialStatus as "CLINICAL" | "CONFIRMED") || "CLINICAL",
+            plan: d.diagnosisTreatment || "",
+            notes: d.notes || "",
+            action: d.diagnosisFinalStatus === 'RESOLVED' ? 'resolved' : 'maintain'
+          };
+        });
+      }
+
+      // Active Diagnosis (Follow Ups)
+      if (data.diagnosisFollowupEntityList) {
+        this.activeDiagnoses = data.diagnosisFollowupEntityList.map((d, index) => {
+          const rowId = `active-${index + 1}`;
+          // Store both visitDiagnosisId (link to original) and diagnosisFollowupId (for this visit update)
+          if (d.diagnosisFollowupId) {
+            this.diagnosisFollowupIds.set(rowId, d.diagnosisFollowupId);
+          }
+          // We might need to store visitDiagnosisId too if it's needed for update payload
+
+          return {
+            id: rowId,
+            diagnosis: "", // TODO: Need diagnosis name from API
+            icd: "",
+            status: "CLINICAL",
+            plan: d.treatment || "",
+            notes: d.notes || "",
+            visitDate: new Date(), // Placeholder
+            action: d.diagnosisStatus || undefined
+          };
+        });
+        // Populate previous diagnoses as mock if needed, or clear if API manages all history
+      }
+
+      // Prescription
+      this.prescriptionIds.clear(); // Clear map, though unused for payload now
+      if (data.prescriptionDetailsEntities) {
+        const meds = data.prescriptionDetailsEntities.map((p, index) => {
+          // Explicitly map presscriptionId (response) to id (store/request)
+          const pId = p.presscriptionId || 0;
+          if (pId) {
+            this.prescriptionIds.set(index, pId);
+          }
+          return {
+            id: pId,
+            medName: p.medName || "",
+            dose: p.dose || "",
+            frequency: p.frequency || "",
+            duration: p.duration || "",
+            instructions: p.instructions || "",
+            medIntakeTiming: p.medIntakeTiming || ""
+          };
+        });
+        this.prescriptionStore.loadPrescriptions(meds);
+      }
+
+      // Investigations
+      this.investigationIds.clear();
+      if (data.investigationHistoryEntity) {
+        const tests = data.investigationHistoryEntity.map((inv, index) => {
+          if (inv.investigationId) {
+            this.investigationIds.set(index, inv.investigationId);
+          }
+          return {
+            test: inv.test || "",
+            scans: inv.scans || ""
+          };
+        });
+
+        // Split tests and scans if needed or just populate raw
+        // The current store seems to have separate arrays/logic, adapting to match API
+        // For now, assuming straightforward mapping
+        // Logic to populate investigation store would go here
+        if (tests.length > 0) {
+          this.labTest.set(tests[0].test || "");
+          this.scans.set(tests[0].scans || "");
+        }
+      }
+
+      this.initDataLoadState = DataState.data(undefined);
+      this.saveInitialFormState();
+      this.editData = { id: parseInt(visitId) } as VisitItem;
+
+      // Load Previous Visit Data (currentVisitId - 1)
+      this.loadPreviousVisitData(patientId, this.editData.id);
+    });
+  }
+
+  // New Property for Previous Visit Data
+  previousVisitData: any | null = null; // Typing loosely for now or use VisitDetailsResponse
+
+  async loadPreviousVisitData(patientId: string, currentVisitId: number) {
+    if (currentVisitId <= 1) {
+      runInAction(() => {
+        this.previousVisitData = null;
+      });
+      return;
+    }
+
+    const prevId = currentVisitId - 1;
+    const result = await GynacService.getVisitDetails(patientId, prevId.toString());
+
+    runInAction(() => {
+      if (result.isData()) {
+        this.previousVisitData = result.getData();
+
+        // Populate Active Diagnoses for Review in Add Mode
+        // If we are adding a new visit, the "active" list comes from:
+        // 1. Previous active diagnoses (diagnosisFollowupEntityList)
+        // 2. Newly created diagnoses in the previous visit (diagnosisEntityList)
+        if (!this.editData) {
+          const prevFollowUps = this.previousVisitData.diagnosisFollowupEntityList || [];
+          const prevNewDiagnoses = this.previousVisitData.diagnosisEntityList || [];
+
+          const mappedFollowUps = prevFollowUps.map((d: any, index: number) => ({
+            id: `active-prev-${index + 1}`,
+            diagnosis: d.diagnosis || "",
+            icd: d.icdCode || "",
+            status: d.diagnosisStatus || "CLINICAL",
+            plan: d.treatment || "",
+            notes: d.notes || "",
+            newPlan: "",
+            newNotes: "",
+            newStatus: "CLINICAL", // Default for new action
+            visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
+            action: undefined
+          }));
+
+          const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => ({
+            id: `active-new-${index + 1}`,
+            diagnosis: d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
+            icd: d.icdCode || "",
+            status: d.diagnosisInitialStatus || "CLINICAL",
+            plan: d.diagnosisTreatment || "",
+            notes: d.notes || "",
+            newPlan: "",
+            newNotes: "",
+            newStatus: "CLINICAL",
+            visitDate: this.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
+            action: undefined
+          }));
+
+          this.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
+        }
+
+      } else {
+        this.previousVisitData = null;
+      }
+    });
   }
 }

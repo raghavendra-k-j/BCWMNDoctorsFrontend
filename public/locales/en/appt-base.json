@@ -10,6 +10,7 @@
         "consulationDetails": "Consultation Details",
         "paymentInfo": "Payment Information",
         "totalAmount": "Total Amount",
+        "consultationFee": "Consultation Fee",
         "paymentDate": "Payment Date",
         "freeAppt": "Free Consultation",
         "refundStatus": "Refund Status",
@@ -20,8 +21,34 @@
         "inProgress": "In Progress",
         "previousSlot": "Previous Slot",
         "previousDoctor": "Previous Doctor",
-        "rescheduledAt": "Rescheduled At"
+        "rescheduledAt": "Rescheduled At",
+        "patient": "Patient",
+        "doctor": "Doctor",
+        "cancelledAt": "Cancelled At",
+        "at": "at",
+        "refundDays": "5-7 business days",
+        "transactionId": "Transaction ID",
+        "refundPercentage": "Refund Percentage",
+        "eligibleRefund": "Eligible Refund",
+        "pgFee": "Processing Fee",
+        "refundDate": "Refund Date",
+        "refundDetails": "Refund Details",
+        "refundType": "Refund Type",
+        "amountPaid": "Amount Paid",
+        "lessPgFee": "Processing Fee",
+        "netRefundable": "Net Refundable",
+        "refundRate": "Refund Rate",
+        "calculatedRefund": "Calculated Refund",
+        "yourRefund": "Your Refund",
+        "refundMode": "Refund Mode",
+        "ineligibleReason": "Ineligible Reason"
     },
+    "refundTier": {
+        "EARLY": "Early Refund",
+        "LATE": "Late Refund",
+        "FULL_REFUND": "Full Refund"
+    },
+
     "apptStatus": {
         "tentative": "Payment Pending",
         "confirmed": "Appointment Confirmed",
@@ -32,7 +59,20 @@
     "messages": {
         "noFeeCollected": "No payment was collected for this appointment.",
         "paymentPendingWarning": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
-        "slotHoldExpired": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed."
+        "paymentPendingWarningPatient": "Payment is pending. Your appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
+        "paymentPendingWarningStaff": "Payment is pending from the patient. This appointment will be automatically cancelled if payment is not completed by {{deadline}}.",
+        "paymentLinkCopied": "Payment link copied to clipboard",
+        "slotHoldExpired": "This appointment reservation has expired due to incomplete payment. The appointment will be automatically cancelled.",
+        "slotHoldExpiredPatient": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
+        "completed": "Your appointment has been successfully completed. Thank you for using our service.",
+        "freeApptPatient": "This appointment is free of charge. No payment is required.",
+        "freeApptStaff": "This is a free appointment. No fee was collected.",
+        "linkCopied": "Link copied to clipboard",
+        "refundInDays": "Your amount will be refunded within {{days}}.",
+        "fullRefundSoon": "A full refund will be issued shortly.",
+        "noPaymentMade": "No payment was made for this appointment.",
+        "reconcileSuccess": "Payment status verified successfully.",
+        "reconcileError": "Failed to verify payment status. Please try again."
     },
     "countdown": {
         "days_one": "{{count}} day",
@@ -46,20 +86,40 @@
     },
     "actions": {
         "joinMeeting": "Join Meeting",
+        "joinMeetingNewTab": "Join Meeting in New Tab",
+        "copyMeetingLink": "Copy Meeting Link",
+        "viewLocation": "View on Map",
+        "copyMapLink": "Copy Map Link",
+        "viewVisit": "View Visit Details",
+        "viewCancellationDetails": "View Cancellation Details",
+        "cartPaymentPendingWarning": "Payment pending",
+        "copyPaymentLink": "Copy Payment Link",
+        "viewRescheduleDetails": "View Reschedule Details",
         "cancelAppt": "Cancel Appointment",
         "rescheduleAppt": "Reschedule Appointment",
-        "payNow": "Make Payment"
+        "payNow": "Make Payment",
+        "reconcilePayment": "Verify Payment Status"
+    },
+    "paymentDomainStatus": {
+        "pending": "Pending",
+        "success": "Success",
+        "cancelled": "Cancelled"
     },
     "paymentStatus": {
         "paid": "Paid",
-        "pending": "Awaiting Payment",
+        "pending": "Payment Pending",
+        "processing": "Processing",
         "success": "Payment Successful",
         "failed": "Payment Unsuccessful",
         "cancelled": "Cancelled",
+        "expired": "Expired",
+        "receivedPostCancel": "Received After Cancel",
+        "free": "No Charge",
         "refundPending": "Refund Pending",
         "refundProcessing": "Refund in Progress",
         "refunded": "Refund Complete",
         "refundFailed": "Refund Unsuccessful",
+        "refundIneligible": "Refund Not Eligible",
         "unknown": "Status Unavailable"
     },
     "pay": {
@@ -78,6 +138,63 @@
         "loadFailed": "Failed to load payment details. Please try again.",
         "actions": {
             "pay": "Pay Now"
+        }
+    },
+    "reportUploadStatuses": {
+        "notRequired": "Not Required",
+        "pending": "Pending",
+        "uploaded": "Uploaded"
+    },
+    "computedPaymentStatus": {
+        "free": {
+            "title": "Free Consultation",
+            "patient": "This appointment is free of charge. No payment is required.",
+            "staff": "This is a complimentary consultation. No fee was collected."
+        },
+        "unpaidPending": {
+            "title": "Payment Pending",
+            "patient": "Please complete your payment to confirm this appointment.",
+            "staff": "Awaiting payment from the patient."
+        },
+        "unpaidCancelled": {
+            "title": "Cancelled - No Payment",
+            "patient": "This appointment was cancelled before payment.",
+            "staff": "Appointment cancelled before any payment was made."
+        },
+        "unpaidExpired": {
+            "title": "Reservation Expired",
+            "patient": "Your reservation expired as payment was not completed in time.",
+            "staff": "Reservation expired due to incomplete payment."
+        },
+        "approvedPendingReceipt": {
+            "title": "Processing Payment",
+            "patient": "Your payment is being processed. Please wait.",
+            "staff": "Payment authorized, awaiting capture."
+        },
+        "approvedCancelled": {
+            "title": "Cancelled - Auto Refund",
+            "patient": "This appointment was cancelled. The held amount will be automatically released.",
+            "staff": "Cancelled after authorization. Gateway will auto-release held amount."
+        },
+        "approvedExpired": {
+            "title": "Expired - Auto Refund",
+            "patient": "Reservation expired. The held amount will be automatically released.",
+            "staff": "Slot expired after authorization. Gateway will auto-release held amount."
+        },
+        "receivedConfirmed": {
+            "title": "Payment Received",
+            "patient": "Your payment has been successfully received.",
+            "staff": "Payment captured successfully."
+        },
+        "receivedCancelled": {
+            "title": "Cancelled - Refund Processing",
+            "patient": "This appointment was cancelled. A refund is being processed.",
+            "staff": "Cancelled after payment. Refund initiated per policy."
+        },
+        "receivedPostCancellation": {
+            "title": "Payment Received After Cancellation",
+            "patient": "Due to a timing issue, your payment was processed after cancellation. A full refund will be issued shortly.",
+            "staff": "⚠️ Race condition: Payment captured after cancellation. Immediate full refund required. Flagged for review."
         }
     }
 }

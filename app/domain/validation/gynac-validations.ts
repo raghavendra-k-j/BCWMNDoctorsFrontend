@@ -40,11 +40,11 @@ import { composeRules } from "@/core/validation/validator";
 import { buildDateNotInFutureValidator, buildNumberRangeValidator } from "./common-validations";
 import { validateVisitAfterDate } from "./anc-validations";
 
-export function buildSeenByValidator({ label = "Seen By" } = {}) {
+export function buildSeenByValidator({ label = "Seen By", isRequired = () => true }: { label?: string; isRequired?: () => boolean } = {}) {
   return composeRules<string>([
-    required(`${label} is required`),
-    min(SEEN_BY_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-    max(SEEN_BY_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    (value) => !value ? null : min(SEEN_BY_MIN_LENGTH, `${label} must be at least {{min}} characters`)(value),
+    (value) => !value ? null : max(SEEN_BY_MAX_LENGTH, `${label} must be at most {{max}} characters`)(value)
   ]);
 }
 
@@ -211,7 +211,7 @@ export function buildLmpValidator({ label = "LMP", isRequired = () => false }: {
     (value) => isRequired() && !value ? `${label} is required` : null,
     (value) => {
       if (!value) return null;
-      
+
       // Try parsing as DD-MM-YYYY first (our new format)
       const djsDate = dayjs(value, "DD-MM-YYYY", true);
       if (djsDate.isValid()) {
@@ -223,7 +223,7 @@ export function buildLmpValidator({ label = "LMP", isRequired = () => false }: {
       if (!isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
         return buildDateNotInFutureValidator({ label })(date);
       }
-      
+
       // Allow free text otherwise
       return null;
     }

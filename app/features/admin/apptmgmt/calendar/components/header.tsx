@@ -29,7 +29,7 @@ export default function CalendarHeader() {
           {/* <UnifiedApptFilterPopover /> */}
           <SearchInput
             className="w-full max-w-[160px] lg:max-w-xs xl:max-w-sm"
-            placeholder="Search appointment code"
+            placeholder="Search Patient Name "
             onTextChanged={(text) => store.changeSearchQuery(text)}
           />
 

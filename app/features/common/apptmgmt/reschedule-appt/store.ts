@@ -1,7 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { type ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
-import { ApptDetails } from "@/domain/appt/models/appt-details";
+import { type ApptDetails } from "@/domain/appt/models/appt-details";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
 import { getApptSchedulingPolicy, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";

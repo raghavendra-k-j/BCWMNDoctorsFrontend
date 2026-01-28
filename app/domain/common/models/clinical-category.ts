@@ -1,3 +1,7 @@
+/**
+ * Code Review: COMPLETED
+ */
+
 import { z } from "zod";
 
 export const ClinicalCategorySchema = z.object({

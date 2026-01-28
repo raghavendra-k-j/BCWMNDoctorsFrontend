@@ -308,7 +308,7 @@ function RescheduleConfirmView() {
                         profilePictureUrl={doctor.profilePictureUrl}
                         fullName={formatFullName(doctor.firstName, doctor.lastName)}
                         label={t('labels.doctor')}
-                        subtitle={doctor.specialization && <Badge variant="secondary">{doctor.specialization}</Badge>}
+                        subtitle={doctor.speciality && <Badge variant="secondary">{doctor.speciality}</Badge>}
                     />
 
                     {/* New Date & Time */}

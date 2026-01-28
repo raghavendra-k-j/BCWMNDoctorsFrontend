@@ -50,7 +50,7 @@ export function useCalendarViewStore() {
 export class CalendarViewStore {
   navigate: NavigateFunction;
   currentDate: Date = new Date();
-  view: ViewType = "month";
+  view: ViewType = "day";
   searchQuery: string = "";
 
   apptStatusFilter: ApptStatus[] = [];
@@ -116,7 +116,8 @@ export class CalendarViewStore {
   get currentUserDoctorId(): string | null {
     if (this.isUserDoctor) {
       const adminUser = this.sessionStore.adminUser;
-      return adminUser?.id ? String(adminUser.id) : null;
+      // return adminUser?.id ? String(adminUser.id) : null;
+      return adminUser?.staffId ? String(adminUser.staffId) : null;
     }
     return null;
   }
@@ -215,7 +216,7 @@ export class CalendarViewStore {
     return this.appointments.filter((apt) => {
       const matchesSearch =
         this.searchQuery === "" ||
-        apt.code.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        apt.id.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
         apt.patientName
           .toLowerCase()
           .includes(this.searchQuery.toLowerCase()) ||

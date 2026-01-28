@@ -11,5 +11,5 @@ export const cancelAppointmentEndpoint = (apptId: string) => `dev/api/appointmen
 export const getApptCancellationPreviewEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/cancellation-preview`;
 export const rescheduleAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/reschedule`;
 export const confirmAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/confirm`;
-export const syncPaymentStatusEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/payments/sync`;
+export const reconcileApptPaymentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/payment/reconcile`;
 export const captureApptPaymentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/capture-payment`;

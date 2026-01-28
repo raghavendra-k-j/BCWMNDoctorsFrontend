@@ -1,24 +1,113 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { runInAction } from "mobx";
 import { usePersonalHistoryStore } from "../context";
 import { personalHistoryNamespace } from "../../../../../../i18n/namespaces";
 import type { SavedPersonalHistory } from "../store";
+import { api } from "@/infra/api/api";
+import { logger } from '@/core/utils/logger';
 
 interface RecordsListProps {
     onViewRecord: (record: SavedPersonalHistory) => void;
-    onEditRecord: (record: SavedPersonalHistory) => void; // ✅ NEW: Edit callback
+    onEditRecord: (record: SavedPersonalHistory) => void;
 }
 
 export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsListProps) => {
     const store = usePersonalHistoryStore();
     const { t } = useTranslation(personalHistoryNamespace);
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const hasLoadedRef = useRef(false);
 
-    const handleClearAll = () => {
-        store.clearAllRecords();
-        setShowDeleteConfirm(false);
+   useEffect(() => {
+    if (hasLoadedRef.current) {
+        return;
+    }
+    hasLoadedRef.current = true;
+
+    const loadData = async () => {
+        setIsLoading(true);
+
+        try {
+            const patientId = store.patientId;
+            const visitId = store.visitId || 1;
+            const visitType = store.visitType || 'Pers';
+            
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            
+            const response = await api.client.get(url);
+            
+            if (!Array.isArray(response.data) || response.data.length === 0) {
+                logger.info('[RecordsList] No data from backend');
+                setIsLoading(false);
+                return;
+            }
+
+            const backendData = response.data;
+            
+            // ✅ FIX: Use number-based map like Family History does
+            const recordsMap = new Map<number, any[]>();
+            
+            backendData.forEach((item: any) => {
+                // ✅ FIX: Use just the medicalHistoryDataId, not compound key
+                if (!recordsMap.has(item.medicalHistoryDataId)) {
+                    recordsMap.set(item.medicalHistoryDataId, []);
+                }
+                recordsMap.get(item.medicalHistoryDataId)!.push(item);
+            });
+            
+            const records: SavedPersonalHistory[] = Array.from(recordsMap.entries()).map(([id, items]) => {
+                const firstItem = items[0];
+                
+                return {
+                    id: id.toString(), // ✅ FIX: Use just the ID
+                    date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
+                    habits: items.map(item => {
+                        const masterItem = store.habits.find(
+                            h => h.medicalHistoryMasterId === item.medicalHistoryMasterId
+                        );
+
+                        return {
+                            medicalHistoryMasterId: item.medicalHistoryMasterId,
+                            medicalHistoryDataId: item.medicalHistoryDataId,
+                            habit: masterItem?.habit || "Unknown",
+                            type: "yesno" as const,
+                            status: item.meddSelectedOption === "Yes" ? "Yes" : "No",
+                            duration: item.meddSince || "",
+                            notes: item.meddNotes || "",
+                            displayOrder: masterItem?.displayOrder || 999
+                        };
+                    })
+                };
+            });
+            
+            logger.info('[RecordsList] Processed records:', records.length);
+            
+            runInAction(() => {
+                store.savedRecords = records;
+            });
+            
+        } catch (error: any) {
+            logger.error('[RecordsList] Error loading records:', {
+                status: error.response?.status,
+                message: error.message
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
+
+    loadData();
+}, []);
+
+    if (isLoading) {
+        return (
+            <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600"></div>
+                <p className="text-gray-500 text-lg mt-4">Loading records...</p>
+            </div>
+        );
+    }
 
     if (store.savedRecords.length === 0) {
         return (
@@ -34,59 +123,19 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
 
     return (
         <div className="space-y-4">
-            {/* Timeline Header with Clear All Button */}
-            <div className="flex items-center justify-between gap-4">
-                <div className="bg-pink-50 border border-pink-200 rounded-lg px-4 py-3 flex items-center justify-between flex-1">
-                    <div className="flex items-center gap-2">
-                        <svg className="w-5 h-5 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd"/>
-                        </svg>
-                        <span className="font-bold text-pink-900 text-sm">{t('list.timeline')}</span>
-                    </div>
-                    <span className="px-2 py-1 bg-pink-100 text-pink-800 text-xs font-medium rounded">
-                        {store.savedRecords.length} {store.savedRecords.length === 1 ? t('list.record') : t('list.records')}
-                    </span>
-                </div>
-
-                {/* Clear All Button */}
-                <button
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-2 text-sm font-medium"
-                >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            <div className="bg-pink-50 border border-pink-200 rounded-lg px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <svg className="w-5 h-5 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd"/>
                     </svg>
-                    {t('list.clearAll')}
-                </button>
+                    <span className="font-bold text-pink-900 text-sm">{t('list.timeline')}</span>
+                </div>
+                <span className="px-2 py-1 bg-pink-100 text-pink-800 text-xs font-medium rounded">
+                    {store.savedRecords.length} {store.savedRecords.length === 1 ? t('list.record') : t('list.records')}
+                </span>
             </div>
 
-            {/* Delete Confirmation Dialog */}
-            {showDeleteConfirm && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('list.confirmDelete.title')}</h3>
-                        <p className="text-sm text-gray-600 mb-6">{t('list.confirmDelete.message')}</p>
-                        <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={() => setShowDeleteConfirm(false)}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                {t('list.confirmDelete.cancel')}
-                            </button>
-                            <button
-                                onClick={handleClearAll}
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-                            >
-                                {t('list.confirmDelete.confirm')}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Records Table */}
             <div className="border border-gray-200 rounded-lg overflow-hidden">
-                {/* Table Header */}
                 <div className="bg-gray-50 border-b border-gray-200 px-4 py-2">
                     <div className="grid grid-cols-12 gap-4 font-semibold text-[11px] text-gray-600 uppercase">
                         <div className="col-span-2">{t('list.date')}</div>
@@ -95,7 +144,6 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
                     </div>
                 </div>
 
-                {/* All Records */}
                 <div className="divide-y divide-gray-200">
                     {store.savedRecords.map((record) => {
                         const activeHabits = record.habits.filter(h => h.status === "Yes");
@@ -119,7 +167,6 @@ export const RecordsList = observer(({ onViewRecord, onEditRecord }: RecordsList
                                                 {habits || t('list.noHabits')}
                                             </div>
                                         </div>
-                                        {/* ✅ UPDATED: Edit + View buttons */}
                                         <div className="col-span-3 flex items-center gap-3">
                                             <button
                                                 onClick={() => onEditRecord(record)}

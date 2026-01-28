@@ -19,9 +19,15 @@ export class RefundTier {
      */
     static LATE = new RefundTier({ value: "LATE", label: "Late" });
 
+    /**
+     * Full refund - for administrative reasons.
+     */
+    static FULL_REFUND = new RefundTier({ value: "FULL_REFUND", label: "Full Refund" });
+
     public static readonly list: RefundTier[] = [
         RefundTier.EARLY,
-        RefundTier.LATE
+        RefundTier.LATE,
+        RefundTier.FULL_REFUND
     ];
 
     static fromValue(value: string): RefundTier | null {

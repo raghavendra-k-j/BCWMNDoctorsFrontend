@@ -4,9 +4,9 @@ import { ApptPaymentStatus } from "./appt-payment-status";
 
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
-    apptCode: z.string(),
-    patientId: z.string().default("1202601040002"),
+    patientId: z.coerce.string(),
     patientName: z.string(),
+    doctorId: z.coerce.string(),
     doctorFirstName: z.string(),
     doctorLastName: z.string().nullable(),
     slotStartsAt: z.string().transform(val => new Date(val)),
@@ -16,6 +16,7 @@ export const ApptListItemSchema = z.object({
     isFreeAppointment: z.boolean(),
     haveMedicalRecords: z.boolean().optional(),
     reportsUploaded: z.boolean().optional(),
+    hasRecordsToUpload: z.boolean(),
     createdAt: z.string().transform(val => new Date(val)),
 });
 

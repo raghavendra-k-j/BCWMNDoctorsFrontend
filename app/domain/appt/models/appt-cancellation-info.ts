@@ -1,23 +1,12 @@
-import type { JsonObject } from "@/core/types/json";
+/*
+* File having appt cancellation related info model
+* Code Review: COMPLETED
+*/
+import { z } from "zod";
 
-export type ApptCancellationInfoProps = {
-    cancellationReason: string;
-    canceledAt: Date;
-};
+export const ApptCancellationInfoSchema = z.object({
+    cancellationReason: z.string(),
+    canceledAt: z.coerce.date(),
+});
 
-export class ApptCancellationInfo {
-    public readonly cancellationReason: string;
-    public readonly canceledAt: Date;
-
-    constructor(props: ApptCancellationInfoProps) {
-        this.cancellationReason = props.cancellationReason;
-        this.canceledAt = props.canceledAt;
-    }
-
-    static fromJson(json: JsonObject): ApptCancellationInfo {
-        return new ApptCancellationInfo({
-            cancellationReason: json.cancellationReason,
-            canceledAt: new Date(json.canceledAt),
-        });
-    }
-}
+export type ApptCancellationInfo = z.infer<typeof ApptCancellationInfoSchema>;

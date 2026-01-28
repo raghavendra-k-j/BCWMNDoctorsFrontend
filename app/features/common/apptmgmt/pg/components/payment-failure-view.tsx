@@ -6,8 +6,8 @@ import { PgStateContainer } from "./pg-state-container";
 export function PaymentFailureView() {
     const store = useApptPgStore();
 
-    const handleRefresh = () => {
-        store.refreshApptDetails();
+    const handleReconcile = () => {
+        store.reconcilePayment();
     };
 
     const handleRetry = () => {
@@ -21,16 +21,16 @@ export function PaymentFailureView() {
             iconBgClass="bg-destructive-200"
             iconColorClass="text-destructive-700"
             title="Payment Verification Failed"
-            description="We couldn't verify your payment. Please try refreshing or retry the payment process."
+            description="We couldn't verify your payment. Please try syncing the status or retry the payment process."
         >
             <Button
                 variant="secondary"
                 size="lg"
-                onClick={handleRefresh}
+                onClick={handleReconcile}
                 className="w-full"
             >
                 <RefreshCw className="size-4" />
-                Refresh Status
+                Sync Payment Status
             </Button>
             <Button
                 variant="default"

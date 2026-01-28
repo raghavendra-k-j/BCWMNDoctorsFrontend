@@ -3,7 +3,6 @@ import { z } from 'zod';
 // Schema for API Appointment response
 export const ApiAppointmentSchema = z.object({
     apptId: z.string(),
-    apptCode: z.string(),
     slotStartsAt: z.string().transform(str => new Date(str)),
     slotEndsAt: z.string().transform(str => new Date(str)),
     patientName: z.string(),
@@ -25,7 +24,6 @@ export type ApiAppointment = z.infer<typeof ApiAppointmentSchema>;
 // Calendar Appointment Model
 export interface CalendarAppointment {
     id: string;
-    code: string;
     date: Date;
     startTime: string;
     endTime: string;
@@ -33,7 +31,7 @@ export interface CalendarAppointment {
     doctorName: string;
     doctorId: string;
     status: string;
-    paymentStatus?: string|null;
+    paymentStatus?: string | null;
     uid: string;
 }
 
@@ -47,24 +45,23 @@ export interface CalendarDoctor {
 export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppointment {
     const startDate = apiAppt.slotStartsAt;
     const endDate = apiAppt.slotEndsAt;
-    
+
     const firstName = apiAppt.doctorFirstName || '';
     const lastName = apiAppt.doctorLastName || '';
-    
+
     // Use doctorName from API if available, otherwise construct it
     let doctorName = apiAppt.doctorName || '';
     if (!doctorName) {
-        doctorName = firstName || lastName ? ` Dr.${firstName} ${lastName}`.trim() : 'No Doctor';
+        doctorName = firstName || lastName ? ` ${firstName} ${lastName}`.trim() : 'No Doctor';
     }
 
     // If doctorId is unknown but we have a name, use the name as ID to ensure filtering works
-    const doctorId = (apiAppt.doctorId && apiAppt.doctorId !== 'unknown') 
-        ? apiAppt.doctorId 
+    const doctorId = (apiAppt.doctorId && apiAppt.doctorId !== 'unknown')
+        ? apiAppt.doctorId
         : (doctorName !== 'No Doctor' ? doctorName : 'unknown');
 
     return {
         id: apiAppt.apptId,
-        code: apiAppt.apptCode,
         date: startDate,
         startTime: startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         endTime: endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
@@ -84,5 +81,5 @@ export function extractUniqueDoctors(appointments: CalendarAppointment[]): Calen
             appointments.map(apt => [apt.doctorId, apt.doctorName])
         ).entries()
     ).map(([id, doctorName]) => ({ id, doctorName }))
-    .filter(doctor => doctor.id !== 'unknown'); // Filter out unknown doctors
+        .filter(doctor => doctor.id !== 'unknown'); // Filter out unknown doctors
 }

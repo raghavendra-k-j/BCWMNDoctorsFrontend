@@ -98,7 +98,7 @@ function AppointmentDetailsCard() {
                     fullName={formatFullName(doctor.firstName, doctor.lastName)}
                     profilePictureUrl={serverFileUrlSafe(doctor.profilePictureUrl)}
                     label={t('labels.doctor')}
-                    subtitle={doctor.specialization && <Badge variant="secondary">{doctor.specialization}</Badge>}
+                    subtitle={doctor.speciality && <Badge variant="secondary">{doctor.speciality}</Badge>}
                 />
 
 

@@ -7,6 +7,10 @@ type AdminPageTitleProps = {
     icon?: React.ComponentType<{ className?: string }>;
 };
 
+/** Displays a page title with an optional icon and standard styling.
+ * Typically used as a leaf node in breadcrumbs or headers.
+ * Code Review: COMPLETED
+ */
 export function AdminPageTitle({ title, icon: Icon }: AdminPageTitleProps) {
     return (
         <h1 className="text-sm font-semibold flex items-center gap-1 text-default">
@@ -42,6 +46,10 @@ type AdminPageCrumbItemProps = VariantProps<typeof adminPageCrumbItemVariants> &
     to?: string;
 };
 
+/** Renders a breadcrumb item, optionally interactive as a link or button.
+ * Visual style changes based on `variant` (active/inactive) and interactivity.
+ * Code Review: COMPLETED
+ */
 export function AdminPageCrumb({ title, variant = 'active', icon: Icon, onClick, to }: AdminPageCrumbItemProps) {
     const content = (
         <>
@@ -71,6 +79,12 @@ export function AdminPageCrumb({ title, variant = 'active', icon: Icon, onClick,
     );
 }
 
+
+
+/** Renders a simple slash separator for breadcrumbs.
+ * Place this between `AdminPageCrumb` components.
+ * Code Review: COMPLETED
+ */
 export function AdminPageCrumbSeparator() {
     return (
         <span className="text-secondary text-sm mx-2">/</span>

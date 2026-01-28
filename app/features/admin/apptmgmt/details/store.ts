@@ -1,63 +1,102 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { logger } from "@/core/utils/logger";
+import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
-import { getApptDetails, getApptPaymentDetails } from "@/domain/appt/services/apptmgmt-service";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { computeApptComputedPaymentStatus, computeApptComputedStatus } from "@/domain/appt/utils/appt-common-utils";
+import type { InAppMeetingStore } from "@/features/meeting/in-app";
+import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { PAYMENT_AUTO_REFRESH_INTERVAL_MS } from "../const";
+
+//#region Context and Hooks
+// Code Review: COMPLETED
+export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
+export function useApptDetailsStore(): ApptDetailsStore {
+    const store = useContext(ApptDetailsContext);
+    if (!store) {
+        throw new Error("useApptDetailsStore must be used within a ApptDetailsContext.Provider");
+    }
+    return store;
+}
+//#endregion
 
 
 
-
-
-//region Types and Interfaces
+//#region Types and Interfaces
+// Code Review: COMPLETED
 type ApptDetailsStoreProps = {
     navigate: NavigateFunction;
     apptId: string;
+    sessionStore: SessionStore;
+    inAppMeetingStore: InAppMeetingStore;
+    t: TFunction;
 };
-//endregion
+//#endregion
 
 
-//region Store
+//#region Store
+// Code Review: COMPLETED
 export class ApptDetailsStore {
 
-
-    // Input Props
+    // Props
     navigate: NavigateFunction;
-    apptId: string | null = null;
+    apptId: string;
+    sessionStore: SessionStore;
+    inAppMeetingStore: InAppMeetingStore;
+    t: TFunction;
 
     // States
-    apptDetailsState: DataState<ApptDetails> = DataState.init();
+    initDataState: DataState<void> = DataState.init();
+    private _apptDetails: ApptDetails | null = null;
+    private _computedApptStatus: ApptComputedStatus | null = null;
+    private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
+    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null; 
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
+    isCancellationDetailsDialogOpen: boolean = false;
+    isRescheduleDetailsDialogOpen: boolean = false;
 
-    // Payment Details State
-    paymentDetailsState: DataState<ApptPaymentInfo> = DataState.init();
-    paymentLastUpdated: Date | null = null;
-    isRefreshingPaymentDetails: boolean = false;
-    autoRefreshIntervalId: number | null = null;
-
-    //region Constructor
+    //#region Constructor
     constructor(props: ApptDetailsStoreProps) {
         this.apptId = props.apptId;
         this.navigate = props.navigate;
-        makeObservable(this, {
-            // States
-            apptDetailsState: observable.ref,
+        this.sessionStore = props.sessionStore;
+        this.inAppMeetingStore = props.inAppMeetingStore;
+        this.t = props.t;
+        makeObservable<ApptDetailsStore, "_apptDetails" | "_computedApptStatus" | "_computedPaymentStatus">(this, {
+            initDataState: observable.ref,
+            _apptDetails: observable.ref,
+            _computedApptStatus: observable,
+            _computedPaymentStatus: observable,
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
-
-            // Payment State
-            paymentDetailsState: observable.ref,
-            paymentLastUpdated: observable.ref,
-            isRefreshingPaymentDetails: observable,
+            isCancellationDetailsDialogOpen: observable,
+            isRescheduleDetailsDialogOpen: observable,
         });
     }
-    //endregion
+    //#endregion
 
-    //region Cancel and Reschedule Dialogs
+
+    //#region Layout Lifecycle
+    mount() {
+        if (this.initDataState.isInit) {
+            this.loadAppointmentDetails();
+        }
+    }
+
+    unmount() {
+        // Cleanup if needed
+    }
+    //#endregion
+
+
+
+
+    //#region Cancel and Reschedule Dialogs
     setCancelDialogOpen(isOpen: boolean) {
         runInAction(() => {
             this.isCancelDialogOpen = isOpen;
@@ -70,6 +109,24 @@ export class ApptDetailsStore {
         });
     }
 
+    setCancellationDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancellationDetailsDialogOpen = isOpen;
+        });
+        if (isOpen) {
+            console.log("Open Cancellation Details Dialog");
+        }
+    }
+
+    setRescheduleDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isRescheduleDetailsDialogOpen = isOpen;
+        });
+        if (isOpen) {
+            console.log("Open Reschedule Details Dialog");
+        }
+    }
+
     onAppointmentCancelled() {
         this.setCancelDialogOpen(false);
         this.loadAppointmentDetails();
@@ -79,115 +136,93 @@ export class ApptDetailsStore {
         this.setRescheduleDialogOpen(false);
         this.loadAppointmentDetails();
     }
-    //endregion
+    //#endregion
 
 
-    //region Easy Getters
-    get apptDetails() {
-        return this.apptDetailsState.value!;
+    //#region Common Getters and Setters
+    get actor() {
+        return this.sessionStore.currentUser;
     }
 
-    get paymentDetails() {
-        return this.paymentDetailsState.value!;
+    get apptDetails() {
+        return this._apptDetails!;
+    }
+
+    get computedApptStatus() {
+        return this._computedApptStatus!;
+    }
+
+    get computedPaymentStatus() {
+        return this._computedPaymentStatus!;
+    }
+
+    get computedPaymentStatusCategory() {
+        return this._computedPaymentStatusCategory!;
     }
 
     updateAppointmentDetails(details: ApptDetails) {
-        runInAction(() => {
-            this.apptDetailsState = DataState.data(details);
-        });
+        this.loadAppointmentDetails();
     }
-    //endregion
+    //#endregion
 
 
-    //region Load Appointmetn Details
+    //#region Load Appointmetn Details
     async loadAppointmentDetails() {
         try {
             runInAction(() => {
-                this.apptDetailsState = DataState.loading();
+                this.initDataState = DataState.loading();
             });
-            const details = (await getApptDetails(this.apptId!)).getOrThrow();
+            const details = (await getApptDetails(this.apptId)).getOrThrow();
+            const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+            let computedApptPaymentStatus: ApptComputedPaymentStatus;
+            let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
+            if (details.isFreeAppointment) {
+                computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+                computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
+            }
+            else {
+                const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
+                computedApptPaymentStatus = computeApptComputedPaymentStatus({
+                    isReceived: paymentInfo.isPaymentReceived,
+                    isApproved: paymentInfo.isPaymentApproved,
+                    isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
+                    isHoldExpired: details.slotInfo.isHoldExpired,
+                    apptStatus: details.status
+                });
+            }
             runInAction(() => {
-                this.apptDetailsState = DataState.data(details);
+                this._apptDetails = details;
+                this._computedApptStatus = computedStatus;
+                this._computedPaymentStatus = computedApptPaymentStatus;
+                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
+                this.initDataState = DataState.data(undefined);
             });
         }
         catch (error) {
             console.error("Error loading appointment details:", error);
             const appError = toAppError(error);
             runInAction(() => {
-                this.apptDetailsState = DataState.error(appError);
+                this.initDataState = DataState.error(appError);
             });
         }
     }
-    //endregion
+    //#endregion
 
-
-    //region Load Payment Details
-    async loadPaymentDetails() {
-        try {
-            runInAction(() => {
-                this.paymentDetailsState = DataState.loading();
-            });
-            const paymentDetails = (await getApptPaymentDetails(this.apptId!)).getOrThrow();
-            runInAction(() => {
-                this.paymentLastUpdated = new Date();
-                this.paymentDetailsState = DataState.data(paymentDetails);
-            });
-        }
-        catch (error) {
-            logger.error("Error loading payment details:", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.paymentDetailsState = DataState.error(appError);
-            });
-        }
-    }
-    //endregion
-
-    //region Payment Details Auto Refresh
-    async refreshPaymentDetails() {
-        try {
-            runInAction(() => {
-                this.isRefreshingPaymentDetails = true;
-            });
-            const paymentDetails = (await getApptPaymentDetails(this.apptId!)).getOrThrow();
-            runInAction(() => {
-                this.paymentLastUpdated = new Date();
-                this.paymentDetailsState = DataState.data(paymentDetails);
-            });
-        }
-        catch (error) {
-            logger.error("Error refreshing payment details:", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.paymentDetailsState = DataState.error(appError);
-            });
-        }
-        finally {
-            runInAction(() => {
-                this.isRefreshingPaymentDetails = false;
-            });
-        }
+    //#region Actions
+    joinMeetingInApp() {
+        const meetingDetails = this.apptDetails.meetingDetails;
+        const participant = meetingDetails?.participants?.[0];
+        if (!meetingDetails || !participant) return;
+        this.inAppMeetingStore.joinMeeting({
+            meetingLink: meetingDetails.apptMeetingId,
+            participantId: participant.meetingParticipantId,
+            password: participant.password ?? ''
+        });
     }
 
-    startAutoRefreshPaymentDetails() {
-        this.stopAutoRefreshPaymentDetails();
-        this.autoRefreshIntervalId = window.setInterval(() => {
-            runInAction(() => {
-                if (!this.isRefreshingPaymentDetails) {
-                    this.refreshPaymentDetails();
-                }
-            });
-        }, PAYMENT_AUTO_REFRESH_INTERVAL_MS);
+    viewVisit() {
+        console.log("View Visit", this.apptDetails.visitId);
     }
-
-    stopAutoRefreshPaymentDetails() {
-        if (this.autoRefreshIntervalId !== null) {
-            clearInterval(this.autoRefreshIntervalId);
-            runInAction(() => {
-                this.autoRefreshIntervalId = null;
-            });
-        }
-    }
-    //endregion
-
+    //#endregion
 }
+//#endregion

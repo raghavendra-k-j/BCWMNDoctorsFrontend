@@ -171,8 +171,8 @@ function DoctorItemView({
                             <div>
                                 <div className="font-semibold text-base-m">{fullName}</div>
                                 <div className="space-x-2">
-                                    {doctor.specialization && (
-                                        <Badge variant="secondary">{doctor.specialization}</Badge>
+                                    {doctor.speciality && (
+                                        <Badge variant="secondary">{doctor.speciality}</Badge>
                                     )}
                                     {doctor.yearsOfExperience != null && (
                                         <Badge variant="secondary">

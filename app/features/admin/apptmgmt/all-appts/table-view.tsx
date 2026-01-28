@@ -23,9 +23,9 @@ export function ApptsListTable() {
 
     const baseColumns: ColumnDef<ApptListItem>[] = [
         {
-            id: 'apptCode',
+            id: 'apptId',
             headerRenderFn: () => t("appt_list_col_appt_code", { ns: apptMgmtOldNamespace }),
-            cellRenderFn: (appt) => appt.apptCode,
+            cellRenderFn: (appt) => appt.apptId,
             width: { kind: 'flex', weight: 1, min: 200 },
         },
         {

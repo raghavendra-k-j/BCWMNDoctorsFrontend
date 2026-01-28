@@ -7,14 +7,14 @@ export class ApptStatus {
         this.label = label;
     }
 
-    static DRAFT = new ApptStatus({ value: "DRAFT", label: "Draft" });
     static TENTATIVE = new ApptStatus({ value: "TENTATIVE", label: "Tentative" });
     static CONFIRMED = new ApptStatus({ value: "CONFIRMED", label: "Confirmed" });
     static COMPLETED = new ApptStatus({ value: "COMPLETED", label: "Completed" });
     static CANCELLED = new ApptStatus({ value: "CANCELLED", label: "Cancelled" });
+    // TODO: Remove the draft status
+    static DRAFT = new ApptStatus({ value: "DRAFT", label: "Draft" });
 
     public static readonly list: ApptStatus[] = [
-        ApptStatus.DRAFT,
         ApptStatus.TENTATIVE,
         ApptStatus.CONFIRMED,
         ApptStatus.COMPLETED,
@@ -31,12 +31,6 @@ export class ApptStatus {
         const status = ApptStatus.fromValue(value);
         if (!status) throw new Error(`Invalid AppointmentStatus value: ${value}`);
         return status;
-    }
-
-
-
-    get isDraft(): boolean {
-        return this.value === ApptStatus.DRAFT.value;
     }
 
     get isTentative(): boolean {

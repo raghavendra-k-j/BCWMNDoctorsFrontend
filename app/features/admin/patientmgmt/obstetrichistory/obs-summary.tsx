@@ -245,7 +245,7 @@ export function ObstetricSummarySection() {
                 <TextFormField
                   label="Ectopic"
                   field={store.totalEctopic}
-                  placeholder="0"
+                  placeholder={t("fields.para.placeholder")}
                   className="col-span-1"
                   inputFormatters={[
                     digitsOnlyFormatter(),

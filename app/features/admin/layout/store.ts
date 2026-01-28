@@ -7,6 +7,8 @@ import { action, makeObservable, observable } from "mobx";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
 
+const ADMIN_SIDEBAR_EXPANDED_KEY = "is_admin_sidebar_expanded";
+
 type AdminLayoutStoreProps = {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
@@ -15,11 +17,15 @@ type AdminLayoutStoreProps = {
 export class AdminLayoutStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
-    isSidebarCollapsed: boolean = true;
+    isSidebarCollapsed: boolean;
 
     constructor({ sessionStore, navigate }: AdminLayoutStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
+
+        const isExpanded = localStorage.getItem(ADMIN_SIDEBAR_EXPANDED_KEY);
+        this.isSidebarCollapsed = isExpanded === "false";
+
         makeObservable(this, {
             isSidebarCollapsed: observable,
             toggleSidebar: action,
@@ -32,5 +38,6 @@ export class AdminLayoutStore {
 
     toggleSidebar() {
         this.isSidebarCollapsed = !this.isSidebarCollapsed;
+        localStorage.setItem(ADMIN_SIDEBAR_EXPANDED_KEY, String(!this.isSidebarCollapsed));
     }
 }

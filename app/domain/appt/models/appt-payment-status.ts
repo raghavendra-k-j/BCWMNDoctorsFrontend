@@ -1,3 +1,6 @@
+/**
+ * Code Review: COMPLETED
+*/
 export class ApptPaymentStatus {
     public readonly value: string;
     public readonly label: string;

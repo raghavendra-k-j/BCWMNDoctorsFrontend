@@ -27,6 +27,7 @@ function PatientMenuList() {
             <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
             <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
             <NavLinkItem to="/patient/consultation-form" label="Visit History" icon={FileText} />
+            <NavLinkItem to="/patient/gynaecology-records" label="Gynaecology Records" icon={FileText} />
             <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
         </div>
     );

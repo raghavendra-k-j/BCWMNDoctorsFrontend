@@ -1,28 +1,17 @@
-import type { JsonObject } from "@/core/types/json";
-import { ApptRefundStatus } from "./appt-refund-status";
+import { z } from "zod";
+import { CancellationRefundStatus } from "./cancellation-refund-status";
+import { RefundTier } from "./refund-tier";
+import { RefundIneligibleReason } from "./refund-ineligible-reason";
+import { RefundMode } from "./refund-mode";
 
-export type ApptRefundInfoProps = {
-    refundAmount: number;
-    status: ApptRefundStatus;
-    updatedAt: Date;
-};
+export const ApptRefundInfoSchema = z.object({
+    refundTier: z.string().transform((v) => RefundTier.requireFromValue(v)),
+    refundPercentage: z.number(),
+    calculatedRefundAmount: z.number(),
+    refundAmount: z.number(),
+    refundStatus: z.string().transform((v) => CancellationRefundStatus.requireFromValue(v)),
+    ineligibleReason: z.string().nullable().transform((v) => v ? RefundIneligibleReason.requireFromValue(v) : null),
+    refundMode: z.string().nullable().transform((v) => v ? RefundMode.requireFromValue(v) : null),
+});
 
-export class ApptRefundInfo {
-    public readonly refundAmount: number;
-    public readonly status: ApptRefundStatus;
-    public readonly updatedAt: Date;
-
-    constructor(props: ApptRefundInfoProps) {
-        this.refundAmount = props.refundAmount;
-        this.status = props.status;
-        this.updatedAt = props.updatedAt;
-    }
-
-    static fromJson(json: JsonObject): ApptRefundInfo {
-        return new ApptRefundInfo({
-            refundAmount: json.refundAmount,
-            status: ApptRefundStatus.requireFromValue(json.status),
-            updatedAt: new Date(json.updatedAt),
-        });
-    }
-}
+export type ApptRefundInfo = z.infer<typeof ApptRefundInfoSchema>;

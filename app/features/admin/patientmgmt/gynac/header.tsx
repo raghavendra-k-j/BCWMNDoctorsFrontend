@@ -25,8 +25,60 @@ import {
 } from "@/ui/components/tabs";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { medHistoryMenuItems } from "../med-history/menu/menu";
+import OverviewView from "../med-history/overview/view";
+import PastHistoryView from "../med-history/past-history_old/view";
+import SurgicalHistoryView from "../med-history/surgical-history/view";
+import FamilyHistoryView from "../med-history/family-history/view";
+import PersonalHistoryView from "../med-history/personal-history/view";
+import CurrentMedicationsView from "../med-history/current-medications/view";
+import DrugAllergiesView from "../med-history/drug-allergies/view";
+import "../details/styles.css";
+import "../med-history/styles.css";
+import { usegyaneStore } from "./addeditgynac/context";
+import { Clock, Hash } from "lucide-react";
+import { formatDate } from "@/core/utils/date-fmt";
+import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
+import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./gynac-medical-history-context";
+import dayjs from "dayjs";
 
 // ================= REUSABLE COMPONENTS =================
+
+function VisitDetailsDisplay() {
+  const store = usegyaneStore();
+  return (
+    <div className="hidden sm:flex items-center gap-3 text-sm text-gray-600 font-medium">
+      <Observer>
+        {() => store.visitNumber.value ? (
+          <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-md">
+            <Hash className="w-3.5 h-3.5 text-slate-500" />
+            <span>{store.visitNumber.value}</span>
+          </div>
+        ) : null}
+      </Observer>
+
+      {store.visitDate.value && (
+        <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
+          <Calendar className="w-3.5 h-3.5" />
+          <span>{formatDate(store.visitDate.value)}</span>
+        </div>
+      )}
+
+
+
+
+
+
+      {store.visitTime.value && (
+        <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
+          <Clock className="w-3.5 h-3.5" />
+          {/* <span>{store.visitTime.value}</span> */}
+          <span>{dayjs(store.visitTime.value, 'HH:mm').format('h:mm A')}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
   const store = useVisitListStore();
@@ -193,11 +245,20 @@ export function AddEditHeader({
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
+  const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
+  const store = usegyaneStore();
+
+  // Handler to save Past History data to gynac store
+  const handleSavePastHistory = (data: MedicalHistoryDataPayload[]) => {
+    store.setMedicalHistoryData(data);
+  };
 
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
       <AdminPageHeaderBar>
+
+
         <AdminTitleGroup>
           {/* Breadcrumb: Gynecology Records List */}
           <AdminPageCrumb
@@ -214,8 +275,10 @@ export function AddEditHeader({
             variant="active"
             icon={Calendar}
           />
+          {/* Reusing the VisitDetailsDisplay component defined above for consistent styling */}
+          <AdminPageCrumbSeparator />
+          <VisitDetailsDisplay />
         </AdminTitleGroup>
-
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
           {/* Voice Input Button */}
@@ -247,10 +310,7 @@ export function AddEditHeader({
               <Stethoscope className="w-4 h-4 text-teal-500" />
               {t("tabs.examination")}
             </SquareTabTrigger>
-            <SquareTabTrigger value="diagnosis">
-              <ClipboardCheck className="w-4 h-4 text-amber-500" />
-              {t("tabs.diagnosis")}
-            </SquareTabTrigger>
+
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />
               {t("tabs.management")}
@@ -265,11 +325,69 @@ export function AddEditHeader({
             </div>
           </SquareTabContent>
 
-          <SquareTabContent value="medical-history" className="mt-0">
-            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-              <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {medicalHistoryContent || <div className="text-gray-500">Medical History content coming soon...</div>}
-              </form>
+          <SquareTabContent value="medical-history" className="mt-0 border-t border-strong">
+            <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden">
+              {/* Medical History Sidebar */}
+              <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
+                <div
+                  className="px-3 py-2.5 border-b border-[var(--ps-divider-color)] uppercase tracking-widest text-[color:var(--color-gray-400)]"
+                  style={{
+                    fontSize: 'var(--ps-collapse-font-size)',
+                    fontWeight: 'var(--ps-collapse-font-weight)',
+                    letterSpacing: 'var(--ps-collapse-letter-spacing)'
+                  }}
+                >
+                  Medical History
+                </div>
+                <div className="ps-menu bg-white">
+                  <nav className="ps-menu__nav">
+                    {medHistoryMenuItems.map((item) => {
+                      const isActive = activeMedHistorySection === item.path;
+                      return (
+                        <button
+                          key={item.path}
+                          type="button"
+                          onClick={() => setActiveMedHistorySection(item.path)}
+                          className={`ps-menu-item w-full text-left ${isActive ? 'ps-menu-item--active' : ''}`}
+                        >
+                          <div
+                            className="ps-menu-item__icon"
+                            style={{
+                              color: isActive ? '#ffffff' : item.iconColor
+                            }}
+                          >
+                            <item.icon size={18} />
+                          </div>
+                          <span className="ps-menu-item__label">
+                            {item.label}
+                          </span>
+                          {isActive && (
+                            <svg className="ps-menu-item__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+              </aside>
+
+              {/* Medical History Content Area */}
+
+              <GynacMedicalHistorySaveContext.Provider value={{ savePastHistory: handleSavePastHistory, patientId, visitId: store.currentVisitId }}>
+                <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
+                  <main className="flex-1 overflow-y-auto bg-white">
+                    {activeMedHistorySection === "overview" && <OverviewView />}
+                    {activeMedHistorySection === "past-history" && <PastHistoryView />}
+                    {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
+                    {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
+                    {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
+                    {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
+                    {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
+                  </main>
+                </PatientVisitContext.Provider>
+              </GynacMedicalHistorySaveContext.Provider>
             </div>
           </SquareTabContent>
 

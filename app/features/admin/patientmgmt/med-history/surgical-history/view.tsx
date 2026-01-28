@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { SurgicalHistoryContext, useSurgicalHistoryStore } from "./context";
@@ -10,41 +11,87 @@ import { surgicalHistoryNamespace } from "../../../../../i18n/namespaces";
 import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
 import type { SavedSurgicalHistory } from "./store";
+import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
+import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
+import { successToast } from "@/ui/components/toast";
 
 const SurgicalHistoryContent = observer(() => {
     const store = useSurgicalHistoryStore();
     const { t } = useTranslation(surgicalHistoryNamespace);
-    
+
     const [selectedRecordForView, setSelectedRecordForView] = useState<SavedSurgicalHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
-    const handleSave = () => {
-        const success = store.saveSurgicalHistory();
+    const patientVisitContext = useOptPatientVisitContext();
+    const gynacSaveContext = useGynacMedicalHistorySave();
+
+    const handleSave = async () => {
+        // If in GYNAE visit context and external save handler is available
+        if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
+            // Collect the active surgeries data
+            const activeSurgeries = store.surgeries.filter(s => {
+                if (Array.isArray(s.selectedOption)) {
+                    return s.selectedOption.length > 0;
+                }
+                const value = (s.selectedOption as string).toLowerCase();
+                return value !== "" && value !== "no";
+            });
+
+            // Build the payload in the expected format
+            const payload: MedicalHistoryDataPayload[] = activeSurgeries.map(s => {
+                const selectedOptionStr = Array.isArray(s.selectedOption)
+                    ? s.selectedOption.join(", ")
+                    : s.selectedOption;
+
+                return {
+                    medicalHistoryDataId: s.medicalHistoryDataId || 0,
+                    facilityId: 0,
+                    branchId: 0,
+                    patientId: gynacSaveContext.patientId,
+                    visitId: gynacSaveContext.visitId,
+                    visitType: "GYNAE",
+                    pregnancyNo: 0,
+                    medicalHistoryMasterId: s.medicalHistoryMasterId,
+                    category: "SURGICALHISTORY",
+                    name: s.surgery,
+                    meddSelectedOption: selectedOptionStr,
+                    meddIsRisk: s.risk === "Yes",
+                    meddSince: undefined,
+                    meddNotes: s.notes || undefined,
+                    meddPlanOfManagement: s.planOfManagement || undefined
+                };
+            });
+
+            // Call the external save handler to store in gynac store
+            gynacSaveContext.savePastHistory(payload);
+            successToast("Surgical History data saved to GYNAE visit");
+            return;
+        }
+
+        // Original save logic for non-GYNAE visits
+        const success = await store.saveSurgicalHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
         }
     };
 
-    // ✅ NEW: Handle editing a record
     const handleEditRecord = (record: SavedSurgicalHistory) => {
         store.loadRecordForEditing(record);
     };
 
-    // Loading State
     if (store.isLoading) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
                     <div className="text-gray-600 font-medium">Loading Surgical History...</div>
-                    <div className="text-gray-400 text-sm">Fetching surgical procedures from server</div>
+                    <div className="text-gray-400 text-sm">Fetching surgical history data from server</div>
                 </div>
             </div>
         );
     }
 
-    // Error State
     if (store.loadError) {
         return (
             <div className="flex flex-col items-center justify-center h-full bg-white">
@@ -54,7 +101,7 @@ const SurgicalHistoryContent = observer(() => {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    
+
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Surgical History</h3>
                         <p className="text-gray-600 text-sm mb-1">We couldn't fetch the surgical history data.</p>
@@ -81,33 +128,28 @@ const SurgicalHistoryContent = observer(() => {
             <div className="flex border-b border-gray-200 bg-white">
                 <button
                     onClick={() => store.setActiveTab("ADD")}
-                    className={`px-6 py-3 font-medium transition-colors ${
-                        store.activeTab === "ADD"
-                            ? "text-blue-600 border-b-2 border-blue-600"
-                            : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "ADD"
+                        ? "text-blue-600 border-b-2 border-blue-600"
+                        : "text-gray-500 hover:text-gray-700"
+                        }`}
                 >
                     {t('tabs.add')}
                 </button>
                 <button
                     onClick={() => store.setActiveTab("LIST")}
-                    className={`px-6 py-3 font-medium transition-colors ${
-                        store.activeTab === "LIST"
-                            ? "text-blue-600 border-b-2 border-blue-600"
-                            : "text-gray-500 hover:text-gray-700"
-                    }`}
+                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "LIST"
+                        ? "text-blue-600 border-b-2 border-blue-600"
+                        : "text-gray-500 hover:text-gray-700"
+                        }`}
                 >
                     {t('tabs.list')}
                 </button>
             </div>
 
-            {/* Content Area */}
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* ✅ UPDATED: Show editing indicator or Yes/No question */}
                         {store.editingRecordId ? (
-                            // ✅ Editing Mode - Show record date
                             <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
                                 <div className="flex items-center gap-3">
                                     <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,27 +184,24 @@ const SurgicalHistoryContent = observer(() => {
                                 </div>
                             </div>
                         ) : (
-                            // ✅ Normal Mode - Show Yes/No question
                             <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
                                 <div className="flex items-center gap-4">
                                     <span className="font-medium text-gray-700">{t('question.label')}</span>
                                     <button
                                         onClick={() => store.setHasSurgicalHistory(true)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                            store.hasSurgicalHistory === true
-                                                ? "bg-green-500 text-white"
-                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                        }`}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasSurgicalHistory === true
+                                            ? "bg-green-500 text-white"
+                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                            }`}
                                     >
                                         {t('question.yes')}
                                     </button>
                                     <button
                                         onClick={() => store.setHasSurgicalHistory(false)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
-                                            store.hasSurgicalHistory === false
-                                                ? "bg-gray-500 text-white"
-                                                : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                        }`}
+                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasSurgicalHistory === false
+                                            ? "bg-gray-500 text-white"
+                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                            }`}
                                     >
                                         {t('question.no')}
                                     </button>
@@ -178,8 +217,7 @@ const SurgicalHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
-                        <RecordsList 
+                        <RecordsList
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
                         />
@@ -192,7 +230,7 @@ const SurgicalHistoryContent = observer(() => {
                 <div className="fixed top-4 right-4 z-50">
                     <div className="bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-sm">
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                         <span className="font-medium">
                             {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
@@ -201,9 +239,9 @@ const SurgicalHistoryContent = observer(() => {
                 </div>
             )}
 
-            <RecordModal 
-                record={selectedRecordForView} 
-                onClose={() => setSelectedRecordForView(null)} 
+            <RecordModal
+                record={selectedRecordForView}
+                onClose={() => setSelectedRecordForView(null)}
             />
         </div>
     );
@@ -212,11 +250,27 @@ const SurgicalHistoryContent = observer(() => {
 export default function SurgicalHistoryView() {
     const store = useMemo(() => new SurgicalHistoryStore(), []);
     const { registerForm } = useGlobalTranscriber();
+    const { patientId } = useParams();
 
     useEffect(() => {
-        store.mount();
+        if (patientId) {
+            const patientIdNum = parseInt(patientId, 10);
+
+            const facilityId = 1;
+            const branchId = 1;
+
+            if (isNaN(patientIdNum) || patientIdNum === 0) {
+                logger.error('[SurgicalHistory] Invalid patient ID:', patientId);
+                return;
+            }
+
+            store.mount(patientIdNum, facilityId, branchId);
+        } else {
+            logger.error('[SurgicalHistory] No patient ID in URL!');
+        }
+
         return () => store.unmount();
-    }, [store]);
+    }, [store, patientId]);
 
     useEffect(() => {
         logger.debug("[SurgicalHistory] Registering form with transcriber");

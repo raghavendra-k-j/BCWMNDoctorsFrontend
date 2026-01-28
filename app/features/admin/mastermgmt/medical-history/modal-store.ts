@@ -8,7 +8,8 @@ import { MedicalHistoryMasterSchema } from "@/domain/validation/medhis-master-va
 import {
     MEDHIS_DISPLAY_NAME_MAX_LENGTH,
     MEDHIS_DISPLAY_NAME_MIN_LENGTH,
-    MEDHIS_DISPLAY_ORDER_MIN
+    MEDHIS_DISPLAY_ORDER_MIN,
+    MEDHIS_OPTIONS_MAX_COUNT
 } from "@/domain/common/const/medhis-master-const";
 import { toast } from "@/ui/components/toast";
 import { ZodError } from "zod";
@@ -17,7 +18,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 
 export class MedicalHistoryUpsertStore {
     id?: string;
-    
+
     form = new FieldsController();
 
     category!: FieldState<MedicalHistoryCategory | null>;
@@ -29,7 +30,7 @@ export class MedicalHistoryUpsertStore {
 
     // optionsList stores the tags/items locally. Managed separately from FieldsController for now.
     optionsList: string[] = [];
-    
+
     isSaving: boolean = false;
     isLoading: boolean = false;
     existingItems: MedicalHistoryMasterItem[] = [];
@@ -43,7 +44,7 @@ export class MedicalHistoryUpsertStore {
     constructor(id: string | null = null) {
         this.id = id || undefined;
         this.initFormFields();
-        
+
         makeObservable(this, {
             optionsList: observable,
             isSaving: observable,
@@ -95,6 +96,8 @@ export class MedicalHistoryUpsertStore {
     }
 
     async loadAllAndCurrent(id: string | null) {
+        if (!id) return;
+
         try {
             runInAction(() => { this.isLoading = true; });
             const res = (await queryMedicalHistoryMaster({ page: 1, pageSize: 1000 })).getOrThrow();
@@ -133,8 +136,17 @@ export class MedicalHistoryUpsertStore {
 
     addOption(option: string) {
         const trimmed = option.trim();
+
+        // Check if max limit reached
+        if (this.optionsList.length >= MEDHIS_OPTIONS_MAX_COUNT) {
+            toast.error(`Maximum ${MEDHIS_OPTIONS_MAX_COUNT} options allowed`);
+            return;
+        }
+
         if (trimmed && !this.optionsList.includes(trimmed)) {
             this.optionsList.push(trimmed);
+        } else if (this.optionsList.includes(trimmed)) {
+            toast.error("This option already exists");
         }
     }
 
@@ -144,19 +156,19 @@ export class MedicalHistoryUpsertStore {
 
     get isDuplicate(): boolean {
         if (!this.category.value || !this.displayName.value) return false;
-        return this.existingItems.some(item => 
-            item.id !== this.id && 
-            item.category === this.category.value && 
+        return this.existingItems.some(item =>
+            item.id !== this.id &&
+            item.category === this.category.value &&
             item.displayName.toLowerCase() === this.displayName.value.toLowerCase().trim()
         );
     }
 
     get nextAvailableOrder(): number {
         if (!this.category.value) return 1;
-        
+
         const categoryItems = this.existingItems.filter(i => i.category === this.category.value);
         if (categoryItems.length === 0) return 1;
-        
+
         const maxOrder = Math.max(...categoryItems.map(i => i.displayOrder));
         return maxOrder + 1;
     }
@@ -181,13 +193,13 @@ export class MedicalHistoryUpsertStore {
                 displayOrder: Number(this.displayOrder.value),
                 active: this.active.value,
             };
-            
+
             const validatedData = MedicalHistoryMasterSchema.parse(dataToValidate);
-            
+
             // Dynamic Validation: Check display order range against total items
             if (this.category.value) {
                 const maxAllowed = calculateMaxDisplayOrder(this.existingItems, this.category.value, this.id);
-                
+
                 if (validatedData.displayOrder > maxAllowed) {
                     const msg = `Display order cannot exceed ${maxAllowed} for this category`;
                     runInAction(() => {
@@ -197,7 +209,7 @@ export class MedicalHistoryUpsertStore {
                     return false;
                 }
             }
-            
+
             runInAction(() => {
                 this.isSaving = true;
             });
@@ -206,8 +218,25 @@ export class MedicalHistoryUpsertStore {
             return true;
         } catch (error) {
             if (error instanceof ZodError) {
-                // Show single generic validation error
-                toast.error("Validation failed. Please check the form.");
+                // Show specific field errors from Zod validation
+                const fieldErrors = error.issues.map((err: any) => {
+                    const fieldName = err.path.join('.');
+                    const fieldLabel = this.getFieldLabel(fieldName);
+                    return `${fieldLabel}: ${err.message}`;
+                });
+
+                // Show first error in toast
+                if (fieldErrors.length > 0) {
+                    toast.error(fieldErrors[0]);
+                } else {
+                    toast.error("Validation failed. Please check the form.");
+                }
+
+                // Set field-level errors
+                error.issues.forEach((err: any) => {
+                    const fieldName = err.path[0] as string;
+                    this.setFieldError(fieldName, err.message);
+                });
             } else if (error instanceof Error) {
                 logger.error("Validation or Save error", error);
                 toast.error(error.message);
@@ -221,5 +250,37 @@ export class MedicalHistoryUpsertStore {
                 this.isSaving = false;
             });
         }
+    }
+
+    private getFieldLabel(fieldName: string): string {
+        const labels: Record<string, string> = {
+            'category': 'Category',
+            'displayName': 'Display Name',
+            'inputType': 'Input Type',
+            'options': 'Options',
+            'displayDefault': 'Display Default',
+            'displayOrder': 'Display Order',
+            'active': 'Active Status'
+        };
+        return labels[fieldName] || fieldName;
+    }
+
+    private setFieldError(fieldName: string, message: string) {
+        runInAction(() => {
+            switch (fieldName) {
+                case 'category':
+                    this.category.error = message;
+                    break;
+                case 'displayName':
+                    this.displayName.error = message;
+                    break;
+                case 'inputType':
+                    this.inputType.error = message;
+                    break;
+                case 'displayOrder':
+                    this.displayOrder.error = message;
+                    break;
+            }
+        });
     }
 }

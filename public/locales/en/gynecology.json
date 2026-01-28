@@ -121,7 +121,7 @@
             "test": "Lab Test"
         },
         "scans": "Scans/Imaging",
-        "advice": "Advice",
+        "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",
             "option": "Follow-up Option",

@@ -1,9 +1,13 @@
+/*
+* File having shared routes for both staff and patient portal
+*/
+
 import type { UserType } from "@/domain/common/models/user-type";
 import { adminHomeRoute } from "./admin-routes";
 import { adminLoginRoute, patientLoginRoute } from "./auth-routes";
 import { patientHomePageRoute } from "./patient-routes";
 
-export const meetingRoute = "/meeting/:meetingLink";
+export const meetingRoute = "/meeting/:meetingId";
 
 
 //#region Route Helpers

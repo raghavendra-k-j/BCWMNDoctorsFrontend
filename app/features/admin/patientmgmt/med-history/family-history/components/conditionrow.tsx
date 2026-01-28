@@ -15,7 +15,6 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
     const { t } = useTranslation(familyHistoryNamespace);
     const [isMultiSelectOpen, setIsMultiSelectOpen] = useState(false);
     
-    // ✅ FIXED: Case-insensitive check for "Multi select" or "Multi Select"
     const isMultiSelect = entry.inputType.toLowerCase() === "multi select";
     
     const isDisabled = Array.isArray(entry.selectedOption)
@@ -59,7 +58,6 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                 {/* Options - Single or Multi Select */}
                 <div className="col-span-3">
                     {isMultiSelect ? (
-                        // ✅ Multi-Select Dropdown with Checkboxes
                         <div className="relative">
                             <button
                                 type="button"
@@ -108,7 +106,6 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                             )}
                         </div>
                     ) : (
-                        // ✅ Single-Select Dropdown
                         <select
                             value={Array.isArray(entry.selectedOption) ? "" : entry.selectedOption}
                             onChange={handleSingleSelectChange}
@@ -132,9 +129,9 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                         onChange={(e) => store.updateConditionNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-purple-500"
                         }`}
                     />
@@ -165,9 +162,9 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                         onChange={(e) => store.updateConditionPlanOfManagement(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
-                                ? "bg-gray-50 text-gray-400 cursor-not-allowed"
+                                ? "text-gray-400 cursor-not-allowed"
                                 : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-purple-500"
                         }`}
                     />

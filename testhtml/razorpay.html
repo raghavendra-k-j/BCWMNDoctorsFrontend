@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Razorpay Test Page</title>
+</head>
+
+<body>
+
+    <div>
+        <label>Razorpay Key ID:</label><br>
+        <input type="text" id="razorpay_key" value="rzp_test_RfxXxtymEhNaIH">
+    </div>
+    <br>
+    <div>
+        <label>Order ID:</label><br>
+        <input type="text" id="order_id">
+    </div>
+    <br>
+
+    <button id="rzp-button1">Pay Now</button>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+        document.getElementById('rzp-button1').onclick = function (e) {
+
+            // Grab values from inputs at time of click
+            var userKey = document.getElementById('razorpay_key').value;
+            var userOrderId = document.getElementById('order_id').value;
+
+            if (!userKey || !userOrderId) {
+                alert("Please enter both Key ID and Order ID");
+                return;
+            }
+
+            var options = {
+                "key": userKey,
+                "amount": "50000", // 500.00 INR (in subunits)
+                "currency": "INR",
+                "name": "Test Transaction",
+                "description": "API Testing",
+                "order_id": userOrderId,
+                "handler": function (response) {
+                    alert("Payment Successful!");
+                    alert("Payment ID: " + response.razorpay_payment_id);
+                    alert("Order ID: " + response.razorpay_order_id);
+                    alert("Signature: " + response.razorpay_signature);
+                },
+                "prefill": {
+                    "name": "Test User",
+                    "email": "test@example.com",
+                    "contact": "9999999999"
+                },
+                "theme": {
+                    "color": "#3399cc"
+                }
+            };
+
+            var rzp1 = new Razorpay(options);
+
+            rzp1.on('payment.failed', function (response) {
+                alert("Payment Failed!");
+                alert("Error Code: " + response.error.code);
+                alert("Description: " + response.error.description);
+            });
+
+            rzp1.open();
+            e.preventDefault();
+        }
+    </script>
+
+</body>
+
+</html>
