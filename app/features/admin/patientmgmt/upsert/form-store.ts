@@ -81,7 +81,7 @@ export class PatientFormStore {
     // Account and Salutation
     accountCreatedBy!: FieldState<string | null>
     salutation!: FieldState<string | null>
-    registrationMode!: FieldState<string | null>
+    regMode!: FieldState<string | null>
 
     // Consent
     authorize!: FieldState<boolean>
@@ -280,7 +280,7 @@ export class PatientFormStore {
 
         this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", this.parentStore.isSelfRegistration ? "Self" : null);
         this.salutation = this.form.field<string | null>("salutation", "Ms");
-        this.registrationMode = this.form.field<string | null>("registrationMode", null);
+        this.regMode = this.form.field<string | null>("regMode", null);
 
         this.authorize = this.form.field<boolean>("authorize", false);
         this.agree = this.form.field<boolean>("agree", false);
@@ -431,7 +431,7 @@ export class PatientFormStore {
             // Account and Salutation
             accountCreatedBy: this.accountCreatedBy.value,
             salutation: this.salutation.value,
-            registrationMode: this.registrationMode.value,
+            regMode: this.regMode.value,
             authorize: this.authorize.value,
             agree: this.agree.value,
             profilePictureUrl: toOptionalString(this.parentStore.patientDetails?.profilePictureUrl || ""),
@@ -565,7 +565,7 @@ export class PatientFormStore {
         this.maritalStatus.set(patientDetails.maritalStatus || null);
         // this.accountCreatedBy.set(patientDetails.accountCreatedBy || null);
         this.salutation.set(patientDetails.salutation || null);
-        this.registrationMode.set(patientDetails.registrationMode || null);
+        this.regMode.set(patientDetails.regMode || null);
 
         this.form.captureInitialState();
     }

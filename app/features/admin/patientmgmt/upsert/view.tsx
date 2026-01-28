@@ -170,10 +170,10 @@ function BasicInformation() {
 
                             {/* Registration Mode */}
                             <SelectFormField
-                                id="input-registration-mode"
+                                id="input-reg-mode"
                                 label="Registration Mode"
                                 placeholder="Select Mode"
-                                field={store.formStore.registrationMode}
+                                field={store.formStore.regMode}
                                 options={store.registrationModeOptions}
                                 optionValue={(option: string) => option}
                                 optionLabel={(option: string) => option}

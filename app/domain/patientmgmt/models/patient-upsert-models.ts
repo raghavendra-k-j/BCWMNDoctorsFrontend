@@ -52,7 +52,7 @@ export const PatientUpsertReqSchema = z.object({
   inactivatedAt: z.date().nullable().optional(),
   inactivatedReason: optionalString,
   facilityId: z.string(),
-  registrationMode: optionalString,
+  regMode: optionalString,
 });
 
 export type PatientUpsertReq = z.infer<typeof PatientUpsertReqSchema>;

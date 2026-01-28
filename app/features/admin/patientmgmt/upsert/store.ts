@@ -373,7 +373,7 @@ export class PatientUpsertStore {
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
     registrationTime: string in HH:MM format,
-    registrationMode: one of ["In-Person", "Online", "Call Center", "Others"],
+    regMode: one of ["Online", "Offline", "Call centre"],
     accountCreatedBy: one of ["Self", "Parent", "Spouse", "Guardian", "Others"],
     salutation: one of ["Ms", "Mrs"],
     name: string,
@@ -449,7 +449,7 @@ export class PatientUpsertStore {
             const time = parseInputTimeString(data.registrationTime);
             if (time) this.formStore.registrationTime.set(time);
         }
-        if (data.registrationMode) this.formStore.registrationMode.set(data.registrationMode);
+        if (data.regMode) this.formStore.regMode.set(data.regMode);
         if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
         if (data.salutation) this.formStore.salutation.set(data.salutation);
         if (data.name) this.formStore.name.set(data.name);
