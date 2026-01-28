@@ -1071,7 +1071,7 @@ export class GynacAddStore {
     return {
       visitHeaderId: this.visitHeaderId || 0,
       facilityId: 0,
-      branchId: 0,
+      branchId: this.branch.value || 0,
       patientId: this.currentPatientId,
       appointmentId: 0,
       consultationMode: this.consultationMode.value,
@@ -1288,6 +1288,7 @@ export class GynacAddStore {
         this.consultationMode.set(data.visitHeaderEntity.consultationMode || null);
         this.advice.set(data.visitHeaderEntity.advice || "");
         this.doctorName.set(data.visitHeaderEntity.doctorName || "");
+        this.branch.set(data.visitHeaderEntity.branchId || null);
 
         if (data.visitHeaderEntity.followUpDate) {
           this.followUpOption.set("specificDate");
