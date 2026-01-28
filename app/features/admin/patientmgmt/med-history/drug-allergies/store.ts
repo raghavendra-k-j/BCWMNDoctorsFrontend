@@ -38,7 +38,7 @@ export class DrugAllergiesStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: number = 0;
+    patientId: string | number = ""; // ✅ Changed to string with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
@@ -126,7 +126,8 @@ export class DrugAllergiesStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
+        // ✅ Updated validation to check for empty string
+        if (!this.patientId || this.patientId === "") {
             logger.warn("[DrugAllergiesStore] Cannot load patient data: invalid patientId");
             return;
         }
@@ -557,7 +558,7 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-        patientId: number, 
+        patientId: string | number, // ✅ Changed to support string
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,

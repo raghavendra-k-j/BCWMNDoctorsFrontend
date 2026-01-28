@@ -40,7 +40,7 @@ export class SurgicalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: number = 0;
+    patientId: string | number = ""; // ✅ Changed to string | number with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
@@ -136,15 +136,14 @@ export class SurgicalHistoryStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
-            logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
-            return;
-        }
+         if (!this.patientId || this.patientId === "") {
+        logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
+        return;
+    }
 
-        runInAction(() => {
-            this.isLoading = true;
-        });
-
+    runInAction(() => {
+        this.isLoading = true;
+    });
         const result = await SurgicalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
         runInAction(() => {
@@ -633,7 +632,7 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-        patientId: number, 
+       patientId: string | number,
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,

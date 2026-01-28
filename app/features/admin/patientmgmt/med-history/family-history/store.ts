@@ -39,7 +39,7 @@ export class FamilyHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: number = 0;
+    patientId: string | number = ""; // ✅ Changed to string with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
@@ -131,7 +131,8 @@ export class FamilyHistoryStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
+        // ✅ Updated validation to check for empty string
+        if (!this.patientId || this.patientId === "") {
             logger.warn("[FamilyHistoryStore] Cannot load patient data: invalid patientId");
             return;
         }
@@ -234,7 +235,6 @@ export class FamilyHistoryStore {
     setHasFamilyHistory(value: boolean) {
         this.hasFamilyHistory = value;
         
-        // ✅ NEW: If user clicks "No", reset all form fields
         if (value === false) {
             this.conditions.forEach(condition => {
                 const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
@@ -603,7 +603,7 @@ Only include conditions that are mentioned. Use empty strings for missing option
     }
 
     async mount(
-        patientId: number, 
+        patientId: string | number, // ✅ Changed to support string
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,

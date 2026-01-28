@@ -41,7 +41,7 @@ export class PastHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: number = 0;
+    patientId: string | number = ""; // ✅ Changed to string | number with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
@@ -50,6 +50,7 @@ export class PastHistoryStore {
     editingRecordId: string | null = null;
     
     private noPastHistoryEntry: MedicalHistoryMasterItem | null = null;
+
 
     constructor() {
         makeObservable(this, {
@@ -152,14 +153,14 @@ export class PastHistoryStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
-            logger.warn("[PastHistoryStore] Cannot load patient data: invalid patientId");
-            return;
-        }
+        if (!this.patientId || this.patientId === "") {
+        logger.warn("[PastHistoryStore] Cannot load patient data: invalid patientId");
+        return;
+    }
 
-        runInAction(() => {
-            this.isLoading = true;
-        });
+    runInAction(() => {
+        this.isLoading = true;
+    });
 
         const result = await PastHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
@@ -661,7 +662,7 @@ Only include diseases that are mentioned. Use empty strings for missing optional
     }
 
     async mount(
-        patientId: number, 
+       patientId: string | number, 
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,

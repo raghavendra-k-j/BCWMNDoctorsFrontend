@@ -35,7 +35,7 @@ export class PersonalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: number = 0;
+    patientId: string | number = ""; // ✅ Changed to string | number with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
@@ -127,7 +127,7 @@ export class PersonalHistoryStore {
     }
 
   async loadPatientData() {
-    if (this.patientId === 0) {
+    if (!this.patientId || this.patientId === "") {
         logger.warn("[PersonalHistoryStore] Cannot load patient data: invalid patientId");
         return;
     }
@@ -135,6 +135,7 @@ export class PersonalHistoryStore {
     runInAction(() => {
         this.isLoading = true;
     });
+
 
     const result = await PersonalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
@@ -542,7 +543,7 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-        patientId: number, 
+       patientId: string | number, 
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,

@@ -253,17 +253,13 @@ export default function PastHistoryView() {
 
     useEffect(() => {
         if (patientId) {
-            const patientIdNum = parseInt(patientId, 10);
-
+            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            if (isNaN(patientIdNum) || patientIdNum === 0) {
-                logger.error('[PastHistory] Invalid patient ID:', patientId);
-                return;
-            }
-
-            store.mount(patientIdNum, facilityId, branchId);
+            logger.info('✅ Loading past history for patient:', patientId);
+            
+            store.mount(patientId, facilityId, branchId);
         } else {
             logger.error('[PastHistory] No patient ID in URL!');
         }

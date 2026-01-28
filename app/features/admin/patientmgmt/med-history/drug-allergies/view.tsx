@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"; // ✅ ADD useState here
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -242,17 +242,13 @@ export default function DrugAllergiesView() {
 
     useEffect(() => {
         if (patientId) {
-            const patientIdNum = parseInt(patientId, 10);
-
+            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            if (isNaN(patientIdNum) || patientIdNum === 0) {
-                logger.error('[DrugAllergies] Invalid patient ID:', patientId);
-                return;
-            }
-
-            store.mount(patientIdNum, facilityId, branchId);
+            logger.info('✅ Loading drug allergies for patient:', patientId);
+            
+            store.mount(patientId, facilityId, branchId);
         } else {
             logger.error('[DrugAllergies] No patient ID in URL');
         }
