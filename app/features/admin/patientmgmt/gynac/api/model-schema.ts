@@ -45,7 +45,10 @@ export const VisitHeaderReqSchema = z.object({
     visitDate: z.string().nullish(),
     visitTime: z.string().nullish(),
     advice: z.string().nullish(),
-    followUpDate: z.string().nullish()
+    followUpDate: z.string().nullish(),
+    doctorPrivateNotes: z.string().nullish(),
+    followUpMode: z.string().nullish(),
+    followUpInstructions: z.string().nullish()
 });
 export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;
 
@@ -235,7 +238,10 @@ export const VisitDetailsResponseSchema = z.object({
         visitTime: z.string().nullish(),
         followUpDate: z.string().nullish(),
         advice: z.string().nullish(),
-        doctorName: z.string().nullish()
+        doctorName: z.string().nullish(),
+        doctorPrivateNotes: z.string().nullish(),
+        followUpMode: z.string().nullish(),
+        followUpInstructions: z.string().nullish()
     }).nullish(),
 
     diagnosisEntityList: z.array(z.object({

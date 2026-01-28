@@ -1083,9 +1083,13 @@ export class GynacAddStore {
       visitType: this.visitType.value,
       visitCategory: this.visitCategory.value || "Normal",
       visitDate: this.visitDate.value ? this.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+
       visitTime: this.visitTime.value,
       advice: this.advice.value,
-      followUpDate: this.followUpDate.value ? this.followUpDate.value.toISOString().split('T')[0] : undefined
+      followUpDate: this.followUpDate.value ? this.followUpDate.value.toISOString().split('T')[0] : undefined,
+      doctorPrivateNotes: this.doctorPrivateNotes.value,
+      followUpMode: this.nextVisitMode.value,
+      followUpInstructions: this.instructionsForNextVisit.value
     };
   }
 
@@ -1294,6 +1298,9 @@ export class GynacAddStore {
         this.visitCategory.set(data.visitHeaderEntity.visitCategory || "Normal");
         this.advice.set(data.visitHeaderEntity.advice || "");
         this.doctorName.set(data.visitHeaderEntity.doctorName || "");
+        this.doctorPrivateNotes.set(data.visitHeaderEntity.doctorPrivateNotes || "");
+        this.nextVisitMode.set(data.visitHeaderEntity.followUpMode || "in_person");
+        this.instructionsForNextVisit.set(data.visitHeaderEntity.followUpInstructions || "");
         this.branch.set(data.visitHeaderEntity.branchId || null);
 
         if (data.visitHeaderEntity.followUpDate) {
