@@ -670,17 +670,19 @@ export class GynacAddStore {
   }
 
   setMedicalHistoryData(data: MedicalHistoryDataPayload[]) {
-    // Append new data instead of replacing
-    // Filter out duplicates based on category and name
-    const existingCategories = new Set(
-      this.medicalHistoryDataList.map(item => `${item.category}-${item.name}`)
+    // If no data, nothing to update (limitation: cannot clear a category completely if sending empty list)
+    if (!data || data.length === 0) return;
+
+    // Identify categories being updated
+    const categoriesToUpdate = new Set(data.map(item => item.category));
+
+    // Remove existing data for these categories
+    const otherData = this.medicalHistoryDataList.filter(
+      item => !categoriesToUpdate.has(item.category)
     );
 
-    const newData = data.filter(
-      item => !existingCategories.has(`${item.category}-${item.name}`)
-    );
-
-    this.medicalHistoryDataList = [...this.medicalHistoryDataList, ...newData];
+    // Append new data
+    this.medicalHistoryDataList = [...otherData, ...data];
   }
 
   clearMedicalHistoryData() {
@@ -1235,6 +1237,9 @@ export class GynacAddStore {
 
   async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
     this.currentPatientId = patientId;
+    // Load static data
+    this.loadBranchOptions();
+
     await this.appointmentDetailsStore.loadAppointmentDetails(patientId);
 
     // Fetch visit number only in Add mode

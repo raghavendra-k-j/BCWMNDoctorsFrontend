@@ -25,7 +25,7 @@ const PersonalHistoryContent = observer(() => {
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async () => {
+    const handleSave = async (isAuto = false) => {
         // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
             // Collect the active habits data
@@ -54,7 +54,9 @@ const PersonalHistoryContent = observer(() => {
 
             // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
-            successToast("Personal History data saved to GYNAE visit");
+            if (!isAuto) {
+                successToast("Personal History data saved to GYNAE visit");
+            }
             return;
         }
 
@@ -69,6 +71,17 @@ const PersonalHistoryContent = observer(() => {
     const handleEditRecord = (record: SavedPersonalHistory) => {
         store.loadRecordForEditing(record);
     };
+
+    // Auto-sync data to GynacStore when changes occur
+    useEffect(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
+            // Using a small timeout to debounce slightly and ensure render cycle completes
+            const timer = setTimeout(() => {
+                handleSave(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    });
 
     if (store.isLoading) {
         return (
@@ -175,7 +188,7 @@ const PersonalHistoryContent = observer(() => {
                             </div>
                         )}
 
-                        <HabitTable onSave={handleSave} />
+                        <HabitTable onSave={() => handleSave(false)} />
                     </div>
                 )}
 
@@ -211,10 +224,24 @@ const PersonalHistoryContent = observer(() => {
     );
 });
 
+const gynacPersonalStoreCache = new Map<string, PersonalHistoryStore>();
+
 export default function PersonalHistoryView() {
-    const store = useMemo(() => new PersonalHistoryStore(), []);
-    const { registerForm } = useGlobalTranscriber();
     const { patientId } = useParams();
+    const patientVisitContext = useOptPatientVisitContext();
+
+    const store = useMemo(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
+            const key = `gynac_personal_${patientId}`;
+            if (!gynacPersonalStoreCache.has(key)) {
+                gynacPersonalStoreCache.set(key, new PersonalHistoryStore());
+            }
+            return gynacPersonalStoreCache.get(key)!;
+        }
+        return new PersonalHistoryStore();
+    }, [patientVisitContext?.visitType, patientId]);
+
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         if (patientId) {
@@ -228,13 +255,20 @@ export default function PersonalHistoryView() {
                 return;
             }
 
-            store.mount(patientIdNum, facilityId, branchId);
+            // Only mount if patientID changed or store is empty (fresh)
+            if (store.patientId !== patientIdNum || store.habits.length === 0) {
+                store.mount(patientIdNum, facilityId, branchId);
+            }
         } else {
             logger.error('[PersonalHistory] No patient ID in URL!');
         }
 
-        return () => store.unmount();
-    }, [store, patientId]);
+        return () => {
+            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
+                store.unmount();
+            }
+        };
+    }, [store, patientId, patientVisitContext?.visitType]);
 
     useEffect(() => {
         logger.debug("[PersonalHistory] Registering form with transcriber");

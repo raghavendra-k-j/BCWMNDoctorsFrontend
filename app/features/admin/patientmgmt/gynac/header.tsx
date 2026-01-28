@@ -247,6 +247,7 @@ export function AddEditHeader({
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
+  const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
 
   // Handler to save Past History data to gynac store
@@ -287,7 +288,14 @@ export function AddEditHeader({
 
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-            type="submit"
+            type={activeTab === "medical-history" ? "button" : "submit"}
+            onClick={(e) => {
+              if (activeTab === "medical-history") {
+                // Manually trigger submit for medical history where we don't use a form tag
+                // to prevent inner buttons from submitting
+                onSubmit({ preventDefault: () => { } } as React.FormEvent<HTMLFormElement>);
+              }
+            }}
             form={formId}
             loading={isLoading}
             disabled={isLoading}
@@ -297,7 +305,7 @@ export function AddEditHeader({
 
       {/*  Tabs Section with White Background */}
       <div>
-        <SquareTab defaultValue="hopi" className="w-full">
+        <SquareTab value={activeTab} onValueChange={setActiveTab} className="w-full">
           <SquareTabList className="px-6 pt-4 bg-white">
             <SquareTabTrigger value="hopi">
               <FileText className="w-4 h-4 text-blue-500" />

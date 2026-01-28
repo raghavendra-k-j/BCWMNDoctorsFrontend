@@ -25,7 +25,7 @@ const PastHistoryContent = observer(() => {
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async () => {
+    const handleSave = async (isAuto = false) => {
         // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
             // Collect the active diseases data
@@ -61,9 +61,12 @@ const PastHistoryContent = observer(() => {
                 };
             });
 
-            // Call the external save handler to store in gynac store
+            // Call the external save handler to store in gynac store (NO API call here)
             gynacSaveContext.savePastHistory(payload);
-            successToast("Past History data saved to GYNAE visit");
+
+            if (!isAuto) {
+                successToast("Past History data saved to GYNAE visit");
+            }
             return;
         }
 
@@ -78,6 +81,17 @@ const PastHistoryContent = observer(() => {
     const handleEditRecord = (record: SavedPastHistory) => {
         store.loadRecordForEditing(record);
     };
+
+    // Auto-sync data to GynacStore when changes occur
+    useEffect(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
+            // Using a small timeout to debounce slightly and ensure render cycle completes
+            const timer = setTimeout(() => {
+                handleSave(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    });
 
     if (store.isLoading) {
         return (
@@ -209,7 +223,7 @@ const PastHistoryContent = observer(() => {
                         )}
 
                         {(store.hasPastHistory === true || store.editingRecordId) && (
-                            <DiseaseTable onSave={handleSave} />
+                            <DiseaseTable onSave={() => handleSave(false)} />
                         )}
                     </div>
                 )}
@@ -246,10 +260,24 @@ const PastHistoryContent = observer(() => {
     );
 });
 
+const gynacStoreCache = new Map<string, PastHistoryStore>();
+
 export default function PastHistoryView() {
-    const store = useMemo(() => new PastHistoryStore(), []);
-    const { registerForm } = useGlobalTranscriber();
     const { patientId } = useParams();
+    const patientVisitContext = useOptPatientVisitContext();
+
+    const store = useMemo(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
+            const key = `gynac_${patientId}`;
+            if (!gynacStoreCache.has(key)) {
+                gynacStoreCache.set(key, new PastHistoryStore());
+            }
+            return gynacStoreCache.get(key)!;
+        }
+        return new PastHistoryStore();
+    }, [patientVisitContext?.visitType, patientId]);
+
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         if (patientId) {
@@ -263,13 +291,23 @@ export default function PastHistoryView() {
                 return;
             }
 
-            store.mount(patientIdNum, facilityId, branchId);
+            // Only mount if patientID changed or store is empty (fresh)
+            if (store.patientId !== patientIdNum || store.diseases.length === 0) {
+                store.mount(patientIdNum, facilityId, branchId);
+            }
         } else {
             logger.error('[PastHistory] No patient ID in URL!');
         }
 
-        return () => store.unmount();
-    }, [store, patientId]);
+        return () => {
+            // Only unmount if NOT Gynae visit (or maybe never unmount for gynae to persist?)
+            // If we unmount, we risk cleanup if needed. But store.unmount() is empty.
+            // But if we want to support switching patients, we rely on key change.
+            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
+                store.unmount();
+            }
+        };
+    }, [store, patientId, patientVisitContext?.visitType]);
 
     useEffect(() => {
         logger.debug("[PastHistory] Registering form with transcriber");
@@ -281,6 +319,8 @@ export default function PastHistoryView() {
         });
         return unregister;
     }, [registerForm, store]);
+
+
 
     return (
         <PastHistoryContext.Provider value={store}>

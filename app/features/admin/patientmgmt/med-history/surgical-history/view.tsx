@@ -25,7 +25,7 @@ const SurgicalHistoryContent = observer(() => {
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async () => {
+    const handleSave = async (isAuto = false) => {
         // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
             // Collect the active surgeries data
@@ -62,9 +62,12 @@ const SurgicalHistoryContent = observer(() => {
                 };
             });
 
-            // Call the external save handler to store in gynac store
+            // Call the external save handler to store in gynac store (NO API call here)
             gynacSaveContext.savePastHistory(payload);
-            successToast("Surgical History data saved to GYNAE visit");
+
+            if (!isAuto) {
+                successToast("Surgical History data saved to GYNAE visit");
+            }
             return;
         }
 
@@ -79,6 +82,17 @@ const SurgicalHistoryContent = observer(() => {
     const handleEditRecord = (record: SavedSurgicalHistory) => {
         store.loadRecordForEditing(record);
     };
+
+    // Auto-sync data to GynacStore when changes occur
+    useEffect(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
+            // Using a small timeout to debounce slightly and ensure render cycle completes
+            const timer = setTimeout(() => {
+                handleSave(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    });
 
     if (store.isLoading) {
         return (
@@ -119,6 +133,7 @@ const SurgicalHistoryContent = observer(() => {
                     </button>
                 </div>
             </div>
+
         );
     }
 
@@ -210,7 +225,7 @@ const SurgicalHistoryContent = observer(() => {
                         )}
 
                         {(store.hasSurgicalHistory === true || store.editingRecordId) && (
-                            <SurgeryTable onSave={handleSave} />
+                            <SurgeryTable onSave={() => handleSave(false)} />
                         )}
                     </div>
                 )}
@@ -247,10 +262,24 @@ const SurgicalHistoryContent = observer(() => {
     );
 });
 
+const gynacSurgicalStoreCache = new Map<string, SurgicalHistoryStore>();
+
 export default function SurgicalHistoryView() {
-    const store = useMemo(() => new SurgicalHistoryStore(), []);
-    const { registerForm } = useGlobalTranscriber();
     const { patientId } = useParams();
+    const patientVisitContext = useOptPatientVisitContext();
+
+    const store = useMemo(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
+            const key = `gynac_surgical_${patientId}`;
+            if (!gynacSurgicalStoreCache.has(key)) {
+                gynacSurgicalStoreCache.set(key, new SurgicalHistoryStore());
+            }
+            return gynacSurgicalStoreCache.get(key)!;
+        }
+        return new SurgicalHistoryStore();
+    }, [patientVisitContext?.visitType, patientId]);
+
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         if (patientId) {
@@ -264,13 +293,20 @@ export default function SurgicalHistoryView() {
                 return;
             }
 
-            store.mount(patientIdNum, facilityId, branchId);
+            // Only mount if patientID changed or store is empty (fresh)
+            if (store.patientId !== patientIdNum || store.surgeries.length === 0) {
+                store.mount(patientIdNum, facilityId, branchId);
+            }
         } else {
             logger.error('[SurgicalHistory] No patient ID in URL!');
         }
 
-        return () => store.unmount();
-    }, [store, patientId]);
+        return () => {
+            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
+                store.unmount();
+            }
+        };
+    }, [store, patientId, patientVisitContext?.visitType]);
 
     useEffect(() => {
         logger.debug("[SurgicalHistory] Registering form with transcriber");

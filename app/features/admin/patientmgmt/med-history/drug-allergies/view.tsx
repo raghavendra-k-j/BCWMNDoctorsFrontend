@@ -25,7 +25,7 @@ const DrugAllergiesContent = observer(() => {
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async () => {
+    const handleSave = async (isAuto = false) => {
         // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
             // Collect the active allergies data
@@ -54,7 +54,9 @@ const DrugAllergiesContent = observer(() => {
 
             // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
-            successToast("Drug Allergies data saved to GYNAE visit");
+            if (!isAuto) {
+                successToast("Drug Allergies data saved to GYNAE visit");
+            }
             return;
         }
 
@@ -69,6 +71,17 @@ const DrugAllergiesContent = observer(() => {
     const handleEditRecord = (record: SavedDrugAllergies) => {
         store.loadRecordForEditing(record);
     };
+
+    // Auto-sync data to GynacStore when changes occur
+    useEffect(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
+            // Using a small timeout to debounce slightly and ensure render cycle completes
+            const timer = setTimeout(() => {
+                handleSave(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    });
 
     if (store.isLoading) {
         return (
@@ -199,7 +212,7 @@ const DrugAllergiesContent = observer(() => {
                         )}
 
                         {(store.hasDrugAllergies === true || store.editingRecordId) && (
-                            <AllergyTable onSave={handleSave} />
+                            <AllergyTable onSave={() => handleSave(false)} />
                         )}
                     </div>
                 )}
@@ -235,10 +248,24 @@ const DrugAllergiesContent = observer(() => {
     );
 });
 
+const gynacAllergyStoreCache = new Map<string, DrugAllergiesStore>();
+
 export default function DrugAllergiesView() {
-    const store = useMemo(() => new DrugAllergiesStore(), []);
-    const { registerForm } = useGlobalTranscriber();
     const { patientId } = useParams();
+    const patientVisitContext = useOptPatientVisitContext();
+
+    const store = useMemo(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
+            const key = `gynac_allergy_${patientId}`;
+            if (!gynacAllergyStoreCache.has(key)) {
+                gynacAllergyStoreCache.set(key, new DrugAllergiesStore());
+            }
+            return gynacAllergyStoreCache.get(key)!;
+        }
+        return new DrugAllergiesStore();
+    }, [patientVisitContext?.visitType, patientId]);
+
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         if (patientId) {
@@ -252,13 +279,20 @@ export default function DrugAllergiesView() {
                 return;
             }
 
-            store.mount(patientIdNum, facilityId, branchId);
+            // Only mount if patientID changed or store is empty (fresh)
+            if (store.patientId !== patientIdNum || store.allergies.length === 0) {
+                store.mount(patientIdNum, facilityId, branchId);
+            }
         } else {
             logger.error('[DrugAllergies] No patient ID in URL');
         }
 
-        return () => store.unmount();
-    }, [store, patientId]);
+        return () => {
+            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
+                store.unmount();
+            }
+        };
+    }, [store, patientId, patientVisitContext?.visitType]);
 
     useEffect(() => {
         const unregister = registerForm({
