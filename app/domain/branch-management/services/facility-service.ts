@@ -7,6 +7,7 @@ import { createBranchEndpoint, deleteFacilityEndpoint, getbranchDetailsEndpoint,
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parseFacilityType, type FacilityType } from "../models/facility-type";
+import { type Branch, parseBranch } from "../models/branch";
 
 // Get the current facility details
 export async function getFacilityDetailsById(facilityId: string): Promise<ResEither<AppError, FacilityDetails>> {
@@ -77,15 +78,16 @@ export async function getFacilityTypeOptions(): Promise<ResEither<AppError, Arra
 
 //const createFacilityEndpoint = () => createFacilityEndpoint();
 
-export async function createFacility(
+// Rename to createBranch as createBranchEndpoint creates a branch
+export async function createBranch(
   req: FacilityUpdateReq
-): Promise<ResEither<AppError, FacilityDetails>> {
+): Promise<ResEither<AppError, Branch>> {
   try {
     const response = await api.client.post(createBranchEndpoint(), req);
-    const facilityDetails = parseFacilityDetails(response.data);
-    return ResEither.data(facilityDetails);
+    const branch = parseBranch(response.data);
+    return ResEither.data(branch);
   } catch (error) {
-    logger.error("Error creating facility:", error);
+    logger.error("Error creating branch:", error);
     const appError = parseApiError(error);
     return ResEither.error(appError);
   }

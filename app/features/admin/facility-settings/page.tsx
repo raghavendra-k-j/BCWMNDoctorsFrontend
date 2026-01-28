@@ -7,7 +7,7 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
+import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadPreview } from "@/features/shared/components/picture-upload";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -20,17 +20,20 @@ import { Building, Building2, CircleUserRound, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { FacilityCreateContext, FacilityCreateStore, useFacilityCreateStore } from "./store";
 import { allFacilities } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityCreatePage() {
   const sessionStore = useSessionStore();
+  const navigate = useNavigate();
   const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
   const storeRef = useRef<FacilityCreateStore | null>(null);
 
   if (!storeRef.current) {
     storeRef.current = new FacilityCreateStore(t);
+    storeRef.current.onNavigateToFacilities = () => navigate(allFacilities);
   }
 
   const store = storeRef.current;
@@ -42,12 +45,12 @@ export default function FacilityCreatePage() {
         <AdminPageHeaderBar>
           <AdminTitleGroup>
             <AdminPageCrumb
-                                    title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
-                                    variant="inactive"
-                                    to={allFacilities}
-                                    icon={Building2}
-                                />
-                                <AdminPageCrumbSeparator />
+              title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
+              variant="inactive"
+              to={allFacilities}
+              icon={Building2}
+            />
+            <AdminPageCrumbSeparator />
             <AdminPageCrumb title="New Facility" variant="active"
               icon={Building} />
           </AdminTitleGroup>
@@ -155,15 +158,18 @@ function StaffProfilePictureContent() {
   return (
     <Observer>
       {() => {
-        const profilePictureUrl = null; // For create, initially no logo
         return (
           <div className="flex flex-col">
             <input {...getInputProps()} />
 
             <div className="size-48 lg:size-56 shrink-0">
-              {profilePictureUrl ? (
+              {store.facilityLogo ? (
                 <div className="size-full">
-                  <img className="object-cover rounded size-full" src={profilePictureUrl} />
+                  <ImageUploadPreview
+                    src={store.facilityLogo}
+                    alt={store.t('facilitySettings.logo.alt', { ns: facilityMgmtNamespace })}
+                    className="object-cover rounded size-full max-w-none max-h-none"
+                  />
                 </div>
               ) : (
                 <ProfilePicturePlaceholder

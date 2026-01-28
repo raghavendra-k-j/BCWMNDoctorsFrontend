@@ -123,6 +123,7 @@ export const facilityUpdate = "/admin/facility-update/:facilityId";
 export const facilityView = (facilityId: string) => `/admin/facility-view/${facilityId}`;
 
 export const createBranch = (facilityId: string) => `/admin/create-branch/${facilityId}`;
-export const branchList = "/admin/branch-list";
+export const branchList = (facilityId: string) => `/admin/branch-list/${facilityId}`;
 export const branchUpdate = (facilityId: string, branchId: string) => `/admin/branch-update/${facilityId}/${branchId}`;
+export const branchView = (facilityId: string, branchId: string) => `/admin/branch-view/${facilityId}/${branchId}`;
 

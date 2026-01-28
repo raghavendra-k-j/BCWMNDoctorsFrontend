@@ -45,6 +45,7 @@ export class BranchUpdateStore {
     pincode!: FieldState<string>;
 
     branchLogo: string | null = null;
+    selectedFile: File | null = null;
 
     constructor(t: TFunction, facilityId: string, branchId: string) {
         this.t = t;
@@ -57,6 +58,7 @@ export class BranchUpdateStore {
             saveState: observable.ref,
             logoUploadState: observable.ref,
             branchLogo: observable,
+            selectedFile: observable.ref,
         });
 
         this.initFields();
@@ -222,14 +224,25 @@ export class BranchUpdateStore {
             );
             runInAction(() => {
                 this.logoUploadState = DataState.loading();
+                this.selectedFile = file;
             });
 
             const res = await uploadBranchLogo(this.facilityId, this.branchId, file);
-            const updatedBranch = res.getOrThrow();
+            const updatedBranch = res.getOrThrow() as any;
 
             runInAction(() => {
                 this.logoUploadState = DataState.data(undefined);
-                this.branchLogo = updatedBranch.branchLogo;
+                const newLogo = updatedBranch.branchLogo ??
+                    updatedBranch.logoUrl ??
+                    updatedBranch.data?.branchLogo ??
+                    updatedBranch.data?.logoUrl;
+
+                if (file === null) {
+                    this.branchLogo = null;
+                } else if (newLogo) {
+                    this.branchLogo = newLogo;
+                }
+                this.selectedFile = null;
             });
 
             successToast(
@@ -241,6 +254,7 @@ export class BranchUpdateStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.logoUploadState = DataState.error(appError);
+                this.selectedFile = null;
             });
             errorToast(appError.message, {
                 description: appError.description,

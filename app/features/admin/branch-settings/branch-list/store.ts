@@ -5,7 +5,7 @@ import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
 import { getBranchList, deleteBranch } from "@/domain/branch-management/services/facility-service";
 import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
-import { branchUpdate } from "@/features/shared/routes/admin-routes";
+import { branchView } from "@/features/shared/routes/admin-routes";
 import { logger } from "@/core/utils/logger";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "@/ui/components/toast";
@@ -13,6 +13,7 @@ import { toast } from "@/ui/components/toast";
 export class BranchListPageStore {
     t: TFunction;
     navigate: NavigateFunction;
+    facilityId: string | null = null;
 
     // Pagination
     currentPage = 1;
@@ -41,6 +42,7 @@ export class BranchListPageStore {
             deletingBranchId: observable,
             deletingFacilityId: observable,
             isDeleteInProgress: observable,
+            facilityId: observable,
             changePage: action,
             changePageSize: action,
             openDeleteConfirmation: action,
@@ -53,11 +55,11 @@ export class BranchListPageStore {
     }
 
     async loadBranches() {
+        if (!this.facilityId) return;
         runInAction(() => {
             this.branchListState = DataState.loading();
         });
-        // For now using facilityId 1 as per user's example
-        const res = await getBranchList(1, this.currentPage, this.pageSize);
+        const res = await getBranchList(this.facilityId, this.currentPage, this.pageSize);
 
         runInAction(() => {
             if (res.isError()) {
@@ -83,8 +85,8 @@ export class BranchListPageStore {
         this.loadBranches();
     }
 
-    navigateToEdit(facilityId: number, branchId: number) {
-        this.navigate(branchUpdate(facilityId.toString(), branchId.toString()));
+    navigateToView(facilityId: number, branchId: number) {
+        this.navigate(branchView(facilityId.toString(), branchId.toString()));
     }
 
     onClickDelete(facilityId: number, branchId: number) {

@@ -1,7 +1,10 @@
 import { appEnv } from "@/core/config/app-env";
 
-export function serverFileUrl(relativeURL: string): string {
-    const finalURL = `${appEnv.apiUrl}/${relativeURL}`;
+export function serverFileUrl(url: string): string {
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+    }
+    const finalURL = `${appEnv.apiUrl}/${url}`;
     return finalURL;
 }
 

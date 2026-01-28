@@ -3,7 +3,7 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useBranchListStore } from "./store";
@@ -54,9 +54,9 @@ export function BranchTableView() {
                 <ActionCell
                     actions={[
                         {
-                            label: t('edit', { ns: commonNamespace }),
-                            icon: Pencil,
-                            onClick: () => store.navigateToEdit(f.facilityId, f.branchId),
+                            label: t('view', { ns: commonNamespace }),
+                            icon: Eye,
+                            onClick: () => store.navigateToView(f.facilityId, f.branchId),
                         },
                         {
                             label: t('delete', { ns: commonNamespace }),
@@ -90,7 +90,7 @@ export function BranchTableView() {
                         retryOptions={{ onRetry: () => store.loadBranches() }}
                     />
                 )}
-                onRowClick={(item) => store.navigateToEdit(item.facilityId, item.branchId)}
+                onRowClick={(item) => store.navigateToView(item.facilityId, item.branchId)}
             />
 
             <Observer>

@@ -1,94 +1,85 @@
+'use client';
+
 import { useEffect, useRef } from "react";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { Building } from "lucide-react";
-import { FacilityViewContext, FacilityViewStore } from "./store";
-import { FacilityReadView } from "./read-view";
+import { Building2 } from "lucide-react";
+import { BranchViewContext, BranchViewStore } from "./store";
+import { BranchReadView } from "./read-view";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { useSessionStore } from "@/features/session/context";
 import { canViewFacilitySettings } from "@/features/shared/permission/facilitymgmt";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
-import { allFacilities, facilitySettings } from "@/features/shared/routes/admin-routes";
-import { CreateButton } from "@/features/shared/components/button/create-button";
-import { useNavigate } from "react-router";
+import { branchList } from "@/features/shared/routes/admin-routes";
 
-export default function FacilityViewPage() {
-    const { facilityId } = useParams<{ facilityId: string }>();
+export default function BranchViewPage() {
+    const { facilityId, branchId } = useParams<{ facilityId: string; branchId: string }>();
     const sessionStore = useSessionStore();
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
-    const storeRef = useRef<FacilityViewStore | null>(null);
     const navigate = useNavigate();
+    const storeRef = useRef<BranchViewStore | null>(null);
 
     if (!storeRef.current) {
-        storeRef.current = new FacilityViewStore();
+        storeRef.current = new BranchViewStore();
     }
     const store = storeRef.current;
 
     useEffect(() => {
-        if (facilityId) {
-            store.init(facilityId);
+        if (facilityId && branchId) {
+            store.init(facilityId, branchId, navigate);
         }
-    }, [facilityId, store]);
+    }, [facilityId, branchId, store, navigate]);
 
     if (!canViewFacilitySettings(sessionStore.adminUser)) {
         return <AdminPageForbidden />;
     }
 
     return (
-        <FacilityViewContext.Provider value={store}>
+        <BranchViewContext.Provider value={store}>
             <Observer>
                 {() => {
-                    if (store.facilityDetailsState.isLoading) {
+                    if (store.branchDetailsState.isLoading) {
                         return <AdminPageLoader />;
                     }
-                    if (store.facilityDetailsState.isError) {
+                    if (store.branchDetailsState.isError) {
                         return <AdminPageError
-                            appError={store.facilityDetailsState.error}
-                            onRetry={() => store.loadFacilityDetails()}
+                            appError={store.branchDetailsState.error!}
+                            onRetry={() => store.loadBranchDetails()}
                         />;
                     }
-                    if (store.facilityDetailsState.isLoaded) {
+                    if (store.branchDetailsState.isLoaded) {
                         return (
                             <AdminFixedMain>
                                 {/* Header */}
                                 <AdminPageHeaderBar>
                                     <AdminTitleGroup>
                                         <AdminPageCrumb
-                                            title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
+                                            title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
                                             variant="inactive"
-                                            to={allFacilities}
+                                            to={branchList(facilityId!)}
+                                            icon={Building2}
                                         />
                                         <AdminPageCrumbSeparator />
-                                        <AdminPageCrumb 
-                                            title="Facility Details View"
+                                        <AdminPageCrumb
+                                            title="Branch Details View"
                                         />
-                                        
                                     </AdminTitleGroup>
-                                    <AdminActionsGroup className="justify-end">
-                                        <div className="flex items-center gap-2">
-                                    
-                                            <CreateButton
-                                                text={t('actions.create', { ns: facilityMgmtNamespace })}
-                                                onClick={() => navigate(facilitySettings)}
-                                            />
-                                        </div>
-                                    </AdminActionsGroup>
                                 </AdminPageHeaderBar>
 
                                 {/* Main Content */}
-                                <FacilityReadView />
+                                <BranchReadView />
                             </AdminFixedMain>
                         );
                     }
                     return null;
                 }}
             </Observer>
-        </FacilityViewContext.Provider>
+        </BranchViewContext.Provider>
     );
 }

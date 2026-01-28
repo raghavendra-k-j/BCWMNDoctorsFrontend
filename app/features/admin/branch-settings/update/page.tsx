@@ -4,29 +4,33 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
 import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
+import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadPreview } from "@/features/shared/components/picture-upload";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { TooltipView } from "@/ui/components/tooltip";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { addressFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
-import { Building, Building2, CircleUserRound } from "lucide-react";
+import { Building, Building2, CircleUserRound, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { BranchUpdateContext, BranchUpdateStore, useBranchUpdateStore } from "./store";
-import { branchList } from "@/features/shared/routes/admin-routes";
+import { branchList, branchView } from "@/features/shared/routes/admin-routes";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 
 export default function BranchUpdatePage() {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
+    const navigate = useNavigate();
     const params = useParams<{ facilityId: string; branchId: string }>();
     const storeRef = useRef<BranchUpdateStore | null>(null);
 
@@ -49,7 +53,7 @@ export default function BranchUpdatePage() {
                         <AdminPageCrumb
                             title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
                             variant="inactive"
-                            to={branchList}
+                            to={branchList(params.facilityId!)}
                             icon={Building2}
                         />
                         <AdminPageCrumbSeparator />
@@ -59,12 +63,25 @@ export default function BranchUpdatePage() {
                     {/* Update Button */}
                     <Observer>
                         {() => (
-                            <Button
-                                onClick={async () => await store.update()}
-                                loading={store.saveState.isLoading}
-                            >
-                                {t('actions.save', { ns: baseNamespace })}
-                            </Button>
+                            <AdminActionsGroup>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => navigate(branchView(params.facilityId!, params.branchId!))}
+                                >
+                                    {t("actions.cancel", { ns: baseNamespace })}
+                                </Button>
+                                <Button
+                                    onClick={async () => {
+                                        await store.update();
+                                        if (store.saveState.isLoaded) {
+                                            navigate(branchView(params.facilityId!, params.branchId!));
+                                        }
+                                    }}
+                                    loading={store.saveState.isLoading}
+                                >
+                                    {t("actions.save", { ns: baseNamespace })}
+                                </Button>
+                            </AdminActionsGroup>
                         )}
                     </Observer>
                 </AdminPageHeaderBar>
@@ -249,19 +266,25 @@ function LogoUploadView() {
 function BranchLogoContent() {
     const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const store = useBranchUpdateStore();
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
     return (
         <Observer>
             {() => {
-                const logoUrl = store.branchLogo;
+                const hasLogo = store.selectedFile || store.branchLogo;
                 return (
                     <div className="flex flex-col">
                         <input {...getInputProps()} />
 
+                        {/* Image Area */}
                         <div className="size-48 lg:size-56 shrink-0">
-                            {logoUrl ? (
+                            {hasLogo ? (
                                 <div className="size-full">
-                                    <img className="object-cover rounded size-full" src={logoUrl} alt="Branch Logo" />
+                                    <ImageUploadPreview
+                                        src={store.selectedFile || serverFileUrlSafe(store.branchLogo)}
+                                        alt="Branch Logo"
+                                        className="object-cover rounded size-full border border-default"
+                                    />
                                 </div>
                             ) : (
                                 <LogoPlaceholder
@@ -272,6 +295,45 @@ function BranchLogoContent() {
                                 />
                             )}
                         </div>
+
+                        {/* Action Buttons */}
+                        {hasLogo && (
+                            <div className="flex gap-3 mt-3">
+                                <TooltipView
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            variant="destructive-outline"
+                                            size="icon"
+                                            onClick={() => setIsDeleteDialogOpen(true)}
+                                            loading={store.logoUploadState.isLoading}
+                                        >
+                                            <Trash2 className="size-4" />
+                                        </Button>
+                                    }
+                                    content="Remove"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="flex-1"
+                                    onClick={openFileDialog}
+                                    disabled={store.logoUploadState.isLoading}
+                                >
+                                    Change
+                                </Button>
+                            </div>
+                        )}
+
+                        <DeleteConfirmationDialog
+                            open={isDeleteDialogOpen}
+                            onOpenChange={setIsDeleteDialogOpen}
+                            itemName="Branch Logo"
+                            onConfirm={async () => {
+                                await store.updateBranchLogo(null);
+                                setIsDeleteDialogOpen(false);
+                            }}
+                        />
                     </div>
                 );
             }}

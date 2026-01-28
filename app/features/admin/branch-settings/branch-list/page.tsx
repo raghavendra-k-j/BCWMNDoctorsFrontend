@@ -9,15 +9,17 @@ import { Building2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { BranchListContext, BranchListPageStore } from "./store";
 import { BranchTableView } from "./table-view";
 import { facilityMgmtNamespace, commonNamespace } from "@/i18n/namespaces";
+import { facilityConfig } from "@/core/config/facility-config";
 import { createBranch } from "@/features/shared/routes/admin-routes";
 
 export default function BranchListPage() {
     const { t } = useTranslation([facilityMgmtNamespace, commonNamespace]);
     const navigate = useNavigate();
+    const { facilityId } = useParams<{ facilityId: string }>();
     const storeRef = useRef<BranchListPageStore | null>(null);
 
     if (!storeRef.current) {
@@ -26,8 +28,11 @@ export default function BranchListPage() {
     const store = storeRef.current;
 
     useEffect(() => {
-        store.loadBranches();
-    }, []);
+        if (facilityId) {
+            store.facilityId = facilityId;
+            store.loadBranches();
+        }
+    }, [facilityId]);
 
     return (
         <BranchListContext.Provider value={store}>
@@ -46,7 +51,8 @@ export default function BranchListPage() {
                                 <div className="flex items-center gap-2">
                                     <CreateButton
                                         text="Create Branch"
-                                        onClick={() => navigate(createBranch)}
+                                        onClick={() => navigate(createBranch(facilityId!))}
+
                                     />
                                 </div>
                             </AdminActionsGroup>

@@ -30,6 +30,7 @@ import {
     createBranch,
     facilitySettings
 } from "@/features/shared/routes/admin-routes";
+import { facilityConfig } from "@/core/config/facility-config";
 import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
@@ -64,11 +65,11 @@ import { useAdminLayoutStore } from "./context";
 import "./styles.css";
 
 
-type IconColorKey = 
-    | "home" | "newAppointment" | "allAppointments" | "calendar" 
-    | "newPatient" | "allPatients" | "staff" | "doctor" 
-    | "role" | "settings" | "facilityUnavailability" | "config" 
-    | "medicalHistory" | "notifications" | "email" | "whatsapp" | "sms" 
+type IconColorKey =
+    | "home" | "newAppointment" | "allAppointments" | "calendar"
+    | "newPatient" | "allPatients" | "staff" | "doctor"
+    | "role" | "settings" | "facilityUnavailability" | "config"
+    | "medicalHistory" | "notifications" | "email" | "whatsapp" | "sms"
     | "default";
 
 const ICON_CSS_KEYS: Record<IconColorKey, string> = {
@@ -115,7 +116,7 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
     );
 
     const cssKey = ICON_CSS_KEYS[iconColor] || "default";
-    
+
     const iconStyle = {
         color: `var(--sidebar-icon-${cssKey}-fg)`,
         backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`
@@ -124,7 +125,7 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
     const itemStyle = isActive ? {
         backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`,
         borderLeftColor: `var(--sidebar-icon-${cssKey}-fg)`,
-        color: "#fff" 
+        color: "#fff"
     } : undefined;
 
     const link = (
@@ -138,9 +139,9 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
 
     if (isCollapsed) {
         return (
-            <TooltipView 
+            <TooltipView
                 trigger={link}
-                content={label} 
+                content={label}
                 contentProps={{ side: "right", sideOffset: 5 }}
             />
         );
@@ -162,7 +163,7 @@ function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: bool
 /** Permission checks for sidebar visibility */
 function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => boolean }) {
     const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
-    
+
     const canViewAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
     const canCreateAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
     const canViewPatients = hasPermission(Permissions.PATIENT_VIEW);
@@ -241,8 +242,8 @@ export function AdminSidebar() {
                                         className={cn(
                                             "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
                                             "h-[var(--sidebar-item-height)]",
-                                            isCollapsed 
-                                                ? "justify-center w-full p-0" 
+                                            isCollapsed
+                                                ? "justify-center w-full p-0"
                                                 : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
                                             "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
                                         )}
@@ -289,7 +290,7 @@ export function AdminSidebar() {
                             {showAppointmentsSection && (
                                 <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
                             )}
-                            
+
                             {canCreateAppointments && (
                                 <MenuItem
                                     to={adminNewAppointmentRoute}
@@ -324,7 +325,7 @@ export function AdminSidebar() {
                             {showPatientsSection && (
                                 <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
                             )}
-                            
+
                             {canCreatePatients && (
                                 <MenuItem
                                     to={adminNewPatientRoute}
@@ -349,7 +350,7 @@ export function AdminSidebar() {
                             {showStaffSection && (
                                 <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
                             )}
-                            
+
                             {canViewStaff && (
                                 <MenuItem
                                     to={adminStaffsListRoute}
@@ -382,7 +383,7 @@ export function AdminSidebar() {
 
                             {/* Facility Management */}
                             <SectionLabel label={t("navmenu.facility-management-section-title")} isCollapsed={isCollapsed} />
-                            
+
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={facilitySettings}
@@ -402,7 +403,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-{/*                             
+                            {/*                             
                             
                             {canCreateBranch && (
                                 <MenuItem
@@ -448,19 +449,19 @@ export function AdminSidebar() {
                                     label={t("navmenu.facility-settings")}
                                     icon={Settings}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}   
+                                    isCollapsed={isCollapsed}
                                 />
                             )}
                             {canViewFacilitySettings && (
                                 <MenuItem
-                                    to={branchList}
-                                    label= {t("navmenu.all-branches")}
+                                    to={branchList(facilityConfig.facilityId)}
+                                    label={t("navmenu.all-branches")}
                                     icon={Settings}
                                     iconColor="settings"
-                                    isCollapsed={isCollapsed}   
+                                    isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             {canViewFacilitySettings && (
                                 <MenuItem
                                     to={adminFacilityUnavailability}
@@ -470,7 +471,7 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
+
                             <MenuItem
                                 to={adminConfigurations}
                                 label={t("navmenu.app-config")}
