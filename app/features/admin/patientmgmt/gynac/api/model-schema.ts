@@ -143,7 +143,7 @@ export const DiagnosisFollowUpReqSchema = z.object({
     visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
-    initialOrigin: z.boolean().optional(),
+    initialOrigin: z.string().nullish(),
     diagnosisStatus: z.string().nullish(),
     treatment: z.string().nullish(),
     notes: z.string().nullish()

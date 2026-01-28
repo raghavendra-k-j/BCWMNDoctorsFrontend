@@ -23,7 +23,7 @@ import {
   SquareTabList,
   SquareTabTrigger,
   SquareTabContent
-} from "@/ui/components/tabs";
+} from "@/ui/components/tabs/square-tab-withoutgap";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { medHistoryMenuItems } from "../med-history/menu/menu";
@@ -64,12 +64,6 @@ function VisitDetailsDisplay() {
           <span>{formatDate(store.visitDate.value)}</span>
         </div>
       )}
-
-
-
-
-
-
       {store.visitTime.value && (
         <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
           <Clock className="w-3.5 h-3.5" />

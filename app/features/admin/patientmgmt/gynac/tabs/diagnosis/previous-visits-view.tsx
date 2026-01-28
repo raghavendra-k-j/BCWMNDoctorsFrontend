@@ -141,7 +141,7 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
                                                     )}
                                                 </button>
                                                 <span>
-                                                    All Previous Diagnosis History
+                                                    Diagnosis Flow
                                                     {viewMode === 'previous-full' && ' (Expand View)'}
                                                 </span>
                                             </div>
@@ -302,7 +302,7 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
                                             style={{ backgroundColor: 'var(--appbar-bg)' }}
                                         >
                                             <span>
-                                                Review Changes
+                                                Last Visit
                                                 {viewMode === 'last-full' && ' (Expand View)'}
                                             </span>
                                             <button

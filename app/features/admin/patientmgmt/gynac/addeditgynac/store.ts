@@ -1208,15 +1208,10 @@ export class GynacAddStore {
         patientId: this.currentPatientId,
         visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || 0,
         visitId: this.currentVisitId,
-        visitType: this.visitType.value || "GYNAEcologicalVisit",
-        // initialOrigin: true only for the first follow-up entry
-        initialOrigin: isNewFollowup,
-        diagnosisName: row.diagnosis, // Map diagnosis name
-        // Use NEW values if provided, otherwise use original values
-        // This ensures we always send valid data even if fields are empty
-        diagnosisStatus: row.newStatus || row.status || "CLINICAL",
-        treatment: row.newPlan || row.plan || "",
-        notes: row.newNotes || row.notes || ""
+        initialOrigin: row.action || "maintain", // Mapping Status column
+        diagnosisStatus: row.newStatus || row.status || "CLINICAL", // Mapping New Origin
+        treatment: row.newPlan || row.plan || "", // Mapping New Treatment
+        notes: row.newNotes || row.notes || "" // Mapping New Advice
       };
     });
   }
