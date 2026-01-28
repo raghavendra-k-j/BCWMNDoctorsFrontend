@@ -231,7 +231,7 @@ function ApptsListTable() {
                     });
                 }
 
-                if (canManagePatientRecords(store.actor) && appt.status.isConfirmed) {
+                if (canManagePatientRecords(store.actor) && appt.status.isConfirmed && appt.status.isTentative) {
                     actions.push({
                         label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }),
                         icon: UploadCloud,

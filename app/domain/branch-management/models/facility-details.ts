@@ -5,7 +5,7 @@ export const FacilityDetailsSchema = z.object({
     facilityId: z.string(),
     branchName: z.string(),
     branchType: z.string(),
-    branchLogo: z.string().nullable(),
+    branchLogo: z.string().optional().nullable(),
     branchAddressLine1: z.string(),
     branchAddressLandmark: z.string().nullable(),
     branchCity: z.string(),
@@ -15,7 +15,7 @@ export const FacilityDetailsSchema = z.object({
     branchContactNumber: z.string(),
     branchEmail: z.string().nullable(),
     branchWebsite: z.string().nullable(),
-   // teleconsultationPhone: z.string().nullable(),
+    // teleconsultationPhone: z.string().nullable(),
 });
 
 export type FacilityDetails = z.infer<typeof FacilityDetailsSchema>;

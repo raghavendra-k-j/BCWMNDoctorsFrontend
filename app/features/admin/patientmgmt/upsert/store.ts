@@ -4,7 +4,7 @@ import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BY
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
-import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
+import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions, getRegistrationModeOptions } from "@/domain/patientmgmt/services/patients-service";
 import type { Branch } from "@/domain/branch-management/models/branch";
 import type { SessionStore } from "@/features/session/store";
 import { toast } from "@/ui/components/toast";
@@ -58,6 +58,7 @@ export class PatientUpsertStore {
     accountCreatedByOptions: string[] = [];
     salutationOptions: string[] = [];
     maritalStatusOptions: string[] = [];
+    registrationModeOptions: string[] = [];
     branchOptions: Branch[] = [];
     patientDetails: PatientDetails | null = null;
 
@@ -139,6 +140,8 @@ export class PatientUpsertStore {
             this.salutationOptions = (await getSalutationOptions()).getOrThrow();
             // Load Marital Status Options
             this.maritalStatusOptions = (await getMaritalStatusOptions()).getOrThrow();
+            // Load Registration Mode Options
+            this.registrationModeOptions = (await getRegistrationModeOptions()).getOrThrow();
             // Load Branch Options
             this.branchOptions = (await getBranchOptions()).getOrThrow();
 
@@ -356,12 +359,12 @@ export class PatientUpsertStore {
         }
     }
     //endregion
-      getBranchesForVoicePrompt(): { id: number; name: string }[] {
-  return this.branchOptions.map(b => ({
-    id: b.branchId,
-    name: b.branchName
-  }));
-}
+    getBranchesForVoicePrompt(): { id: number; name: string }[] {
+        return this.branchOptions.map(b => ({
+            id: b.branchId,
+            name: b.branchName
+        }));
+    }
 
     //#region Voice Prompt
     getPrompt(): string {
@@ -370,6 +373,7 @@ export class PatientUpsertStore {
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
     registrationTime: string in HH:MM format,
+    registrationMode: one of ["In-Person", "Online", "Call Center", "Others"],
     accountCreatedBy: one of ["Self", "Parent", "Spouse", "Guardian", "Others"],
     salutation: one of ["Ms", "Mrs"],
     name: string,
@@ -445,6 +449,7 @@ export class PatientUpsertStore {
             const time = parseInputTimeString(data.registrationTime);
             if (time) this.formStore.registrationTime.set(time);
         }
+        if (data.registrationMode) this.formStore.registrationMode.set(data.registrationMode);
         if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
         if (data.salutation) this.formStore.salutation.set(data.salutation);
         if (data.name) this.formStore.name.set(data.name);

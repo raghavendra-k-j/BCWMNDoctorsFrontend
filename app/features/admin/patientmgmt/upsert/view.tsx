@@ -168,6 +168,19 @@ function BasicInformation() {
                             />
 
 
+                            {/* Registration Mode */}
+                            <SelectFormField
+                                id="input-registration-mode"
+                                label="Registration Mode"
+                                placeholder="Select Mode"
+                                field={store.formStore.registrationMode}
+                                options={store.registrationModeOptions}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                            />
+
+
                             {/* Account Created By */}
                             {store.isSelfRegistration && (
                                 <SelectFormField
@@ -184,7 +197,7 @@ function BasicInformation() {
                             )}
 
                             {/* Name */}
-                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-5">
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-6">
                                 <Field>
                                     <FieldLabel htmlFor="input-name">
                                         {t('field_patient_name_label', { ns: patientManagementNamespace })}

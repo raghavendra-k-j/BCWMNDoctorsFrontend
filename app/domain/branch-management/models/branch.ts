@@ -8,7 +8,7 @@ export const BranchSchema = z.object({
     branchContactNumber: z.string().optional(),
     branchCity: z.string().optional(),
     isActive: z.boolean().optional(),
-    branchLogo: z.string().nullable(),
+    branchLogo: z.string().optional().nullable(),
 });
 
 export type Branch = z.infer<typeof BranchSchema>;
