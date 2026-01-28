@@ -243,6 +243,7 @@ export const VisitDetailsResponseSchema = z.object({
         patientId: z.string().nullish(),
         visitId: z.number(),
         icdCode: z.string().nullish(),
+        diagnosisName: z.string().nullish(),
         diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
         diagnosisTreatment: z.string().nullish(),
         diagnosisFinalStatus: z.string().nullish(),
@@ -257,6 +258,7 @@ export const VisitDetailsResponseSchema = z.object({
         visitDiagnosisId: z.number(),
         visitId: z.number(),
         initialOrigin: z.boolean().nullish(),
+        diagnosisName: z.string().nullish(),
         diagnosisStatus: z.string().nullish(),
         treatment: z.string().nullish(),
         notes: z.string().nullish()

@@ -1180,6 +1180,7 @@ export class GynacAddStore {
       patientId: this.currentPatientId,
       visitId: this.currentVisitId,
       visitType: this.visitType.value,
+      diagnosisName: row.diagnosis, // This sends the text from the search input (e.g., "PCOS")
       icdCode: row.icd,
       diagnosisInitialStatus: row.status,
       diagnosisTreatment: row.plan,
@@ -1206,6 +1207,7 @@ export class GynacAddStore {
         visitType: this.visitType.value || "GYNAEcologicalVisit",
         // initialOrigin: true only for the first follow-up entry
         initialOrigin: isNewFollowup,
+        diagnosisName: row.diagnosis, // Map diagnosis name
         // Use NEW values if provided, otherwise use original values
         // This ensures we always send valid data even if fields are empty
         diagnosisStatus: row.newStatus || row.status || "CLINICAL",
@@ -1377,7 +1379,7 @@ export class GynacAddStore {
           }
           return {
             id: rowId,
-            diagnosis: d.icdCode || "", // Using icdCode as name based on API sample
+            diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
             icd: d.icdCode || "",
             status: (d.diagnosisInitialStatus as "CLINICAL" | "CONFIRMED") || "CLINICAL",
             plan: d.diagnosisTreatment || "",
@@ -1399,7 +1401,7 @@ export class GynacAddStore {
 
           return {
             id: rowId,
-            diagnosis: "", // TODO: Need diagnosis name from API
+            diagnosis: (d as any).diagnosisName || "", // diagnosisName from API or fallback
             icd: "",
             status: "CLINICAL",
             plan: d.treatment || "",
