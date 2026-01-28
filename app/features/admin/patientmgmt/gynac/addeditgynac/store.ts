@@ -345,6 +345,7 @@ export class GynacAddStore {
       labTest: this.labTest.value,
       visitTime: this.visitTime.value,
       consultationMode: this.consultationMode.value,
+      visitCategory: this.visitCategory.value,
       recentWeightChange: this.recentWeightChange.value,
       recentWeightChangeComments: this.recentWeightChangeComments.value,
       menstrualStatus: this.menstrualStatus.value,
@@ -804,6 +805,8 @@ export class GynacAddStore {
       this.visitTime.error = undefined;
       this.seenBy.value = this.sessionStore.adminUser.fullName;
       this.seenBy.error = undefined;
+      this.visitCategory.value = "Normal";
+      this.visitCategory.error = undefined;
       this.weight.value = "";
       this.weight.error = undefined;
       this.bpSystolic.value = "";
@@ -1075,10 +1078,10 @@ export class GynacAddStore {
       patientId: this.currentPatientId,
       appointmentId: 0,
       consultationMode: this.consultationMode.value,
-      seenBy: null, // As requested
+      seenBy: this.sessionStore.adminUser?.userId ? parseInt(this.sessionStore.adminUser.userId) : null,
       visitId: this.currentVisitId,
       visitType: this.visitType.value,
-      visitCategory: "Gynaecology", // Or dynamic if available
+      visitCategory: this.visitCategory.value || "Normal",
       visitDate: this.visitDate.value ? this.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       visitTime: this.visitTime.value,
       advice: this.advice.value,
@@ -1284,8 +1287,9 @@ export class GynacAddStore {
         this.visitTime.set(data.visitHeaderEntity.visitTime || "");
         // Default to logged-in user if seenBy is empty, falling back to empty string
         const fallbackSeenBy = this.sessionStore.isLoggedIn ? this.sessionStore.currentUser.fullName : "";
-        this.seenBy.set(data.visitHeaderEntity.seenBy?.toString() || fallbackSeenBy);
+        this.seenBy.set(data.visitHeaderEntity.doctorName || data.visitHeaderEntity.seenBy?.toString() || fallbackSeenBy);
         this.consultationMode.set(data.visitHeaderEntity.consultationMode || null);
+        this.visitCategory.set(data.visitHeaderEntity.visitCategory || "Normal");
         this.advice.set(data.visitHeaderEntity.advice || "");
         this.doctorName.set(data.visitHeaderEntity.doctorName || "");
         this.branch.set(data.visitHeaderEntity.branchId || null);
