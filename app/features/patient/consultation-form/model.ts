@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 const PrescriptionApiSchema = z.object({
     presscriptionId: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional(),
     doctorId: z.number().optional(),
     noteId: z.number().optional().nullable(),
     visitDate: z.string().optional().nullable(),
@@ -18,7 +18,7 @@ const PrescriptionApiSchema = z.object({
     url: z.string().optional().nullable(),
 }).transform(data => ({
     id: data.presscriptionId,
-    patientId: data.patientId,
+    patientId: String(data.patientId || ""),
     doctorId: data.doctorId,
     noteId: data.noteId,
     visitDate: data.visitDate,
@@ -35,7 +35,7 @@ const PrescriptionApiSchema = z.object({
 
 export const PrescriptionDataSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional().transform(val => String(val ?? "")),
     doctorId: z.number().optional(),
     noteId: z.number().optional().nullable(),
     visitDate: z.string().optional().nullable(),
@@ -54,7 +54,7 @@ export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
 
 const InvestigationApiSchema = z.object({
     investigationId: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional(),
     doctorId: z.number().optional(),
     noteId: z.number().optional().nullable(),
     prescribedAt: z.string().optional().nullable(),
@@ -65,7 +65,7 @@ const InvestigationApiSchema = z.object({
     scanUpdatedStatus: z.string().optional().nullable(),
 }).transform(data => ({
     id: data.investigationId,
-    patientId: data.patientId,
+    patientId: String(data.patientId || ""),
     doctorId: data.doctorId,
     noteId: data.noteId,
     prescribedAt: data.prescribedAt,
@@ -80,7 +80,7 @@ const InvestigationApiSchema = z.object({
 
 export const InvestigationDataSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional().transform(val => String(val ?? "")),
     doctorId: z.number().optional(),
     noteId: z.number().optional().nullable(),
     prescribedAt: z.string().optional().nullable(),
@@ -100,7 +100,7 @@ const VisitHistoryEntityApiSchema = z.object({
     visitId: z.number().optional().nullable(),
     appointmentId: z.number().optional().nullable(),
     visitCategory: z.string().default("").nullable(),
-    patientId: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable(),
     doctorId: z.number().optional().nullable(),
     doctorName: z.string().optional().nullable(),
     visitDate: z.string().default("").nullable(),
@@ -116,7 +116,7 @@ const VisitHistoryEntityApiSchema = z.object({
     visitId: data.visitId ?? 0,
     appointmentId: data.appointmentId ?? 0,
     visitCategory: data.visitCategory ?? "",
-    patientId: data.patientId ?? 0,
+    patientId: String(data.patientId ?? ""),
     doctorId: data.doctorId ?? 0,
     doctorName: data.doctorName,
     visitDate: data.visitDate ?? "",
@@ -144,7 +144,7 @@ export const ConsultationRecordSchema = z.object({
     visitId: z.number().optional().nullable().transform(val => val ?? 0),
     appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
     visitCategory: z.string().default("").nullable().transform(val => val ?? ""),
-    patientId: z.number().optional().nullable().transform(val => val ?? 0),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => String(val ?? "")),
     doctorId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorName: z.string().optional().nullable(),
     visitDate: z.string().default("").nullable().transform(val => val ?? ""),
