@@ -475,6 +475,8 @@ function ConsultationTableContent({
 function ConsultationDetailContent({ store }: { store: PatientConsultationStore }) {
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
 
+  console.log("ConsultationDetailContent render. store.selectedConsultation:", store.selectedConsultation);
+
   return (
     <Observer>
       {() => {

@@ -3,9 +3,9 @@ import { z } from 'zod';
 // ============ PRESCRIPTION API SCHEMA ============
 
 const PrescriptionApiSchema = z.object({
-    presscriptionId: z.number().optional(),
-    patientId: z.union([z.string(), z.number()]).optional(),
-    doctorId: z.number().optional(),
+    presscriptionId: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable(),
+    doctorId: z.number().optional().nullable(),
     noteId: z.number().optional().nullable(),
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
@@ -34,9 +34,9 @@ const PrescriptionApiSchema = z.object({
 // ============ PRESCRIPTION MODELS ============
 
 export const PrescriptionDataSchema = z.object({
-    id: z.number().optional(),
-    patientId: z.union([z.string(), z.number()]).optional().transform(val => String(val ?? "")),
-    doctorId: z.number().optional(),
+    id: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => String(val ?? "")),
+    doctorId: z.number().optional().nullable(),
     noteId: z.number().optional().nullable(),
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
@@ -53,9 +53,9 @@ export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
 // ============ INVESTIGATION API SCHEMA ============
 
 const InvestigationApiSchema = z.object({
-    investigationId: z.number().optional(),
-    patientId: z.union([z.string(), z.number()]).optional(),
-    doctorId: z.number().optional(),
+    investigationId: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable(),
+    doctorId: z.number().optional().nullable(),
     noteId: z.number().optional().nullable(),
     prescribedAt: z.string().optional().nullable(),
     test: z.string().default(""),
@@ -79,9 +79,9 @@ const InvestigationApiSchema = z.object({
 // ============ INVESTIGATION MODELS ============
 
 export const InvestigationDataSchema = z.object({
-    id: z.number().optional(),
-    patientId: z.union([z.string(), z.number()]).optional().transform(val => String(val ?? "")),
-    doctorId: z.number().optional(),
+    id: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => String(val ?? "")),
+    doctorId: z.number().optional().nullable(),
     noteId: z.number().optional().nullable(),
     prescribedAt: z.string().optional().nullable(),
     test: z.string().default(""),
@@ -192,16 +192,25 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
  * Parse a single consultation item - handles both nested and flat structures
  */
 function parseConsultationItem(item: any): ConsultationRecord {
+    console.log("Parsing consultation item:", item);
     // Check if item has visitHistoryEntity wrapper (detail endpoint format)
     if (item.visitHistoryEntity) {
-        const parsed = ConsultationApiResponseSchema.parse(item);
-        return {
-            ...parsed.visitHistoryEntity,
-            prescriptions: parsed.prescriptions,
-            investigations: parsed.investigations,
-        };
+        console.log("Found visitHistoryEntity, using ConsultationApiResponseSchema");
+        try {
+            const parsed = ConsultationApiResponseSchema.parse(item);
+            console.log("Parsed result:", parsed);
+            return {
+                ...parsed.visitHistoryEntity,
+                prescriptions: parsed.prescriptions,
+                investigations: parsed.investigations,
+            };
+        } catch (e) {
+            console.error("Zod parsing error:", e);
+            throw e;
+        }
     }
 
+    console.log("Using flat structure parsing");
     // Otherwise it's a flat object (list endpoint format)
     // Need to handle the flat structure with followupDate
     const flatItem = {
