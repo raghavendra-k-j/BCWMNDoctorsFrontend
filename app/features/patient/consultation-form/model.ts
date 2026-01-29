@@ -10,6 +10,7 @@ const PrescriptionApiSchema = z.object({
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
     medIntakeTiming: z.string().nullable().optional(),
+    meanTime: z.string().nullable().optional(),
     dose: z.string().default(""),
     frequency: z.string().default(""),
     duration: z.string().default(""),
@@ -22,7 +23,7 @@ const PrescriptionApiSchema = z.object({
     noteId: data.noteId,
     visitDate: data.visitDate,
     medName: data.medName,
-    medIntakeTiming: data.medIntakeTiming ?? "",
+    medIntakeTiming: data.meanTime || data.medIntakeTiming || "",
     dose: data.dose,
     frequency: data.frequency,
     duration: data.duration,
@@ -172,17 +173,17 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
         }
         return content.map((item: any) => parseConsultationItem(item));
     }
-    
+
     // If it's an array, parse each item
     if (Array.isArray(apiResponse)) {
         return apiResponse.map(item => parseConsultationItem(item));
     }
-    
+
     // Single object - parse as single item
     if (apiResponse && typeof apiResponse === 'object') {
         return [parseConsultationItem(apiResponse)];
     }
-    
+
     // Fallback - empty array
     return [];
 }
@@ -200,7 +201,7 @@ function parseConsultationItem(item: any): ConsultationRecord {
             investigations: parsed.investigations,
         };
     }
-    
+
     // Otherwise it's a flat object (list endpoint format)
     // Need to handle the flat structure with followupDate
     const flatItem = {
