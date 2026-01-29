@@ -7,7 +7,7 @@ import { UserType } from "@/domain/common/models/user-type";
 import { buildLoginPasswordValidator, buildStaffIdentifierValidator } from "@/domain/validation/auth-validators";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
 import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
-import { authNamespace, baseNamespace } from "@/i18n/namespaces";
+import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";

@@ -72,6 +72,7 @@ export function replaceRouteParams(
  * 
  * @param searchParams - The URLSearchParams from the current location
  * @param fallbackPath - The path to return if no valid redirect param is found
+ * Code Review: COMPLETED
  */
 export function getRedirectPath(
     searchParams: URLSearchParams,

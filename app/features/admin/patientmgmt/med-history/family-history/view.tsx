@@ -78,7 +78,7 @@ const FamilyHistoryContent = observer(() => {
         }
     };
 
-    // ✅ NEW: Handle editing a record
+    // ✅ Handle editing a record
     const handleEditRecord = (record: SavedFamilyHistory) => {
         store.loadRecordForEditing(record);
     };
@@ -163,7 +163,7 @@ const FamilyHistoryContent = observer(() => {
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* ✅ UPDATED: Show editing indicator or Yes/No question */}
+                        {/* ✅ Show editing indicator or Yes/No question */}
                         {store.editingRecordId ? (
                             // ✅ Editing Mode - Show record date
                             <div className="sticky top-0 z-10 bg-purple-50 border-b-2 border-purple-200 px-6 py-4">
@@ -234,7 +234,7 @@ const FamilyHistoryContent = observer(() => {
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
+                        {/* ✅ Pass both onViewRecord and onEditRecord */}
                         <RecordsList
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
@@ -286,21 +286,13 @@ export default function FamilyHistoryView() {
 
     useEffect(() => {
         if (patientId) {
-            const patientIdNum = parseInt(patientId, 10);
-
-            // ✅ TODO: Get from auth context if available
+            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            if (isNaN(patientIdNum) || patientIdNum === 0) {
-                console.error('❌ Invalid patient ID:', patientId);
-                return;
-            }
+            logger.info('✅ Loading family history for patient:', patientId);
 
-            // Only mount if patientID changed or store is empty (fresh)
-            if (store.patientId !== patientIdNum || store.conditions.length === 0) {
-                store.mount(patientIdNum, facilityId, branchId);
-            }
+            store.mount(patientId, facilityId, branchId);
         } else {
             console.error('❌ No patient ID in URL!');
         }

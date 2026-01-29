@@ -3,7 +3,12 @@
     "rootPage": "Appointments"
   },
   "apptsList": {
-    "pageTitle": "Online Appointments"
+    "pageTitle": "Online Appointments",
+    "myApptsPageTitle": "My Appointments",
+    "allApptsPageTitle": "All Appointments",
+    "searchPlaceholder": "Search appointments...",
+    "noDataDescription": "No appointments found.",
+    "noResultsDescription": "No appointments match your search or filters."
   },
   "apptDetails": {
     "pageTitle": "Appointment Details"
@@ -201,6 +206,26 @@
   },
   "cancelAppt": {
     "title": "Cancel Appointment",
+    "common": {
+      "actions": {
+        "confirm": "Cancel Appointment",
+        "close": "Close"
+      },
+      "refund": {
+        "paidAmount": "Amount paid",
+        "lessPgFee": "Processing fee",
+        "netRefundable": "Net refundable",
+        "refundRate": "Refund rate",
+        "calculatedRefund": "Calculated refund",
+        "yourRefund": "Final Refund Amount",
+        "viewPolicy": "View policy",
+        "hidePolicy": "Hide",
+        "policyInfo": "Cutoff: {{cutoffTime}}",
+        "belowMinThreshold": "Below ₹{{threshold}} minimum threshold. No refund will be processed.",
+        "refundEligible": "{{percentage}}% Refund",
+        "refundNote": "Refunds are applicable as per refund policy."
+      }
+    },
     "patient": {
       "subtitle": "We're sorry to see you go",
       "description": "Please share your reason for cancelling — it helps us serve you better.",
@@ -217,22 +242,7 @@
       },
       "refund": {
         "title": "Your Refund",
-        "subtitle": "Here's what you'll receive back",
-        "noPayment": "No payment was made — nothing to refund.",
-        "freeAppt": "This was a complimentary appointment.",
-        "fullRefund": "Full refund",
-        "fullRefundNote": "Great news! You'll receive a complete refund.",
-        "partialRefund": "{{percentage}}% refund",
-        "partialRefundNote": "Based on our policy, a partial refund applies.",
-        "paidAmount": "You paid",
-        "pgFee": "Processing fee",
-        "refundRate": "Refund rate",
-        "refundAmount": "You'll receive",
-        "windowPassed": "The full refund period has ended, but you'll still receive a partial refund."
-      },
-      "actions": {
-        "confirm": "Yes, Cancel My Appointment",
-        "keepAppt": "Keep Appointment"
+        "subtitle": "Here's what you'll receive back"
       },
       "success": "Your appointment has been cancelled. We hope to see you again soon!"
     },
@@ -255,15 +265,8 @@
         "subtitle": "Payment and refund breakdown",
         "noPayment": "No payment recorded.",
         "freeAppt": "Free appointment — no refund applicable.",
-        "fullRefund": "Full refund applicable",
-        "fullRefundNote": "Within full refund window.",
-        "partialRefund": "{{percentage}}% refund",
-        "partialRefundNote": "Outside full refund window.",
-        "paidAmount": "Payment received",
-        "pgFee": "PG fee deducted",
-        "refundRate": "Refund percentage",
-        "refundAmount": "Refund amount",
-        "windowPassed": "Full refund window has passed."
+        "refundEligible": "{{percentage}}% Refund",
+        "refundNote": "As per refund policy."
       },
       "override": {
         "title": "Override Refund",
@@ -272,10 +275,6 @@
         "hint": "Leave empty to use calculated amount",
         "editReason": "Reason for Editing",
         "editReasonPlaceholder": "Explain why the refund amount was changed..."
-      },
-      "actions": {
-        "confirm": "Confirm Cancellation",
-        "close": "Close"
       },
       "success": "Appointment cancelled successfully."
     },
@@ -291,5 +290,48 @@
     "errors": {
       "loadFailed": "Failed to load cancellation details. Please try again."
     }
+  },
+  "apptListTable": {
+    "id": "Appointment ID",
+    "patientName": "Patient Name",
+    "doctorName": "Doctor Name",
+    "appointmentDate": "Appointment Date",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "reports": "Reports",
+    "status": "Status",
+    "paymentStatus": "Payment Status",
+    "createdAt": "Created Date",
+    "actions": "",
+    "actionView": "View",
+    "actionCancel": "Cancel",
+    "actionReschedule": "Reschedule",
+    "actionUploadReports": "Upload Reports"
+  },
+  "list": {
+    "status": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "actions": {
+      "view": "View",
+      "upload": {
+        "reports": "Upload Reports"
+      }
+    },
+    "columns": {
+      "medical": {
+        "records": "Medical Records"
+      },
+      "reports": {
+        "uploaded": "Reports Uploaded"
+      }
+    }
+  },
+  "refundPolicyPoints": {
+    "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",
+    "point2": "Late cancellations: {{latePercent}}% refund.",
+    "point3": "Processing fees: Non-refundable.",
+    "point4": "Refunds less than ₹{{threshold}} will not be processed."
   }
 }

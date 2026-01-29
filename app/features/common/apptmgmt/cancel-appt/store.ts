@@ -74,7 +74,16 @@ export class CancelApptStore {
             isFullRefund: computed,
             refundPercentage: computed,
             paidAmount: computed,
+            netAmount: computed,
             isBelowMinThreshold: computed,
+            minRefundThreshold: computed,
+            earlyRefundPercentage: computed,
+            lateRefundPercentage: computed,
+            refundTier: computed,
+            calculatedRefundAmount: computed,
+            hasRefundDifference: computed,
+            earlyRefundCutoffTime: computed,
+            earlyRefundCutoffHours: computed,
         });
 
         // Initialize form fields
@@ -166,6 +175,13 @@ export class CancelApptStore {
     }
 
     /**
+     * The net amount after PG fee deduction (refundable base amount).
+     */
+    get netAmount(): number {
+        return this.previewData?.payment?.netAmount ?? 0;
+    }
+
+    /**
      * The final refund amount to be processed.
      */
     get displayRefundAmount(): number {
@@ -178,6 +194,64 @@ export class CancelApptStore {
      */
     get isBelowMinThreshold(): boolean {
         return this.previewData?.payment?.refundCalculation?.isBelowMinRefundThreshold ?? false;
+    }
+
+    /**
+     * The minimum refund processing threshold amount.
+     */
+    get minRefundThreshold(): number {
+        return this.previewData?.payment?.refundCalculation?.minRefundProcessingThreshold ?? 0;
+    }
+
+    /**
+     * The refund percentage for early cancellations.
+     */
+    get earlyRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo?.earlyPercentage ?? 0;
+    }
+
+    /**
+     * The refund percentage for late cancellations.
+     */
+    get lateRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo?.latePercentage ?? 0;
+    }
+
+    /**
+     * The refund tier for the current cancellation.
+     */
+    get refundTier(): RefundTier | null {
+        return this.previewData?.payment?.refundCalculation?.refundTier ?? null;
+    }
+
+    /**
+     * The calculated refund amount before any adjustments (e.g., before threshold check).
+     */
+    get calculatedRefundAmount(): number {
+        return this.previewData?.payment?.refundCalculation?.calculatedRefundAmount ?? 0;
+    }
+
+    /**
+     * Whether the calculated refund differs from the final refund amount.
+     * True when refund is reduced (e.g., due to minimum threshold).
+     */
+    get hasRefundDifference(): boolean {
+        return this.calculatedRefundAmount !== this.displayRefundAmount;
+    }
+
+    /**
+     * The cutoff time for early/full refund eligibility.
+     */
+    get earlyRefundCutoffTime(): Date | null {
+        return this.previewData?.payment?.refundCalculation?.earlyRefundCutoffTime ?? null;
+    }
+
+    /**
+     * The cutoff hours before appointment for early refund eligibility.
+     */
+    get earlyRefundCutoffHours(): number {
+        const minutes = this.previewData?.payment?.refundCalculation?.earlyRefundCutoffMinutes ?? 0;
+        return Math.floor(minutes / 60);
     }
     //#endregion
 

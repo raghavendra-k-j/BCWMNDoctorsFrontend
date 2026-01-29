@@ -283,20 +283,13 @@ export default function SurgicalHistoryView() {
 
     useEffect(() => {
         if (patientId) {
-            const patientIdNum = parseInt(patientId, 10);
-
+            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            if (isNaN(patientIdNum) || patientIdNum === 0) {
-                logger.error('[SurgicalHistory] Invalid patient ID:', patientId);
-                return;
-            }
+            logger.info('✅ Loading surgical history for patient:', patientId);
 
-            // Only mount if patientID changed or store is empty (fresh)
-            if (store.patientId !== patientIdNum || store.surgeries.length === 0) {
-                store.mount(patientIdNum, facilityId, branchId);
-            }
+            store.mount(patientId, facilityId, branchId);
         } else {
             logger.error('[SurgicalHistory] No patient ID in URL!');
         }

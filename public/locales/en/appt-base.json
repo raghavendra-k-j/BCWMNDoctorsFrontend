@@ -26,8 +26,29 @@
         "doctor": "Doctor",
         "cancelledAt": "Cancelled At",
         "at": "at",
-        "refundDays": "5-7 business days"
+        "refundDays": "5-7 business days",
+        "transactionId": "Transaction ID",
+        "refundPercentage": "Refund Percentage",
+        "eligibleRefund": "Eligible Refund",
+        "pgFee": "Processing Fee",
+        "refundDate": "Refund Date",
+        "refundDetails": "Refund Details",
+        "refundType": "Refund Type",
+        "amountPaid": "Amount Paid",
+        "lessPgFee": "Processing Fee",
+        "netRefundable": "Net Refundable",
+        "refundRate": "Refund Rate",
+        "calculatedRefund": "Calculated Refund",
+        "yourRefund": "Your Refund",
+        "refundMode": "Refund Mode",
+        "ineligibleReason": "Ineligible Reason"
     },
+    "refundTier": {
+        "EARLY": "Early Refund",
+        "LATE": "Late Refund",
+        "FULL_REFUND": "Full Refund"
+    },
+
     "apptStatus": {
         "tentative": "Payment Pending",
         "confirmed": "Appointment Confirmed",
@@ -79,6 +100,11 @@
         "payNow": "Make Payment",
         "reconcilePayment": "Verify Payment Status"
     },
+    "paymentDomainStatus": {
+        "pending": "Pending",
+        "success": "Success",
+        "cancelled": "Cancelled"
+    },
     "paymentStatus": {
         "paid": "Paid",
         "pending": "Payment Pending",
@@ -88,10 +114,12 @@
         "cancelled": "Cancelled",
         "expired": "Expired",
         "receivedPostCancel": "Received After Cancel",
+        "free": "No Charge",
         "refundPending": "Refund Pending",
         "refundProcessing": "Refund in Progress",
         "refunded": "Refund Complete",
         "refundFailed": "Refund Unsuccessful",
+        "refundIneligible": "Refund Not Eligible",
         "unknown": "Status Unavailable"
     },
     "pay": {
@@ -111,6 +139,11 @@
         "actions": {
             "pay": "Pay Now"
         }
+    },
+    "reportUploadStatuses": {
+        "notRequired": "Not Required",
+        "pending": "Pending",
+        "uploaded": "Uploaded"
     },
     "computedPaymentStatus": {
         "free": {
