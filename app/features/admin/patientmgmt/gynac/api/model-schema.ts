@@ -241,7 +241,7 @@ export const VisitDetailsResponseSchema = z.object({
         doctorName: z.string().nullish(),
         doctorPrivateNotes: z.string().nullish(),
         followUpMode: z.string().nullish(),
-        followUpInstructions: z.string().nullish()
+        followUpInstruction: z.string().nullish()
     }).nullish(),
 
     diagnosisEntityList: z.array(z.object({
