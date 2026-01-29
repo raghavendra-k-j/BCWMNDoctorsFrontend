@@ -194,7 +194,7 @@
         "management": "Management"
     },
     "actions": {
-        "save": "Save",
+        "save": "Confirm & Save",
         "update": "Update",
         "view": "View",
         "cancel": "Cancel",
