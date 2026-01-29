@@ -56,28 +56,11 @@ const patientProfileRoutes = [
 const patientRecordsRoutes = [
   route("visits", "./features/patient/visits/page.tsx"),
   route("lab-records", "./features/patient/lab-records/page.tsx"),
-  route("consultation-form", "./features/patient/consultation-form/page.tsx", {
-    id: "patient-consultation-form-redirect",
-  }),
-  route(
-    "consultation-form/:patientId",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-view" },
-  ),
-  route(
-    "consultation-form/:patientId/add",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-add" },
-  ),
-  route(
-    "consultation-form/:patientId/edit/:consultationId",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-edit" },
-  ),
   route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
   route("new-appointment", "./features/patient/new-appointments/page.tsx"),
   // This is the line we grabbed from the incoming changes:
-  route("visit-history", "./features/patient/visitHistory/page.tsx"),
+  route("visit-history", "./features/patient/visitHistory/page.tsx", { id: "visit-history-list" }),
+  route("visit-history/:visitId", "./features/patient/visitHistory/page.tsx", { id: "visit-history-detail" }),
   route(
     "gynaecology-records",
     "./features/patient/gynaecology-records/page.tsx",
