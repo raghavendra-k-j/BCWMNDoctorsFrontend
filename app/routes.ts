@@ -77,6 +77,7 @@ const patientRecordsRoutes = [
   route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
   route("new-appointment", "./features/patient/new-appointments/page.tsx"),
   // This is the line we grabbed from the incoming changes:
+  route("visit-history", "./features/patient/visitHistory/page.tsx"),
   route(
     "gynaecology-records",
     "./features/patient/gynaecology-records/page.tsx",
