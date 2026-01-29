@@ -178,6 +178,31 @@ export interface GynacFormFieldValues {
   instructionsForNextVisit?: string;
 }
 
+export interface ActiveDiagnosisReviewValues {
+  action?: string;
+  newStatus?: string;
+  newPlan?: string;
+  newNotes?: string;
+}
+
+export function generateActiveDiagnosisReviewPrompt(diagnosisName: string): string {
+  return `You are a medical assistant helping to review an active diagnosis: "${diagnosisName}".
+Listen to the doctor's decision and extract:
+1. Action: "Maintain Active", "Resolved", or "Ruled-Out".
+2. New Origin/Status: "CLINICAL" or "CONFIRMED".
+3. New Plan: "Medical", "Surgery", "Mirena", "Conservative", "Referral".
+4. New Advice/Notes: Free text.
+
+Return JSON only:
+{
+  "action": "...",
+  "newStatus": "...",
+  "newPlan": "...",
+  "newNotes": "..."
+}
+`;
+}
+
 /**
  * Applies structured transcription data to the Gynac store.
  */

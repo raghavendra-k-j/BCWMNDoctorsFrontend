@@ -6,13 +6,14 @@ import { LastVisitView } from "./last-visit-view";
 import { PreviousHistoryView } from "./previous-history-view";
 
 interface PreviousVisitsViewProps {
-    diagnoses: DiagnosisRow[];
+    diagnoses: DiagnosisRow[]; // For Previous History (Left side)
+    lastVisitDiagnoses?: DiagnosisRow[]; // For Last Visit (Right side)
     isLoading?: boolean;
 }
 
 type ViewMode = 'normal' | 'previous-full' | 'last-full';
 
-export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVisitsViewProps) {
+export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = false }: PreviousVisitsViewProps) {
     const [selectedDiagnoses, setSelectedDiagnoses] = useState<string[]>([]);
     // const [isFilterOpen, setIsFilterOpen] = useState(false); // Moved to child
     const [currentVisitIndex, setCurrentVisitIndex] = useState(0);
@@ -23,7 +24,7 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
         return Array.from(new Set(diagnoses.map(d => d.diagnosis))).sort();
     }, [diagnoses]);
 
-    // Group diagnoses by visit number
+    // Group diagnoses by visit number (For Previous History)
     const diagnosesGroupedByVisit = useMemo(() => {
         const grouped = new Map<number, DiagnosisRow[]>();
 
@@ -46,7 +47,17 @@ export function PreviousVisitsView({ diagnoses, isLoading = false }: PreviousVis
     }, [diagnoses, selectedDiagnoses]);
 
     // Get last visit data
-    const lastVisit = diagnosesGroupedByVisit[0];
+    // If lastVisitDiagnoses is explicitly passed, use it. Otherwise, use data from previous history.
+    const lastVisit = useMemo(() => {
+        if (lastVisitDiagnoses && lastVisitDiagnoses.length > 0) {
+            // Assume all items in lastVisitDiagnoses belong to the same "last" visit
+            // We can just take the visit number from the first item
+            const visitNum = lastVisitDiagnoses[0].visitNumber || 0;
+            return { visitNum, items: lastVisitDiagnoses };
+        }
+        // Fallback: Use the first group from diagnosesGroupedByVisit
+        return diagnosesGroupedByVisit.length > 0 ? diagnosesGroupedByVisit[0] : undefined;
+    }, [lastVisitDiagnoses, diagnosesGroupedByVisit]);
 
     return (
         <>

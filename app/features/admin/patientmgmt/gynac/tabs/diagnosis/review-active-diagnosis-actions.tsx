@@ -1,10 +1,11 @@
-
 import { type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
+import { RecordButton, type Transcriber } from "@/features/transcribe";
+import { generateActiveDiagnosisReviewPrompt, type ActiveDiagnosisReviewValues } from "../form-logic/transcription";
 
-export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
+export const getActionColumns = (store: any, transcriber: Transcriber): TableWithFormColumn<any>[] => [
     {
         id: "action",
         header: "Status",
@@ -19,9 +20,9 @@ export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
                     <SelectValue placeholder="Select Action..." />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="maintain">Maintain Active</SelectItem>
-                    <SelectItem value="resolved">Resolved</SelectItem>
-                    <SelectItem value="ruled_out">Ruled-Out</SelectItem>
+                    <SelectItem value="Maintain Active">Maintain Active</SelectItem>
+                    <SelectItem value="Resolved">Resolved</SelectItem>
+                    <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>
                 </SelectContent>
             </Select>
         )
@@ -98,13 +99,43 @@ export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
         width: "20%",
         minWidth: 200,
         cellRender: (row) => (
-            <Textarea
-                rows={1}
-                placeholder="Add Advice..."
-                value={row.newNotes || ""}
-                onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
-                className="min-h-[36px] text-xs py-1"
-            />
+            <div className="relative flex items-center gap-1">
+                <Textarea
+                    rows={1}
+                    placeholder="Add Advice..."
+                    value={row.newNotes || ""}
+                    onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
+                    className="min-h-[36px] text-xs py-1 pr-8"
+                />
+                <div className="absolute right-1 bottom-1">
+                    <RecordButton
+                        transcriber={transcriber}
+                        prompt={generateActiveDiagnosisReviewPrompt(row.diagnosis)}
+                        onResult={(result) => {
+                            const text = result.data._text?.trim();
+                            if (!text) return;
+
+                            try {
+                                let jsonStr = text;
+                                const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+                                if (jsonMatch) {
+                                    jsonStr = jsonMatch[1].trim();
+                                }
+                                const data = JSON.parse(jsonStr) as ActiveDiagnosisReviewValues;
+
+                                if (data.action) store.updateActiveDiagnosisRow(row.id, 'action', data.action);
+                                if (data.newStatus) store.updateActiveDiagnosisRow(row.id, 'newStatus', data.newStatus);
+                                if (data.newPlan) store.updateActiveDiagnosisRow(row.id, 'newPlan', data.newPlan);
+                                if (data.newNotes) store.updateActiveDiagnosisRow(row.id, 'newNotes', data.newNotes);
+                            } catch (e) {
+                                // Fallback: append text to notes
+                                const current = row.newNotes || "";
+                                store.updateActiveDiagnosisRow(row.id, 'newNotes', current + (current ? " " : "") + text);
+                            }
+                        }}
+                    />
+                </div>
+            </div>
         )
     }
 ];

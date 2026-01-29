@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint } from "./gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint } from "./gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -14,7 +14,9 @@ import {
     PatientDetailsSchema,
     type PatientDetails,
     PreviousDiagnosisResponseSchema,
-    type PreviousDiagnosisResponse
+    type PreviousDiagnosisResponse,
+    DiagnosisFlowResponseSchema,
+    type DiagnosisFlowResponse,
 } from "./model-schema";
 
 export class GynacService {
@@ -113,6 +115,38 @@ export class GynacService {
             const previousDiagnosis = PreviousDiagnosisResponseSchema.parse(response.data);
 
             return ResEither.data(previousDiagnosis);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+    static async getDiagnosisFlow(
+        patientId: string,
+        visitId: number | string
+    ): Promise<ResEither<AppError, DiagnosisFlowResponse>> {
+        try {
+            const url = getDiagnosisFlowEndpoint(patientId, visitId);
+            const response = await api.client.get(url);
+
+            // Validate and parse the response
+            const previousDiagnosis = DiagnosisFlowResponseSchema.parse(response.data);
+
+            return ResEither.data(previousDiagnosis);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
+    static async getActiveDiagnosis(
+        patientId: string
+    ): Promise<ResEither<AppError, DiagnosisFlowResponse>> {
+        try {
+            const url = getActiveDiagnosisEndpoint(patientId);
+            const response = await api.client.get(url);
+
+            // Validate and parse the response
+            const activeDiagnosis = DiagnosisFlowResponseSchema.parse(response.data);
+
+            return ResEither.data(activeDiagnosis);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
         }
