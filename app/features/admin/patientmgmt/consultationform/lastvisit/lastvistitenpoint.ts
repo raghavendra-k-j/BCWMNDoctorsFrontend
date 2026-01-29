@@ -6,5 +6,5 @@
  * GET - Fetch last visit history with prescriptions and investigations
  * Returns: { visitHistoryEntity: {...}, prescriptions: [...], investigations: [...] }
  */
-export const fetchLastVisitEndpoint = (patientId: number, visitId: number) => 
+export const fetchLastVisitEndpoint = (patientId: string, visitId: number) =>
     `/dev/api/api/visit-history/${patientId}/${visitId}`;

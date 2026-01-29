@@ -20,7 +20,7 @@ import { Button } from "@/ui/components/button";
 
 interface LastVisitStatusProps {
   className?: string;
-  patientId: number;
+  patientId: string;
   visitId: number;
 }
 

@@ -48,7 +48,7 @@ import { Input } from "@/ui/components/input";
 
 // Visit Type Options
 class VisitType {
-  constructor(public value: string, public label: string) {}
+  constructor(public value: string, public label: string) { }
 
 
 
@@ -104,7 +104,7 @@ export default function ConsultationFormPage() {
 
     // Load consultations data on initial mount
     if (store.loadState.isInit) {
-      store.loadConsultations(Number(patientId));
+      store.loadConsultations(patientId);
     }
 
     // Handle route-based mode changes
@@ -156,7 +156,7 @@ function PageInner() {
     if (e) {
       e.preventDefault();
     }
-    
+
     if (store.hasUnsavedChanges) {
       setShowUnsavedChangesDialog(true);
     } else {
@@ -180,25 +180,25 @@ function PageInner() {
       navigate(buildConsultationFormRoute(patientId));
     }
   };
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  const success = await store.saveConsultation();
-  
-  // Only navigate back on add mode, stay on form in edit mode
-  if (success && store.isAddMode) {
-    store.exitFormMode();
-    navigateToList();
-  }
-};
-// const handleSubmit = async (e: React.FormEvent) => {
-//   e.preventDefault();
-//   const success = await store.saveConsultation();
-  
-//   if (success !== false) {
-//     store.exitFormMode();
-//     navigateToList();
-//   }
-// };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const success = await store.saveConsultation();
+
+    // Only navigate back on add mode, stay on form in edit mode
+    if (success && store.isAddMode) {
+      store.exitFormMode();
+      navigateToList();
+    }
+  };
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   const success = await store.saveConsultation();
+
+  //   if (success !== false) {
+  //     store.exitFormMode();
+  //     navigateToList();
+  //   }
+  // };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
@@ -219,71 +219,71 @@ const handleSubmit = async (e: React.FormEvent) => {
       <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
         <AdminPageHeaderBar>
           <AdminTitleGroup>
-  <Observer>
-    {() => (
-      <>
-        {/* ---------- VIEW MODE ---------- */}
-        {store.isViewMode && (
-          <AdminPageCrumb
-          
-            title="Visit History"
-            variant="active"
-            icon={FileText}
-          />
-        )}
+            <Observer>
+              {() => (
+                <>
+                  {/* ---------- VIEW MODE ---------- */}
+                  {store.isViewMode && (
+                    <AdminPageCrumb
 
-        {/* ---------- ADD MODE ---------- */}
-        {store.isAddMode && (
-          <>
-            <AdminPageCrumb
-              title="Visit History"
-               variant="inactive"
-              icon={FileText}
-              onClick={handleCancel}   // 👈 Click behaves like Cancel button
-             
-            />
-            <AdminPageCrumbSeparator />
+                      title="Visit History"
+                      variant="active"
+                      icon={FileText}
+                    />
+                  )}
 
-            <AdminPageCrumb
-              title="Add Visit "
-              variant="active"
-              icon={FileText}
-            />
-          </>
-        )}
+                  {/* ---------- ADD MODE ---------- */}
+                  {store.isAddMode && (
+                    <>
+                      <AdminPageCrumb
+                        title="Visit History"
+                        variant="inactive"
+                        icon={FileText}
+                        onClick={handleCancel}   // 👈 Click behaves like Cancel button
 
-        {/* ---------- EDIT MODE ---------- */}
-        {store.isEditMode && (
-          <>
-            <AdminPageCrumb
-              title="Visit History"
-               variant="inactive"
-              icon={FileText}
-              onClick={handleCancel}   // 👈 Click behaves like Cancel button
-          
-            />
-            <AdminPageCrumbSeparator />
+                      />
+                      <AdminPageCrumbSeparator />
 
-            <AdminPageCrumb
-              title="Edit Visit"
-              variant="active"
-              icon={FileText}
-            />
-          </>
-        )}
-      </>
-    )}
-  </Observer>
-</AdminTitleGroup>
+                      <AdminPageCrumb
+                        title="Add Visit "
+                        variant="active"
+                        icon={FileText}
+                      />
+                    </>
+                  )}
 
-         
+                  {/* ---------- EDIT MODE ---------- */}
+                  {store.isEditMode && (
+                    <>
+                      <AdminPageCrumb
+                        title="Visit History"
+                        variant="inactive"
+                        icon={FileText}
+                        onClick={handleCancel}   // 👈 Click behaves like Cancel button
+
+                      />
+                      <AdminPageCrumbSeparator />
+
+                      <AdminPageCrumb
+                        title="Edit Visit"
+                        variant="active"
+                        icon={FileText}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </Observer>
+          </AdminTitleGroup>
+
+
 
           <Observer>
             {() => {
               if (store.isFormOpen) {
                 return (
                   <AdminActionsGroup>
-                    <Button 
+                    <Button
                       variant="outline"
                       type="button"
                       onClick={handleCancel}
@@ -297,8 +297,8 @@ const handleSubmit = async (e: React.FormEvent) => {
                         store.submitState.isLoading
                           ? "Saving..."
                           : store.isEditMode
-                          ? "Update Visit"
-                          : "Save Visit"
+                            ? "Update Visit"
+                            : "Save Visit"
                       }
                       type="submit"
                       loading={store.submitState.isLoading}
@@ -326,7 +326,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     variant="default"
                     onClick={handleAddNew}
                   >
-                    Add Visit 
+                    Add Visit
                   </Button>
                 </AdminActionsGroup>
               );
@@ -346,7 +346,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <ConsultationFormContent />
                 </UnsavedChangesGuard>
               ) : (
-                <ConsultationTableContent 
+                <ConsultationTableContent
                   handleEdit={handleEdit}
                   handleRetry={handleRetry}
                   handleViewMore={handleViewMore}
@@ -398,7 +398,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 }
 
 // Table component
-function ConsultationTableContent({ 
+function ConsultationTableContent({
   handleEdit,
   handleRetry,
   handleViewMore
@@ -412,9 +412,9 @@ function ConsultationTableContent({
   }) => void;
 }) {
   const store = useConsultationFormStore();
-  
+
   const columns = useConsultationColumns({
-    onEdit: handleEdit, 
+    onEdit: handleEdit,
     store,
     onViewMore: handleViewMore,
     isPatientContext: false
@@ -466,7 +466,7 @@ function ConsultationTableContent({
 
 export function ConsultationFormContent() {
   const store = useConsultationFormStore();
-  const [activeTab, setActiveTab] = useState<'form' | 'prescriptions'|'TestsScansSection'|'Nextappointment'>('form');
+  const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
 
 
   return (
@@ -500,7 +500,7 @@ export function ConsultationFormContent() {
             <TestTube className="w-4 h-4" />
             Labs/Scans
           </button>
-          
+
           <button
             type="button"
             onClick={() => setActiveTab('prescriptions')}
@@ -531,7 +531,7 @@ export function ConsultationFormContent() {
       </div>
 
       {/* Tab Content - Visit Form with Fixed Height Scrollable Panels */}
-       {activeTab === 'form' && (
+      {activeTab === 'form' && (
         <div className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2">
@@ -541,7 +541,7 @@ export function ConsultationFormContent() {
                 <ClinicalAssessmentSection />
               </FormCard>
             </div>
-           
+
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
                 <AppointmentDetails patientId={store.currentPatientId || undefined} />
@@ -550,7 +550,7 @@ export function ConsultationFormContent() {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
                     const currentVisitNumber = store.visitNumber.value;
-                    
+
                     // For the first visit (visit number = 1), show no previous data message
                     if (currentVisitNumber === "1") {
                       return (
@@ -559,7 +559,7 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     // Only render if both IDs are available and it's not the first visit
                     if (!patientId || !visitId) {
                       return (
@@ -568,10 +568,10 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     return (
-                      <LastVisitStatus 
-                        patientId={patientId} 
+                      <LastVisitStatus
+                        patientId={patientId}
                         visitId={visitId}
                       />
                     );
@@ -582,9 +582,9 @@ export function ConsultationFormContent() {
           </div>
         </div>
       )}
-    
+
       {activeTab === 'TestsScansSection' && (
-         <div className="p-6">
+        <div className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
             <div className="lg:col-span-2">
@@ -592,7 +592,7 @@ export function ConsultationFormContent() {
                 <TestsScansSection />
               </FormCard>
             </div>
-           
+
             {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
@@ -602,7 +602,7 @@ export function ConsultationFormContent() {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
                     const currentVisitNumber = store.visitNumber.value;
-                    
+
                     if (currentVisitNumber === "1") {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -610,7 +610,7 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     if (!patientId || !visitId) {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -618,10 +618,10 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     return (
-                      <LastVisitStatus 
-                        patientId={patientId} 
+                      <LastVisitStatus
+                        patientId={patientId}
                         visitId={visitId}
                       />
                     );
@@ -634,7 +634,7 @@ export function ConsultationFormContent() {
       )}
 
       {activeTab === 'prescriptions' && (
-         <div className="p-6">
+        <div className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
             <div className="lg:col-span-2">
@@ -642,7 +642,7 @@ export function ConsultationFormContent() {
                 <PrescriptionSection />
               </FormCard>
             </div>
-           
+
             {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
@@ -652,7 +652,7 @@ export function ConsultationFormContent() {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
                     const currentVisitNumber = store.visitNumber.value;
-                    
+
                     if (currentVisitNumber === "1") {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -660,7 +660,7 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     if (!patientId || !visitId) {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -668,10 +668,10 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     return (
-                      <LastVisitStatus 
-                        patientId={patientId} 
+                      <LastVisitStatus
+                        patientId={patientId}
                         visitId={visitId}
                       />
                     );
@@ -684,7 +684,7 @@ export function ConsultationFormContent() {
       )}
 
       {activeTab === 'Nextappointment' && (
-         <div className="p-6">
+        <div className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
             <div className="lg:col-span-2">
@@ -692,7 +692,7 @@ export function ConsultationFormContent() {
                 <DetailPanelCard><FollowUpSection /></DetailPanelCard>
               </FormCard>
             </div>
-           
+
             {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
             <div className="lg:col-span-1">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
@@ -702,7 +702,7 @@ export function ConsultationFormContent() {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
                     const currentVisitNumber = store.visitNumber.value;
-                    
+
                     if (currentVisitNumber === "1") {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -710,7 +710,7 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     if (!patientId || !visitId) {
                       return (
                         <div className="text-xs text-gray-500 p-3">
@@ -718,10 +718,10 @@ export function ConsultationFormContent() {
                         </div>
                       );
                     }
-                    
+
                     return (
-                      <LastVisitStatus 
-                        patientId={patientId} 
+                      <LastVisitStatus
+                        patientId={patientId}
                         visitId={visitId}
                       />
                     );
@@ -739,13 +739,13 @@ export function ConsultationFormContent() {
 // Visit Information Section
 function VisitInformationSection() {
   const store = useConsultationFormStore();
-  
+
   return (
     <FormCardSection>
       <FormSectionHeader>
         <FormSectionTitle>Visit Information</FormSectionTitle>
       </FormSectionHeader>
-      
+
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
@@ -759,7 +759,7 @@ function VisitInformationSection() {
                 disabled
                 className="lg:col-span-4"
               />
-              
+
               <SelectFormField
                 id="input-visit-type"
                 label="Visit Category "
@@ -770,7 +770,7 @@ function VisitInformationSection() {
                 optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
                 className="lg:col-span-4"
               />
-              
+
               <TextFormField
                 id="input-seen-by"
                 label="Seen By (Doctor)"
@@ -791,13 +791,13 @@ function VisitInformationSection() {
 // Patient Complaints & Symptoms Section
 function PatientComplaintsSection() {
   const store = useConsultationFormStore();
-  
+
   return (
     <FormCardSection>
       <FormSectionHeader>
         <FormSectionTitle>Patient Complaints & Symptoms</FormSectionTitle>
       </FormSectionHeader>
-      
+
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
@@ -810,7 +810,7 @@ function PatientComplaintsSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
+
               <TextareaFormField
                 id="input-symptoms"
                 label="Symptoms"
@@ -830,13 +830,13 @@ function PatientComplaintsSection() {
 // Clinical Assessment Section
 function ClinicalAssessmentSection() {
   const store = useConsultationFormStore();
-  
+
   return (
     <FormCardSection>
       <FormSectionHeader>
         <FormSectionTitle>Clinical Assessment</FormSectionTitle>
       </FormSectionHeader>
-      
+
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
@@ -849,7 +849,7 @@ function ClinicalAssessmentSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
+
               <TextareaFormField
                 id="input-risks"
                 label="Risks"
@@ -858,7 +858,7 @@ function ClinicalAssessmentSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
+
               <TextareaFormField
                 id="input-plan-of-management"
                 label="Plan of Management"
@@ -867,7 +867,7 @@ function ClinicalAssessmentSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
+
               <div className="lg:col-span-6 space-y-2">
                 <TextareaFormField
                   id="input-doctor-notes"
@@ -889,13 +889,13 @@ function ClinicalAssessmentSection() {
 // Tests & Scans Section
 function TestsScansSection() {
   const store = useConsultationFormStore();
-  
+
   return (
     <FormCardSection>
       <FormSectionHeader>
         <FormSectionTitle>Tests & Scans</FormSectionTitle>
       </FormSectionHeader>
-      
+
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
@@ -908,7 +908,7 @@ function TestsScansSection() {
                 rows={4}
                 className="lg:col-span-6"
               />
-              
+
               <TextareaFormField
                 id="input-scans-imaging"
                 label="Scans/Imaging Prescribed"
@@ -928,13 +928,13 @@ function TestsScansSection() {
 // Follow-Up Section
 function FollowUpSection() {
   const store = useConsultationFormStore();
-  
+
   return (
     <FormCardSection>
       <FormSectionHeader>
         <FormSectionTitle>Follow-Up</FormSectionTitle>
       </FormSectionHeader>
-      
+
       <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
         <Observer>
           {() => (
@@ -945,7 +945,7 @@ function FollowUpSection() {
                   Follow-up Type
                 </Label>
                 <div className="space-y-2 mt-2">
-                  <div 
+                  <div
                     className={cn(
                       "flex items-center p-2 rounded-md cursor-pointer transition-colors",
                       "hover:bg-gray-50",
@@ -962,15 +962,15 @@ function FollowUpSection() {
                       onChange={(e) => store.followUpType.set(e.target.value)}
                       className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                     />
-                    <Label 
-                      htmlFor="follow-up-weeks" 
+                    <Label
+                      htmlFor="follow-up-weeks"
                       className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
                     >
                       Weeks
                     </Label>
                   </div>
 
-                  <div 
+                  <div
                     className={cn(
                       "flex items-center p-2 rounded-md cursor-pointer transition-colors",
                       "hover:bg-gray-50",
@@ -987,15 +987,15 @@ function FollowUpSection() {
                       onChange={(e) => store.followUpType.set(e.target.value)}
                       className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                     />
-                    <Label 
-                      htmlFor="follow-up-days" 
+                    <Label
+                      htmlFor="follow-up-days"
                       className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
                     >
                       Days
                     </Label>
                   </div>
 
-                  <div 
+                  <div
                     className={cn(
                       "flex items-center p-2 rounded-md cursor-pointer transition-colors",
                       "hover:bg-gray-50",
@@ -1012,8 +1012,8 @@ function FollowUpSection() {
                       onChange={(e) => store.followUpType.set(e.target.value)}
                       className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                     />
-                    <Label 
-                      htmlFor="follow-up-date" 
+                    <Label
+                      htmlFor="follow-up-date"
                       className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
                     >
                       Date
@@ -1021,7 +1021,7 @@ function FollowUpSection() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Number Input (Weeks/Days) */}
               {["days", "weeks"].includes(store.followUpType.value) && (
                 <TextFormField
@@ -1033,7 +1033,7 @@ function FollowUpSection() {
                   className="lg:col-span-4"
                 />
               )}
-              
+
               {/* Date Picker */}
               <DateFormField
                 id="input-follow-up-date"

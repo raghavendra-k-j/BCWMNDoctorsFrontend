@@ -33,20 +33,20 @@ export async function createConsultation(
 ): Promise<ResEither<AppError, ConsultationRecord>> {
     try {
         logger.info("Creating consultation", { patientId: req.patientId, visitId: req.visitId });
-        
+
         const response = await api.client.post(createConsultationEndpoint(), req, {
             headers: {
                 'Content-Type': 'application/json',
                 'accept': '*/*'
             }
         });
-        
+
         logger.info("Raw create API response:", response.data);
-        
+
         // Parse the nested response structure (same as API 4)
         const apiResponse = ConsultationDetailResponseSchema.parse(response.data);
         const consultation = parseConsultationDetail(apiResponse);
-        
+
         logger.info("Consultation created successfully", { visitHistoryId: consultation.visitHistoryId });
         return ResEither.data(consultation);
     } catch (error) {
@@ -59,13 +59,13 @@ export async function createConsultation(
 // ============ API 2: UPDATE CONSULTATION - FIXED ============
 
 export async function updateConsultation(
-    patientId: number,
+    patientId: string,
     visitId: number,
     req: UpdateConsultationRequest
 ): Promise<ResEither<AppError, ConsultationRecord>> {
     try {
         logger.info("Updating consultation", { patientId, visitId });
-        
+
         const response = await api.client.post(
             updateConsultationEndpoint(patientId, visitId),
             req,
@@ -76,13 +76,13 @@ export async function updateConsultation(
                 }
             }
         );
-        
+
         logger.info("Raw update API response:", response.data);
-        
+
         // Parse the nested response structure (same as API 4)
         const apiResponse = ConsultationDetailResponseSchema.parse(response.data);
         const consultation = parseConsultationDetail(apiResponse);
-        
+
         logger.info("Consultation updated successfully", { visitHistoryId: consultation.visitHistoryId });
         return ResEither.data(consultation);
     } catch (error) {
@@ -94,19 +94,19 @@ export async function updateConsultation(
 // ============ API 3: FETCH VISIT NUMBER ============
 
 export async function fetchVisitNumber(
-    patientId: number
+    patientId: string
 ): Promise<ResEither<AppError, string>> {
     try {
         logger.info("Fetching visit number", { patientId });
-        
+
         const response = await api.client.get(fetchVisitNumberEndpoint(patientId), {
             headers: {
                 'accept': '*/*'
             }
         });
-        
+
         const visitNumber = String(response.data);
-        
+
         logger.info("Visit number fetched", { visitNumber });
         return ResEither.data(visitNumber);
     } catch (error) {
@@ -119,12 +119,12 @@ export async function fetchVisitNumber(
 // ============ API 4: FETCH CONSULTATION BY VISIT ID ============
 
 export async function fetchConsultationByVisitId(
-    patientId: number,
+    patientId: string,
     visitId: number
 ): Promise<ResEither<AppError, ConsultationRecord>> {
     try {
         logger.info("Fetching consultation by visit ID", { patientId, visitId });
-        
+
         const response = await api.client.get(
             fetchConsultationByVisitIdEndpoint(patientId, visitId),
             {
@@ -133,11 +133,11 @@ export async function fetchConsultationByVisitId(
                 }
             }
         );
-        
+
         // Parse the nested response structure
         const apiResponse = ConsultationDetailResponseSchema.parse(response.data);
         const consultation = parseConsultationDetail(apiResponse);
-        
+
         logger.info("Consultation fetched successfully", { visitHistoryId: consultation.visitHistoryId });
         return ResEither.data(consultation);
     } catch (error) {
@@ -150,20 +150,20 @@ export async function fetchConsultationByVisitId(
 // ============ API 5: FETCH ALL CONSULTATIONS ============
 
 export async function fetchAllConsultations(
-    patientId: number
+    patientId: string
 ): Promise<ResEither<AppError, ConsultationRecord[]>> {
     try {
         logger.info("Fetching all consultations", { patientId });
-        
+
         const response = await api.client.post(fetchAllConsultationsEndpoint(patientId), {
             headers: {
                 'accept': '*/*'
             }
         });
-        
+
         // Log raw response for debugging
         logger.info("Raw API response:", response.data);
-        
+
         // Try to parse with more lenient schema
         try {
             const consultations = parseConsultationList(response.data);
@@ -184,19 +184,19 @@ export async function fetchAllConsultations(
 // ============ API 6: FETCH APPOINTMENT ID ============
 
 export async function fetchAppointmentId(
-    patientId: number
+    patientId: string
 ): Promise<ResEither<AppError, AppointmentDetails>> {
     try {
         logger.info("Fetching appointment ID", { patientId });
-        
+
         const response = await api.client.get(fetchAppointmentIdEndpoint(patientId), {
             headers: {
                 'accept': '*/*'
             }
         });
-        
+
         const appointment = AppointmentDetailsSchema.parse(response.data);
-        
+
         logger.info("Appointment fetched", { appointmentId: appointment.appointmentId });
         return ResEither.data(appointment);
     } catch (error) {
