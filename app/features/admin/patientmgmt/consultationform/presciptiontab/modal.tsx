@@ -21,7 +21,7 @@ import { useConsultationFormStore } from "../context";
 
 // Medicine mealTime Options
 class MedicinemealTime {
-  constructor(public value: string, public label: string) {}
+  constructor(public value: string, public label: string) { }
 
   static readonly BEFORE_MEAL = new MedicinemealTime("before_meal", "Before Meal");
   static readonly AFTER_MEAL = new MedicinemealTime("after_meal", "After Meal");
@@ -178,7 +178,7 @@ export function AddPrescriptionModal({
                       />
                     </div>
                   )}
-
+                  {/* 
                   {store.prescriptionModalFields.route && (
                     <div className="col-span-6">
                       <TextFormField
@@ -189,7 +189,7 @@ export function AddPrescriptionModal({
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
                     </div>
-                  )}
+                  )} */}
 
                   {store.prescriptionModalFields.instructions && (
                     <div className="col-span-12">
