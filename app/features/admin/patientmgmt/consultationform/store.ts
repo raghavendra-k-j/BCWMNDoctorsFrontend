@@ -36,7 +36,6 @@ import type {
   CreateConsultationRequest,
   UpdateConsultationRequest,
 } from "./model";
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";

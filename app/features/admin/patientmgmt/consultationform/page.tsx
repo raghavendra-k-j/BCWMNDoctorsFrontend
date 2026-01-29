@@ -50,6 +50,8 @@ import { RecordButton } from "@/features/transcribe";
 import VisitFormTab from "./visitform/page";
 import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
+import { TwoColumnScrollableLayout } from "./twocolumn";
+import { ConsultationRightPanel } from "./visitrightsidebar";
 
 
 
@@ -463,265 +465,64 @@ export function ConsultationFormContent() {
 
   return (
     <AdminFixedContainer>
-      {/* Fixed Tabs Navigation */}
+      {/* TABS */}
       <div className="bg-white shadow-sm mb-4">
         <nav className="flex">
-          <button
-            type="button"
-            onClick={() => setActiveTab('form')}
-            className={cn(
-              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
-              activeTab === 'form'
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-            )}
-          >
-            <FileText className="w-4 h-4" />
-            Visit Form
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('TestsScansSection')}
-            className={cn(
-              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
-              activeTab === 'TestsScansSection'
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-            )}
-          >
-            <TestTube className="w-4 h-4" />
-            Labs/Scans
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('prescriptions')}
-            className={cn(
-              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
-              activeTab === 'prescriptions'
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-            )}
-          >
-            <Pill className="w-4 h-4" />
-            Prescriptions
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('Nextappointment')}
-            className={cn(
-              "flex items-center gap-2 px-6 py-3 border-b-2 font-medium text-sm transition-colors",
-              activeTab === 'Nextappointment'
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-            )}
-          >
-            <Calendar className="w-4 h-4" />
-            Next Appointment
-          </button>
+          {[
+            { key: "form", label: "Visit Form", icon: FileText },
+            { key: "TestsScansSection", label: "Labs/Scans", icon: TestTube },
+            { key: "prescriptions", label: "Prescriptions", icon: Pill },
+            { key: "Nextappointment", label: "Next Appointment", icon: Calendar },
+          ].map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setActiveTab(key as any)}
+              className={cn(
+                "flex items-center gap-2 px-6 py-3 border-b-2 text-sm font-medium",
+                activeTab === key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
         </nav>
       </div>
 
-      {/* Tab Content - Visit Form with Fixed Height Scrollable Panels */}
-      {activeTab === 'form' && (
-        <div className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <VisitFormTab />
-              </FormCard>
-            </div>
+      {/* CONTENT */}
+      <div className="p-6">
+        {activeTab === "form" && (
+          <TwoColumnScrollableLayout
+            left={<VisitFormTab />}
+            right={<ConsultationRightPanel />}
+          />
+        )}
 
-            <div className="lg:col-span-1">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                <Observer>
-                  {() => {
-                    const patientId = store.currentPatientId;
-                    const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitForm.visitNumber.value;
+        {activeTab === "TestsScansSection" && (
+          <TwoColumnScrollableLayout
+            left={<TestsScansSection />}
+            right={<ConsultationRightPanel />}
+          />
+        )}
 
-                    // For the first visit (visit number = 1), show no previous data message
-                    if (currentVisitNumber === "1") {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available (First Visit)
-                        </div>
-                      );
-                    }
+        {activeTab === "prescriptions" && (
+          <TwoColumnScrollableLayout
+            left={<PrescriptionSection />}
+            right={<ConsultationRightPanel />}
+          />
+        )}
 
-                    // Only render if both IDs are available and it's not the first visit
-                    if (!patientId || !visitId) {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <LastVisitStatus
-                        patientId={patientId}
-                        visitId={visitId}
-                      />
-                    );
-                  }}
-                </Observer>
-              </FormCard>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'TestsScansSection' && (
-        <div className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-2">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <TestsScansSection />
-              </FormCard>
-            </div>
-
-            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-1">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                <Observer>
-                  {() => {
-                    const patientId = store.currentPatientId;
-                    const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitForm.visitNumber.value;
-
-                    if (currentVisitNumber === "1") {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available (First Visit)
-                        </div>
-                      );
-                    }
-
-                    if (!patientId || !visitId) {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <LastVisitStatus
-                        patientId={patientId}
-                        visitId={visitId}
-                      />
-                    );
-                  }}
-                </Observer>
-              </FormCard>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'prescriptions' && (
-        <div className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-2">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <PrescriptionSection />
-              </FormCard>
-            </div>
-
-            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-1">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                <Observer>
-                  {() => {
-                    const patientId = store.currentPatientId;
-                    const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitForm.visitNumber.value;
-
-                    if (currentVisitNumber === "1") {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available (First Visit)
-                        </div>
-                      );
-                    }
-
-                    if (!patientId || !visitId) {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <LastVisitStatus
-                        patientId={patientId}
-                        visitId={visitId}
-                      />
-                    );
-                  }}
-                </Observer>
-              </FormCard>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'Nextappointment' && (
-        <div className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-2">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <FollowUpSection />
-              </FormCard>
-            </div>
-
-            {/* RIGHT SIDE FIXED PANEL — Fixed Height with Scrollbar */}
-            <div className="lg:col-span-1">
-              <FormCard className="h-[calc(100vh-280px)] overflow-y-auto">
-                <AppointmentDetails patientId={store.currentPatientId || undefined} />
-                <Observer>
-                  {() => {
-                    const patientId = store.currentPatientId;
-                    const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitForm.visitNumber.value;
-
-                    if (currentVisitNumber === "1") {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available (First Visit)
-                        </div>
-                      );
-                    }
-
-                    if (!patientId || !visitId) {
-                      return (
-                        <div className="text-xs text-gray-500 p-3">
-                          No previous visit data available
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <LastVisitStatus
-                        patientId={patientId}
-                        visitId={visitId}
-                      />
-                    );
-                  }}
-                </Observer>
-              </FormCard>
-            </div>
-          </div>
-        </div>
-      )}
+        {activeTab === "Nextappointment" && (
+          <TwoColumnScrollableLayout
+            left={<FollowUpSection />}
+            right={<ConsultationRightPanel />}
+          />
+        )}
+      </div>
     </AdminFixedContainer>
   );
 }
+
