@@ -45,28 +45,13 @@ import AppointmentDetails from "./appdetails/appointment";
 import LastVisitStatus from "./lastvisit/lastvisit";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { Input } from "@/ui/components/input";
-
-// Visit Type Options
-class VisitType {
-  constructor(public value: string, public label: string) { }
-
-
-
-  static readonly ANTENATAL = new VisitType("Antenatal", "Antenatal");
-  static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
-  static readonly GYNAE = new VisitType("Gynae", "Gynae");
-  static readonly TRIAGE = new VisitType("Triage", "Triage");
-  // static readonly ONLINE = new VisitType("Online", "Online");
+import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
+import { RecordButton } from "@/features/transcribe";
+import VisitFormTab from "./visitform/page";
+import TestsScansSection from "./labsscans/page";
+import FollowUpSection from "./nextappointment/page";
 
 
-  static readonly values = [
-    // VisitType.ONLINE,
-    VisitType.ANTENATAL,
-    VisitType.POSTNATAL,
-    VisitType.GYNAE,
-    VisitType.TRIAGE
-  ];
-}
 
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
@@ -139,6 +124,9 @@ function PageInner() {
     content: string;
     visitNumber: string;
   } | null>(null);
+
+  // Enable voice transcription
+  useConsultationTranscription(store);
 
   const handleEdit = (consultationId: string) => {
     console.log("handleEdit called with consultationId:", consultationId);
@@ -283,6 +271,10 @@ function PageInner() {
               if (store.isFormOpen) {
                 return (
                   <AdminActionsGroup>
+                    <RecordButton
+                      prompt={generateConsultationFormPrompt}
+                      onResult={(result) => handleConsultationTranscriptionResult(result, store)}
+                    />
                     <Button
                       variant="outline"
                       type="button"
@@ -536,9 +528,7 @@ export function ConsultationFormContent() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <VisitInformationSection />
-                <PatientComplaintsSection />
-                <ClinicalAssessmentSection />
+                <VisitFormTab />
               </FormCard>
             </div>
 
@@ -549,7 +539,7 @@ export function ConsultationFormContent() {
                   {() => {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitNumber.value;
+                    const currentVisitNumber = store.visitForm.visitNumber.value;
 
                     // For the first visit (visit number = 1), show no previous data message
                     if (currentVisitNumber === "1") {
@@ -601,7 +591,7 @@ export function ConsultationFormContent() {
                   {() => {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitNumber.value;
+                    const currentVisitNumber = store.visitForm.visitNumber.value;
 
                     if (currentVisitNumber === "1") {
                       return (
@@ -651,7 +641,7 @@ export function ConsultationFormContent() {
                   {() => {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitNumber.value;
+                    const currentVisitNumber = store.visitForm.visitNumber.value;
 
                     if (currentVisitNumber === "1") {
                       return (
@@ -689,7 +679,7 @@ export function ConsultationFormContent() {
             {/* LEFT SIDE FORM — Fixed Height with Scrollbar */}
             <div className="lg:col-span-2">
               <FormCard className="h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
-                <DetailPanelCard><FollowUpSection /></DetailPanelCard>
+                <FollowUpSection />
               </FormCard>
             </div>
 
@@ -701,7 +691,7 @@ export function ConsultationFormContent() {
                   {() => {
                     const patientId = store.currentPatientId;
                     const visitId = store.lastVisitId;
-                    const currentVisitNumber = store.visitNumber.value;
+                    const currentVisitNumber = store.visitForm.visitNumber.value;
 
                     if (currentVisitNumber === "1") {
                       return (
@@ -733,320 +723,5 @@ export function ConsultationFormContent() {
         </div>
       )}
     </AdminFixedContainer>
-  );
-}
-
-// Visit Information Section
-function VisitInformationSection() {
-  const store = useConsultationFormStore();
-
-  return (
-    <FormCardSection>
-      <FormSectionHeader>
-        <FormSectionTitle>Visit Information</FormSectionTitle>
-      </FormSectionHeader>
-
-      <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-        <Observer>
-          {() => (
-            <>
-              <TextFormField
-                id="input-visit-number"
-                label="Visit Number"
-                placeholder="Enter visit number"
-                field={store.visitNumber}
-                required
-                disabled
-                className="lg:col-span-4"
-              />
-
-              <SelectFormField
-                id="input-visit-type"
-                label="Visit Category "
-                placeholder="Select Visit Category "
-                field={store.visitType as any}
-                options={VisitType.values.map(t => t.value)}
-                optionValue={(value) => value}
-                optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
-                className="lg:col-span-4"
-              />
-
-              <TextFormField
-                id="input-seen-by"
-                label="Seen By (Doctor)"
-                placeholder="Enter doctor name"
-                field={store.seenBy}
-                required
-                disabled
-                className="lg:col-span-4"
-              />
-            </>
-          )}
-        </Observer>
-      </FormSectionContent>
-    </FormCardSection>
-  );
-}
-
-// Patient Complaints & Symptoms Section
-function PatientComplaintsSection() {
-  const store = useConsultationFormStore();
-
-  return (
-    <FormCardSection>
-      <FormSectionHeader>
-        <FormSectionTitle>Patient Complaints & Symptoms</FormSectionTitle>
-      </FormSectionHeader>
-
-      <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-        <Observer>
-          {() => (
-            <>
-              <TextareaFormField
-                id="input-chief-complaints"
-                label="Chief Complaints"
-                placeholder="Enter chief complaints"
-                field={store.chiefComplaints}
-                rows={4}
-                className="lg:col-span-6"
-              />
-
-              <TextareaFormField
-                id="input-symptoms"
-                label="Symptoms"
-                placeholder="Enter symptoms"
-                field={store.symptoms}
-                rows={4}
-                className="lg:col-span-6"
-              />
-            </>
-          )}
-        </Observer>
-      </FormSectionContent>
-    </FormCardSection>
-  );
-}
-
-// Clinical Assessment Section
-function ClinicalAssessmentSection() {
-  const store = useConsultationFormStore();
-
-  return (
-    <FormCardSection>
-      <FormSectionHeader>
-        <FormSectionTitle>Clinical Assessment</FormSectionTitle>
-      </FormSectionHeader>
-
-      <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-        <Observer>
-          {() => (
-            <>
-              <TextareaFormField
-                id="input-diagnosis"
-                label="Diagnosis"
-                placeholder="Enter diagnosis"
-                field={store.diagnosis}
-                rows={4}
-                className="lg:col-span-6"
-              />
-
-              <TextareaFormField
-                id="input-risks"
-                label="Risks"
-                placeholder="Enter risks"
-                field={store.risks}
-                rows={4}
-                className="lg:col-span-6"
-              />
-
-              <TextareaFormField
-                id="input-plan-of-management"
-                label="Plan of Management"
-                placeholder="Enter plan of management"
-                field={store.planOfManagement}
-                rows={4}
-                className="lg:col-span-6"
-              />
-
-              <div className="lg:col-span-6 space-y-2">
-                <TextareaFormField
-                  id="input-doctor-notes"
-                  label="Doctor Private Notes"
-                  placeholder="Enter additional observations"
-                  field={store.doctorNotes}
-                  rows={4}
-                />
-                <label>These will not be visible to the patient or printed</label>
-              </div>
-            </>
-          )}
-        </Observer>
-      </FormSectionContent>
-    </FormCardSection>
-  );
-}
-
-// Tests & Scans Section
-function TestsScansSection() {
-  const store = useConsultationFormStore();
-
-  return (
-    <FormCardSection>
-      <FormSectionHeader>
-        <FormSectionTitle>Tests & Scans</FormSectionTitle>
-      </FormSectionHeader>
-
-      <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-        <Observer>
-          {() => (
-            <>
-              <TextareaFormField
-                id="input-lab-tests"
-                label="Lab Tests Prescribed"
-                placeholder="Enter lab tests prescribed"
-                field={store.labTests}
-                rows={4}
-                className="lg:col-span-6"
-              />
-
-              <TextareaFormField
-                id="input-scans-imaging"
-                label="Scans/Imaging Prescribed"
-                placeholder="Enter scans/imaging prescribed"
-                field={store.scansImaging}
-                rows={4}
-                className="lg:col-span-6"
-              />
-            </>
-          )}
-        </Observer>
-      </FormSectionContent>
-    </FormCardSection>
-  );
-}
-
-// Follow-Up Section
-function FollowUpSection() {
-  const store = useConsultationFormStore();
-
-  return (
-    <FormCardSection>
-      <FormSectionHeader>
-        <FormSectionTitle>Follow-Up</FormSectionTitle>
-      </FormSectionHeader>
-
-      <FormSectionContent className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-6">
-        <Observer>
-          {() => (
-            <>
-              {/* Radio Button Group */}
-              <div className="lg:col-span-4">
-                <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Follow-up Type
-                </Label>
-                <div className="space-y-2 mt-2">
-                  <div
-                    className={cn(
-                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
-                      "hover:bg-gray-50",
-                      store.followUpType.value === "weeks" && "bg-blue-50 border border-blue-200"
-                    )}
-                    onClick={() => store.followUpType.set("weeks")}
-                  >
-                    <Input
-                      type="radio"
-                      id="follow-up-weeks"
-                      name="followUpType"
-                      value="weeks"
-                      checked={store.followUpType.value === "weeks"}
-                      onChange={(e) => store.followUpType.set(e.target.value)}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                    />
-                    <Label
-                      htmlFor="follow-up-weeks"
-                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
-                    >
-                      Weeks
-                    </Label>
-                  </div>
-
-                  <div
-                    className={cn(
-                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
-                      "hover:bg-gray-50",
-                      store.followUpType.value === "days" && "bg-blue-50 border border-blue-200"
-                    )}
-                    onClick={() => store.followUpType.set("days")}
-                  >
-                    <Input
-                      type="radio"
-                      id="follow-up-days"
-                      name="followUpType"
-                      value="days"
-                      checked={store.followUpType.value === "days"}
-                      onChange={(e) => store.followUpType.set(e.target.value)}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                    />
-                    <Label
-                      htmlFor="follow-up-days"
-                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
-                    >
-                      Days
-                    </Label>
-                  </div>
-
-                  <div
-                    className={cn(
-                      "flex items-center p-2 rounded-md cursor-pointer transition-colors",
-                      "hover:bg-gray-50",
-                      store.followUpType.value === "date" && "bg-blue-50 border border-blue-200"
-                    )}
-                    onClick={() => store.followUpType.set("date")}
-                  >
-                    <Input
-                      type="radio"
-                      id="follow-up-date"
-                      name="followUpType"
-                      value="date"
-                      checked={store.followUpType.value === "date"}
-                      onChange={(e) => store.followUpType.set(e.target.value)}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                    />
-                    <Label
-                      htmlFor="follow-up-date"
-                      className="ml-2 text-sm font-medium text-gray-700 cursor-pointer"
-                    >
-                      Date
-                    </Label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Number Input (Weeks/Days) */}
-              {["days", "weeks"].includes(store.followUpType.value) && (
-                <TextFormField
-                  id="input-follow-up-value"
-                  label={store.followUpType.value === "days" ? "Number of Days" : "Number of Weeks"}
-                  placeholder="Enter number"
-                  field={store.followUpValue}
-                  type="number"
-                  className="lg:col-span-4"
-                />
-              )}
-
-              {/* Date Picker */}
-              <DateFormField
-                id="input-follow-up-date"
-                label="Follow-up Date"
-                placeholder="Select follow-up date"
-                field={store.followUpDate}
-                className="lg:col-span-4"
-                disabled={store.followUpType.value !== "date"}
-              />
-            </>
-          )}
-        </Observer>
-      </FormSectionContent>
-    </FormCardSection>
   );
 }

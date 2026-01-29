@@ -18,6 +18,8 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "../context";
+import { RecordButton } from "@/features/transcribe";
+import { generatePrescriptionModalPrompt, handlePrescriptionModalTranscriptionResult } from "../transcription";
 
 // Medicine mealTime Options
 class MedicinemealTime {
@@ -109,7 +111,14 @@ export function AddPrescriptionModal({
             <ActionDialogTitle>
               {isEditing ? "Edit Prescription" : "Add Prescription"}
             </ActionDialogTitle>
-            <ActionDialogCloseButton onClose={handleCancelClick} />
+            <div className="flex items-center justify-end gap-1">
+              <RecordButton
+                prompt={generatePrescriptionModalPrompt}
+                onResult={(result) => handlePrescriptionModalTranscriptionResult(result, store)}
+              />
+
+              <ActionDialogCloseButton onClose={handleCancelClick} />
+            </div>
           </ActionDialogHeader>
 
           <Observer>
@@ -211,6 +220,7 @@ export function AddPrescriptionModal({
           <Observer>
             {() => (
               <ActionDialogFooter>
+
                 <Button
                   variant="outline"
                   onClick={handleCancelClick}
@@ -236,10 +246,10 @@ export function AddPrescriptionModal({
             )}
           </Observer>
         </ActionDialogContent>
-      </ActionDialog>
+      </ActionDialog >
 
       {/* Warning Dialog for Unsaved Changes in Modal */}
-      <ConfirmationDialog
+      < ConfirmationDialog
         open={showCancelWarning}
         onOpenChange={setShowCancelWarning}
         title="Unsaved Changes"

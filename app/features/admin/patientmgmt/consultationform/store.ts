@@ -5,27 +5,17 @@ import type { SessionStore } from "@/features/session/store";
 import { composeRules } from "@/core/validation/validator";
 import { toast } from "sonner";
 import {
-  buildVisitNumberValidator,
-  buildVisitTypeValidator,
-  buildSeenByValidator,
-  buildRisksconsultValidator,
-  buildChiefComplaintsValidator,
-  buildSymptomsValidator,
-  buildDiagnosisValidator,
-  buildPlanOfManagementValidator,
-  buildPrescriptionsValidator,
-  buildDoctorNotesValidator,
-  buildLabTestsValidator,
-  buildScansImagingValidator,
-  buildFollowUpDateValidator,
-  buildDoseValidator,
-  buildDurationValidator,
-  buildFrequencyValidator,
-  buildInstructionsValidator,
   buildMedicineNameValidator,
+  buildDoseValidator,
   buildMedIntakeTimingValidator,
-  buildRouteValidator
+  buildFrequencyValidator,
+  buildDurationValidator,
+  buildRouteValidator,
+  buildInstructionsValidator
 } from "@/domain/validation/consultform-validation";
+import { VisitFormStore } from "./visitform/store";
+import { LabsScansStore } from "./labsscans/store";
+import { NextAppointmentStore } from "./nextappointment/store";
 
 // Import services
 import {
@@ -77,23 +67,15 @@ export class ConsultationFormStore {
   sessionStore: SessionStore;
 
   // Form Fields
-  visitNumber!: FieldState<string>;
-  visitType!: FieldState<string>;
-  seenBy!: FieldState<string>;
-  chiefComplaints!: FieldState<string>;
-  symptoms!: FieldState<string>;
-  diagnosis!: FieldState<string>;
-  risks!: FieldState<string>;
-  planOfManagement!: FieldState<string>;
-  prescriptions!: FieldState<string>;
-  doctorNotes!: FieldState<string>;
-  visibleToPatient!: FieldState<boolean>;
-  labTests!: FieldState<string>;
-  scansImaging!: FieldState<string>;
-  followUpDate!: FieldState<Date | null>;
-  followUpType!: FieldState<string>;
-  followUpValue!: FieldState<string>;
-  investigationId: number | null = null;
+  // Sub-stores
+  visitForm: VisitFormStore;
+  labsScans: LabsScansStore;
+  nextAppointment: NextAppointmentStore;
+
+  // Shortcuts for backward compatibility or ease of access if needed
+  // (Ideally UI should bind to store.visitForm.visitNumber)
+
+  // Prescription Management
 
   // Prescription Management
   prescriptionsList: PrescriptionRow[] = [];
@@ -124,7 +106,7 @@ export class ConsultationFormStore {
   appointmentLoadState: DataState<void> = DataState.init();
 
   get lastVisitId(): number | null {
-    const currentVisitNumber = parseInt(this.visitNumber.value);
+    const currentVisitNumber = parseInt(this.visitForm.visitNumber.value);
 
     if (!currentVisitNumber || currentVisitNumber <= 1) {
       return null;
@@ -141,39 +123,7 @@ export class ConsultationFormStore {
   submitState: DataState<void> = DataState.init();
 
   private updateFollowUpDateValidator() {
-    this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
-      validator: buildFollowUpDateValidator({
-        label: "Follow-up Date",
-        mode: this.mode
-      })
-    });
-  }
-
-  private calculateFollowUpDate() {
-    const type = this.followUpType.value;
-    const valueStr = this.followUpValue.value;
-
-    if (type === "date") {
-      // Manual mode, do nothing
-      return;
-    }
-
-    if (!valueStr || isNaN(Number(valueStr))) {
-      // Invalid input, clear date
-      this.followUpDate.set(null);
-      return;
-    }
-
-    const value = parseInt(valueStr, 10);
-    const date = new Date();
-
-    if (type === "days") {
-      date.setDate(date.getDate() + value);
-    } else if (type === "weeks") {
-      date.setDate(date.getDate() + (value * 7));
-    }
-
-    this.followUpDate.set(date);
+    this.nextAppointment.updateValidators(this.mode);
   }
 
   // Filters
@@ -190,6 +140,10 @@ export class ConsultationFormStore {
       submitState: observable.ref,
       prescriptionModalSaveState: observable.ref
     });
+    this.visitForm = new VisitFormStore(this.form, this.sessionStore);
+    this.labsScans = new LabsScansStore(this.form);
+    this.nextAppointment = new NextAppointmentStore(this.form);
+
     this.initFields();
     this.initializePrescriptionModalFields();
     this.setupReactions();
@@ -198,95 +152,21 @@ export class ConsultationFormStore {
   // ============ INITIALIZATION ============
 
   private setupReactions() {
+    // Reactions are now handled in sub-stores where appropriate
+    // But doctorNotes reaction involves visibleToPatient, both in VisitFormStore
     reaction(
-      () => this.doctorNotes.value,
+      () => this.visitForm.doctorNotes.value,
       (newValue: string) => {
-        if (!newValue || !newValue.trim() && this.visibleToPatient.value) {
-          this.visibleToPatient.set(false);
+        if (!newValue || !newValue.trim() && this.visitForm.visibleToPatient.value) {
+          this.visitForm.visibleToPatient.set(false);
         }
-      }
-    );
-
-    reaction(
-      () => [this.followUpType.value, this.followUpValue.value],
-      () => {
-        this.calculateFollowUpDate();
       }
     );
   }
 
   private initFields() {
-    this.visitNumber = this.form.field<string>("visitNumber", "", {
-      validator: buildVisitNumberValidator({ label: "Visit Number" })
-    });
-
-    this.visitType = this.form.field<string>("visitType", "", {
-      validator: buildVisitTypeValidator({ label: "Visit Type" })
-    });
-
-    this.seenBy = this.form.field<string>("seenBy", "", {
-      validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
-    });
-
-    this.chiefComplaints = this.form.field<string>("chiefComplaints", "", {
-      validator: buildChiefComplaintsValidator({ label: "Chief Complaints" })
-    });
-
-    this.symptoms = this.form.field<string>("symptoms", "", {
-      validator: buildSymptomsValidator({ label: "Symptoms" })
-    });
-
-    this.diagnosis = this.form.field<string>("diagnosis", "", {
-      validator: buildDiagnosisValidator({ label: "Diagnosis" })
-    });
-
-    this.risks = this.form.field<string>("risks", "", {
-      validator: buildRisksconsultValidator({ label: "Risks" })
-    });
-
-    this.planOfManagement = this.form.field<string>("planOfManagement", "", {
-      validator: buildPlanOfManagementValidator({ label: "Plan of Management" })
-    });
-
-    this.prescriptions = this.form.field<string>("prescriptions", "", {
-      validator: buildPrescriptionsValidator({ label: "Prescriptions" })
-    });
-
-    this.doctorNotes = this.form.field<string>("doctorNotes", "", {
-      validator: buildDoctorNotesValidator({ label: "Doctor Notes" })
-    });
-
-    this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
-      validator: composeRules<boolean>([
-      ])
-    });
-
-    this.labTests = this.form.field<string>("labTests", "", {
-      validator: buildLabTestsValidator({ label: "Lab Tests" })
-    });
-
-    this.scansImaging = this.form.field<string>("scansImaging", "", {
-      validator: buildScansImagingValidator({ label: "Scans/Imaging" })
-    });
-
-    this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
-      validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
-    });
-
-    this.followUpType = this.form.field<string>("followUpType", "", {
-      validator: composeRules<string>([])
-    });
-
-    this.followUpValue = this.form.field<string>("followUpValue", "", {
-      validator: composeRules<string>([
-        (value) => {
-          if (this.followUpType.value !== "date" && value && isNaN(Number(value))) {
-            return "Must be a number";
-          }
-          return null;
-        }
-      ])
-    });
+    // Main store fields (none left except metadata?)
+    // All fields moved to sub-stores
   }
 
   // ============ API: FETCH VISIT NUMBER (API 3) ============
@@ -318,8 +198,8 @@ export class ConsultationFormStore {
     }
 
     runInAction(() => {
-      this.visitNumber.set(result.data!);
-      this.visitNumber.validate();
+      this.visitForm.visitNumber.set(result.data!);
+      this.visitForm.visitNumber.validate();
       this.visitNumberLoadState = DataState.data(undefined);
     });
     logger.info("Visit number loaded:", result.data);
@@ -641,7 +521,7 @@ export class ConsultationFormStore {
     this.editingConsultationId = null;
     this.resetForm();
     this.updateFollowUpDateValidator();
-    this.seenBy.set(this.sessionStore.adminUser.fullName);
+
 
     if (this.currentPatientId) {
       this.fetchVisitNumberForPatient(this.currentPatientId);
@@ -691,31 +571,11 @@ export class ConsultationFormStore {
   // ============ FORM OPERATIONS ============
 
   private populateForm(consultation: ConsultationRecord) {
-    this.visitNumber.set(consultation.visitId?.toString() || "");
-    this.visitType.set(consultation.visitCategory || "");
-    this.seenBy.set(consultation.doctorName || "");
-    this.chiefComplaints.set(consultation.complaints || "");
-    this.symptoms.set(consultation.symptoms || "");
-    this.diagnosis.set(consultation.diagnosis || "");
-    this.risks.set(consultation.risks || "");
-    this.planOfManagement.set(consultation.planOfManagement || "");
-    this.doctorNotes.set(consultation.doctorPrivateNotes || "");
+    this.visitForm.populate(consultation);
+    this.labsScans.populate(consultation);
+    this.nextAppointment.populate(consultation);
 
-    if (consultation.followUpDate) {
-      try {
-        this.followUpDate.set(new Date(consultation.followUpDate));
-        // If we have a date, default to "date" mode so it's visible/editable
-        this.followUpType.set("date");
-      } catch (e) {
-        this.followUpDate.set(null);
-        this.followUpType.set("");
-      }
-    } else {
-      this.followUpDate.set(null);
-      this.followUpType.set("");
-    }
-
-    this.followUpValue.set("");
+    // Original logic for prescriptions list:
 
     this.prescriptionsList = [];
     if (consultation.prescriptions && Array.isArray(consultation.prescriptions) && consultation.prescriptions.length > 0) {
@@ -737,12 +597,12 @@ export class ConsultationFormStore {
     if (consultation.investigations && Array.isArray(consultation.investigations) && consultation.investigations.length > 0) {
       const tests = consultation.investigations.map(inv => inv.test).filter(Boolean).join(', ');
       const scans = consultation.investigations.map(inv => inv.scans).filter(Boolean).join(', ');
-      this.labTests.set(tests || "");
-      this.scansImaging.set(scans || "");
-      this.investigationId = consultation.investigations[0]?.id || null; // 13Dec2025 - Bindu store inv id to store and update with same id
+      this.labsScans.labTests.set(tests || "");
+      this.labsScans.scansImaging.set(scans || "");
+      this.labsScans.investigationId = consultation.investigations[0]?.id || null; // 13Dec2025 - Bindu store inv id to store and update with same id
     } else {
-      this.labTests.set("");
-      this.scansImaging.set("");
+      this.labsScans.labTests.set("");
+      this.labsScans.scansImaging.set("");
     }
 
     this.form.captureInitialState();
@@ -751,23 +611,9 @@ export class ConsultationFormStore {
   }
 
   resetForm() {
-    this.visitNumber.set("");
-    this.visitType.set("");
-    this.seenBy.set(this.sessionStore.adminUser.fullName);
-    this.chiefComplaints.set("");
-    this.symptoms.set("");
-    this.diagnosis.set("");
-    this.risks.set("");
-    this.planOfManagement.set("");
-    this.prescriptions.set("");
-    this.doctorNotes.set("");
-    this.visibleToPatient.set(false);
-    this.labTests.set("");
-    this.scansImaging.set("");
-    this.followUpDate.set(null);
-    this.followUpType.set("");
-    this.followUpValue.set("");
-    this.investigationId = null; // 13Dec2025 - Bindu Reset inv id
+    this.visitForm.reset();
+    this.labsScans.reset();
+    this.nextAppointment.reset();
 
     this.prescriptionsList = [];
     this.resetPrescriptionModalFields();
@@ -780,7 +626,7 @@ export class ConsultationFormStore {
   }
 
   get isVisibleToPatientDisabled(): boolean {
-    const notesValue = this.doctorNotes.value;
+    const notesValue = this.visitForm.doctorNotes.value;
     return !notesValue || !notesValue.trim();
   }
 
@@ -883,34 +729,34 @@ export class ConsultationFormStore {
 
     // Only include investigations if there's actual content
     const investigations: InvestigationData[] = [];
-    const hasLabTests = this.labTests.value.trim() !== "";
-    const hasScans = this.scansImaging.value.trim() !== "";
+    const hasLabTests = this.labsScans.labTests.value.trim() !== "";
+    const hasScans = this.labsScans.scansImaging.value.trim() !== "";
 
     if (hasLabTests || hasScans) {
       investigations.push({
-        test: hasLabTests ? this.labTests.value.trim() : "",
-        scans: hasScans ? this.scansImaging.value.trim() : "",
-        id: this.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
+        test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
+        scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
+        id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
         patientId: this.currentPatientId || undefined
       });
     }
 
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
-      visitId: Number(this.visitNumber.value) || 0,
+      visitId: Number(this.visitForm.visitNumber.value) || 0,
       appointmentId: this.currentAppointmentId || null,
-      visitCategory: this.visitType.value || "",
+      visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
       doctorId: 0,
       visitDate: new Date().toISOString(),
-      symptoms: this.symptoms.value,
-      diagnosis: this.diagnosis.value,
-      complaints: this.chiefComplaints.value,
-      risks: this.risks.value,
-      planOfManagement: this.planOfManagement.value,
-      doctorPrivateNotes: this.doctorNotes.value,
-      followUpDate: this.followUpDate.value
-        ? new Date(this.followUpDate.value).toISOString().split('T')[0]
+      symptoms: this.visitForm.symptoms.value,
+      diagnosis: this.visitForm.diagnosis.value,
+      complaints: this.visitForm.chiefComplaints.value,
+      risks: this.visitForm.risks.value,
+      planOfManagement: this.visitForm.planOfManagement.value,
+      doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      followUpDate: this.nextAppointment.followUpDate.value
+        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
       prescriptions: prescriptions,
       investigations: investigations
@@ -991,14 +837,14 @@ export class ConsultationFormStore {
 
     // Only include investigations if there's actual content
     const investigations: InvestigationData[] = [];
-    const hasLabTests = this.labTests.value.trim() !== "";
-    const hasScans = this.scansImaging.value.trim() !== "";
+    const hasLabTests = this.labsScans.labTests.value.trim() !== "";
+    const hasScans = this.labsScans.scansImaging.value.trim() !== "";
 
     if (hasLabTests || hasScans) {
       investigations.push({
-        test: hasLabTests ? this.labTests.value.trim() : "",
-        scans: hasScans ? this.scansImaging.value.trim() : "",
-        id: this.investigationId || undefined, // 13Dec2025 - Bindu set id
+        test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
+        scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
+        id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu set id
         patientId: this.currentPatientId || undefined
       });
     }
@@ -1006,20 +852,20 @@ export class ConsultationFormStore {
     // Build request body directly from current form state
     const requestBody: UpdateConsultationRequest = {
       visitHistoryId: Number(this.editingConsultationId),
-      visitId: Number(this.visitNumber.value),
+      visitId: Number(this.visitForm.visitNumber.value),
       appointmentId: this.currentAppointmentId,
-      visitCategory: this.visitType.value || "",
+      visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
       doctorId: 0, // Backend will set this from session
       visitDate: new Date().toISOString(),
-      symptoms: this.symptoms.value,
-      diagnosis: this.diagnosis.value,
-      complaints: this.chiefComplaints.value,
-      risks: this.risks.value,
-      planOfManagement: this.planOfManagement.value,
-      doctorPrivateNotes: this.doctorNotes.value,
-      followUpDate: this.followUpDate.value
-        ? new Date(this.followUpDate.value).toISOString().split('T')[0]
+      symptoms: this.visitForm.symptoms.value,
+      diagnosis: this.visitForm.diagnosis.value,
+      complaints: this.visitForm.chiefComplaints.value,
+      risks: this.visitForm.risks.value,
+      planOfManagement: this.visitForm.planOfManagement.value,
+      doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      followUpDate: this.nextAppointment.followUpDate.value
+        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
       prescriptions: prescriptions,
       investigations: investigations
@@ -1029,7 +875,7 @@ export class ConsultationFormStore {
 
     const result = await updateConsultation(
       this.currentPatientId || "",
-      Number(this.visitNumber.value),
+      Number(this.visitForm.visitNumber.value),
       requestBody
     );
 
