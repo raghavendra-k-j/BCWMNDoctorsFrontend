@@ -33,3 +33,4 @@ export const surgicalHistoryNamespace = "surgical-history";
 export const familyHistoryNamespace = "family-history";
 export const personalHistoryNamespace = "personal-history";
 export const drugAllergiesNamespace = "drug-allergies";
+export const icdNamespace = "icd";

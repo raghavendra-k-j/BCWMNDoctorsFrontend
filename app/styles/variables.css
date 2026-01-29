@@ -208,6 +208,7 @@
 
   --popover-border-radius: 8px;
   --popover-border-color: var(--color-gray-300);
+  --popover-shadow: var(--shadow-lg);
 
 
   --table-footer-bg: var(--color-neutral-50);
