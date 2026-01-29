@@ -123,7 +123,7 @@ function BasicInformationView() {
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
-                            
+
                         </div>
                     </div>
                 </div>
@@ -131,30 +131,30 @@ function BasicInformationView() {
                 {/* ================= GRID 2: Phone fields and remaining info ================= */}
                 <div className="mt-6 @container/bic2">
                     <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @md/bic2:grid-cols-12">
-                    {/* Name */}
-                            <FormDataItem
-                                label={t('field_patient_name_label', { ns: patientManagementNamespace })}
-                                value={`${patientDetails.salutation ? patientDetails.salutation + '. ' : ''}${patientDetails.name}`}
-                                className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
-                            />
-                            <FormDataItem
+                        {/* Name */}
+                        <FormDataItem
+                            label={t('field_patient_name_label', { ns: patientManagementNamespace })}
+                            value={`${patientDetails.salutation ? patientDetails.salutation + '. ' : ''}${patientDetails.name}`}
+                            className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                        />
+                        <FormDataItem
                             label={t('field_patient_id_label', { ns: patientManagementNamespace })}
                             value={patientDetails.patientId}
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
                         />
-                            {/* DOB */}
-                            <FormDataItem
-                                label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                value={patientDetails.dob ? formatDate(patientDetails.dob) : '-'}
-                                className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
-                            />
+                        {/* DOB */}
+                        <FormDataItem
+                            label={t('field_dob_label', { ns: patientManagementNamespace })}
+                            value={patientDetails.dob ? formatDate(patientDetails.dob) : '-'}
+                            className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                        />
 
-                            {/* Age */}
-                            <FormDataItem
-                                label={t('field_age_label', { ns: patientManagementNamespace })}
-                                value={patientDetails.dob ? `${calculateAge(patientDetails.dob)} years` : (patientDetails.age ? `${patientDetails.age} years` : '-')}
-                                className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
-                            />
+                        {/* Age */}
+                        <FormDataItem
+                            label={t('field_age_label', { ns: patientManagementNamespace })}
+                            value={patientDetails.dob ? `${calculateAge(patientDetails.dob)} years` : (patientDetails.age ? `${patientDetails.age} years` : '-')}
+                            className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                        />
 
 
                         {/* Primary Phone */}
@@ -180,7 +180,7 @@ function BasicInformationView() {
 
                         <FormDataItem
                             label={t('field_blood_group_label', { ns: patientManagementNamespace })}
-                            value={patientDetails.bloodGroup?.label}
+                            value={patientDetails.bloodGroup ? `${patientDetails.bloodGroup.label}${patientDetails.bloodRhFactor?.label ?? ''}` : '-'}
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-2"
                         />
 
@@ -213,8 +213,8 @@ function BasicInformationView() {
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
                         />
 
-                        
-                       
+
+
 
                     </div>
                 </div>
@@ -233,52 +233,52 @@ function AddressInformationView() {
                 <FormSectionTitle>{t('upsert_section_address', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
 
-<FormSectionContent className="@container/addr">
-  <div
-    className="p-4 grid grid-cols-1 gap-4 @xl/addr:grid-cols-12 @xl/addr:gap-6 @2xl/addr:p-6">
-    {/* Address Line 1 */}
-    <FormDataItem
-      label={t('field_address_line1_label', { ns: patientManagementNamespace })}
-      value={patientDetails.addressLine1}
-      className="@xl/addr:col-span-12 @4xl/addr:col-span-6"
-    />
+            <FormSectionContent className="@container/addr">
+                <div
+                    className="p-4 grid grid-cols-1 gap-4 @xl/addr:grid-cols-12 @xl/addr:gap-6 @2xl/addr:p-6">
+                    {/* Address Line 1 */}
+                    <FormDataItem
+                        label={t('field_address_line1_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.addressLine1}
+                        className="@xl/addr:col-span-12 @4xl/addr:col-span-6"
+                    />
 
-    {/* Address Line 2 */}
-    <FormDataItem
-      label={t('field_address_line2_label', { ns: patientManagementNamespace })}
-      value={patientDetails.addressLine2}
-      className="@xl/addr:col-span-12 @4xl/addr:col-span-6"
-    />
+                    {/* Address Line 2 */}
+                    <FormDataItem
+                        label={t('field_address_line2_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.addressLine2}
+                        className="@xl/addr:col-span-12 @4xl/addr:col-span-6"
+                    />
 
-    {/* City */}
-    <FormDataItem
-      label={t('field_city_label', { ns: patientManagementNamespace })}
-      value={patientDetails.city}
-      className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
-    />
+                    {/* City */}
+                    <FormDataItem
+                        label={t('field_city_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.city}
+                        className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
+                    />
 
-    {/* State */}
-    <FormDataItem
-      label={t('field_state_label', { ns: patientManagementNamespace })}
-      value={patientDetails.state}
-      className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
-    />
+                    {/* State */}
+                    <FormDataItem
+                        label={t('field_state_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.state}
+                        className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
+                    />
 
-    {/* Country */}
-    <FormDataItem
-      label={t('field_country_label', { ns: patientManagementNamespace })}
-      value={patientDetails.country}
-      className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
-    />
+                    {/* Country */}
+                    <FormDataItem
+                        label={t('field_country_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.country}
+                        className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
+                    />
 
-    {/* Pincode */}
-    <FormDataItem
-      label={t('field_pincode_label', { ns: patientManagementNamespace })}
-      value={patientDetails.pincode}
-      className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
-    />
-  </div>
-</FormSectionContent>
+                    {/* Pincode */}
+                    <FormDataItem
+                        label={t('field_pincode_label', { ns: patientManagementNamespace })}
+                        value={patientDetails.pincode}
+                        className="@xl/addr:col-span-6 @2xl/addr:col-span-3"
+                    />
+                </div>
+            </FormSectionContent>
 
 
         </FormCardSection >
@@ -297,7 +297,7 @@ function HusbandInformationView() {
                 <div className="p-4 grid grid-cols-1 gap-4 @xl/husb:grid-cols-12 @xl/husb:gap-6 @2xl/husb:p-6">
                     <FormDataItem label={t('field_husband_name_label', { ns: patientManagementNamespace })} value={patientDetails.husbandName} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
                     <FormDataItem label={t('field_husband_occupation_label', { ns: patientManagementNamespace })} value={patientDetails.husbandOccupation} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
-                    <FormDataItem label={t('field_husband_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.husbandBloodGroup?.label} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
+                    <FormDataItem label={t('field_husband_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.husbandBloodGroup ? `${patientDetails.husbandBloodGroup.label}${patientDetails.husbandBloodRhFactor?.label ?? ''}` : '-'} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
                 </div>
             </FormSectionContent>
         </FormCardSection>
