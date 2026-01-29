@@ -295,9 +295,9 @@ function HusbandInformationView() {
             </FormSectionHeader>
             <FormSectionContent className="@container/husb">
                 <div className="p-4 grid grid-cols-1 gap-4 @xl/husb:grid-cols-12 @xl/husb:gap-6 @2xl/husb:p-6">
-                    <FormDataItem label={t('field_husband_name_label', { ns: patientManagementNamespace })} value={patientDetails.husbandName} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
-                    <FormDataItem label={t('field_husband_occupation_label', { ns: patientManagementNamespace })} value={patientDetails.husbandOccupation} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
-                    <FormDataItem label={t('field_husband_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.husbandBloodGroup ? `${patientDetails.husbandBloodGroup.label}${patientDetails.husbandBloodRhFactor?.label ?? ''}` : '-'} className="@xl/husb:col-span-6 @2xl/husb:col-span-4" />
+                    <FormDataItem label={t('field_husband_name_label', { ns: patientManagementNamespace })} value={patientDetails.husbandName} className="@xl/husb:col-span-6 @3xl/husb:col-span-4" />
+                    <FormDataItem label={t('field_husband_occupation_label', { ns: patientManagementNamespace })} value={patientDetails.husbandOccupation} className="@xl/husb:col-span-6 @3xl/husb:col-span-4" />
+                    <FormDataItem label={t('field_husband_blood_group_label', { ns: patientManagementNamespace })} value={patientDetails.husbandBloodGroup ? `${patientDetails.husbandBloodGroup.label}${patientDetails.husbandBloodRhFactor?.label ?? ''}` : '-'} className="@xl/husb:col-span-6 @3xl/husb:col-span-4" />
                 </div>
             </FormSectionContent>
         </FormCardSection>
