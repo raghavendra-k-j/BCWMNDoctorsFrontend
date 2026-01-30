@@ -27,9 +27,10 @@ export interface TableWithFormProps<T> {
     className?: string;
     compact?: boolean;
     maxHeight?: string;
+    emptyMessage?: React.ReactNode;
 }
 
-export function TableWithForm<T = any>({ columns, data, className, compact, maxHeight }: TableWithFormProps<T>) {
+export function TableWithForm<T = any>({ columns, data, className, compact, maxHeight, emptyMessage }: TableWithFormProps<T>) {
     const paddingClass = compact ? "px-2 py-1" : "px-3 py-2";
     return (
         <Observer>
@@ -69,27 +70,38 @@ export function TableWithForm<T = any>({ columns, data, className, compact, maxH
                     >
                         <Table className={cn("border-separate border-spacing-0 table-fixed", maxHeight ? "border-r-2 border-default" : "")}>
                             <TableBody>
-                                {data.map((row, index) => (
-                                    <TableRow key={index}>
-                                        {columns.map((col) => (
-                                            <TableCell
-                                                key={col.id}
-                                                className={cn(
-                                                    paddingClass,
-                                                    "border-b border-default",
-                                                    col.stickyLeft && "sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]",
-                                                    col.cellClassName
-                                                )}
-                                                style={{
-                                                    width: col.width,
-                                                    minWidth: col.minWidth
-                                                }}
-                                            >
-                                                {col.cellRender(row, index)}
-                                            </TableCell>
-                                        ))}
+                                {data.length === 0 && emptyMessage ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={columns.length}
+                                            className={cn(paddingClass, "text-center py-8 text-gray-500 text-sm border-b border-default")}
+                                        >
+                                            {emptyMessage}
+                                        </TableCell>
                                     </TableRow>
-                                ))}
+                                ) : (
+                                    data.map((row, index) => (
+                                        <TableRow key={index}>
+                                            {columns.map((col) => (
+                                                <TableCell
+                                                    key={col.id}
+                                                    className={cn(
+                                                        paddingClass,
+                                                        "border-b border-default",
+                                                        col.stickyLeft && "sticky left-0 z-10 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]",
+                                                        col.cellClassName
+                                                    )}
+                                                    style={{
+                                                        width: col.width,
+                                                        minWidth: col.minWidth
+                                                    }}
+                                                >
+                                                    {col.cellRender(row, index)}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                    ))
+                                )}
                             </TableBody>
                         </Table>
                     </div>

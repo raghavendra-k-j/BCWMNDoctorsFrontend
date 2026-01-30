@@ -50,10 +50,6 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   )
 }
 
-import { VisitStorage } from '../visit-storage'
-
-// ... existing imports
-
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
   const { t } = useTranslation(gynecologyNamespace)

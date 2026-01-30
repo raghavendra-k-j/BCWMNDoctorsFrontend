@@ -1,10 +1,9 @@
-import { INITIAL_VISITS } from "./dummy-data";
 import type { VisitItem } from "./dummy-data";
 
 export class VisitStorage {
-  private static visits: VisitItem[] = [...INITIAL_VISITS];
+  private static visits: VisitItem[] = [];
 
-  private static nextId = 3;
+  private static nextId = 1;
 
   static getAll(): VisitItem[] {
     return [...this.visits];

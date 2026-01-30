@@ -1,8 +1,8 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
-import { 
-    DrugAllergiesService, 
+import {
+    DrugAllergiesService,
     type MedicalHistoryMasterItem,
     type MedicalHistoryDataPayload,
     type MedicalHistoryDataItem
@@ -37,15 +37,15 @@ export class DrugAllergiesStore {
     duplicateError: string = "";
     isLoading: boolean = false;
     loadError: string | null = null;
-    
-    patientId: number = 0;
+
+    patientId: string | number = ""; // ✅ Changed to string with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
     visitType: string = 'Drug';
-    
+
     editingRecordId: string | null = null;
-    
+
     private noDrugAllergiesEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
@@ -99,13 +99,13 @@ export class DrugAllergiesStore {
 
     private initializeAllergiesFromAPI(masterData: MedicalHistoryMasterItem[]) {
         this.noDrugAllergiesEntry = masterData.find(
-            item => item.name.toLowerCase() === "no drug allergies" || 
-                    item.name.toLowerCase() === "no known drug allergies"
+            item => item.name.toLowerCase() === "no drug allergies" ||
+                item.name.toLowerCase() === "no known drug allergies"
         ) || null;
 
         const actualAllergies = masterData.filter(
-            item => item.name.toLowerCase() !== "no drug allergies" && 
-                    item.name.toLowerCase() !== "no known drug allergies"
+            item => item.name.toLowerCase() !== "no drug allergies" &&
+                item.name.toLowerCase() !== "no known drug allergies"
         );
 
         const sortedData = [...actualAllergies].sort((a, b) => a.displayOrder - b.displayOrder);
@@ -126,7 +126,8 @@ export class DrugAllergiesStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
+        // ✅ Updated validation to check for empty string
+        if (!this.patientId || this.patientId === "") {
             logger.warn("[DrugAllergiesStore] Cannot load patient data: invalid patientId");
             return;
         }
@@ -140,20 +141,20 @@ export class DrugAllergiesStore {
         runInAction(() => {
             if (result.isData()) {
                 const patientData = result.getData();
-                
+
                 if (patientData.length > 0) {
                     const recordsMap = new Map<number, any[]>();
-                    
+
                     patientData.forEach(item => {
                         if (!recordsMap.has(item.medicalHistoryDataId)) {
                             recordsMap.set(item.medicalHistoryDataId, []);
                         }
                         recordsMap.get(item.medicalHistoryDataId)!.push(item);
                     });
-                    
+
                     this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
                         const firstItem = items[0];
-                        
+
                         return {
                             id: id.toString(),
                             date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
@@ -179,7 +180,7 @@ export class DrugAllergiesStore {
                                 })
                         };
                     });
-                    
+
                     logger.info("[DrugAllergiesStore] Loaded patient data from backend:", this.savedRecords.length, "records");
                 } else {
                     logger.info("[DrugAllergiesStore] No patient data found in backend");
@@ -195,7 +196,7 @@ export class DrugAllergiesStore {
     loadRecordForEditing(record: SavedDrugAllergies) {
         this.editingRecordId = record.id;
         this.hasDrugAllergies = record.hasDrugAllergies;
-        
+
         this.allergies.forEach(allergy => {
             allergy.status = "No";
             allergy.notes = "";
@@ -208,7 +209,7 @@ export class DrugAllergiesStore {
             const allergyIndex = this.allergies.findIndex(
                 a => a.medicalHistoryMasterId === savedAllergy.medicalHistoryMasterId
             );
-            
+
             if (allergyIndex !== -1) {
                 this.allergies[allergyIndex] = { ...savedAllergy };
             } else {
@@ -217,13 +218,13 @@ export class DrugAllergiesStore {
         });
 
         this.activeTab = "ADD";
-        
+
         logger.debug("[DrugAllergiesStore] Loaded record for editing:", record.id);
     }
 
     setHasDrugAllergies(value: boolean) {
         this.hasDrugAllergies = value;
-        
+
         if (value === false) {
             this.allergies.forEach(allergy => {
                 allergy.status = "No";
@@ -232,7 +233,7 @@ export class DrugAllergiesStore {
                 allergy.planOfManagement = "";
                 allergy.medicalHistoryDataId = undefined;
             });
-            
+
             this.newAllergenName = "";
             this.duplicateError = "";
         }
@@ -240,7 +241,7 @@ export class DrugAllergiesStore {
 
     updateAllergyStatus(index: number, status: "No" | "Yes") {
         this.allergies[index].status = status;
-        
+
         if (status === "No") {
             this.allergies[index].notes = "";
             this.allergies[index].isRisk = "No";
@@ -279,7 +280,7 @@ export class DrugAllergiesStore {
             }
 
             const isEditing = this.editingRecordId !== null;
-            
+
             const backendPayload: MedicalHistoryDataPayload[] = activeAllergies.map(a => ({
                 medicalHistoryDataId: a.medicalHistoryDataId || 0,
                 facilityId: this.facilityId,
@@ -336,12 +337,12 @@ export class DrugAllergiesStore {
                 this.loadError = null;
                 this.editingRecordId = null;
             });
-            
+
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
                 const mappedAllergies: AllergyEntry[] = saveResponse
                     .map((responseItem: any, index: number) => {
                         const originalAllergy = activeAllergies[index];
-                        
+
                         if (!originalAllergy) {
                             return null;
                         }
@@ -359,7 +360,7 @@ export class DrugAllergiesStore {
                         };
                     })
                     .filter((item): item is AllergyEntry => item !== null);
-                
+
                 if (mappedAllergies.length > 0) {
                     const savedRecord: SavedDrugAllergies = {
                         id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
@@ -367,7 +368,7 @@ export class DrugAllergiesStore {
                         hasDrugAllergies: true,
                         allergies: mappedAllergies
                     };
-                    
+
                     runInAction(() => {
                         if (isEditing && this.editingRecordId) {
                             const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
@@ -382,7 +383,7 @@ export class DrugAllergiesStore {
                     });
                 }
             }
-            
+
             runInAction(() => {
                 this.allergies.forEach(allergy => {
                     allergy.status = "No";
@@ -391,15 +392,15 @@ export class DrugAllergiesStore {
                     allergy.planOfManagement = "";
                     allergy.medicalHistoryDataId = undefined;
                 });
-                
+
                 this.newAllergenName = "";
                 this.duplicateError = "";
                 this.editingRecordId = null;
                 this.hasDrugAllergies = null;
-                
+
                 this.setActiveTab("LIST");
             });
-            
+
             return true;
 
         } catch (error) {
@@ -424,7 +425,7 @@ export class DrugAllergiesStore {
                 allergy.planOfManagement = "";
                 allergy.medicalHistoryDataId = undefined;
             });
-            
+
             this.newAllergenName = "";
             this.duplicateError = "";
             this.editingRecordId = null;
@@ -512,7 +513,7 @@ Return ONLY a valid JSON object with this structure:
 
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[DrugAllergiesStore] Received transcription data:", data);
-        
+
         const allergies = data.allergies as JsonObject | undefined;
         if (!allergies || typeof allergies !== 'object') {
             logger.warn("[DrugAllergiesStore] No allergies found in transcription data");
@@ -528,7 +529,7 @@ Return ONLY a valid JSON object with this structure:
                 const allergyIndex = this.allergies.findIndex(
                     a => a.allergen.toLowerCase() === allergenName.toLowerCase()
                 );
-                
+
                 if (allergyIndex === -1) {
                     logger.warn(`[DrugAllergiesStore] Unknown allergen: ${allergenName}`);
                     continue;
@@ -557,8 +558,8 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-        patientId: number, 
-        facilityId: number = 1, 
+        patientId: string | number, // ✅ Changed to support string
+        facilityId: number = 1,
         branchId: number = 0,
         visitId: number = 1,
         visitType: string = 'Drug'
@@ -568,8 +569,11 @@ Return ONLY a valid JSON object with this structure:
         this.branchId = branchId;
         this.visitId = visitId;
         this.visitType = visitType;
-        
-        await this.loadMasterData();
+
+        // Only load master data if not already loaded (preserves state for cached stores e.g. Gynae mode)
+        if (this.allergies.length === 0) {
+            await this.loadMasterData();
+        }
     }
 
     unmount() {

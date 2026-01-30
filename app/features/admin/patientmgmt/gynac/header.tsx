@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { FilterConsultationMode, FilterSeenBy } from "@/domain/common/models/gyanerecord";
-import { Observer } from "mobx-react-lite";
+import { facilityConfig } from "@/core/config/facility-config";
+import { Observer, observer } from "mobx-react-lite";
 import { useVisitListStore } from "./context";
 import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -11,7 +12,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { SearchInput } from "@/ui/components/search-input";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { Calendar, Filter, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList } from "lucide-react";
+import { Calendar, Filter, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList, Eye } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { useNavigate, useParams } from "react-router";
@@ -22,7 +23,7 @@ import {
   SquareTabList,
   SquareTabTrigger,
   SquareTabContent
-} from "@/ui/components/tabs";
+} from "@/ui/components/tabs/square-tab-withoutgap";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { medHistoryMenuItems } from "../med-history/menu/menu";
@@ -63,12 +64,6 @@ function VisitDetailsDisplay() {
           <span>{formatDate(store.visitDate.value)}</span>
         </div>
       )}
-
-
-
-
-
-
       {store.visitTime.value && (
         <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
           <Clock className="w-3.5 h-3.5" />
@@ -210,10 +205,10 @@ function FilterPopover({ includeSearch }: { includeSearch?: boolean }) {
 // ================= ADD/EDIT HEADER COMPONENT =================
 
 interface AddEditHeaderProps {
-  mode: "add" | "edit";
+  mode: "add" | "edit" | "view";
   patientId: string;
-  onBackClick?: () => void;  // Make it optional now
-  to?: string;                // Add the 'to' prop
+  onBackClick?: () => void;
+  to?: string;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   formId: string;
   submitButtonText?: string;
@@ -246,6 +241,7 @@ export function AddEditHeader({
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
+  const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
 
   // Handler to save Past History data to gynac store
@@ -271,7 +267,7 @@ export function AddEditHeader({
           <AdminPageCrumbSeparator />
           {/* Static Title: Add or Edit */}
           <AdminPageCrumb
-            title={mode === "add" ? t("header.add.visit") : t("actions.update")}
+            title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
             variant="active"
             icon={Calendar}
           />
@@ -286,7 +282,14 @@ export function AddEditHeader({
 
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-            type="submit"
+            type={activeTab === "medical-history" ? "button" : "submit"}
+            onClick={(e) => {
+              if (activeTab === "medical-history") {
+                // Manually trigger submit for medical history where we don't use a form tag
+                // to prevent inner buttons from submitting
+                onSubmit({ preventDefault: () => { } } as React.FormEvent<HTMLFormElement>);
+              }
+            }}
             form={formId}
             loading={isLoading}
             disabled={isLoading}
@@ -296,7 +299,7 @@ export function AddEditHeader({
 
       {/*  Tabs Section with White Background */}
       <div>
-        <SquareTab defaultValue="hopi" className="w-full">
+        <SquareTab value={activeTab} onValueChange={setActiveTab} className="w-full">
           <SquareTabList className="px-6 pt-4 bg-white">
             <SquareTabTrigger value="hopi">
               <FileText className="w-4 h-4 text-blue-500" />
@@ -414,11 +417,48 @@ export function AddEditHeader({
 
 // ================= MAIN HEADER COMPONENT =================
 
-export function Header() {
+interface HeaderProps {
+  mode?: 'admin' | 'patient';
+}
+
+export const Header = observer(function Header({ mode = 'admin' }: HeaderProps = {}) {
   const store = useVisitListStore();
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const { patientId } = useParams();
+
+  const isAdminMode = mode === 'admin';
+
+  // Helper to get view data for breadcrumbs
+  const visitNumber = store.viewData?.visitHeaderEntity?.visitId;
+  const visitDate = store.viewData?.visitHeaderEntity?.visitDate
+    ? dayjs(store.viewData.visitHeaderEntity.visitDate).format(facilityConfig.dateFormat)
+    : null;
+
+  // Handle Patient View Mode
+  if (mode === 'patient' && store.showViewPage) {
+    return (
+      <AdminPageHeaderBar>
+        <AdminTitleGroup>
+          <AdminPageCrumb
+            title={t("header.title")}
+            variant="inactive"
+            onClick={() => store.closeView()}
+            icon={Calendar}
+          />
+          <AdminPageCrumbSeparator />
+          <AdminPageCrumb
+            title={t("actions.view")}
+            variant="active"
+
+          />
+
+
+
+        </AdminTitleGroup>
+      </AdminPageHeaderBar>
+    );
+  }
 
   return (
     <AdminHeaderContainer>
@@ -444,17 +484,19 @@ export function Header() {
           }
         </Observer>
 
-        <Observer>
-          {() =>
-            store.isWomanActive ? (
-              <CreateButton
-                onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                text={t("header.add.visit")}
-                disabled={store.selectedItems.size > 0}
-              />
-            ) : null
-          }
-        </Observer>
+        {isAdminMode && (
+          <Observer>
+            {() =>
+              store.isWomanActive ? (
+                <CreateButton
+                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+                  text={t("header.add.visit")}
+                  disabled={store.selectedItems.size > 0}
+                />
+              ) : null
+            }
+          </Observer>
+        )}
       </div>
 
       <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
@@ -466,17 +508,19 @@ export function Header() {
 
         <div className="flex items-center gap-2 w-full">
           <FilterPopover includeSearch />
-          <Observer>
-            {() =>
-              store.isWomanActive ? (
-                <CreateButton
-                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                  text="Add"
-                  disabled={store.selectedItems.size > 0}
-                />
-              ) : null
-            }
-          </Observer>
+          {isAdminMode && (
+            <Observer>
+              {() =>
+                store.isWomanActive ? (
+                  <CreateButton
+                    onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+                    text="Add"
+                    disabled={store.selectedItems.size > 0}
+                  />
+                ) : null
+              }
+            </Observer>
+          )}
         </div>
 
         <Observer>
@@ -492,4 +536,4 @@ export function Header() {
       </div>
     </AdminHeaderContainer>
   );
-}
+});

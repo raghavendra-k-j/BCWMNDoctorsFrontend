@@ -28,5 +28,6 @@ export const GynacMedicalHistorySaveContext = createContext<GynacMedicalHistoryS
 
 export const useGynacMedicalHistorySave = () => {
     const context = useContext(GynacMedicalHistorySaveContext);
-    return context; // Can be null if not in GYNAE context
+    return context;
+    // Can be null if not in GYNAE context
 };

@@ -45,7 +45,10 @@ export const VisitHeaderReqSchema = z.object({
     visitDate: z.string().nullish(),
     visitTime: z.string().nullish(),
     advice: z.string().nullish(),
-    followUpDate: z.string().nullish()
+    followUpDate: z.string().nullish(),
+    doctorPrivateNotes: z.string().nullish(),
+    followUpMode: z.string().nullish(),
+    followUpInstructions: z.string().nullish()
 });
 export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;
 
@@ -140,7 +143,7 @@ export const DiagnosisFollowUpReqSchema = z.object({
     visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
-    initialOrigin: z.boolean().optional(),
+    initialOrigin: z.string().nullish(),
     diagnosisStatus: z.string().nullish(),
     treatment: z.string().nullish(),
     notes: z.string().nullish()
@@ -235,7 +238,10 @@ export const VisitDetailsResponseSchema = z.object({
         visitTime: z.string().nullish(),
         followUpDate: z.string().nullish(),
         advice: z.string().nullish(),
-        doctorName: z.string().nullish()
+        doctorName: z.string().nullish(),
+        doctorPrivateNotes: z.string().nullish(),
+        followUpMode: z.string().nullish(),
+        followUpInstruction: z.string().nullish()
     }).nullish(),
 
     diagnosisEntityList: z.array(z.object({
@@ -243,6 +249,7 @@ export const VisitDetailsResponseSchema = z.object({
         patientId: z.string().nullish(),
         visitId: z.number(),
         icdCode: z.string().nullish(),
+        diagnosisName: z.string().nullish(),
         diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
         diagnosisTreatment: z.string().nullish(),
         diagnosisFinalStatus: z.string().nullish(),
@@ -257,6 +264,7 @@ export const VisitDetailsResponseSchema = z.object({
         visitDiagnosisId: z.number(),
         visitId: z.number(),
         initialOrigin: z.boolean().nullish(),
+        diagnosisName: z.string().nullish(),
         diagnosisStatus: z.string().nullish(),
         treatment: z.string().nullish(),
         notes: z.string().nullish()
@@ -347,3 +355,66 @@ export const PatientDetailsSchema = z.object({
 }).passthrough();
 
 export type PatientDetails = z.infer<typeof PatientDetailsSchema>;
+
+// Previous Diagnosis Item Schema
+export const PreviousDiagnosisItemSchema = z.object({
+    visitDiagnosisId: z.number(),
+    patientId: z.string().nullish(),
+    visitId: z.number(),
+    visitType: z.string().nullish(),
+    icdCode: z.string().nullish(),
+    diagnosisName: z.string().nullish(),
+    diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
+    diagnosisTreatment: z.string().nullish(),
+    diagnosisFinalStatus: z.string().nullish(), // ACTIVE, RESOLVED, etc.
+    diagnosisFinalVisitId: z.number().nullish(),
+    diagnosisResolvedDate: z.string().nullish(),
+    notes: z.string().nullish(),
+    createdBy: z.string().nullish(),
+    createdAt: z.string().nullish(),
+    updatedBy: z.string().nullish(),
+    updatedAt: z.string().nullish()
+});
+
+export type PreviousDiagnosisItem = z.infer<typeof PreviousDiagnosisItemSchema>;
+
+// Previous Diagnosis Response Schema (array of diagnosis items)
+export const PreviousDiagnosisResponseSchema = z.array(PreviousDiagnosisItemSchema);
+
+// Diagnosis Flow Schema
+export const DiagnosisFlowItemSchema = z.object({
+    visitDiagnosisId: z.number(),
+    patientId: z.string().nullish(),
+    visitId: z.number(),
+    visitType: z.string().nullish(),
+    diagnosisName: z.string().nullish(),
+    icdCode: z.string().nullish(),
+    diagnosisInitialStatus: z.string().nullish(),
+    diagnosisTreatment: z.string().nullish(),
+    diagnosisFinalStatus: z.string().nullish(),
+    diagnosisFinalVisitId: z.number().nullish(),
+    diagnosisResolvedDate: z.string().nullish(),
+    notes: z.string().nullish(),
+    createdBy: z.custom<any>(), // Allow any type for now as schema says 0 but potentially string
+    createdAt: z.string().nullish(),
+    updatedBy: z.custom<any>(),
+    updatedAt: z.string().nullish(),
+    followUps: z.array(z.object({
+        diagnosisFollowupId: z.number().optional(),
+        patientId: z.string().optional(),
+        visitDiagnosisId: z.number().optional(),
+        visitId: z.number().optional(),
+        initialOrigin: z.string().nullish(),
+        diagnosisStatus: z.string().nullish(),
+        treatment: z.string().nullish(),
+        notes: z.string().nullish()
+    })).optional()
+});
+
+export type DiagnosisFlowItem = z.infer<typeof DiagnosisFlowItemSchema>;
+
+export const DiagnosisFlowResponseSchema = z.array(DiagnosisFlowItemSchema);
+
+export type DiagnosisFlowResponse = z.infer<typeof DiagnosisFlowResponseSchema>;
+
+export type PreviousDiagnosisResponse = z.infer<typeof PreviousDiagnosisResponseSchema>;

@@ -4,13 +4,18 @@ import type { VisitDetailsResponse, PatientDetails } from "../api/model-schema";
 export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDetails: PatientDetails | null, printDateTime: string, printDateFull: string, currentUserFullName: string) {
     const formatDate = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD-MM-YY');
+        return dayjs(dateString).format('DD-MM-YYYY');
     };
 
     const formatTiming = (timing: string | null | undefined): string => {
         if (!timing) return '-';
         return timing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     };
+    const formatFollowUpMode = (timing: string | null | undefined): string => {
+        if (!timing) return '-';
+        return timing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    };
+
 
     // Format patient details
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
@@ -48,7 +53,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
             <!-- Header -->
             <div class="flex justify-between items-start mb-8">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900 uppercase tracking-tight">Medical Visit Summary</h1>
+                    <h1 class="text-2xl font-bold text-gray-900 uppercase tracking-tight">Gynaecology Visit Summary</h1>
                     <div class="text-xs text-gray-500 mt-1">Record ID: ${recordId}</div>
                     <div class="text-xs text-gray-500">Report Generated: ${printDateTime}</div>
                 </div>
@@ -154,8 +159,14 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
             <!-- Follow-up -->
             <div class="mb-12">
-                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up</div>
+                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up</div>        
                 <div class="text-sm font-bold text-gray-900">Recommended Date: ${header?.followUpDate ? formatDate(header.followUpDate) : '-'}</div>
+                <div class="text-sm font-bold text-gray-900">
+  followUpMode: ${formatFollowUpMode(header?.followUpMode)}
+</div>
+
+                               
+                                                <div class="text-sm font-bold text-gray">followUpInstructions: ${header?.followUpInstruction ? (header.followUpInstruction) : '-'}</div>
             </div>
 
             <hr class="border-gray-800 mb-6">
@@ -167,7 +178,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                     DIGITAL REPORT ID: ${recordId.replace('#', '')}
                 </div>
                 <div class="text-right">
-                    <div class="text-sm font-bold text-gray-900">Dr. Sarah Jenkins</div>
+                    <div class="text-sm font-bold text-gray-900">${seenBy}</div>
                     <div class="text-[10px] text-gray-500">Senior Consultant Physician, MD</div>
                 </div>
             </div>

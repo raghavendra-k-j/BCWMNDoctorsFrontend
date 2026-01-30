@@ -25,7 +25,7 @@ const FamilyHistoryContent = observer(() => {
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async () => {
+    const handleSave = async (isAuto = false) => {
         // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
             // Collect the active conditions data
@@ -64,7 +64,9 @@ const FamilyHistoryContent = observer(() => {
 
             // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
-            successToast("Family History data saved to GYNAE visit");
+            if (!isAuto) {
+                successToast("Family History data saved to GYNAE visit");
+            }
             return;
         }
 
@@ -76,10 +78,21 @@ const FamilyHistoryContent = observer(() => {
         }
     };
 
-    // ✅ NEW: Handle editing a record
+    // ✅ Handle editing a record
     const handleEditRecord = (record: SavedFamilyHistory) => {
         store.loadRecordForEditing(record);
     };
+
+    // Auto-sync data to GynacStore when changes occur
+    useEffect(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
+            // Using a small timeout to debounce slightly and ensure render cycle completes
+            const timer = setTimeout(() => {
+                handleSave(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    });
 
     if (store.isLoading) {
         return (
@@ -150,7 +163,7 @@ const FamilyHistoryContent = observer(() => {
             <div className="flex-1 overflow-auto">
                 {store.activeTab === "ADD" && (
                     <div>
-                        {/* ✅ UPDATED: Show editing indicator or Yes/No question */}
+                        {/* ✅ Show editing indicator or Yes/No question */}
                         {store.editingRecordId ? (
                             // ✅ Editing Mode - Show record date
                             <div className="sticky top-0 z-10 bg-purple-50 border-b-2 border-purple-200 px-6 py-4">
@@ -214,14 +227,14 @@ const FamilyHistoryContent = observer(() => {
                         )}
 
                         {(store.hasFamilyHistory === true || store.editingRecordId) && (
-                            <ConditionTable onSave={handleSave} />
+                            <ConditionTable onSave={() => handleSave(false)} />
                         )}
                     </div>
                 )}
 
                 {store.activeTab === "LIST" && (
                     <div className="p-6">
-                        {/* ✅ UPDATED: Pass both onViewRecord and onEditRecord */}
+                        {/* ✅ Pass both onViewRecord and onEditRecord */}
                         <RecordsList
                             onViewRecord={setSelectedRecordForView}
                             onEditRecord={handleEditRecord}
@@ -252,33 +265,44 @@ const FamilyHistoryContent = observer(() => {
     );
 });
 
+const gynacFamilyStoreCache = new Map<string, FamilyHistoryStore>();
+
 export default function FamilyHistoryView() {
-    const store = useMemo(() => new FamilyHistoryStore(), []);
-    const { registerForm } = useGlobalTranscriber();
     const { patientId } = useParams();
+    const patientVisitContext = useOptPatientVisitContext();
+
+    const store = useMemo(() => {
+        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
+            const key = `gynac_family_${patientId}`;
+            if (!gynacFamilyStoreCache.has(key)) {
+                gynacFamilyStoreCache.set(key, new FamilyHistoryStore());
+            }
+            return gynacFamilyStoreCache.get(key)!;
+        }
+        return new FamilyHistoryStore();
+    }, [patientVisitContext?.visitType, patientId]);
+
+    const { registerForm } = useGlobalTranscriber();
 
     useEffect(() => {
         if (patientId) {
-            const patientIdNum = parseInt(patientId, 10);
-
-            // ✅ TODO: Get from auth context if available
+            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
+            logger.info('✅ Loading family history for patient:', patientId);
 
-
-            if (isNaN(patientIdNum) || patientIdNum === 0) {
-                console.error('❌ Invalid patient ID:', patientId);
-                return;
-            }
-
-            store.mount(patientIdNum, facilityId, branchId);
+            store.mount(patientId, facilityId, branchId);
         } else {
             console.error('❌ No patient ID in URL!');
         }
 
-        return () => store.unmount();
-    }, [store, patientId]);
+        return () => {
+            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
+                store.unmount();
+            }
+        };
+    }, [store, patientId, patientVisitContext?.visitType]);
 
     useEffect(() => {
         logger.debug("[FamilyHistory] Registering form with transcriber");
