@@ -21,11 +21,11 @@ import {
 // ============ FETCH APPOINTMENT DETAILS ============
 
 export async function fetchAppointmentDetails(
-    patientId: number
+    patientId: string
 ): Promise<ResEither<AppError, AppointmentData>> {
     try {
         logger.info("Fetching appointment details", { patientId });
-        
+
         // Fetch appointment data
         const appointmentResponse = await api.client.get(
             fetchAppointmentDetailsEndpoint(patientId),
@@ -35,12 +35,12 @@ export async function fetchAppointmentDetails(
                 }
             }
         );
-        
+
         logger.info("Raw appointment API response:", appointmentResponse.data);
-        
+
         // Parse appointment response
         const appointmentData = AppointmentApiResponseSchema.parse(appointmentResponse.data);
-        
+
         // Fetch patient reports using appointmentId
         let reports: Array<{
             id: number;
@@ -60,7 +60,7 @@ export async function fetchAppointmentDetails(
                         }
                     }
                 );
-                
+
                 logger.info("Raw reports API response:", reportsResponse.data);
                 reports = parsePatientReports(reportsResponse.data);
             } catch (reportsError) {
@@ -68,15 +68,15 @@ export async function fetchAppointmentDetails(
                 logger.warn("Failed to fetch patient reports", { error: reportsError });
             }
         }
-        
+
         // Transform to AppointmentData format
         const transformedData = parseAppointmentResponse(appointmentData, reports);
-        
-        logger.info("Appointment details fetched successfully", { 
+
+        logger.info("Appointment details fetched successfully", {
             appointmentId: transformedData.appointmentId,
-            reportsCount: transformedData.attachedReports.length 
+            reportsCount: transformedData.attachedReports.length
         });
-        
+
         return ResEither.data(transformedData);
     } catch (error) {
         logger.error("Error fetching appointment details:", error);
@@ -105,7 +105,7 @@ export async function fetchPatientReportsOnly(
 }>>> {
     try {
         logger.info("Fetching patient reports", { appointmentId });
-        
+
         const response = await api.client.get(
             fetchPatientReportsEndpoint(appointmentId),
             {
@@ -114,9 +114,9 @@ export async function fetchPatientReportsOnly(
                 }
             }
         );
-        
+
         logger.info("Raw reports API response:", response.data);
-        
+
         const reports = parsePatientReports(response.data);
         const transformedReports = reports.map(report => ({
             id: report.id,
@@ -126,11 +126,11 @@ export async function fetchPatientReportsOnly(
             facilityName: 'Patient Uploaded',
             reportDoneAt: report.uploadDate ? formatDate(new Date(report.uploadDate)) : 'N/A',
         }));
-        
-        logger.info("Patient reports fetched successfully", { 
-            count: transformedReports.length 
+
+        logger.info("Patient reports fetched successfully", {
+            count: transformedReports.length
         });
-        
+
         return ResEither.data(transformedReports);
     } catch (error) {
         logger.error("Error fetching patient reports:", error);

@@ -7,7 +7,7 @@ import { Drawer, DrawerContent } from "@/ui/components/drawer";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import clsx from "clsx";
-import { Calendar, CalendarPlus, FileText, FlaskConical, HelpCircle, User, X } from "lucide-react";
+import { Calendar, CalendarPlus, FileText, FlaskConical, HelpCircle, History, User, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,7 @@ function PatientMenuList() {
             <NavLinkItem to="/patient/new-appointment" label="New Appointment" icon={CalendarPlus} />
             <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
             <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
-            <NavLinkItem to="/patient/consultation-form" label="Visit History" icon={FileText} />
+            <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
             <NavLinkItem to="/patient/gynaecology-records" label="Gynaecology Records" icon={FileText} />
             <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
         </div>

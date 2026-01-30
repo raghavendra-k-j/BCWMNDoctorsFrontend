@@ -17,12 +17,12 @@ import {
 // ============ FETCH LAST VISIT STATUS ============
 
 export async function fetchLastVisit(
-    patientId: number,
+    patientId: string,
     visitId: number
 ): Promise<ResEither<AppError, LastVisitData>> {
     try {
         logger.info("Fetching last visit status", { patientId, visitId });
-        
+
         const response = await api.client.get(
             fetchLastVisitEndpoint(patientId, visitId),
             {
@@ -31,13 +31,13 @@ export async function fetchLastVisit(
                 }
             }
         );
-        
+
         logger.info("Raw last visit API response:", response.data);
-        
+
         // Parse and transform the API response
         const apiResponse = LastVisitApiResponseSchema.parse(response.data);
         const lastVisitData = parseLastVisitResponse(apiResponse);
-        
+
         logger.info("Last visit fetched successfully", { visitId: lastVisitData.visitId });
         return ResEither.data(lastVisitData);
     } catch (error) {

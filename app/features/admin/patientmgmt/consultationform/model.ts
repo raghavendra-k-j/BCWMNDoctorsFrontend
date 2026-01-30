@@ -11,7 +11,7 @@ export const PrescriptionApiSchema = z.object({
     presscriptionId: z.number().optional().nullable(), // Note: API has typo "presscription"
     branchId: z.number().optional().nullable(),
     doctorId: z.number().optional().nullable(),
-    patientId: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : undefined),
     visitId: z.number().optional().nullable(),
     noteId: z.number().optional().nullable(),
     medName: z.string().nullable().default("").transform(val => val ?? ""),
@@ -26,7 +26,7 @@ export const PrescriptionApiSchema = z.object({
     id: data.presscriptionId ?? undefined,
     patientId: data.patientId ?? undefined,
     doctorId: data.doctorId ?? undefined,
-    noteId: data.noteId ?? undefined, 
+    noteId: data.noteId ?? undefined,
     visitDate: undefined,
     medName: data.medName,
     medIntakeTiming: data.medIntakeTiming ?? "", //  medIntakeTiming
@@ -39,7 +39,7 @@ export const PrescriptionApiSchema = z.object({
 
 export const PrescriptionDataSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional().transform(val => val ? String(val) : undefined),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
     visitDate: z.string().optional().nullable(),
@@ -65,7 +65,7 @@ export const InvestigationApiSchema = z.object({
     investigationId: z.number().optional().nullable(),
     branchId: z.number().optional().nullable(),
     doctorId: z.number().optional().nullable(),
-    patientId: z.number().optional().nullable(),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : undefined),
     visitId: z.number().optional().nullable(),
     visitType: z.string().optional().nullable(),
     noteId: z.number().optional().nullable(),
@@ -91,7 +91,7 @@ export const InvestigationApiSchema = z.object({
 
 export const InvestigationDataSchema = z.object({
     id: z.number().optional(),
-    patientId: z.number().optional(),
+    patientId: z.union([z.string(), z.number()]).optional().transform(val => val ? String(val) : undefined),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
     prescribedAt: z.string().optional().nullable(),
@@ -111,7 +111,7 @@ export const ConsultationRecordSchema = z.object({
     visitId: z.number().optional().nullable().transform(val => val ?? 0),
     appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
     visitCategory: z.string().default("").nullable().transform(val => val ?? ""),
-    patientId: z.number().optional().nullable().transform(val => val ?? 0),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
     doctorId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorName: z.string().optional().nullable(),
     visitDate: z.string().default("").nullable().transform(val => val ?? ""),
@@ -159,7 +159,7 @@ export const ConsultationDetailResponseSchema = z.object({
         appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
         visitCategory: z.string().nullable().default("").transform(val => val ?? ""),
         // visitCategory: z.string().optional().nullable(),
-        patientId: z.number().optional().nullable().transform(val => val ?? 0),
+        patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
         pregnancyId: z.number().optional().nullable(),
         doctorId: z.number().optional().nullable().transform(val => val ?? 0),
         visitPatientStatus: z.string().optional().nullable(),
@@ -190,7 +190,7 @@ export type ConsultationDetailResponse = z.infer<typeof ConsultationDetailRespon
  */
 export function parseConsultationDetail(apiResponse: ConsultationDetailResponse): ConsultationRecord {
     const entity = apiResponse.visitHistoryEntity;
-    
+
     return {
         visitHistoryId: entity.id || entity.visitHistoryId || 0,
         visitId: entity.visitId,
@@ -228,12 +228,12 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
             return content.map(item => ConsultationRecordSchema.parse(item));
         }
     }
-    
+
     // Handle direct array response
     if (Array.isArray(apiResponse)) {
         return apiResponse.map(item => ConsultationRecordSchema.parse(item));
     }
-    
+
     // Handle single object response (wrap in array)
     return [ConsultationRecordSchema.parse(apiResponse)];
 }
@@ -245,7 +245,7 @@ export interface CreateConsultationRequest {
     visitId: number;
     appointmentId: number | null;
     visitCategory: string;
-    patientId: number;
+    patientId: string;
     doctorId: number;
     visitDate: string;
     symptoms: string;
