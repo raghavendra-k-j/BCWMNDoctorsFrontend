@@ -3,7 +3,6 @@ import { createContext, useContext } from "react";
 import { AppError } from "@/core/error/app-error";
 import { DataState } from "@/ui/utils/data-state";
 import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
-import { getFacilityDetailsById } from "@/domain/facilitymgmt/services/facility-service";
 
 export class FacilityViewStore {
     facilityId: string = "";

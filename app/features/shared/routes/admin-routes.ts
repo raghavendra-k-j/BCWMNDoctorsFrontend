@@ -109,19 +109,27 @@ export const adminInventoryListRoute = "/admin/notifications-settings/usecase-li
 export const adminMasterMedicalHistoryRoute = "/admin/master-data/medical-history";
 //#endregion
 
-//#region Admin Routes
-export const adminFacilitySettings = "/admin/facility-settings";
+//#region Facility Administration Routes
+export const adminConfigurationsRoute = "/admin/configurations";
+export const adminFacilitySettingsRoute = "/admin/facility-settings";
+export const adminFacilityUnavailabilityRoute = "/admin/facility-unavailability";
+//#endregion
 
-export const adminFacilityUnavailability = "/admin/facility-unavailability";
-export const adminConfigurations = "/admin/configurations";
+//#region Facility Management Routes
+export const adminFacilityListRoute = "/admin/facilities";
+export const adminFacilityCreateRoute = "/admin/facilities/new";
+export const adminFacilityEditRoute = "/admin/facilities/:facilityId/edit";
+//#endregion
 
-export const facilitySettings = "/admin/new-facility";
-export const allFacilities = "/admin/all-facilities";
-export const facilityUpdate = "/admin/facility-update/:facilityId";
-export const facilityView = (facilityId: string) => `/admin/facility-view/${facilityId}`;
+//#region Branch Management Routes (Global)
+export const adminBranchListRoute = "/admin/branches";
+export const adminBranchCreateRoute = "/admin/branches/new";
+export const adminBranchEditRoute = "/admin/branches/:branchId/edit";
+//#endregion
 
-export const createBranch = (facilityId: string) => `/admin/create-branch/${facilityId}`;
-export const branchList = (facilityId: string) => `/admin/branch-list/${facilityId}`;
-export const branchUpdate = (facilityId: string, branchId: string) => `/admin/branch-update/${facilityId}/${branchId}`;
-export const branchView = (facilityId: string, branchId: string) => `/admin/branch-view/${facilityId}/${branchId}`;
+//#region Branch Management Routes (Facility Context)
+export const adminFacilityBranchListRoute = "/admin/facilities/:facilityId/branches";
+export const adminFacilityBranchCreateRoute = "/admin/facilities/:facilityId/branches/new";
+export const adminFacilityBranchEditRoute = "/admin/facilities/:facilityId/branches/:branchId/edit";
+//#endregion
 

@@ -3,8 +3,6 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
 import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
-import { FacilityUpdateReqSchema } from "@/domain/facilitymgmt/models/facility-upsert-models";
-import { getFacilityDetailsById, getFacilityTypeOptions, updateFacilityDetails, uploadFacilityLogo } from "@/domain/facilitymgmt/services/facility-service";
 import type { SessionStore } from "@/features/session/store";
 import { facilityMgmtNamespace } from "@/i18n/namespaces";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";

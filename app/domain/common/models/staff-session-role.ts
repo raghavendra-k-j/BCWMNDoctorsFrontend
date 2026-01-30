@@ -34,6 +34,10 @@ export class StaffSessionRole {
         return this.permissions.includes(id);
     }
 
+    isSuperAdmin(): boolean {
+        return true;
+    }
+
     static fromJson(json: unknown): StaffSessionRole {
         const parsed = StaffSessionRoleJsonSchema.parse(json);
         return new StaffSessionRole({

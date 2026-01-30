@@ -1,99 +1,121 @@
 {
+  "facilityListPage": {
+    "pageTitle": "Facilities",
+    "searchPlaceholder": "Search by facility name",
+    "noDataDescription": "No facilities found. Create your first facility to get started.",
+    "noResultsDescription": "No facilities match your search criteria. Try adjusting your search terms."
+  },
+  "facilityListTable": {
+    "id": "ID",
+    "name": "Name",
+    "status": "Status",
+    "createdAt": "Created At"
+  },
   "actions": {
-    "create": "Add Facility"
+    "createFacility": "New Facility",
+    "createBranch": "New Branch",
+    "viewBranches": "View Branches"
+  },
+  "branchListPage": {
+    "pageTitle": "Branches",
+    "searchPlaceholder": "Search by name, city...",
+    "noDataDescription": "No branches found for this facility.",
+    "noResultsDescription": "No branches match your search criteria."
+  },
+  "branchListTable": {
+    "id": "ID",
+    "name": "Name",
+    "contactNumber": "Contact",
+    "status": "Status",
+    "createdAt": "Created At"
+  },
+  "branchFields": {
+    "name": {
+      "label": "Branch Name",
+      "placeholder": "Enter branch name"
+    },
+    "type": {
+      "label": "Branch Type",
+      "placeholder": "Select branch type"
+    }
+  },
+  "branchUpsert": {
+    "createTitle": "New Branch",
+    "editTitle": "Edit Branch",
+    "pageBreadcrumbs": {
+      "allBranches": "All Branches",
+      "edit": "Edit Branch Details"
+    },
+    "sectionGeneral": "General",
+    "sectionAddress": "Address",
+    "actionSave": "Save Changes",
+    "actionCreateBranch": "Create Branch",
+    "messages": {
+      "creating": "Creating branch...",
+      "created": "Branch created successfully",
+      "updating": "Updating branch...",
+      "updated": "Branch updated successfully",
+      "logoUploading": "Uploading logo...",
+      "logoUploaded": "Logo uploaded successfully",
+      "logoRemoving": "Removing logo...",
+      "logoRemoved": "Logo removed successfully",
+      "logoUploadFailed": "Branch created, but logo upload failed. Please try again on the edit page."
+    }
   },
   "facilitySettings": {
-    "title": "Facility Settings",
-    "branchTitle":"All Branches",
-    "titlelist":"All Facilities",
-    "fields": {
-      "name": {
-        "label": "Facility Name",
-        "placeholder": "Enter facility name",
-        "branchlabel":"Branch Name",
-        "branchplaceholder":"Enter branch name"
-      },
-      "type": {
-        "label": "Facility Type",
-        "placeholder": "Select facility type",
-        "branchtype":"Branch type",
-        "branchplaceholder":"Select branch type"
-      },
-      "phone": {
-        "label": "Phone",
-        "placeholder": "Enter phone number"
-      },
-      "email": {
-        "label": "Email",
-        "placeholder": "Email address"
-      },
-      "website": {
-        "label": "Website",
-        "placeholder": "Website URL"
-      },
-      "teleconsultation": {
-        "label": "Teleconsultation Phone",
-        "placeholder": "Enter teleconsultation phone number"
-      },
-      "address1": {
-        "label": "Address Line 1",
-        "placeholder": "Flat/house number, building/apartment name"
-      },
-      "address2": {
-        "label": "Address Line 2",
-        "placeholder": "Area, street, village, landmark"
-      },
-      "status": {
-        "label": "Status",
-        "active": "Active",
-        "inactive": "Inactive"
-      },
-      "city": {
-        "label": "City",
-        "placeholder": "City or town"
-      },
-      "state": {
-        "label": "State",
-        "placeholder": "State or Union Territory"
-      },
-      "country": {
-        "label": "Country",
-        "placeholder": "Country"
-      },
-      "pincode": {
-        "label": "PIN Code",
-        "placeholder": "PIN code"
-      }
+    "title": "Facility Settings"
+  },
+  "facilityUpsert": {
+    "editTitle": "Edit Facility",
+    "actionSave": "Save Changes",
+    "pageBreadcrumbs": {
+      "allFacilities": "All Facilities",
+      "edit": "Edit Facility Details"
     },
-    "sections": {
-      "general": "General",
-      "address": "Address"
-    },
-    "logo": {
-      "label": "Logo",
-      "upload": {
-        "title": "Upload logo",
-        "placeholder": "Drag and drop or click to browse",
-        "loading": "Uploading logo...",
-        "success": "Logo uploaded successfully",
-        "error": "Logo upload failed"
-      },
-      "actions": {
-        "change": "Change",
-        "remove": "Remove"
-      },
-      "extensions": "JPG, PNG, JPEG",
-      "maxSize": "Max 5MB"
-    },
-    "status": {
-      "save": {
-        "loading": "Saving facility settings...",
-        "success": "Facility settings saved successfully"
-      },
-      "remove": {
-        "loading": "Removing logo...",
-        "success": "Logo removed successfully"
-      }
+    "sectionGeneral": "General",
+    "sectionAddress": "Address",
+    "messages": {
+      "updating": "Saving facility settings...",
+      "updated": "Facility settings saved successfully",
+      "logoUploading": "Uploading logo...",
+      "logoUploaded": "Logo uploaded successfully",
+      "logoRemoving": "Removing logo...",
+      "logoRemoved": "Logo removed successfully",
+      "logoUploadFailed": "Facility saved, but logo upload failed. Please try again."
     }
+  },
+  "facilityFields": {
+    "name": {
+      "label": "Facility Name",
+      "placeholder": "Enter facility name"
+    },
+    "brandName": {
+      "label": "Brand Name",
+      "placeholder": "Enter brand name"
+    },
+    "type": {
+      "label": "Facility Type",
+      "placeholder": "Select facility type"
+    },
+    "abbrevation": {
+      "label": "Abbreviation",
+      "placeholder": "Enter abbreviation"
+    },
+    "printableName": {
+      "label": "Printable Name",
+      "placeholder": "Enter printable name"
+    },
+    "teleconsultationPhone": {
+      "label": "Teleconsultation Phone",
+      "placeholder": "Enter teleconsultation phone number"
+    }
+  },
+  "uploadLogo": {
+    "placeholder": "Drag and drop or <1>click here</1> to upload",
+    "supportedFormats": "Supports {{extensions}}",
+    "maxSize": "up to {{size}}",
+    "change": "Change",
+    "remove": "Remove",
+    "pending": "Pending upload"
   }
 }

@@ -246,31 +246,25 @@ const adminNotificationRoutes = [
 ];
 
 const adminFacilityRoutes = [
-  route("facility-settings", "./features/admin/facilitymgmt/settings/page.tsx"),
-  route("new-facility", "./features/admin/facility-settings/page.tsx"),
-  route(
-    "all-facilities",
-    "./features/admin/facility-settings/facilities-list/page.tsx",
-  ),
-  route(
-    "facility-unavailability",
-    "./features/admin/facility-unavailability/page.tsx",
-  ),
-  route(
-    "facility-update/:facilityId",
-    "./features/admin/facility-settings/facility-update/page.tsx",
-  ),
-  route(
-    "facility-view/:facilityId",
-    "./features/admin/facility-settings/facility-view/page.tsx",
-  ),
+  route("facility-settings", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-settings" }),
+  route("facilities", "./features/admin/facilitymgmt/list/page.tsx", { id: "facility-list" }),
+  route("facilities/new", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-new" }),
+  route("facilities/:facilityId/edit", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-edit" }),
+  route("facility-unavailability","./features/admin/facility-unavailability/page.tsx"),
 ];
+
+//#region Admin Branch Management Routes
+// Code Review: COMPLETED
 const adminBranchRoutes = [
-    route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
-    route("branch-list/:facilityId", "./features/admin/branch-settings/branch-list/page.tsx"),
-    route("branch-update/:facilityId/:branchId", "./features/admin/branch-settings/update/page.tsx"),
-    route("branch-view/:facilityId/:branchId", "./features/admin/branch-settings/view/page.tsx"),
+    route("facilities/:facilityId/branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-id-branches-list" }),
+    route("facilities/:facilityId/branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-new" }),
+    route("facilities/:facilityId/branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-edit" }),
+    route("branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-branches-list" }),
+    route("branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-new" }),
+    route("branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-edit" }),
 ]
+//#endregion
+
 const adminMasterDataRoutes = [
   route(
     "master-data/medical-history",

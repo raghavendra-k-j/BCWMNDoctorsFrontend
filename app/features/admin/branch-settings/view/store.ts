@@ -2,8 +2,6 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { AppError } from "@/core/error/app-error";
 import { DataState } from "@/ui/utils/data-state";
-import { getBranchById } from "@/domain/branch-management/services/facility-service";
-import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
 import { branchUpdate } from "@/features/shared/routes/admin-routes";
 import type { NavigateFunction } from "react-router";
 

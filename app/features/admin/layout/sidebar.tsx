@@ -3,39 +3,42 @@
  */
 
 import { Permissions } from "@/domain/auth/models/permissions";
+import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 import { useSessionStore } from "@/features/session/context";
+import {
+    canCreatePatient,
+    canCreateStaff,
+    canManageAllFacilities,
+    canViewAppConfiguration,
+    canViewBranch,
+    canViewFacility,
+    canViewPatient,
+    canViewRole,
+    canViewStaff,
+    canViewFacilityUnavailability
+} from "@/features/shared/permissions/common-permissions";
+import { canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
 import {
     adminAppointmentsCalendarRoute,
     adminAppointmentsListRoute,
-    adminConfigurations,
+    adminBranchListRoute,
+    adminConfigurationsRoute,
     adminDoctorListRoute,
-    adminFacilitySettings,
-    adminFacilityUnavailability,
+    adminFacilityListRoute,
+    adminFacilitySettingsRoute,
+    adminFacilityUnavailabilityRoute,
     adminHomeRoute,
-    adminInventoryListRoute,
     adminMasterMedicalHistoryRoute,
     adminNewAppointmentRoute,
     adminNewPatientRoute,
-    adminNotificationsEmailConfigRoute,
-    adminNotificationsEmailTemplatesRoute,
-    adminNotificationsmsConfigRoute,
-    adminNotificationSmsTemplatesRoute,
-    adminNotificationswhattsappConfigRoute,
-    adminNotificationswhattsappTemplatesRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
-    adminStaffsListRoute,
-    allFacilities,
-    branchList,
-    createBranch,
-    facilitySettings
+    adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
-import { facilityConfig } from "@/core/config/facility-config";
 import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
 import {
-    Bell,
     Briefcase,
     Building,
     Building2,
@@ -45,18 +48,14 @@ import {
     CalendarX,
     History,
     Home,
-    Mail,
-    MessageCircle,
-    MessageSquare,
+    Hospital,
     PanelLeft,
     PanelLeftClose,
-    Settings,
-    Settings2,
     ShieldCheck,
     Sliders,
     Stethoscope,
     UserPlus,
-    UsersRound,
+    UsersRound
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -66,30 +65,16 @@ import "./styles.css";
 
 
 type IconColorKey =
-    | "home" | "newAppointment" | "allAppointments" | "calendar"
-    | "newPatient" | "allPatients" | "staff" | "doctor"
-    | "role" | "settings" | "facilityUnavailability" | "config"
-    | "medicalHistory" | "notifications" | "email" | "whatsapp" | "sms"
+    | "home" | "appointments" | "patients" | "staff"
+    | "administration"
     | "default";
 
 const ICON_CSS_KEYS: Record<IconColorKey, string> = {
     home: "home",
-    newAppointment: "new-appointment",
-    allAppointments: "all-appointments",
-    calendar: "calendar",
-    newPatient: "new-patient",
-    allPatients: "all-patients",
+    appointments: "appointments",
+    patients: "patients",
     staff: "staff",
-    doctor: "doctor",
-    role: "role",
-    settings: "settings",
-    facilityUnavailability: "facility-unavailability",
-    config: "config",
-    medicalHistory: "medical-history",
-    notifications: "notifications",
-    email: "email",
-    whatsapp: "whatsapp",
-    sms: "sms",
+    administration: "administration",
     default: "default",
 };
 
@@ -160,35 +145,90 @@ function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: bool
 }
 
 
+
+//#region Sidebar Options
+// Code Review: COMPLETED
+type SidebarOptions = {
+    facilityMgmt: FacilityMgmtOptions;
+}
+
+
+type FacilityMgmtOptions = {
+    showAllFacilities: boolean;
+}
+
+
+/*
+* Compute all options wrt facility management
+* Code Review: COMPLETED
+*/
+function useFaciliyMgmtOptions(sessionRole: StaffSessionRole): FacilityMgmtOptions {
+    const showAllFacilities = canManageAllFacilities(sessionRole);
+    return {
+        showAllFacilities: showAllFacilities,
+    };
+}
+
+/*
+* Compute all options wrt sidebar
+* Code Review: COMPLETED
+*/
+function useSidebarOptions(sessionRole: StaffSessionRole): SidebarOptions {
+    const facilityMgmtOptions = useFaciliyMgmtOptions(sessionRole);
+    return {
+        facilityMgmt: facilityMgmtOptions,
+    };
+}
+//#endregion
+
+
+
 /** Permission checks for sidebar visibility */
-function useSidebarPermissions(sessionRole: { hasPermission: (p: string) => boolean }) {
+function useSidebarPermissions(sessionRole: StaffSessionRole) {
     const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
 
+    // Appointment permissions
     const canViewAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
     const canCreateAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
-    const canViewPatients = hasPermission(Permissions.PATIENT_VIEW);
-    const canCreatePatients = hasPermission(Permissions.PATIENT_CREATE);
-    const canViewStaff = hasPermission(Permissions.STAFF_VIEW);
-    const canViewRoles = hasPermission(Permissions.ROLE_VIEW);
-    const canViewMasterData = true; // TODO: Add proper permission check
+    
+    // Facility settings permissions
     const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
-    const canCreateBranch = hasPermission(Permissions.PATIENT_CREATE);
-    const canViewBranch = hasPermission(Permissions.PATIENT_CREATE);
+    
+    // Use centralized permission methods from common-permissions.ts
+    const canViewAllFacilities = canViewFacility(sessionRole);
+    const canViewBranches = canViewBranch(sessionRole);
+    const canViewRoles = canViewRole(sessionRole);
+    const canViewAppConfig = canViewAppConfiguration(sessionRole);
+    const canViewUnavailability = canViewFacilityUnavailability(sessionRole);
+    
+    // Master data permissions
+    const canViewMasterData = canViewMedicalHistoryMasterData(sessionRole);
+    
+    // Staff permissions - using centralized methods
+    const canViewStaffMembers = canViewStaff(sessionRole);
+    const canCreateStaffMembers = canCreateStaff(sessionRole);
+    
+    // Patient permissions - using centralized methods
+    const canViewPatients = canViewPatient(sessionRole);
+    const canCreatePatients = canCreatePatient(sessionRole);
+
     return {
         canViewAppointments,
         canCreateAppointments,
         canViewPatients,
         canCreatePatients,
-        canViewStaff,
+        canViewStaff: canViewStaffMembers,
         canViewRoles,
         canViewMasterData,
-        canCreateBranch,
-        canViewBranch,
+        canViewBranches,
         canViewFacilitySettings,
+        canViewAllFacilities,
+        canViewAppConfig,
+        canViewUnavailability,
         showAppointmentsSection: canCreateAppointments || canViewAppointments,
         showPatientsSection: canCreatePatients || canViewPatients,
-        showStaffSection: canViewStaff || canViewRoles,
-        showAdministrationSection: canViewFacilitySettings || true,
+        showStaffSection: canViewStaffMembers || canViewRoles,
+        showAdministrationSection: canViewFacilitySettings || canViewAllFacilities || canViewBranches || canViewAppConfig || canViewUnavailability,
         showNotificationsSection: true, // TODO: Add proper permission check
     };
 }
@@ -200,6 +240,7 @@ export function AdminSidebar() {
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
+    const options = useSidebarOptions(sessionRole);
 
     const {
         canViewAppointments,
@@ -210,13 +251,15 @@ export function AdminSidebar() {
         canViewRoles,
         canViewMasterData,
         canViewFacilitySettings,
+        canViewBranches,
+        canViewAllFacilities,
+        canViewAppConfig,
+        canViewUnavailability,
         showAppointmentsSection,
         showPatientsSection,
         showStaffSection,
         showAdministrationSection,
         showNotificationsSection,
-        canViewBranch,
-        canCreateBranch
     } = useSidebarPermissions(sessionRole);
 
     return (
@@ -296,7 +339,7 @@ export function AdminSidebar() {
                                     to={adminNewAppointmentRoute}
                                     label={t("navmenu.new-appointment")}
                                     icon={CalendarPlus}
-                                    iconColor="newAppointment"
+                                    iconColor="appointments"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -306,7 +349,7 @@ export function AdminSidebar() {
                                     to={adminAppointmentsListRoute}
                                     label={t("navmenu.all-appointments")}
                                     icon={CalendarCheck}
-                                    iconColor="allAppointments"
+                                    iconColor="appointments"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -316,7 +359,7 @@ export function AdminSidebar() {
                                     to={adminAppointmentsCalendarRoute}
                                     label={t("navmenu.calendar-view")}
                                     icon={CalendarDays}
-                                    iconColor="calendar"
+                                    iconColor="appointments"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -331,7 +374,7 @@ export function AdminSidebar() {
                                     to={adminNewPatientRoute}
                                     label={t("navmenu.new-patient")}
                                     icon={UserPlus}
-                                    iconColor="newPatient"
+                                    iconColor="patients"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -341,7 +384,7 @@ export function AdminSidebar() {
                                     to={adminPatientsListRoute}
                                     label={t("navmenu.all-patients")}
                                     icon={UsersRound}
-                                    iconColor="allPatients"
+                                    iconColor="patients"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -366,7 +409,7 @@ export function AdminSidebar() {
                                     to={adminDoctorListRoute}
                                     label={t("navmenu.doctors")}
                                     icon={Stethoscope}
-                                    iconColor="doctor"
+                                    iconColor="staff"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
@@ -376,54 +419,13 @@ export function AdminSidebar() {
                                     to={adminRolesListRoute}
                                     label={t("navmenu.roles")}
                                     icon={ShieldCheck}
-                                    iconColor="role"
+                                    iconColor="staff"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-
-                            {/* Facility Management */}
-                            <SectionLabel label={t("navmenu.facility-management-section-title")} isCollapsed={isCollapsed} />
-
-                            {canViewFacilitySettings && (
-                                <MenuItem
-                                    to={facilitySettings}
-                                    label={t("navmenu.new-facility")}
-                                    icon={Building}
-                                    iconColor="settings"
-                                    isCollapsed={isCollapsed}
-                                />
-                            )}
-
-                            {canViewFacilitySettings && (
-                                <MenuItem
-                                    to={allFacilities}
-                                    label={t("navmenu.all-facilities")}
-                                    icon={Building2}
-                                    iconColor="settings"
-                                    isCollapsed={isCollapsed}
-                                />
-                            )}
-                            {/*                             
                             
-                            {canCreateBranch && (
-                                <MenuItem
-                                    to={createBranch}
-                                    label={t("navmenu.new-branch")}
-                                    icon={Building}
-                                    iconColor="settings"
-                                    isCollapsed={isCollapsed}
-                                />
-                            )}
 
-                            {canViewBranch && (
-                                <MenuItem
-                                    to={branchList}
-                                    label={t("navmenu.all-branches")}
-                                    icon={Building2}
-                                    iconColor="settings"
-                                    isCollapsed={isCollapsed}
-                                />
-                            )} */}
+
                             {/* Master Data */}
                             {canViewMasterData && (
                                 <>
@@ -433,7 +435,7 @@ export function AdminSidebar() {
                                         to={adminMasterMedicalHistoryRoute}
                                         label={t("navmenu.medical-history")}
                                         icon={History}
-                                        iconColor="medicalHistory"
+                                        iconColor="administration"
                                         isCollapsed={isCollapsed}
                                     />
                                 </>
@@ -443,103 +445,55 @@ export function AdminSidebar() {
                             {showAdministrationSection && (
                                 <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
                             )}
-                            {canViewFacilitySettings && (
+
+                            {canViewAllFacilities && (
                                 <MenuItem
-                                    to={adminFacilitySettings}
-                                    label={t("navmenu.facility-settings")}
-                                    icon={Settings}
-                                    iconColor="settings"
-                                    isCollapsed={isCollapsed}
-                                />
-                            )}
-                            {canViewFacilitySettings && (
-                                <MenuItem
-                                    to={branchList(facilityConfig.facilityId)}
-                                    label={t("navmenu.all-branches")}
-                                    icon={Settings}
-                                    iconColor="settings"
+                                    to={adminFacilityListRoute}
+                                    label={t("navmenu.all-facilities")}
+                                    icon={Building2}
+                                    iconColor="administration"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
 
                             {canViewFacilitySettings && (
                                 <MenuItem
-                                    to={adminFacilityUnavailability}
+                                    to={adminFacilitySettingsRoute}
+                                    label={t("navmenu.facility-settings")}
+                                    icon={Hospital}
+                                    iconColor="administration"
+                                    isCollapsed={isCollapsed}
+                                />
+                            )}
+                            {canViewBranches && (
+                                <MenuItem
+                                    to={adminBranchListRoute}
+                                    label={t("navmenu.branches")}
+                                    icon={Building}
+                                    iconColor="administration"
+                                    isCollapsed={isCollapsed}
+                                />
+                            )}
+
+                            {canViewUnavailability && (
+                                <MenuItem
+                                    to={adminFacilityUnavailabilityRoute}
                                     label={t("navmenu.facility-unavailability")}
                                     icon={CalendarX}
-                                    iconColor="facilityUnavailability"
+                                    iconColor="administration"
                                     isCollapsed={isCollapsed}
                                 />
                             )}
 
-                            <MenuItem
-                                to={adminConfigurations}
-                                label={t("navmenu.app-config")}
-                                icon={Sliders}
-                                iconColor="config"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            {/* Notifications */}
-                            {showNotificationsSection && (
-                                <SectionLabel label={t("navmenu.notifications-section-title")} isCollapsed={isCollapsed} />
+                            {canViewAppConfig && (
+                                <MenuItem
+                                    to={adminConfigurationsRoute}
+                                    label={t("navmenu.app-config")}
+                                    icon={Sliders}
+                                    iconColor="administration"
+                                    isCollapsed={isCollapsed}
+                                />
                             )}
-
-                            <MenuItem
-                                to={adminInventoryListRoute}
-                                label={t("navmenu.use-cases")}
-                                icon={Bell}
-                                iconColor="notifications"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationsEmailTemplatesRoute}
-                                label={t("navmenu.email-templates")}
-                                icon={Mail}
-                                iconColor="email"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationsEmailConfigRoute}
-                                label={t("navmenu.email-configuration")}
-                                icon={Settings2}
-                                iconColor="email"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationswhattsappTemplatesRoute}
-                                label={t("navmenu.whatsapp-templates")}
-                                icon={MessageSquare}
-                                iconColor="whatsapp"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationswhattsappConfigRoute}
-                                label={t("navmenu.whatsapp-configuration")}
-                                icon={Settings2}
-                                iconColor="whatsapp"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationSmsTemplatesRoute}
-                                label={t("navmenu.sms-templates")}
-                                icon={MessageCircle}
-                                iconColor="sms"
-                                isCollapsed={isCollapsed}
-                            />
-
-                            <MenuItem
-                                to={adminNotificationsmsConfigRoute}
-                                label={t("navmenu.sms-configuration")}
-                                icon={Settings2}
-                                iconColor="sms"
-                                isCollapsed={isCollapsed}
-                            />
                         </nav>
                     </aside>
                 );

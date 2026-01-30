@@ -3,21 +3,12 @@ import { createContext, useContext } from "react";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
-import { FacilityUpdateReqSchema } from "@/domain/branch-management/models/facility-upsert-models";
-import * as facilityValidations from "@/domain/validation/facility-validations";
-import {
-    getBranchById,
-    updateBranch,
-    uploadBranchLogo,
-    getFacilityTypeOptions,
-} from "@/domain/branch-management/services/facility-service";
 import { toAppError } from "@/core/error/app-error-factory";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import { facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
-import type { FacilityType } from "@/domain/branch-management/models/facility-type";
+import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
 import { logger } from "@/core/utils/logger";
-import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
 
 export class BranchUpdateStore {
     t: TFunction;

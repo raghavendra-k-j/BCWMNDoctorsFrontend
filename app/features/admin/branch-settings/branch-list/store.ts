@@ -3,8 +3,6 @@ import { createContext, useContext } from "react";
 import type { TFunction } from "i18next";
 import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
-import { getBranchList, deleteBranch } from "@/domain/branch-management/services/facility-service";
-import type { FacilityListItem } from "@/domain/branch-management/models/facility-list-item";
 import { branchView } from "@/features/shared/routes/admin-routes";
 import { logger } from "@/core/utils/logger";
 import { AppError } from "@/core/error/app-error";
