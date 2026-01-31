@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DiagnosisFollowUpReqSchema, type DiagnosisFollowUpReq } from "./diagnosis-followup-schema";
 
 export const VisitNumberResponseSchema = z.number();
 
@@ -126,7 +127,6 @@ export const DiagnosisReqSchema = z.object({
     visitDiagnosisId: z.number().optional().default(0),
     patientId: z.string().optional(),
     visitId: z.number().optional(),
-    visitType: z.string().nullish(),
     icdCode: z.string().nullish(),
     diagnosisName: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
@@ -138,20 +138,8 @@ export const DiagnosisReqSchema = z.object({
 });
 export type DiagnosisReq = z.infer<typeof DiagnosisReqSchema>;
 
-// Diagnosis Follow Up Request Schema
-export const DiagnosisFollowUpReqSchema = z.object({
-    diagnosisFollowupId: z.number().optional().default(0),
-    patientId: z.string().optional(),
-    visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
-    visitId: z.number().optional(),
-    diagnosisName: z.string().nullish(),
-    visitType: z.string().nullish(),
-    initialOrigin: z.string().nullish(),
-    diagnosisStatus: z.string().nullish(),
-    treatment: z.string().nullish(),
-    notes: z.string().nullish()
-});
-export type DiagnosisFollowUpReq = z.infer<typeof DiagnosisFollowUpReqSchema>;
+// Diagnosis Follow Up Type exported from schema file
+export type { DiagnosisFollowUpReq };
 
 // Medical History Data Schema
 export const MedicalHistoryDataSchema = z.object({

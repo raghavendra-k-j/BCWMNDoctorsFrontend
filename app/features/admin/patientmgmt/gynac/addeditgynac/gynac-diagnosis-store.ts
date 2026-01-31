@@ -106,9 +106,8 @@ export class GynacDiagnosisStore {
             .map(d => ({
                 diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || 0,
                 patientId,
-                visitDiagnosisId: d.visitDiagnosisId,
-                visitId,
-                diagnosisName: d.diagnosisName || d.diagnosis,
+                visitDiagnosisId: d.visitDiagnosisId || 0,
+                visitId: visitId || 0,
                 initialOrigin: d.action,
                 diagnosisStatus: d.newStatus,
                 treatment: d.newPlan,

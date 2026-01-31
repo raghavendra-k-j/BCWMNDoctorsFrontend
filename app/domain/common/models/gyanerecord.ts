@@ -276,6 +276,7 @@ export class VisitCategory extends GynacOption {
 
     static readonly values = [
         VisitCategory.NORMAL,
+        VisitCategory.FOLLOW_UP,
         VisitCategory.TRIAGE
     ];
     private static readonly _optionsMap = new Map<string, VisitCategory>([
@@ -287,7 +288,7 @@ export class VisitCategory extends GynacOption {
 
 export class FilterConsultationMode extends GynacOption {
     static ONLINE = new FilterConsultationMode({ value: "online", label: "Online" });
-    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "Inperson" });
+    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "In-person" });
 
     static readonly values = [FilterConsultationMode.ONLINE, FilterConsultationMode.IN_PERSON];
     private static readonly _optionsMap = new Map<string, FilterConsultationMode>(

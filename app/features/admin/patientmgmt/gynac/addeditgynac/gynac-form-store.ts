@@ -222,21 +222,6 @@ export class GynacFormStore {
         this.setupBmiCalculation();
         this.setupMenstrualReset();
         this.setupScreeningReset();
-        this.setupBranchAutoSelect();
-    }
-
-    private setupBranchAutoSelect() {
-        reaction(
-            () => this.parentStore.branchStore.branchOptions,
-            (options) => {
-                if (options.length > 0 && this.branch.value === null && !this.parentStore.isEdit) {
-                    runInAction(() => {
-                        this.branch.set(options[0].branchId);
-                    });
-                }
-            },
-            { fireImmediately: true }
-        );
     }
 
     private setupMenstrualReset() {
@@ -307,10 +292,9 @@ export class GynacFormStore {
             }
         }
 
-        // Default Branch pre-selection
-        const options = this.parentStore.branchStore.branchOptions;
-        if (options.length > 0 && !this.parentStore.isEdit) {
-            this.branch.set(options[0].branchId);
+        // Default Visit Category
+        if (!this.parentStore.isEdit) {
+            this.visitCategory.set("Normal");
         }
 
         this.parentStore.clearAllDiagnoses();

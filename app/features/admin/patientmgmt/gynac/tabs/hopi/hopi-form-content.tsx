@@ -121,6 +121,7 @@ export function HOPiFormContent() {
                                     optionLabel={(value: string) => VisitCategory.getLabel(value)}
                                     // disabled={isSpecialCategory}
                                     disabled
+
                                 />
                             );
                         }}</Observer>
