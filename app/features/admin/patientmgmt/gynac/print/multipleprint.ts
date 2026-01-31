@@ -159,14 +159,31 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
             <!-- Follow-up -->
             <div class="mb-12">
-                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up</div>        
-                <div class="text-sm font-bold text-gray-900">Recommended Date: ${header?.followUpDate ? formatDate(header.followUpDate) : '-'}</div>
-                <div class="text-sm font-bold text-gray-900">
-  followUpMode: ${formatFollowUpMode(header?.followUpMode)}
-</div>
-
-                               
-                                                <div class="text-sm font-bold text-gray">followUpInstructions: ${header?.followUpInstruction ? (header.followUpInstruction) : '-'}</div>
+                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Follow-up Plan</div>
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-200">
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-48">Recommended Date</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-48">Mode</th>
+                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Instructions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            <tr>
+                                <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                                    ${header?.followUpDate ? formatDate(header.followUpDate) : '-'}
+                                </td>
+                                <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                                    ${formatFollowUpMode(header?.followUpMode)}
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-600">
+                                    ${header?.followUpInstruction || '-'}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <hr class="border-gray-800 mb-6">

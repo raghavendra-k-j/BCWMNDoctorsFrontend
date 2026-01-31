@@ -120,18 +120,18 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                 },
                 {
                     id: "weight",
-                    headerRenderFn: () => "Weight (KG)",
+                    headerRenderFn: () => "Visit Type",
                     cellRenderFn: (a) => a.weight.toFixed(1),
                 },
                 {
                     id: "bp",
-                    headerRenderFn: () => "BP (MMHG)",
+                    headerRenderFn: () => "Visit Mode",
                     cellRenderFn: (a) => a.bp,
                 },
 
                 {
-                    id: "complaints",
-                    headerRenderFn: () => "Present Complaints",
+                    id: "Labs",
+                    headerRenderFn: () => "Labs",
                     cellRenderFn: (a) => {
                         const result = truncateText(a.complaints);
                         if (typeof result === "string") return result || "-";
@@ -149,8 +149,8 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                     },
                 },
                 {
-                    id: "seen_by",
-                    headerRenderFn: () => "Seen By",
+                    id: "Scans",
+                    headerRenderFn: () => "Scans",
                     cellRenderFn: (a) => a.seen_by,
                 },
                 {
