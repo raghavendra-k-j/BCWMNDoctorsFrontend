@@ -269,7 +269,7 @@ export class GynacAddStore extends GynecologyStore {
       validator: buildSeenByValidator({ isRequired: () => !this.isEdit })
     });
     this.consultationMode = this.form.field<string | null>("consultationMode", "");
-    this.visitCategory = this.form.field<string | null>("visitCategory", "Follow-up");
+    this.visitCategory = this.form.field<string | null>("visitCategory", "Normal");
     this.branch = this.form.field<number | null>("branch", null);
     this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
   }
@@ -435,7 +435,7 @@ export class GynacAddStore extends GynecologyStore {
       this.visitTime.error = undefined;
       this.seenBy.value = this.sessionStore.adminUser.fullName;
       this.seenBy.error = undefined;
-      this.visitCategory.value = "Follow-up";
+      this.visitCategory.value = "Normal";
       this.visitCategory.error = undefined;
       this.weight.value = "";
       this.weight.error = undefined;
