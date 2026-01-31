@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { usePersonalHistoryStore } from "../context";
 import { personalHistoryNamespace } from "../../../../../../i18n/namespaces";
 import { HabitRow } from "./habitrow";
-import { getStickyTop } from "../constants";
 
 interface HabitTableProps {
     onSave: () => void;
@@ -15,7 +14,8 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
     const { t } = useTranslation(personalHistoryNamespace);
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    const activeCount = store.habits.filter(h => h.status === "Yes").length;
+    // ✅ Only count new active habits (not read-only)
+    const activeCount = store.habits.filter(h => h.status === "Yes" && !h.isReadOnly).length;
 
     const handleClear = () => {
         store.clearForm();
@@ -26,8 +26,8 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
         <div>
             {/* Table Header */}
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between"
-                style={getStickyTop('TABLE_HEADER')}
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between"
+                style={{ top: '57px' }}
             >
                 <div className="flex items-center gap-3">
                     <svg className="w-5 h-5 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
@@ -36,13 +36,12 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                     <span className="font-bold text-gray-800 text-base">{t('table.header')}</span>
                     {activeCount > 0 && (
                         <span className="px-3 py-1 bg-pink-100 text-pink-800 text-xs font-medium rounded">
-                            {activeCount}
+                            {activeCount} New
                         </span>
                     )}
                 </div>
                 
                 <div className="flex items-center gap-2">
-                    {/* ✅ Clear Button - Only shows when activeCount > 0 */}
                     {activeCount > 0 && (
                         <button
                             onClick={() => setShowClearConfirm(true)}
@@ -66,12 +65,11 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                 </div>
             </div>
 
-            {/* ✅ Clear Confirmation Dialog */}
             {showClearConfirm && (
                 <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
                     <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear All Entries?</h3>
-                        <p className="text-sm text-gray-600 mb-6">This will reset all your unsaved entries. This action cannot be undone.</p>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear All New Entries?</h3>
+                        <p className="text-sm text-gray-600 mb-6">This will reset all your new unsaved entries. Previously saved habits will remain. This action cannot be undone.</p>
                         <div className="flex gap-3 justify-end">
                             <button
                                 onClick={() => setShowClearConfirm(false)}
@@ -83,7 +81,7 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                                 onClick={handleClear}
                                 className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                             >
-                                Clear All
+                                Clear New Entries
                             </button>
                         </div>
                     </div>
@@ -93,10 +91,10 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
             {/* Column Headers */}
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
-                style={getStickyTop('COLUMN_HEADER')}
+                style={{ top: '105px' }}
             >
                 <div 
-                    className="grid gap-3 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
+                    className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
                     style={{gridTemplateColumns: 'repeat(12, minmax(0, 1fr))'}}
                 >
                     <div className="col-span-3">{t('columns.habit')}</div>
@@ -114,7 +112,7 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
             </div>
 
             {/* Add Custom Habit */}
-            <div className="sticky bottom-0 border-t-2 border-gray-300 px-6 py-4 bg-gray-50">
+            <div className="border-t-2 border-gray-300 px-6 py-5 bg-gray-50 mt-6 mb-20">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"

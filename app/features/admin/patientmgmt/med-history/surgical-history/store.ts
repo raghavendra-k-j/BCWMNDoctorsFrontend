@@ -40,13 +40,18 @@ export class SurgicalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: string | number = ""; // ✅ Changed to string | number with empty default
+    patientId: string | number = "";
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
     visitType: string = 'Surg';
     
     editingRecordId: string | null = null;
+    
+    // ✅ NEW: Workflow state management
+    isFirstVisit: boolean = true;
+    hasExistingData: boolean = false;
+    hasCheckedForData: boolean = false;
     
     private noSurgicalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
@@ -65,6 +70,9 @@ export class SurgicalHistoryStore {
             facilityId: observable,
             branchId: observable,
             editingRecordId: observable,
+            isFirstVisit: observable,
+            hasExistingData: observable,
+            hasCheckedForData: observable,
             setHasSurgicalHistory: action,
             updateSurgeryOption: action,
             updateSurgeryNotes: action,
@@ -76,7 +84,29 @@ export class SurgicalHistoryStore {
             addCustomSurgery: action,
             clearForm: action,
             loadRecordForEditing: action,
+            checkForExistingData: action,
+            reset: action,
         });
+    }
+
+    // ✅ NEW: Reset method to clear all data when switching patients
+    reset() {
+        this.hasSurgicalHistory = null;
+        this.surgeries = [];
+        this.activeTab = "ADD";
+        this.savedRecords = [];
+        this.isSaving = false;
+        this.newSurgeryName = "";
+        this.duplicateError = "";
+        this.isLoading = false;
+        this.loadError = null;
+        this.editingRecordId = null;
+        this.isFirstVisit = true;
+        this.hasExistingData = false;
+        this.hasCheckedForData = false;
+        this.noSurgicalHistoryEntry = null;
+        
+        logger.info("[SurgicalHistoryStore] Store reset for new patient");
     }
 
     async loadMasterData() {
@@ -132,84 +162,132 @@ export class SurgicalHistoryStore {
             };
         });
 
-        logger.debug("[SurgicalHistoryStore] Initialized surgeries from API:", this.surgeries);
+        logger.debug("[SurgicalHistoryStore] Initialized surgeries from API:", this.surgeries.length);
     }
 
+    // ✅ NEW: Check for existing data without loading it
+    async checkForExistingData() {
+        if (this.hasCheckedForData) {
+            return;
+        }
+
+        if (!this.patientId || this.patientId === "") {
+            logger.warn("[SurgicalHistoryStore] Cannot check for patient data: invalid patientId");
+            return;
+        }
+
+        logger.info("[SurgicalHistoryStore] Checking for existing patient data for:", this.patientId);
+
+        const result = await SurgicalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+
+        runInAction(() => {
+            this.hasCheckedForData = true;
+
+            if (result.isData()) {
+                const patientData = result.getData();
+                
+                this.hasExistingData = patientData.length > 0;
+                this.isFirstVisit = !this.hasExistingData;
+                
+                logger.info(`[SurgicalHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'} - ${this.isFirstVisit ? 'First visit' : 'Subsequent visit'}`);
+            } else {
+                this.hasExistingData = false;
+                this.isFirstVisit = true;
+                logger.warn("[SurgicalHistoryStore] Could not check for data, assuming first visit");
+            }
+        });
+    }
+
+    // ✅ UPDATED: Load patient data and auto-edit
     async loadPatientData() {
-         if (!this.patientId || this.patientId === "") {
-        logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
-        return;
-    }
+        if (!this.patientId || this.patientId === "") {
+            logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
+            return;
+        }
 
-    runInAction(() => {
-        this.isLoading = true;
-    });
+        logger.info("[SurgicalHistoryStore] Loading patient data for:", this.patientId);
+
+        runInAction(() => {
+            this.isLoading = true;
+        });
+
         const result = await SurgicalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
         runInAction(() => {
             if (result.isData()) {
                 const patientData = result.getData();
                 
+                this.hasExistingData = patientData.length > 0;
+                this.isFirstVisit = !this.hasExistingData;
+                this.hasCheckedForData = true;
+                
                 if (patientData.length > 0) {
-                    const recordsMap = new Map<number, any[]>();
+                    this.hasSurgicalHistory = true;
                     
-                    patientData.forEach(item => {
-                        if (!recordsMap.has(item.medicalHistoryDataId)) {
-                            recordsMap.set(item.medicalHistoryDataId, []);
-                        }
-                        recordsMap.get(item.medicalHistoryDataId)!.push(item);
-                    });
+                    // ✅ Group ALL items together as one record
+                    const allSurgeries: SurgeryEntry[] = patientData
+                        .filter(item => item.medicalHistoryMasterId !== this.noSurgicalHistoryEntry?.medicalHistoryMasterId)
+                        .map(item => {
+                            const masterItem = this.surgeries.find(
+                                s => s.medicalHistoryMasterId === item.medicalHistoryMasterId
+                            );
+
+                            const selectedOptions = item.meddSelectedOption.split(",").map((s: string) => s.trim());
+                            const isMultiSelect = masterItem?.inputType === "Multi Select";
+
+                            return {
+                                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                                medicalHistoryDataId: item.medicalHistoryDataId,
+                                surgery: masterItem?.surgery || "Unknown",
+                                type: masterItem?.type || "single",
+                                inputType: masterItem?.inputType || "Single Select",
+                                options: masterItem?.options || [],
+                                selectedOption: isMultiSelect ? selectedOptions : item.meddSelectedOption,
+                                notes: item.meddNotes || "",
+                                risk: item.meddIsRisk ? "Yes" : "No",
+                                planOfManagement: item.meddPlanOfManagement || "",
+                                displayOrder: masterItem?.displayOrder || 999
+                            };
+                        });
                     
-                    this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
-                        const firstItem = items[0];
+                    if (allSurgeries.length > 0) {
+                        const firstItem = patientData[0];
                         
-                        return {
-                            id: id.toString(),
-                            date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
+                        // ✅ Create ONE record with ALL surgeries
+                        const record: SavedSurgicalHistory = {
+                            id: `record_${this.patientId}`,
+                            date: new Date(firstItem.createdAt || firstItem.updatedAt || new Date()),
                             hasSurgicalHistory: true,
-                            surgeries: items
-                                .filter(item => item.medicalHistoryMasterId !== this.noSurgicalHistoryEntry?.medicalHistoryMasterId)
-                                .map(item => {
-                                    const masterItem = this.surgeries.find(
-                                        s => s.medicalHistoryMasterId === item.medicalHistoryMasterId
-                                    );
-
-                                    const selectedOptions = item.meddSelectedOption.split(",").map(s => s.trim());
-                                    const isMultiSelect = masterItem?.inputType === "Multi Select";
-
-                                    return {
-                                        medicalHistoryMasterId: item.medicalHistoryMasterId,
-                                        medicalHistoryDataId: item.medicalHistoryDataId,
-                                        surgery: masterItem?.surgery || "Unknown",
-                                        type: masterItem?.type || "single",
-                                        inputType: masterItem?.inputType || "Single Select",
-                                        options: masterItem?.options || [],
-                                        selectedOption: isMultiSelect ? selectedOptions : item.meddSelectedOption,
-                                        notes: item.meddNotes,
-                                        risk: item.meddIsRisk ? "Yes" : "No",
-                                        planOfManagement: item.meddPlanOfManagement,
-                                        displayOrder: masterItem?.displayOrder || 999
-                                    };
-                                })
+                            surgeries: allSurgeries
                         };
-                    });
+                        
+                        this.savedRecords = [record];
+                        
+                        // ✅ Load this record for editing
+                        this.loadRecordForEditingInternal(record);
+                    }
                     
-                    logger.info("[SurgicalHistoryStore] Loaded patient data from backend:", this.savedRecords.length, "records");
+                    logger.info("[SurgicalHistoryStore] Loaded patient data:", {
+                        patientId: this.patientId,
+                        totalSurgeries: allSurgeries.length,
+                        surgeries: allSurgeries.map(s => s.surgery)
+                    });
                 } else {
-                    logger.info("[SurgicalHistoryStore] No patient data found in backend");
+                    logger.info("[SurgicalHistoryStore] No patient data found for patient", this.patientId);
                 }
             } else {
-                logger.warn("[SurgicalHistoryStore] Failed to load patient data:", result.getError().message);
-                logger.info("[SurgicalHistoryStore] Keeping existing records:", this.savedRecords.length);
+                logger.warn("[SurgicalHistoryStore] Failed to load patient data for patient", this.patientId);
             }
             this.isLoading = false;
         });
     }
 
-    loadRecordForEditing(record: SavedSurgicalHistory) {
+    // ✅ NEW: Internal method to load record without switching tabs
+    private loadRecordForEditingInternal(record: SavedSurgicalHistory) {
         this.editingRecordId = record.id;
         this.hasSurgicalHistory = record.hasSurgicalHistory;
         
+        // Reset ALL surgeries first
         this.surgeries.forEach(surgery => {
             if (surgery.type === "multi") {
                 surgery.selectedOption = [];
@@ -223,6 +301,7 @@ export class SurgicalHistoryStore {
             surgery.medicalHistoryDataId = undefined;
         });
 
+        // Load ALL saved surgeries
         record.surgeries.forEach(savedSurgery => {
             const surgeryIndex = this.surgeries.findIndex(
                 s => s.medicalHistoryMasterId === savedSurgery.medicalHistoryMasterId
@@ -234,10 +313,15 @@ export class SurgicalHistoryStore {
                 this.surgeries.push({ ...savedSurgery });
             }
         });
+        
+        logger.debug("[SurgicalHistoryStore] Loaded record for editing (internal):", record.id);
+    }
 
+    loadRecordForEditing(record: SavedSurgicalHistory) {
+        this.loadRecordForEditingInternal(record);
         this.activeTab = "ADD";
         
-        logger.debug("[SurgicalHistoryStore] Loaded record for editing:", record.id);
+        logger.debug("[SurgicalHistoryStore] Loaded record for editing and switched to ADD tab:", record.id);
     }
 
     setHasSurgicalHistory(value: boolean) {
@@ -297,7 +381,7 @@ export class SurgicalHistoryStore {
         this.activeTab = tab;
     }
 
-    // ✅ SAVE TO BACKEND API (NOT localStorage!)
+    // ✅ UPDATED: Save with URL parameters and reload after save
     async saveSurgicalHistory() {
         this.isSaving = true;
 
@@ -318,9 +402,15 @@ export class SurgicalHistoryStore {
                 return false;
             }
 
-            const isEditing = this.editingRecordId !== null;
+            const hasExistingDataIds = activeSurgeries.some(s => s.medicalHistoryDataId && s.medicalHistoryDataId > 0);
             
-            // ✅ Build backend payload
+            logger.info("[SurgicalHistoryStore] Preparing save:", {
+                patientId: this.patientId,
+                hasExistingDataIds,
+                editingRecordId: this.editingRecordId,
+                activeSurgeryCount: activeSurgeries.length
+            });
+            
             const backendPayload: MedicalHistoryDataPayload[] = activeSurgeries.map(s => {
                 const selectedOptionStr = Array.isArray(s.selectedOption)
                     ? s.selectedOption.join(", ")
@@ -343,7 +433,6 @@ export class SurgicalHistoryStore {
                 };
             });
 
-            // ✅ Add "No Surgical History" entry if needed
             if (this.noSurgicalHistoryEntry && this.hasSurgicalHistory === false) {
                 backendPayload.push({
                     medicalHistoryDataId: 0,
@@ -362,18 +451,13 @@ export class SurgicalHistoryStore {
                 });
             }
 
-            // ✅ Call backend API
-            let result;
-            if (isEditing) {
-                result = await SurgicalHistoryService.update(
-                    this.patientId,
-                    this.visitId,
-                    this.visitType,
-                    backendPayload
-                );
-            } else {
-                result = await SurgicalHistoryService.save(backendPayload);
-            }
+            // ✅ Use save method with patientId, visitId, visitType
+            const result = await SurgicalHistoryService.save(
+                this.patientId,
+                this.visitId,
+                this.visitType,
+                backendPayload
+            );
 
             if (result.isError()) {
                 throw new Error(result.getError().message);
@@ -383,10 +467,11 @@ export class SurgicalHistoryStore {
 
             runInAction(() => {
                 this.loadError = null;
-                this.editingRecordId = null;
+                this.isFirstVisit = false;
+                this.hasExistingData = true;
+                this.hasCheckedForData = true;
             });
             
-            // ✅ Map API response to savedRecords
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
                 const mappedSurgeries: SurgeryEntry[] = saveResponse
                     .map((responseItem: any, index: number) => {
@@ -413,29 +498,26 @@ export class SurgicalHistoryStore {
                     .filter((item): item is SurgeryEntry => item !== null);
                 
                 if (mappedSurgeries.length > 0) {
+                    const recordDate = saveResponse[0].createdAt 
+                        ? new Date(saveResponse[0].createdAt)
+                        : new Date();
+                    
                     const savedRecord: SavedSurgicalHistory = {
-                        id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
-                        date: new Date(),
+                        id: `record_${this.patientId}`,
+                        date: recordDate,
                         hasSurgicalHistory: true,
                         surgeries: mappedSurgeries
                     };
                     
                     runInAction(() => {
-                        if (isEditing && this.editingRecordId) {
-                            const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
-                            if (recordIndex !== -1) {
-                                this.savedRecords[recordIndex] = savedRecord;
-                            } else {
-                                this.savedRecords.unshift(savedRecord);
-                            }
-                        } else {
-                            this.savedRecords.unshift(savedRecord);
-                        }
+                        this.savedRecords = [savedRecord];
+                        this.editingRecordId = null;
+                        
+                        logger.info("[SurgicalHistoryStore] Updated record with", mappedSurgeries.length, "surgeries");
                     });
                 }
             }
             
-            // ✅ Reset form
             runInAction(() => {
                 this.surgeries.forEach(surgery => {
                     if (surgery.type === "multi") {
@@ -452,16 +534,14 @@ export class SurgicalHistoryStore {
                 
                 this.newSurgeryName = "";
                 this.duplicateError = "";
-                this.editingRecordId = null;
                 this.hasSurgicalHistory = null;
-                
-                this.setActiveTab("LIST");
             });
             
+            logger.info("[SurgicalHistoryStore] Save completed successfully for patient:", this.patientId);
             return true;
 
         } catch (error) {
-            logger.error("[SurgicalHistoryStore] Failed to save:", error);
+            logger.error("[SurgicalHistoryStore] Failed to save for patient:", this.patientId, error);
             runInAction(() => {
                 this.loadError = error instanceof Error ? error.message : "Failed to save";
             });
@@ -632,7 +712,7 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-       patientId: string | number,
+        patientId: string | number,
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
@@ -644,10 +724,13 @@ Return ONLY a valid JSON object with this structure:
         this.visitId = visitId;
         this.visitType = visitType;
         
+        logger.info("[SurgicalHistoryStore] Mounting for patient:", patientId);
+        
         await this.loadMasterData();
+        await this.checkForExistingData();
     }
 
     unmount() {
-        // Nothing to do on unmount
+        logger.info("[SurgicalHistoryStore] Unmounting");
     }
 }

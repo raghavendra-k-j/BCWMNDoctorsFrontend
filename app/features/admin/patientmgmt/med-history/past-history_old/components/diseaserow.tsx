@@ -21,6 +21,8 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
         return value === "" || value === "no";
     })();
 
+    const isActive = !isDisabled;
+
     const handleMultiSelectToggle = (option: string) => {
         const currentSelection = entry.selectedOption as string[];
         const newSelection = currentSelection.includes(option)
@@ -30,9 +32,11 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
     };
 
     return (
-        <div className="px-6 py-2 hover:bg-gray-50 transition-colors border-b border-gray-200">
+        <div className={`px-6 py-3 hover:bg-gray-50 transition-colors border-b border-gray-200 ${
+            isActive ? 'bg-yellow-50' : ''
+        }`}>
             <div 
-                className="grid gap-3 items-center" 
+                className="grid gap-4 items-center" 
                 style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
             >
                 <div className="col-span-3 font-bold text-[13px] text-gray-900">
@@ -44,7 +48,7 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                         <select
                             value={entry.selectedOption as string}
                             onChange={(e) => store.updateDiseaseOption(index, e.target.value)}
-                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
                         >
                             {entry.options.map(option => (
                                 <option key={option} value={option}>{option}</option>
@@ -77,7 +81,7 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                             value={entry.selectedOption as string}
                             onChange={(e) => store.updateDiseaseOption(index, e.target.value)}
                             placeholder="Enter value..."
-                            className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+                            className="w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
                         />
                     )}
                 </div>
@@ -89,10 +93,10 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                         value={entry.since}
                         onChange={(e) => store.updateDiseaseSince(index, e.target.value)}
                         disabled={isDisabled}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors bg-white ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors bg-white ${
                             isDisabled
                                 ? "text-gray-400 cursor-not-allowed"
-                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
                         }`}
                     />
                 </div>
@@ -104,10 +108,10 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                         onChange={(e) => store.updateDiseaseNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
                                 ? "text-gray-400 cursor-not-allowed"
-                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
                         }`}
                     />
                 </div>
@@ -116,7 +120,7 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                     <button
                         onClick={() => store.updateDiseaseIsRisk(index, entry.isRisk === "Yes" ? "No" : "Yes")}
                         disabled={isDisabled}
-                        className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                        className={`px-4 py-2 rounded text-xs font-medium transition-colors ${
                             isDisabled
                                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                                 : entry.isRisk === "Yes"
@@ -135,10 +139,10 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
                         onChange={(e) => store.updateDiseasePlanOfManagement(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
                                 ? "text-gray-400 cursor-not-allowed"
-                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500"
                         }`}
                     />
                 </div>

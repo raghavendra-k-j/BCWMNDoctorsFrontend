@@ -5,12 +5,9 @@ import { useTranslation } from "react-i18next";
 import { PastHistoryContext, usePastHistoryStore } from "./context";
 import { PastHistoryStore } from "./store";
 import { DiseaseTable } from "./components/diseasetable";
-import { RecordsList } from "./components/recordlist";
-import { RecordModal } from "./components/recordmodal";
 import { pastHistoryNamespace } from "../../../../../i18n/namespaces";
 import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
-import type { SavedPastHistory } from "./store";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
 import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
 import { successToast } from "@/ui/components/toast";
@@ -19,16 +16,13 @@ const PastHistoryContent = observer(() => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
 
-    const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPastHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
     const handleSave = async () => {
-        // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
-            // Collect the active diseases data
             const activeDiseases = store.diseases.filter(d => {
                 if (Array.isArray(d.selectedOption)) {
                     return d.selectedOption.length > 0;
@@ -36,7 +30,6 @@ const PastHistoryContent = observer(() => {
                 return d.selectedOption !== "" && d.selectedOption !== "No";
             });
 
-            // Build the payload in the expected format
             const payload: MedicalHistoryDataPayload[] = activeDiseases.map(d => {
                 const selectedOptionStr = Array.isArray(d.selectedOption)
                     ? d.selectedOption.join(", ")
@@ -61,23 +54,28 @@ const PastHistoryContent = observer(() => {
                 };
             });
 
-            // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
             successToast("Past History data saved to GYNAE visit");
             return;
         }
 
-        // Original save logic for non-GYNAE visits
         const success = await store.savePastHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
+            
+            // ✅ Reload patient data after successful save to keep edit mode
+            await store.loadPatientData();
         }
     };
 
-    const handleEditRecord = (record: SavedPastHistory) => {
-        store.loadRecordForEditing(record);
-    };
+    // ✅ Load patient data when component mounts if not first visit
+    useEffect(() => {
+        if (!store.isFirstVisit && store.hasExistingData && store.savedRecords.length === 0) {
+            logger.info("[PastHistoryView] Loading patient data for subsequent visit editing...");
+            store.loadPatientData();
+        }
+    }, [store.isFirstVisit, store.hasExistingData]);
 
     if (store.isLoading) {
         return (
@@ -123,104 +121,61 @@ const PastHistoryContent = observer(() => {
 
     return (
         <div className="flex flex-col h-full bg-white">
-            {/* Tab Navigation */}
-            <div className="flex border-b border-gray-200 bg-white">
-                <button
-                    onClick={() => store.setActiveTab("ADD")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "ADD"
-                        ? "text-yellow-600 border-b-2 border-yellow-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.add')}
-                </button>
-                <button
-                    onClick={() => store.setActiveTab("LIST")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "LIST"
-                        ? "text-yellow-600 border-b-2 border-yellow-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.list')}
-                </button>
-            </div>
-
+            {/* ✅ Removed tab navigation - No more LIST tab */}
+            
             <div className="flex-1 overflow-auto">
-                {store.activeTab === "ADD" && (
-                    <div>
-                        {store.editingRecordId ? (
-                            <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    <span className="font-semibold text-blue-900">Currently Editing</span>
-                                    <span className="text-blue-700">-</span>
-                                    <span className="text-blue-800 font-medium">
-                                        {(() => {
-                                            const record = store.savedRecords.find(r => r.id === store.editingRecordId);
-                                            return record ? record.date.toLocaleDateString('en-GB', {
-                                                day: '2-digit',
-                                                month: 'short',
-                                                year: 'numeric',
-                                                hour: '2-digit',
-                                                minute: '2-digit'
-                                            }) : '';
-                                        })()}
-                                    </span>
-                                    <button
-                                        onClick={() => {
-                                            store.editingRecordId = null;
-                                            store.resetForm();
-                                        }}
-                                        className="ml-auto px-3 py-1 text-sm text-blue-700 hover:text-blue-900 font-medium flex items-center gap-1"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        Cancel Edit
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
-                                <div className="flex items-center gap-4">
-                                    <span className="font-medium text-gray-700">{t('question.label')}</span>
-                                    <button
-                                        onClick={() => store.setHasPastHistory(true)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasPastHistory === true
-                                            ? "bg-green-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                            }`}
-                                    >
-                                        {t('question.yes')}
-                                    </button>
-                                    <button
-                                        onClick={() => store.setHasPastHistory(false)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasPastHistory === false
-                                            ? "bg-gray-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                            }`}
-                                    >
-                                        {t('question.no')}
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {(store.hasPastHistory === true || store.editingRecordId) && (
-                            <DiseaseTable onSave={handleSave} />
-                        )}
+                {/* ✅ Show question header ONLY for first visit */}
+                {store.isFirstVisit && !store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
+                        <div className="flex items-center gap-4">
+                            <span className="font-medium text-gray-700">
+                                {t('question.label')}
+                            </span>
+                            <button
+                                onClick={() => store.setHasPastHistory(true)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasPastHistory === true
+                                        ? "bg-green-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                {t('question.yes')}
+                            </button>
+                            <button
+                                onClick={() => store.setHasPastHistory(false)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasPastHistory === false
+                                        ? "bg-gray-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                {t('question.no')}
+                            </button>
+                        </div>
                     </div>
                 )}
 
-                {store.activeTab === "LIST" && (
-                    <div className="p-6">
-                        <RecordsList
-                            onViewRecord={setSelectedRecordForView}
-                            onEditRecord={handleEditRecord}
-                        />
+                {/* ✅ Show editing banner for subsequent visits */}
+                {!store.isFirstVisit && store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
+                        <div className="flex items-center gap-3">
+                            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span className="font-semibold text-blue-900">
+                                Editing Existing Past History
+                            </span>
+                            <span className="text-blue-700 text-sm">
+                                - You can modify existing entries or add new conditions
+                            </span>
+                        </div>
                     </div>
+                )}
+
+                {/* ✅ Show table for both first and subsequent visits */}
+                {((store.isFirstVisit && store.hasPastHistory === true) || 
+                  (!store.isFirstVisit && store.hasExistingData)) && (
+                    <DiseaseTable onSave={handleSave} />
                 )}
             </div>
 
@@ -231,17 +186,10 @@ const PastHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
-                        <span className="font-medium">
-                            {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
-                        </span>
+                        <span className="font-medium">Past History Saved Successfully!</span>
                     </div>
                 </div>
             )}
-
-            <RecordModal
-                record={selectedRecordForView}
-                onClose={() => setSelectedRecordForView(null)}
-            />
         </div>
     );
 });
@@ -253,12 +201,12 @@ export default function PastHistoryView() {
 
     useEffect(() => {
         if (patientId) {
-            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            logger.info('✅ Loading past history for patient:', patientId);
+            logger.info('🔄 Loading past history for patient:', patientId);
             
+            store.reset();
             store.mount(patientId, facilityId, branchId);
         } else {
             logger.error('[PastHistory] No patient ID in URL!');

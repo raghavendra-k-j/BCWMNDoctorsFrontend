@@ -18,7 +18,7 @@ export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     visitId?: number;
     visitType?: string;
     medicalHistoryMasterId: number;
@@ -34,7 +34,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -67,12 +67,14 @@ export class SurgicalHistoryService {
     }
 
     static async getPatientData(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number = 1,
         visitType: string = 'Surg'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            
+            logger.debug('[SurgicalHistoryService] Fetching patient data from:', url);
             
             const response = await api.client.get(url);
             
@@ -99,14 +101,35 @@ export class SurgicalHistoryService {
         }
     }
 
-    static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
+    // ✅ FIXED: Added patientId, visitId, visitType parameters to URL
+    static async save(
+        patientId: string | number,
+        visitId: number,
+        visitType: string,
+        payload: MedicalHistoryDataPayload[]
+    ): Promise<ResEither<AppError, any>> {
         try {
-            const url = '/dev/api/patient/medicalhistorydata';
+            // ✅ Use the same URL pattern as Past History and Drug Allergies
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
             if (payload.length === 0) {
                 logger.warn('[SurgicalHistoryService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
+            
+            logger.info('[SurgicalHistoryService] Saving data:', {
+                url,
+                method: 'POST',
+                patientId,
+                visitId,
+                visitType,
+                payloadCount: payload.length,
+                surgeries: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    surgery: p.meddSelectedOption
+                }))
+            });
             
             const response = await api.client.post(url, payload);
             
@@ -117,7 +140,9 @@ export class SurgicalHistoryService {
             logger.error('[SurgicalHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                data: e.response?.data
+                statusText: e.response?.statusText,
+                data: e.response?.data,
+                url: `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`
             });
             
             let errorMessage = 'Failed to save surgical history';
@@ -128,6 +153,10 @@ export class SurgicalHistoryService {
                 errorMessage = e.response.data.detail;
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
+            } else if (e.response?.status === 400) {
+                errorMessage = 'Invalid data sent to server. Please check the form data.';
+            } else if (e.response?.status === 404) {
+                errorMessage = 'API endpoint not found. Please check the server configuration.';
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));
@@ -135,7 +164,7 @@ export class SurgicalHistoryService {
     }
 
     static async update(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number,
         visitType: string,
         payload: MedicalHistoryDataPayload[]

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useFamilyHistoryStore } from "../context";
 import { familyHistoryNamespace } from "../../../../../../i18n/namespaces";
 import { ConditionRow } from "./conditionrow";
-import { getStickyTop } from "../constants";
 
 interface ConditionTableProps {
     onSave: () => void;
@@ -15,9 +14,12 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
     const { t } = useTranslation(familyHistoryNamespace);
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    const activeCount = store.conditions.filter(
-        c => c.selectedOption !== "" && c.selectedOption !== "No"
-    ).length;
+    const activeCount = store.conditions.filter(c => {
+        if (Array.isArray(c.selectedOption)) {
+            return c.selectedOption.length > 0;
+        }
+        return c.selectedOption !== "" && c.selectedOption !== "No";
+    }).length;
 
     const handleClear = () => {
         store.clearForm();
@@ -26,9 +28,10 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
 
     return (
         <div>
+            {/* Table Header */}
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between"
-                style={getStickyTop('TABLE_HEADER')}
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between"
+                style={{ top: '57px' }}
             >
                 <div className="flex items-center gap-3">
                     <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
@@ -89,12 +92,13 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                 </div>
             )}
 
+            {/* Column Headers */}
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
-                style={getStickyTop('COLUMN_HEADER')}
+                style={{ top: '105px' }}
             >
                 <div 
-                    className="grid gap-3 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
+                    className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
                     style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
                 >
                     <div className="col-span-3">{t('columns.condition')}</div>
@@ -105,13 +109,15 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                 </div>
             </div>
 
+            {/* Condition Rows */}
             <div className="bg-white">
                 {store.conditions.map((entry, index) => (
                     <ConditionRow key={entry.condition} entry={entry} index={index} />
                 ))}
             </div>
 
-            <div className="sticky bottom-0 border-t-2 border-gray-300 px-6 py-4 bg-gray-50">
+            {/* Add Custom Condition */}
+            <div className="border-t-2 border-gray-300 px-6 py-5 bg-gray-50 mt-6 mb-20">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useSurgicalHistoryStore } from "../context";
 import { surgicalHistoryNamespace } from "../../../../../../i18n/namespaces";
 import { SurgeryRow } from "./surgeryrow";
-import { getStickyTop } from "../constants";
 
 interface SurgeryTableProps {
     onSave: () => void;
@@ -32,8 +31,8 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
         <div>
             {/* Table Header */}
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between"
-                style={getStickyTop('TABLE_HEADER')}
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between"
+                style={{ top: '57px' }}
             >
                 <div className="flex items-center gap-3">
                     <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,12 +93,13 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
                 </div>
             )}
 
+            {/* Column Headers */}
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
-                style={getStickyTop('COLUMN_HEADER')}
+                style={{ top: '105px' }}
             >
                 <div 
-                    className="grid gap-3 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
+                    className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
                     style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
                 >
                     <div className="col-span-3">{t('columns.procedure')}</div>
@@ -110,13 +110,15 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
                 </div>
             </div>
 
+            {/* Surgery Rows */}
             <div className="bg-white">
                 {store.surgeries.map((entry, index) => (
                     <SurgeryRow key={entry.surgery} entry={entry} index={index} />
                 ))}
             </div>
 
-            <div className="sticky bottom-0 border-t-2 border-gray-300 px-6 py-4 bg-gray-50">
+            {/* Add Custom Surgery */}
+            <div className="border-t-2 border-gray-300 px-6 py-5 bg-gray-50 mt-6 mb-20">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"

@@ -17,6 +17,7 @@ export interface HabitEntry {
     duration: string;
     notes: string;
     displayOrder: number;
+    isReadOnly?: boolean;  // ✅ NEW: Track if this habit is read-only (previously saved)
 }
 
 export interface SavedPersonalHistory {
@@ -35,13 +36,18 @@ export class PersonalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    patientId: string | number = ""; // ✅ Changed to string | number with empty default
+    patientId: string | number = "";
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
     visitType: string = 'Pers';
     
     editingRecordId: string | null = null;
+    
+    // ✅ NEW: Workflow state management
+    isFirstVisit: boolean = true;
+    hasExistingData: boolean = false;
+    hasCheckedForData: boolean = false;
     
     private noPersonalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
@@ -59,6 +65,9 @@ export class PersonalHistoryStore {
             facilityId: observable,
             branchId: observable,
             editingRecordId: observable,
+            isFirstVisit: observable,
+            hasExistingData: observable,
+            hasCheckedForData: observable,
             updateHabitStatus: action,
             updateHabitDuration: action,
             updateHabitNotes: action,
@@ -68,7 +77,28 @@ export class PersonalHistoryStore {
             addCustomHabit: action,
             clearForm: action,
             loadRecordForEditing: action,
+            checkForExistingData: action,
+            reset: action,
         });
+    }
+
+    // ✅ NEW: Reset method to clear all data when switching patients
+    reset() {
+        this.habits = [];
+        this.activeTab = "ADD";
+        this.savedRecords = [];
+        this.isSaving = false;
+        this.newHabitName = "";
+        this.duplicateError = "";
+        this.isLoading = false;
+        this.loadError = null;
+        this.editingRecordId = null;
+        this.isFirstVisit = true;
+        this.hasExistingData = false;
+        this.hasCheckedForData = false;
+        this.noPersonalHistoryEntry = null;
+        
+        logger.info("[PersonalHistoryStore] Store reset for new patient");
     }
 
     async loadMasterData() {
@@ -117,140 +147,157 @@ export class PersonalHistoryStore {
                 status: "No",
                 duration: "",
                 notes: "",
-                displayOrder: item.displayOrder
+                displayOrder: item.displayOrder,
+                isReadOnly: false  // ✅ NEW: Default to editable
             });
         });
 
         this.habits = Array.from(habitMap.values());
 
-        logger.debug("[PersonalHistoryStore] Initialized habits from API:", this.habits.length, "unique habits");
+        logger.debug("[PersonalHistoryStore] Initialized habits from API:", this.habits.length);
     }
 
-  async loadPatientData() {
-    if (!this.patientId || this.patientId === "") {
-        logger.warn("[PersonalHistoryStore] Cannot load patient data: invalid patientId");
-        return;
-    }
+    // ✅ NEW: Check for existing data without loading it
+    async checkForExistingData() {
+        if (this.hasCheckedForData) {
+            return;
+        }
 
-    runInAction(() => {
-        this.isLoading = true;
-    });
+        if (!this.patientId || this.patientId === "") {
+            logger.warn("[PersonalHistoryStore] Cannot check for patient data: invalid patientId");
+            return;
+        }
 
+        logger.info("[PersonalHistoryStore] Checking for existing patient data for:", this.patientId);
 
-    const result = await PersonalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await PersonalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
-    runInAction(() => {
-        if (result.isData()) {
-            const patientData = result.getData();
-            
-            if (patientData.length > 0) {
-                const recordsMap = new Map<string, any[]>();
+        runInAction(() => {
+            this.hasCheckedForData = true;
+
+            if (result.isData()) {
+                const patientData = result.getData();
                 
-                patientData.forEach(item => {
-                    const timestamp = item.updatedAt || item.createdAt;
-                    if (!recordsMap.has(timestamp)) {
-                        recordsMap.set(timestamp, []);
-                    }
-                    recordsMap.get(timestamp)!.push(item);
-                });
+                this.hasExistingData = patientData.length > 0;
+                this.isFirstVisit = !this.hasExistingData;
                 
-                const sortedEntries = Array.from(recordsMap.entries()).sort((a, b) => {
-                    return new Date(b[0]).getTime() - new Date(a[0]).getTime();
-                });
-                
-                this.savedRecords = sortedEntries.map(([timestamp, items]) => {
-                    return {
-                        id: timestamp,
-                        date: new Date(timestamp),
-                        habits: items
-                            .filter(item => item.medicalHistoryMasterId !== this.noPersonalHistoryEntry?.medicalHistoryMasterId)
-                            .map(item => {
-                                const masterItem = this.habits.find(
-                                    h => h.medicalHistoryMasterId === item.medicalHistoryMasterId
-                                );
-
-                                // ✅ FIX: Sanitize duration when loading
-                                const cleanDuration = this.sanitizeDuration(item.meddSince || "");
-
-                                return {
-                                    medicalHistoryMasterId: item.medicalHistoryMasterId,
-                                    medicalHistoryDataId: item.medicalHistoryDataId,
-                                    habit: masterItem?.habit || "Unknown",
-                                    type: "yesno" as const,
-                                    status: item.meddSelectedOption === "Yes" ? "Yes" : "No",
-                                    duration: cleanDuration,  // ✅ Use cleaned duration
-                                    notes: item.meddNotes || "",
-                                    displayOrder: masterItem?.displayOrder || 999
-                                };
-                            })
-                    };
-                });
-                
-                logger.info("[PersonalHistoryStore] Loaded patient data from backend:", this.savedRecords.length, "records");
+                logger.info(`[PersonalHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'} - ${this.isFirstVisit ? 'First visit' : 'Subsequent visit'}`);
             } else {
-                logger.info("[PersonalHistoryStore] No patient data found in backend");
+                this.hasExistingData = false;
+                this.isFirstVisit = true;
+                logger.warn("[PersonalHistoryStore] Could not check for data, assuming first visit");
             }
-        } else {
-            logger.warn("[PersonalHistoryStore] Failed to load patient data:", result.getError().message);
-            logger.info("[PersonalHistoryStore] Keeping existing records:", this.savedRecords.length);
-        }
-        this.isLoading = false;
-    });
-}
-// In personal-history-store.ts
-
-loadRecordForEditing(record: SavedPersonalHistory) {
-    this.editingRecordId = record.id;
-    
-    this.habits.forEach(habit => {
-        habit.status = "No";
-        habit.duration = "";
-        habit.notes = "";
-        habit.medicalHistoryDataId = undefined;
-    });
-
-    record.habits.forEach(savedHabit => {
-        const habitIndex = this.habits.findIndex(
-            h => h.medicalHistoryMasterId === savedHabit.medicalHistoryMasterId
-        );
-        
-        if (habitIndex !== -1) {
-            // ✅ FIX: Clean up duration field - convert dates to empty string
-            const cleanDuration = this.sanitizeDuration(savedHabit.duration);
-            
-            this.habits[habitIndex] = { 
-                ...savedHabit,
-                duration: cleanDuration  // ✅ Use cleaned duration
-            };
-        } else {
-            const cleanDuration = this.sanitizeDuration(savedHabit.duration);
-            this.habits.push({ 
-                ...savedHabit,
-                duration: cleanDuration  // ✅ Use cleaned duration
-            });
-        }
-    });
-
-    this.activeTab = "ADD";
-    
-    logger.debug("[PersonalHistoryStore] Loaded record for editing:", record.id);
-}
-
-// ✅ ADD THIS NEW METHOD
-private sanitizeDuration(duration: string): string {
-    if (!duration) return "";
-    
-    // Check if it looks like a date (YYYY-MM-DD format)
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-    if (datePattern.test(duration)) {
-        logger.warn("[PersonalHistoryStore] Found date in duration field, clearing:", duration);
-        return ""; // Clear date values
+        });
     }
-    
-    return duration;
-}
+
+    // ✅ NEW: Sanitize duration to remove date values
+    private sanitizeDuration(duration: string): string {
+        if (!duration) return "";
+        
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+        if (datePattern.test(duration)) {
+            logger.warn("[PersonalHistoryStore] Found date in duration field, clearing:", duration);
+            return "";
+        }
+        
+        return duration;
+    }
+
+    // ✅ UPDATED: Load patient data and mark existing habits as read-only
+    async loadPatientData() {
+        if (!this.patientId || this.patientId === "") {
+            logger.warn("[PersonalHistoryStore] Cannot load patient data: invalid patientId");
+            return;
+        }
+
+        logger.info("[PersonalHistoryStore] Loading patient data for:", this.patientId);
+
+        runInAction(() => {
+            this.isLoading = true;
+        });
+
+        const result = await PersonalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+
+        runInAction(() => {
+            if (result.isData()) {
+                const patientData = result.getData();
+                
+                this.hasExistingData = patientData.length > 0;
+                this.isFirstVisit = !this.hasExistingData;
+                this.hasCheckedForData = true;
+                
+                if (patientData.length > 0) {
+                    // ✅ Load existing habits and mark them as read-only
+                    const savedHabits = patientData
+                        .filter(item => item.medicalHistoryMasterId !== this.noPersonalHistoryEntry?.medicalHistoryMasterId)
+                        .map(item => {
+                            const masterItem = this.habits.find(
+                                h => h.medicalHistoryMasterId === item.medicalHistoryMasterId
+                            );
+
+                            const cleanDuration = this.sanitizeDuration(item.meddSince || "");
+
+                            return {
+                                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                                medicalHistoryDataId: item.medicalHistoryDataId,
+                                habit: masterItem?.habit || "Unknown",
+                                type: "yesno" as const,
+                                status: item.meddSelectedOption === "Yes" ? "Yes" : "No",
+                                duration: cleanDuration,
+                                notes: item.meddNotes || "",
+                                displayOrder: masterItem?.displayOrder || 999,
+                                isReadOnly: true  // ✅ CRITICAL: Mark saved habits as read-only
+                            };
+                        });
+                    
+                    // ✅ Update habits list with saved data marked as read-only
+                    this.habits.forEach(habit => {
+                        const savedHabit = savedHabits.find(
+                            sh => sh.medicalHistoryMasterId === habit.medicalHistoryMasterId
+                        );
+                        
+                        if (savedHabit) {
+                            // Update with saved data and mark as read-only
+                            habit.medicalHistoryDataId = savedHabit.medicalHistoryDataId;
+                            habit.status = savedHabit.status;
+                            habit.duration = savedHabit.duration;
+                            habit.notes = savedHabit.notes;
+                            habit.isReadOnly = true;  // ✅ Mark as read-only
+                        } else {
+                            // Keep as editable for new entries
+                            habit.isReadOnly = false;
+                        }
+                    });
+                    
+                    logger.info("[PersonalHistoryStore] Loaded patient data:", {
+                        patientId: this.patientId,
+                        savedHabits: savedHabits.length,
+                        readOnlyHabits: this.habits.filter(h => h.isReadOnly).length
+                    });
+                } else {
+                    logger.info("[PersonalHistoryStore] No patient data found for patient", this.patientId);
+                }
+            } else {
+                logger.warn("[PersonalHistoryStore] Failed to load patient data for patient", this.patientId);
+            }
+            this.isLoading = false;
+        });
+    }
+
+    loadRecordForEditing(record: SavedPersonalHistory) {
+        // ✅ Personal History doesn't support editing - this is intentionally disabled
+        logger.warn("[PersonalHistoryStore] Editing is not supported for Personal History");
+    }
 
     updateHabitStatus(index: number, status: "No" | "Yes") {
+        const habit = this.habits[index];
+        
+        // ✅ CRITICAL: Prevent editing read-only habits
+        if (habit.isReadOnly) {
+            logger.warn("[PersonalHistoryStore] Cannot edit read-only habit:", habit.habit);
+            return;
+        }
+        
         this.habits[index].status = status;
         
         if (status === "No") {
@@ -260,10 +307,26 @@ private sanitizeDuration(duration: string): string {
     }
 
     updateHabitDuration(index: number, value: string) {
+        const habit = this.habits[index];
+        
+        // ✅ CRITICAL: Prevent editing read-only habits
+        if (habit.isReadOnly) {
+            logger.warn("[PersonalHistoryStore] Cannot edit read-only habit:", habit.habit);
+            return;
+        }
+        
         this.habits[index].duration = value;
     }
 
     updateHabitNotes(index: number, value: string) {
+        const habit = this.habits[index];
+        
+        // ✅ CRITICAL: Prevent editing read-only habits
+        if (habit.isReadOnly) {
+            logger.warn("[PersonalHistoryStore] Cannot edit read-only habit:", habit.habit);
+            return;
+        }
+        
         this.habits[index].notes = value;
     }
 
@@ -271,153 +334,132 @@ private sanitizeDuration(duration: string): string {
         this.activeTab = tab;
     }
 
-   async savePersonalHistory() {
-    this.isSaving = true;
+    // ✅ UPDATED: Save with URL parameters, only save NEW habits (non-read-only)
+    async savePersonalHistory() {
+        this.isSaving = true;
 
-    try {
-        const activeHabits = this.habits.filter(h => h.status === "Yes");
+        try {
+            // ✅ CRITICAL: Only save habits that are NOT read-only and have status "Yes"
+            const newActiveHabits = this.habits.filter(h => 
+                h.status === "Yes" && !h.isReadOnly
+            );
 
-        if (activeHabits.length === 0) {
-            logger.warn("[PersonalHistoryStore] No active habits to save");
-            runInAction(() => {
-                this.loadError = "Please select at least one habit";
-            });
-            return false;
-        }
-
-        // ✅ FIXED: Only set isEditing if we have BOTH editingRecordId AND the record exists with valid medicalHistoryDataId
-        const isEditing = this.editingRecordId !== null && 
-                         activeHabits.some(h => h.medicalHistoryDataId && h.medicalHistoryDataId > 0);
-        
-        logger.info('[PersonalHistoryStore] Save mode:', isEditing ? 'UPDATE' : 'CREATE');
-        
-        const backendPayload: MedicalHistoryDataPayload[] = activeHabits.map(h => {
-            return {
-                medicalHistoryDataId: h.medicalHistoryDataId || 0,
-                facilityId: this.facilityId,
-                branchId: this.branchId,
+            if (newActiveHabits.length === 0) {
+                logger.warn("[PersonalHistoryStore] No new habits to save");
+                runInAction(() => {
+                    this.loadError = "Please add at least one new habit";
+                });
+                return false;
+            }
+            
+            logger.info("[PersonalHistoryStore] Preparing save:", {
                 patientId: this.patientId,
-                visitId: this.visitId,
-                visitType: this.visitType,
-                medicalHistoryMasterId: h.medicalHistoryMasterId,
-                meddSelectedOption: h.status,
-                meddSince: h.duration || "",
-                meddIsRisk: false,
-                meddNotes: h.notes || "",
-                meddPlanOfManagement: "",
-                meddComments: ""
-            };
-        });
+                newHabitsCount: newActiveHabits.length,
+                readOnlyHabitsCount: this.habits.filter(h => h.isReadOnly).length
+            });
+            
+            const backendPayload: MedicalHistoryDataPayload[] = newActiveHabits.map(h => {
+                return {
+                    medicalHistoryDataId: 0,  // Always 0 for new habits
+                    facilityId: this.facilityId,
+                    branchId: this.branchId,
+                    patientId: this.patientId,
+                    visitId: this.visitId,
+                    visitType: this.visitType,
+                    medicalHistoryMasterId: h.medicalHistoryMasterId,
+                    meddSelectedOption: h.status,
+                    meddSince: h.duration || "",
+                    meddIsRisk: false,
+                    meddNotes: h.notes || "",
+                    meddPlanOfManagement: "",
+                    meddComments: ""
+                };
+            });
 
-        // ✅ Log the payload to debug
-        logger.debug('[PersonalHistoryStore] Payload:', backendPayload);
-
-        let result;
-        if (isEditing) {
-            logger.info('[PersonalHistoryStore] Calling UPDATE API');
-            result = await PersonalHistoryService.update(
+            // ✅ Use save method with patientId, visitId, visitType
+            const result = await PersonalHistoryService.save(
                 this.patientId,
                 this.visitId,
                 this.visitType,
                 backendPayload
             );
-        } else {
-            logger.info('[PersonalHistoryStore] Calling SAVE API');
-            result = await PersonalHistoryService.save(backendPayload);
-        }
 
-        if (result.isError()) {
-            throw new Error(result.getError().message);
-        }
-
-        const saveResponse = result.getData();
-
-        runInAction(() => {
-            this.loadError = null;
-            this.editingRecordId = null;
-        });
-        
-        if (Array.isArray(saveResponse) && saveResponse.length > 0) {
-            const mappedHabits: HabitEntry[] = saveResponse
-                .map((responseItem: any, index: number) => {
-                    const originalHabit = activeHabits[index];
-                    
-                    if (!originalHabit) {
-                        return null;
-                    }
-
-                    return {
-                        medicalHistoryMasterId: originalHabit.medicalHistoryMasterId,
-                        medicalHistoryDataId: responseItem.medicalHistoryDataId,
-                        habit: originalHabit.habit,
-                        type: "yesno" as const,
-                        status: responseItem.meddSelectedOption === "Yes" ? "Yes" : "No",
-                        duration: responseItem.meddSince || originalHabit.duration || "",
-                        notes: responseItem.meddNotes || originalHabit.notes || "",
-                        displayOrder: originalHabit.displayOrder
-                    };
-                })
-                .filter((item): item is HabitEntry => item !== null);
-            
-            if (mappedHabits.length > 0) {
-                const savedRecord: SavedPersonalHistory = {
-                    id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
-                    date: new Date(),
-                    habits: mappedHabits
-                };
-                
-                runInAction(() => {
-                    if (isEditing && this.editingRecordId) {
-                        const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
-                        if (recordIndex !== -1) {
-                            this.savedRecords[recordIndex] = savedRecord;
-                        } else {
-                            this.savedRecords.unshift(savedRecord);
-                        }
-                    } else {
-                        this.savedRecords.unshift(savedRecord);
-                    }
-                });
+            if (result.isError()) {
+                throw new Error(result.getError().message);
             }
-        }
-        
-        runInAction(() => {
-            this.habits.forEach(habit => {
-                habit.status = "No";
-                habit.duration = "";
-                habit.notes = "";
-                habit.medicalHistoryDataId = undefined;
+
+            const saveResponse = result.getData();
+
+            runInAction(() => {
+                this.loadError = null;
+                this.isFirstVisit = false;
+                this.hasExistingData = true;
+                this.hasCheckedForData = true;
             });
             
-            this.newHabitName = "";
-            this.duplicateError = "";
-            this.editingRecordId = null;
+            // ✅ Mark newly saved habits as read-only
+            if (Array.isArray(saveResponse) && saveResponse.length > 0) {
+                runInAction(() => {
+                    newActiveHabits.forEach((habit, index) => {
+                        const responseItem = saveResponse[index];
+                        if (responseItem) {
+                            const habitIndex = this.habits.findIndex(
+                                h => h.medicalHistoryMasterId === habit.medicalHistoryMasterId
+                            );
+                            
+                            if (habitIndex !== -1) {
+                                this.habits[habitIndex].medicalHistoryDataId = responseItem.medicalHistoryDataId;
+                                this.habits[habitIndex].isReadOnly = true;  // ✅ Mark as read-only
+                            }
+                        }
+                    });
+                });
+                
+                logger.info("[PersonalHistoryStore] Marked", newActiveHabits.length, "habits as read-only");
+            }
             
-            this.setActiveTab("LIST");
-        });
-        
-        return true;
+            // ✅ Reset only non-read-only habits
+            runInAction(() => {
+                this.habits.forEach(habit => {
+                    if (!habit.isReadOnly) {
+                        habit.status = "No";
+                        habit.duration = "";
+                        habit.notes = "";
+                        habit.medicalHistoryDataId = undefined;
+                    }
+                });
+                
+                this.newHabitName = "";
+                this.duplicateError = "";
+                this.editingRecordId = null;
+            });
+            
+            logger.info("[PersonalHistoryStore] Save completed successfully for patient:", this.patientId);
+            return true;
 
-    } catch (error) {
-        logger.error("[PersonalHistoryStore] Failed to save:", error);
-        runInAction(() => {
-            this.loadError = error instanceof Error ? error.message : "Failed to save";
-        });
-        return false;
-    } finally {
-        runInAction(() => {
-            this.isSaving = false;
-        });
+        } catch (error) {
+            logger.error("[PersonalHistoryStore] Failed to save for patient:", this.patientId, error);
+            runInAction(() => {
+                this.loadError = error instanceof Error ? error.message : "Failed to save";
+            });
+            return false;
+        } finally {
+            runInAction(() => {
+                this.isSaving = false;
+            });
+        }
     }
-}
 
     async resetForm() {
         runInAction(() => {
+            // ✅ Only reset non-read-only habits
             this.habits.forEach(habit => {
-                habit.status = "No";
-                habit.duration = "";
-                habit.notes = "";
-                habit.medicalHistoryDataId = undefined;
+                if (!habit.isReadOnly) {
+                    habit.status = "No";
+                    habit.duration = "";
+                    habit.notes = "";
+                    habit.medicalHistoryDataId = undefined;
+                }
             });
             
             this.newHabitName = "";
@@ -463,7 +505,8 @@ private sanitizeDuration(duration: string): string {
                 status: "No",
                 duration: "",
                 notes: "",
-                displayOrder: 999
+                displayOrder: 999,
+                isReadOnly: false
             };
             this.habits.push(newHabit);
             this.newHabitName = "";
@@ -475,6 +518,7 @@ private sanitizeDuration(duration: string): string {
 
     getTranscriptionPrompt(): string {
         const habitsDescription = this.habits
+            .filter(h => !h.isReadOnly)  // ✅ Only include editable habits
             .map(item => `- ${item.habit}: "Yes" or "No"`)
             .join('\n');
 
@@ -523,8 +567,15 @@ Return ONLY a valid JSON object with this structure:
                     continue;
                 }
 
-                const hab = habitData as JsonObject;
                 const habit = this.habits[habitIndex];
+                
+                // ✅ Skip read-only habits
+                if (habit.isReadOnly) {
+                    logger.warn(`[PersonalHistoryStore] Skipping read-only habit: ${habitName}`);
+                    continue;
+                }
+
+                const hab = habitData as JsonObject;
 
                 if (hab.status === 'Yes' || hab.status === 'No') {
                     habit.status = hab.status;
@@ -543,7 +594,7 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-       patientId: string | number, 
+        patientId: string | number,
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
@@ -555,10 +606,13 @@ Return ONLY a valid JSON object with this structure:
         this.visitId = visitId;
         this.visitType = visitType;
         
+        logger.info("[PersonalHistoryStore] Mounting for patient:", patientId);
+        
         await this.loadMasterData();
+        await this.checkForExistingData();
     }
 
     unmount() {
-        // Nothing to do on unmount
+        logger.info("[PersonalHistoryStore] Unmounting");
     }
 }

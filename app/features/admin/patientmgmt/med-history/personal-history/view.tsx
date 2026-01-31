@@ -5,12 +5,9 @@ import { useTranslation } from "react-i18next";
 import { PersonalHistoryContext, usePersonalHistoryStore } from "./context";
 import { PersonalHistoryStore } from "./store";
 import { HabitTable } from "./components/habittable";
-import { RecordsList } from "./components/recordslist";
-import { RecordModal } from "./components/recordmodal";
 import { personalHistoryNamespace } from "../../../../../i18n/namespaces";
 import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
-import type { SavedPersonalHistory } from "./store";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
 import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
 import { successToast } from "@/ui/components/toast";
@@ -19,19 +16,15 @@ const PersonalHistoryContent = observer(() => {
     const store = usePersonalHistoryStore();
     const { t } = useTranslation(personalHistoryNamespace);
 
-    const [selectedRecordForView, setSelectedRecordForView] = useState<SavedPersonalHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
     const handleSave = async () => {
-        // If in GYNAE visit context and external save handler is available
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
-            // Collect the active habits data
-            const activeHabits = store.habits.filter(h => h.status === "Yes");
+            const activeHabits = store.habits.filter(h => h.status === "Yes" && !h.isReadOnly);
 
-            // Build the payload in the expected format
             const payload: MedicalHistoryDataPayload[] = activeHabits.map(h => {
                 return {
                     medicalHistoryDataId: h.medicalHistoryDataId || 0,
@@ -52,23 +45,26 @@ const PersonalHistoryContent = observer(() => {
                 };
             });
 
-            // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
             successToast("Personal History data saved to GYNAE visit");
             return;
         }
 
-        // Original save logic for non-GYNAE visits
         const success = await store.savePersonalHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
+            
+            await store.loadPatientData();
         }
     };
 
-    const handleEditRecord = (record: SavedPersonalHistory) => {
-        store.loadRecordForEditing(record);
-    };
+    useEffect(() => {
+        if (!store.isFirstVisit && store.hasExistingData) {
+            logger.info("[PersonalHistoryView] Loading patient data for subsequent visit...");
+            store.loadPatientData();
+        }
+    }, [store.isFirstVisit, store.hasExistingData]);
 
     if (store.isLoading) {
         return (
@@ -114,79 +110,27 @@ const PersonalHistoryContent = observer(() => {
 
     return (
         <div className="flex flex-col h-full bg-white">
-            {/* Tab Navigation */}
-            <div className="flex border-b border-gray-200 bg-white">
-                <button
-                    onClick={() => store.setActiveTab("ADD")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "ADD"
-                        ? "text-pink-600 border-b-2 border-pink-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.add')}
-                </button>
-                <button
-                    onClick={() => store.setActiveTab("LIST")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "LIST"
-                        ? "text-pink-600 border-b-2 border-pink-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.list')}
-                </button>
-            </div>
-
             <div className="flex-1 overflow-auto">
-                {store.activeTab === "ADD" && (
-                    <div>
-                        {store.editingRecordId && (
-                            <div className="sticky top-0 z-10 bg-blue-50 border-b-2 border-blue-200 px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    <span className="font-semibold text-blue-900">Currently Editing</span>
-                                    <span className="text-blue-700">-</span>
-                                    <span className="text-blue-800 font-medium">
-                                        {(() => {
-                                            const record = store.savedRecords.find(r => r.id === store.editingRecordId);
-                                            return record ? record.date.toLocaleDateString('en-GB', {
-                                                day: '2-digit',
-                                                month: 'short',
-                                                year: 'numeric',
-                                                hour: '2-digit',
-                                                minute: '2-digit'
-                                            }) : '';
-                                        })()}
-                                    </span>
-                                    <button
-                                        onClick={() => {
-                                            store.editingRecordId = null;
-                                            store.resetForm();
-                                        }}
-                                        className="ml-auto px-3 py-1 text-sm text-blue-700 hover:text-blue-900 font-medium flex items-center gap-1"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        Cancel Edit
-                                    </button>
-                                </div>
+                {/* ✅ Updated banner text for Personal History */}
+                {!store.isFirstVisit && store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-pink-50 border-b-2 border-pink-200 px-6 py-4">
+                        <div className="flex items-center gap-3">
+                            <svg className="w-5 h-5 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd"/>
+                            </svg>
+                            <div className="flex-1">
+                                <span className="font-semibold text-pink-900">
+                                    Add Personal History
+                                </span>
+                                <span className="text-pink-700 text-sm ml-2">
+                                    - Previously saved habits are shown in gray (read-only). You can only add new habits.
+                                </span>
                             </div>
-                        )}
-
-                        <HabitTable onSave={handleSave} />
+                        </div>
                     </div>
                 )}
 
-                {store.activeTab === "LIST" && (
-                    <div className="p-6">
-                        <RecordsList
-                            onViewRecord={setSelectedRecordForView}
-                            onEditRecord={handleEditRecord}
-                        />
-                    </div>
-                )}
+                <HabitTable onSave={handleSave} />
             </div>
 
             {/* Success Toast */}
@@ -196,17 +140,10 @@ const PersonalHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
-                        <span className="font-medium">
-                            {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
-                        </span>
+                        <span className="font-medium">Personal History Saved Successfully!</span>
                     </div>
                 </div>
             )}
-
-            <RecordModal
-                record={selectedRecordForView}
-                onClose={() => setSelectedRecordForView(null)}
-            />
         </div>
     );
 });
@@ -218,22 +155,21 @@ export default function PersonalHistoryView() {
 
     useEffect(() => {
         if (patientId) {
-            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            logger.info('✅ Loading personal history for patient:', patientId);
+            logger.info('🔄 Loading personal history for patient:', patientId);
             
+            store.reset();
             store.mount(patientId, facilityId, branchId);
         } else {
-            logger.error('[PersonalHistory] No patient ID in URL!');
+            logger.error('[PersonalHistory] No patient ID in URL');
         }
 
         return () => store.unmount();
     }, [store, patientId]);
 
     useEffect(() => {
-        logger.debug("[PersonalHistory] Registering form with transcriber");
         const unregister = registerForm({
             id: 'personal-history-form',
             name: 'Personal History Form',

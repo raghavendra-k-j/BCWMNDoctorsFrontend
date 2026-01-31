@@ -18,7 +18,7 @@ export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     visitId?: number;
     visitType?: string;
     medicalHistoryMasterId: number;
@@ -34,7 +34,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -67,30 +67,33 @@ export class PastHistoryService {
     }
 
     static async getPatientData(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number = 1,
         visitType: string = 'Past'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
+            logger.debug('[PastHistoryService] Fetching patient data from:', url);
+            
             const response = await api.client.get(url);
             
-            logger.info('[PastHistoryService] Patient data loaded successfully');
+            logger.info('[PastHistoryService] Patient data loaded successfully for patient:', patientId);
             return ResEither.data(response.data);
             
         } catch (e: any) {
             if (e.response?.status === 404) {
-                logger.info('[PastHistoryService] No data found for patient');
+                logger.info('[PastHistoryService] No data found for patient:', patientId);
                 return ResEither.data([]);
             }
             
             if (e.response?.status === 401 || e.response?.status === 403) {
-                logger.warn('[PastHistoryService] Authorization error');
+                logger.warn('[PastHistoryService] Authorization error for patient:', patientId);
                 return ResEither.data([]);
             }
             
             logger.error('[PastHistoryService] Failed to fetch patient data:', {
+                patientId,
                 message: e.message,
                 response: e.response?.data,
                 status: e.response?.status
@@ -99,6 +102,7 @@ export class PastHistoryService {
         }
     }
 
+    // ✅ Single method for both create and update
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -107,6 +111,21 @@ export class PastHistoryService {
                 logger.warn('[PastHistoryService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
+            
+            // ✅ Determine if this is create or update based on payload
+            const hasExistingIds = payload.some(item => item.medicalHistoryDataId && item.medicalHistoryDataId > 0);
+            
+            logger.info('[PastHistoryService] Saving data:', {
+                url,
+                operation: hasExistingIds ? 'UPDATE' : 'CREATE',
+                patientId: payload[0]?.patientId,
+                payloadCount: payload.length,
+                items: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    selectedOption: p.meddSelectedOption
+                }))
+            });
             
             const response = await api.client.post(url, payload);
             
@@ -117,7 +136,12 @@ export class PastHistoryService {
             logger.error('[PastHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                data: e.response?.data
+                data: e.response?.data,
+                payload: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    patientId: p.patientId
+                }))
             });
             
             let errorMessage = 'Failed to save past history';
@@ -128,32 +152,6 @@ export class PastHistoryService {
                 errorMessage = e.response.data.detail;
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
-            }
-            
-            return ResEither.error(new AppError(errorMessage, e.response?.status));
-        }
-    }
-
-    static async update(
-        patientId: string | number, // ✅ Changed to support string
-        visitId: number,
-        visitType: string,
-        payload: MedicalHistoryDataPayload[]
-    ): Promise<ResEither<AppError, any>> {
-        try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-            
-            const response = await api.client.post(url, payload);
-            
-            logger.info('[PastHistoryService] Update successful');
-            return ResEither.data(response.data);
-            
-        } catch (e: any) {
-            logger.error('[PastHistoryService] Update failed:', e);
-            
-            let errorMessage = 'Failed to update past history';
-            if (e.response?.data?.detail) {
-                errorMessage = e.response.data.detail;
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));
