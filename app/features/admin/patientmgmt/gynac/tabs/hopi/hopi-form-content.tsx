@@ -97,6 +97,7 @@ export function HOPiFormContent() {
                             required
                             label={t("visit.details.seen.by")}
                             field={store.seenBy}
+                            disabled
                         />
 
                         <SelectFormField
