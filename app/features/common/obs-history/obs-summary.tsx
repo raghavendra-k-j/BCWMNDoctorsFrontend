@@ -37,7 +37,7 @@ Response: {"gravida": "3", "para": "2", "ectopic": "0", "miscarriages": "1", "ab
 IMPORTANT: Return ONLY the JSON object.`;
 }
 
-export function ObstetricSummarySection() {
+export function ObstetricSummarySection({ readonly = false }: { readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
   const [showCancelWarning, setShowCancelWarning] = useState(false);
@@ -133,6 +133,7 @@ export function ObstetricSummarySection() {
             <div className="flex items-center gap-2">
               <Observer>
                 {() => {
+                  if (readonly) return null;
                   // Show RecordButton only when editing or creating (not in read-only mode)
                   if (store.isEditingSummary || !store.hasSummaryData) {
                     return (
@@ -147,6 +148,7 @@ export function ObstetricSummarySection() {
               </Observer>
               <Observer>
                 {() => {
+                  if (readonly) return null;
                   if (store.hasSummaryData && !store.isEditingSummary) {
                     return (
                       <Button
@@ -210,99 +212,108 @@ export function ObstetricSummarySection() {
         </DetailPanelHeader>
         <DetailPanelContent className="p-4">
           <Observer>
-            {() => (
-              <div className="flex gap-6">
-                <TextFormField
-                  label={t("fields.gravida.label")}
-                  field={store.gravida}
-                  placeholder={t("fields.gravida.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
+            {() => {
+              if (readonly && !store.hasSummaryData) {
+                return (
+                  <div className="py-8 text-center bg-muted/30 rounded-lg border border-dashed border-strong/50">
+                    <p className="text-sm text-tertiary">Obstetric summary not added yet</p>
+                  </div>
+                );
+              }
+              return (
+                <div className="flex gap-6">
+                  <TextFormField
+                    label={t("fields.gravida.label")}
+                    field={store.gravida}
+                    placeholder={t("fields.gravida.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
 
-                <TextFormField
-                  label={t("fields.para.label")}
-                  field={store.para}
-                  placeholder={t("fields.para.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
+                  <TextFormField
+                    label={t("fields.para.label")}
+                    field={store.para}
+                    placeholder={t("fields.para.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
 
-                <TextFormField
-                  label="Ectopic"
-                  field={store.totalEctopic}
-                  placeholder={t("fields.para.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
+                  <TextFormField
+                    label="Ectopic"
+                    field={store.totalEctopic}
+                    placeholder={t("fields.para.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
 
-                <TextFormField
-                  label={t("fields.miscarriages.label")}
-                  field={store.totalMiscarriages}
-                  placeholder={t("fields.miscarriages.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
+                  <TextFormField
+                    label={t("fields.miscarriages.label")}
+                    field={store.totalMiscarriages}
+                    placeholder={t("fields.miscarriages.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
 
-                <TextFormField
-                  label={t("fields.abortions.label")}
-                  field={store.totalAbortions}
-                  placeholder={t("fields.abortions.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
+                  <TextFormField
+                    label={t("fields.abortions.label")}
+                    field={store.totalAbortions}
+                    placeholder={t("fields.abortions.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
 
-                <TextFormField
-                  label={t("fields.living_children.label")}
-                  field={store.totalLivingChildren}
-                  placeholder={t("fields.living_children.placeholder")}
-                  className="col-span-1"
-                  inputFormatters={[
-                    digitsOnlyFormatter(),
-                    lengthLimitingFormatter(3)
-                  ]}
-                  disabled={
-                    (store.hasSummaryData && !store.isEditingSummary) ||
-                    store.submitState.isLoading
-                  }
-                />
-              </div>
-            )}
+                  <TextFormField
+                    label={t("fields.living_children.label")}
+                    field={store.totalLivingChildren}
+                    placeholder={t("fields.living_children.placeholder")}
+                    className="col-span-1"
+                    inputFormatters={[
+                      digitsOnlyFormatter(),
+                      lengthLimitingFormatter(3)
+                    ]}
+                    disabled={
+                      (store.hasSummaryData && !store.isEditingSummary) ||
+                      store.submitState.isLoading
+                    }
+                  />
+                </div>
+              );
+            }}
           </Observer>
         </DetailPanelContent>
       </DetailPanelCard>

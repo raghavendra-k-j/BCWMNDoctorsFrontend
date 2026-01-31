@@ -81,6 +81,10 @@ const patientRecordsRoutes = [
     "gynaecology-records",
     "./features/patient/gynaecology-records/page.tsx",
   ),
+  route(
+    "patient-obstetric-history",
+    "./features/patient/obs-history/page.tsx",
+  ),
 ];
 
 // Patient misc routes
@@ -282,10 +286,10 @@ const adminFacilityRoutes = [
   ),
 ];
 const adminBranchRoutes = [
-    route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
-    route("branch-list/:facilityId", "./features/admin/branch-settings/branch-list/page.tsx"),
-    route("branch-update/:facilityId/:branchId", "./features/admin/branch-settings/update/page.tsx"),
-    route("branch-view/:facilityId/:branchId", "./features/admin/branch-settings/view/page.tsx"),
+  route("create-branch/:facilityId", "./features/admin/branch-settings/create/page.tsx"),
+  route("branch-list/:facilityId", "./features/admin/branch-settings/branch-list/page.tsx"),
+  route("branch-update/:facilityId/:branchId", "./features/admin/branch-settings/update/page.tsx"),
+  route("branch-view/:facilityId/:branchId", "./features/admin/branch-settings/view/page.tsx"),
 ]
 const adminMasterDataRoutes = [
   route(

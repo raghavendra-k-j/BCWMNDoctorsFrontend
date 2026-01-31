@@ -16,13 +16,15 @@ interface UseObstetricHistoryColumnsProps {
     content: string;
     pregnancyNo: number;
   }) => void;
+  readonly?: boolean;
 }
 
 export function useObstetricHistoryColumns({
   onEdit,
   onDelete,
   onView,
-  onViewMore
+  onViewMore,
+  readonly = false
 }: UseObstetricHistoryColumnsProps) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
@@ -236,18 +238,20 @@ export function useObstetricHistoryColumns({
                   onView(idx >= 0 ? idx : -1, row);
                 }
               },
-              {
-                label: t("table.actions.edit"),
-                icon: Edit,
-                onClick: () => {
-                  const idx = store.ObstetricHistory.findIndex(
-                    (r) =>
-                      (r.pregnancyNo?.value ?? "") ===
-                      (row.pregnancyNo?.value ?? "")
-                  );
-                  onEdit(idx >= 0 ? idx : -1, row);
-                }
-              },
+              ...(!readonly ? [
+                {
+                  label: t("table.actions.edit"),
+                  icon: Edit,
+                  onClick: () => {
+                    const idx = store.ObstetricHistory.findIndex(
+                      (r) =>
+                        (r.pregnancyNo?.value ?? "") ===
+                        (row.pregnancyNo?.value ?? "")
+                    );
+                    onEdit(idx >= 0 ? idx : -1, row);
+                  }
+                },
+              ] : [])
             ]}
           />
         )

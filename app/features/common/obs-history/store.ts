@@ -112,7 +112,7 @@ export class ObstetricHistoryStore {
     return this.modalEditingIndex !== null;
   }
 
-  private patientId: string | null = null;
+  public patientId: string | null = null;
   private initialPregnancySummary: {
     gravida: string;
     para: string;
