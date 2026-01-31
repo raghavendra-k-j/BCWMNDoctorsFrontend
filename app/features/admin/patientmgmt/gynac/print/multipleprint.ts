@@ -192,7 +192,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
             <div class="flex justify-between items-end">
                 <div class="text-[10px] text-gray-400">
                    WMN Doctors <br>
-                ${recordId.replace('#', '')}
+               
                 </div>
                 <div class="text-right">
                     <div class="mb-1 flex justify-end">

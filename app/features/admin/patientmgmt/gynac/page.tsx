@@ -13,7 +13,7 @@ import GynacAdd from "./addeditgynac/add-gynac";
 import GynacEdit from "./addeditgynac/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
-import { buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-routes";
+import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -72,6 +72,7 @@ function PageInner() {
                     store={store as any}
                     mode="admin"
                     onEdit={(id) => navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))}
+                    onFollowUp={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
                   />
                 </AdminDataTableContainer>
               </>

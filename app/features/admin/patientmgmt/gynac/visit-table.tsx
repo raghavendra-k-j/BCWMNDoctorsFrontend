@@ -64,9 +64,10 @@ interface VisitTableProps {
     store: IVisitTableStore;
     mode: "admin" | "patient";
     onEdit?: (id: number) => void;
+    onFollowUp?: (id: number) => void;
 }
 
-export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
+export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps) {
     const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
 
     // Helper function to truncate text to 30 characters
@@ -191,10 +192,10 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                                         disabled: store.selectedItems.size > 0,
                                     },
                                     // Only show Edit if mode is admin and onEdit is provided
-                                    ...(mode === "admin" && onEdit ? [{
-                                        label: "Follw-up",
+                                    ...(mode === "admin" && onFollowUp ? [{
+                                        label: "Follow-up",
                                         icon: Edit,
-                                        onClick: () => onEdit(anc.id),
+                                        onClick: () => onFollowUp(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
@@ -207,7 +208,7 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
 
             return cols;
         },
-        [store, mode, onEdit]
+        [store, mode, onEdit, onFollowUp]
     );
 
     return (
