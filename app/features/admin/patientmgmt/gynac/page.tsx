@@ -72,7 +72,8 @@ function PageInner() {
                     store={store as any}
                     mode="admin"
                     onEdit={(id) => navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))}
-                    onFollowUp={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+                    onFollowUp={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up`)}
+                    onTriage={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage`)}
                   />
                 </AdminDataTableContainer>
               </>

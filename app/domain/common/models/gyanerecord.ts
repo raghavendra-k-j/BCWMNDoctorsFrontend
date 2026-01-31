@@ -276,12 +276,13 @@ export class VisitCategory extends GynacOption {
 
     static readonly values = [
         VisitCategory.NORMAL,
-        VisitCategory.FOLLOW_UP,
         VisitCategory.TRIAGE
     ];
-    private static readonly _optionsMap = new Map<string, VisitCategory>(
-        VisitCategory.values.map(o => [o.value, o])
-    );
+    private static readonly _optionsMap = new Map<string, VisitCategory>([
+        [VisitCategory.NORMAL.value, VisitCategory.NORMAL],
+        [VisitCategory.FOLLOW_UP.value, VisitCategory.FOLLOW_UP],
+        [VisitCategory.TRIAGE.value, VisitCategory.TRIAGE],
+    ]);
 }
 
 export class FilterConsultationMode extends GynacOption {

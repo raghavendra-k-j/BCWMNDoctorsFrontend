@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Observer } from "mobx-react-lite";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate, useSearchParams } from "react-router";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -49,16 +49,24 @@ function PageInner({ onBack }: AncAddPageProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
+  const [searchParams] = useSearchParams();
 
   useGynacTranscription(store);
 
   // INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
+
+    // Pre-fill visit category if passed in URL
+    const visitCategory = searchParams.get("visitCategory");
+    if (visitCategory) {
+      store.visitCategory.set(visitCategory);
+    }
+
     if (patientId) {
       store.loadAppointmentDetails(patientId);
     }
-  }, [store, patientId]);
+  }, [store, patientId, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -12,7 +12,7 @@ import {
 } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Edit, Printer, Eye } from "lucide-react";
+import { Edit, Printer, Eye, CalendarPlus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 import dayjs from "dayjs";
@@ -65,9 +65,10 @@ interface VisitTableProps {
     mode: "admin" | "patient";
     onEdit?: (id: number) => void;
     onFollowUp?: (id: number) => void;
+    onTriage?: (id: number) => void;
 }
 
-export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps) {
+export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitTableProps) {
     const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
 
     // Helper function to truncate text to 30 characters
@@ -199,8 +200,14 @@ export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps)
                                     // Only show Edit if mode is admin and onEdit is provided
                                     ...(mode === "admin" && onFollowUp ? [{
                                         label: "Follow-up",
-                                        icon: Edit,
+                                        icon: CalendarPlus,
                                         onClick: () => onFollowUp(anc.id),
+                                        disabled: store.selectedItems.size > 0,
+                                    }] : []),
+                                    ...(mode === "admin" && onTriage ? [{
+                                        label: "Triage",
+                                        icon: CalendarPlus,
+                                        onClick: () => onTriage(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
@@ -213,7 +220,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps)
 
             return cols;
         },
-        [store, mode, onEdit, onFollowUp]
+        [store, mode, onEdit, onFollowUp, onTriage]
     );
 
     return (
@@ -272,7 +279,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps)
 
                         {/* Mobile View */}
                         <div className="block sm:hidden flex-1 overflow-hidden">
-                            <MobileViewForGynae store={store} mode={mode} onEdit={onEdit} />
+                            <MobileViewForGynae store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                         </div>
 
                         {/* Preview Modal */}

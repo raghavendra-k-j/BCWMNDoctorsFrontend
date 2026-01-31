@@ -100,16 +100,30 @@ export function HOPiFormContent() {
                             disabled
                         />
 
-                        <SelectFormField
-                            id="input-visit-category"
-                            label="Visit Category"
-                            required
-                            className="flex-1 min-w-[200px]"
-                            field={store.visitCategory}
-                            options={VisitCategory.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => VisitCategory.getLabel(value)}
-                        />
+                        <Observer>{() => {
+                            const currentValue = store.visitCategory.value;
+                            const isSpecialCategory = currentValue === "Follow-up" || currentValue === "Triage";
+                            const baseOptions = VisitCategory.getValues();
+
+                            // If it's a special category (Follow-up or Triage pre-filled),
+                            // we show ONLY that category and disable the field.
+                            const options = isSpecialCategory ? [currentValue] : baseOptions;
+
+                            return (
+                                <SelectFormField
+                                    id="input-visit-category"
+                                    label="Visit Category"
+                                    required
+                                    className="flex-1 min-w-[200px]"
+                                    field={store.visitCategory}
+                                    options={options}
+                                    optionValue={(value: string) => value}
+                                    optionLabel={(value: string) => VisitCategory.getLabel(value)}
+                                    // disabled={isSpecialCategory}
+                                    disabled
+                                />
+                            );
+                        }}</Observer>
 
                         <Observer>{() => (
                             <SelectFormField
