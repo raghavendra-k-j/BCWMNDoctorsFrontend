@@ -75,7 +75,7 @@ export function ReviewActiveDiagnosis() {
                             <div className="flex items-center gap-2">
                                 <div className="w-1 h-6 bg-yellow-400 rounded-full" />
                                 <RotateCw className="w-4 h-4 text-yellow-500" />
-                                <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses</h3>
+                                <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses ({allDiagnosesForReview.length})</h3>
                             </div>
                             <Button
                                 type="button"
@@ -88,16 +88,17 @@ export function ReviewActiveDiagnosis() {
                             </Button>
                         </div>
                         {isActiveDiagnosesExpanded && (
-                            <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-auto min-h-[100px] max-h-[250px] relative">
-                                <div className="min-w-[1600px]">
-                                    <TableWithForm
-                                        columns={activeColumns}
-                                        data={allDiagnosesForReview}
-                                        compact
-
-                                    />
-                                </div>
-                            </div>
+                            <TableWithForm
+                                columns={activeColumns}
+                                topHeaderGroups={[
+                                    { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
+                                    { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200/50", maximizable: true }
+                                ]}
+                                data={allDiagnosesForReview}
+                                compact
+                                maxHeight="250px"
+                                className="border border-gray-300 rounded-lg bg-white shadow-sm"
+                            />
                         )}
                     </>
                 );

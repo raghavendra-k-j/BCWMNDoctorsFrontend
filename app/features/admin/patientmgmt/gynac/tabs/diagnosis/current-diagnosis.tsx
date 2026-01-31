@@ -30,7 +30,7 @@ export function CurrentDiagnosis() {
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
             id: "diagnosis",
-            header: "Diagnosis Search",
+            header: "Diagnosis ",
             width: "30%",
             cellRender: (row) => (
                 <div className="relative">
@@ -81,17 +81,17 @@ export function CurrentDiagnosis() {
                     <Popover>
                         <PopoverTrigger asChild>
                             <button type="button" className="cursor-pointer hover:bg-gray-100 p-0.5 rounded">
-                                <Eye className="w-3.5 h-3.5 text-gray-400" />
+                                {/* <Eye className="w-3.5 h-3.5 text-gray-400" /> */}
                             </button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-3" align="start">
+                        {/* <PopoverContent className="w-auto p-3" align="start">
                             <div className="space-y-1">
                                 <h4 className="font-medium text-sm text-gray-900">{row.diagnosis || "No Diagnosis Selected"}</h4>
                                 <p className="text-xs text-gray-500 font-mono">ICD: {row.icd || "---"}</p>
                             </div>
-                        </PopoverContent>
+                        </PopoverContent> */}
                     </Popover>
-                    {row.icd || "---"}
+                    {/* {row.icd || "---"} */}
                 </div>
             )
         },

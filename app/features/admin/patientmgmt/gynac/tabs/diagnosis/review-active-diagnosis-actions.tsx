@@ -7,7 +7,7 @@ export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
 
     {
         id: "edit_origin",
-        header: "New Origin",
+        header: " Origin",
         width: "15%",
         minWidth: 160,
         headerClassName: "border-l-2 border-slate-300 pl-4",
@@ -66,7 +66,7 @@ export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
     },
     {
         id: "edit_plan",
-        header: "New Treatment / Plan",
+        header: " Treatment / Plan",
         width: "15%",
         minWidth: 140,
         cellRender: (row) => {
@@ -96,7 +96,7 @@ export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
     },
     {
         id: "edit_notes",
-        header: "New Advice",
+        header: " Advice",
         width: "20%",
         minWidth: 200,
         cellRender: (row) => (
