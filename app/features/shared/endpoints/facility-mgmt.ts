@@ -1,6 +1,6 @@
 // #region Facility Endpoints
 export const getFacilityDetailsEndpoint = (facilityId: string) => `dev/api/facilities/${facilityId}`;
-export const createFacilityEndpoint = () => `dev/api/facilities`;
+export const createFacilityEndpoint = () => `dev/api/facilities/create`;
 export const updateFacilityDetailsEndpoint = (facilityId: string) => `dev/api/facilities/${facilityId}/update`;
 export const deactivateFacilityEndpoint = (facilityId: string) => `dev/api/facilities/${facilityId}/deactivate`;
 export const updateFacilityLogoEndpoint = (facilityId: string) => `dev/api/facilities/${facilityId}/logo`;

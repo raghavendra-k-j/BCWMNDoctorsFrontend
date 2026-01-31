@@ -8,6 +8,7 @@ import {
 import { LogoUpload } from "@/features/shared/components/picture-upload";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
+import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
@@ -109,7 +110,7 @@ function GeneralSection() {
                         inputFormatters={[lengthLimitingFormatter(policy.printableNameMaxLength)]}
                     />
 
-                    <TextFormField
+                    <PhoneFormField
                         id="input-contact-number"
                         label={t("contactFields.phone.label", { ns: baseNamespace })}
                         placeholder={t("contactFields.phone.placeholder", { ns: baseNamespace })}
@@ -135,7 +136,7 @@ function GeneralSection() {
                         inputFormatters={[lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)]}
                     />
 
-                    <TextFormField
+                    <PhoneFormField
                         id="input-teleconsultation-phone"
                         label={t("facilityFields.teleconsultationPhone.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityFields.teleconsultationPhone.placeholder", { ns: facilityMgmtNamespace })}
@@ -277,7 +278,7 @@ function AdminSetupSection() {
                         inputFormatters={[emailFormatter()]}
                     />
 
-                    <TextFormField
+                    <PhoneFormField
                         id="input-admin-phone"
                         label={t("facilityCreate.adminPhone.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityCreate.adminPhone.placeholder", { ns: facilityMgmtNamespace })}

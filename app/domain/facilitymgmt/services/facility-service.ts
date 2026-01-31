@@ -22,7 +22,7 @@ import { FacilityUpsertPolicySchema } from "../models/facility-models";
 import { z } from "zod";
 
 const CreateFacilityResSchema = z.object({
-    id: z.string(),
+    id: z.coerce.string(),
 });
 
 export type CreateFacilityRes = z.infer<typeof CreateFacilityResSchema>;
