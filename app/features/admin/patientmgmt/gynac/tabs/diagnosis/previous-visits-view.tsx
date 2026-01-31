@@ -118,7 +118,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                 <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                                 Previous
                             </Button>
-                            <div className="text-xs text-gray-700 font-medium">
+                            {/* <div className="text-xs text-gray-700 font-medium">
                                 {diagnosesGroupedByVisit.length > 0 ? (
                                     <>
                                         Visit {diagnosesGroupedByVisit[currentVisitIndex]?.visitNum || 1} of {diagnosesGroupedByVisit.length}
@@ -126,7 +126,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                 ) : (
                                     'No visits'
                                 )}
-                            </div>
+                            </div> */}
                             <Button
                                 type="button"
                                 variant="ghost"

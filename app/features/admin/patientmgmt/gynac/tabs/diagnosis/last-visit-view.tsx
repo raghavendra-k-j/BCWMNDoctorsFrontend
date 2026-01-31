@@ -4,8 +4,6 @@ import { cn } from "@/ui/utils/cn";
 import {
     type DiagnosisRow,
     getStatusBadgeClass,
-    getActionStatusBadgeClass,
-    getActionStatusLabel,
     ActionStatusBadge
 } from "./DiagnosisBadgeHelpers";
 

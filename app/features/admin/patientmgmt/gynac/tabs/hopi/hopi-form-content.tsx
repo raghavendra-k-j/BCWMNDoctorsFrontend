@@ -111,7 +111,7 @@ export function HOPiFormContent() {
                             optionLabel={(value: string) => VisitCategory.getLabel(value)}
                         />
 
-                        {/* <Observer>{() => (
+                        <Observer>{() => (
                             <SelectFormField
                                 id="input-branch"
                                 label="Branch"
@@ -122,7 +122,7 @@ export function HOPiFormContent() {
                                 optionValue={(option: any) => option.branchId}
                                 optionLabel={(option: any) => option.branchName}
                             />
-                        )}</Observer> */}
+                        )}</Observer>
                     </div>
                 </FormSectionContent>
             </FormCardSection>

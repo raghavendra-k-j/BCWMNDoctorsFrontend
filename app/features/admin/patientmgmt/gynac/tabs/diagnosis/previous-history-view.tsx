@@ -7,8 +7,6 @@ import { Checkbox } from "@/ui/components/checkbox";
 import {
     type DiagnosisRow,
     getStatusBadgeClass,
-    getActionStatusBadgeClass,
-    getActionStatusLabel,
     ActionStatusBadge
 } from "./DiagnosisBadgeHelpers";
 import { useState } from "react";
