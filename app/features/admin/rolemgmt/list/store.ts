@@ -1,5 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { DeactivateEntityReqSchema } from "@/domain/common/models/deactivate-entity-req";
 import { PagedRes } from "@/domain/common/models/paged-res";
@@ -28,7 +29,7 @@ export const useRolesListStore = () => {
 //region Types
 export type UpsertRoleModalState = {
     isOpen: boolean;
-    roleId: number | null;
+    roleId: string | null;
     mode: RoleUpsertMode | null;
 }
 //endregion
@@ -129,6 +130,7 @@ export class RolesListStore {
                 pageSize: this.pageSize,
                 searchQuery: this.searchQuery,
                 isActive: this.statusFilter,
+                roleTypes: [],
             };
             const res = (await queryRoles(req)).getOrThrow();
             runInAction(() => {
@@ -136,6 +138,7 @@ export class RolesListStore {
             });
         }
         catch (error) {
+            logger.error("Failed to load roles list", error);
             const appError = AppError.fromAny(error);
             runInAction(() => {
                 this.rolesListState = DataState.error(appError);
@@ -159,7 +162,7 @@ export class RolesListStore {
         });
     }
 
-    openRoleUpsertModal({ roleId }: { roleId?: number } = {}): void {
+    openRoleUpsertModal({ roleId }: { roleId?: string } = {}): void {
         runInAction(() => {
             this.upsertModalState = {
                 isOpen: true,
@@ -190,6 +193,7 @@ export class RolesListStore {
             return ResEither.data(undefined);
         }
         catch (error) {
+            logger.debug(error);
             const appError = toAppError(error);
             return ResEither.error(appError);
         }

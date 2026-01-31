@@ -8,7 +8,7 @@ export const RoleListItemSchema = z.object({
     roleId: z.string(),
     name: z.string(),
     description: z.string().nullable(),
-    type: z.string().transform(val => StaffRoleType.fromValue(val)),
+    type: z.string().transform(val => StaffRoleType.requiredFromValue(val)),
     isActive: z.boolean(),
     isDefault: z.boolean(),
     totalStaff: z.number(),
