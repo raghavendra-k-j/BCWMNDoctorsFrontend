@@ -9,7 +9,7 @@ import type { ExaminationReq, GynaecologyReq } from "../api/model-schema";
 export class GynecologyStore {
     form = new FieldsController();
 
-    // Obstetric History
+    //region Obstetric History Fields
     menstrualStatus!: FieldState<string | null>;
     menopauseAttainedYear!: FieldState<string>;
     lmp!: FieldState<string>;
@@ -21,8 +21,9 @@ export class GynecologyStore {
     cervicalScreeningResult!: FieldState<string | null>;
     previousSmear!: FieldState<string>;
     menstrualCycles!: FieldState<string>;
+    //endregion
 
-    // Menstrual Pattern
+    //region Menstrual Pattern Fields
     menstrualPattern!: FieldState<string | null>;
     menarcheAge!: FieldState<string>;
     flow!: FieldState<string | null>;
@@ -32,8 +33,9 @@ export class GynecologyStore {
     durationOfPain!: FieldState<string[]>;
     interMenstrualBleeding!: FieldState<string | null>;
     postCoitalBleeding!: FieldState<string | null>;
+    //endregion
 
-    // Presenting Complaints Additional
+    //region Presenting Complaints Additional Fields
     micturition!: FieldState<string | null>;
     micturitionComments!: FieldState<string>;
     bowels!: FieldState<string | null>;
@@ -41,8 +43,9 @@ export class GynecologyStore {
     complaints!: FieldState<string>;
     recentWeightChange!: FieldState<string | null>;
     recentWeightChangeComments!: FieldState<string>;
+    //endregion
 
-    // Physical Examinations
+    //region Physical Examinations Fields
     height!: FieldState<string>;
     weight!: FieldState<string>;
     bmi!: FieldState<string>;
@@ -55,26 +58,32 @@ export class GynecologyStore {
     breasts!: FieldState<string>;
     rs!: FieldState<string>;
     pa!: FieldState<string>;
+    //endregion
 
-    // VE
+    //region VE Fields
     veVV!: FieldState<string>;
     cervix!: FieldState<string>;
     uterus!: FieldState<string>;
     adnexa!: FieldState<string>;
+    //endregion
 
-    // Clinical Assessment
+    //region Clinical Assessment Fields
     impression!: FieldState<string>;
     risks!: FieldState<string>;
     doctorNotes!: FieldState<string>;
     doctorName!: FieldState<string>;
+    //endregion
 
-    // Investigations (Partial)
+    //region Investigations Fields
     labTest!: FieldState<string>;
     scans!: FieldState<string>;
+    //endregion
 
-    // Entity IDs
+    //region Entity IDs
     gyneVisitId: number = 0;
     visitExaminationId: number = 0;
+    //endregion
+
 
     constructor() {
         makeObservable(this, {
@@ -90,6 +99,7 @@ export class GynecologyStore {
         return false;
     }
 
+    //region Field Initialization
     initGyneFields() {
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
@@ -142,8 +152,8 @@ export class GynecologyStore {
             validator: GynacValidators.buildPainWithPeriodsValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "post Menarche" })
         });
         this.durationOfPain = this.form.field<string[]>("durationOfPain", []);
-        this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "no");
-        this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "no");
+        this.interMenstrualBleeding = this.form.field<string | null>("interMenstrualBleeding", "");
+        this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
 
         // Presenting Complaints Additional
         this.micturition = this.form.field<string | null>("micturition", null);
@@ -184,7 +194,10 @@ export class GynecologyStore {
         this.labTest = this.form.field<string>("labTest", "", { validator: GynacValidators.buildTestsValidator() });
         this.scans = this.form.field<string>("scans", "", { validator: GynacValidators.buildScansValidator() });
     }
+    //endregion
 
+
+    //region MobX Reactions
     setupGyneReactions() {
         this.setupBmiCalculation();
         this.setupMenstrualReset();
@@ -251,7 +264,9 @@ export class GynecologyStore {
             }
         );
     }
+    //endregion
 
+    //region Calculations
     calculateBmi() {
         const h = parseFloat(this.height.value);
         const w = parseFloat(this.weight.value);
@@ -263,7 +278,10 @@ export class GynecologyStore {
             this.bmi.value = "";
         }
     }
+    //endregion
 
+
+    //region API Payload Getters (Base)
     get examinationReqPayloadBase(): Omit<ExaminationReq, 'visitId' | 'visitType' | 'patientId'> {
         return {
             visitExaminationId: this.visitExaminationId || 0,
@@ -326,4 +344,6 @@ export class GynecologyStore {
             weightChangeComments: this.recentWeightChangeComments.value
         };
     }
+    //endregion
+
 }

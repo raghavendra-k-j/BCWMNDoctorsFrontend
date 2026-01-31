@@ -41,14 +41,14 @@ export function InvestigationsView() {
                             id="input-lab-test"
                             className="col-span-12 md:col-span-4"
                             label={t("management.lab.test")}
-                            field={store.labTest}
+                            field={store.formStore.labTest}
                             placeholder="Enter lab tests ordered"
                         />
                         <TextareaFormField
                             id="input-scans"
                             className="col-span-12 md:col-span-4"
                             label={t("management.scans")}
-                            field={store.scans}
+                            field={store.formStore.scans}
                             placeholder="Enter scans ordered"
                         />
                         <TextareaFormField

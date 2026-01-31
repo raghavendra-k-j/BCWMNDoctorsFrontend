@@ -110,6 +110,7 @@ export const InvestigationReqSchema = z.object({
     patientId: z.string().optional(),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
+    visitId: z.number().optional(),
     prescribedAt: z.string().nullish(),
     test: z.string().nullish(),
     scans: z.string().nullish(),
@@ -127,6 +128,7 @@ export const DiagnosisReqSchema = z.object({
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
     icdCode: z.string().nullish(),
+    diagnosisName: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(),
@@ -142,6 +144,7 @@ export const DiagnosisFollowUpReqSchema = z.object({
     patientId: z.string().optional(),
     visitDiagnosisId: z.number().optional(), // This might need mapping from existing diagnosis ID
     visitId: z.number().optional(),
+    diagnosisName: z.string().nullish(),
     visitType: z.string().nullish(),
     initialOrigin: z.string().nullish(),
     diagnosisStatus: z.string().nullish(),

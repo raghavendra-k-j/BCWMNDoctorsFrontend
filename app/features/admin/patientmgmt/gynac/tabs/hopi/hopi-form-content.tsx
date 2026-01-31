@@ -56,7 +56,7 @@ export function HOPiFormContent() {
                             label={t("visit.details.number")}
                             required
                             className="flex-1 min-w-[200px] gap-1"
-                            field={store.visitNumber}
+                            field={store.formStore.visitNumber}
                             disabled
                         />
                         <DateFormField
@@ -64,7 +64,7 @@ export function HOPiFormContent() {
                             label={t("visit.details.date")}
                             required
                             className="flex-1 min-w-[200px] gap-1"
-                            field={store.visitDate}
+                            field={store.formStore.visitDate}
                             disabled
                         />
 
@@ -74,7 +74,7 @@ export function HOPiFormContent() {
                             type="time"
                             required
                             className="flex-1 min-w-[200px] gap-1"
-                            field={store.visitTime}
+                            field={store.formStore.visitTime}
                             placeholder="HH:MM"
                             disabled
                         />
@@ -84,7 +84,7 @@ export function HOPiFormContent() {
                             label={t("visit.details.consultation.mode")}
                             required
                             className="flex-1 min-w-[200px]"
-                            field={store.consultationMode}
+                            field={store.formStore.consultationMode}
                             options={ConsultationMode.getValues()}
                             optionValue={(value: string) => value}
                             optionLabel={(value: string) => ConsultationMode.getLabel(value)}
@@ -96,12 +96,12 @@ export function HOPiFormContent() {
                             className="flex-1 min-w-[200px]"
                             required
                             label={t("visit.details.seen.by")}
-                            field={store.seenBy}
+                            field={store.formStore.doctorName}
                             disabled
                         />
 
                         <Observer>{() => {
-                            const currentValue = store.visitCategory.value;
+                            const currentValue = store.formStore.visitCategory.value;
                             const isSpecialCategory = currentValue === "Follow-up" || currentValue === "Triage";
                             const baseOptions = VisitCategory.getValues();
 
@@ -115,7 +115,7 @@ export function HOPiFormContent() {
                                     label="Visit Category"
                                     required
                                     className="flex-1 min-w-[200px]"
-                                    field={store.visitCategory}
+                                    field={store.formStore.visitCategory}
                                     options={options}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => VisitCategory.getLabel(value)}
@@ -131,7 +131,7 @@ export function HOPiFormContent() {
                                 label="Branch"
                                 placeholder="Select Branch"
                                 className="flex-1 min-w-[200px]"
-                                field={store.branch}
+                                field={store.formStore.branch}
                                 options={store.branchOptions}
                                 optionValue={(option: any) => option.branchId}
                                 optionLabel={(option: any) => option.branchName}
@@ -151,7 +151,7 @@ export function HOPiFormContent() {
                             id="input-complaints"
                             className="col-span-12 md:col-span-6"
                             label={t("present.complaint.label")}
-                            field={store.complaints}
+                            field={store.formStore.complaints}
                             placeholder="Enter complaints..."
                             rows={4}
                         />
@@ -160,7 +160,7 @@ export function HOPiFormContent() {
                             id="input-doctor-private-notes"
                             className="col-span-12 md:col-span-6"
                             label="Doctor Private Notes"
-                            field={store.doctorPrivateNotes}
+                            field={store.formStore.doctorPrivateNotes}
                             placeholder="Enter private notes (not visible to patient)..."
                             rows={4}
                         />
@@ -174,8 +174,8 @@ export function HOPiFormContent() {
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <Observer>{() => {
-                        const isDone = store.cervicalScreeningDone.value === "yes";
-                        const hasType = !!store.cervicalScreeningType.value;
+                        const isDone = store.formStore.cervicalScreeningDone.value === "yes";
+                        const hasType = !!store.formStore.cervicalScreeningType.value;
 
                         return (
                             <div className="grid grid-cols-12 gap-6">
@@ -183,7 +183,7 @@ export function HOPiFormContent() {
                                     id="input-cervical-screening-done"
                                     className="col-span-12 md:col-span-6 xl:col-span-3"
                                     label={t("cervical.screening.done")}
-                                    field={store.cervicalScreeningDone}
+                                    field={store.formStore.cervicalScreeningDone}
                                     options={YesNo.getValues()}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => YesNo.getLabel(value)}
@@ -196,7 +196,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-3"
                                         label={t("cervical.screening.type")}
                                         required
-                                        field={store.cervicalScreeningType}
+                                        field={store.formStore.cervicalScreeningType}
                                         options={CervicalScreeningType.getValues()}
                                         optionValue={(value: string) => value}
                                         optionLabel={(value: string) => CervicalScreeningType.getLabel(value)}
@@ -211,14 +211,14 @@ export function HOPiFormContent() {
                                             className="col-span-12 md:col-span-6 xl:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
-                                            field={store.cervicalScreeningLastDate}
+                                            field={store.formStore.cervicalScreeningLastDate}
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
                                             className="col-span-12 md:col-span-6 xl:col-span-3"
                                             label={t("cervical.screening.result")}
                                             required
-                                            field={store.cervicalScreeningResult}
+                                            field={store.formStore.cervicalScreeningResult}
                                             options={CervicalScreeningResult.getValues()}
                                             optionValue={(value: string) => value}
                                             optionLabel={(value: string) => CervicalScreeningResult.getLabel(value)}
@@ -243,7 +243,7 @@ export function HOPiFormContent() {
                             id="input-menstrual-status"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("menstrual.details.status")}
-                            field={store.menstrualStatus}
+                            field={store.formStore.menstrualStatus}
                             options={MenstrualStatus.getValues()}
                             optionValue={(value: string) => value}
                             optionLabel={(value: string) => MenstrualStatus.getLabel(value)}
@@ -251,7 +251,7 @@ export function HOPiFormContent() {
                         />
 
                         <Observer>{() => {
-                            const menstrualStatus = store.menstrualStatus.value;
+                            const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showLmp = menstrualStatus === "Reproductive";
                             const showMenopauseYear = menstrualStatus === "post Menarche";
                             const showParaAndContraception = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
@@ -267,7 +267,7 @@ export function HOPiFormContent() {
                                         <LMPFormField
                                             label={t("menstrual.details.lmp")}
                                             required
-                                            field={store.lmp}
+                                            field={store.formStore.lmp}
                                         />
                                     )}
                                     {showMenopauseYear && (
@@ -276,7 +276,7 @@ export function HOPiFormContent() {
                                             className="col-span-12 md:col-span-6 xl:col-span-4"
                                             label={t("menstrual.details.menopause.year")}
                                             required
-                                            field={store.menopauseAttainedYear}
+                                            field={store.formStore.menopauseAttainedYear}
                                             placeholder="e.g. 2020"
                                         />
                                     )}
@@ -287,7 +287,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.para")}
                                         required
-                                        field={store.para}
+                                        field={store.formStore.para}
                                         placeholder="e.g. 2"
                                     />
 
@@ -296,7 +296,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.contraception")}
                                         required
-                                        field={store.contraception}
+                                        field={store.formStore.contraception}
                                         options={Contraception.getValues()}
                                         optionValue={(value: string) => value}
                                         optionLabel={(value: string) => Contraception.getLabel(value)}
@@ -309,7 +309,7 @@ export function HOPiFormContent() {
                         <Observer>{() => {
                             // Show menstrual pattern fields only for Reproductive and post Menarche
                             // Hide when Pre-Menarche or nothing is selected
-                            const menstrualStatus = store.menstrualStatus.value;
+                            const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
 
                             if (!showMenstrualDetails) {
@@ -323,7 +323,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.pattern")}
                                         required
-                                        field={store.menstrualPattern}
+                                        field={store.formStore.menstrualPattern}
                                         options={MenstrualPattern.getValues()}
                                         optionValue={(value: string) => value}
                                         optionLabel={(value: string) => MenstrualPattern.getLabel(value)}
@@ -334,7 +334,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.menarche.age")}
                                         required
-                                        field={store.menarcheAge}
+                                        field={store.formStore.menarcheAge}
                                         placeholder="e.g. 13"
                                         inputFormatters={[digitsOnlyFormatter()]}
                                     />
@@ -343,7 +343,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.flow")}
                                         required
-                                        field={store.flow}
+                                        field={store.formStore.flow}
                                         options={MenstrualFlow.getValues()}
                                         optionValue={(value: string) => value}
                                         optionLabel={(value: string) => MenstrualFlow.getLabel(value)}
@@ -355,7 +355,7 @@ export function HOPiFormContent() {
                                         label={t("menstrual.details.cycle.length")}
                                         required
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        field={store.cycleLength}
+                                        field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
                                     />
                                     <TextFormField
@@ -364,7 +364,7 @@ export function HOPiFormContent() {
                                         label={t("menstrual.details.bleeding.duration")}
                                         required
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        field={store.bleedingDuration}
+                                        field={store.formStore.bleedingDuration}
                                         placeholder="Days of bleeding"
                                     />
                                     <SelectFormField
@@ -372,7 +372,7 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.pain.present")}
                                         required
-                                        field={store.painWithPeriods}
+                                        field={store.formStore.painWithPeriods}
                                         options={YesNo.getValues()}
                                         optionValue={(value: string) => value}
                                         optionLabel={(value: string) => YesNo.getLabel(value)}
@@ -380,7 +380,7 @@ export function HOPiFormContent() {
                                     />
                                     <Observer>
                                         {() => {
-                                            if (store.painWithPeriods.value !== "yes") {
+                                            if (store.formStore.painWithPeriods.value !== "yes") {
                                                 return null
                                             }
 
@@ -389,7 +389,7 @@ export function HOPiFormContent() {
                                                     id="input-duration-of-pain"
                                                     className="col-span-12 md:col-span-6 xl:col-span-4"
                                                     label={t("menstrual.details.pain.duration")}
-                                                    field={store.durationOfPain}
+                                                    field={store.formStore.durationOfPain}
                                                     options={PainDuration.getValues()}
                                                     placeholder="Select day..."
                                                 />
@@ -407,7 +407,7 @@ export function HOPiFormContent() {
             <Observer>{() => {
                 // Show bleeding section only for Reproductive and post Menarche
                 // Hide when Pre-Menarche or nothing is selected
-                const menstrualStatus = store.menstrualStatus.value;
+                const menstrualStatus = store.formStore.menstrualStatus.value;
                 const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
 
                 if (!showBleedingSection) {
@@ -418,7 +418,6 @@ export function HOPiFormContent() {
                     <FormCardSection>
                         <FormSectionContent className="p-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
-                                {/* Inter-menstrual Spotting/Bleeding */}
                                 {
                                     /* Inter-menstrual Spotting/Bleeding */
                                 }
@@ -427,9 +426,9 @@ export function HOPiFormContent() {
                                     <Observer>
                                         {() => (
                                             <RadioGroup
-                                                value={store.interMenstrualBleeding.value || ""}
+                                                value={store.formStore.interMenstrualBleeding.value || ""}
                                                 onValueChange={(value) => {
-                                                    store.interMenstrualBleeding.set(value);
+                                                    store.formStore.interMenstrualBleeding.set(value);
                                                 }}
                                                 className="flex flex-row gap-3"
                                             >
@@ -446,9 +445,9 @@ export function HOPiFormContent() {
                                     <Observer>
                                         {() => (
                                             <RadioGroup
-                                                value={store.postCoitalBleeding.value || ""}
+                                                value={store.formStore.postCoitalBleeding.value || ""}
                                                 onValueChange={(value) => {
-                                                    store.postCoitalBleeding.set(value);
+                                                    store.formStore.postCoitalBleeding.set(value);
                                                 }}
                                                 className="flex flex-row gap-3"
                                             >
@@ -477,7 +476,7 @@ export function HOPiFormContent() {
                             id="input-micturition"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("other.details.micturition.label")}
-                            field={store.micturition}
+                            field={store.formStore.micturition}
                             options={MicturitionStatus.getValues()}
                             optionValue={(value: string) => value}
                             optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
@@ -487,7 +486,7 @@ export function HOPiFormContent() {
                             id="input-bowels"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("other.details.bowels.label")}
-                            field={store.bowels}
+                            field={store.formStore.bowels}
                             options={BowelsStatus.getValues()}
                             optionValue={(value: string) => value}
                             optionLabel={(value: string) => BowelsStatus.getLabel(value)}
@@ -496,7 +495,7 @@ export function HOPiFormContent() {
                         <SelectFormField
                             id="input-recent-weight-change"
                             label={t("other.details.weight.change.recent")}
-                            field={store.recentWeightChange}
+                            field={store.formStore.recentWeightChange}
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             options={RecentWeightChange.getValues()}
                             optionValue={(value: string) => value}
@@ -507,7 +506,7 @@ export function HOPiFormContent() {
                             id="input-micturition-comments"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("other.details.micturition.comments")}
-                            field={store.micturitionComments}
+                            field={store.formStore.micturitionComments}
                             placeholder="Additional comments..."
                             rows={3}
                         />
@@ -516,7 +515,7 @@ export function HOPiFormContent() {
                             id="input-bowels-comments"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("other.details.bowels.comments")}
-                            field={store.bowelsComments}
+                            field={store.formStore.bowelsComments}
                             placeholder="Additional comments..."
                             rows={3}
                         />
@@ -525,7 +524,7 @@ export function HOPiFormContent() {
                             id="v-wcc"
                             className="col-span-12 md:col-span-6 xl:col-span-4"
                             label={t("other.details.weight.change.comments")}
-                            field={store.recentWeightChangeComments as any}
+                            field={store.formStore.recentWeightChangeComments}
                             placeholder="Enter details..."
                             rows={3}
                         />

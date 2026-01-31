@@ -8,15 +8,15 @@ import { runInAction } from "mobx";
 import { logger } from "@/core/utils/logger";
 import { toAppError } from "@/core/error/app-error-factory";
 
-import { 
-  buildMedicineNameValidator, 
-  buildDoseValidator, 
-  buildMedIntakeTimingValidator, 
-  buildFrequencyValidator, 
-  buildDurationValidator, 
+import {
+  buildMedicineNameValidator,
+  buildDoseValidator,
+  buildMedIntakeTimingValidator,
+  buildFrequencyValidator,
+  buildDurationValidator,
   buildDurationValueValidator,
-  buildRouteValidator, 
-  buildInstructionsValidator 
+  buildRouteValidator,
+  buildInstructionsValidator
 } from "@/domain/validation/presciption-validation";
 
 
@@ -36,6 +36,8 @@ export interface PrescriptionRow {
 
 export interface PrescriptionData {
   id?: number;
+  patientId?: string;
+  visitId?: number;
   medName: string;
   dose: string;
   medIntakeTiming: string;
@@ -48,19 +50,19 @@ export interface PrescriptionData {
 export class PrescriptionStore {
   form = new FieldsController();
   prescriptionForm = new FieldsController();
-  
+
   // Prescription Management
   prescriptionsList: PrescriptionRow[] = [];
   prescriptionModalFields: Partial<PrescriptionRow> = {};
   prescriptionModalSaveState: DataState<void> = DataState.init();
-  
+
   constructor() {
     makeAutoObservable(this, {
       prescriptionModalSaveState: observable.ref
     });
     this.initializePrescriptionModalFields();
   }
-  
+
   // ============ INITIALIZATION ============
   initializePrescriptionModalFields() {
     this.prescriptionModalFields = {
@@ -91,10 +93,10 @@ export class PrescriptionStore {
         validator: buildInstructionsValidator()
       })
     };
-    
+
     this.prescriptionForm.captureInitialState();
   }
-  
+
   populatePrescriptionModalFields(row: PrescriptionRow) {
     if (this.prescriptionModalFields.medicineName) {
       this.prescriptionModalFields.medicineName.set(row.medicineName.value);
@@ -108,32 +110,32 @@ export class PrescriptionStore {
     if (this.prescriptionModalFields.frequency) {
       this.prescriptionModalFields.frequency.set(row.frequency.value);
     }
-    
+
     // Parse duration into value and unit
     if (this.prescriptionModalFields.duration) {
       const durationStr = row.duration.value;
       this.prescriptionModalFields.duration.set(durationStr);
-      
+
       const match = durationStr.match(/^(\d+)\s*(.*)$/);
       if (match && this.prescriptionModalFields.durationValue && this.prescriptionModalFields.durationUnit) {
         this.prescriptionModalFields.durationValue.set(match[1]);
         this.prescriptionModalFields.durationUnit.set(match[2].trim() || "days");
       } else if (this.prescriptionModalFields.durationValue && this.prescriptionModalFields.durationUnit) {
-          this.prescriptionModalFields.durationValue.set("");
-          this.prescriptionModalFields.durationUnit.set("days");
+        this.prescriptionModalFields.durationValue.set("");
+        this.prescriptionModalFields.durationUnit.set("days");
       }
     }
-    
+
     if (this.prescriptionModalFields.route) {
       this.prescriptionModalFields.route.set(row.route.value);
     }
     if (this.prescriptionModalFields.instructions) {
       this.prescriptionModalFields.instructions.set(row.instructions.value);
     }
-    
+
     this.prescriptionForm.captureInitialState();
   }
-  
+
   resetPrescriptionModalFields() {
     if (this.prescriptionModalFields.medicineName) {
       this.prescriptionModalFields.medicineName.set("");
@@ -162,14 +164,14 @@ export class PrescriptionStore {
     if (this.prescriptionModalFields.instructions) {
       this.prescriptionModalFields.instructions.set("");
     }
-    
+
     this.prescriptionForm.captureInitialState();
   }
-  
+
   get hasUnsavedPrescriptionModalChanges(): boolean {
     return this.prescriptionForm.hasChanges;
   }
-  
+
   validatePrescriptionModalForm(editingIndex: number | null = null): boolean {
     const isFormValid = this.prescriptionForm.validateForm();
     if (!isFormValid) {
@@ -181,7 +183,7 @@ export class PrescriptionStore {
     // Business Level Validation: Prevent duplicates
     const currentName = this.prescriptionModalFields.medicineName?.value.trim().toLowerCase();
     if (currentName) {
-      const isDuplicate = this.prescriptionsList.some((p, index) => 
+      const isDuplicate = this.prescriptionsList.some((p, index) =>
         index !== editingIndex && p.medicineName.value.trim().toLowerCase() === currentName
       );
 
@@ -193,21 +195,21 @@ export class PrescriptionStore {
 
     return true;
   }
-  
+
   async savePrescriptionModalData(editingIndex: number | null = null): Promise<boolean> {
     if (!this.validatePrescriptionModalForm(editingIndex)) {
       return false;
     }
-    
+
     runInAction(() => {
       this.prescriptionModalSaveState = DataState.loading();
     });
-    
+
     let existingPrescriptionId: number | null = null;
     if (editingIndex !== null && editingIndex >= 0) {
       existingPrescriptionId = this.prescriptionsList[editingIndex].id;
     }
-    
+
     try {
       const combinedDuration = (this.prescriptionModalFields.durationValue?.value && this.prescriptionModalFields.durationUnit?.value)
         ? `${this.prescriptionModalFields.durationValue.value} ${this.prescriptionModalFields.durationUnit.value}`
@@ -252,7 +254,7 @@ export class PrescriptionStore {
           this.prescriptionModalFields.instructions?.value || ""
         )
       };
-      
+
       runInAction(() => {
         if (editingIndex !== null && editingIndex >= 0) {
           this.prescriptionsList[editingIndex] = prescriptionRow;
@@ -263,9 +265,9 @@ export class PrescriptionStore {
         }
         this.prescriptionModalSaveState = DataState.data(undefined);
       });
-      
+
       this.resetPrescriptionModalFields();
-      
+
       return true;
     } catch (error) {
       const appError = toAppError(error);
@@ -277,14 +279,14 @@ export class PrescriptionStore {
       return false;
     }
   }
-  
+
   removePrescription(index: number) {
     if (index >= 0 && index < this.prescriptionsList.length) {
       this.prescriptionsList.splice(index, 1);
       toast.success("Prescription removed successfully");
     }
   }
-  
+
   // Load prescriptions from external data
   loadPrescriptions(prescriptions: PrescriptionData[]) {
     this.prescriptionsList = [];
@@ -338,13 +340,15 @@ export class PrescriptionStore {
       });
     }
   }
-  
+
   // Get prescriptions in API format
-  getPrescriptionsForAPI(): PrescriptionData[] {
+  getPrescriptionsForAPI(patientId?: string, visitId?: number): PrescriptionData[] {
     return this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
       .map(p => ({
         id: p.id || undefined,
+        patientId,
+        visitId,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -353,7 +357,7 @@ export class PrescriptionStore {
         instructions: p.instructions.value.trim()
       }));
   }
-  
+
   clearPrescriptions() {
     this.prescriptionsList = [];
     this.resetPrescriptionModalFields();

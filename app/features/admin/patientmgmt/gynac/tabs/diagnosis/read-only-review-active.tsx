@@ -13,7 +13,7 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         stickyLeft: true,
         cellRender: (row) => (
             <div>
-                <div className="font-medium text-gray-900">{row.diagnosisName}</div>
+                <div className="font-medium text-gray-900">{row.diagnosisName || row.diagnosis}</div>
                 <div className="text-[10px] text-gray-500 font-bold">Identified: Visit {row.visitNumber} ({formatDate(new Date())})</div>
             </div>
         )

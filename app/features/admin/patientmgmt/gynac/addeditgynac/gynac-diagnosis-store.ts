@@ -2,6 +2,7 @@ import { makeObservable, observable, action } from "mobx";
 
 export interface DiagnosisRow {
     id: string;
+    visitDiagnosisId?: number; // Added
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
@@ -40,6 +41,7 @@ export class GynacDiagnosisStore {
     addDiagnosisRow(diagnosis = "", icd = "") {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
+            visitDiagnosisId: 0,
             diagnosis,
             icd,
             status: 'CLINICAL',
@@ -82,4 +84,37 @@ export class GynacDiagnosisStore {
             }
         }
     }
+    //region Payload Methods
+    getDiagnosisPayload(patientId: string, visitId: number) {
+        return this.diagnosisRows.map(row => ({
+            visitDiagnosisId: row.visitDiagnosisId || 0,
+            patientId,
+            visitId,
+            icdCode: row.icd,
+            diagnosisName: row.diagnosisName || row.diagnosis,
+            diagnosisInitialStatus: row.status,
+            diagnosisTreatment: row.plan,
+            diagnosisFinalStatus: "ACTIVE", // Default for new diagnosis
+            diagnosisFinalVisitId: 0,
+            notes: row.notes
+        }));
+    }
+
+    getFollowUpPayload(patientId: string, visitId: number) {
+        return this.activeDiagnoses
+            .filter(d => d.action && d.action !== "No Action")
+            .map(d => ({
+                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || 0,
+                patientId,
+                visitDiagnosisId: d.visitDiagnosisId,
+                visitId,
+                diagnosisName: d.diagnosisName || d.diagnosis,
+                initialOrigin: d.action,
+                diagnosisStatus: d.newStatus,
+                treatment: d.newPlan,
+                notes: d.newNotes
+            }));
+    }
+    //endregion
 }
+

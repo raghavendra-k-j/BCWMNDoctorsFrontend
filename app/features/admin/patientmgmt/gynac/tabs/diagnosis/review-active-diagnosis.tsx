@@ -26,7 +26,7 @@ export function ReviewActiveDiagnosis() {
                 const transformedData = result.data.map((item: any) => ({
                     id: `api-${item.visitDiagnosisId}`,
                     diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                    diagnosisName: item.diagnosisName || "",
+                    diagnosisName: item.diagnosisName || item.icdCode || "",
                     icd: item.icdCode || "",
                     status: item.diagnosisInitialStatus || "CLINICAL",
                     plan: item.diagnosisTreatment || "",
@@ -48,7 +48,7 @@ export function ReviewActiveDiagnosis() {
                 // Let's populate the local state and use that for display.
                 // However, `getActionColumns` uses `store.updateActiveDiagnosisRow`. 
                 // So these rows MUST be in the store for actions to work.
-                store.activeDiagnoses = transformedData;
+                store.diagnosisStore.activeDiagnoses = transformedData;
             }
         };
 

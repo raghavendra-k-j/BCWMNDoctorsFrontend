@@ -29,7 +29,7 @@ export function ExaminationSection() {
                             id="input-height"
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.height")}
-                            field={store.height}
+                            field={store.formStore.height}
                             placeholder="165"
                             inputFormatters={[decimalNumberFormatter()]}
                         />
@@ -37,7 +37,7 @@ export function ExaminationSection() {
                             id="input-weight"
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.weight")}
-                            field={store.weight}
+                            field={store.formStore.weight}
                             inputFormatters={[decimalNumberFormatter()]}
                             placeholder="e.g. 60"
                         />
@@ -45,7 +45,7 @@ export function ExaminationSection() {
                             id="input-bmi"
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.bmi")}
-                            field={store.bmi}
+                            field={store.formStore.bmi}
                             readOnly
                             placeholder="-"
                             disabled
@@ -56,7 +56,7 @@ export function ExaminationSection() {
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.pulse")}
 
-                            field={store.pulse}
+                            field={store.formStore.pulse}
                             placeholder="e.g. 72"
                             inputFormatters={[digitsOnlyFormatter()]}
                         />
@@ -64,7 +64,7 @@ export function ExaminationSection() {
                             id="input-bp-systolic"
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.bp.systolic")}
-                            field={store.bpSystolic}
+                            field={store.formStore.bpSystolic}
                             placeholder="120"
                             inputFormatters={[digitsOnlyFormatter()]}
                         />
@@ -72,7 +72,7 @@ export function ExaminationSection() {
                             id="input-bp-diastolic"
                             className="col-span-12 md:col-span-2"
                             label={t("physical.examination.bp.diastolic")}
-                            field={store.bpDiastolic}
+                            field={store.formStore.bpDiastolic}
                             placeholder="80"
                             inputFormatters={[digitsOnlyFormatter()]}
                         />
@@ -89,7 +89,7 @@ export function ExaminationSection() {
                             id="input-pallor"
                             className="col-span-12 md:col-span-3"
                             label={t("physical.examination.pallor")}
-                            field={store.pallor}
+                            field={store.formStore.pallor}
                             placeholder=""
 
                         />
@@ -97,7 +97,7 @@ export function ExaminationSection() {
                             id="input-goiter"
                             className="col-span-12 md:col-span-3"
                             label={t("physical.examination.thyroid")}
-                            field={store.goiter}
+                            field={store.formStore.goiter}
                             placeholder=""
 
                         />
@@ -105,14 +105,14 @@ export function ExaminationSection() {
                             id="input-cvs"
                             className="col-span-12 md:col-span-3"
                             label={t("physical.examination.cvs")}
-                            field={store.cvs}
+                            field={store.formStore.cvs}
                             placeholder=""
                         />
                         <TextFormField
                             id="input-breasts"
                             className="col-span-12 md:col-span-3"
                             label={t("physical.examination.breasts")}
-                            field={store.breasts}
+                            field={store.formStore.breasts}
                             placeholder=""
                         />
                     </div>
@@ -128,14 +128,14 @@ export function ExaminationSection() {
                             id="input-rs"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.rs")}
-                            field={store.rs}
+                            field={store.formStore.rs}
                             placeholder=""
                         />
                         <TextFormField
                             id="input-pa"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.pa")}
-                            field={store.pa}
+                            field={store.formStore.pa}
                             placeholder="Abdominal findings..."
                         />
                     </div>
@@ -151,14 +151,14 @@ export function ExaminationSection() {
                             id="input-ve-vv"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.ve.vv")}
-                            field={store.veVV}
+                            field={store.formStore.veVV}
                             placeholder=""
                         />
                         <TextFormField
                             id="input-cervix"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.cervix")}
-                            field={store.cervix}
+                            field={store.formStore.cervix}
                             placeholder=""
                         />
                     </div>
@@ -172,14 +172,14 @@ export function ExaminationSection() {
                             id="input-uterus"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.uterus")}
-                            field={store.uterus}
+                            field={store.formStore.uterus}
                             placeholder=""
                         />
                         <TextFormField
                             id="input-adnexa"
                             className="col-span-12 md:col-span-6"
                             label={t("physical.examination.adnexa")}
-                            field={store.adnexa}
+                            field={store.formStore.adnexa}
                             placeholder=""
                         />
                     </div>
