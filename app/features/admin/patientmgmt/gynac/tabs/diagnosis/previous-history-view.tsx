@@ -4,7 +4,13 @@ import { Filter, Triangle, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
-import { type DiagnosisRow, getStatusBadgeClass, getActionStatusBadgeClass, getActionStatusLabel } from "./previous-visits-utils";
+import {
+    type DiagnosisRow,
+    getStatusBadgeClass,
+    getActionStatusBadgeClass,
+    getActionStatusLabel,
+    ActionStatusBadge
+} from "./DiagnosisBadgeHelpers";
 import { useState } from "react";
 
 interface PreviousHistoryViewProps {
@@ -176,12 +182,7 @@ export function PreviousHistoryView({
                                         </td>
                                         <td className="px-3 py-3 border-r border-gray-200">
                                             {row.action && (
-                                                <span className={cn(
-                                                    "px-2 py-0.5 text-[10px] font-medium rounded border inline-block",
-                                                    getActionStatusBadgeClass(row.action)
-                                                )}>
-                                                    {getActionStatusLabel(row.action)}
-                                                </span>
+                                                <ActionStatusBadge action={row.action} />
                                             )}
                                         </td>
                                         <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200">

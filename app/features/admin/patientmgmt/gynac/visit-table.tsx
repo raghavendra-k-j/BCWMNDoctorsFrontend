@@ -115,14 +115,19 @@ export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps)
                     ),
                 },
                 {
+                    id: "visit_number",
+                    headerRenderFn: () => "#",
+                    cellRenderFn: (a) => a.bp,
+                },
+                {
                     id: "visit_date",
                     headerRenderFn: () => "Visit Date",
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
                 {
-                    id: "weight",
+                    id: "visit_type",
                     headerRenderFn: () => "Visit Type",
-                    cellRenderFn: (a) => a.weight.toFixed(1),
+                    cellRenderFn: (a) => a.visit_type,
                 },
                 {
                     id: "bp",
@@ -156,7 +161,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp }: VisitTableProps)
                 },
                 {
                     id: "follow_up_date",
-                    headerRenderFn: () => "Follow-up Date",
+                    headerRenderFn: () => "FU Date",
                     cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
             ];

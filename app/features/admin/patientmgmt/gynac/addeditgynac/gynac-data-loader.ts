@@ -30,6 +30,9 @@ export class GynacDataLoader {
 
         await this.store.appointmentDetailsStore.loadAppointmentDetails(patientId);
 
+        // Fetch active diagnoses for review (Always fetch for the patient)
+        await this.loadActiveDiagnoses(patientId);
+
         // Fetch visit number only in Add mode
         if (!isEditMode && !this.store.editData) {
             const result = await GynacService.getVisitNumber(patientId.toString());
@@ -43,6 +46,33 @@ export class GynacDataLoader {
                     this.loadPreviousVisitData(patientId, num);
                 });
             }
+        }
+    }
+
+    async loadActiveDiagnoses(patientId: string) {
+        try {
+            const result = await GynacService.getActiveDiagnosis(patientId);
+            if (result.isData()) {
+                runInAction(() => {
+                    this.store.activeDiagnoses = result.getData().map((item: any) => ({
+                        id: `api-${item.visitDiagnosisId}`,
+                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                        diagnosisName: item.diagnosisName || "",
+                        icd: item.icdCode || "",
+                        status: item.diagnosisInitialStatus || "CLINICAL",
+                        plan: item.diagnosisTreatment || "",
+                        notes: item.notes || "",
+                        // Fields for actions (ReviewActiveDiagnosisActions)
+                        action: "", // Default
+                        newStatus: undefined,
+                        newPlan: undefined,
+                        newNotes: undefined,
+                        visitNumber: item.visitId
+                    }));
+                });
+            }
+        } catch (error) {
+            console.error("Failed to load active diagnoses:", error);
         }
     }
 
@@ -80,7 +110,7 @@ export class GynacDataLoader {
                 this.store.doctorName.set(data.visitHeaderEntity.doctorName || "");
                 this.store.doctorPrivateNotes.set(data.visitHeaderEntity.doctorPrivateNotes || "");
                 this.store.nextVisitMode.set(data.visitHeaderEntity.followUpMode || "in_person");
-                this.store.instructionsForNextVisit.set(data.visitHeaderEntity.followUpInstructions || "");
+                this.store.instructionsForNextVisit.set(data.visitHeaderEntity.followUpInstruction || "");
                 this.store.branch.set(data.visitHeaderEntity.branchId || null);
 
                 if (data.visitHeaderEntity.followUpDate) {

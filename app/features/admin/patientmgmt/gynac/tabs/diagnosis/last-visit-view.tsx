@@ -1,7 +1,13 @@
 
 import { Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
-import { type DiagnosisRow, getStatusBadgeClass, getActionStatusBadgeClass, getActionStatusLabel } from "./previous-visits-utils";
+import {
+    type DiagnosisRow,
+    getStatusBadgeClass,
+    getActionStatusBadgeClass,
+    getActionStatusLabel,
+    ActionStatusBadge
+} from "./DiagnosisBadgeHelpers";
 
 interface LastVisitViewProps {
     lastVisit: { visitNum: number; items: DiagnosisRow[] } | undefined;
@@ -82,12 +88,7 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                                     </span>
                                 </td>
                                 <td className="px-2 py-3 border-r border-gray-200">
-                                    <span className={cn(
-                                        "px-2 py-0.5 text-[10px] font-medium rounded border inline-block",
-                                        getActionStatusBadgeClass(row.action)
-                                    )}>
-                                        {getActionStatusLabel(row.action)}
-                                    </span>
+                                    <ActionStatusBadge action={row.action} />
                                 </td>
                                 <td className="px-2 py-3 text-xs text-gray-700 border-r border-gray-200">
                                     {row.plan || ""}

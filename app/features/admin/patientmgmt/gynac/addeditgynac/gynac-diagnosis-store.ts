@@ -3,6 +3,7 @@ import { makeObservable, observable, action } from "mobx";
 export interface DiagnosisRow {
     id: string;
     diagnosis: string;
+    diagnosisName?: string;
     icd: string;
     status: 'CLINICAL' | 'CONFIRMED';
     plan: string;

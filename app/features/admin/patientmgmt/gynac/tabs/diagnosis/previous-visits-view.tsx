@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Triangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
-import { type DiagnosisRow } from "./previous-visits-utils";
+import { type DiagnosisRow } from "./DiagnosisBadgeHelpers";
 import { LastVisitView } from "./last-visit-view";
 import { PreviousHistoryView } from "./previous-history-view";
 

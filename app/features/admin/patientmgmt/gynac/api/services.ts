@@ -18,6 +18,7 @@ import {
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
 } from "./model-schema";
+import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "./active-diagnosis-schema";
 
 export class GynacService {
     static async getPatientDetails(patientId: string): Promise<ResEither<AppError, PatientDetails>> {
@@ -138,13 +139,13 @@ export class GynacService {
 
     static async getActiveDiagnosis(
         patientId: string
-    ): Promise<ResEither<AppError, DiagnosisFlowResponse>> {
+    ): Promise<ResEither<AppError, ActiveDiagnosisResponse>> {
         try {
             const url = getActiveDiagnosisEndpoint(patientId);
             const response = await api.client.get(url);
 
-            // Validate and parse the response
-            const activeDiagnosis = DiagnosisFlowResponseSchema.parse(response.data);
+            // Validate and parse the response using the dedicated schema
+            const activeDiagnosis = ActiveDiagnosisResponseSchema.parse(response.data);
 
             return ResEither.data(activeDiagnosis);
         } catch (e) {

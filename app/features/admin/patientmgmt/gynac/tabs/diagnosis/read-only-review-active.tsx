@@ -13,8 +13,8 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         stickyLeft: true,
         cellRender: (row) => (
             <div>
-                <div className="font-medium text-gray-900">{row.diagnosis}</div>
-                <div className="text-[10px] text-gray-500 font-bold">Identified: Visit 1 ({formatDate(new Date())})</div>
+                <div className="font-medium text-gray-900">{row.diagnosisName}</div>
+                <div className="text-[10px] text-gray-500 font-bold">Identified: Visit {row.visitNumber} ({formatDate(new Date())})</div>
             </div>
         )
     },
@@ -32,7 +32,7 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-3" align="start">
                         <div className="space-y-1">
-                            <h4 className="font-medium text-sm text-gray-900">{row.diagnosis}</h4>
+                            {/* <h4 className="font-medium text-sm text-gray-900">{row.diagnosisName || row.diagnosis}</h4> */}
                             <p className="text-xs text-gray-500 font-mono">ICD: {row.icd}</p>
                         </div>
                     </PopoverContent>

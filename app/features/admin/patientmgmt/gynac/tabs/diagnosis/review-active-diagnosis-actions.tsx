@@ -2,36 +2,16 @@ import { type TableWithFormColumn } from "@/features/shared/components/datatable
 import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
-import { RecordButton, type Transcriber } from "@/features/transcribe";
-import { generateActiveDiagnosisReviewPrompt, type ActiveDiagnosisReviewValues } from "../form-logic/transcription";
 
-export const getActionColumns = (store: any, transcriber: Transcriber): TableWithFormColumn<any>[] => [
-    {
-        id: "action",
-        header: "Status",
-        width: "15%",
-        minWidth: 130,
-        cellRender: (row) => (
-            <Select
-                value={row.action}
-                onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
-            >
-                <SelectTrigger className="h-8 w-full">
-                    <SelectValue placeholder="Select Action..." />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="Maintain Active">Maintain Active</SelectItem>
-                    <SelectItem value="Resolved">Resolved</SelectItem>
-                    <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>
-                </SelectContent>
-            </Select>
-        )
-    },
+export const getActionColumns = (store: any): TableWithFormColumn<any>[] => [
+
     {
         id: "edit_origin",
         header: "New Origin",
         width: "15%",
         minWidth: 160,
+        headerClassName: "border-l-2 border-slate-300 pl-4",
+        cellClassName: "border-l-2 border-slate-300 pl-4",
         cellRender: (row) => (
             <div className="flex justify-center">
                 <div className="inline-flex bg-gray-100 rounded-md p-0.5">
@@ -61,6 +41,27 @@ export const getActionColumns = (store: any, transcriber: Transcriber): TableWit
                     </button>
                 </div>
             </div>
+        )
+    },
+    {
+        id: "action",
+        header: "Status",
+        width: "15%",
+        minWidth: 130,
+        cellRender: (row) => (
+            <Select
+                value={row.action}
+                onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
+            >
+                <SelectTrigger className="h-8 w-full">
+                    <SelectValue placeholder="Select Action..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Maintain Active"> Active</SelectItem>
+                    <SelectItem value="Resolved">Resolved</SelectItem>
+                    <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>
+                </SelectContent>
+            </Select>
         )
     },
     {
@@ -107,34 +108,6 @@ export const getActionColumns = (store: any, transcriber: Transcriber): TableWit
                     onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
                     className="min-h-[36px] text-xs py-1 pr-8"
                 />
-                <div className="absolute right-1 bottom-1">
-                    <RecordButton
-                        transcriber={transcriber}
-                        prompt={generateActiveDiagnosisReviewPrompt(row.diagnosis)}
-                        onResult={(result) => {
-                            const text = result.data._text?.trim();
-                            if (!text) return;
-
-                            try {
-                                let jsonStr = text;
-                                const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-                                if (jsonMatch) {
-                                    jsonStr = jsonMatch[1].trim();
-                                }
-                                const data = JSON.parse(jsonStr) as ActiveDiagnosisReviewValues;
-
-                                if (data.action) store.updateActiveDiagnosisRow(row.id, 'action', data.action);
-                                if (data.newStatus) store.updateActiveDiagnosisRow(row.id, 'newStatus', data.newStatus);
-                                if (data.newPlan) store.updateActiveDiagnosisRow(row.id, 'newPlan', data.newPlan);
-                                if (data.newNotes) store.updateActiveDiagnosisRow(row.id, 'newNotes', data.newNotes);
-                            } catch (e) {
-                                // Fallback: append text to notes
-                                const current = row.newNotes || "";
-                                store.updateActiveDiagnosisRow(row.id, 'newNotes', current + (current ? " " : "") + text);
-                            }
-                        }}
-                    />
-                </div>
             </div>
         )
     }
