@@ -20,7 +20,8 @@
         "login": "Login",
         "logout": "Log Out",
         "more": "More Options",
-        "viewDetails": "View details"
+        "viewDetails": "View details",
+        "deactivate": "Deactivate"
     },
     "common": {
         "yes": "Yes",

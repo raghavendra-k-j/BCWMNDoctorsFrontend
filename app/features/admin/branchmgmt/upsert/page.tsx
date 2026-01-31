@@ -8,7 +8,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { canCreateBranch, canEditBranchDetails } from "@/features/shared/permissions/common-permissions";
+import { canCreateBranch, canEditBranch } from "@/features/shared/permissions/common-permissions";
 import { adminBranchEditRoute, adminBranchListRoute, adminFacilityBranchEditRoute, adminFacilityBranchListRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
@@ -23,7 +23,6 @@ import { BranchUpsertStore } from "./store";
 import { BranchUpsertForm } from "./view";
 
 //#region Helper Types & Hooks
-//Code Review: COMPLETED
 type UpsertRouteParams = {
     facilityId: string;
     branchId: string | null;
@@ -59,7 +58,6 @@ function useUpsertUI(isUpdate: boolean, facilityId: string) {
 //#endregion
 
 //#region BranchUpsertPage
-// Code Review: COMPLETED
 export default function BranchUpsertPage() {
     const navigate = useNavigate();
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
@@ -100,7 +98,7 @@ export default function BranchUpsertPage() {
     const actor = sessionStore.isAdminLoggedIn ? sessionStore.adminUser : null;
     if (actor) {
         const hasPermission = isUpdate
-            ? canEditBranchDetails(actor.sessionRole)
+            ? canEditBranch(actor.sessionRole)
             : canCreateBranch(actor.sessionRole);
 
         if (!hasPermission) {
@@ -134,7 +132,7 @@ export default function BranchUpsertPage() {
                     );
                 case DataStatus.LOADED:
                     return (
-                        <AdminMain scrollable>
+                        <AdminMain>
                             <Header
                                 store={store}
                                 isUpdate={isUpdate}

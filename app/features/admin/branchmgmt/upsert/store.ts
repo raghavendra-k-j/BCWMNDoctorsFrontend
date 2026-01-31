@@ -153,7 +153,7 @@ export class BranchUpsertStore {
 
         try {
             if (!this.formStore.form.validateForm()) {
-                toast.error(this.t("validation.formHasErrors", { ns: baseNamespace }));
+                errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
                 return;
             }
 

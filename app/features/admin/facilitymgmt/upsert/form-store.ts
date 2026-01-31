@@ -1,8 +1,8 @@
 import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
-import type { UpsertFacilityReq } from "@/domain/facilitymgmt/models/facility-models";
-import { UpsertFacilityReqSchema } from "@/domain/facilitymgmt/models/facility-models";
+import type { CreateFacilityReq, UpsertFacilityReq } from "@/domain/facilitymgmt/models/facility-models";
+import { CreateFacilityReqSchema, UpsertFacilityReqSchema } from "@/domain/facilitymgmt/models/facility-models";
 import { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
-import { buildEmailValidator, buildNotNullValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator } from "@/domain/validation/common-validations";
+import { buildEmailValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -44,6 +44,11 @@ export class FacilityFormStore {
     state!: FieldState<string>;
     country!: FieldState<string>;
     pincode!: FieldState<string>;
+
+    // Admin Setup (Create Mode Only)
+    adminEmail!: FieldState<string>;
+    adminPhone!: FieldState<string>;
+    adminPassword!: FieldState<string>;
 
     constructor(props: FacilityFormStoreParams) {
         this.parentStore = props.parentStore;
@@ -200,6 +205,28 @@ export class FacilityFormStore {
                 maxLength: this.parentStore.upsertPolicy.commonFormPolicy.addressPolicy.pincodeMaxLength,
             }),
         });
+
+        // Admin Setup Fields (Create Mode Only)
+        if (this.parentStore.isCreateMode) {
+            this.adminEmail = this.form.field<string>("adminEmail", "", {
+                validator: buildEmailValidator({
+                    label: this.t("facilityCreate.adminEmail.label", { ns: facilityMgmtNamespace }),
+                    required: () => true,
+                }),
+            });
+            this.adminPhone = this.form.field<string>("adminPhone", "", {
+                validator: buildPhoneValidator({
+                    label: this.t("facilityCreate.adminPhone.label", { ns: facilityMgmtNamespace }),
+                    required: () => true,
+                }),
+            });
+            this.adminPassword = this.form.field<string>("adminPassword", "", {
+                validator: buildPasswordValidator({
+                    label: this.t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace }),
+                    required: () => true,
+                }),
+            });
+        }
     }
 
     populateForm(facilityDetails: FacilityDetails | null) {
@@ -257,6 +284,18 @@ export class FacilityFormStore {
             teleconsultationPhone: this.teleconsultationPhone.value || null,
         };
         return UpsertFacilityReqSchema.parse(rawReq);
+    }
+
+    getCreateRequest(): CreateFacilityReq {
+        const upsertReq = this.getUpsertRequest();
+        const rawReq = {
+            ...upsertReq,
+            superAdminPassword: "Test@123",
+            adminEmail: this.adminEmail.value,
+            adminPhone: this.adminPhone.value,
+            adminPassword: this.adminPassword.value,
+        };
+        return CreateFacilityReqSchema.parse(rawReq);
     }
     //#endregion
 }

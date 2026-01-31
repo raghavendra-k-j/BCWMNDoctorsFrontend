@@ -43,6 +43,15 @@ export const UpsertFacilityReqSchema = z.object({
 
 export type UpsertFacilityReq = z.infer<typeof UpsertFacilityReqSchema>;
 
+export const CreateFacilityReqSchema = UpsertFacilityReqSchema.extend({
+    superAdminPassword: z.string(),
+    adminEmail: z.string(),
+    adminPhone: z.string(),
+    adminPassword: z.string(),
+});
+
+export type CreateFacilityReq = z.infer<typeof CreateFacilityReqSchema>;
+
 export const FacilityUpsertPolicySchema = z.object({
     logoUploadPolicy: ImageUploadPolicySchema,
     commonFormPolicy: CommonFormPolicySchema,

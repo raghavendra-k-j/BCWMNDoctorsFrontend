@@ -1,9 +1,9 @@
 {
   "facilityListPage": {
-    "pageTitle": "Facilities",
+    "pageTitle": "All Facilities",
     "searchPlaceholder": "Search by facility name",
-    "noDataDescription": "No facilities found. Create your first facility to get started.",
-    "noResultsDescription": "No facilities match your search criteria. Try adjusting your search terms."
+    "noDataDescription": "No facilities found",
+    "noResultsDescription": "No facilities match your search or filter criteria."
   },
   "facilityListTable": {
     "id": "ID",
@@ -18,9 +18,19 @@
   },
   "branchListPage": {
     "pageTitle": "Branches",
-    "searchPlaceholder": "Search by name, city...",
-    "noDataDescription": "No branches found for this facility.",
-    "noResultsDescription": "No branches match your search criteria."
+    "searchPlaceholder": "Search by branch name",
+    "pageBreadcrumbs": {
+      "facilities": "Facilities"
+    },
+    "deactivate": {
+      "title": "Deactivate Branch",
+      "success": "Branch deactivated successfully"
+    },
+    "empty": {
+      "default": "No branches found.",
+      "facility": "No branches found for this facility.",
+      "match": "No branches match your search or filter criteria."
+    }
   },
   "branchListTable": {
     "id": "ID",
@@ -66,7 +76,9 @@
     "title": "Facility Settings"
   },
   "facilityUpsert": {
+    "createTitle": "New Facility",
     "editTitle": "Edit Facility",
+    "actionCreate": "Create Facility",
     "actionSave": "Save Changes",
     "pageBreadcrumbs": {
       "allFacilities": "All Facilities",
@@ -75,6 +87,8 @@
     "sectionGeneral": "General",
     "sectionAddress": "Address",
     "messages": {
+      "creating": "Creating facility...",
+      "created": "Facility created successfully",
       "updating": "Saving facility settings...",
       "updated": "Facility settings saved successfully",
       "logoUploading": "Uploading logo...",
@@ -84,6 +98,21 @@
       "logoUploadFailed": "Facility saved, but logo upload failed. Please try again."
     }
   },
+  "facilityCreate": {
+    "sectionAdminSetup": "Administrator Setup",
+    "adminEmail": {
+      "label": "Admin Email",
+      "placeholder": "Enter admin email"
+    },
+    "adminPhone": {
+      "label": "Admin Phone",
+      "placeholder": "Enter admin phone number"
+    },
+    "adminPassword": {
+      "label": "Admin Password",
+      "placeholder": "Enter admin password"
+    }
+  },
   "facilityFields": {
     "name": {
       "label": "Facility Name",
@@ -91,7 +120,8 @@
     },
     "brandName": {
       "label": "Brand Name",
-      "placeholder": "Enter brand name"
+      "placeholder": "Enter brand name",
+      "tooltip": "This will be displayed in the app bar. Use a user-friendly, shorter version of your facility name. E.g., if your facility is 'WMN Healthcare Private Limited', you might use 'WMN Healthcare'."
     },
     "type": {
       "label": "Facility Type",

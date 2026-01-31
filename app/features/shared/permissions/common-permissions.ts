@@ -1,156 +1,139 @@
 import { Permissions } from "@/domain/auth/models/permissions";
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 
-/*
- * Helper function to check if the current user can manage all facilities
- * Code Review: COMPLETED
- */
-export function canManageAllFacilities(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
-}
-
 //#region Facility Permissions
-/*
- * For facility-related permissions, super admins automatically have access
- * without needing to check specific permissions
- * Code Review: COMPLETED
- */
-export function canViewFacility(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
+//Code Review: COMPLETED
+// Can able to perform all facility related operations
+export function canManageAllFacilities(sessionRole: StaffSessionRole) {
+    return sessionRole.isSuperAdmin;
 }
 
-export function canCreateFacility(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
+// Change facility app configuration
+export function canChangeFacilityAppConfiguration(sessionRole: StaffSessionRole) {
+    return sessionRole.isSuperAdmin;
 }
 
-export function canEditFacility(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
-}
-
-export function canDeactivateFacility(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
+// Edit facility details
+export function canEditFacilitySettings(sessionRole: StaffSessionRole) {
+    return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_EDIT);
 }
 //#endregion
 
 //#region Branch Permissions
-/*
- * Branch permissions allow super admins OR users with specific branch permissions
- * Code Review: COMPLETED
- */
+//Code Review: COMPLETED
+
+// List all branches
 export function canViewBranch(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.BRANCH_VIEW);
+    return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.BRANCH_VIEW);
 }
 
+// Create new branch
 export function canCreateBranch(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.BRANCH_CREATE);
+    return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.BRANCH_CREATE);
 }
 
+// Edit branch details
 export function canEditBranch(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.BRANCH_EDIT);
+    return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.BRANCH_EDIT);
 }
 
+// Deactivate branch
 export function canDeactivateBranch(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.BRANCH_DEACTIVATE);
+    return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.BRANCH_DEACTIVATE);
 }
-
-// Alias for backward compatibility
-export const canEditBranchDetails = canEditBranch;
 //#endregion
 
 //#region Role Permissions
-/*
- * Role permissions require specific role management permissions
- * Code Review: COMPLETED
- */
+//Code Review: COMPLETED
+
+// List all roles
 export function canViewRole(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ROLE_VIEW);
 }
 
+// Create new role
 export function canCreateRole(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ROLE_CREATE);
 }
 
+// Edit role details
 export function canEditRole(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ROLE_EDIT);
 }
 
+// Deactivate role
 export function canDeactivateRole(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ROLE_DEACTIVATE);
 }
 //#endregion
 
-//#region Application Configuration Permissions
-/*
- * Application configuration is only accessible by super admins
- * Code Review: COMPLETED
- */
-export function canViewAppConfiguration(sessionRole: StaffSessionRole) {
-    return sessionRole.isSuperAdmin();
-}
-//#endregion
-
 //#region Staff Permissions
-/*
- * Staff permissions require specific staff management permissions
- * Code Review: COMPLETED
- */
+//Code Review: COMPLETED
+
+// List all staff
 export function canViewStaff(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.STAFF_VIEW);
 }
 
+// Create new staff
 export function canCreateStaff(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.STAFF_CREATE);
 }
 
+// Edit staff details
 export function canEditStaff(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.STAFF_EDIT);
 }
 
+// Deactivate staff
 export function canDeactivateStaff(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.STAFF_DEACTIVATE);
 }
 //#endregion
 
 //#region Patient Permissions
-/*
- * Patient permissions require specific patient management permissions
- * Code Review: COMPLETED
- */
+//Code Review: COMPLETED
+
+// List all patients
 export function canViewPatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_VIEW);
 }
 
+// Create new patient
 export function canCreatePatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_CREATE);
 }
 
+// Edit patient details
 export function canEditPatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_EDIT);
 }
 
+// Deactivate patient
 export function canDeactivatePatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_DEACTIVATE);
 }
 //#endregion
 
 //#region Facility Unavailability Permissions
-/*
- * Unavailability permissions allow super admins OR users with specific permissions
- * Code Review: COMPLETED
- */
+//Code Review: COMPLETED
+// View facility unavailability
 export function canViewFacilityUnavailability(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.FACILITY_UNAVAILABILITY_VIEW);
+    return sessionRole.hasPermission(Permissions.FACILITY_HOLIDAY_VIEW);
 }
 
+// Create facility unavailability
 export function canCreateFacilityUnavailability(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.FACILITY_UNAVAILABILITY_CREATE);
+    return sessionRole.hasPermission(Permissions.FACILITY_HOLIDAY_CREATE);
 }
 
+// Edit facility unavailability
 export function canEditFacilityUnavailability(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.FACILITY_UNAVAILABILITY_EDIT);
+    return sessionRole.hasPermission(Permissions.FACILITY_HOLIDAY_EDIT);
 }
 
+// Delete facility unavailability
 export function canDeleteFacilityUnavailability(sessionRole: StaffSessionRole) {
-    return canManageAllFacilities(sessionRole) || sessionRole.hasPermission(Permissions.FACILITY_UNAVAILABILITY_DELETE);
+    return sessionRole.hasPermission(Permissions.FACILITY_HOLIDAY_DELETE);
 }
 //#endregion

@@ -1,14 +1,17 @@
+import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
-import { facilityConfig } from "@/core/config/facility-config";
+import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
+import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import type { QueryBranchesReq } from "@/domain/facilitymgmt/models/branch-models";
-import { queryBranches } from "@/domain/facilitymgmt/services/branch-service";
-import type { PagedRes } from "@/domain/common/models/paged-res";
+import { deactivateBranch, queryBranches } from "@/domain/facilitymgmt/services/branch-service";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
+import { canCreateBranch, canDeactivateBranch, canEditBranch } from "@/features/shared/permissions/common-permissions";
 import { adminBranchCreateRoute, adminBranchEditRoute, adminFacilityBranchCreateRoute, adminFacilityBranchEditRoute } from "@/features/shared/routes/admin-routes";
-import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { debounce } from '@/features/shared/utils/debounce';
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
@@ -16,9 +19,7 @@ import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 
 //#region Context and Hooks
-// Code Review: COMPLETED
 export const BranchListContext = createContext<BranchListStore | null>(null);
-
 export function useBranchListStore() {
     const context = useContext(BranchListContext);
     if (!context) {
@@ -29,49 +30,56 @@ export function useBranchListStore() {
 //#endregion
 
 //#region Types
-// Code Review: COMPLETED
 export type BranchListStoreProps = {
     t: TFunction;
     navigate: NavigateFunction;
     sessionStore: SessionStore;
-    facilityIdFromUrl?: string; // For super admin - from URL params
+    facilityId: string;
+    isFromFacilityContext: boolean;
 };
 //#endregion
 
 //#region Store
-// Code Review: COMPLETED
 export class BranchListStore {
-    t: TFunction;
-    navigate: NavigateFunction;
-    sessionStore: SessionStore;
-    facilityIdFromUrl?: string;
+    readonly t: TFunction;
+    readonly navigate: NavigateFunction;
+    readonly sessionStore: SessionStore;
+    readonly facilityId: string;
+    readonly isFromFacilityContext: boolean;
 
     searchQuery: string = "";
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
-    private debounceLoadBranches: () => void;
+    isActiveFilter: boolean | null = true;
+    deactivatingBranch: BranchListItem | null = null;
 
     branchesListState: DataState<PagedRes<BranchListItem>> = DataState.init();
 
-    constructor({ t, navigate, sessionStore, facilityIdFromUrl }: BranchListStoreProps) {
+    private debounceLoadBranches: () => void;
+
+    constructor({ t, navigate, sessionStore, facilityId, isFromFacilityContext }: BranchListStoreProps) {
         this.t = t;
         this.navigate = navigate;
         this.sessionStore = sessionStore;
-        this.facilityIdFromUrl = facilityIdFromUrl;
+        this.facilityId = facilityId;
+        this.isFromFacilityContext = isFromFacilityContext;
 
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
             pageSize: observable,
+            isActiveFilter: observable,
+            deactivatingBranch: observable.ref,
+            branchesListState: observable.ref,
+
             changeSearchQuery: action,
             changePageNumber: action,
             changePageSize: action,
+            changeActiveStatus: action,
+            setDeactivatingBranch: action,
 
             hasSearchOrFilters: computed,
-            facilityId: computed,
             totalItems: computed,
-
-            branchesListState: observable.ref,
         });
         this.debounceLoadBranches = debounce({ callback: () => this.loadBranches() });
     }
@@ -86,49 +94,21 @@ export class BranchListStore {
         // Cleanup logic if needed
     }
 
+    //#region Getters
     get actor() {
         return this.sessionStore.adminUser;
     }
 
-    /**
-     * Get facilityId based on user role:
-     * - Super Admin: From URL params
-     * - App User: From facilityConfig
-     */
-    get facilityId(): string {
-        if (this.actor.sessionRole.isSuperAdmin() && this.facilityIdFromUrl) {
-            return this.facilityIdFromUrl;
-        }
-        return facilityConfig.facilityId;
+    get canCreateBranch() {
+        return canCreateBranch(this.actor.sessionRole);
     }
 
-    //#region Search and Pagination
-    changeSearchQuery(searchQuery: string) {
-        this.resetPageAndLoad(() => {
-            this.searchQuery = searchQuery;
-            this.debounceLoadBranches();
-        }, true);
+    get canEditBranch() {
+        return canEditBranch(this.actor.sessionRole);
     }
 
-    changePageNumber(pageNumber: number) {
-        this.currentPage = pageNumber;
-        this.loadBranches();
-    }
-
-    changePageSize(pageSize: number) {
-        this.resetPageAndLoad(() => { this.pageSize = pageSize; });
-    }
-    //#endregion
-
-    //#region Data Loading
-    private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
-        callback();
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        if (useDebounce) {
-            this.debounceLoadBranches();
-        } else {
-            this.loadBranches();
-        }
+    get canDeactivateBranch() {
+        return canDeactivateBranch(this.actor.sessionRole);
     }
 
     get branchListStateValue() {
@@ -136,17 +116,57 @@ export class BranchListStore {
     }
 
     get totalItems() {
-        if(this.branchesListState.isLoaded) {
+        if (this.branchesListState.isLoaded) {
             return this.branchesListState.value.totalElements;
         }
         return 0;
     }
 
     get hasSearchOrFilters() {
-        if (this.searchQuery) return true;
-        return false;
+        return !!this.searchQuery || this.isActiveFilter !== null;
+    }
+    //#endregion
+
+    //#region Search, Pagination, Filters
+    private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
+        runInAction(() => {
+            callback();
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        if (useDebounce) {
+            this.debounceLoadBranches();
+        } else {
+            this.loadBranches();
+        }
     }
 
+    changeSearchQuery(searchQuery: string) {
+        this.resetPageAndLoad(() => {
+            this.searchQuery = searchQuery;
+        }, true);
+    }
+
+    changePageNumber(pageNumber: number) {
+        runInAction(() => {
+            this.currentPage = pageNumber;
+        });
+        this.loadBranches();
+    }
+
+    changePageSize(pageSize: number) {
+        this.resetPageAndLoad(() => {
+            this.pageSize = pageSize;
+        });
+    }
+
+    changeActiveStatus(isActive: boolean | null) {
+        this.resetPageAndLoad(() => {
+            this.isActiveFilter = isActive;
+        });
+    }
+    //#endregion
+
+    //#region Data Loading
     async loadBranches() {
         try {
             runInAction(() => {
@@ -156,6 +176,7 @@ export class BranchListStore {
                 searchQuery: this.searchQuery,
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
+                isActive: this.isActiveFilter ?? undefined,
             };
             const branchListRes = (await queryBranches(this.facilityId, req)).getOrThrow();
             runInAction(() => {
@@ -169,11 +190,38 @@ export class BranchListStore {
             });
         }
     }
+
+    resetAndLoadBranches() {
+        runInAction(() => {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.loadBranches();
+    }
+    //#endregion
+
+    //#region Branch Operations
+    setDeactivatingBranch(branch: BranchListItem | null) {
+        runInAction(() => {
+            this.deactivatingBranch = branch;
+        });
+    }
+
+    async deactivateBranch(branchId: string, reason: string): Promise<ResEither<AppError, void>> {
+        try {
+            await deactivateBranch(this.facilityId, branchId, { reason });
+            return ResEither.data(undefined);
+        }
+        catch (error) {
+            logger.error("Error deactivating branch:", error);
+            const appError = toAppError(error);
+            return ResEither.error(appError);
+        }
+    }
     //#endregion
 
     //#region Navigation
     navigateToBranchEdit(branchId: string) {
-        if (this.facilityIdFromUrl) {
+        if (this.isFromFacilityContext) {
             this.navigate(buildRouteUrl(adminFacilityBranchEditRoute, { pathParams: { facilityId: this.facilityId, branchId } }));
         } else {
             this.navigate(buildRouteUrl(adminBranchEditRoute, { pathParams: { branchId } }));
@@ -181,7 +229,7 @@ export class BranchListStore {
     }
 
     navigateToNewBranch() {
-        if (this.facilityIdFromUrl) {
+        if (this.isFromFacilityContext) {
             this.navigate(buildRouteUrl(adminFacilityBranchCreateRoute, { pathParams: { facilityId: this.facilityId } }));
         } else {
             this.navigate(adminBranchCreateRoute);
@@ -190,3 +238,4 @@ export class BranchListStore {
     //#endregion
 }
 //#endregion
+

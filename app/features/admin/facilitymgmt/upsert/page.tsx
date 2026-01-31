@@ -5,7 +5,7 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminFacilityListRoute, adminFacilitySettingsRoute } from "@/features/shared/routes/admin-routes";
+import { adminFacilityEditRoute, adminFacilityListRoute, adminFacilitySettingsRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DataStatus } from "@/ui/utils/data-state";
@@ -20,24 +20,37 @@ import { FacilityUpsertForm } from "./view";
 //#region Helper Types & Hooks
 //Code Review: COMPLETED
 type UpsertRouteParams = {
-    facilityId: string;
+    facilityId: string | null;
+    isCreateMode: boolean;
 };
 
 function useUpsertRouteParams(): UpsertRouteParams {
     const params = useParams<{ facilityId?: string }>();
-    const facilityId = params.facilityId ?? facilityConfig.facilityId;
-    return { facilityId };
+    const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
+    
+    // Check if this is the create route (no facilityId in URL and not settings route)
+    const isCreateMode = !params.facilityId && !isSettingsRoute;
+    
+    // For settings route, use config facilityId; for create, null; otherwise URL param
+    const facilityId = isSettingsRoute 
+        ? facilityConfig.facilityId 
+        : (params.facilityId ?? null);
+    
+    return { facilityId, isCreateMode };
 }
 
-function useUpsertUI(facilityId: string) {
+function useUpsertUI(isCreateMode: boolean) {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
-    const saveButtonLabel = t("facilityUpsert.actionSave", { ns: facilityMgmtNamespace });
+    const saveButtonLabel = isCreateMode
+        ? t("facilityUpsert.actionCreate", { ns: facilityMgmtNamespace })
+        : t("facilityUpsert.actionSave", { ns: facilityMgmtNamespace });
+    const createTitle = t("facilityUpsert.createTitle", { ns: facilityMgmtNamespace });
     const editTitle = t("facilityUpsert.editTitle", { ns: facilityMgmtNamespace });
     const backRoute = adminFacilityListRoute;
     const backLabel = t("facilityUpsert.pageBreadcrumbs.allFacilities", { ns: facilityMgmtNamespace });
     const editLabel = t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace });
 
-    return { saveButtonLabel, editTitle, backRoute, backLabel, editLabel };
+    return { saveButtonLabel, createTitle, editTitle, backRoute, backLabel, editLabel };
 }
 //#endregion
 
@@ -52,8 +65,13 @@ export default function FacilityUpsertPage() {
 
     const store = useMemo(() => new FacilityUpsertStore({
         facilityId: facilityId,
-        onSave: (_facilityDetails) => {
-            navigate(adminFacilityListRoute);
+        onSave: (savedFacilityId) => {
+            // For create mode, navigate to edit route with new ID
+            // For edit mode, just reload the form data
+            if (!facilityId) {
+                const editRoute = adminFacilityEditRoute.replace(":facilityId", savedFacilityId);
+                navigate(editRoute, { replace: true });
+            }
         },
         navigate,
         t,
@@ -99,7 +117,7 @@ export default function FacilityUpsertPage() {
                     );
                 case DataStatus.LOADED:
                     return (
-                        <AdminMain scrollable>
+                        <AdminMain>
                             <Header store={store} />
                             <FacilityUpsertForm store={store} />
                         </AdminMain>
@@ -114,7 +132,7 @@ export default function FacilityUpsertPage() {
 
 //#region Header
 function Header({ store }: { store: FacilityUpsertStore }) {
-    const { saveButtonLabel, editTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.facilityId);
+    const { saveButtonLabel, createTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.isCreateMode);
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
 
     return (
@@ -133,6 +151,8 @@ function Header({ store }: { store: FacilityUpsertStore }) {
 
                 {isSettingsRoute ? (
                     <AdminPageCrumb title={store.t("facilitySettings.title", { ns: facilityMgmtNamespace })} />
+                ) : store.isCreateMode ? (
+                    <AdminPageCrumb title={createTitle} />
                 ) : (
                     <>
                         <AdminPageCrumb title={store.facilityDetails.name} />

@@ -11,6 +11,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
 import { Building, Building2, Edit, Network } from "lucide-react";
@@ -47,6 +48,10 @@ function Header() {
                     className="w-full max-w-sm"
                     placeholder={t("facilityListPage.searchPlaceholder", { ns: facilityMgmtNamespace })}
                     onTextChanged={(text) => store.changeSearchQuery(text)}
+                />
+                <FilterByStatusPopover
+                    isActive={() => store.isActiveFilter}
+                    onChange={(value) => store.changeActiveStatus(value)}
                 />
                 <CreateButton
                     onClick={() => store.navigateToNewFacility()}

@@ -46,6 +46,7 @@ export class FacilityListStore {
     searchQuery: string = "";
     pageNumber: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
+    isActiveFilter: boolean | null = true;
     facilitiesListState: DataState<PagedRes<FacilityListItem>> = DataState.init();
 
     private debounceSearch: () => void;
@@ -59,10 +60,12 @@ export class FacilityListStore {
             searchQuery: observable,
             pageNumber: observable,
             pageSize: observable,
+            isActiveFilter: observable,
 
             changeSearchQuery: action,
             changePageNumber: action,
             changePageSize: action,
+            changeActiveStatus: action,
 
             hasSearchOrFilters: computed,
             facilitiesListState: observable.ref,
@@ -107,6 +110,12 @@ export class FacilityListStore {
     changePageSize(pageSize: number) {
         this.resetPageAndLoad(() => { this.pageSize = pageSize; });
     }
+
+    changeActiveStatus(isActive: boolean | null) {
+        this.resetPageAndLoad(() => {
+            this.isActiveFilter = isActive;
+        });
+    }
     //#endregion
 
     //#region Data Loading
@@ -121,8 +130,7 @@ export class FacilityListStore {
     }
 
     get hasSearchOrFilters() {
-        if (this.searchQuery) return true;
-        return false;
+        return !!this.searchQuery || this.isActiveFilter !== null;
     }
 
     async loadFacilities() {
@@ -134,6 +142,7 @@ export class FacilityListStore {
                 searchQuery: this.searchQuery,
                 pageNumber: this.pageNumber,
                 pageSize: this.pageSize,
+                isActive: this.isActiveFilter ?? undefined,
             };
             const facilityListRes = (await queryFacilities(req)).getOrThrow();
             runInAction(() => {

@@ -2,6 +2,8 @@
  * Admin User Profile - Profile trigger and dropdown menu
  */
 
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
+import type { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { useSessionStore } from "@/features/session/context";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { baseNamespace } from "@/i18n/namespaces";
@@ -9,7 +11,7 @@ import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { ActionPopover } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
-import { ChevronDown, LogOut, type LucideIcon } from "lucide-react";
+import { Briefcase, ChevronDown, LogOut, type LucideIcon, ShieldUser, Stethoscope } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,9 +19,24 @@ import { useNavigate } from "react-router";
 import "./styles.css";
 
 
+/** Get the appropriate icon for the user's role type */
+function getRoleIcon(isSuperAdmin: boolean, roleType: StaffRoleType): LucideIcon {
+    if (isSuperAdmin) return ShieldUser;
+    if (roleType.isDoctor) return Stethoscope;
+    return Briefcase;
+}
+
+
 /** Trigger button showing avatar and name */
-const ProfileTrigger = forwardRef<HTMLButtonElement, { user: any; ariaLabel: string } & ButtonHTMLAttributes<HTMLButtonElement>>(
-    ({ user, ariaLabel, ...props }, ref) => {
+const ProfileTrigger = forwardRef<HTMLButtonElement, { 
+    user: CurrentStaffUser; 
+    ariaLabel: string;
+    roleName: string;
+    isSuperAdmin: boolean;
+    roleType: StaffRoleType;
+} & ButtonHTMLAttributes<HTMLButtonElement>>(
+    ({ user, ariaLabel, roleName, isSuperAdmin, roleType, ...props }, ref) => {
+        const RoleIcon = getRoleIcon(isSuperAdmin, roleType);
         return (
             <button
                 ref={ref}
@@ -48,7 +65,10 @@ const ProfileTrigger = forwardRef<HTMLButtonElement, { user: any; ariaLabel: str
                 />
                 <div className="hidden lg:flex flex-col items-start min-w-0 text-start">
                     <div className="font-medium text-[length:var(--profile-trigger-text-primary)] truncate w-full text-[color:var(--text-white-primary)]">{user.fullName}</div>
-                    <div className="text-[length:var(--profile-trigger-text-secondary)] truncate w-full text-[color:var(--text-white-tertiary)]">{user.identifier}</div>
+                    <div className="flex items-center gap-1 text-[length:var(--profile-trigger-text-secondary)] text-[color:var(--text-white-tertiary)] font-semibold">
+                        <RoleIcon className="size-3 shrink-0" />
+                        <span className="truncate">{roleName}</span>
+                    </div>
                 </div>
                 <ChevronDown className="size-[var(--profile-trigger-icon-size)] hidden lg:block text-[color:var(--text-white-tertiary)]" />
             </button>
@@ -123,13 +143,18 @@ function ProfilePopoverContent({
     user, 
     roleName, 
     onLogout,
-    logoutLabel
+    logoutLabel,
+    isSuperAdmin,
+    roleType
 }: { 
     user: any; 
     roleName?: string; 
     onLogout: () => void;
     logoutLabel: string;
+    isSuperAdmin: boolean;
+    roleType: StaffRoleType;
 }) {
+    const RoleIcon = getRoleIcon(isSuperAdmin, roleType);
     return (
         <div className="min-w-[var(--profile-popover-min-width)] bg-[var(--sidebar-bg)] text-[color:var(--text-white-primary)]">
             {/* Header */}
@@ -147,6 +172,7 @@ function ProfilePopoverContent({
                 </div>
                 {roleName && (
                     <div className={cn(
+                        "flex items-center gap-1.5",
                         "mt-[var(--profile-popover-role-margin-top)]",
                         "text-[length:var(--profile-popover-role-size)]",
                         "text-white bg-[var(--profile-popover-role-bg)]",
@@ -154,7 +180,8 @@ function ProfilePopoverContent({
                         "py-[var(--profile-popover-role-padding-y)]",
                         "font-bold"
                     )}>
-                        {roleName}
+                        <RoleIcon className="size-3.5" />
+                        <span>{roleName}</span>
                     </div>
                 )}
             </div>
@@ -179,22 +206,28 @@ export function AdminUserProfile() {
     const sessionStore = useSessionStore();
     const navigate = useNavigate();
     const { t } = useTranslation(baseNamespace);
-    const user = sessionStore.currentUser;
+    const adminUser = sessionStore.adminUser;
 
     const handleLogout = () => {
-        const homeRoute = getUserHomeRoute(user.userType);
+        const homeRoute = getUserHomeRoute(adminUser.userType);
         sessionStore.logout();
         navigate(homeRoute);
     };
 
-    const roleName = sessionStore.adminUser.sessionRole.name;
+    const sessionRole = adminUser.sessionRole;
+    const roleName = sessionRole.name;
+    const isSuperAdmin = sessionRole.isSuperAdmin;
+    const roleType = sessionRole.type;
 
     return (
         <ActionPopover
             trigger={
                 <ProfileTrigger 
-                    user={user} 
-                    ariaLabel={t('profile.aria.menu')} 
+                    user={adminUser} 
+                    ariaLabel={t('profile.aria.menu')}
+                    roleName={roleName}
+                    isSuperAdmin={isSuperAdmin}
+                    roleType={roleType}
                 />
             }
             side="bottom"
@@ -203,8 +236,10 @@ export function AdminUserProfile() {
             contentStyle={{ border: 'none' }}
         >
             <ProfilePopoverContent
-                user={user}
+                user={adminUser}
                 roleName={roleName}
+                isSuperAdmin={isSuperAdmin}
+                roleType={roleType}
                 onLogout={handleLogout}
                 logoutLabel={t('actions.logout')}
             />

@@ -31,15 +31,14 @@ export class Permissions {
     //#endregion
 
     //#region Facility Settings Permissions
-    static readonly FACILITY_SETTINGS_VIEW = 'facility_settings_view';
     static readonly FACILITY_SETTINGS_EDIT = 'facility_settings_edit';
     //#endregion
 
     //#region Facility Unavailability Permissions
-    static readonly FACILITY_UNAVAILABILITY_VIEW = 'facility_unavailability_view';
-    static readonly FACILITY_UNAVAILABILITY_CREATE = 'facility_unavailability_create';
-    static readonly FACILITY_UNAVAILABILITY_EDIT = 'facility_unavailability_edit';
-    static readonly FACILITY_UNAVAILABILITY_DELETE = 'facility_unavailability_delete';
+    static readonly FACILITY_HOLIDAY_VIEW = 'facility_holiday_view';
+    static readonly FACILITY_HOLIDAY_CREATE = 'facility_holiday_create';
+    static readonly FACILITY_HOLIDAY_EDIT = 'facility_holiday_edit';
+    static readonly FACILITY_HOLIDAY_DELETE = 'facility_holiday_delete';
     //#endregion
 
     //#region Branch Permissions

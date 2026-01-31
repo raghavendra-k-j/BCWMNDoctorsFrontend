@@ -25,10 +25,12 @@ export function BranchUpsertForm({ store }: { store: BranchUpsertStore }) {
     return (
         <BranchUpsertContext.Provider value={store}>
             <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges()}>
-                <form id="branch-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
-                    <GeneralSection />
-                    <AddressSection />
-                </form>
+                <div className="flex-1 overflow-y-auto">
+                    <form id="branch-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
+                        <GeneralSection />
+                        <AddressSection />
+                    </form>
+                </div>
             </UnsavedChangesGuard>
         </BranchUpsertContext.Provider>
     );

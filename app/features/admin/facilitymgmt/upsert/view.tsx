@@ -10,6 +10,7 @@ import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
@@ -24,10 +25,13 @@ export function FacilityUpsertForm({ store }: { store: FacilityUpsertStore }) {
     return (
         <FacilityUpsertContext.Provider value={store}>
             <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges()}>
-                <form id="facility-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
-                    <GeneralSection />
-                    <AddressSection />
-                </form>
+                <div className="flex-1 overflow-y-auto">
+                    <form id="facility-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
+                        <GeneralSection />
+                        <AddressSection />
+                        {store.isCreateMode && <AdminSetupSection />}
+                    </form>
+                </div>
             </UnsavedChangesGuard>
         </FacilityUpsertContext.Provider>
     );
@@ -43,112 +47,101 @@ function GeneralSection() {
 
     return (
         <DetailPanelCard>
-            {/* Basic Info container - bi */}
-            <DetailPanelContent className="@container/bi p-6">
-                {/* Basic Info Form container - bif (contains logo + fields) */}
-                <div className="@container/bif flex flex-col @xl/bi:flex-row gap-6">
-                    {/* Logo Section */}
-                    <div className="self-center @xl/bi:self-start">
-                        <FacilityLogoView />
-                    </div>
+            {/* General Info container */}
+            <DetailPanelContent className="@container/gen p-6">
+                {/* Logo - centered on small, left on larger screens */}
+                <div className="flex justify-center @lg/gen:justify-start mb-6">
+                    <FacilityLogoView />
+                </div>
 
-                    {/* Form Fields container */}
-                    <div className="@container/fields flex-1 min-w-0">
-                        <div className="grid grid-cols-1 gap-4 @2xl/fields:gap-6 @2xl/fields:grid-cols-12">
-                            <TextFormField
-                                id="input-name"
-                                label={t("facilityFields.name.label", { ns: facilityMgmtNamespace })}
-                                placeholder={t("facilityFields.name.placeholder", { ns: facilityMgmtNamespace })}
-                                field={formStore.name}
-                                required
-                                className="@2xl/fields:col-span-6"
-                                inputFormatters={[
-                                    lengthLimitingFormatter(policy.nameMaxLength),
-                                ]}
-                            />
+                {/* Form Fields Grid - 12 column grid, symmetric 4+4+4 per row on large screens */}
+                <div className="grid grid-cols-12 gap-4 @md/gen:gap-5">
+                    {/* Row 1: Name + Type + Brand */}
+                    <TextFormField
+                        id="input-name"
+                        label={t("facilityFields.name.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityFields.name.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.name}
+                        required
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[lengthLimitingFormatter(policy.nameMaxLength)]}
+                    />
 
-                            <TextFormField
-                                id="input-brand-name"
-                                label={t("facilityFields.brandName.label", { ns: facilityMgmtNamespace })}
-                                placeholder={t("facilityFields.brandName.placeholder", { ns: facilityMgmtNamespace })}
-                                field={formStore.brandName}
-                                required
-                                className="@2xl/fields:col-span-6"
-                                inputFormatters={[
-                                    lengthLimitingFormatter(policy.brandNameMaxLength),
-                                ]}
-                            />
+                    <SelectFormField<FacilityType>
+                        id="input-type"
+                        label={t("facilityFields.type.label", { ns: facilityMgmtNamespace })}
+                        field={formStore.type}
+                        required
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        options={FacilityType.list}
+                        optionValue={(o) => o.value}
+                        optionLabel={(o) => o.label}
+                        clearable={false}
+                    />
 
-                            <SelectFormField<FacilityType>
-                                id="input-type"
-                                label={t("facilityFields.type.label", { ns: facilityMgmtNamespace })}
-                                field={formStore.type}
-                                required
-                                className="@2xl/fields:col-span-6"
-                                options={FacilityType.list}
-                                optionValue={(o) => o.value}
-                                optionLabel={(o) => o.label}
-                                clearable={false}
-                            />
+                    <TextFormField
+                        id="input-brand-name"
+                        label={t("facilityFields.brandName.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityFields.brandName.placeholder", { ns: facilityMgmtNamespace })}
+                        tooltip={t("facilityFields.brandName.tooltip", { ns: facilityMgmtNamespace })}
+                        field={formStore.brandName}
+                        required
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[lengthLimitingFormatter(policy.brandNameMaxLength)]}
+                    />
 
-                            <TextFormField
-                                id="input-abbrevation"
-                                label={t("facilityFields.abbrevation.label", { ns: facilityMgmtNamespace })}
-                                placeholder={t("facilityFields.abbrevation.placeholder", { ns: facilityMgmtNamespace })}
-                                field={formStore.abbrevation}
-                                className="@2xl/fields:col-span-6"
-                                inputFormatters={[
-                                    lengthLimitingFormatter(policy.abbrevationMaxLength),
-                                ]}
-                            />
+                    {/* Row 2: Abbrev + Printable + Phone */}
+                    <TextFormField
+                        id="input-abbrevation"
+                        label={t("facilityFields.abbrevation.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityFields.abbrevation.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.abbrevation}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[lengthLimitingFormatter(policy.abbrevationMaxLength)]}
+                    />
 
-                            <TextFormField
-                                id="input-printable-name"
-                                label={t("facilityFields.printableName.label", { ns: facilityMgmtNamespace })}
-                                placeholder={t("facilityFields.printableName.placeholder", { ns: facilityMgmtNamespace })}
-                                field={formStore.printableName}
-                                className="@2xl/fields:col-span-6"
-                                inputFormatters={[
-                                    lengthLimitingFormatter(policy.printableNameMaxLength),
-                                ]}
-                            />
+                    <TextFormField
+                        id="input-printable-name"
+                        label={t("facilityFields.printableName.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityFields.printableName.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.printableName}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[lengthLimitingFormatter(policy.printableNameMaxLength)]}
+                    />
 
-                            <TextFormField
-                                id="input-contact-number"
-                                label={t("contactFields.phone.label", { ns: baseNamespace })}
-                                placeholder={t("contactFields.phone.placeholder", { ns: baseNamespace })}
-                                field={formStore.contactNumber}
-                                className="@2xl/fields:col-span-6"
-                            />
+                    <TextFormField
+                        id="input-contact-number"
+                        label={t("contactFields.phone.label", { ns: baseNamespace })}
+                        placeholder={t("contactFields.phone.placeholder", { ns: baseNamespace })}
+                        field={formStore.contactNumber}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                    />
 
-                            <TextFormField
-                                id="input-email"
-                                label={t("contactFields.email.label", { ns: baseNamespace })}
-                                placeholder={t("contactFields.email.placeholder", { ns: baseNamespace })}
-                                field={formStore.email}
-                                className="@2xl/fields:col-span-6"
-                            />
+                    {/* Row 3: Email + Website + Teleconsult */}
+                    <TextFormField
+                        id="input-email"
+                        label={t("contactFields.email.label", { ns: baseNamespace })}
+                        placeholder={t("contactFields.email.placeholder", { ns: baseNamespace })}
+                        field={formStore.email}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                    />
 
-                            <TextFormField
-                                id="input-website"
-                                label={t("contactFields.website.label", { ns: baseNamespace })}
-                                placeholder={t("contactFields.website.placeholder", { ns: baseNamespace })}
-                                field={formStore.website}
-                                className="@2xl/fields:col-span-6"
-                                inputFormatters={[
-                                    lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength),
-                                ]}
-                            />
+                    <TextFormField
+                        id="input-website"
+                        label={t("contactFields.website.label", { ns: baseNamespace })}
+                        placeholder={t("contactFields.website.placeholder", { ns: baseNamespace })}
+                        field={formStore.website}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)]}
+                    />
 
-                            <TextFormField
-                                id="input-teleconsultation-phone"
-                                label={t("facilityFields.teleconsultationPhone.label", { ns: facilityMgmtNamespace })}
-                                placeholder={t("facilityFields.teleconsultationPhone.placeholder", { ns: facilityMgmtNamespace })}
-                                field={formStore.teleconsultationPhone}
-                                className="@2xl/fields:col-span-6"
-                            />
-                        </div>
-                    </div>
+                    <TextFormField
+                        id="input-teleconsultation-phone"
+                        label={t("facilityFields.teleconsultationPhone.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityFields.teleconsultationPhone.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.teleconsultationPhone}
+                        className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                    />
                 </div>
             </DetailPanelContent>
         </DetailPanelCard>
@@ -257,6 +250,55 @@ function AddressSection() {
     );
 }
 //#endregion
+
+//#region AdminSetupSection
+// Create mode only - administrator setup fields
+function AdminSetupSection() {
+    const store = useFacilityUpsertStore();
+    const { t, formStore } = store;
+
+    return (
+        <DetailPanelCard>
+            <DetailPanelHeader>
+                <DetailPanelTitle>
+                    {t("facilityCreate.sectionAdminSetup", { ns: facilityMgmtNamespace })}
+                </DetailPanelTitle>
+            </DetailPanelHeader>
+
+            <DetailPanelContent className="@container/admin p-6">
+                <div className="grid grid-cols-1 gap-4 @2xl/admin:gap-6 @2xl/admin:grid-cols-12">
+                    <TextFormField
+                        id="input-admin-email"
+                        label={t("facilityCreate.adminEmail.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityCreate.adminEmail.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.adminEmail}
+                        required
+                        className="@2xl/admin:col-span-4"
+                        inputFormatters={[emailFormatter()]}
+                    />
+
+                    <TextFormField
+                        id="input-admin-phone"
+                        label={t("facilityCreate.adminPhone.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityCreate.adminPhone.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.adminPhone}
+                        required
+                        className="@2xl/admin:col-span-4"
+                    />
+
+                    <PasswordFormField
+                        id="input-admin-password"
+                        label={t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace })}
+                        placeholder={t("facilityCreate.adminPassword.placeholder", { ns: facilityMgmtNamespace })}
+                        field={formStore.adminPassword}
+                        required
+                        className="@2xl/admin:col-span-4"
+                    />
+                </div>
+            </DetailPanelContent>
+        </DetailPanelCard>
+    );
+}
 
 //#region FacilityLogoView
 // Code Review: COMPLETED

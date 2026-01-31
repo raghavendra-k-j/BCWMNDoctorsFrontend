@@ -4,6 +4,7 @@ import { ResEither } from "@/core/utils/res-either";
 import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-entity-req";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import {
+    createFacilityEndpoint,
     deactivateFacilityEndpoint,
     getFacilityDetailsEndpoint,
     queryFacilitiesEndpoint,
@@ -16,8 +17,15 @@ import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { FacilityDetailsSchema, type FacilityDetails } from "../models/facility-details";
 import { FacilityListItemSchema, type FacilityListItem } from "../models/facility-list-item";
-import type { QueryFacilitiesReq, UpsertFacilityReq, FacilityUpsertPolicy } from "../models/facility-models";
+import type { CreateFacilityReq, QueryFacilitiesReq, UpsertFacilityReq, FacilityUpsertPolicy } from "../models/facility-models";
 import { FacilityUpsertPolicySchema } from "../models/facility-models";
+import { z } from "zod";
+
+const CreateFacilityResSchema = z.object({
+    id: z.string(),
+});
+
+export type CreateFacilityRes = z.infer<typeof CreateFacilityResSchema>;
 
 export async function getFacilityDetails(facilityId: string): Promise<ResEither<AppError, FacilityDetails>> {
     try {
@@ -39,6 +47,19 @@ export async function queryFacilities(req: QueryFacilitiesReq): Promise<ResEithe
         return ResEither.data(pagedRes);
     } catch (error) {
         logger.error("Error querying facilities:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+export async function createFacility(req: CreateFacilityReq): Promise<ResEither<AppError, CreateFacilityRes>> {
+    try {
+        const endpoint = createFacilityEndpoint();
+        const response = await api.client.post(endpoint, req);
+        const result = CreateFacilityResSchema.parse(response.data);
+        return ResEither.data(result);
+    } catch (error) {
+        logger.error("Error creating facility:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

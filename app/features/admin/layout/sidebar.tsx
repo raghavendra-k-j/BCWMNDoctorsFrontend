@@ -1,21 +1,21 @@
 /**
  * Admin Sidebar - Collapsible navigation with permission-based menu items
+ * Code Review: COMPLETED
  */
 
 import { Permissions } from "@/domain/auth/models/permissions";
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 import { useSessionStore } from "@/features/session/context";
 import {
+    canChangeFacilityAppConfiguration,
     canCreatePatient,
-    canCreateStaff,
+    canEditFacilitySettings,
     canManageAllFacilities,
-    canViewAppConfiguration,
     canViewBranch,
-    canViewFacility,
+    canViewFacilityUnavailability,
     canViewPatient,
     canViewRole,
-    canViewStaff,
-    canViewFacilityUnavailability
+    canViewStaff
 } from "@/features/shared/permissions/common-permissions";
 import { canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
 import {
@@ -64,20 +64,8 @@ import { useAdminLayoutStore } from "./context";
 import "./styles.css";
 
 
-type IconColorKey =
-    | "home" | "appointments" | "patients" | "staff"
-    | "administration"
-    | "default";
-
-const ICON_CSS_KEYS: Record<IconColorKey, string> = {
-    home: "home",
-    appointments: "appointments",
-    patients: "patients",
-    staff: "staff",
-    administration: "administration",
-    default: "default",
-};
-
+//#region Types
+type IconColorKey = "home" | "appointments" | "patients" | "staff" | "administration" | "default";
 
 type MenuItemProps = {
     to: string;
@@ -87,7 +75,10 @@ type MenuItemProps = {
     end?: boolean;
     isCollapsed: boolean;
 };
+//#endregion
 
+
+//#region Components
 /** Single navigation item with icon and optional tooltip */
 function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, isCollapsed }: MenuItemProps) {
     const resolved = useResolvedPath(to);
@@ -100,16 +91,14 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
         isCollapsed && "sidebar-item--collapsed"
     );
 
-    const cssKey = ICON_CSS_KEYS[iconColor] || "default";
-
     const iconStyle = {
-        color: `var(--sidebar-icon-${cssKey}-fg)`,
-        backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`
+        color: `var(--sidebar-icon-${iconColor}-fg)`,
+        backgroundColor: `var(--sidebar-icon-${iconColor}-bg)`
     };
 
     const itemStyle = isActive ? {
-        backgroundColor: `var(--sidebar-icon-${cssKey}-bg)`,
-        borderLeftColor: `var(--sidebar-icon-${cssKey}-fg)`,
+        backgroundColor: `var(--sidebar-icon-${iconColor}-bg)`,
+        borderLeftColor: `var(--sidebar-icon-${iconColor}-fg)`,
         color: "#fff"
     } : undefined;
 
@@ -145,122 +134,135 @@ function SectionLabel({ label, isCollapsed }: { label: string; isCollapsed: bool
 }
 
 
+/** Sidebar toggle button with tooltip when collapsed */
+function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel }: {
+    isCollapsed: boolean;
+    onToggle: () => void;
+    collapseLabel: string;
+    expandLabel: string;
+}) {
+    const button = (
+        <button
+            onClick={onToggle}
+            className={cn(
+                "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
+                "h-[var(--sidebar-item-height)]",
+                isCollapsed
+                    ? "justify-center w-full p-0"
+                    : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
+                "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
+            )}
+        >
+            {isCollapsed ? (
+                <PanelLeft size={18} />
+            ) : (
+                <>
+                    <PanelLeftClose size={18} className="shrink-0" />
+                    <span className="text-[length:var(--sidebar-font-size)] font-medium whitespace-nowrap overflow-hidden text-ellipsis">
+                        {collapseLabel}
+                    </span>
+                </>
+            )}
+        </button>
+    );
 
-//#region Sidebar Options
-// Code Review: COMPLETED
-type SidebarOptions = {
-    facilityMgmt: FacilityMgmtOptions;
+    if (isCollapsed) {
+        return (
+            <TooltipView
+                trigger={button}
+                content={expandLabel}
+                contentProps={{ side: "right" }}
+            />
+        );
+    }
+
+    return button;
 }
+//#endregion
 
 
-type FacilityMgmtOptions = {
-    showAllFacilities: boolean;
-}
+//#region Hooks
+/** Permission checks and options for sidebar visibility */
+function useSidebarOptions(sessionRole: StaffSessionRole) {
+    const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
 
+    // Appointment permissions/flags
+    const showNewAppointment = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
+    const showAllAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
+    const showAppointmentsSection = showNewAppointment || showAllAppointments;
 
-/*
-* Compute all options wrt facility management
-* Code Review: COMPLETED
-*/
-function useFaciliyMgmtOptions(sessionRole: StaffSessionRole): FacilityMgmtOptions {
+    // Patient permissions/flags
+    const showNewPatient = canCreatePatient(sessionRole);
+    const showAllPatients = canViewPatient(sessionRole);
+    const showPatientsSection = showNewPatient || showAllPatients;
+
+    // Staff permissions/flags
+    const showAllStaffs = canViewStaff(sessionRole);
+    const showRoles = canViewRole(sessionRole);
+    const showStaffSection = showAllStaffs || showRoles;
+
+    // Master Data permissions/flags
+    const showMedicalHistory = canViewMedicalHistoryMasterData(sessionRole);
+    const showMasterDataSection = showMedicalHistory;
+
+    // Administration permissions/flags
     const showAllFacilities = canManageAllFacilities(sessionRole);
-    return {
-        showAllFacilities: showAllFacilities,
-    };
-}
+    const showFacilitySettings = canEditFacilitySettings(sessionRole);
+    const showBranches = canViewBranch(sessionRole);
+    const showFacilityUnavailability = canViewFacilityUnavailability(sessionRole);
+    const showAppConfiguration = canChangeFacilityAppConfiguration(sessionRole);
+    
+    const showAdministrationSection = 
+        showAllFacilities || 
+        showFacilitySettings || 
+        showBranches || 
+        showFacilityUnavailability || 
+        showAppConfiguration;
 
-/*
-* Compute all options wrt sidebar
-* Code Review: COMPLETED
-*/
-function useSidebarOptions(sessionRole: StaffSessionRole): SidebarOptions {
-    const facilityMgmtOptions = useFaciliyMgmtOptions(sessionRole);
     return {
-        facilityMgmt: facilityMgmtOptions,
+        // Sections
+        showAppointmentsSection,
+        showPatientsSection,
+        showStaffSection,
+        showMasterDataSection,
+        showAdministrationSection,
+
+        // Items - Appointments
+        showNewAppointment,
+        showAllAppointments,
+
+        // Items - Patients
+        showNewPatient,
+        showAllPatients,
+
+        // Items - Staff
+        showAllStaffs,
+        showRoles,
+
+        // Items - Master Data
+        showMedicalHistory,
+
+        // Items - Administration
+        showAllFacilities,
+        showFacilitySettings,
+        showBranches,
+        showFacilityUnavailability,
+        showAppConfiguration,
     };
 }
 //#endregion
 
 
-
-/** Permission checks for sidebar visibility */
-function useSidebarPermissions(sessionRole: StaffSessionRole) {
-    const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
-
-    // Appointment permissions
-    const canViewAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
-    const canCreateAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
-    
-    // Facility settings permissions
-    const canViewFacilitySettings = hasPermission(Permissions.FACILITY_SETTINGS_VIEW);
-    
-    // Use centralized permission methods from common-permissions.ts
-    const canViewAllFacilities = canViewFacility(sessionRole);
-    const canViewBranches = canViewBranch(sessionRole);
-    const canViewRoles = canViewRole(sessionRole);
-    const canViewAppConfig = canViewAppConfiguration(sessionRole);
-    const canViewUnavailability = canViewFacilityUnavailability(sessionRole);
-    
-    // Master data permissions
-    const canViewMasterData = canViewMedicalHistoryMasterData(sessionRole);
-    
-    // Staff permissions - using centralized methods
-    const canViewStaffMembers = canViewStaff(sessionRole);
-    const canCreateStaffMembers = canCreateStaff(sessionRole);
-    
-    // Patient permissions - using centralized methods
-    const canViewPatients = canViewPatient(sessionRole);
-    const canCreatePatients = canCreatePatient(sessionRole);
-
-    return {
-        canViewAppointments,
-        canCreateAppointments,
-        canViewPatients,
-        canCreatePatients,
-        canViewStaff: canViewStaffMembers,
-        canViewRoles,
-        canViewMasterData,
-        canViewBranches,
-        canViewFacilitySettings,
-        canViewAllFacilities,
-        canViewAppConfig,
-        canViewUnavailability,
-        showAppointmentsSection: canCreateAppointments || canViewAppointments,
-        showPatientsSection: canCreatePatients || canViewPatients,
-        showStaffSection: canViewStaffMembers || canViewRoles,
-        showAdministrationSection: canViewFacilitySettings || canViewAllFacilities || canViewBranches || canViewAppConfig || canViewUnavailability,
-        showNotificationsSection: true, // TODO: Add proper permission check
-    };
-}
-
-
+//#region Main Component
 /** Collapsible sidebar with navigation menu */
 export function AdminSidebar() {
     const layoutStore = useAdminLayoutStore();
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
+    
+    // Compute all display options in one place
     const options = useSidebarOptions(sessionRole);
-
-    const {
-        canViewAppointments,
-        canCreateAppointments,
-        canViewPatients,
-        canCreatePatients,
-        canViewStaff,
-        canViewRoles,
-        canViewMasterData,
-        canViewFacilitySettings,
-        canViewBranches,
-        canViewAllFacilities,
-        canViewAppConfig,
-        canViewUnavailability,
-        showAppointmentsSection,
-        showPatientsSection,
-        showStaffSection,
-        showAdministrationSection,
-        showNotificationsSection,
-    } = useSidebarPermissions(sessionRole);
 
     return (
         <Observer>
@@ -278,44 +280,12 @@ export function AdminSidebar() {
                             "m-[var(--sidebar-item-margin)] p-[var(--sidebar-item-margin)]",
                             isCollapsed ? "justify-center" : "justify-start"
                         )}>
-                            {(() => {
-                                const toggleButton = (
-                                    <button
-                                        onClick={() => layoutStore.toggleSidebar()}
-                                        className={cn(
-                                            "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
-                                            "h-[var(--sidebar-item-height)]",
-                                            isCollapsed
-                                                ? "justify-center w-full p-0"
-                                                : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
-                                            "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
-                                        )}
-                                    >
-                                        {isCollapsed ? (
-                                            <PanelLeft size={18} />
-                                        ) : (
-                                            <>
-                                                <PanelLeftClose size={18} className="shrink-0" />
-                                                <span className="text-[length:var(--sidebar-font-size)] font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-                                                    {t("navmenu.collapse", { defaultValue: "Collapse Sidebar" })}
-                                                </span>
-                                            </>
-                                        )}
-                                    </button>
-                                );
-
-                                if (isCollapsed) {
-                                    return (
-                                        <TooltipView
-                                            trigger={toggleButton}
-                                            content={t("navmenu.expand", { defaultValue: "Expand Sidebar" })}
-                                            contentProps={{ side: "right" }}
-                                        />
-                                    );
-                                }
-
-                                return toggleButton;
-                            })()}
+                            <SidebarToggleButton
+                                isCollapsed={isCollapsed}
+                                onToggle={() => layoutStore.toggleSidebar()}
+                                collapseLabel={t("navmenu.collapse", { defaultValue: "Collapse Sidebar" })}
+                                expandLabel={t("navmenu.expand", { defaultValue: "Expand Sidebar" })}
+                            />
                         </div>
 
                         <nav className="sidebar-nav">
@@ -330,11 +300,11 @@ export function AdminSidebar() {
                             />
 
                             {/* Appointments */}
-                            {showAppointmentsSection && (
+                            {options.showAppointmentsSection && (
                                 <SectionLabel label={t("navmenu.appointments-section-title")} isCollapsed={isCollapsed} />
                             )}
 
-                            {canCreateAppointments && (
+                            {options.showNewAppointment && (
                                 <MenuItem
                                     to={adminNewAppointmentRoute}
                                     label={t("navmenu.new-appointment")}
@@ -344,7 +314,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewAppointments && (
+                            {options.showAllAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsListRoute}
                                     label={t("navmenu.all-appointments")}
@@ -354,7 +324,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewAppointments && (
+                            {options.showAllAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsCalendarRoute}
                                     label={t("navmenu.calendar-view")}
@@ -365,11 +335,11 @@ export function AdminSidebar() {
                             )}
 
                             {/* Patients */}
-                            {showPatientsSection && (
+                            {options.showPatientsSection && (
                                 <SectionLabel label={t("navmenu.patients-section-title")} isCollapsed={isCollapsed} />
                             )}
 
-                            {canCreatePatients && (
+                            {options.showNewPatient && (
                                 <MenuItem
                                     to={adminNewPatientRoute}
                                     label={t("navmenu.new-patient")}
@@ -379,7 +349,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewPatients && (
+                            {options.showAllPatients && (
                                 <MenuItem
                                     to={adminPatientsListRoute}
                                     label={t("navmenu.all-patients")}
@@ -390,11 +360,11 @@ export function AdminSidebar() {
                             )}
 
                             {/* Staff */}
-                            {showStaffSection && (
+                            {options.showStaffSection && (
                                 <SectionLabel label={t("navmenu.staff-section-title")} isCollapsed={isCollapsed} />
                             )}
 
-                            {canViewStaff && (
+                            {options.showAllStaffs && (
                                 <MenuItem
                                     to={adminStaffsListRoute}
                                     label={t("navmenu.all-staffs")}
@@ -404,7 +374,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewStaff && (
+                            {options.showAllStaffs && (
                                 <MenuItem
                                     to={adminDoctorListRoute}
                                     label={t("navmenu.doctors")}
@@ -414,7 +384,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewRoles && (
+                            {options.showRoles && (
                                 <MenuItem
                                     to={adminRolesListRoute}
                                     label={t("navmenu.roles")}
@@ -423,30 +393,30 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            
-
 
                             {/* Master Data */}
-                            {canViewMasterData && (
+                            {options.showMasterDataSection && (
                                 <>
                                     <SectionLabel label={t("navmenu.master-data-section-title")} isCollapsed={isCollapsed} />
 
-                                    <MenuItem
-                                        to={adminMasterMedicalHistoryRoute}
-                                        label={t("navmenu.medical-history")}
-                                        icon={History}
-                                        iconColor="administration"
-                                        isCollapsed={isCollapsed}
-                                    />
+                                    {options.showMedicalHistory && (
+                                        <MenuItem
+                                            to={adminMasterMedicalHistoryRoute}
+                                            label={t("navmenu.medical-history")}
+                                            icon={History}
+                                            iconColor="administration"
+                                            isCollapsed={isCollapsed}
+                                        />
+                                    )}
                                 </>
                             )}
 
                             {/* Administration */}
-                            {showAdministrationSection && (
+                            {options.showAdministrationSection && (
                                 <SectionLabel label={t("navmenu.administration-section-title")} isCollapsed={isCollapsed} />
                             )}
 
-                            {canViewAllFacilities && (
+                            {options.showAllFacilities && (
                                 <MenuItem
                                     to={adminFacilityListRoute}
                                     label={t("navmenu.all-facilities")}
@@ -456,7 +426,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewFacilitySettings && (
+                            {options.showFacilitySettings && (
                                 <MenuItem
                                     to={adminFacilitySettingsRoute}
                                     label={t("navmenu.facility-settings")}
@@ -465,7 +435,8 @@ export function AdminSidebar() {
                                     isCollapsed={isCollapsed}
                                 />
                             )}
-                            {canViewBranches && (
+
+                            {options.showBranches && (
                                 <MenuItem
                                     to={adminBranchListRoute}
                                     label={t("navmenu.branches")}
@@ -475,7 +446,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewUnavailability && (
+                            {options.showFacilityUnavailability && (
                                 <MenuItem
                                     to={adminFacilityUnavailabilityRoute}
                                     label={t("navmenu.facility-unavailability")}
@@ -485,7 +456,7 @@ export function AdminSidebar() {
                                 />
                             )}
 
-                            {canViewAppConfig && (
+                            {options.showAppConfiguration && (
                                 <MenuItem
                                     to={adminConfigurationsRoute}
                                     label={t("navmenu.app-config")}
@@ -501,3 +472,4 @@ export function AdminSidebar() {
         </Observer>
     );
 }
+//#endregion

@@ -3,7 +3,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
 import { type FacilityUpsertPolicy } from "@/domain/facilitymgmt/models/facility-models";
-import { getFacilityDetails, getFacilityUpsertPolicy, removeFacilityLogo, updateFacility, uploadFacilityLogo } from "@/domain/facilitymgmt/services/facility-service";
+import { getFacilityDetails, getFacilityUpsertPolicy, removeFacilityLogo, updateFacility, uploadFacilityLogo, createFacility } from "@/domain/facilitymgmt/services/facility-service";
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { errorToast, loadingToast, successToast, toast, type ToastId } from "@/ui/components/toast";
@@ -25,8 +25,8 @@ export function useFacilityUpsertStore() {
 }
 
 export type FacilityUpsertStoreParams = {
-    facilityId: string;
-    onSave: (facilityDetails: FacilityDetails) => void;
+    facilityId: string | null;
+    onSave: (facilityId: string) => void;
     navigate: NavigateFunction;
     t: TFunction;
 };
@@ -41,8 +41,8 @@ type UploadLogoResult = {
 //#region Store
 //Code Review: COMPLETED
 export class FacilityUpsertStore {
-    facilityId: string;
-    onSave: (facilityDetails: FacilityDetails) => void;
+    facilityId: string | null;
+    onSave: (facilityId: string) => void;
     navigate: NavigateFunction;
     t: TFunction;
 
@@ -92,20 +92,39 @@ export class FacilityUpsertStore {
     }
     //#endregion
 
+    //#region Mode Helpers
+    get isCreateMode(): boolean {
+        return this.facilityId === null;
+    }
+    //#endregion
+
 
     //#region Load Init Data
     async loadInitData() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
             const policy = (await getFacilityUpsertPolicy()).getOrThrow();
-            const details = (await getFacilityDetails(this.facilityId)).getOrThrow();
             runInAction(() => {
                 this._upsertPolicy = policy;
                 this.formStore.initFields();
-                this._facilityDetails = details;
-                this.formStore.populateForm(details);
-                this.initDataState = DataState.data(undefined);
             });
+
+            if (this.isCreateMode) {
+                // Create mode: initialize with empty form
+                runInAction(() => {
+                    this._facilityDetails = null;
+                    this.formStore.populateForm(null);
+                    this.initDataState = DataState.data(undefined);
+                });
+            } else {
+                // Edit mode: fetch existing facility details
+                const details = (await getFacilityDetails(this.facilityId!)).getOrThrow();
+                runInAction(() => {
+                    this._facilityDetails = details;
+                    this.formStore.populateForm(details);
+                    this.initDataState = DataState.data(undefined);
+                });
+            }
         }
         catch (error) {
             logger.error("Error loading facility upsert init data", error);
@@ -137,18 +156,62 @@ export class FacilityUpsertStore {
 
         try {
             if (!this.formStore.form.validateForm()) {
-                toast.error(this.t("validation.formHasErrors", { ns: baseNamespace }));
+                errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
                 return;
             }
 
-            const loadingMsg = "facilityUpsert.messages.updating";
-
-            toastId = loadingToast(this.t(loadingMsg, { ns: facilityMgmtNamespace }));
             runInAction(() => this.saveState = DataState.loading());
 
-            // Update Facility
+            if (this.isCreateMode) {
+                await this.createNewFacility();
+            } else {
+                await this.updateExistingFacility();
+            }
+        } catch (error) {
+            logger.error("Error saving facility", error);
+            const appErr = toAppError(error);
+            runInAction(() => this.saveState = DataState.error(appErr));
+            errorToast(appErr.message, { description: appErr.description });
+        }
+    }
+
+    private async createNewFacility() {
+        const toastId = loadingToast(this.t("facilityUpsert.messages.creating", { ns: facilityMgmtNamespace }));
+
+        try {
+            const createReq = this.formStore.getCreateRequest();
+            const result = (await createFacility(createReq)).getOrThrow();
+
+            // Handle logo upload if there's a pending logo
+            if (this.formStore.pendingLogo) {
+                try {
+                    await uploadFacilityLogo(result.id, this.formStore.pendingLogo);
+                } catch (logoError) {
+                    logger.warn("Logo upload failed after facility creation", logoError);
+                    // Continue anyway, facility was created
+                }
+            }
+
+            successToast(this.t("facilityUpsert.messages.created", { ns: facilityMgmtNamespace }), { id: toastId });
+
+            runInAction(() => {
+                this.saveState = DataState.data(undefined);
+                this.formStore.pendingLogo = null;
+            });
+
+            this.onSave(result.id);
+        } catch (error) {
+            toast.dismiss(toastId);
+            throw error;
+        }
+    }
+
+    private async updateExistingFacility() {
+        const toastId = loadingToast(this.t("facilityUpsert.messages.updating", { ns: facilityMgmtNamespace }));
+
+        try {
             const upsertReq = this.formStore.getUpsertRequest();
-            const facilityDetails = (await updateFacility(this.facilityId, upsertReq)).getOrThrow();
+            const facilityDetails = (await updateFacility(this.facilityId!, upsertReq)).getOrThrow();
 
             runInAction(() => { this._facilityDetails = facilityDetails; });
 
@@ -156,8 +219,7 @@ export class FacilityUpsertStore {
             const logoResult = await this.handleLogoAfterSave(facilityDetails);
 
             if (logoResult.success) {
-                const successMsg = "facilityUpsert.messages.updated";
-                successToast(this.t(successMsg, { ns: facilityMgmtNamespace }), { id: toastId });
+                successToast(this.t("facilityUpsert.messages.updated", { ns: facilityMgmtNamespace }), { id: toastId });
 
                 runInAction(() => {
                     this.saveState = DataState.data(undefined);
@@ -167,15 +229,13 @@ export class FacilityUpsertStore {
                     this.formStore.pendingLogo = null;
                     this.formStore.isLogoRemoved = false;
                 });
-                this.onSave(logoResult.facilityDetails);
+                this.onSave(this.facilityId!);
             } else {
                 this.handleLogoError(logoResult, facilityDetails, toastId);
             }
         } catch (error) {
-            logger.error("Error saving facility", error);
-            const appErr = toAppError(error);
-            runInAction(() => this.saveState = DataState.error(appErr));
-            errorToast(appErr.message, { description: appErr.description, id: toastId });
+            toast.dismiss(toastId);
+            throw error;
         }
     }
 
@@ -183,12 +243,12 @@ export class FacilityUpsertStore {
         try {
             // Upload new logo if selected
             if (this.formStore.pendingLogo) {
-                const updated = (await uploadFacilityLogo(this.facilityId, this.formStore.pendingLogo)).getOrThrow();
+                const updated = (await uploadFacilityLogo(this.facilityId!, this.formStore.pendingLogo)).getOrThrow();
                 return { success: true, facilityDetails: updated };
             }
             // Remove logo if requested
             if (this.formStore.isLogoRemoved && this._facilityDetails?.logo) {
-                const updated = (await removeFacilityLogo(this.facilityId)).getOrThrow();
+                const updated = (await removeFacilityLogo(this.facilityId!)).getOrThrow();
                 return { success: true, facilityDetails: updated };
             }
             return { success: true, facilityDetails };

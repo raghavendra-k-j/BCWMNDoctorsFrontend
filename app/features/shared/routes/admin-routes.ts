@@ -106,28 +106,33 @@ export const adminInventoryListRoute = "/admin/notifications-settings/usecase-li
 
 
 //#region Master Data Routes
+//Code Review: COMPLETED
 export const adminMasterMedicalHistoryRoute = "/admin/master-data/medical-history";
 //#endregion
 
 //#region Facility Administration Routes
+//Code Review: COMPLETED
 export const adminConfigurationsRoute = "/admin/configurations";
 export const adminFacilitySettingsRoute = "/admin/facility-settings";
 export const adminFacilityUnavailabilityRoute = "/admin/facility-unavailability";
 //#endregion
 
 //#region Facility Management Routes
+//Code Review: COMPLETED
 export const adminFacilityListRoute = "/admin/facilities";
 export const adminFacilityCreateRoute = "/admin/facilities/new";
 export const adminFacilityEditRoute = "/admin/facilities/:facilityId/edit";
 //#endregion
 
 //#region Branch Management Routes (Global)
+//Code Review: COMPLETED
 export const adminBranchListRoute = "/admin/branches";
 export const adminBranchCreateRoute = "/admin/branches/new";
 export const adminBranchEditRoute = "/admin/branches/:branchId/edit";
 //#endregion
 
 //#region Branch Management Routes (Facility Context)
+//Code Review: COMPLETED
 export const adminFacilityBranchListRoute = "/admin/facilities/:facilityId/branches";
 export const adminFacilityBranchCreateRoute = "/admin/facilities/:facilityId/branches/new";
 export const adminFacilityBranchEditRoute = "/admin/facilities/:facilityId/branches/:branchId/edit";
