@@ -128,6 +128,8 @@ export class GynacDataLoader {
                 this.store.menstrualStatus.set(gyn.menstrualStatus || null);
                 this.store.menopauseAttainedYear.set(gyn.menarche?.toString() || "");
                 this.store.lmp.set(gyn.lmp ? dayjs(gyn.lmp, "YYYY-DD-MM").format("DD-MM-YYYY") : "");
+                // this.store.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
+
                 this.store.para.set(gyn.para?.toString() || "");
                 this.store.contraception.set(gyn.contraception || null);
 

@@ -112,7 +112,13 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
             return (
               <AdminPageError
                 appError={store.initDataLoadState.error}
-                onRetry={() => store.loadEditData(editData)}
+                onRetry={() => {
+                  if (editData) {
+                    store.loadEditData(editData);
+                  } else if (visitId && patientId) {
+                    store.loadVisitData(patientId, visitId);
+                  }
+                }}
               />
             )
 

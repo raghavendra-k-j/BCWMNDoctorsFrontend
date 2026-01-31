@@ -325,9 +325,10 @@ export class GynacAddStore extends GynecologyStore {
   // isEdit getter overridden in class definition
 
   loadEditData(data: VisitItem) {
+    if (!data) return;
     runInAction(() => {
       this.editData = data;
-      this.visitNumber.value = data.id.toString();
+      this.visitNumber.value = data.id?.toString() || "";
 
       this.visitDate.value = data.visit_date
         ? new Date(data.visit_date)
@@ -354,6 +355,7 @@ export class GynacAddStore extends GynecologyStore {
       this.amountToCollect.value = data.amount_to_collect?.toString() || "";
 
       this.lmp.value = data.lmp ? dayjs(data.lmp, "YYYY-DD-MM").format("DD-MM-YYYY") : "";
+      // this.lmp.value = data.lmp ? dayjs(data.lmp).format("DD-MM-YYYY") : "";
       this.para.value = data.para || "";
       this.contraception.value = data.contraception || "";
 
