@@ -1,21 +1,21 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { parseInputTimeString } from "@/core/utils/date-input-format";
 import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
-import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
-import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions, getRegistrationModeOptions } from "@/domain/patientmgmt/services/patients-service";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
+import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelationships, getMaritalStatusOptions, getPatientDetailsById, getRegistrationModeOptions, getSalutationOptions, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
+import type { TranscribeResult } from "@/features/transcribe";
+import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
-import type { TFunction } from "i18next";
-import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
-import type { TranscribeResult } from "@/features/transcribe";
-import { parseInputTimeString } from "@/core/utils/date-input-format";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -59,7 +59,7 @@ export class PatientUpsertStore {
     salutationOptions: string[] = [];
     maritalStatusOptions: string[] = [];
     registrationModeOptions: string[] = [];
-    branchOptions: Branch[] = [];
+    branchOptions: BranchListItem[] = [];
     patientDetails: PatientDetails | null = null;
 
     // Save State
@@ -359,10 +359,10 @@ export class PatientUpsertStore {
         }
     }
     //endregion
-    getBranchesForVoicePrompt(): { id: number; name: string }[] {
+    getBranchesForVoicePrompt(): { id: string; name: string }[] {
         return this.branchOptions.map(b => ({
             id: b.branchId,
-            name: b.branchName
+            name: b.name
         }));
     }
 
@@ -435,7 +435,7 @@ export class PatientUpsertStore {
         const data = json.data;
 
         if (data.branch) {
-            const selectedBranch = this.branchOptions.find(b => b.branchName.toLowerCase() === data.branch.toLowerCase());
+            const selectedBranch = this.branchOptions.find(b => b.name.toLowerCase() === data.branch.toLowerCase());
             if (selectedBranch) {
                 this.formStore.branch.set(selectedBranch);
             }

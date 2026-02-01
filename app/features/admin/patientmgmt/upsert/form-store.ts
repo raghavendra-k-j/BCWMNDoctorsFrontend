@@ -14,7 +14,7 @@ import { makeAutoObservable, reaction, runInAction } from "mobx";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -31,7 +31,7 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
-    branch!: FieldState<Branch | null>;
+    branch!: FieldState<BranchListItem | null>;
     registrationDate!: FieldState<Date | null>;
     registrationTime!: FieldState<TimeValue | null>;
     patientId!: FieldState<string>;
@@ -379,7 +379,7 @@ export class PatientFormStore {
         const rawData = {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
-            branch: this.branch.value?.branchName || "",
+            branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
             regDate: (() => {
                 const date = this.registrationDate.value || new Date();
@@ -478,8 +478,8 @@ export class PatientFormStore {
         this.hospitalNo.set(patientDetails.hospitalNo || "");
 
         const selectedBranch = this.parentStore.branchOptions.find(b =>
-            (patientDetails.branchId && b.branchId === Number(patientDetails.branchId)) ||
-            (patientDetails.branch && b.branchName === patientDetails.branch)
+            (patientDetails.branchId && b.branchId === patientDetails.branchId) ||
+            (patientDetails.branch && b.name === patientDetails.branch)
         );
         this.branch.set(selectedBranch || null);
         if (patientDetails.createdAt) {
