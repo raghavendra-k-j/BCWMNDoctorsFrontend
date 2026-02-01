@@ -122,6 +122,11 @@ export function AddEditHeader({
     store.setMedicalHistoryData(data);
   };
 
+  // Handler to save Current Medications data to gynac store
+  const handleSaveCurrentMedications = (data: any[]) => {
+    store.setCurrentMedicationsData(data);
+  };
+
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
@@ -251,7 +256,12 @@ export function AddEditHeader({
 
               {/* Medical History Content Area */}
 
-              <GynacMedicalHistorySaveContext.Provider value={{ savePastHistory: handleSavePastHistory, patientId, visitId: store.currentVisitId }}>
+              <GynacMedicalHistorySaveContext.Provider value={{
+                savePastHistory: handleSavePastHistory,
+                saveCurrentMedications: handleSaveCurrentMedications,
+                patientId,
+                visitId: store.currentVisitId
+              }}>
                 <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
                   <main className="flex-1 overflow-y-auto bg-white">
                     {activeMedHistorySection === "overview" && <OverviewView />}

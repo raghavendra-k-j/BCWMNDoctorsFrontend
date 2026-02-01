@@ -32,6 +32,7 @@ export interface PrescriptionRow {
   durationUnit: FieldState<string>;
   route: FieldState<string>;
   instructions: FieldState<string>;
+  isCurrentMedication?: boolean;
 }
 
 export interface PrescriptionData {
@@ -44,6 +45,7 @@ export interface PrescriptionData {
   frequency: string;
   duration: string;
   instructions: string;
+  isCurrentMedication?: boolean;
 }
 
 // ============ STORE CLASS ============
@@ -334,7 +336,8 @@ export class PrescriptionStore {
           instructions: this.prescriptionForm.field<string>(
             "instructions_loaded_" + index + "_" + Date.now(),
             prescription.instructions || ""
-          )
+          ),
+          isCurrentMedication: prescription.isCurrentMedication
         };
         this.prescriptionsList.push(prescriptionRow);
       });
@@ -354,7 +357,8 @@ export class PrescriptionStore {
         medIntakeTiming: p.medIntakeTiming.value.trim(),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim()
+        instructions: p.instructions.value.trim(),
+        isCurrentMedication: p.isCurrentMedication
       }));
   }
 

@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { PrescriptionReq } from "./api/model-schema";
 
 export type MedicalHistoryDataPayload = {
     medicalHistoryDataId: number;
@@ -20,6 +21,7 @@ export type MedicalHistoryDataPayload = {
 
 export type GynacMedicalHistorySaveContextType = {
     savePastHistory: (data: MedicalHistoryDataPayload[]) => void;
+    saveCurrentMedications: (data: PrescriptionReq[]) => void;
     patientId: string;
     visitId: number;
 };

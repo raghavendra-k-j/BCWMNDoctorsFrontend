@@ -36,6 +36,7 @@ export class GynacAddStore {
   initDataLoadState: DataState<void> = DataState.init();
   editData: VisitItem | null = null;
   medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
+  currentMedicationsList: PrescriptionReq[] = [];
   currentPatientId: string = "";
   currentVisitId: number = 0;
   visitHeaderId: number = 0;
@@ -214,12 +215,23 @@ export class GynacAddStore {
     const cats = new Set(data.map(i => i.category));
     this.medicalHistoryDataList = [...this.medicalHistoryDataList.filter(i => !cats.has(i.category)), ...data];
   };
-  clearMedicalHistoryData = () => { this.medicalHistoryDataList = []; };
+  setCurrentMedicationsData = (data: PrescriptionReq[]) => {
+    this.currentMedicationsList = data;
+  };
+  clearMedicalHistoryData = () => {
+    this.medicalHistoryDataList = [];
+    this.currentMedicationsList = [];
+  };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
   //endregion
 
   //region Payload Proxies (for sub-stores or logic)
-  get prescriptionReqListPayload(): PrescriptionReq[] { return this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId); }
+  get prescriptionReqListPayload(): PrescriptionReq[] {
+    return [
+      ...this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId),
+      ...this.currentMedicationsList
+    ];
+  }
   get investigationReqListPayload(): InvestigationReq[] {
     return (this.labTest.value || this.scans.value) ? [{ test: this.labTest.value, scans: this.scans.value, patientId: this.currentPatientId, visitId: this.currentVisitId }] : [];
   }

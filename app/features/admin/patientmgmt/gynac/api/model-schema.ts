@@ -95,6 +95,7 @@ export const PrescriptionReqSchema = z.object({
     visitId: z.number().optional(),
     visitType: z.string().nullish(),
     noteId: z.number().optional(),
+    isCurrentMedication: z.boolean().optional(),
     visitDate: z.string().nullish(),
     medName: z.string().nullish(),
     dose: z.string().nullish(),
