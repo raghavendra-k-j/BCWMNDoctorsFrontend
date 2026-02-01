@@ -69,7 +69,7 @@ export const buildGynecologyRecordsEditRoute = (patientId: number | string, visi
 // Patient Details - Additional Routes
 export const adminPatientDetailsActionsRoute = "/admin/patients/:patientId/actions";
 export const adminPatientDetailsAddPregnancyRoute = "/admin/patients/:patientId/add-pregnancy";
-export const adminPatientDetailsGynecOverviewRoute = "/admin/patients/:patientId/gynecology-overview";
+
 export const adminPatientDetailsAncVisitsRoute = "/admin/patients/:patientId/anc-visits";
 export const adminPatientDetailsInvestigationsRoute = "/admin/patients/:patientId/investigations";
 export const adminPatientLabRecordsRoute = "/admin/patients/:patientId/medical-records";

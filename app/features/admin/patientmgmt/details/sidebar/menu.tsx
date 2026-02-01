@@ -3,7 +3,6 @@ import {
     adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
     adminPatientDetailsCurrentPregnancyRoute,
-    adminPatientDetailsGynecOverviewRoute,
     adminPatientDetailsGynecologyRecordsRoute,
     adminPatientDetailsInvestigationsRoute,
     adminPatientDetailsMedicalHistoryRoute,
@@ -101,17 +100,12 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
         });
     }
 
-    // Add Gynaecological Visits group
     baseMenuItems.push({
-        type: "group",
+        type: "item",
         label: t("patientDetailsMenu.gynaecologicalVisits"),
         icon: ClipboardList,
-        colorVariant: "gynac",
-        defaultOpen: true,
-        children: [
-            { label: t("patientDetailsMenu.gynaecOverview"), route: adminPatientDetailsGynecOverviewRoute },
-            { label: t("patientDetailsMenu.gynaecHistory"), route: adminPatientDetailsGynecologyRecordsRoute }
-        ]
+        route: adminPatientDetailsGynecologyRecordsRoute,
+        colorVariant: "gynac"
     });
 
     // Add ANC/PNC Visits group only when patient has an active pregnancy
