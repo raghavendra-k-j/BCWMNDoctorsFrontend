@@ -123,7 +123,7 @@ function PageInner({ onBack }: AncAddPageProps) {
               isLoading={store.submitState.isLoading}
               headerActions={
                 <RecordButton
-                  prompt={generateFormFillingPrompt()}
+                  prompt={() => generateFormFillingPrompt(store.activeDiagnoses.map(d => d.diagnosis))}
                   onResult={handleTranscription}
                 />
               }
