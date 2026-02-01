@@ -1,24 +1,18 @@
 {
-  "list": {
+  "listPage": {
     "title": {
       "staff": "All Staff",
       "doctor": "All Doctors"
     },
-    "search": {
+    "searchPlaceholder": {
       "staff": "Search staff by name, username, email or phone",
-      "doctor": "Search doctors by name, username, email or phone"
+      "doctor": "Search doctors by name, email or phone"
     },
-    "columns": {
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "role": "Role",
-      "status": "Status",
-      "qualification": "Qualification",
-      "speciality": "Speciality",
-      "registration": "Registration No",
-      "experience": "Experience",
-      "created": "Created Date"
+    "filterByRole": {
+      "heading": "Filter by Role",
+      "all": "All Roles",
+      "selectedCount": "{{count}} Selected",
+      "search": "Search roles..."
     },
     "empty": {
       "staff": {
@@ -29,14 +23,29 @@
         "default": "No doctors added yet",
         "match": "No doctors found matching your criteria"
       }
+    },
+    "deactivate": {
+      "title": "Deactivate Staff Member",
+      "success": "Staff member deactivated successfully"
     }
+  },
+  "listTable": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "qualification": "Qualification",
+    "speciality": "Speciality",
+    "registration": "Registration No",
+    "experience": "Experience",
+    "created": "Created Date"
   },
   "details": {
     "tabs": {
       "profile": "Profile",
       "availability": "Availability",
-      "unavailability": "Unavailability",
-      "calendar": "Calendar"
+      "unavailability": "Unavailability"
     }
   },
   "upsert": {
@@ -45,9 +54,24 @@
       "doctor": "New Doctor",
       "profile": "Edit Profile"
     },
+    "actions": {
+      "createStaff": "Create Staff",
+      "createDoctor": "Create Doctor",
+      "editProfile": "Edit Profile"
+    },
     "sections": {
       "basic": "Basic Information",
       "professional": "Professional Information"
+    },
+    "status": {
+      "create": {
+        "loading": "Creating staff...",
+        "success": "Staff created successfully"
+      },
+      "update": {
+        "loading": "Updating staff details...",
+        "success": "Staff details updated successfully"
+      }
     },
     "media": {
       "photo": {
@@ -55,7 +79,10 @@
         "loading": "Uploading profile picture...",
         "success": "Profile picture uploaded successfully",
         "change": "Change",
-        "remove": "Remove"
+        "remove": "Remove",
+        "visibility": "Profile Picture Visibility",
+        "visible": "Visible",
+        "hidden": "Hidden"
       },
       "certificate": {
         "label": "Registration Certificate",
@@ -78,15 +105,11 @@
         "success": "Digital signature uploaded successfully"
       }
     },
-    "status": {
-      "create": {
-        "loading": "Creating staff...",
-        "success": "Staff created successfully"
-      },
-      "update": {
-        "loading": "Updating staff details...",
-        "success": "Staff details updated successfully"
-      }
+    "messages": {
+      "created": "Staff Created Successfully",
+      "updated": "Staff Details Updated Successfully",
+      "loading_create": "Creating staff...",
+      "loading_update": "Updating staff details..."
     }
   },
   "profile": {
@@ -163,20 +186,5 @@
     "role": {
       "required": "Role is required"
     }
-  },
-  "filterByRole": {
-    "heading": "Filter by Role",
-    "all": "All Roles",
-    "selectedCount": "{{count}} Selected",
-    "search": "Search roles..."
-  },
-  "actions": {
-    "createStaff": "Create Staff",
-    "createDoctor": "Create Doctor",
-    "editProfile": "Edit Profile"
-  },
-  "deactivate": {
-    "title": "Deactivate Staff Member",
-    "success": "Staff member deactivated successfully"
   }
 }

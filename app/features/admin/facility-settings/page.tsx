@@ -7,7 +7,8 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadPreview } from "@/features/shared/components/picture-upload";
+import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
+import { ImageUploadPreview } from "@/features/common/shared/components/picture-upload-preview";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";

@@ -35,19 +35,19 @@ export function FilterByRolePopover() {
                 />
             )}
             searchKey={(r) => r.name}
-            searchPlaceholder={t('filterByRole.search')}
-            heading={t('filterByRole.heading')}
+            searchPlaceholder={t('listPage.filterByRole.search')}
+            heading={t('listPage.filterByRole.heading')}
             trigger={
                 <FilterButton className="max-w-40 w-40">
                     <Observer>
                         {() => {
                             const selectedRoleIds = Array.from(store.rolesFilter);
                             const selectedRoles = store.roles.filter(r => selectedRoleIds.includes(r.roleId));
-                            let displayText = t('filterByRole.all');
+                            let displayText = t('listPage.filterByRole.all');
                             if (selectedRoles.length === 1) {
                                 displayText = selectedRoles[0].name;
                             } else if (selectedRoles.length > 1) {
-                                displayText = t('filterByRole.selectedCount', { count: selectedRoles.length });
+                                displayText = t('listPage.filterByRole.selectedCount', { count: selectedRoles.length });
                             }
                             return <span>{displayText}</span>;
                         }}

@@ -79,7 +79,6 @@
   "doctors_list_page_search_placeholder": "Search doctors by name, username, email or phone",
   "create_staff_btn": "Create Staff",
   "create_doctor_btn": "Create Doctor",
-  "staff_details_layout_title": "Staff Details",
   "staff_list_column_name": "Name",
   "staff_list_column_email": "Email",
   "staff_list_column_phone": "Phone",
@@ -90,10 +89,18 @@
   "staff_list_column_registration_no": "Registration No",
   "staff_list_column_experience": "Experience",
   "staff_list_column_created_date": "Created Date",
-  "staff_details_tab_profile": "Profile",
-  "staff_details_tab_availability": "Availability",
-  "staff_details_tab_unavailability": "Unavailability",
-  "staff_details_tab_calendar": "Calendar",
+  "staffDetailsLayout": {
+    "title": "Staff Details",
+    "breadcrumbs": {
+      "allStaff": "All Staff"
+    },
+    "tabs": {
+      "profile": "Profile",
+      "availability": "Availability",
+      "unavailability": "Unavailability",
+      "calendar": "Calendar"
+    }
+  },
   "staff_list_empty_msg": "No staff members added yet",
   "staff_list_no_match_msg": "No staff found matching your criteria",
   "doctor_list_empty_msg": "No doctors added yet",

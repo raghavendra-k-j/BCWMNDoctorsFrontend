@@ -5,7 +5,7 @@ import {
     DetailPanelHeader,
     DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
-import { LogoUpload } from "@/features/shared/components/picture-upload";
+import { LogoUpload } from "@/features/common/shared/components/logo-upload";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { PhoneFormField } from "@/ui/components/phone-field";

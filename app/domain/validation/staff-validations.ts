@@ -1,50 +1,78 @@
 import { formatDate } from '@/core/utils/date-fmt';
-import {
-    CAREER_START_DATE_MIN_YEARS_AGO,
-    DOCTOR_QUALIFICATION_MAX_LENGTH,
-    DOCTOR_QUALIFICATION_MIN_LENGTH,
-    DOCTOR_REGISTRATION_NO_MAX_LENGTH,
-    DOCTOR_REGISTRATION_NO_MIN_LENGTH,
-    DOCTOR_SPECIALITY_MAX_LENGTH,
-    DOCTOR_SPECIALITY_MIN_LENGTH,
-    USERNAME_MAX_LENGTH,
-    USERNAME_MIN_LENGTH
-} from '../common/const/staff-const';
+import { CAREER_START_DATE_MIN_YEARS_AGO } from '../common/const/staff-const';
 
 import { required } from "@/core/validation/common";
 import { validDate } from "@/core/validation/date";
 import { max, min } from '@/core/validation/string';
 import { composeRules } from '@/core/validation/validator';
 
-export function buildUsernameValidator({ label = 'Username' }: { label?: string } = {}) {
+export function buildUsernameValidator({ 
+    label = 'Username',
+    minLength,
+    maxLength
+}: { 
+    label?: string;
+    minLength: number;
+    maxLength: number;
+}) {
     return composeRules([
         required(`${label} is required`),
-        min(USERNAME_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(USERNAME_MAX_LENGTH, `${label} must be at most {{max}} characters`),
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} must be at most {{max}} characters`),
     ]);
 }
 
-export function buildSpecialityValidator({ label = 'Speciality', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+export function buildSpecialityValidator({ 
+    label = 'Speciality', 
+    required = () => false,
+    minLength,
+    maxLength
+}: { 
+    label?: string; 
+    required?: () => boolean;
+    minLength: number;
+    maxLength: number;
+}) {
     return composeRules<string | null | undefined>([
         (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
-        min(DOCTOR_SPECIALITY_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(DOCTOR_SPECIALITY_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} must be at most {{max}} characters`)
     ]);
 }
 
-export function buildQualificationValidator({ label = 'Qualification', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+export function buildQualificationValidator({ 
+    label = 'Qualification', 
+    required = () => false,
+    minLength,
+    maxLength
+}: { 
+    label?: string; 
+    required?: () => boolean;
+    minLength: number;
+    maxLength: number;
+}) {
     return composeRules<string | null | undefined>([
         (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
-        min(DOCTOR_QUALIFICATION_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(DOCTOR_QUALIFICATION_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} must be at most {{max}} characters`)
     ]);
 }
 
-export function buildRegistrationNoValidator({ label = 'Registration Number', required = () => false }: { label?: string; required?: () => boolean } = {}) {
+export function buildRegistrationNoValidator({ 
+    label = 'Registration Number', 
+    required = () => false,
+    minLength,
+    maxLength
+}: { 
+    label?: string; 
+    required?: () => boolean;
+    minLength: number;
+    maxLength: number;
+}) {
     return composeRules<string | null | undefined>([
         (value) => required() && (!value || value.trim().length === 0) ? `${label} is required` : null,
-        min(DOCTOR_REGISTRATION_NO_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(DOCTOR_REGISTRATION_NO_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} must be at most {{max}} characters`)
     ]);
 }
 

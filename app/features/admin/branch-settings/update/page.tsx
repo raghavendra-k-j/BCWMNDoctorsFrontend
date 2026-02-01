@@ -3,12 +3,16 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
 import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
+import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
+import { ImageUploadPreview } from "@/features/common/shared/components/picture-upload-preview";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadPreview } from "@/features/shared/components/picture-upload";
+import { branchList, branchView } from "@/features/shared/routes/admin-routes";
+import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
@@ -20,13 +24,10 @@ import { addressFormatter, locationFormatter } from "@/ui/input-formatters/ident
 import { cn } from "@/ui/utils/cn";
 import { Building, Building2, CircleUserRound, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { BranchUpdateContext, BranchUpdateStore, useBranchUpdateStore } from "./store";
-import { branchList, branchView } from "@/features/shared/routes/admin-routes";
-import { serverFileUrlSafe } from "@/infra/api/server-file";
 
 export default function BranchUpdatePage() {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);

@@ -1,4 +1,4 @@
-import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,9 +7,10 @@ import { StaffProfileEditView } from "./edit-view";
 import { StaffProfileReadView } from "./read-view";
 import { StaffProfileContext, StaffProfileStore } from "./store";
 
+
 export default function StaffProfilePage() {
     const storeRef = useRef<StaffProfileStore | null>(null);
-    const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
+    const { t } = useTranslation([staffMgmtNamespace, baseNamespace]);
     if (!storeRef.current) {
         storeRef.current = new StaffProfileStore({ t });
     }

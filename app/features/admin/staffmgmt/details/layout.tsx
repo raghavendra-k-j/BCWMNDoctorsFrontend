@@ -1,14 +1,15 @@
 import { staffFullName } from "@/domain/usermgmt/models/staff-details";
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
-import { globalNamespace, staffManagementNamespace } from "@/i18n/namespaces";
-import { appEnv } from "@/core/config/app-env";
+import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -19,13 +20,14 @@ import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
 
+//Code Review: COMPLETED
 export default function StaffDetailsLayout() {
     const staffId = useStaffIdFromPath();
     const sessionStore = useSessionStore();
     const storeRef = useRef<StaffDetailsStore | null>(null);
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
-    const { t } = useTranslation([staffManagementNamespace, globalNamespace]);
+    const { t } = useTranslation([staffManagementNamespace, baseNamespace]);
     if (!storeRef.current || storeRef.current.staffId !== staffId) {
         storeRef.current = new StaffDetailsStore({
             staffId: staffId,
@@ -36,17 +38,25 @@ export default function StaffDetailsLayout() {
     }
     const store = storeRef.current;
 
+    if (!canViewStaff(store.sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     useEffect(() => {
-        if (store.staffDetailsState.isInit) {
-            store.loadStaffDetails();
-        }
+        store.mount();
+        return () => {
+            store.unmount();
+        };
     }, [store]);
 
     return (
         <StaffDetailsContext.Provider value={store}>
             <Observer>
                 {() => {
-                    const MainComponent = store.staffDetailsState.isLoaded ? AdminFixedMain : AdminScrollableMain;
                     let content: ReactNode;
                     if (store.staffDetailsState.isLoaded) {
                         content = <><Header /><Outlet /></>;
@@ -59,7 +69,7 @@ export default function StaffDetailsLayout() {
                     } else {
                         content = <AdminPageLoader />;
                     }
-                    return <MainComponent>{content}</MainComponent>;
+                    return <AdminMain scrollable={!store.staffDetailsState.isLoaded}>{content}</AdminMain>;
                 }}
             </Observer>
         </StaffDetailsContext.Provider>
@@ -76,7 +86,7 @@ export function Header() {
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
                 <AdminPageCrumb
-                    title={t('staff_list_page_title')}
+                    title={t('staffDetailsLayout.breadcrumbs.allStaff')}
                     variant="inactive"
                     to={adminStaffsListRoute}
                     icon={Users}
@@ -102,18 +112,18 @@ function NavigationSection() {
 
                 <AdminNavTabsTrigger
                     to={staffDetailsTabRoute(adminStaffDetailsProfileRoute, store.staffId)}>
-                    {t('staff_details_tab_profile')}
+                    {t('staffDetailsLayout.tabs.profile')}
                 </AdminNavTabsTrigger>
 
                 {store.staffDetails.role.type.isDoctor && (<>
                     <AdminNavTabsTrigger
                         to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
-                        {t('staff_details_tab_availability')}
+                        {t('staffDetailsLayout.tabs.availability')}
                     </AdminNavTabsTrigger>
 
                     <AdminNavTabsTrigger
                         to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
-                        {t('staff_details_tab_unavailability')}
+                        {t('staffDetailsLayout.tabs.unavailability')}
                     </AdminNavTabsTrigger>
                 </>)}
             </AdminNavTabsList>

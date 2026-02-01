@@ -5,7 +5,7 @@ import { toast } from "@/ui/components/toast";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useDropzone } from "react-dropzone";
 import { useTranslation } from "react-i18next";
-import { ImageCropperDialog } from "../image-cropper";
+import { ImageCropperDialog } from "../../../shared/components/image-cropper";
 
 interface ImagePickerWithCropperRenderProps {
     open: () => void;

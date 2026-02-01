@@ -1,16 +1,18 @@
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { adminDoctorListRoute, adminStaffDetailsRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
-import { replaceRouteParams } from "@/features/shared/utils/route-utils";
+import { canCreateStaff } from "@/features/shared/permissions";
+import { adminDoctorListRoute, adminStaffDetailsProfileRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from "react-router";
 import { findRouteTypeFromPath, StaffListRouteType } from "../route-type";
@@ -20,42 +22,46 @@ import { StaffUpsertForm } from "../upsert/view";
 
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
-    const storeRef = useRef<StaffUpsertStore | null>(null);
+    const sessionStore = useSessionStore();
     const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
-    if (!storeRef.current) {
-        storeRef.current = new StaffUpsertStore({
-            staffDetails: null,
-            onSave: (staffDetails) => {
-                navigate(listRoute);
-                // navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
-                // navigate(replaceRouteParams(adminStaffDetailsRoute, { staffId: staffDetails.staffId }));
-            },
-            t,
-        });
-    }
-    const upsertStore = storeRef.current;
+
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
 
+    const upsertStore = useMemo(() => new StaffUpsertStore({
+        staffDetails: null,
+        onSave: (staffDetails) => {
+            navigate(buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: staffDetails.staffId } }));
+        },
+        t,
+        sessionStore
+    }), [navigate, sessionStore, t]);
+
     useEffect(() => {
-        if (upsertStore.initDataLoadState.isInit) {
-            upsertStore.loadInitData();
-        }
-    }, []);
+        upsertStore.loadInitData();
+    }, [upsertStore]);
+
+    if (!canCreateStaff(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
 
     const { listTitle, listIcon, listRoute, newTitle } = routeType === StaffListRouteType.DOCTORS ? {
-        listTitle: t('list.title.doctor'),
+        listTitle: t('listPage.title.doctor'),
         listIcon: Stethoscope,
         listRoute: adminDoctorListRoute,
         newTitle: t('upsert.title.doctor'),
     } : {
-        listTitle: t('list.title.staff'),
+        listTitle: t('listPage.title.staff'),
         listIcon: Users,
         listRoute: adminStaffsListRoute,
         newTitle: t('upsert.title.staff'),
     };
 
-    return (<AdminFixedMain>
+    return (<AdminMain scrollable={false}>
 
         {/* Header */}
         <AdminPageHeaderBar>
@@ -84,7 +90,7 @@ export default function AdminNewUserPage() {
                         type="button"
                         onClick={() => upsertStore.saveStaffDetails()}
                     >
-                        {t('actions.save', {ns: baseNamespace})}
+                        {t('actions.save', { ns: baseNamespace })}
                     </Button>
                 )}
             </Observer>
@@ -93,7 +99,7 @@ export default function AdminNewUserPage() {
 
 
         {/* Main Content */}
-        <AdminScrollableContainer>
+        <AdminMain scrollable={true} className="p-0">
             <Observer>
                 {() => {
                     if (upsertStore.initDataLoadState.isLoaded) {
@@ -102,18 +108,21 @@ export default function AdminNewUserPage() {
                         />);
                     }
                     else if (upsertStore.initDataLoadState.isError) {
-                        return (<AdminPageError
-                            appError={upsertStore.initDataLoadState.error}
-                            onRetry={() => upsertStore.loadInitData()}
-                        />);
+                        return (<AdminMain scrollable={true} centered={true}>
+                            <AdminPageError
+                                appError={upsertStore.initDataLoadState.error}
+                                onRetry={() => upsertStore.loadInitData()}
+                            />
+                        </AdminMain>);
                     }
                     else if (upsertStore.initDataLoadState.isLoading) {
-                        return (<AdminPageLoader />);
+                        return (<AdminMain scrollable={true} centered={true}>
+                            <AdminPageLoader />
+                        </AdminMain>);
                     }
                     return null;
                 }}
             </Observer>
-        </AdminScrollableContainer>
-
-    </AdminFixedMain>);
+        </AdminMain>
+    </AdminMain>);
 }

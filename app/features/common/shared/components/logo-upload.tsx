@@ -1,12 +1,13 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { serverFileUrl } from "@/infra/api/server-file";
+import { useDisplayUrlWithPending } from "@/features/common/shared/hooks/use-display-url";
+import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
 import { Pencil, Trash2 } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from ".";
 
+//#region Types
 export type LogoUploadTranslations = {
     readonly placeholder: string;
     readonly supportedFormats: string;
@@ -22,7 +23,7 @@ export type LogoUploadProps = {
     readonly isPending: boolean;
     readonly onImageSelected: (file: File) => void;
     readonly onImageRemoved: () => void;
-    
+
     readonly maxFileSizeInBytes: number;
     readonly extensions: string[];
     readonly aspectRatio: string | null;
@@ -31,64 +32,32 @@ export type LogoUploadProps = {
     readonly icon: ReactNode;
     readonly className?: string;
 };
+//#endregion
 
 //#region Helper Functions
 function parseAspectRatio(ratio: string | null | undefined): number | undefined {
     if (!ratio) return undefined;
-    
-    // Try "width:height" format
+
     const parts = ratio.split(':');
     if (parts.length === 2) {
         const w = parseFloat(parts[0]);
         const h = parseFloat(parts[1]);
         if (!isNaN(w) && !isNaN(h) && h !== 0) return w / h;
     }
-    
-    // Try simple number
+
     const num = parseFloat(ratio);
     return isNaN(num) ? undefined : num;
-}
-
-/**
- * Manages the display URL for the image.
- * Creates an object URL for File objects and revokes it on cleanup/change.
- */
-function useDisplayUrl(image: File | string | null, isPendingExplicit: boolean) {
-    const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (image instanceof File) {
-            const url = URL.createObjectURL(image);
-            setObjectUrl(url);
-            return () => {
-                URL.revokeObjectURL(url);
-            };
-        } else {
-            setObjectUrl(null);
-        }
-    }, [image]);
-
-    if (image instanceof File) {
-        return { displayUrl: objectUrl, isPending: true };
-    }
-    
-    if (typeof image === "string") {
-        return { displayUrl: serverFileUrl(image), isPending: isPendingExplicit };
-    }
-
-    return { displayUrl: null, isPending: false };
 }
 //#endregion
 
 //#region LogoUpload
-// Code Review: COMPLETED
 export function LogoUpload(props: LogoUploadProps) {
-    const { 
-        onImageSelected, 
-        onImageRemoved, 
-        maxFileSizeInBytes, 
-        extensions, 
-        aspectRatio 
+    const {
+        onImageSelected,
+        onImageRemoved,
+        maxFileSizeInBytes,
+        extensions,
+        aspectRatio
     } = props;
 
     const numericAspectRatio = parseAspectRatio(aspectRatio);
@@ -108,10 +77,10 @@ export function LogoUpload(props: LogoUploadProps) {
 
 //#region LogoUploadContent
 function LogoUploadContent(props: LogoUploadProps) {
-    const { 
-        image, 
-        isPending, 
-        onImageRemoved, 
+    const {
+        image,
+        isPending,
+        onImageRemoved,
         translations,
         className
     } = props;
@@ -119,13 +88,12 @@ function LogoUploadContent(props: LogoUploadProps) {
     const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const { t } = useTranslation(translations.ns);
 
-    const { displayUrl, isPending: isPendingDisplay } = useDisplayUrl(image, isPending);
+    const { displayUrl, isPending: isPendingDisplay } = useDisplayUrlWithPending(image, isPending);
 
     return (
         <div className={cn("flex flex-col", className)}>
             <input {...getInputProps()} />
 
-            {/* Logo Area - Fixed dimensions, logo will fit within using object-contain */}
             <div className="w-64 h-40 shrink-0">
                 {displayUrl ? (
                     <div className="size-full relative group rounded bg-white border border-default shadow-sm overflow-hidden">
@@ -140,8 +108,7 @@ function LogoUploadContent(props: LogoUploadProps) {
                                 {t(translations.pending)}
                             </div>
                         )}
-                        
-                        {/* Floating Action Buttons */}
+
                         <div className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-1.5 py-1 shadow-md border border-gray-200">
                             <TooltipView
                                 trigger={
@@ -189,9 +156,9 @@ function LogoPlaceholder(props: LogoUploadProps & {
     getRootProps: () => any;
     isDragActive: boolean;
 }) {
-    const { 
-        openFileDialog, 
-        getRootProps, 
+    const {
+        openFileDialog,
+        getRootProps,
         isDragActive,
         maxFileSizeInBytes,
         extensions,
@@ -201,10 +168,7 @@ function LogoPlaceholder(props: LogoUploadProps & {
 
     const { t } = useTranslation(translations.ns);
 
-    // Format extensions
     const formattedExtensions = extensions.map(ext => ext.toUpperCase().replace('.', '')).join(", ");
-    
-    // Format size
     const maxSize = formatFileSize(maxFileSizeInBytes);
 
     return (
@@ -218,7 +182,7 @@ function LogoPlaceholder(props: LogoUploadProps & {
             tabIndex={0}
         >
             {icon}
-            
+
             <div className="text-tertiary text-sm">
                 {t(translations.supportedFormats, { extensions: formattedExtensions })}
             </div>
@@ -226,7 +190,7 @@ function LogoPlaceholder(props: LogoUploadProps & {
                 {t(translations.maxSize, { size: maxSize })}
             </div>
             <div className="text-tertiary text-sm font-semibold mt-3">
-                <Trans 
+                <Trans
                     i18nKey={translations.placeholder}
                     ns={translations.ns}
                     components={{
