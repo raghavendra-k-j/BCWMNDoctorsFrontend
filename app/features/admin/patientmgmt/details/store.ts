@@ -7,6 +7,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
+import { Permissions } from "@/domain/auth/models/permissions";
 import { ProfileViewMode } from "./types";
 
 export class PatientDetailsStore {
@@ -49,7 +50,29 @@ export class PatientDetailsStore {
 
     //#region Common Getters
     get actor() {
-        return this.sessionStore.adminUser;
+        return this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser : (this.sessionStore.isPatientLoggedIn ? this.sessionStore.patientUser : null);
+    }
+
+    get canView() {
+        if (this.sessionStore.isAdminLoggedIn) {
+            return this.sessionStore.adminUser.sessionRole.hasPermission(Permissions.PATIENT_VIEW);
+        }
+        if (this.sessionStore.isPatientLoggedIn) {
+            // A patient can view their own profile
+            return this.sessionStore.patientUser.userId === this.patientId;
+        }
+        return false;
+    }
+
+    get canEdit() {
+        if (this.sessionStore.isAdminLoggedIn) {
+            return this.sessionStore.adminUser.sessionRole.hasPermission(Permissions.PATIENT_EDIT);
+        }
+        if (this.sessionStore.isPatientLoggedIn) {
+            // A patient can edit their own profile
+            return this.sessionStore.patientUser.userId === this.patientId;
+        }
+        return false;
     }
 
     get patientDetails(): PatientDetails {

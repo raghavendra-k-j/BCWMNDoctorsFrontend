@@ -35,13 +35,15 @@ interface ObstetricHistoryReadViewProps {
     onClose: () => void;
     rowIndex: number | null;
     onEdit: () => void;
+    readonly?: boolean;
 }
 
 export function ObstetricHistoryReadView({
     open,
     onClose,
     rowIndex,
-    onEdit
+    onEdit,
+    readonly = false
 }: ObstetricHistoryReadViewProps) {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const store = useObstetricHistoryStore();
@@ -165,7 +167,7 @@ export function ObstetricHistoryReadView({
                 </QuickDrawerBody>
                 <QuickDrawerFooter>
                     <Button variant="outline" onClick={onClose}>Close</Button>
-                    <Button onClick={onEdit}>Edit Details</Button>
+                    {!readonly && <Button onClick={onEdit}>Edit Details</Button>}
                 </QuickDrawerFooter>
             </DrawerContent>
         </Drawer>

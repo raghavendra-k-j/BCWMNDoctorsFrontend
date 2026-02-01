@@ -65,6 +65,10 @@ const patientRecordsRoutes = [
     "gynaecology-records",
     "./features/patient/gynaecology-records/page.tsx",
   ),
+  route(
+    "patient-obstetric-history",
+    "./features/patient/obs-history/page.tsx",
+  ),
 ];
 
 // Patient misc routes

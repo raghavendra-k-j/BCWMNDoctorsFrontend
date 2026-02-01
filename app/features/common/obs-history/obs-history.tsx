@@ -15,7 +15,6 @@ import {
 import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
@@ -25,10 +24,9 @@ import { useObstetricHistoryStore } from "./context";
 import type { ObstetricHistoryRow } from "./store";
 import { useObstetricHistoryColumns } from "./table-column";
 
-export function ObstetricHistorySection() {
+export function ObstetricHistorySection({ readonly = false }: { readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
-  const { patientId } = useParams<{ patientId: string }>();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
@@ -41,8 +39,8 @@ export function ObstetricHistorySection() {
   } | null>(null);
 
   const handleRetry = () => {
-    if (patientId) {
-      store.loadObstetricHistory(patientId);
+    if (store.patientId) {
+      store.loadObstetricHistory(store.patientId);
     }
   };
 
@@ -88,7 +86,8 @@ export function ObstetricHistorySection() {
     onEdit: handleEdit,
     onDelete: handleDelete,
     onView: handleView,
-    onViewMore: setViewModalData
+    onViewMore: setViewModalData,
+    readonly: readonly
   });
 
   return (
@@ -97,14 +96,16 @@ export function ObstetricHistorySection() {
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("sections.history.title")}</DetailPanelTitle>
-            <CreateButton
-              type="button"
-              variant="default"
-              size="default"
-              onClick={() => setIsAddModalOpen(true)}
-              disabled={store.submitState.isLoading}
-              text={t("actions.add")}
-            />
+            {!readonly && (
+              <CreateButton
+                type="button"
+                variant="default"
+                size="default"
+                onClick={() => setIsAddModalOpen(true)}
+                disabled={store.submitState.isLoading}
+                text={t("actions.add")}
+              />
+            )}
           </div>
         </DetailPanelHeader>
 
@@ -180,6 +181,7 @@ export function ObstetricHistorySection() {
         open={viewRowIndex !== null}
         onClose={() => setViewRowIndex(null)}
         rowIndex={viewRowIndex}
+        readonly={readonly}
         onEdit={() => {
           if (viewRowIndex !== null) {
             const row = store.ObstetricHistory[viewRowIndex];

@@ -1,5 +1,3 @@
-
-
 import { patientNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { DialogHeader } from "@/ui/components/dialog";
@@ -7,18 +5,26 @@ import { Drawer, DrawerContent } from "@/ui/components/drawer";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import clsx from "clsx";
-import { Calendar, CalendarPlus, FileText, FlaskConical, HelpCircle, History, User, X } from "lucide-react";
-import { Observer } from "mobx-react-lite";
-import { useEffect } from "react";
+import { Baby, Calendar, CalendarPlus, ChevronDown, ChevronUp, FileText, FlaskConical, HelpCircle, History, User, X } from "lucide-react";
+import { observer, Observer } from "mobx-react-lite";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import { NavLink, useLocation } from "react-router";
+import { useSessionStore } from "@/features/session/context";
 import { usePatientLayoutStore } from "./context";
 import styles from "./styles.module.css";
 
 /** Patient menu items */
-function PatientMenuList() {
+export const PatientMenuList = observer(() => {
     const { t } = useTranslation(patientNamespace);
+    const sessionStore = useSessionStore();
+    const patientId = sessionStore.patientUser.userId;
+
+    const location = useLocation();
+    const [isAncPncOpen, setIsAncPncOpen] = useState(() => {
+        return location.pathname.includes("patient-obstetric-history");
+    });
 
     return (
         <div className={clsx("flex flex-col", styles.menuList)}>
@@ -28,10 +34,40 @@ function PatientMenuList() {
             <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
             <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
             <NavLinkItem to="/patient/gynaecology-records" label="Gynaecology Records" icon={FileText} />
+
+            {/* ANC/PNC visits group */}
+            <div className="flex flex-col">
+                <button
+                    onClick={() => setIsAncPncOpen(!isAncPncOpen)}
+                    className={clsx(
+                        styles.navItem,
+                        "flex items-center justify-between gap-2 px-3 py-2 rounded-md transition-colors cursor-pointer"
+                    )}
+                >
+                    <div className="flex items-center gap-2">
+                        <Baby className="shrink-0" size={18} />
+                        <span className={styles.navItemLabel}>ANC/PNC visits</span>
+                    </div>
+                    <div className="shrink-0 transition-transform duration-200">
+                        {isAncPncOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                    </div>
+                </button>
+
+                {isAncPncOpen && (
+                    <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
+                        <NavLinkItem
+                            to="/patient/patient-obstetric-history"
+                            label="Obstetric History"
+                            icon={History}
+                        />
+                    </div>
+                )}
+            </div>
+
             <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
         </div>
     );
-}
+});
 
 /** Single nav link item */
 function NavLinkItem({
