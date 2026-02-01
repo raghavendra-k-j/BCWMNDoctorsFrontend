@@ -111,7 +111,36 @@ const PersonalHistoryContent = observer(() => {
     return (
         <div className="flex flex-col h-full bg-white">
             <div className="flex-1 overflow-auto">
-                {/* ✅ Updated banner text for Personal History */}
+                {/* ✅ FIRST VISIT: Show question header */}
+                {store.isFirstVisit && !store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
+                        <div className="flex items-center gap-4">
+                            <span className="font-medium text-gray-700">Does patient have personal history?</span>
+                            <button
+                                onClick={() => store.setHasPersonalHistory(true)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasPersonalHistory === true
+                                        ? "bg-green-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                Yes
+                            </button>
+                            <button
+                                onClick={() => store.setHasPersonalHistory(false)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasPersonalHistory === false
+                                        ? "bg-gray-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                No
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* ✅ SUBSEQUENT VISIT: Show add banner with corrected text */}
                 {!store.isFirstVisit && store.hasExistingData && (
                     <div className="sticky top-0 z-10 bg-pink-50 border-b-2 border-pink-200 px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -123,14 +152,18 @@ const PersonalHistoryContent = observer(() => {
                                     Add Personal History
                                 </span>
                                 <span className="text-pink-700 text-sm ml-2">
-                                    - Previously saved habits are shown in gray (read-only). You can only add new habits.
+                                    - Previously saved habits are showing . You can only add new habits.
                                 </span>
                             </div>
                         </div>
                     </div>
                 )}
 
-                <HabitTable onSave={handleSave} />
+                {/* ✅ Show table for both first visit (after Yes) and subsequent visits */}
+                {((store.isFirstVisit && store.hasPersonalHistory === true) || 
+                  (!store.isFirstVisit && store.hasExistingData)) && (
+                    <HabitTable onSave={handleSave} />
+                )}
             </div>
 
             {/* Success Toast */}
