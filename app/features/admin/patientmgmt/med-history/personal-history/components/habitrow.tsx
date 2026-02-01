@@ -24,12 +24,12 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                 className="grid gap-4 items-center" 
                 style={{gridTemplateColumns: 'repeat(12, minmax(0, 1fr))'}}
             >
-                {/* Habit Name */}
+                {/* Habit Name - ✅ Always black */}
                 <div className="col-span-3 font-bold text-[13px] text-gray-900">
                     {entry.habit}
                 </div>
 
-                {/* Status Dropdown */}
+                {/* Status Dropdown - ✅ Read-only shows in green */}
                 <div className="col-span-2">
                     <select
                         value={entry.status}
@@ -37,7 +37,7 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                         disabled={entry.isReadOnly}
                         className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white ${
                             entry.isReadOnly 
-                                ? "text-gray-500 cursor-not-allowed bg-gray-50" 
+                                ? "text-grey-900 font-medium cursor-not-allowed bg-gray-50" 
                                 : entry.status === "Yes" 
                                     ? "text-green-800 font-medium" 
                                     : "text-gray-700"
@@ -48,34 +48,34 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                     </select>
                 </div>
 
-                {/* Duration - ✅ Fixed styling */}
+                {/* Duration - ✅ BLACK text, no placeholder when disabled */}
                 <div className="col-span-3">
                     <input
                         type="text"
-                        placeholder={t('placeholders.duration')}
-                        value={entry.duration}
+                        placeholder={isDisabled ? "" : t('placeholders.duration')}
+                        value={entry.duration || ""}
                         onChange={(e) => store.updateHabitDuration(index, e.target.value)}
                         disabled={isDisabled}
-                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] font-medium text-gray-900 transition-colors ${
                             isDisabled
-                                ? "text-gray-400 cursor-not-allowed bg-gray-50"
-                                : "text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white"
+                                ? "cursor-not-allowed bg-gray-50"
+                                : "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white"
                         }`}
                     />
                 </div>
 
-                {/* Notes - ✅ Fixed styling */}
+                {/* Notes - ✅ BLACK text, no placeholder when disabled */}
                 <div className="col-span-4">
                     <textarea
-                        placeholder={t('placeholders.notes')}
-                        value={entry.notes}
+                        placeholder={isDisabled ? "" : t('placeholders.notes')}
+                        value={entry.notes || ""}
                         onChange={(e) => store.updateHabitNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors resize-none ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] font-medium text-gray-900 transition-colors resize-none ${
                             isDisabled
-                                ? "text-gray-400 cursor-not-allowed bg-gray-50"
-                                : "text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white"
+                                ? "cursor-not-allowed bg-gray-50"
+                                : "placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white"
                         }`}
                     />
                 </div>

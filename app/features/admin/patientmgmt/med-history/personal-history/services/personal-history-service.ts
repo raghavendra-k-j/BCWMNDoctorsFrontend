@@ -101,32 +101,26 @@ export class PersonalHistoryService {
         }
     }
 
-    // ✅ FIXED: Added patientId, visitId, visitType parameters to URL
-    static async save(
-        patientId: string | number,
-        visitId: number,
-        visitType: string,
-        payload: MedicalHistoryDataPayload[]
-    ): Promise<ResEither<AppError, any>> {
+    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // Personal History only creates NEW entries, never updates
+    static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = '/dev/api/patient/medicalhistorydata';
             
             if (payload.length === 0) {
                 logger.warn('[PersonalHistoryService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            logger.info('[PersonalHistoryService] Saving data:', {
+            logger.info('[PersonalHistoryService] Saving new personal history:', {
                 url,
                 method: 'POST',
-                patientId,
-                visitId,
-                visitType,
                 payloadCount: payload.length,
                 habits: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    habit: p.meddSelectedOption
+                    habit: p.meddSelectedOption,
+                    duration: p.meddSince
                 }))
             });
             
@@ -140,8 +134,7 @@ export class PersonalHistoryService {
                 message: e.message,
                 status: e.response?.status,
                 statusText: e.response?.statusText,
-                data: e.response?.data,
-                url: `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`
+                data: e.response?.data
             });
             
             let errorMessage = 'Failed to save personal history';
@@ -154,34 +147,6 @@ export class PersonalHistoryService {
                 errorMessage = e.response.data.message;
             } else if (e.response?.status === 400) {
                 errorMessage = 'Invalid data sent to server. Please check the form data.';
-            } else if (e.response?.status === 404) {
-                errorMessage = 'API endpoint not found. Please check the server configuration.';
-            }
-            
-            return ResEither.error(new AppError(errorMessage, e.response?.status));
-        }
-    }
-
-    static async update(
-        patientId: string | number,
-        visitId: number,
-        visitType: string,
-        payload: MedicalHistoryDataPayload[]
-    ): Promise<ResEither<AppError, any>> {
-        try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-            
-            const response = await api.client.post(url, payload);
-            
-            logger.info('[PersonalHistoryService] Update successful');
-            return ResEither.data(response.data);
-            
-        } catch (e: any) {
-            logger.error('[PersonalHistoryService] Update failed:', e);
-            
-            let errorMessage = 'Failed to update personal history';
-            if (e.response?.data?.detail) {
-                errorMessage = e.response.data.detail;
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));

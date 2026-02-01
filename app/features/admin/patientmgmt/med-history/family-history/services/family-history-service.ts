@@ -101,27 +101,19 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ FIXED: Added patientId, visitId, visitType parameters to URL
-    static async save(
-        patientId: string | number,
-        visitId: number,
-        visitType: string,
-        payload: MedicalHistoryDataPayload[]
-    ): Promise<ResEither<AppError, any>> {
+    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = '/dev/api/patient/medicalhistorydata';
             
             if (payload.length === 0) {
                 logger.warn('[FamilyHistoryService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            logger.info('[FamilyHistoryService] Saving data:', {
+            logger.info('[FamilyHistoryService] Creating new family history:', {
                 url,
                 method: 'POST',
-                patientId,
-                visitId,
-                visitType,
                 payloadCount: payload.length,
                 conditions: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
@@ -139,9 +131,7 @@ export class FamilyHistoryService {
             logger.error('[FamilyHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                statusText: e.response?.statusText,
-                data: e.response?.data,
-                url: `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`
+                data: e.response?.data
             });
             
             let errorMessage = 'Failed to save family history';
@@ -152,16 +142,13 @@ export class FamilyHistoryService {
                 errorMessage = e.response.data.detail;
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
-            } else if (e.response?.status === 400) {
-                errorMessage = 'Invalid data sent to server. Please check the form data.';
-            } else if (e.response?.status === 404) {
-                errorMessage = 'API endpoint not found. Please check the server configuration.';
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));
         }
     }
 
+    // ✅ UPDATE: Use parameterized URL - WITH parameters
     static async update(
         patientId: string | number,
         visitId: number,
@@ -171,17 +158,40 @@ export class FamilyHistoryService {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
+            logger.info('[FamilyHistoryService] Updating family history:', {
+                url,
+                method: 'POST',
+                patientId,
+                visitId,
+                visitType,
+                payloadCount: payload.length,
+                conditions: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    condition: p.meddSelectedOption
+                }))
+            });
+            
             const response = await api.client.post(url, payload);
             
             logger.info('[FamilyHistoryService] Update successful');
             return ResEither.data(response.data);
             
         } catch (e: any) {
-            logger.error('[FamilyHistoryService] Update failed:', e);
+            logger.error('[FamilyHistoryService] Update failed:', {
+                message: e.message,
+                status: e.response?.status,
+                data: e.response?.data
+            });
             
             let errorMessage = 'Failed to update family history';
-            if (e.response?.data?.detail) {
+            
+            if (e.response?.data?.exceptionMessage) {
+                errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
+            } else if (e.response?.data?.detail) {
                 errorMessage = e.response.data.detail;
+            } else if (e.response?.data?.message) {
+                errorMessage = e.response.data.message;
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));

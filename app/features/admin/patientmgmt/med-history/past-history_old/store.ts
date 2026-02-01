@@ -438,45 +438,41 @@ export class PastHistoryStore {
         }
     }
 
-    async savePastHistory() {
-        this.isSaving = true;
+ async savePastHistory() {
+    this.isSaving = true;
 
-        try {
-            const activeDiseases = this.diseases.filter(d => {
-                if (Array.isArray(d.selectedOption)) {
-                    return d.selectedOption.length > 0;
-                }
-                const value = (d.selectedOption as string).toLowerCase();
-                return value !== "" && value !== "no";
-            });
-
-            if (activeDiseases.length === 0 && this.hasPastHistory !== false) {
-                logger.warn("[PastHistoryStore] No active diseases to save");
-                runInAction(() => {
-                    this.loadError = "Please select at least one condition or mark 'No Past History'";
-                });
-                return false;
+    try {
+        const activeDiseases = this.diseases.filter(d => {
+            if (Array.isArray(d.selectedOption)) {
+                return d.selectedOption.length > 0;
             }
+            const value = (d.selectedOption as string).toLowerCase();
+            return value !== "" && value !== "no";
+        });
 
-            const hasExistingDataIds = activeDiseases.some(d => d.medicalHistoryDataId && d.medicalHistoryDataId > 0);
-            
-            logger.info("[PastHistoryStore] Preparing save:", {
-                patientId: this.patientId,
-                facilityId: this.facilityId,
-                branchId: this.branchId,
-                visitId: this.visitId,
-                hasExistingDataIds,
-                activeDiseaseCount: activeDiseases.length,
-                diseases: activeDiseases.map(d => ({
-                    disease: d.disease,
-                    medicalHistoryDataId: d.medicalHistoryDataId,
-                    medicalHistoryMasterId: d.medicalHistoryMasterId,
-                    selectedOption: d.selectedOption,
-                    since: d.since
-                }))
+        if (activeDiseases.length === 0 && this.hasPastHistory !== false) {
+            logger.warn("[PastHistoryStore] No active diseases to save");
+            runInAction(() => {
+                this.loadError = "Please select at least one condition or mark 'No Past History'";
             });
-            
-            const backendPayload: MedicalHistoryDataPayload[] = activeDiseases.map(d => {
+            return false;
+        }
+
+        // ✅ FIX: Split diseases into EXISTING and NEW
+        const existingDiseases = activeDiseases.filter(d => d.medicalHistoryDataId && d.medicalHistoryDataId > 0);
+        const newDiseases = activeDiseases.filter(d => !d.medicalHistoryDataId || d.medicalHistoryDataId === 0);
+        
+        logger.info("[PastHistoryStore] Preparing save:", {
+            patientId: this.patientId,
+            totalActiveDiseases: activeDiseases.length,
+            existingDiseases: existingDiseases.length,
+            newDiseases: newDiseases.length,
+            existingList: existingDiseases.map(d => d.disease),
+            newList: newDiseases.map(d => d.disease)
+        });
+        
+        const createPayloadFromDiseases = (diseases: DiseaseEntry[]): MedicalHistoryDataPayload[] => {
+            return diseases.map(d => {
                 const selectedOptionStr = Array.isArray(d.selectedOption)
                     ? d.selectedOption.join(", ")
                     : d.selectedOption;
@@ -490,132 +486,162 @@ export class PastHistoryStore {
                     visitType: this.visitType,
                     medicalHistoryMasterId: d.medicalHistoryMasterId,
                     meddSelectedOption: selectedOptionStr,
-                    meddSince: d.since || "", // ✅ Send as user typed it
+                    meddSince: d.since || "",
                     meddIsRisk: d.isRisk === "Yes",
                     meddNotes: d.notes || "",
                     meddPlanOfManagement: d.planOfManagement || "",
                     meddComments: ""
                 };
             });
+        };
 
-            if (this.noPastHistoryEntry && this.hasPastHistory === false) {
-                backendPayload.push({
-                    medicalHistoryDataId: 0,
-                    facilityId: this.facilityId,
-                    branchId: this.branchId,
-                    patientId: this.patientId,
-                    visitId: this.visitId,
-                    visitType: this.visitType,
-                    medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
-                    meddSelectedOption: "Yes",
-                    meddSince: "",
-                    meddIsRisk: false,
-                    meddNotes: "",
-                    meddPlanOfManagement: "",
-                    meddComments: ""
-                });
+        let allResponses: any[] = [];
+
+        // ✅ UPDATE existing diseases if any
+        if (existingDiseases.length > 0) {
+            logger.info("[PastHistoryStore] Updating existing diseases");
+            const updatePayload = createPayloadFromDiseases(existingDiseases);
+            const updateResult = await PastHistoryService.update(
+                this.patientId,
+                this.visitId,
+                this.visitType,
+                updatePayload
+            );
+
+            if (updateResult.isError()) {
+                throw new Error(`Failed to update existing diseases: ${updateResult.getError().message}`);
             }
 
-            const result = await PastHistoryService.save(backendPayload);
-
-            if (result.isError()) {
-                throw new Error(result.getError().message);
-            }
-
-            const saveResponse = result.getData();
-            
-            logger.info("[PastHistoryStore] Save response:", saveResponse);
-
-            runInAction(() => {
-                this.loadError = null;
-                this.isFirstVisit = false;
-                this.hasExistingData = true;
-                this.hasCheckedForData = true;
-            });
-            
-            if (Array.isArray(saveResponse) && saveResponse.length > 0) {
-                const mappedDiseases: DiseaseEntry[] = saveResponse
-                    .map((responseItem: any, index: number) => {
-                        const originalDisease = activeDiseases[index];
-                        
-                        if (!originalDisease) {
-                            return null;
-                        }
-
-                        return {
-                            medicalHistoryMasterId: originalDisease.medicalHistoryMasterId,
-                            medicalHistoryDataId: responseItem.medicalHistoryDataId,
-                            disease: originalDisease.disease,
-                            type: originalDisease.type,
-                            inputType: originalDisease.inputType,
-                            options: originalDisease.options,
-                            selectedOption: originalDisease.selectedOption,
-                            since: this.formatSinceFromAPI(responseItem.meddSince || originalDisease.since || ""),
-                            notes: responseItem.meddNotes || originalDisease.notes || "",
-                            isRisk: responseItem.meddIsRisk ? "Yes" : "No",
-                            planOfManagement: responseItem.meddPlanOfManagement || originalDisease.planOfManagement || "",
-                            displayOrder: originalDisease.displayOrder
-                        };
-                    })
-                    .filter((item): item is DiseaseEntry => item !== null);
-                
-                if (mappedDiseases.length > 0) {
-                    const recordDate = saveResponse[0].createdAt 
-                        ? new Date(saveResponse[0].createdAt)
-                        : new Date();
-                    
-                    const savedRecord: SavedPastHistory = {
-                        id: `record_${this.patientId}`,
-                        date: recordDate,
-                        hasPastHistory: true,
-                        diseases: mappedDiseases
-                    };
-                    
-                    runInAction(() => {
-                        // ✅ Always replace the single record
-                        this.savedRecords = [savedRecord];
-                        this.editingRecordId = null;
-                        
-                        logger.info("[PastHistoryStore] Updated record with", mappedDiseases.length, "diseases");
-                    });
-                }
-            }
-            
-            runInAction(() => {
-                // ✅ Reset form after save
-                this.diseases.forEach(disease => {
-                    const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
-                    const defaultOption = disease.options.includes("No") ? "No" : disease.options[0] || "";
-                    disease.selectedOption = isMultiSelect ? [] : defaultOption;
-                    disease.since = "";
-                    disease.notes = "";
-                    disease.isRisk = "No";
-                    disease.planOfManagement = "";
-                    disease.medicalHistoryDataId = undefined;
-                });
-                
-                this.newDiseaseName = "";
-                this.duplicateError = "";
-                this.hasPastHistory = null;
-                
-               // this.setActiveTab("LIST");
-            });
-            
-            logger.info("[PastHistoryStore] Save completed successfully for patient:", this.patientId);
-            return true;
-
-        } catch (error) {
-            logger.error("[PastHistoryStore] Failed to save for patient:", this.patientId, error);
-            runInAction(() => {
-                this.loadError = error instanceof Error ? error.message : "Failed to save";
-            });
-            return false;
-        } finally {
-            runInAction(() => {
-                this.isSaving = false;
-            });
+            allResponses.push(...updateResult.getData());
         }
+
+        // ✅ CREATE new diseases if any
+        if (newDiseases.length > 0) {
+            logger.info("[PastHistoryStore] Creating new diseases");
+            const createPayload = createPayloadFromDiseases(newDiseases);
+            const createResult = await PastHistoryService.save(createPayload);
+
+            if (createResult.isError()) {
+                throw new Error(`Failed to create new diseases: ${createResult.getError().message}`);
+            }
+
+            allResponses.push(...createResult.getData());
+        }
+
+        // ✅ Handle "No Past History" case
+        if (this.noPastHistoryEntry && this.hasPastHistory === false) {
+            const noHistoryPayload: MedicalHistoryDataPayload[] = [{
+                medicalHistoryDataId: 0,
+                facilityId: this.facilityId,
+                branchId: this.branchId,
+                patientId: this.patientId,
+                visitId: this.visitId,
+                visitType: this.visitType,
+                medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
+                meddSelectedOption: "Yes",
+                meddSince: "",
+                meddIsRisk: false,
+                meddNotes: "",
+                meddPlanOfManagement: "",
+                meddComments: ""
+            }];
+
+            const noHistoryResult = await PastHistoryService.save(noHistoryPayload);
+            if (noHistoryResult.isError()) {
+                throw new Error(`Failed to save "No Past History": ${noHistoryResult.getError().message}`);
+            }
+            allResponses.push(...noHistoryResult.getData());
+        }
+
+        runInAction(() => {
+            this.loadError = null;
+            this.isFirstVisit = false;
+            this.hasExistingData = true;
+            this.hasCheckedForData = true;
+        });
+        
+        if (allResponses.length > 0) {
+            const mappedDiseases: DiseaseEntry[] = allResponses
+                .map((responseItem: any) => {
+                    // Find the original disease by medicalHistoryMasterId
+                    const originalDisease = activeDiseases.find(
+                        d => d.medicalHistoryMasterId === responseItem.medicalHistoryMasterId
+                    );
+                    
+                    if (!originalDisease) {
+                        return null;
+                    }
+
+                    return {
+                        medicalHistoryMasterId: originalDisease.medicalHistoryMasterId,
+                        medicalHistoryDataId: responseItem.medicalHistoryDataId,
+                        disease: originalDisease.disease,
+                        type: originalDisease.type,
+                        inputType: originalDisease.inputType,
+                        options: originalDisease.options,
+                        selectedOption: originalDisease.selectedOption,
+                        since: this.formatSinceFromAPI(responseItem.meddSince || originalDisease.since || ""),
+                        notes: responseItem.meddNotes || originalDisease.notes || "",
+                        isRisk: responseItem.meddIsRisk ? "Yes" : "No",
+                        planOfManagement: responseItem.meddPlanOfManagement || originalDisease.planOfManagement || "",
+                        displayOrder: originalDisease.displayOrder
+                    };
+                })
+                .filter((item): item is DiseaseEntry => item !== null);
+            
+            if (mappedDiseases.length > 0) {
+                const recordDate = allResponses[0].createdAt 
+                    ? new Date(allResponses[0].createdAt)
+                    : new Date();
+                
+                const savedRecord: SavedPastHistory = {
+                    id: `record_${this.patientId}`,
+                    date: recordDate,
+                    hasPastHistory: true,
+                    diseases: mappedDiseases
+                };
+                
+                runInAction(() => {
+                    this.savedRecords = [savedRecord];
+                    this.editingRecordId = null;
+                    
+                    logger.info("[PastHistoryStore] Updated record with", mappedDiseases.length, "diseases");
+                });
+            }
+        }
+        
+        runInAction(() => {
+            this.diseases.forEach(disease => {
+                const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
+                const defaultOption = disease.options.includes("No") ? "No" : disease.options[0] || "";
+                disease.selectedOption = isMultiSelect ? [] : defaultOption;
+                disease.since = "";
+                disease.notes = "";
+                disease.isRisk = "No";
+                disease.planOfManagement = "";
+                disease.medicalHistoryDataId = undefined;
+            });
+            
+            this.newDiseaseName = "";
+            this.duplicateError = "";
+            this.hasPastHistory = null;
+        });
+        
+        logger.info("[PastHistoryStore] Save completed successfully for patient:", this.patientId);
+        return true;
+
+    } catch (error) {
+        logger.error("[PastHistoryStore] Failed to save for patient:", this.patientId, error);
+        runInAction(() => {
+            this.loadError = error instanceof Error ? error.message : "Failed to save";
+        });
+        return false;
+    } finally {
+        runInAction(() => {
+            this.isSaving = false;
+        });
     }
+}
 
     async resetForm() {
         runInAction(() => {

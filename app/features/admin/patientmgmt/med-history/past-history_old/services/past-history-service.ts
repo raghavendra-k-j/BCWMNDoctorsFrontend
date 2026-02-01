@@ -102,7 +102,7 @@ export class PastHistoryService {
         }
     }
 
-    // ✅ Single method for both create and update
+    // ✅ SAVE (CREATE): Use simple URL - NO parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -112,18 +112,14 @@ export class PastHistoryService {
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            // ✅ Determine if this is create or update based on payload
-            const hasExistingIds = payload.some(item => item.medicalHistoryDataId && item.medicalHistoryDataId > 0);
-            
-            logger.info('[PastHistoryService] Saving data:', {
+            logger.info('[PastHistoryService] Creating new past history:', {
                 url,
-                operation: hasExistingIds ? 'UPDATE' : 'CREATE',
-                patientId: payload[0]?.patientId,
+                method: 'POST',
                 payloadCount: payload.length,
-                items: payload.map(p => ({
+                diseases: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    selectedOption: p.meddSelectedOption
+                    disease: p.meddSelectedOption
                 }))
             });
             
@@ -136,15 +132,60 @@ export class PastHistoryService {
             logger.error('[PastHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                data: e.response?.data,
-                payload: payload.map(p => ({
-                    medicalHistoryDataId: p.medicalHistoryDataId,
-                    medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    patientId: p.patientId
-                }))
+                data: e.response?.data
             });
             
             let errorMessage = 'Failed to save past history';
+            
+            if (e.response?.data?.exceptionMessage) {
+                errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
+            } else if (e.response?.data?.detail) {
+                errorMessage = e.response.data.detail;
+            } else if (e.response?.data?.message) {
+                errorMessage = e.response.data.message;
+            }
+            
+            return ResEither.error(new AppError(errorMessage, e.response?.status));
+        }
+    }
+
+    // ✅ UPDATE: Use parameterized URL - WITH parameters
+    static async update(
+        patientId: string | number,
+        visitId: number,
+        visitType: string,
+        payload: MedicalHistoryDataPayload[]
+    ): Promise<ResEither<AppError, any>> {
+        try {
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            
+            logger.info('[PastHistoryService] Updating past history:', {
+                url,
+                method: 'POST',
+                patientId,
+                visitId,
+                visitType,
+                payloadCount: payload.length,
+                diseases: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    disease: p.meddSelectedOption
+                }))
+            });
+            
+            const response = await api.client.post(url, payload);
+            
+            logger.info('[PastHistoryService] Update successful');
+            return ResEither.data(response.data);
+            
+        } catch (e: any) {
+            logger.error('[PastHistoryService] Update failed:', {
+                message: e.message,
+                status: e.response?.status,
+                data: e.response?.data
+            });
+            
+            let errorMessage = 'Failed to update past history';
             
             if (e.response?.data?.exceptionMessage) {
                 errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
