@@ -120,20 +120,7 @@ const adminAppConfig = [
 ];
 
 const adminStaffManagementRoutes = [
-  // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
-  route(
-    "roles",
-    "./features/admin/rolemgmt/layout.tsx",
-    {
-      id: "rolemgmt-layout",
-    },
-    [
-      index("./features/admin/rolemgmt/list/page.tsx", {
-        id: "roles-list",
-      }),
-    ],
-  ),
-
+  route("roles", "./features/admin/rolemgmt/list/page.tsx", { id: "roles-list" }),
   route(
     "staffs",
     "./features/admin/staffmgmt/layout.tsx",

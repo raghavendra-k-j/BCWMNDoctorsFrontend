@@ -3,21 +3,22 @@
  * Code Review: COMPLETED
  */
 
-import { Permissions } from "@/domain/auth/models/permissions";
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 import { useSessionStore } from "@/features/session/context";
 import {
     canChangeFacilityAppConfiguration,
+    canCreateAppt,
     canCreatePatient,
     canEditFacilitySettings,
     canManageAllFacilities,
+    canViewAppt,
     canViewBranch,
     canViewFacilityUnavailability,
+    canViewMedicalHistoryMasterData,
     canViewPatient,
     canViewRole,
     canViewStaff
-} from "@/features/shared/permissions/common-permissions";
-import { canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
+} from "@/features/shared/permissions";
 import {
     adminAppointmentsCalendarRoute,
     adminAppointmentsListRoute,
@@ -184,11 +185,9 @@ function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel
 //#region Hooks
 /** Permission checks and options for sidebar visibility */
 function useSidebarOptions(sessionRole: StaffSessionRole) {
-    const hasPermission = (permission: string) => sessionRole.hasPermission(permission);
-
     // Appointment permissions/flags
-    const showNewAppointment = hasPermission(Permissions.ONLINE_APPOINTMENTS_CREATE);
-    const showAllAppointments = hasPermission(Permissions.ONLINE_APPOINTMENTS_VIEW);
+    const showNewAppointment = canCreateAppt(sessionRole);
+    const showAllAppointments = canViewAppt(sessionRole);
     const showAppointmentsSection = showNewAppointment || showAllAppointments;
 
     // Patient permissions/flags

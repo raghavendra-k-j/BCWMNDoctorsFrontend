@@ -8,7 +8,7 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { canCreateBranch, canEditBranch } from "@/features/shared/permissions/common-permissions";
+import { canCreateBranch, canEditBranch } from "@/features/shared/permissions";
 import { adminBranchEditRoute, adminBranchListRoute, adminFacilityBranchEditRoute, adminFacilityBranchListRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";

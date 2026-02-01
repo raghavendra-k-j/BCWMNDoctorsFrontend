@@ -1,7 +1,9 @@
-import { Check, Minus, Info } from "lucide-react";
-import { cn } from "@/ui/utils/cn";
-import { TooltipView } from "@/ui/components/tooltip";
 import { Bool3 } from "@/core/utils/bool3";
+import { roleMgmtNamespace } from "@/i18n/namespaces";
+import { TooltipView } from "@/ui/components/tooltip";
+import { cn } from "@/ui/utils/cn";
+import { Check, Info, Minus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export type PermissionCheckboxProps = {
     id: string;
@@ -28,6 +30,7 @@ export function PermissionCheckbox({
     const isChecked = checked.isTrue;
     const isInteractive = !disabled && !isImplicit;
     const isDisabledOrImplicit = disabled || isImplicit;
+    const { t } = useTranslation(roleMgmtNamespace);
 
     const checkboxClasses = cn(
         "relative flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
@@ -89,7 +92,7 @@ export function PermissionCheckbox({
                                 <Info className="h-3 w-3" />
                             </span>
                         }
-                        content={implicitInfo || "Auto-selected as dependency"}
+                        content={implicitInfo || t('upsert.permissions.implicitTooltip')}
                     />
                 )}
             </label>

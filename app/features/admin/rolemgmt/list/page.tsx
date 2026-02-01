@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { RoleListItem } from "@/domain/usermgmt/models/role-mgmt-models";
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
@@ -14,38 +14,39 @@ import { FilterByStatusPopover } from "@/features/shared/components/filters/acti
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permission/staffmgmt";
+import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permissions";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
+import { Badge } from "@/ui/components/badge";
 import { SearchInput } from "@/ui/components/search-input";
+import { infoToast } from "@/ui/components/toast";
 import { Edit, Shield, ToggleLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { RoleUpsertView } from "../upsert/view";
 import { RolesListContext, RolesListStore, useRolesListStore } from "./store";
+import { logger } from "@/core/utils/logger";
 
 export default function RolesListPage() {
     const sessionStore = useSessionStore();
-    const storeRef = useRef<RolesListStore | null>(null);
-    if (!storeRef.current) {
-        storeRef.current = new RolesListStore({ sessionStore });
-    }
-    const store = storeRef.current;
     const { t } = useTranslation([roleMgmtNamespace, commonNamespace]);
+    const store = useMemo(() => new RolesListStore({ sessionStore, t }), [sessionStore, t]);
+
 
     useEffect(() => {
-        if (store.rolesListState.isInit) {
-            store.loadRolesList();
-        }
-    }, []);
+        store.mount();
+        return () => store.unmount();
+    }, [store]);
 
-    if (!canViewRole(store.currentActor)) {
-        return (<AdminPageForbidden />);
+    if (!canViewRole(sessionStore.adminUser.sessionRole)) {
+        return (<AdminMain scrollable={true} centered={true}>
+            <AdminPageForbidden />
+        </AdminMain>);
     }
 
     return (
         <RolesListContext.Provider value={store}>
-            <AdminFixedMain>
+            <AdminMain scrollable={false}>
 
                 {/* Header */}
                 <AdminPageHeaderBar>
@@ -53,7 +54,7 @@ export default function RolesListPage() {
                     {/* Title */}
                     <AdminTitleGroup>
                         <AdminPageCrumb
-                            title={t('roles_page_title')}
+                            title={t('listPage.title')}
                             icon={Shield}
                         />
                     </AdminTitleGroup>
@@ -62,16 +63,16 @@ export default function RolesListPage() {
                     <AdminActionsGroup>
                         <SearchInput
                             className="w-full max-w-md"
-                            placeholder={t('roles_page_search_placeholder')}
+                            placeholder={t('listPage.searchPlaceholder')}
                             onTextChanged={(text) => store.changeSearchQuery(text)}
                         />
                         <FilterByStatusPopover
                             isActive={() => store.statusFilter}
                             onChange={(isActive) => store.changeStatusFilter(isActive)}
                         />
-                        {canCreateRole(store.currentActor) && (
+                        {canCreateRole(store.actor.sessionRole) && (
                             <CreateButton
-                                text={t('roles_btn_create')}
+                                text={t('upsert.actionCreate')}
                                 onClick={() => store.openRoleUpsertModal()}
                             />
                         )}
@@ -87,16 +88,23 @@ export default function RolesListPage() {
                 <Observer>
                     {() => {
                         const modalState = store.upsertModalState;
-                        if (!modalState?.isOpen) {
+                        if (!modalState || !modalState.isOpen) {
                             return null;
                         }
                         return (<RoleUpsertView
                             roleId={modalState.roleId}
                             mode={modalState.mode!}
                             onClose={() => store.closeUpsertModal()}
-                            onSave={() => {
+                            onSave={(savedRoleId: string) => {
                                 store.closeUpsertModal();
-                                store.resetAndLoadRolesList()
+                                const currentRoleId = sessionStore.adminUser.sessionRole.roleId;
+
+                                if (savedRoleId === currentRoleId) {
+                                    infoToast(t('upsert.messages.reloadNotification'));
+                                    window.location.reload();
+                                } else {
+                                    store.resetAndLoadRolesList();
+                                }
                             }}
                         />);
                     }}
@@ -109,10 +117,10 @@ export default function RolesListPage() {
                         if (store.deactivatingRole) {
                             const role = store.deactivatingRole;
                             return (<DeactivateDialog
-                                title="Deactivate Role"
+                                title={t('listPage.deactivate.title')}
                                 onConfirm={(reason) => store.deactivateRole(role.roleId, reason)}
                                 onCancel={() => store.closeDeactivateRoleModal()}
-                                successMessage="Role deactivated successfully."
+                                successMessage={t('listPage.deactivate.success')}
                                 onSuccess={() => {
                                     store.closeDeactivateRoleModal();
                                     store.resetAndLoadRolesList();
@@ -124,7 +132,7 @@ export default function RolesListPage() {
                 </Observer>
 
 
-            </AdminFixedMain>
+            </AdminMain>
         </RolesListContext.Provider>
     );
 }
@@ -138,56 +146,61 @@ function RolesTable() {
         const baseColumns: ColumnDef<RoleListItem>[] = [
             {
                 id: "name",
-                headerRenderFn: () => t('roles_table_col_name'),
-                cellRenderFn: (role: RoleListItem) => role.name,
+                headerRenderFn: () => t('listTable.name'),
+                cellRenderFn: (role: RoleListItem) => (
+                    <div className="flex items-center gap-2">
+                        <span>{role.name}</span>
+                        {role.isDefault && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
+                    </div>
+                ),
                 width: { kind: "flex", weight: 1, min: 200 },
             },
             {
                 id: "type",
-                headerRenderFn: () => t('roles_table_col_type'),
+                headerRenderFn: () => t('listTable.type'),
                 cellRenderFn: (role: RoleListItem) => role.type.label,
                 width: { kind: "flex", weight: 1, min: 200 },
             },
             {
                 id: "description",
-                headerRenderFn: () => t('roles_table_col_description'),
+                headerRenderFn: () => t('listTable.description'),
                 cellRenderFn: (role: RoleListItem) => role.description,
                 width: { kind: "flex", weight: 2, min: 200 },
             },
             {
                 id: "totalUsers",
-                headerRenderFn: () => t('roles_table_col_staff_count'),
+                headerRenderFn: () => t('listTable.staffCount'),
                 cellRenderFn: (role: RoleListItem) => role.totalStaff.toString(),
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "createdAt",
-                headerRenderFn: () => t('roles_table_col_created_at'),
+                headerRenderFn: () => t('listTable.createdAt'),
                 cellRenderFn: (role: RoleListItem) => formatDate(role.createdAt),
                 width: { kind: "flex", weight: 1, min: 140 },
             },
             {
                 id: "isActive",
-                headerRenderFn: () => t('roles_table_col_status'),
+                headerRenderFn: () => t('listTable.status'),
                 cellRenderFn: (role: RoleListItem) => <ActiveStatusBadge isActive={role.isActive} />,
                 width: { kind: "flex", weight: 1, min: 140 },
             },
         ];
 
-        const hasActions = canEditRole(store.currentActor) || canDeactivateRole(store.currentActor);
+        const hasActions = canEditRole(store.actor.sessionRole) || canDeactivateRole(store.actor.sessionRole);
         if (hasActions) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => t('roles_table_col_actions'),
+                headerRenderFn: () => "",
                 cellRenderFn: (role: RoleListItem) => (
                     <ActionCell
                         actions={[
-                            ...(canEditRole(store.currentActor) ? [{
+                            ...(canEditRole(store.actor.sessionRole) ? [{
                                 label: t('action_edit', { ns: commonNamespace }),
                                 icon: Edit,
                                 onClick: () => store.openRoleUpsertModal({ roleId: role.roleId, })
                             }] : []),
-                            ...(role.isActive && canDeactivateRole(store.currentActor) ? [
+                            ...(role.isActive && !role.isDefault && canDeactivateRole(store.actor.sessionRole) ? [
                                 {
                                     label: t('action_deactivate', { ns: commonNamespace }),
                                     icon: ToggleLeft,
@@ -228,14 +241,12 @@ function RolesTable() {
                 emptyRenderFn={() => (
                     <DataTableEmpty
                         description={store.hasSearchOrFilter ?
-                            t('roles_empty_no_search_results') :
-                            t('roles_empty_no_data')
+                            t('listPage.empty.noSearchResults') :
+                            t('listPage.empty.noData')
                         }
                     />
                 )}
             />
-
-
             <Observer>
                 {() => store.rolesListState.isLoaded ? (
                     <DataTableFooter
@@ -247,7 +258,6 @@ function RolesTable() {
                     />
                 ) : null}
             </Observer>
-
         </AdminDataTableContainer>
     );
 }
