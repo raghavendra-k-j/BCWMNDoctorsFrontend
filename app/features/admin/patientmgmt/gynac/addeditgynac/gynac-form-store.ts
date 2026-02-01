@@ -335,6 +335,7 @@ export class GynacFormStore {
             this.cervicalScreeningLastDate.set(gyn.cervicalScreeningDate ? new Date(gyn.cervicalScreeningDate) : null);
             this.cervicalScreeningResult.set(gyn.cervicalScreeningResult || "");
             this.lmp.set(gyn.lmp || "");
+            this.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
             this.para.set(gyn.para?.toString() || "");
             this.contraception.set(gyn.contraception || "");
             this.menstrualPattern.set(gyn.menstrualPattern || "");
@@ -425,6 +426,7 @@ export class GynacFormStore {
             cervicalScreeningDate: this.cervicalScreeningLastDate.value ? dayjs(this.cervicalScreeningLastDate.value).format('YYYY-MM-DD') : undefined,
             cervicalScreeningResult: this.cervicalScreeningResult.value,
             lmp: this.lmp.value ? dayjs(this.lmp.value).format('YYYY-MM-DD') : undefined,
+            menopauseAttainedYear: this.menopauseAttainedYear.value || undefined,
             para: this.para.value ? parseInt(this.para.value) : undefined,
             contraception: this.contraception.value,
             menstrualPattern: this.menstrualPattern.value,

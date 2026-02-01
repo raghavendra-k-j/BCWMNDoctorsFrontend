@@ -136,6 +136,7 @@ export function HOPiFormContent() {
                                 options={store.branchOptions}
                                 optionValue={(option: any) => option.branchId}
                                 optionLabel={(option: any) => option.branchName}
+                            // disabled
                             />
                         )}</Observer>
                     </div>

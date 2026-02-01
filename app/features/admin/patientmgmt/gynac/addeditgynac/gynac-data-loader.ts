@@ -110,7 +110,7 @@ export class GynacDataLoader {
                 this.store.gyneVisitId = data.gynaecologyEntity.gyneVisitId || 0; // Store for update
                 const gyn = data.gynaecologyEntity;
                 this.store.formStore.menstrualStatus.set(gyn.menstrualStatus || null);
-                this.store.formStore.menopauseAttainedYear.set(gyn.menarche?.toString() || "");
+                this.store.formStore.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
                 this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp, "YYYY-DD-MM").format("DD-MM-YYYY") : "");
                 // this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
 
