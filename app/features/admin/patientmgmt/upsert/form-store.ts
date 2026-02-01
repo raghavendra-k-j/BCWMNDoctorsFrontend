@@ -113,7 +113,7 @@ export class PatientFormStore {
                 return buildHospitalNoValidator({})(val);
             },
         });
-        this.branch = this.form.field<Branch | null>("branch", null, {
+        this.branch = this.form.field<BranchListItem | null>("branch", null, {
             validator: (val) => !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {

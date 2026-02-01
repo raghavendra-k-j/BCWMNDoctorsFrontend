@@ -148,7 +148,7 @@ export async function getMaritalStatusOptions(): Promise<ResEither<AppError, str
 
 export async function getBranchOptions(facilityId: string = facilityConfig.facilityId): Promise<ResEither<AppError, BranchListItem[]>> {
     try {
-        const response = await api.client.get(queryBranchesEndpoint(facilityId));
+        const response = await api.client.post(queryBranchesEndpoint(facilityId));
         return ResEither.data(PagedRes.fromJson(response.data, (e) => BranchListItemSchema.parse(e)).content);
     } catch (error) {
         logger.error("Error fetching branch options:", error);
