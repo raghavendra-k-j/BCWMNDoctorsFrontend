@@ -37,7 +37,7 @@ export const HabitRow = observer(({ entry, index }: HabitRowProps) => {
                         disabled={entry.isReadOnly}
                         className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:ring-2 focus:ring-pink-500 bg-white ${
                             entry.isReadOnly 
-                                ? "text-grey-900 font-medium cursor-not-allowed bg-gray-50" 
+                                ? "text-grey-9v00 font-medium cursor-not-allowed bg-gray-50" 
                                 : entry.status === "Yes" 
                                     ? "text-green-800 font-medium" 
                                     : "text-gray-700"
