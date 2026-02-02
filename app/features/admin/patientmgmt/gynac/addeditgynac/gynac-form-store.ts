@@ -116,9 +116,7 @@ export class GynacFormStore {
         this.visitDate = this.form.field<Date | null>("visitDate", new Date());
         this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
         const defaultSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
-        this.seenBy = this.form.field<string>("seenBy", defaultSeenBy, {
-            validator: GynacValidators.buildSeenByValidator({ isRequired: () => !this.parentStore.isEdit })
-        });
+        this.seenBy = this.form.field<string>("seenBy", defaultSeenBy);
         this.consultationMode = this.form.field<string | null>("consultationMode", "");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
