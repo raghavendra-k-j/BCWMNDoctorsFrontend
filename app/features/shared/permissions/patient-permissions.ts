@@ -43,24 +43,6 @@ export function canEditPregnancy(sessionRole: StaffSessionRole) {
 }
 //#endregion
 
-//#region Visit Management
-//Code Review: COMPLETED
-
-// Create Visit
-export function canCreateVisit(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_VISIT_CREATE);
-}
-
-// Edit Visit
-export function canEditVisit(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_VISIT_EDIT);
-}
-
-// Print Visit Details
-export function canPrintVisit(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_VISIT_PRINT);
-}
-//#endregion
 
 //#region Patient Medical Record Permissions
 //Code Review: COMPLETED
@@ -82,7 +64,7 @@ export function canDeletePatientReport(sessionRole: StaffSessionRole) {
 
 // View All Patient Reports
 export function canViewPatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICA_RECORD_VIEW);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_VIEW);
 }
 
 //#region Gynae Visit Management

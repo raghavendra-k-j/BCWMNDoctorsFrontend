@@ -23,24 +23,16 @@ export class Permissions {
     
 
     //#region Patient Medical Record Permissions
-    static readonly PATIENT_MEDICA_RECORD_VIEW = 'patient_medical_record_view';
+    static readonly PATIENT_MEDICAL_RECORD_VIEW = 'patient_medical_record_view';
     static readonly PATIENT_MEDICAL_RECORD_CREATE = 'patient_medical_record_create';
     static readonly PATIENT_MEDICAL_RECORD_EDIT = 'patient_medical_record_edit';
     static readonly PATIENT_MEDICAL_RECORD_DELETE = 'patient_medical_record_delete';
-    //#endregion
-
-    //#region Visit Management Permissions
-    //Code Review: COMPLETED
-    static readonly PATIENT_VISIT_CREATE = 'patient_visit_create';
-    static readonly PATIENT_VISIT_EDIT = 'patient_visit_edit';
-    static readonly PATIENT_VISIT_PRINT = 'patient_visit_print';
     //#endregion
 
     //#region Online Appointments Permissions
     //Code Review: COMPLETED
     static readonly ONLINE_APPOINTMENTS_VIEW = 'online_appointments_view';
     static readonly ONLINE_APPOINTMENTS_CREATE = 'online_appointments_create';
-    static readonly ONLINE_APPOINTMENTS_EDIT = 'online_appointments_edit';
     static readonly ONLINE_APPOINTMENTS_RESCHEDULE = 'online_appointments_reschedule';
     static readonly ONLINE_APPOINTMENTS_CANCEL = 'online_appointments_cancel';
     static readonly ONLINE_APPOINTMENTS_COMPLETE = 'online_appointments_complete';
