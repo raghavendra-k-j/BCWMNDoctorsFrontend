@@ -3,7 +3,8 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { ProfileViewMode } from "../details/types";
 
-//region Context and Hook
+//#region Context and Hook
+
 export const StaffProfileContext = createContext<StaffProfileStore | null>(null);
 export const useStaffProfileStore = () => {
     const store = useContext(StaffProfileContext);
@@ -12,9 +13,10 @@ export const useStaffProfileStore = () => {
     }
     return store;
 };
-//endregion
+//#endregion
 
-//region Store
+//#region Store
+
 export class StaffProfileStore {
 
     t: TFunction;
@@ -27,7 +29,7 @@ export class StaffProfileStore {
         });
     }
 
-    //region Toggle Profile Modes
+    //#region Toggle Profile Modes
     enterEditMode() {
         runInAction(() => {
             this.profileViewMode = ProfileViewMode.EDIT;
@@ -49,7 +51,7 @@ export class StaffProfileStore {
             }
         });
     }
-    //endregion
+    //#endregion
 
 }
-//endregion
+//#endregion

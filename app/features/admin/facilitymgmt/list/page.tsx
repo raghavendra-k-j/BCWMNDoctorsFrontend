@@ -1,7 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canManageAllFacilities } from "@/features/shared/permissions/common-permissions";
+import { canManageAllFacilities } from "@/features/shared/permissions";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";

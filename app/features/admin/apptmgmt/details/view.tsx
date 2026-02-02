@@ -22,6 +22,8 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
@@ -41,6 +43,15 @@ export default function AppointmentDetailsView() {
     const apptId = useApptId();
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
+
+    if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     const inAppMeetingStore = useInAppMeetingStore();
     const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace]);
 

@@ -8,13 +8,15 @@ import type { QueryRolesReq, RoleListItem } from "@/domain/usermgmt/models/role-
 import { deactivateRole, queryRoles } from "@/domain/usermgmt/services/roles-services";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { debounce } from "@/features/shared/utils/debounce";
+import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { RoleUpsertMode } from "../upsert/store";
 
 //region Context and Hook
+// Code Review: COMPLETED
 export const RolesListContext = createContext<RolesListStore | null>(null);
 export const useRolesListStore = () => {
     const store = useContext(RolesListContext);
@@ -27,6 +29,7 @@ export const useRolesListStore = () => {
 
 
 //region Types
+// Code Review: COMPLETED
 export type UpsertRoleModalState = {
     isOpen: boolean;
     roleId: string | null;
@@ -35,6 +38,7 @@ export type UpsertRoleModalState = {
 //endregion
 
 //region Store
+// Code Review: COMPLETED
 export class RolesListStore {
 
     // Search, Filter and Pagination
@@ -45,15 +49,17 @@ export class RolesListStore {
 
     // States
     rolesListState: DataState<PagedRes<RoleListItem>> = DataState.init();
-    upsertModalState?: UpsertRoleModalState;
+    upsertModalState: UpsertRoleModalState | null = null;
     deactivatingRole: RoleListItem | null = null;
 
     sessionStore: SessionStore;
+    readonly t: TFunction;
 
-    private debouncedLoadRoles: () => void;
+    private debouncedLoadRoles: DebouncedFn | null = null;
 
-    constructor({ sessionStore }: { sessionStore: SessionStore }) {
+    constructor({ sessionStore, t }: { sessionStore: SessionStore, t: TFunction }) {
         this.sessionStore = sessionStore;
+        this.t = t;
         makeObservable(this, {
             // Search, Filter and Pagination
             searchQuery: observable,
@@ -66,9 +72,22 @@ export class RolesListStore {
             upsertModalState: observable.ref,
             deactivatingRole: observable.ref,
         });
-        this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
     }
 
+    //#region Lifecycle
+    mount() {
+        this.debouncedLoadRoles = debounce({ callback: () => this.loadRolesList() });
+        if (this.rolesListState.isInit) {
+            this.loadRolesList();
+        }
+    }
+
+    unmount() {
+        this.debouncedLoadRoles?.cancel();
+    }
+    //#endregion
+
+    //#region Common Getters and Setters
     get rolesRes(): PagedRes<RoleListItem> {
         return this.rolesListState.value!;
     }
@@ -77,37 +96,30 @@ export class RolesListStore {
         return this.rolesRes.content;
     }
 
-    get currentActor() {
+    get actor() {
         return this.sessionStore.adminUser;
     }
 
-    //region Pagination, Search and Filter
     get hasSearchOrFilter(): boolean {
         return this.searchQuery.trim() !== '' || this.statusFilter !== null;
     }
 
     changeSearchQuery(query: string) {
-        runInAction(() => {
+        this.resetPageAndLoad(() => {
             this.searchQuery = query;
-            this.currentPage = DEFAULT_PAGE_NUMBER;
-        });
-        this.debouncedLoadRoles();
+        }, true);
     }
 
     changeStatusFilter(isActive: boolean | null) {
-        runInAction(() => {
+        this.resetPageAndLoad(() => {
             this.statusFilter = isActive;
-            this.currentPage = DEFAULT_PAGE_NUMBER;
         });
-        this.loadRolesList();
     }
 
     changePageSize(pageSize: number) {
-        runInAction(() => {
+        this.resetPageAndLoad(() => {
             this.pageSize = pageSize;
-            this.currentPage = DEFAULT_PAGE_NUMBER;
         });
-        this.loadRolesList();
     }
 
     changePage(page: number) {
@@ -116,10 +128,21 @@ export class RolesListStore {
         });
         this.loadRolesList();
     }
-    //endregion
+    //#endregion
 
+    //#region List Loading
+    private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
+        runInAction(() => {
+            callback();
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
 
-    //region List Loading
+        if (useDebounce) {
+            this.debouncedLoadRoles?.();
+        } else {
+            this.loadRolesList();
+        }
+    }
     async loadRolesList() {
         try {
             runInAction(() => {
@@ -139,7 +162,7 @@ export class RolesListStore {
         }
         catch (error) {
             logger.error("Failed to load roles list", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.rolesListState = DataState.error(appError);
             });
@@ -154,11 +177,12 @@ export class RolesListStore {
         });
         await this.loadRolesList();
     }
+    //#endregion
 
-    // region Modals
+    //#region Upsert Modal
     closeUpsertModal(): void {
         runInAction(() => {
-            this.upsertModalState = undefined;
+            this.upsertModalState = null;
         });
     }
 
@@ -171,7 +195,9 @@ export class RolesListStore {
             };
         });
     }
+    //#endregion
 
+    //#region Deactivate Modal
     openDeactivateRoleModal(role: RoleListItem): void {
         runInAction(() => {
             this.deactivatingRole = role;
@@ -193,10 +219,10 @@ export class RolesListStore {
             return ResEither.data(undefined);
         }
         catch (error) {
-            logger.debug(error);
+            logger.error("Error Deactivating Role", error);
             const appError = toAppError(error);
             return ResEither.error(appError);
         }
     }
-    //endregion
+    //#endregion
 }

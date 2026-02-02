@@ -9,11 +9,11 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtOldNamespace } from '@/i18n/namespaces';
-import { canManagePatientRecords } from '@/features/shared/permission/patientmgmt';
 import { Edit, UploadCloud } from 'lucide-react';
 import { Observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { useAllApptsListStore } from './store';
+import { canViewPatientReport } from '@/features/shared/permissions';
 
 export function ApptsListTable() {
     const store = useAllApptsListStore();
@@ -100,7 +100,7 @@ export function ApptsListTable() {
                         onClick: () => { store.navigateToAppointmentDetails(appt.apptId) }
                     }
                 ];
-                if (canManagePatientRecords(store.actor)&& appt.status.isConfirmed) {
+                if (canViewPatientReport(store.actor.sessionRole)) {
                     actions.push({
                         label: t("list.actions.upload.reports", { ns: apptMgmtOldNamespace }),
                         icon: UploadCloud,

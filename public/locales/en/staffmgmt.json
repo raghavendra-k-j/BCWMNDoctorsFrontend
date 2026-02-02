@@ -1,58 +1,181 @@
 {
-    "staff_details_layout_title": "All Staffs",
-    "staff_details_tab_profile": "Profile",
-    "staff_details_tab_availability": "Availability",
-    "staff_details_tab_unavailability": "Unavailability",
-    "staff_details_tab_calendar": "Calendar",
-
-    "staff_details_btn_edit_profile": "Edit Profile",
-
-    "staff_profile_photo_visibility_visible": "Photo Visible to patients",
-    "staff_profile_photo_visibility_hidden": "Photo Hidden from patients",
-    
-    "new_staff_page_title": "New Staff",
-    "new_doctor_page_title": "New Doctor",
-    
-    "staff_list_page_title": "All Staff",
-    "staff_list_page_search_placeholder": "Search staff by name, code, username, email or phone...",
-    "staff_list_btn_create": "Create Staff",
-    "staff_list_no_staff_found": "No staff found",
-
-    "staff_list_column_code": "Code",
-    "staff_list_column_contact": "Contact",
-    "staff_list_column_created_date": "Created Date",
-    "staff_list_column_email": "Email",
-    "staff_list_column_id": "ID",
-    "staff_list_column_name": "Name",
-    "staff_list_column_phone": "Phone",
-    "staff_list_column_role": "Role",
-    "staff_list_column_status": "Status",
-    "staff_list_column_qualification_speciality": "Qualification & Speciality",
-    "staff_list_column_qualification": "Qualification",
-    "staff_list_column_speciality": "Speciality",
-    "staff_list_column_registration_no": "Reg. No",
-    "staff_list_column_years_of_experience": "Years of Experience",
-    "staff_list_column_experience": "Experience",
-    "staff_list_column_registration_experience": "Registration & Experience",
-    "staff_list_filter_all_status": "All Status",
-    "staff_list_filter_search_roles_placeholder": "Search roles...",
-    "staff_list_filter_select_role": "Select Role",
-    "staff_list_filter_select_status": "Select Status",
-    "doctors_list_page_title": "Doctors",
-    "doctors_list_page_search_placeholder": "Search doctors by name, code, username, email or phone...",
-    "doctors_list_btn_create": "Create Doctor",
-    "doctors_list_no_doctors_found": "No doctors found",
-    "staff_new_page_title": "New Staff",
-    "doctor_new_page_title": "New Doctor",
-    "tab_profile": "Profile",
-    "tab_availability": "Doctor Availability",
-    "tab_unavailability": "Doctor Unavailability",
-    "tab_calendar": "Calendar",
-    
-    "deactivate_staff_dialog_title": "Deactivate Staff",
-    "deactivate_staff_dialog_description": "{{staffName}} will lose access to their account and will not be able to log in.",
-    "activate_staff_dialog_title": "Activate Staff",
-    "activate_staff_dialog_description": "{{staffName}} will be activated and able to log in as usual.",
-    "deactivate_success": "{{staffName}} has been deactivated successfully",
-    "activate_success": "{{staffName}} has been activated successfully"
+  "listPage": {
+    "title": {
+      "staff": "All Staff",
+      "doctor": "All Doctors"
+    },
+    "searchPlaceholder": {
+      "staff": "Search staff by name, username, email or phone",
+      "doctor": "Search doctors by name, email or phone"
+    },
+    "filterByRole": {
+      "heading": "Filter by Role",
+      "all": "All Roles",
+      "selectedCount": "{{count}} Selected",
+      "search": "Search roles..."
+    },
+    "empty": {
+      "staff": {
+        "default": "No staff members added yet",
+        "match": "No staff found matching your criteria"
+      },
+      "doctor": {
+        "default": "No doctors added yet",
+        "match": "No doctors found matching your criteria"
+      }
+    },
+    "deactivate": {
+      "title": "Deactivate Staff Member",
+      "success": "Staff member deactivated successfully"
+    }
+  },
+  "listTable": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "qualification": "Qualification",
+    "speciality": "Speciality",
+    "registration": "Registration No",
+    "experience": "Experience",
+    "created": "Created Date"
+  },
+  "staffDetailsLayout": {
+    "title": "Staff Details",
+    "breadcrumbs": {
+      "allStaff": "All Staff"
+    },
+    "tabs": {
+      "profile": "Profile",
+      "availability": "Availability",
+      "unavailability": "Unavailability"
+    }
+  },
+  "staffUpsert": {
+    "title": {
+      "staff": "New Staff",
+      "doctor": "New Doctor",
+      "profile": "Edit Profile"
+    },
+    "actions": {
+      "createStaff": "Create Staff",
+      "createDoctor": "Create Doctor",
+      "editProfile": "Edit Profile"
+    },
+    "sections": {
+      "basic": "Basic Information",
+      "professional": "Professional Information"
+    },
+    "messages": {
+      "creatingStaff": "Creating staff...",
+      "createStaffSuccess": "Staff created successfully",
+      "updatingStaff": "Updating staff details...",
+      "updateStaffSuccess": "Staff details updated successfully"
+    },
+    "photoUpload": {
+      "placeholder": "Drag and drop or <1>browse</1>",
+      "supportedFormats": "Supports {{extensions}}",
+      "maxSize": "up to {{size}}",
+      "loading": "Uploading profile picture...",
+      "success": "Profile picture uploaded successfully",
+      "change": "Change",
+      "remove": "Remove"
+    },
+    "certUpload": {
+      "label": "Registration Certificate",
+      "placeholder": "Click to upload registration certificate",
+      "change": "Change Certificate",
+      "delete": "Delete Certificate",
+      "view": "View / Download Certificate",
+      "uploaded": "Uploaded",
+      "empty": "No certificate uploaded",
+      "loading": "Uploading registration certificate...",
+      "success": "Registration certificate uploaded successfully"
+    },
+    "signUpload": {
+      "label": "Digital Signature",
+      "placeholder": "Drag and drop or click to upload signature",
+      "change": "Change Signature",
+      "delete": "Delete Signature",
+      "empty": "No signature uploaded",
+      "loading": "Uploading digital signature...",
+      "success": "Digital signature uploaded successfully"
+    }
+  },
+  "profile": {
+    "photo": {
+      "visibility": "Profile Picture Visibility",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    }
+  },
+  "fields": {
+    "firstname": {
+      "label": "First name",
+      "placeholder": "Enter first name"
+    },
+    "lastname": {
+      "label": "Last name",
+      "placeholder": "Enter last name"
+    },
+    "username": {
+      "label": "Username",
+      "placeholder": "Enter username"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Enter email address"
+    },
+    "phone": {
+      "label": "Phone",
+      "placeholder": "Enter phone number"
+    },
+    "gender": {
+      "label": "Gender",
+      "placeholder": "Select gender"
+    },
+    "role": {
+      "label": "Role",
+      "placeholder": "Select role"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Create password"
+    },
+    "qualification": {
+      "label": "Qualification",
+      "placeholder": "Enter qualification"
+    },
+    "speciality": {
+      "label": "Speciality",
+      "placeholder": "Enter speciality"
+    },
+    "registration": {
+      "label": "Registration Number",
+      "placeholder": "Enter registration number"
+    },
+    "careerstart": {
+      "label": "Career Start Date",
+      "placeholder": "Select career start date"
+    },
+    "experience": {
+      "label": "Experience",
+      "placeholder": "Experience"
+    },
+    "status": {
+      "label": "Account Status"
+    },
+    "inactivereason": {
+      "label": "Inactivated Reason"
+    }
+  },
+  "validation": {
+    "gender": {
+      "required": "Gender is required"
+    },
+    "role": {
+      "required": "Role is required"
+    }
+  }
 }

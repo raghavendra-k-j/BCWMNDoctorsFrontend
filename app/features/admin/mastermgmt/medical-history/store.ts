@@ -1,9 +1,9 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { queryMedicalHistoryMaster, deleteMedicalHistoryMaster, updateDisplayOrder } from "@/domain/admin/medical-history-master/services";
-import type { QueryMedicalHistoryMasterRes, MedicalHistoryMasterItem } from "@/domain/admin/medical-history-master/models";
+import type { MedicalHistoryMasterItem, QueryMedicalHistoryMasterRes } from "@/domain/admin/medical-history-master/models";
+import { deleteMedicalHistoryMaster, queryMedicalHistoryMaster, updateDisplayOrder } from "@/domain/admin/medical-history-master/services";
 import { debounce } from "@/features/shared/utils/debounce";
-import { toast } from "@/ui/components/toast";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
@@ -121,7 +121,7 @@ export class MedicalHistoryStore {
             });
         } catch (error) {
             logger.error("Failed to load medical history master list", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.listState = DataState.error(appError);
             });
@@ -154,13 +154,13 @@ export class MedicalHistoryStore {
                 this.isDeleteInProgress = true;
             });
             await deleteMedicalHistoryMaster(id).then(res => res.getOrThrow());
-            toast.success("Medical history item deleted successfully");
+            successToast("Medical history item deleted successfully");
             this.closeDeleteConfirmation();
             this.loadList();
         } catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             logger.error("Failed to delete medical history item", error);
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
             });
         } finally {
@@ -173,12 +173,12 @@ export class MedicalHistoryStore {
     async updateItemDisplayOrder(itemId: string, newOrder: number, category: string) {
         try {
             await updateDisplayOrder(itemId, newOrder, category).then(res => res.getOrThrow());
-            toast.success("Display order updated successfully");
+            successToast("Display order updated successfully");
             this.loadList();
         } catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             logger.error("Failed to update display order", error);
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
             });
         }

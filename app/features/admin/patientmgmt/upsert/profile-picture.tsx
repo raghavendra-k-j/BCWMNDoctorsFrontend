@@ -1,6 +1,6 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
-import { ImageUploadPreview } from "@/features/shared/components/picture-upload/picture-upload-preview";
+import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
+import { ImageUploadPreview } from "@/features/common/shared/components/picture-upload-preview";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";

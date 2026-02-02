@@ -91,6 +91,16 @@ export class StaffListStore {
         this.debouncedLoadUsers = debounce({ callback: () => this.loadUsersList() });
     }
 
+    mount() {
+        if (this.initLoadStatus.isInit) {
+            this.loadInitData();
+        }
+    }
+
+    unmount() {
+        // cleanup if needed
+    }
+
 
     //region Common Getters
     get actor() {
@@ -186,6 +196,7 @@ export class StaffListStore {
                     this.rolesFilter = new Set(rolesRes.map(r => r.roleId));
                 }
             });
+            this.loadUsersList();
         }
         catch (error) {
             logger.error("Error loading staff list init data:", error);

@@ -80,12 +80,20 @@ export function buildPhoneValidator({
 
 export function buildNamePartValidator(
     label: string,
-    { required: isRequired = () => true }: { required?: () => boolean } = {}
+    { 
+        required: isRequired = () => true,
+        minLength,
+        maxLength
+    }: { 
+        required?: () => boolean;
+        minLength: number;
+        maxLength: number;
+    }
 ) {
     return composeRules<string>([
         isRequired() ? required(`${label} is required`) : () => null,
-        min(NAME_PART_MIN_LENGTH, `${label} must be at least {{min}} characters`),
-        max(NAME_PART_MAX_LENGTH, `${label} must be at most {{max}} characters`)
+        min(minLength, `${label} must be at least {{min}} characters`),
+        max(maxLength, `${label} must be at most {{max}} characters`)
     ]);
 }
 

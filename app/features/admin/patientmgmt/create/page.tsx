@@ -3,9 +3,11 @@ import { AdminFixedMain } from "@/features/shared/components/admin-containers/ad
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canCreatePatient } from "@/features/shared/permission/patientmgmt";
+import { canCreatePatient } from "@/features/shared/permissions";
 import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
+import { RecordButton } from "@/features/transcribe";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { UserPlus, Users } from "lucide-react";
@@ -14,15 +16,13 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { PatientUpsertStore } from "../upsert/store";
 import PatientUpsertView from "../upsert/view";
-import { RecordButton } from "@/features/transcribe";
-import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
 
 
 export default function PatientNewPage() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
-    if (!canCreatePatient(sessionStore.adminUser)) {
+    if (!canCreatePatient(sessionStore.adminUser.sessionRole)) {
         return (<AdminPageForbidden />);
     }
     const storeRef = useRef<PatientUpsertStore | null>(null);

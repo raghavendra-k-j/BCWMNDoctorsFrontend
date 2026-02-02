@@ -8,6 +8,7 @@ import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import type { StaffListRouteType } from "../route-type";
 
+//Code Review: COMPLETED
 export class StaffDetailsStore {
 
     staffId: string;
@@ -28,7 +29,18 @@ export class StaffDetailsStore {
         });
     }
 
-    //region Common Getters
+    //#region Lifecycle
+    mount() {
+        if (this.staffDetailsState.isInit) {
+            this.loadStaffDetails();
+        }
+    }
+
+    unmount() {
+    }
+    //#endregion
+
+    //#region Common Getters
     get actor() {
         return this.sessionStore.adminUser;
     }
@@ -36,9 +48,9 @@ export class StaffDetailsStore {
     get staffDetails(): StaffDetails {
         return this.staffDetailsState.value!;
     }
-    //endregion
+    //#endregion
 
-    //region Loading Staff Details
+    //#region Loading Staff Details
     async loadStaffDetails() {
         try {
             runInAction(() => {
@@ -61,6 +73,6 @@ export class StaffDetailsStore {
             this.staffDetailsState = DataState.data(staffDetails);
         });
     }
-    //endregion
+    //#endregion
 
 }

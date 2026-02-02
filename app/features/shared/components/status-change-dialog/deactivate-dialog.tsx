@@ -8,7 +8,7 @@ import { DEACTIVATE_REASON_MAX_LENGTH, DEACTIVATE_REASON_MIN_LENGTH } from "@/do
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { toast } from "@/ui/components/toast";
+import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -89,7 +89,7 @@ export class DeactivateDialogStore {
     async submitForm(): Promise<void> {
         const isValid = this.form.validateForm();
         if (!isValid) {
-            toast.error("Please fix the errors in the form.");
+            errorToast("Please fix the errors in the form.");
             return;
         }
         const reasonValue = this.reason.value;
@@ -101,7 +101,7 @@ export class DeactivateDialogStore {
             runInAction(() => {
                 this.submitState = DataState.data(undefined);
             });
-            toast.success(this.successMessage);
+            successToast(this.successMessage);
             this.onSuccess();
         }
         catch (error) {

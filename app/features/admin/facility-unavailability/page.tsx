@@ -1,32 +1,36 @@
 import { AppError } from "@/core/error/app-error";
 import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
-//import { formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
-import { CalendarAvatar } from "@/ui/components/calendar-avatar";
-import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
-import { Edit, Trash2 } from "lucide-react";
-import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef } from "react";
-import { FacilityUnavailabilityContext, useFacilityUnavailabilityStore } from "./context";
+import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
+import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { canCreateFacilityUnavailability, canDeleteFacilityUnavailability, canEditFacilityUnavailability, canViewFacilityUnavailability } from "@/features/shared/permissions/facility-permissions";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
+import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import { SearchInput } from "@/ui/components/search-input";
-import { CalendarOff } from "lucide-react";
+import { isSameLocalDay } from "@/ui/utils/date-compare";
+import { CalendarOff, Edit, Trash2 } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useEffect, useMemo, useRef } from "react";
+import { commonNamespace, facilityAvailabilityNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
+import { FacilityUnavailabilityContext, useFacilityUnavailabilityStore } from "./context";
 import { FacilityUnavailabilityStore } from "./store";
 import { FacilityUnavailabilityUpsertDrawer } from "./upsert-drawer";
 
 export default function FacilityUnavailabilityPage() {
+    const { t } = useTranslation([facilityAvailabilityNamespace, commonNamespace]);
     const storeRef = useRef<FacilityUnavailabilityStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new FacilityUnavailabilityStore();
+        storeRef.current = new FacilityUnavailabilityStore(t);
     }
     return (
         <FacilityUnavailabilityContext.Provider value={storeRef.current}>
@@ -36,31 +40,44 @@ export default function FacilityUnavailabilityPage() {
 }
 
 function PageInner() {
+    const { t } = useTranslation([facilityAvailabilityNamespace, commonNamespace]);
     const store = useFacilityUnavailabilityStore();
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
 
     useEffect(() => {
         store.loadUnavailabilityList();
     }, []);
 
+    if (!canViewFacilityUnavailability(sessionRole)) {
+        return (
+            <AdminMain centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     return (
-        <AdminFixedMain>
+        <AdminMain>
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
                     <AdminPageCrumb
-                        title="Offline Hours"
+                        title={t("facilityHolidayListPage.title")}
                         icon={CalendarOff}
                     />
                 </AdminTitleGroup>
                 <div className="flex items-center gap-3">
                     <SearchInput
                         className="flex-1 min-w-80"
-                        placeholder="Search by reason"
+                        placeholder={t("facilityHolidayListPage.searchPlaceholder")}
                         onTextChanged={(text) => store.changeSearchQuery(text)}
                     />
-                    <CreateButton
-                        onClick={() => store.openUpsertDrawer()}
-                        text="Add Offline Hours"
-                    />
+                    {canCreateFacilityUnavailability(sessionRole) && (
+                        <CreateButton
+                            onClick={() => store.openUpsertDrawer()}
+                            text={t("facilityHolidayListPage.addAction")}
+                        />
+                    )}
                 </div>
             </AdminPageHeaderBar>
             <AdminDataTableContainer>
@@ -81,17 +98,18 @@ function PageInner() {
                         onOpenChange={(open) => {
                             if (!open) store.closeDeleteConfirmation();
                         }}
-                        title="Confirm Deletion"
-                        description="Are you sure you want to delete this offline hours entry? This action cannot be undone."
+                        title={t("facilityHolidayListPage.delete.title")}
+                        description={t("facilityHolidayListPage.delete.description")}
                         onConfirm={() => store.deleteUnavailability(deleteTransId)}
                     />);
                 }}
             </Observer>
-        </AdminFixedMain>
+        </AdminMain>
     );
 }
 
 function DateCell({ item }: { item: FacilityUnavailability }) {
+    const { t } = useTranslation([facilityAvailabilityNamespace, commonNamespace]);
     //const primaryText = formatDateRange(item.startDate, item.endDate);
     const isSameDay = isSameLocalDay(item.startDate, item.endDate);
     const primaryText = isSameDay ? formatDate(item.startDate) : `${formatDate(item.startDate)} - ${formatDate(item.endDate)}`;
@@ -99,7 +117,7 @@ function DateCell({ item }: { item: FacilityUnavailability }) {
     let secondaryText = null;
     if (item.isFullDate) {
         //const isSameDay = isSameLocalDay(item.startDate, item.endDate);
-        secondaryText = isSameDay ? "Full day" : "All days";
+        secondaryText = isSameDay ? t("facilityHolidayListTable.fullDay") : t("facilityHolidayListTable.allDays");
     } else if (item.startTime && item.endTime) {
         secondaryText = formatTimeRange(item.startTime, item.endTime);
     }
@@ -113,51 +131,65 @@ function DateCell({ item }: { item: FacilityUnavailability }) {
 
 function FacilityUnavailabilityTable() {
     const store = useFacilityUnavailabilityStore();
-    const columns = useMemo<ColumnDef<FacilityUnavailability>[]>(() => [
-        {
-            id: "unavailabilityDates",
-            headerRenderFn: () => "Offline Period",
-            cellRenderFn: (item: FacilityUnavailability) => (
-                <div className="flex flex-row gap-4 items-center">
-                    <CalendarAvatar
-                        textSizeClass="text-sm"
-                        date={item.startDate}
-                        monthClassName="text-[10px]"
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
+    const { t } = useTranslation([facilityAvailabilityNamespace, commonNamespace]);
+
+    const columns = useMemo<ColumnDef<FacilityUnavailability>[]>(() => {
+        const baseColumns: ColumnDef<FacilityUnavailability>[] = [
+            {
+                id: "unavailabilityDates",
+                headerRenderFn: () => t("facilityHolidayListTable.period"),
+                cellRenderFn: (item: FacilityUnavailability) => (
+                    <div className="flex flex-row gap-4 items-center">
+                        <CalendarAvatar
+                            textSizeClass="text-sm"
+                            date={item.startDate}
+                            monthClassName="text-[10px]"
+                        />
+                        <DateCell item={item} />
+                    </div>
+                ),
+                width: { kind: "fixed", value: 350, min: 300 },
+            },
+            {
+                id: "reason",
+                headerRenderFn: () => t("facilityHolidayListTable.reason"),
+                cellRenderFn: (item: FacilityUnavailability) => item.reason,
+                width: { kind: "flex", weight: 1, min: 250 },
+            },
+        ];
+
+        const canEdit = canEditFacilityUnavailability(sessionRole);
+        const canDelete = canDeleteFacilityUnavailability(sessionRole);
+
+        if (canEdit || canDelete) {
+            baseColumns.push({
+                id: "actions",
+                headerRenderFn: () => t("facilityHolidayListTable.actions"),
+                cellRenderFn: (item: FacilityUnavailability) => (
+                    <ActionCell
+                        actions={[
+                            ...(canEdit ? [{
+                                label: t("facilityHolidayListTable.edit"),
+                                icon: Edit,
+                                onClick: () => store.onClickEdit(item.transId)
+                            }] : []),
+                            ...(canDelete ? [{
+                                label: t("facilityHolidayListTable.delete"),
+                                icon: Trash2,
+                                onClick: () => store.onClickDelete(item.transId),
+                                variant: "destructive" as const
+                            }] : [])
+                        ]}
                     />
-                    <DateCell item={item} />
-                </div>
-            ),
-            width: { kind: "fixed", value: 350, min: 300 },
-        },
-        {
-            id: "reason",
-            headerRenderFn: () => "Reason",
-            cellRenderFn: (item: FacilityUnavailability) => item.reason,
-            width: { kind: "flex", value: 1, min: 250 },
-        },
-        {
-            id: "actions",
-            headerRenderFn: () => "Actions",
-            cellRenderFn: (item: FacilityUnavailability) => (
-                <ActionCell
-                    actions={[
-                        {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => store.onClickEdit(item.transId)
-                        },
-                        {
-                            label: "Delete",
-                            icon: Trash2,
-                            onClick: () => store.onClickDelete(item.transId),
-                            variant: "destructive"
-                        }
-                    ]}
-                />
-            ),
-            width: { kind: "fixed", value: 80, min: 80 },
-        },
-    ], []);
+                ),
+                width: { kind: "fixed", value: 80, min: 80 },
+            });
+        }
+
+        return baseColumns;
+    }, [sessionRole, store, t]);
     return (
         <>
             <DataTable
@@ -182,7 +214,7 @@ function FacilityUnavailabilityTable() {
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No offline hours scheduled"
+                        description={t("facilityHolidayListPage.empty.noData")}
                     />
                 )}
             />

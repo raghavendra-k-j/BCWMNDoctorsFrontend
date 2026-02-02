@@ -3,8 +3,10 @@ import { type ApptMeetingDetails } from "@/domain/appt/models/appt-meeting-detai
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { getMeetingParticipantForUserType, isCancellableInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { joinMeetingFullURL, joinMeetingInNewTab } from "@/features/meeting/utils";
+import { canCancelAppt, canRescheduleAppt } from "@/features/shared/permissions";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { ButtonGroup } from "@/ui/components/button-group/button-group";
 import { Button } from "@/ui/components/button/button";
@@ -51,8 +53,10 @@ export function ApptActionsView({
     onCancel,
     t
 }: ApptActionsViewProps) {
-    const canReschedule = isReschedulableInThisState(status);
-    const canCancel = isCancellableInThisState(status);
+    const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
+    const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
+    const canReschedule = isReschedulableInThisState(status) && hasReschedulePermission;
+    const canCancel = isCancellableInThisState(status) && hasCancelPermission;
     const isDoctor = actor.isStaff && actor.userId === doctorId;
     const isPatient = actor.isPatient && actor.userId === patientId;
     const isApptRelatedUser = isDoctor || isPatient;

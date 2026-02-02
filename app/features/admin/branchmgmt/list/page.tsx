@@ -3,7 +3,7 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
-import { canViewBranch } from "@/features/shared/permissions/common-permissions";
+import { canViewBranch } from "@/features/shared/permissions";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";

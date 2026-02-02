@@ -2,7 +2,7 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canEditPatient } from "@/features/shared/permission/patientmgmt";
+
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { Observer } from "mobx-react-lite";
@@ -19,7 +19,7 @@ export function PatientProfileEditView() {
     const sessionStore = useSessionStore();
     const patientDetailsStore = usePatientDetailsStore();
 
-    if (!canEditPatient(sessionStore.adminUser)) {
+    if (!patientDetailsStore.canEdit) {
         return (<AdminPageForbidden />);
     }
 

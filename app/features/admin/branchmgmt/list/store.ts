@@ -8,7 +8,7 @@ import type { QueryBranchesReq } from "@/domain/facilitymgmt/models/branch-model
 import { deactivateBranch, queryBranches } from "@/domain/facilitymgmt/services/branch-service";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { canCreateBranch, canDeactivateBranch, canEditBranch } from "@/features/shared/permissions/common-permissions";
+import { canCreateBranch, canDeactivateBranch, canEditBranch } from "@/features/shared/permissions";
 import { adminBranchCreateRoute, adminBranchEditRoute, adminFacilityBranchCreateRoute, adminFacilityBranchEditRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from '@/features/shared/utils/debounce';
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";

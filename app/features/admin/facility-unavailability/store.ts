@@ -6,6 +6,7 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { queryFacilityUnavailabilities, deleteFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import { logger } from "@/core/utils/logger";
 import { toast } from "@/ui/components/toast";
+import type { TFunction } from "i18next";
 
 export class FacilityUnavailabilityStore {
     searchQuery: string = '';
@@ -21,8 +22,10 @@ export class FacilityUnavailabilityStore {
     isDeleteInProgress: boolean = false;
 
     private debouncedLoadList: () => void;
+    private t: TFunction;
 
-    constructor() {
+    constructor(t: TFunction) {
+        this.t = t;
         makeObservable(this, {
             searchQuery: observable,
             currentPage: observable,
@@ -124,7 +127,7 @@ export class FacilityUnavailabilityStore {
                 throw result.error;
             }
 
-            toast.success("Offline hours deleted successfully");
+            toast.success(this.t("facilityHolidayListPage.delete.success"));
 
             // Close the confirmation dialog
             this.closeDeleteConfirmation();

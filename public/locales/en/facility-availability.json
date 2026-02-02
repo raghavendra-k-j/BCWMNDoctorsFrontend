@@ -1,0 +1,63 @@
+{
+  "facilityHolidayListPage": {
+    "title": "Facility Holidays",
+    "searchPlaceholder": "Search by reason",
+    "addAction": "Add Facility Holiday",
+    "empty": {
+      "noData": "No facility holidays scheduled"
+    },
+    "delete": {
+      "title": "Confirm Deletion",
+      "description": "Are you sure you want to delete this facility holiday? This action cannot be undone.",
+      "success": "Facility holiday deleted successfully"
+    }
+  },
+  "facilityHolidayListTable": {
+    "period": "Holiday Period",
+    "reason": "Reason",
+    "actions": "Actions",
+    "fullDay": "Full day",
+    "allDays": "All days",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "facilityHolidayUpsert": {
+    "addTitle": "Add Facility Holiday",
+    "editTitle": "Edit Facility Holiday",
+    "description": "Teleconsultation slots will not be generated during this time.",
+    "cancel": "Cancel",
+    "save": "Save Changes",
+    "add": "Add Facility Holiday",
+    "success": "Saved successfully",
+    "validationError": "Please fix the errors in the form"
+  },
+  "facilityHolidayFields": {
+    "reason": {
+      "label": "Reason for Holiday",
+      "placeholder": "Enter reason (e.g., National Day, Maintenance)"
+    },
+    "fromDate": {
+      "label": "From Date",
+      "placeholder": "Select start date"
+    },
+    "toDate": {
+      "label": "To Date",
+      "placeholder": "Select end date"
+    },
+    "dateType": {
+      "fullDay": "Full day",
+      "allDays": "All days",
+      "custom": "Specific hours"
+    },
+    "startTime": {
+      "label": "From Time"
+    },
+    "endTime": {
+      "label": "To Time"
+    },
+    "notes": {
+      "label": "Additional Notes (Optional)",
+      "placeholder": "Add any additional information"
+    }
+  }
+}

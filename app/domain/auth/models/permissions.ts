@@ -1,29 +1,62 @@
 export class Permissions {
 
     //#region Patient Management Permissions
+    //Code Review: COMPLETED
     static readonly PATIENT_VIEW = 'patient_view';
     static readonly PATIENT_CREATE = 'patient_create';
     static readonly PATIENT_EDIT = 'patient_edit';
     static readonly PATIENT_DEACTIVATE = 'patient_deactivate';
-    static readonly PATIENT_RECORD_MANAGE = 'patient_record_manage';
+    //#endregion
+
+    //#region Pregnancy Management Permissions
+    static readonly PATIENT_PREGNANCY_VIEW = 'patient_pregnancy_view';
+    static readonly PATIENT_PREGNANCY_CREATE = 'patient_pregnancy_create';
+    static readonly PATIENT_PREGNANCY_EDIT = 'patient_pregnancy_edit';
+    //#endregion
+
+    //#region Gynae Visit Management Permissions
+    static readonly GYNAE_VISIT_VIEW = 'gynae_visit_view';
+    static readonly GYNAE_VISIT_CREATE = 'gynae_visit_create';
+    static readonly GYNAE_VISIT_EDIT = 'gynae_visit_edit';
+    static readonly GYNAE_VISIT_PRINT = 'gynae_visit_print';
+    //#endregion
+    
+
+    //#region Patient Medical Record Permissions
+    static readonly PATIENT_MEDICAL_RECORD_VIEW = 'patient_medical_record_view';
+    static readonly PATIENT_MEDICAL_RECORD_CREATE = 'patient_medical_record_create';
+    static readonly PATIENT_MEDICAL_RECORD_EDIT = 'patient_medical_record_edit';
+    static readonly PATIENT_MEDICAL_RECORD_DELETE = 'patient_medical_record_delete';
     //#endregion
 
     //#region Online Appointments Permissions
+    //Code Review: COMPLETED
     static readonly ONLINE_APPOINTMENTS_VIEW = 'online_appointments_view';
     static readonly ONLINE_APPOINTMENTS_CREATE = 'online_appointments_create';
-    static readonly ONLINE_APPOINTMENTS_EDIT = 'online_appointments_edit';
     static readonly ONLINE_APPOINTMENTS_RESCHEDULE = 'online_appointments_reschedule';
     static readonly ONLINE_APPOINTMENTS_CANCEL = 'online_appointments_cancel';
+    static readonly ONLINE_APPOINTMENTS_COMPLETE = 'online_appointments_complete';
     //#endregion
 
     //#region Staff Management Permissions
+    //Code Review: COMPLETED
     static readonly STAFF_VIEW = 'staff_view';
     static readonly STAFF_CREATE = 'staff_create';
     static readonly STAFF_EDIT = 'staff_edit';
     static readonly STAFF_DEACTIVATE = 'staff_deactivate';
     //#endregion
 
+    //#region Doctor Availability Permissions
+    static readonly DOCTOR_AVAILABILITY_VIEW = 'doctor_availability_view';
+    static readonly DOCTOR_AVAILABILITY_CREATE = 'doctor_availability_create';
+    static readonly DOCTOR_UNAVAILABILITY_VIEW = 'doctor_unavailability_view';
+    static readonly DOCTOR_UNAVAILABILITY_CREATE = 'doctor_unavailability_create';
+    static readonly DOCTOR_UNAVAILABILITY_EDIT = 'doctor_unavailability_edit';
+    static readonly DOCTOR_UNAVAILABILITY_DELETE = 'doctor_unavailability_delete';
+    //#endregion
+
     //#region Role Management Permissions
+    //Code Review: COMPLETED
     static readonly ROLE_VIEW = 'role_view';
     static readonly ROLE_CREATE = 'role_create';
     static readonly ROLE_EDIT = 'role_edit';
@@ -31,10 +64,12 @@ export class Permissions {
     //#endregion
 
     //#region Facility Settings Permissions
+    //Code Review: COMPLETED
     static readonly FACILITY_SETTINGS_EDIT = 'facility_settings_edit';
     //#endregion
 
     //#region Facility Unavailability Permissions
+    //Code Review: COMPLETED
     static readonly FACILITY_HOLIDAY_VIEW = 'facility_holiday_view';
     static readonly FACILITY_HOLIDAY_CREATE = 'facility_holiday_create';
     static readonly FACILITY_HOLIDAY_EDIT = 'facility_holiday_edit';
@@ -42,6 +77,7 @@ export class Permissions {
     //#endregion
 
     //#region Branch Permissions
+    //Code Review: COMPLETED
     static readonly BRANCH_VIEW = 'branch_view';
     static readonly BRANCH_CREATE = 'branch_create';
     static readonly BRANCH_EDIT = 'branch_edit';
@@ -49,9 +85,12 @@ export class Permissions {
     //#endregion
 
     //#region Master Data - Medical History Permissions
+    //Code Review: COMPLETED
     static readonly MASTER_DATA_MEDICAL_HISTORY_VIEW = 'master_data_medical_history_view';
     static readonly MASTER_DATA_MEDICAL_HISTORY_CREATE = 'master_data_medical_history_create';
     static readonly MASTER_DATA_MEDICAL_HISTORY_EDIT = 'master_data_medical_history_edit';
     static readonly MASTER_DATA_MEDICAL_HISTORY_DELETE = 'master_data_medical_history_delete';
     //#endregion
+
+   
 }
