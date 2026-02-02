@@ -11,7 +11,6 @@ import {
     DetailPanelSeparator,
     DetailPanelTitle,
 } from "@/features/shared/components/card/detail-panel-card";
-import { canEditStaff } from "@/features/shared/permission/staffmgmt";
 import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -20,6 +19,7 @@ import { ReadMore } from "@/ui/components/readmore";
 import { Download, ExternalLink, Eye, FileText } from "lucide-react";
 import { useStaffDetailsStore } from "../details/context";
 import { useStaffProfileStore } from "./store";
+import { canEditStaff } from "@/features/shared/permissions";
 
 export function StaffProfileReadView() {
     const store = useStaffDetailsStore();
@@ -69,7 +69,7 @@ function BasicInformationView() {
                 <div className="@container/basic_fields flex-1 min-w-0 flex flex-col gap-6">
 
                     <div className="flex justify-end">
-                        {canEditStaff(staffDetailsStore.actor) && (
+                        {canEditStaff(staffDetailsStore.actor.sessionRole) && (
                             <Button variant="outline" size="sm" onClick={() => store.enterEditMode()}>
                                 {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
                             </Button>

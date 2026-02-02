@@ -19,7 +19,6 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
-import { canManagePatientRecords } from "@/features/shared/permission/patientmgmt";
 import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";

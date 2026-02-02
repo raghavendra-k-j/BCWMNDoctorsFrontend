@@ -1,17 +1,18 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
+import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { canEditFacilitySettings } from "@/features/shared/permission/facilitymgmt";
+import { canEditFacilitySettings } from "@/features/shared/permissions";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
+import { serverFileUrl } from "@/infra/api/server-file";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -25,7 +26,6 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FacilitySettingsContext, FacilitySettingsStore, useFacilitySettingsStore } from "./store";
-import { serverFileUrl } from "@/infra/api/server-file";
 
 //region Main Page Component
 export default function FacilitySettingsPage() {
@@ -38,7 +38,7 @@ export default function FacilitySettingsPage() {
             t: t
         });
     }
-    if (!canEditFacilitySettings(sessionStore.adminUser)) {
+    if (!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
         return (<AdminPageForbidden />);
     }
     const store = storeRef.current;

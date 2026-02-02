@@ -4,7 +4,7 @@ import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/fe
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { canEditStaff } from "@/features/shared/permission/staffmgmt";
+import { canEditStaff } from "@/features/shared/permissions";
 import { baseNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
@@ -38,7 +38,7 @@ export function StaffProfileEditView() {
     }, [upsertStore]);
 
 
-    if (!canEditStaff(sessionStore.adminUser)) {
+    if (!canEditStaff(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
                 <AdminPageForbidden />
