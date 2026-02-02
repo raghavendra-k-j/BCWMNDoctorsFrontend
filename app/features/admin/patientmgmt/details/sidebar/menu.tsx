@@ -3,7 +3,6 @@ import {
     adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
     adminPatientDetailsCurrentPregnancyRoute,
-    adminPatientDetailsGynecOverviewRoute,
     adminPatientDetailsGynecologyRecordsRoute,
     adminPatientDetailsInvestigationsRoute,
     adminPatientDetailsMedicalHistoryRoute,
@@ -18,13 +17,13 @@ import {
     Baby,
     CalendarDays,
     ChevronDown,
-    ChevronRight,
     ClipboardList,
     LayoutDashboard,
     MousePointerClick,
     User,
     type LucideIcon
 } from "lucide-react";
+import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { usePatientDetailsStore } from "../context";
@@ -101,17 +100,12 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
         });
     }
 
-    // Add Gynaecological Visits group
     baseMenuItems.push({
-        type: "group",
+        type: "item",
         label: t("patientDetailsMenu.gynaecologicalVisits"),
         icon: ClipboardList,
-        colorVariant: "gynac",
-        defaultOpen: true,
-        children: [
-            { label: t("patientDetailsMenu.gynaecOverview"), route: adminPatientDetailsGynecOverviewRoute },
-            { label: t("patientDetailsMenu.gynaecHistory"), route: adminPatientDetailsGynecologyRecordsRoute }
-        ]
+        route: adminPatientDetailsGynecologyRecordsRoute,
+        colorVariant: "gynac"
     });
 
     // Add ANC/PNC Visits group only when patient has an active pregnancy
@@ -128,8 +122,8 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
                 { label: t("patientDetailsMenu.medicalHistory"), route: adminPatientDetailsMedicalHistoryRoute },
                 { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
                 { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute },
-                { label: t("patientDetailsMenu.medicalRecord"), route: adminPatientLabRecordsRoute} 
-        ]
+                { label: t("patientDetailsMenu.medicalRecord"), route: adminPatientLabRecordsRoute }
+            ]
         });
     }
 
@@ -152,42 +146,44 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
 
 export function PatientMenu() {
     const store = usePatientDetailsStore();
-    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy);
-    
+
     return (
         <div className="p-2 bg-surface flex flex-col">
-            <div 
+            <div
                 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1"
             >
                 {store.t("patientDetailsMenu.sectionTitle")}
             </div>
-            <nav className="flex flex-col gap-1">
-                {menuConfig.map((entry, index) => {
-                    if (entry.type === "item") {
-                        return (
-                            <MenuItem 
-                                key={index}
-                                label={entry.label}
-                                icon={entry.icon}
-                                route={patientDetailsTabRoute(entry.route, store.patientId)}
-                                colorVariant={entry.colorVariant}
-                            />
-                        );
-                    } else {
-                        return (
-                            <MenuGroupComponent
-                                key={index}
-                                label={entry.label}
-                                icon={entry.icon}
-                                colorVariant={entry.colorVariant}
-                                defaultOpen={entry.defaultOpen}
-                                children={entry.children}
-                                patientId={store.patientId}
-                            />
-                        );
-                    }
-                })}
-            </nav>
+            <Observer>
+                {() => {
+                    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy);
+                    return (<nav className="flex flex-col gap-1">
+                        {menuConfig.map((entry, index) => {
+                            if (entry.type === "item") {
+                                return (
+                                    <MenuItem
+                                        key={index}
+                                        label={entry.label}
+                                        icon={entry.icon}
+                                        route={patientDetailsTabRoute(entry.route, store.patientId)}
+                                        colorVariant={entry.colorVariant} />
+                                );
+                            } else {
+                                return (
+                                    <MenuGroupComponent
+                                        key={index}
+                                        label={entry.label}
+                                        icon={entry.icon}
+                                        colorVariant={entry.colorVariant}
+                                        defaultOpen={entry.defaultOpen}
+                                        children={entry.children}
+                                        patientId={store.patientId} />
+                                );
+                            }
+                        })}
+                    </nav>);
+                }}
+            </Observer>
         </div>
     );
 }
@@ -204,10 +200,10 @@ interface MenuItemProps {
     colorVariant: MenuColorVariant;
 }
 
-function MenuItem({ 
-    label, 
-    icon: Icon, 
-    route, 
+function MenuItem({
+    label,
+    icon: Icon,
+    route,
     colorVariant
 }: MenuItemProps) {
     const location = useLocation();
@@ -246,9 +242,9 @@ interface MenuGroupComponentProps {
     patientId: string;
 }
 
-function MenuGroupComponent({ 
-    label, 
-    icon: Icon, 
+function MenuGroupComponent({
+    label,
+    icon: Icon,
     colorVariant,
     defaultOpen,
     children,
@@ -272,7 +268,7 @@ function MenuGroupComponent({
                 <span className="ps-menu-item__label">
                     {label}
                 </span>
-                <ChevronDown 
+                <ChevronDown
                     className={cn(
                         "w-3.5 h-3.5 text-gray-400 transition-transform duration-200",
                         isOpen && "rotate-180"

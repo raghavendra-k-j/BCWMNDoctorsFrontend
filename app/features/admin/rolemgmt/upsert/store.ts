@@ -4,7 +4,7 @@ import type { PermissionGroup } from "@/domain/common/models/permission";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { RoleDetails, RoleUpsertReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import { getAllPermissionGroups, getRoleById, upsertRole } from "@/domain/usermgmt/services/roles-services";
-import { toast } from "@/ui/components/toast";
+import { errorToast, successToast, toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -31,9 +31,9 @@ export enum RoleUpsertMode {
 }
 
 type RoleUpsertStoreProps = {
-    roleId: number | null;
+    roleId: string | null;
     onClose: () => void;
-    onSave: (id: number) => void;
+    onSave: (id: string) => void;
     mode: RoleUpsertMode;
 }
 //endregion
@@ -43,9 +43,9 @@ type RoleUpsertStoreProps = {
 export class RoleUpsertStore {
 
     // Props
-    readonly roleId: number | null;
+    readonly roleId: string | null;
     readonly onClose: () => void;
-    readonly onSave: (id: number) => void;
+    readonly onSave: (id: string) => void;
     readonly mode: RoleUpsertMode;
 
     // Sub-stores
@@ -58,7 +58,7 @@ export class RoleUpsertStore {
 
     // State
     initLoadState: DataState<undefined> = DataState.init();
-    saveState: DataState<number> = DataState.init();
+    saveState: DataState<string> = DataState.init();
     permissionsLoadState: DataState<undefined> = DataState.init();
 
     constructor({ roleId, onClose, onSave, mode }: RoleUpsertStoreProps) {
@@ -164,12 +164,12 @@ export class RoleUpsertStore {
     validateForm(): boolean {
         const isFormValid = this.formStore.form.validateForm();
         if (!isFormValid) {
-            toast.error("Please correct the errors in the form.");
+            errorToast("Please correct the errors in the form.");
             return false;
         }
         const isPermissionsValid = this.permissionsStore.selectedPermissionIds.size > 0;
         if (!isPermissionsValid) {
-            toast.error("Please select at least one permission.");
+            errorToast("Please select at least one permission.");
             return false;
         }
         return true;
@@ -201,13 +201,13 @@ export class RoleUpsertStore {
             this.onSave(upsertResult);
 
             const successMessage = this.isUpdateMode ? "Role updated successfully." : "Role created successfully.";
-            toast.success(successMessage);
+            successToast(successMessage);
         }
         catch (error) {
             logger.error("Failed to save role details", error);
             const appError = toAppError(error);
             this.saveState = DataState.error(appError);
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description
             });
         }

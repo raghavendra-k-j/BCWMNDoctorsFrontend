@@ -14,7 +14,7 @@ import { AdminFixedMain } from "@/features/shared/components/admin-containers/ad
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
-import { allFacilities, facilitySettings } from "@/features/shared/routes/admin-routes";
+import { adminAllFacilitiesRoute, facilitySettings } from "@/features/shared/routes/admin-routes";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { useNavigate } from "react-router";
 
@@ -62,7 +62,7 @@ export default function FacilityViewPage() {
                                         <AdminPageCrumb
                                             title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
                                             variant="inactive"
-                                            to={allFacilities}
+                                            to={adminAllFacilitiesRoute}
                                         />
                                         <AdminPageCrumbSeparator />
                                         <AdminPageCrumb 

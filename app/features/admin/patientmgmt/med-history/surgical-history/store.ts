@@ -1,8 +1,8 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
-import { 
-    SurgicalHistoryService, 
+import {
+    SurgicalHistoryService,
     type MedicalHistoryMasterItem,
     type MedicalHistoryDataPayload,
     type MedicalHistoryDataItem
@@ -39,15 +39,15 @@ export class SurgicalHistoryStore {
     duplicateError: string = "";
     isLoading: boolean = false;
     loadError: string | null = null;
-    
-    patientId: number = 0;
+
+    patientId: string | number = ""; // ✅ Changed to string | number with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
     visitType: string = 'Surg';
-    
+
     editingRecordId: string | null = null;
-    
+
     private noSurgicalHistoryEntry: MedicalHistoryMasterItem | null = null;
 
     constructor() {
@@ -136,7 +136,7 @@ export class SurgicalHistoryStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
+        if (!this.patientId || this.patientId === "") {
             logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
             return;
         }
@@ -144,26 +144,25 @@ export class SurgicalHistoryStore {
         runInAction(() => {
             this.isLoading = true;
         });
-
         const result = await SurgicalHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
 
         runInAction(() => {
             if (result.isData()) {
                 const patientData = result.getData();
-                
+
                 if (patientData.length > 0) {
                     const recordsMap = new Map<number, any[]>();
-                    
+
                     patientData.forEach(item => {
                         if (!recordsMap.has(item.medicalHistoryDataId)) {
                             recordsMap.set(item.medicalHistoryDataId, []);
                         }
                         recordsMap.get(item.medicalHistoryDataId)!.push(item);
                     });
-                    
+
                     this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
                         const firstItem = items[0];
-                        
+
                         return {
                             id: id.toString(),
                             date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
@@ -194,7 +193,7 @@ export class SurgicalHistoryStore {
                                 })
                         };
                     });
-                    
+
                     logger.info("[SurgicalHistoryStore] Loaded patient data from backend:", this.savedRecords.length, "records");
                 } else {
                     logger.info("[SurgicalHistoryStore] No patient data found in backend");
@@ -210,7 +209,7 @@ export class SurgicalHistoryStore {
     loadRecordForEditing(record: SavedSurgicalHistory) {
         this.editingRecordId = record.id;
         this.hasSurgicalHistory = record.hasSurgicalHistory;
-        
+
         this.surgeries.forEach(surgery => {
             if (surgery.type === "multi") {
                 surgery.selectedOption = [];
@@ -228,7 +227,7 @@ export class SurgicalHistoryStore {
             const surgeryIndex = this.surgeries.findIndex(
                 s => s.medicalHistoryMasterId === savedSurgery.medicalHistoryMasterId
             );
-            
+
             if (surgeryIndex !== -1) {
                 this.surgeries[surgeryIndex] = { ...savedSurgery };
             } else {
@@ -237,13 +236,13 @@ export class SurgicalHistoryStore {
         });
 
         this.activeTab = "ADD";
-        
+
         logger.debug("[SurgicalHistoryStore] Loaded record for editing:", record.id);
     }
 
     setHasSurgicalHistory(value: boolean) {
         this.hasSurgicalHistory = value;
-        
+
         if (value === false) {
             this.surgeries.forEach(surgery => {
                 if (surgery.type === "multi") {
@@ -257,7 +256,7 @@ export class SurgicalHistoryStore {
                 surgery.planOfManagement = "";
                 surgery.medicalHistoryDataId = undefined;
             });
-            
+
             this.newSurgeryName = "";
             this.duplicateError = "";
         }
@@ -266,7 +265,7 @@ export class SurgicalHistoryStore {
     updateSurgeryOption(index: number, option: string | string[]) {
         const surgery = this.surgeries[index];
         surgery.selectedOption = option;
-        
+
         const isEmpty = (() => {
             if (Array.isArray(option)) {
                 return option.length === 0;
@@ -274,7 +273,7 @@ export class SurgicalHistoryStore {
             const value = option.toLowerCase();
             return value === "" || value === "no";
         })();
-        
+
         if (isEmpty) {
             surgery.notes = "";
             surgery.risk = "No";
@@ -320,7 +319,7 @@ export class SurgicalHistoryStore {
             }
 
             const isEditing = this.editingRecordId !== null;
-            
+
             // ✅ Build backend payload
             const backendPayload: MedicalHistoryDataPayload[] = activeSurgeries.map(s => {
                 const selectedOptionStr = Array.isArray(s.selectedOption)
@@ -386,13 +385,13 @@ export class SurgicalHistoryStore {
                 this.loadError = null;
                 this.editingRecordId = null;
             });
-            
+
             // ✅ Map API response to savedRecords
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
                 const mappedSurgeries: SurgeryEntry[] = saveResponse
                     .map((responseItem: any, index: number) => {
                         const originalSurgery = activeSurgeries[index];
-                        
+
                         if (!originalSurgery) {
                             return null;
                         }
@@ -412,7 +411,7 @@ export class SurgicalHistoryStore {
                         };
                     })
                     .filter((item): item is SurgeryEntry => item !== null);
-                
+
                 if (mappedSurgeries.length > 0) {
                     const savedRecord: SavedSurgicalHistory = {
                         id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
@@ -420,7 +419,7 @@ export class SurgicalHistoryStore {
                         hasSurgicalHistory: true,
                         surgeries: mappedSurgeries
                     };
-                    
+
                     runInAction(() => {
                         if (isEditing && this.editingRecordId) {
                             const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
@@ -435,7 +434,7 @@ export class SurgicalHistoryStore {
                     });
                 }
             }
-            
+
             // ✅ Reset form
             runInAction(() => {
                 this.surgeries.forEach(surgery => {
@@ -450,15 +449,15 @@ export class SurgicalHistoryStore {
                     surgery.planOfManagement = "";
                     surgery.medicalHistoryDataId = undefined;
                 });
-                
+
                 this.newSurgeryName = "";
                 this.duplicateError = "";
                 this.editingRecordId = null;
                 this.hasSurgicalHistory = null;
-                
+
                 this.setActiveTab("LIST");
             });
-            
+
             return true;
 
         } catch (error) {
@@ -488,7 +487,7 @@ export class SurgicalHistoryStore {
                 surgery.planOfManagement = "";
                 surgery.medicalHistoryDataId = undefined;
             });
-            
+
             this.newSurgeryName = "";
             this.duplicateError = "";
             this.editingRecordId = null;
@@ -584,7 +583,7 @@ Return ONLY a valid JSON object with this structure:
 
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[SurgicalHistoryStore] Received transcription data:", data);
-        
+
         const surgeries = data.surgeries as JsonObject | undefined;
         if (!surgeries || typeof surgeries !== 'object') {
             logger.warn("[SurgicalHistoryStore] No surgeries found in transcription data");
@@ -600,7 +599,7 @@ Return ONLY a valid JSON object with this structure:
                 const surgeryIndex = this.surgeries.findIndex(
                     s => s.surgery.toLowerCase() === surgeryName.toLowerCase()
                 );
-                
+
                 if (surgeryIndex === -1) {
                     logger.warn(`[SurgicalHistoryStore] Unknown surgery: ${surgeryName}`);
                     continue;
@@ -633,8 +632,8 @@ Return ONLY a valid JSON object with this structure:
     }
 
     async mount(
-        patientId: number, 
-        facilityId: number = 1, 
+        patientId: string | number,
+        facilityId: number = 1,
         branchId: number = 0,
         visitId: number = 1,
         visitType: string = 'Surg'
@@ -644,8 +643,11 @@ Return ONLY a valid JSON object with this structure:
         this.branchId = branchId;
         this.visitId = visitId;
         this.visitType = visitType;
-        
-        await this.loadMasterData();
+
+        // Only load master data if not already loaded (preserves state for cached stores e.g. Gynae mode)
+        if (this.surgeries.length === 0) {
+            await this.loadMasterData();
+        }
     }
 
     unmount() {

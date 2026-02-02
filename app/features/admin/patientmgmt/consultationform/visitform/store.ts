@@ -1,0 +1,116 @@
+import { FieldsController } from "@/ui/forms/fields-controller";
+import { FieldState } from "@/ui/forms/field-state";
+import { makeAutoObservable } from "mobx";
+import type { SessionStore } from "@/features/session/store";
+import { composeRules } from "@/core/validation/validator";
+import {
+    buildVisitNumberValidator,
+    buildVisitTypeValidator,
+    buildSeenByValidator,
+    buildRisksconsultValidator,
+    buildChiefComplaintsValidator,
+    buildSymptomsValidator,
+    buildDiagnosisValidator,
+    buildPlanOfManagementValidator,
+    buildPrescriptionsValidator,
+    buildDoctorNotesValidator,
+} from "@/domain/validation/consultform-validation";
+import type { ConsultationRecord } from "../model";
+
+export class VisitFormStore {
+    visitNumber!: FieldState<string>;
+    visitType!: FieldState<string>;
+    seenBy!: FieldState<string>;
+    chiefComplaints!: FieldState<string>;
+    symptoms!: FieldState<string>;
+    diagnosis!: FieldState<string>;
+    risks!: FieldState<string>;
+    planOfManagement!: FieldState<string>;
+    doctorNotes!: FieldState<string>;
+    visibleToPatient!: FieldState<boolean>;
+    prescriptions!: FieldState<string>; // This was in the main list in store.ts, seems relevant to visit as "Prescriptions" text field, distinct from the list? Checking store.ts... yes line 88.
+
+    constructor(private form: FieldsController, private sessionStore: SessionStore) {
+        makeAutoObservable(this);
+        this.initFields();
+    }
+
+    private initFields() {
+        this.visitNumber = this.form.field<string>("visitNumber", "", {
+            validator: buildVisitNumberValidator({ label: "Visit Number" })
+        });
+
+        this.visitType = this.form.field<string>("visitType", "", {
+            validator: buildVisitTypeValidator({ label: "Visit Type" })
+        });
+
+        this.seenBy = this.form.field<string>("seenBy", "", {
+            validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
+        });
+
+        this.chiefComplaints = this.form.field<string>("chiefComplaints", "", {
+            validator: buildChiefComplaintsValidator({ label: "Chief Complaints" })
+        });
+
+        this.symptoms = this.form.field<string>("symptoms", "", {
+            validator: buildSymptomsValidator({ label: "Symptoms" })
+        });
+
+        this.diagnosis = this.form.field<string>("diagnosis", "", {
+            validator: buildDiagnosisValidator({ label: "Diagnosis" })
+        });
+
+        this.risks = this.form.field<string>("risks", "", {
+            validator: buildRisksconsultValidator({ label: "Risks" })
+        });
+
+        this.planOfManagement = this.form.field<string>("planOfManagement", "", {
+            validator: buildPlanOfManagementValidator({ label: "Plan of Management" })
+        });
+
+        // Keeping prescriptions text field just in case, though the main UI uses the list now. 
+        // It was present in the original store.ts initFields (line 251).
+        this.prescriptions = this.form.field<string>("prescriptions", "", {
+            validator: buildPrescriptionsValidator({ label: "Prescriptions" })
+        });
+
+        this.doctorNotes = this.form.field<string>("doctorNotes", "", {
+            validator: buildDoctorNotesValidator({ label: "Doctor Notes" })
+        });
+
+        this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
+            validator: composeRules<boolean>([])
+        });
+    }
+
+    populate(consultation: ConsultationRecord) {
+        this.visitNumber.set(consultation.visitId?.toString() || "");
+        this.visitType.set(consultation.visitCategory || "");
+        this.seenBy.set(consultation.doctorName || "");
+        this.chiefComplaints.set(consultation.complaints || "");
+        this.symptoms.set(consultation.symptoms || "");
+        this.diagnosis.set(consultation.diagnosis || "");
+        this.risks.set(consultation.risks || "");
+        this.planOfManagement.set(consultation.planOfManagement || "");
+        this.doctorNotes.set(consultation.doctorPrivateNotes || "");
+        // Prescriptions text field is usually not populated if using the list, but if there's a field on record:
+        // ConsultationRecord doesn't seem to have a flat prescriptions string based on populateForm in store.ts
+        // store.ts line 762: this.prescriptions.set(""); in resetForm. 
+        // It is NOT populated in populateForm line 693... wait. 
+        // It seems missing from populateForm. I will keep it empty for now or matches implementation.
+    }
+
+    reset() {
+        this.visitNumber.set("");
+        this.visitType.set("");
+        this.seenBy.set(this.sessionStore.adminUser.fullName);
+        this.chiefComplaints.set("");
+        this.symptoms.set("");
+        this.diagnosis.set("");
+        this.risks.set("");
+        this.planOfManagement.set("");
+        this.prescriptions.set("");
+        this.doctorNotes.set("");
+        this.visibleToPatient.set(false);
+    }
+}

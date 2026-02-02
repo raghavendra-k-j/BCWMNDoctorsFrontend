@@ -23,7 +23,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { FacilityCreateContext, FacilityCreateStore, useFacilityCreateStore } from "./store";
-import { allFacilities, branchList } from "@/features/shared/routes/admin-routes";
+import { adminSuperAdminBranchListRoute } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityCreatePage() {
   const sessionStore = useSessionStore();
@@ -51,7 +51,7 @@ export default function FacilityCreatePage() {
             <AdminPageCrumb
               title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
               variant="inactive"
-              to={branchList(facilityId!)}
+              to={adminSuperAdminBranchListRoute.replace(':facilityId', facilityId!)}
               icon={Building2}
             />
             <AdminPageCrumbSeparator />
@@ -66,7 +66,7 @@ export default function FacilityCreatePage() {
                 onClick={async () => {
                   await store.create();
                   if (store.saveState.isLoaded) {
-                    navigate(branchList(facilityId!));
+                    navigate(adminSuperAdminBranchListRoute.replace(':facilityId', facilityId!));
                   }
                 }}
                 loading={store.saveState.isLoading}

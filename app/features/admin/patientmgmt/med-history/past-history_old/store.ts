@@ -1,8 +1,8 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
-import { 
-    PastHistoryService, 
+import {
+    PastHistoryService,
     type MedicalHistoryMasterItem,
     type MedicalHistoryDataPayload,
     type MedicalHistoryDataItem
@@ -40,16 +40,17 @@ export class PastHistoryStore {
     duplicateError: string = "";
     isLoading: boolean = false;
     loadError: string | null = null;
-    
-    patientId: number = 0;
+
+    patientId: string | number = ""; // ✅ Changed to string | number with empty default
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
     visitType: string = 'Past';
-    
+
     editingRecordId: string | null = null;
-    
+
     private noPastHistoryEntry: MedicalHistoryMasterItem | null = null;
+
 
     constructor() {
         makeObservable(this, {
@@ -152,7 +153,7 @@ export class PastHistoryStore {
     }
 
     async loadPatientData() {
-        if (this.patientId === 0) {
+        if (!this.patientId || this.patientId === "") {
             logger.warn("[PastHistoryStore] Cannot load patient data: invalid patientId");
             return;
         }
@@ -166,20 +167,20 @@ export class PastHistoryStore {
         runInAction(() => {
             if (result.isData()) {
                 const patientData = result.getData();
-                
+
                 if (patientData.length > 0) {
                     const recordsMap = new Map<number, any[]>();
-                    
+
                     patientData.forEach(item => {
                         if (!recordsMap.has(item.medicalHistoryDataId)) {
                             recordsMap.set(item.medicalHistoryDataId, []);
                         }
                         recordsMap.get(item.medicalHistoryDataId)!.push(item);
                     });
-                    
+
                     this.savedRecords = Array.from(recordsMap.entries()).map(([id, items]) => {
                         const firstItem = items[0];
-                        
+
                         return {
                             id: id.toString(),
                             date: new Date(firstItem.updatedAt || firstItem.createdAt || new Date()),
@@ -211,7 +212,7 @@ export class PastHistoryStore {
                                 })
                         };
                     });
-                    
+
                     logger.info("[PastHistoryStore] Loaded patient data from backend:", this.savedRecords.length, "records");
                 } else {
                     logger.info("[PastHistoryStore] No patient data found in backend");
@@ -227,7 +228,7 @@ export class PastHistoryStore {
     loadRecordForEditing(record: SavedPastHistory) {
         this.editingRecordId = record.id;
         this.hasPastHistory = record.hasPastHistory;
-        
+
         // Reset all diseases to default first
         this.diseases.forEach(disease => {
             const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
@@ -244,7 +245,7 @@ export class PastHistoryStore {
             const diseaseIndex = this.diseases.findIndex(
                 d => d.medicalHistoryMasterId === savedDisease.medicalHistoryMasterId
             );
-            
+
             if (diseaseIndex !== -1) {
                 this.diseases[diseaseIndex] = { ...savedDisease };
             } else {
@@ -254,13 +255,13 @@ export class PastHistoryStore {
         });
 
         this.activeTab = "ADD";
-        
+
         logger.debug("[PastHistoryStore] Loaded record for editing:", record.id);
     }
 
     setHasPastHistory(value: boolean) {
         this.hasPastHistory = value;
-        
+
         // If user clicks "No", reset all form fields
         if (value === false) {
             this.diseases.forEach(disease => {
@@ -272,7 +273,7 @@ export class PastHistoryStore {
                 disease.planOfManagement = "";
                 disease.medicalHistoryDataId = undefined;
             });
-            
+
             this.newDiseaseName = "";
             this.duplicateError = "";
         }
@@ -281,13 +282,13 @@ export class PastHistoryStore {
     updateDiseaseOption(index: number, option: string | string[]) {
         const disease = this.diseases[index];
         if (!disease) return;
-        
+
         disease.selectedOption = option;
-        
-        const isEmpty = Array.isArray(option) 
-            ? option.length === 0 
+
+        const isEmpty = Array.isArray(option)
+            ? option.length === 0
             : (option === "" || option === "No");
-        
+
         if (isEmpty) {
             disease.since = "";
             disease.notes = "";
@@ -344,7 +345,7 @@ export class PastHistoryStore {
             }
 
             const isEditing = this.editingRecordId !== null;
-            
+
             const backendPayload: MedicalHistoryDataPayload[] = activeDiseases.map(d => {
                 const selectedOptionStr = Array.isArray(d.selectedOption)
                     ? d.selectedOption.join(", ")
@@ -407,12 +408,12 @@ export class PastHistoryStore {
                 this.loadError = null;
                 this.editingRecordId = null;
             });
-            
+
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
                 const mappedDiseases: DiseaseEntry[] = saveResponse
                     .map((responseItem: any, index: number) => {
                         const originalDisease = activeDiseases[index];
-                        
+
                         if (!originalDisease) {
                             return null;
                         }
@@ -433,7 +434,7 @@ export class PastHistoryStore {
                         };
                     })
                     .filter((item): item is DiseaseEntry => item !== null);
-                
+
                 if (mappedDiseases.length > 0) {
                     const savedRecord: SavedPastHistory = {
                         id: saveResponse[0].medicalHistoryDataId?.toString() || Date.now().toString(),
@@ -441,7 +442,7 @@ export class PastHistoryStore {
                         hasPastHistory: true,
                         diseases: mappedDiseases
                     };
-                    
+
                     runInAction(() => {
                         if (isEditing && this.editingRecordId) {
                             const recordIndex = this.savedRecords.findIndex(r => r.id === this.editingRecordId);
@@ -456,7 +457,7 @@ export class PastHistoryStore {
                     });
                 }
             }
-            
+
             runInAction(() => {
                 this.diseases.forEach(disease => {
                     const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
@@ -467,15 +468,15 @@ export class PastHistoryStore {
                     disease.planOfManagement = "";
                     disease.medicalHistoryDataId = undefined;
                 });
-                
+
                 this.newDiseaseName = "";
                 this.duplicateError = "";
                 this.editingRecordId = null;
                 this.hasPastHistory = null;
-                
+
                 this.setActiveTab("LIST");
             });
-            
+
             return true;
 
         } catch (error) {
@@ -502,7 +503,7 @@ export class PastHistoryStore {
                 disease.planOfManagement = "";
                 disease.medicalHistoryDataId = undefined;
             });
-            
+
             this.newDiseaseName = "";
             this.duplicateError = "";
             this.editingRecordId = null;
@@ -605,7 +606,7 @@ Only include diseases that are mentioned. Use empty strings for missing optional
 
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[PastHistoryStore] Received transcription data:", data);
-        
+
         const diseases = data.diseases as JsonObject | undefined;
         if (!diseases || typeof diseases !== 'object') {
             logger.warn("[PastHistoryStore] No diseases found in transcription data");
@@ -621,7 +622,7 @@ Only include diseases that are mentioned. Use empty strings for missing optional
                 const diseaseIndex = this.diseases.findIndex(
                     d => d.disease?.toLowerCase() === diseaseName.toLowerCase()
                 );
-                
+
                 if (diseaseIndex === -1) {
                     logger.warn(`[PastHistoryStore] Unknown disease: ${diseaseName}`);
                     continue;
@@ -661,8 +662,8 @@ Only include diseases that are mentioned. Use empty strings for missing optional
     }
 
     async mount(
-        patientId: number, 
-        facilityId: number = 1, 
+        patientId: string | number,
+        facilityId: number = 1,
         branchId: number = 0,
         visitId: number = 1,
         visitType: string = 'Past'
@@ -672,8 +673,11 @@ Only include diseases that are mentioned. Use empty strings for missing optional
         this.branchId = branchId;
         this.visitId = visitId;
         this.visitType = visitType;
-        
-        await this.loadMasterData();
+
+        // Only load master data if not already loaded (preserves state for cached stores e.g. Gynae mode)
+        if (this.diseases.length === 0) {
+            await this.loadMasterData();
+        }
     }
 
     unmount() {

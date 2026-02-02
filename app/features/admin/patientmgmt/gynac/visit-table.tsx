@@ -19,7 +19,8 @@ import dayjs from "dayjs";
 import { DataState } from "@/ui/utils/data-state";
 import { Button } from "@/ui/components/button";
 
-import { ViewPatientDetails } from "./view-patient";
+import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
+import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
 
 // Define the shape of a VisitItem (duplicated from store for now to avoid circular deps if store imports this, 
 // strictly it should be in a shared types file)
@@ -56,6 +57,7 @@ export interface IVisitTableStore {
     closeView: () => void;
     viewData: any;
     showViewPage: boolean;
+    printSelectedVisits: () => Promise<void>;
 }
 
 interface VisitTableProps {
@@ -216,47 +218,56 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                         <ViewPatientDetails
                             data={store.viewData}
                             onBack={() => store.closeView()}
+                            mode={mode}
                         />
                     );
                 }
 
                 return (
-                    <>
-                        <DataTable
-                            columns={columns}
-                            isInit={() => store.appointmentsState.isInit}
-                            isLoading={() => store.appointmentsState.isLoading}
-                            isError={() => store.appointmentsState.isError}
-                            isLoaded={() => store.appointmentsState.isLoaded}
-                            getError={() => store.appointmentsState.error as any}
-                            getData={() => store.paginatedAppointments}
-                            errorRenderFn={(error) => {
-                                const appError = AppError.fromAny(error);
-                                return (
-                                    <DataTableError
-                                        message={appError.message}
-                                        description={appError.description}
-                                        retryOptions={{ onRetry: () => store.loadAppointments() }}
-                                    />
-                                );
-                            }}
-                            emptyRenderFn={() => (
-                                <DataTableEmpty description="No appointments found" />
-                            )}
-                        />
-                        <Observer>
-                            {() =>
-                                store.appointmentsState.isLoaded ? (
-                                    <DataTableFooter
-                                        currentPage={store.currentPage}
-                                        pageSize={store.pageSize}
-                                        totalItems={store.totalItems}
-                                        onPageChange={(page) => store.changePage(page)}
-                                        onPageSizeChange={(size) => store.changePageSize(size)}
-                                    />
-                                ) : null
-                            }
-                        </Observer>
+                    <div className="flex flex-col min-h-0 flex-1">
+                        {/* Desktop View */}
+                        <div className="hidden sm:flex flex-col min-h-0 flex-1">
+                            <DataTable
+                                columns={columns}
+                                isInit={() => store.appointmentsState.isInit}
+                                isLoading={() => store.appointmentsState.isLoading}
+                                isError={() => store.appointmentsState.isError}
+                                isLoaded={() => store.appointmentsState.isLoaded}
+                                getError={() => store.appointmentsState.error as any}
+                                getData={() => store.paginatedAppointments}
+                                errorRenderFn={(error) => {
+                                    const appError = AppError.fromAny(error);
+                                    return (
+                                        <DataTableError
+                                            message={appError.message}
+                                            description={appError.description}
+                                            retryOptions={{ onRetry: () => store.loadAppointments() }}
+                                        />
+                                    );
+                                }}
+                                emptyRenderFn={() => (
+                                    <DataTableEmpty description="No appointments found" />
+                                )}
+                            />
+                            <Observer>
+                                {() =>
+                                    store.appointmentsState.isLoaded ? (
+                                        <DataTableFooter
+                                            currentPage={store.currentPage}
+                                            pageSize={store.pageSize}
+                                            totalItems={store.totalItems}
+                                            onPageChange={(page) => store.changePage(page)}
+                                            onPageSizeChange={(size) => store.changePageSize(size)}
+                                        />
+                                    ) : null
+                                }
+                            </Observer>
+                        </div>
+
+                        {/* Mobile View */}
+                        <div className="block sm:hidden flex-1 overflow-hidden">
+                            <MobileViewForGynae store={store} mode={mode} onEdit={onEdit} />
+                        </div>
 
                         {/* Preview Modal */}
                         {modalData && (
@@ -275,7 +286,7 @@ export function VisitTable({ store, mode, onEdit }: VisitTableProps) {
                                 </div>
                             </div>
                         )}
-                    </>
+                    </div>
                 );
             }}
         </Observer>

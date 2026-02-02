@@ -15,10 +15,10 @@ import { PermissionCheckbox } from "./permission-checkbox";
 import { RoleUpsertContext, RoleUpsertMode, RoleUpsertStore, useRoleUpsertStore } from "./store";
 
 export type RoleUpsertViewProps = {
-    roleId: number | null;
+    roleId: string | null;
     mode: RoleUpsertMode;
     onClose: () => void;
-    onSave: (id: number) => void;
+    onSave: (id: string) => void;
 }
 
 export function RoleUpsertView(props: RoleUpsertViewProps) {

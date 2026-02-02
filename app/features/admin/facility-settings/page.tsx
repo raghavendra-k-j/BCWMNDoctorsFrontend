@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { FacilityCreateContext, FacilityCreateStore, useFacilityCreateStore } from "./store";
-import { allFacilities } from "@/features/shared/routes/admin-routes";
+import { adminAllFacilitiesRoute } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityCreatePage() {
   const sessionStore = useSessionStore();
@@ -33,7 +33,7 @@ export default function FacilityCreatePage() {
 
   if (!storeRef.current) {
     storeRef.current = new FacilityCreateStore(t);
-    storeRef.current.onNavigateToFacilities = () => navigate(allFacilities);
+    storeRef.current.onNavigateToFacilities = () => navigate(adminAllFacilitiesRoute);
   }
 
   const store = storeRef.current;
@@ -47,7 +47,7 @@ export default function FacilityCreatePage() {
             <AdminPageCrumb
               title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
               variant="inactive"
-              to={allFacilities}
+              to={adminAllFacilitiesRoute}
               icon={Building2}
             />
             <AdminPageCrumbSeparator />

@@ -18,7 +18,7 @@ export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
-    patientId: number;
+    patientId: string | number; // ✅ Changed to support string
     visitId?: number;
     visitType?: string;
     medicalHistoryMasterId: number;
@@ -34,7 +34,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
     branchId: number;
-    patientId: number;
+    patientId: string | number; // ✅ Changed to support string
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -67,7 +67,7 @@ export class PersonalHistoryService {
     }
 
     static async getPatientData(
-        patientId: number,
+        patientId: string | number, // ✅ Changed to support string
         visitId: number = 1,
         visitType: string = 'Pers'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
@@ -135,7 +135,7 @@ export class PersonalHistoryService {
     }
 
     static async update(
-        patientId: number,
+        patientId: string | number, // ✅ Changed to support string
         visitId: number,
         visitType: string,
         payload: MedicalHistoryDataPayload[]

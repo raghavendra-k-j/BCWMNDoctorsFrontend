@@ -2,20 +2,25 @@ import { z } from "zod";
 import { StaffRoleBase, StaffRoleBaseJsonSchema } from "./staff-role-base";
 import type { StaffRoleType } from "./staff-role-type";
 
-// Zod schema for StaffSessionRole JSON
+/*
+* Code Review: COMPLETED
+*/
 export const StaffSessionRoleJsonSchema = z.object({
     role: StaffRoleBaseJsonSchema,
     permissions: z.array(z.string()),
+    isSuperAdmin: z.boolean(),
 });
 
 export class StaffSessionRole {
 
     public readonly role: StaffRoleBase;
     public readonly permissions: string[];
+    public readonly isSuperAdmin: boolean;
 
-    constructor({ role, permissions }: { role: StaffRoleBase; permissions: string[]; }) {
+    constructor({ role, permissions, isSuperAdmin }: { role: StaffRoleBase; permissions: string[]; isSuperAdmin: boolean; }) {
         this.role = role;
         this.permissions = permissions;
+        this.isSuperAdmin = isSuperAdmin;
     }
 
     get roleId(): string {
@@ -39,7 +44,7 @@ export class StaffSessionRole {
         return new StaffSessionRole({
             role: StaffRoleBase.fromJson(parsed.role),
             permissions: parsed.permissions,
+            isSuperAdmin: parsed.isSuperAdmin,
         });
     }
-
 }

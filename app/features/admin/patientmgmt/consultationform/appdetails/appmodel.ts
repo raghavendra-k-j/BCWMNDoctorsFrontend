@@ -16,7 +16,7 @@ export type PatientReport = z.infer<typeof PatientReportSchema>;
 
 export interface AppointmentData {
     appointmentId: number | null;
-    patientId: number | null;
+    patientId: string | null;
     appointmentDate: string | null;
     appointmentTime: string | null;
     consultationType: string | null;
@@ -38,7 +38,7 @@ export interface AppointmentData {
 
 export const AppointmentApiResponseSchema = z.object({
     appointmentId: z.number().nullable(),
-    patientId: z.number().nullable(),
+    patientId: z.union([z.string(), z.number()]).nullable().transform(val => val ? String(val) : null),
     aptDate: z.string().nullable(),
     status: z.string().nullable(),
     startTime: z.string().nullable(),
@@ -68,7 +68,7 @@ export function parseAppointmentResponse(
     // Parse startTime to extract date and time
     let appointmentDate: string | null = null;
     let appointmentTime: string | null = null;
-    
+
     if (apiResponse.startTime) {
         try {
             const startTimeDate = new Date(apiResponse.startTime);
@@ -78,10 +78,10 @@ export function parseAppointmentResponse(
             console.error('Error parsing startTime:', error);
         }
     }
-    
+
     // Use aptDate if available, otherwise use parsed date from startTime
     const finalDate = apiResponse.aptDate || appointmentDate;
-    
+
     return {
         appointmentId: apiResponse.appointmentId,
         patientId: apiResponse.patientId,

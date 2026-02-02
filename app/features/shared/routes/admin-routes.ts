@@ -69,7 +69,7 @@ export const buildGynecologyRecordsEditRoute = (patientId: number | string, visi
 // Patient Details - Additional Routes
 export const adminPatientDetailsActionsRoute = "/admin/patients/:patientId/actions";
 export const adminPatientDetailsAddPregnancyRoute = "/admin/patients/:patientId/add-pregnancy";
-export const adminPatientDetailsGynecOverviewRoute = "/admin/patients/:patientId/gynecology-overview";
+
 export const adminPatientDetailsAncVisitsRoute = "/admin/patients/:patientId/anc-visits";
 export const adminPatientDetailsInvestigationsRoute = "/admin/patients/:patientId/investigations";
 export const adminPatientLabRecordsRoute = "/admin/patients/:patientId/medical-records";
@@ -106,22 +106,35 @@ export const adminInventoryListRoute = "/admin/notifications-settings/usecase-li
 
 
 //#region Master Data Routes
+//Code Review: COMPLETED
 export const adminMasterMedicalHistoryRoute = "/admin/master-data/medical-history";
 //#endregion
 
-//#region Admin Routes
-export const adminFacilitySettings = "/admin/facility-settings";
+//#region Facility Administration Routes
+//Code Review: COMPLETED
+export const adminConfigurationsRoute = "/admin/configurations";
+export const adminFacilitySettingsRoute = "/admin/facility-settings";
+export const adminFacilityUnavailabilityRoute = "/admin/facility-unavailability";
+//#endregion
 
-export const adminFacilityUnavailability = "/admin/facility-unavailability";
-export const adminConfigurations = "/admin/configurations";
+//#region Facility Management Routes
+//Code Review: COMPLETED
+export const adminFacilityListRoute = "/admin/facilities";
+export const adminFacilityCreateRoute = "/admin/facilities/new";
+export const adminFacilityEditRoute = "/admin/facilities/:facilityId/edit";
+//#endregion
 
-export const facilitySettings = "/admin/new-facility";
-export const allFacilities = "/admin/all-facilities";
-export const facilityUpdate = "/admin/facility-update/:facilityId";
-export const facilityView = (facilityId: string) => `/admin/facility-view/${facilityId}`;
+//#region Branch Management Routes (Global)
+//Code Review: COMPLETED
+export const adminBranchListRoute = "/admin/branches";
+export const adminBranchCreateRoute = "/admin/branches/new";
+export const adminBranchEditRoute = "/admin/branches/:branchId/edit";
+//#endregion
 
-export const createBranch = (facilityId: string) => `/admin/create-branch/${facilityId}`;
-export const branchList = (facilityId: string) => `/admin/branch-list/${facilityId}`;
-export const branchUpdate = (facilityId: string, branchId: string) => `/admin/branch-update/${facilityId}/${branchId}`;
-export const branchView = (facilityId: string, branchId: string) => `/admin/branch-view/${facilityId}/${branchId}`;
+//#region Branch Management Routes (Facility Context)
+//Code Review: COMPLETED
+export const adminFacilityBranchListRoute = "/admin/facilities/:facilityId/branches";
+export const adminFacilityBranchCreateRoute = "/admin/facilities/:facilityId/branches/new";
+export const adminFacilityBranchEditRoute = "/admin/facilities/:facilityId/branches/:branchId/edit";
+//#endregion
 

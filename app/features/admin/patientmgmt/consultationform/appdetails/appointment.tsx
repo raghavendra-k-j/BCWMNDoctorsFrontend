@@ -6,7 +6,7 @@ import type { AppointmentData } from "./appmodel";
 
 interface AppointmentDetailsProps {
   className?: string;
-  patientId?: number;
+  patientId?: string;
 }
 
 // Dummy data for reason - not provided by API
@@ -30,7 +30,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     }
   }, [patientId]);
 
-  const loadAppointmentDetails = async (patId: number) => {
+  const loadAppointmentDetails = async (patId: string) => {
     setIsLoading(true);
     setError(null);
 
@@ -114,7 +114,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     !data.appointmentId &&
     !data.appointmentDate &&
     !data.appointmentTime &&
-    !data.consultationType&&
+    !data.consultationType &&
     !data.paymentStatus
   );
 
@@ -222,7 +222,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
               <div className="px-3">
                 <div className="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
                   <div className="flex items-start gap-2">
-                    <p 
+                    <p
                       className={cn(
                         "text-gray-700 text-xs leading-relaxed flex-1",
                         !showFullReason && "line-clamp-3"
@@ -231,8 +231,8 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                     >
                       {data.reasonForConsultation}
                     </p>
-                    
-                    {(data.reasonForConsultation?.length ?? 0)  > 150 && (
+
+                    {(data.reasonForConsultation?.length ?? 0) > 150 && (
                       <button
                         type="button"
                         onClick={() => setShowFullReason(!showFullReason)}
@@ -269,8 +269,8 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                       onClick={(e) => !report.url && e.preventDefault()}
                       className={cn(
                         "group flex items-center gap-1.5 px-2.5 py-2 bg-white text-blue-700 rounded-lg text-[10px] font-medium transition-all border border-blue-200",
-                        report.url 
-                          ? "hover:bg-blue-50 hover:shadow-md hover:border-blue-300 cursor-pointer" 
+                        report.url
+                          ? "hover:bg-blue-50 hover:shadow-md hover:border-blue-300 cursor-pointer"
                           : "opacity-60 cursor-not-allowed bg-gray-50"
                       )}
                       title={report.url ? `${report.description} - ${report.facilityName} (${report.reportDoneAt})` : "No document URL available"}
