@@ -2,7 +2,7 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { LOGO_PICTURE_ALLOWED_FILE_EXTENSIONS, LOGO_PICTURE_ALLOWED_TYPES, LOGO_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/facility-const";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -39,7 +39,9 @@ export default function FacilitySettingsPage() {
         });
     }
     if (!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
-        return (<AdminPageForbidden />);
+        return (<AdminMain scrollable={true}>
+            <AdminPageForbidden />
+        </AdminMain>);
     }
     const store = storeRef.current;
 
@@ -307,7 +309,7 @@ function StaffProfilePictureContent() {
         <Observer>
             {() => {
                 const facilityDetails = store.facilityDetails;
-                const profilePictureUrl = facilityDetails.logoUrl;
+                const profilePictureUrl = facilityDetails.logo;
                 return (
                     <div className="flex flex-col">
                         <input {...getInputProps()} />

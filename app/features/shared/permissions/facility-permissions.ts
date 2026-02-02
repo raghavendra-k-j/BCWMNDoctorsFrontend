@@ -1,3 +1,4 @@
+import { logger } from "@/core/utils/logger";
 import { Permissions } from "@/domain/auth/models/permissions";
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 
@@ -5,6 +6,7 @@ import type { StaffSessionRole } from "@/domain/common/models/staff-session-role
 //Code Review: COMPLETED
 // Edit facility details
 export function canEditFacilitySettings(sessionRole: StaffSessionRole) {
+    logger.debug("canEditFacilitySettings", sessionRole);
     return sessionRole.isSuperAdmin || sessionRole.hasPermission(Permissions.FACILITY_SETTINGS_EDIT);
 }
 //#endregion
