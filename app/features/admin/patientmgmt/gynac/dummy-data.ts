@@ -19,7 +19,8 @@ export interface VisitItem {
   doctor_notes?: string;
   next_visit?: string;
   advice?: string;
-  scans?: string;
+  scans?: string[];
+  labs?: string[];
 
   // Billing
   amount_to_collect?: number;

@@ -193,6 +193,8 @@ export type VisitHistoryFilterReq = z.infer<typeof VisitHistoryFilterReqSchema>;
 export const VisitItemSchema = z.object({
     visitId: z.number(),
     visitDate: z.string(),
+    visitType: z.string().nullish(),
+    consultationMode: z.string().nullish(),
     complaints: z.string().nullish(),
     weight: z.number().nullish(),
     bpSystolic: z.number().nullish(),
@@ -201,19 +203,14 @@ export const VisitItemSchema = z.object({
     followUpDate: z.string().nullish(),
     presentComplaints: z.string().nullish(),
     allowedCount: z.number().nullish(),
-    visitCategory: z.string().nullish()
+    visitCategory: z.string().nullish(),
+    labs: z.array(z.string()).nullish(),
+    scans: z.array(z.string()).nullish()
 });
 export type VisitItem = z.infer<typeof VisitItemSchema>;
 
-// Paginated Response Schema
-export const PaginatedVisitHistoryResponseSchema = z.object({
-    content: z.array(VisitItemSchema),
-    page: z.number(),
-    size: z.number(),
-    totalElements: z.number(),
-    totalPages: z.number(),
-    last: z.boolean()
-});
+// Paginated Response Schema turned into List Schema
+export const PaginatedVisitHistoryResponseSchema = z.array(VisitItemSchema);
 export type PaginatedVisitHistoryResponse = z.infer<typeof PaginatedVisitHistoryResponseSchema>;
 export const VisitDetailsResponseSchema = z.object({
     visitHeaderEntity: z.object({

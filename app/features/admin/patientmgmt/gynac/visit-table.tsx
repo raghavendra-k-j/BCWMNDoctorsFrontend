@@ -35,6 +35,9 @@ export type VisitTableItem = {
     follow_up_date?: string;
     visit_time?: string;
     risks?: string;
+    labs?: string[];
+    scans?: string[];
+    consultation_mode?: string;
 };
 
 // Interface for the store that this table expects
@@ -131,23 +134,31 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     cellRenderFn: (a) => a.visit_type,
                 },
                 {
-                    id: "bp",
+                    id: "consultation_mode",
                     headerRenderFn: () => "Visit Mode",
-                    cellRenderFn: (a) => a.bp,
+                    cellRenderFn: (a) => a.consultation_mode || "-",
                 },
 
                 {
                     id: "Labs",
                     headerRenderFn: () => "Labs",
                     cellRenderFn: (a) => {
-                        const result = truncateText(a.complaints);
+                        const labs = a.labs || [];
+                        if (labs.length === 0) return "-";
+
+                        // Filter out empty strings if any
+                        const validLabs = labs.filter(l => l && l.trim() !== "");
+                        if (validLabs.length === 0) return "-";
+
+                        const text = validLabs.join(", ");
+                        const result = truncateText(text);
                         if (typeof result === "string") return result || "-";
                         return (
                             <span>
                                 {result.text}
                                 <span
                                     className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-                                    onClick={() => setModalData({ title: "Complaints", content: a.complaints })}
+                                    onClick={() => setModalData({ title: "Labs", content: text })}
                                 >
                                     ...more
                                 </span>
@@ -158,7 +169,26 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 {
                     id: "Scans",
                     headerRenderFn: () => "Scans",
-                    cellRenderFn: (a) => a.seen_by,
+                    cellRenderFn: (a) => {
+                        const scans = a.scans || [];
+                        const validScans = scans.filter(s => s && s.trim() !== "");
+                        if (validScans.length === 0) return "-";
+
+                        const text = validScans.join(", ");
+                        const result = truncateText(text);
+                        if (typeof result === "string") return result || "-";
+                        return (
+                            <span>
+                                {result.text}
+                                <span
+                                    className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
+                                    onClick={() => setModalData({ title: "Scans", content: text })}
+                                >
+                                    ...more
+                                </span>
+                            </span>
+                        );
+                    },
                 },
                 {
                     id: "follow_up_date",
