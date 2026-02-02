@@ -1,10 +1,10 @@
+import { useSessionStore } from "@/features/session/context";
+import { canAccessMaternalCare, canCreatePregnancy, canViewAncPncMedicalHistory, canViewAncPncVisit, canViewGynaeVisit, canViewObstetricHistory, canViewPatientReport, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
 import {
-    adminPatientDetailsActionsRoute,
     adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
     adminPatientDetailsCurrentPregnancyRoute,
     adminPatientDetailsGynecologyRecordsRoute,
-    adminPatientDetailsInvestigationsRoute,
     adminPatientDetailsMedicalHistoryRoute,
     adminPatientDetailsObstetricHistoryRoute,
     adminPatientDetailsOverviewRoute,
@@ -12,315 +12,227 @@ import {
     adminPatientLabRecordsRoute
 } from "@/features/shared/routes/admin-routes";
 import { cn } from "@/ui/utils/cn";
-import type { TFunction } from "i18next";
 import {
     Baby,
-    CalendarDays,
     ChevronDown,
+    ChevronRight,
     ClipboardList,
+    FileText,
+    FolderHeart,
+    History,
     LayoutDashboard,
-    MousePointerClick,
+    Plus,
+    Stethoscope,
     User,
     type LucideIcon
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { canCreatePregnancy, canViewGynaeVisit, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
 import { usePatientDetailsStore } from "../context";
 import { patientDetailsTabRoute } from "../utils";
-import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
-import { useSessionStore } from "@/features/session/context";
-
-
-// #region Types
-
-type MenuColorVariant = "profile" | "visits" | "medical" | "pregnancy" | "gynac";
-
-type SingleMenuItem = {
-    type: "item";
-    label: string;
-    icon: LucideIcon;
-    route: string;
-    colorVariant: MenuColorVariant;
-};
-
-type SubmenuItem = {
-    label: string;
-    route: string;
-};
-
-type MenuGroup = {
-    type: "group";
-    label: string;
-    icon: LucideIcon;
-    colorVariant: MenuColorVariant;
-    defaultOpen: boolean;
-    children: SubmenuItem[];
-};
-
-type MenuEntry = SingleMenuItem | MenuGroup;
-
-// #endregion
-
-
-// #region Menu Configuration
-
-const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean, sessionRole: StaffSessionRole): MenuEntry[] => {
-    const baseMenuItems: MenuEntry[] = [
-        {
-            type: "item",
-            label: t("patientDetailsMenu.profile"),
-            icon: User,
-            route: adminPatientDetailsProfileRoute,
-            colorVariant: "profile"
-        },
-        {
-            type: "item",
-            label: t("patientDetailsMenu.overview"),
-            icon: LayoutDashboard,
-            route: adminPatientDetailsOverviewRoute,
-            colorVariant: "visits"
-        },
-        {
-            type: "item",
-            label: t("patientDetailsMenu.actions"),
-            icon: MousePointerClick,
-            route: adminPatientDetailsActionsRoute,
-            colorVariant: "medical"
-        }
-    ];
-
-    if (!hasActivePregnancy && canCreatePregnancy(sessionRole)) {
-        baseMenuItems.push({
-            type: "item",
-            label: t("patientDetailsMenu.addPregnancy"),
-            icon: Baby,
-            route: adminPatientDetailsCurrentPregnancyRoute,
-            colorVariant: "pregnancy"
-        });
-    }
-
-    if (canViewGynaeVisit(sessionRole)) {
-        baseMenuItems.push({
-            type: "item",
-            label: t("patientDetailsMenu.gynaecologicalVisits"),
-            icon: ClipboardList,
-            route: adminPatientDetailsGynecologyRecordsRoute,
-            colorVariant: "gynac"
-        });
-    }
-
-    // Add ANC/PNC Visits group only when patient has an active pregnancy
-    if (hasActivePregnancy) {
-        baseMenuItems.push({
-            type: "group",
-            label: t("patientDetailsMenu.ancPncVisits"),
-            icon: Baby,
-            colorVariant: "pregnancy",
-            defaultOpen: true,
-            children: [
-                ...(canViewPregnancy(sessionRole) ? [
-                    { label: t("patientDetailsMenu.currentPregnancy"), route: adminPatientDetailsCurrentPregnancyRoute },
-                    { label: t("patientDetailsMenu.previousObstetricHistory"), route: adminPatientDetailsObstetricHistoryRoute },
-                ] : []),
-                { label: t("patientDetailsMenu.medicalHistory"), route: adminPatientDetailsMedicalHistoryRoute },
-                { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
-                { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute },
-                { label: t("patientDetailsMenu.medicalRecord"), route: adminPatientLabRecordsRoute }
-            ]
-        });
-    }
-
-    // Add Visits at the end
-    baseMenuItems.push({
-        type: "item",
-        label: t("patientDetailsMenu.visits"),
-        icon: CalendarDays,
-        route: adminPatientDetailsConsultationFormRoute,
-        colorVariant: "visits"
-    });
-
-    return baseMenuItems;
-};
-
-// #endregion
-
-
-// #region PatientMenu
 
 export function PatientMenu() {
     const store = usePatientDetailsStore();
     const sessionStore = useSessionStore();
+    const location = useLocation();
+    
+    // Check if any ANC route is active to auto-expand
+    const isAncRouteActive = (patientId: string) => {
+        const routes = [
+            adminPatientDetailsCurrentPregnancyRoute,
+            adminPatientDetailsObstetricHistoryRoute,
+            adminPatientDetailsMedicalHistoryRoute,
+            adminPatientLabRecordsRoute,
+            adminPatientDetailsAncVisitsRoute,
+            adminPatientDetailsConsultationFormRoute
+        ];
+        return routes.some(route => location.pathname.startsWith(patientDetailsTabRoute(route, patientId)));
+    };
+
+    const [isAncOpen, setIsAncOpen] = useState(false);
 
     return (
-        <div className="p-2 bg-surface flex flex-col">
-            <div
-                className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1"
-            >
-                {store.t("patientDetailsMenu.sectionTitle")}
-            </div>
-            <Observer>
-                {() => {
-                    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy, sessionStore.adminUser.sessionRole);
-                    return (<nav className="flex flex-col gap-1">
-                        {menuConfig.map((entry, index) => {
-                            if (entry.type === "item") {
-                                return (
-                                    <MenuItem
-                                        key={index}
-                                        label={entry.label}
-                                        icon={entry.icon}
-                                        route={patientDetailsTabRoute(entry.route, store.patientId)}
-                                        colorVariant={entry.colorVariant} />
-                                );
-                            } else {
-                                return (
-                                    <MenuGroupComponent
-                                        key={index}
-                                        label={entry.label}
-                                        icon={entry.icon}
-                                        colorVariant={entry.colorVariant}
-                                        defaultOpen={entry.defaultOpen}
-                                        children={entry.children}
-                                        patientId={store.patientId} />
-                                );
-                            }
-                        })}
-                    </nav>);
-                }}
-            </Observer>
-        </div>
+        <Observer>
+            {() => {
+                const { t, patientId, hasActivePregnancy } = store;
+                const { sessionRole } = sessionStore.adminUser;
+                const isActive = (route: string) => location.pathname.startsWith(patientDetailsTabRoute(route, patientId));
+
+                // Auto-expand if on an ANC route, but only once on mount or if needed logic requires it
+                useEffect(() => {
+                    if (isAncRouteActive(patientId)) {
+                        setIsAncOpen(true);
+                    }
+                }, []);
+
+                return (
+                    <div className="flex flex-col gap-0.5 p-2">
+                        <MenuItem
+                            icon={User}
+                            label={t("patientDetailsMenu.profile")}
+                            to={patientDetailsTabRoute(adminPatientDetailsProfileRoute, patientId)}
+                            isActive={isActive(adminPatientDetailsProfileRoute)}
+                            iconColor="text-indigo-600"
+                            iconBg="bg-indigo-50"
+                        />
+                        
+                        <MenuItem
+                            icon={LayoutDashboard}
+                            label={t("patientDetailsMenu.overview")}
+                            to={patientDetailsTabRoute(adminPatientDetailsOverviewRoute, patientId)}
+                            isActive={isActive(adminPatientDetailsOverviewRoute)}
+                            iconColor="text-blue-600"
+                            iconBg="bg-blue-50"
+                        />
+
+                        {!hasActivePregnancy && canCreatePregnancy(sessionRole) && (
+                            <MenuItem
+                                icon={Plus}
+                                label={t("patientDetailsMenu.addPregnancy")}
+                                to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, patientId)}
+                                isActive={isActive(adminPatientDetailsCurrentPregnancyRoute)}
+                                iconColor="text-teal-600"
+                                iconBg="bg-teal-50"
+                            />
+                        )}
+
+                        {canViewGynaeVisit(sessionRole) && (
+                            <MenuItem
+                                icon={ClipboardList}
+                                label={t("patientDetailsMenu.gynaecologicalVisits")}
+                                to={patientDetailsTabRoute(adminPatientDetailsGynecologyRecordsRoute, patientId)}
+                                isActive={isActive(adminPatientDetailsGynecologyRecordsRoute)}
+                                iconColor="text-purple-600"
+                                iconBg="bg-purple-50"
+                            />
+                        )}
+
+                        {hasActivePregnancy && canAccessMaternalCare(sessionRole) && (
+                            <>
+                                <MenuItem
+                                    icon={Baby}
+                                    label={t("patientDetailsMenu.ancPncVisits")}
+                                    onClick={() => setIsAncOpen(!isAncOpen)}
+                                    iconColor="text-orange-600"
+                                    iconBg="bg-orange-50"
+                                    actionIcon={isAncOpen ? ChevronDown : ChevronRight}
+                                />
+                                
+                                {isAncOpen && (
+                                    <div className="flex flex-col gap-0.5 ml-1 pl-2 border-l-2 border-orange-200">
+                                        {canViewPregnancy(sessionRole) && (
+                                            <MenuItem
+                                                icon={Baby}
+                                                label={t("patientDetailsMenu.currentPregnancy")}
+                                                to={patientDetailsTabRoute(adminPatientDetailsCurrentPregnancyRoute, patientId)}
+                                                isActive={isActive(adminPatientDetailsCurrentPregnancyRoute)}
+                                                iconColor="text-orange-600"
+                                                iconBg="bg-orange-50"
+                                            />
+                                        )}
+                                        {canViewObstetricHistory(sessionRole) && (
+                                            <MenuItem
+                                                icon={History}
+                                                label={t("patientDetailsMenu.previousObstetricHistory")}
+                                                to={patientDetailsTabRoute(adminPatientDetailsObstetricHistoryRoute, patientId)}
+                                                isActive={isActive(adminPatientDetailsObstetricHistoryRoute)}
+                                                iconColor="text-orange-600"
+                                                iconBg="bg-orange-50"
+                                            />
+                                        )}
+
+                                        {canViewAncPncMedicalHistory(sessionRole) && (
+                                            <MenuItem
+                                                icon={Stethoscope}
+                                                label={t("patientDetailsMenu.medicalHistory")}
+                                                to={patientDetailsTabRoute(adminPatientDetailsMedicalHistoryRoute, patientId)}
+                                                isActive={isActive(adminPatientDetailsMedicalHistoryRoute)}
+                                                iconColor="text-orange-600"
+                                                iconBg="bg-orange-50"
+                                            />
+                                        )}
+
+                                        {canViewPatientReport(sessionRole) && (
+                                            <MenuItem
+                                                icon={FolderHeart}
+                                                label={t("patientDetailsMenu.medicalRecord")}
+                                                to={patientDetailsTabRoute(adminPatientLabRecordsRoute, patientId)}
+                                                isActive={isActive(adminPatientLabRecordsRoute)}
+                                                iconColor="text-orange-600"
+                                                iconBg="bg-orange-50"
+                                            />
+                                        )}
+
+                                        {canViewAncPncVisit(sessionRole) && (
+                                            <MenuItem
+                                                icon={FileText}
+                                                label={t("patientDetailsMenu.ancVisits")}
+                                                to={patientDetailsTabRoute(adminPatientDetailsConsultationFormRoute, patientId)}
+                                                isActive={isActive(adminPatientDetailsConsultationFormRoute)}
+                                                iconColor="text-orange-600"
+                                                iconBg="bg-orange-50"
+                                            />
+                                        )}
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                );
+            }}
+        </Observer>
     );
 }
-
-// #endregion
-
-
-// #region MenuItem
 
 interface MenuItemProps {
     label: string;
     icon: LucideIcon;
-    route: string;
-    colorVariant: MenuColorVariant;
+    to?: string;
+    onClick?: () => void;
+    isActive?: boolean;
+    iconColor: string;
+    iconBg: string;
+    actionIcon?: LucideIcon;
 }
 
 function MenuItem({
     label,
     icon: Icon,
-    route,
-    colorVariant
+    to,
+    onClick,
+    isActive,
+    iconColor,
+    iconBg,
+    actionIcon: ActionIcon
 }: MenuItemProps) {
-    const location = useLocation();
-    const isActive = location.pathname.startsWith(route);
+    const baseStyles = cn(
+        "group flex items-center justify-between w-full px-2 py-1.5 rounded-md text-[13px] font-medium transition-colors select-none",
+        isActive
+            ? "bg-primary-600 text-white shadow-sm"
+            : "text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900"
+    );
 
-    return (
-        <Link
-            to={route}
-            className={cn(
-                "ps-menu-item group",
-                `ps-menu-item--${colorVariant}`,
-                isActive && "ps-menu-item--active"
-            )}
-        >
-            <div className="ps-menu-item__icon">
-                <Icon className="w-4 h-4" />
+    const iconBoxStyles = cn(
+        "flex items-center justify-center size-6 rounded-md transition-colors mr-3",
+        isActive ? "bg-white/20 text-white" : cn(iconBg, iconColor, "group-hover:bg-white")
+    );
+
+    const content = (
+        <>
+            <div className="flex items-center min-w-0">
+                <div className={iconBoxStyles}>
+                    <Icon className="size-3.5" />
+                </div>
+                <span className="truncate">{label}</span>
             </div>
-            <span className="ps-menu-item__label">
-                {label}
-            </span>
-        </Link>
+            {ActionIcon && <ActionIcon className="size-3.5 text-neutral-400 group-hover:text-neutral-600" />}
+        </>
     );
+
+    if (to) {
+        return <Link to={to} className={baseStyles}>{content}</Link>;
+    }
+
+    return <button type="button" onClick={onClick} className={baseStyles}>{content}</button>;
 }
-
-// #endregion
-
-
-// #region MenuGroupComponent
-
-interface MenuGroupComponentProps {
-    label: string;
-    icon: LucideIcon;
-    colorVariant: MenuColorVariant;
-    defaultOpen: boolean;
-    children: SubmenuItem[];
-    patientId: string;
-}
-
-function MenuGroupComponent({
-    label,
-    icon: Icon,
-    colorVariant,
-    defaultOpen,
-    children,
-    patientId
-}: MenuGroupComponentProps) {
-    const [isOpen, setIsOpen] = useState(defaultOpen);
-
-    return (
-        <div className="flex flex-col">
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className={cn(
-                    "ps-menu-item group",
-                    `ps-menu-item--${colorVariant}`
-                )}
-            >
-                <div className="ps-menu-item__icon">
-                    <Icon className="w-4 h-4" />
-                </div>
-                <span className="ps-menu-item__label">
-                    {label}
-                </span>
-                <ChevronDown
-                    className={cn(
-                        "w-3.5 h-3.5 text-gray-400 transition-transform duration-200",
-                        isOpen && "rotate-180"
-                    )}
-                />
-            </button>
-            {isOpen && (
-                <div className="ps-submenu">
-                    {children.map((child, index) => (
-                        <SubmenuItemComponent
-                            key={index}
-                            label={child.label}
-                            route={patientDetailsTabRoute(child.route, patientId)}
-                        />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
-// #endregion
-
-
-// #region SubmenuItemComponent
-
-interface SubmenuItemComponentProps {
-    label: string;
-    route: string;
-}
-
-function SubmenuItemComponent({ label, route }: SubmenuItemComponentProps) {
-    const location = useLocation();
-    const isActive = location.pathname.startsWith(route);
-
-    return (
-        <Link
-            to={route}
-            className={cn(
-                "ps-submenu__item",
-                isActive && "ps-submenu__item--active"
-            )}
-        >
-            <span>{label}</span>
-        </Link>
-    );
-}
-
-// #endregion

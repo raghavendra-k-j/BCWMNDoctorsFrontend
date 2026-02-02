@@ -1,13 +1,14 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import type { ObstetricSummary } from "@/domain/patientmgmt/models/obs-summary";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
+import { canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
-import { canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { ProfileViewMode } from "./types";
 
 export class PatientDetailsStore {
@@ -50,7 +51,7 @@ export class PatientDetailsStore {
 
     //#region Common Getters
     get actor() {
-        return this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser : (this.sessionStore.isPatientLoggedIn ? this.sessionStore.patientUser : null);
+        return this.sessionStore.currentUser;
     }
 
     get canView() {
@@ -88,7 +89,26 @@ export class PatientDetailsStore {
     }
     //#endregion
 
+
+    //#region Summary Getters
+    getObstetricSummary(): ObstetricSummary | null {
+        if (!this._patientDetails) return null;
+        return { gravida: 3, para: 2, living: 2, abortion: 1 };
+    }
+
+    getDrugAllergiesSummary(): string[] | null {
+        if (!this._patientDetails) return null;
+        return ["Penicillin", "Aspirin", "Sulfa drugs"];
+    }
+
+    getRisksSummary(): string[] | null {
+        if (!this._patientDetails) return null;
+        return ["Gestational Diabetes", "Hypertension", "Previous C-Section"];
+    }
+    //#endregion
+
     //region Loading Patient Details
+    //TODO: Refractor the Get Current Preganancy Part
     async loadPatientDetails() {
         try {
             runInAction(() => {
@@ -132,9 +152,9 @@ export class PatientDetailsStore {
             this._currentPregnancy = pregnancy;
         });
     }
-    //endregion
+    //#endregion
 
-    //region Toggle Profile Modes
+    //#region Toggle Profile Modes
     enterEditMode() {
         runInAction(() => {
             this.profileViewMode = ProfileViewMode.EDIT;
@@ -156,6 +176,6 @@ export class PatientDetailsStore {
             }
         });
     }
-    //endregion
+    //#endregion
 
 }
