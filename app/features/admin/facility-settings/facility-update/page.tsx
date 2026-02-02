@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { FacilitySettingsContext, FacilitySettingsStore, useFacilitySettingsStore } from "./store";
 import { serverFileUrl } from "@/infra/api/server-file";
-import { allFacilities, facilityView } from "@/features/shared/routes/admin-routes";
+import { adminAllFacilitiesRoute, facilityView } from "@/features/shared/routes/admin-routes";
 
 //region Main Page Component
 export default function FacilitySettingsPage() {
@@ -65,7 +65,7 @@ export default function FacilitySettingsPage() {
                         <AdminPageCrumb
                             title={t('facilitySettings.titlelist', { ns: facilityMgmtNamespace })}
                             variant="inactive"
-                            to={allFacilities}
+                            to={adminAllFacilitiesRoute}
                         />
                         <AdminPageCrumbSeparator />
                         {/* Title Group */}

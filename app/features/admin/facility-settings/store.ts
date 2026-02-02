@@ -5,9 +5,7 @@ import { createContext, useContext } from "react";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
-import { FacilityUpdateReqSchema } from "@/domain/facilitymgmt/models/facility-upsert-models";
 import * as facilityValidations from "@/domain/validation/facility-validations";
-import { createFacility, getFacilityTypeOptions, uploadFacilityLogo } from "@/domain/facilitymgmt/services/facility-service";
 import { toAppError } from "@/core/error/app-error-factory";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import { facilityMgmtNamespace } from "@/i18n/namespaces";
@@ -17,11 +15,13 @@ import { logger } from "@/core/utils/logger";
 
 export class FacilityCreateStore {
   t: TFunction;
+  onNavigateToFacilities?: () => void;
 
   facilityTypes: Array<FacilityType> = [];
   saveState: DataState<void> = DataState.init();
   logoUploadState: DataState<void> = DataState.init();
   form = new FieldsController();
+  facilityLogo: File | null = null;
 
   // Fields
   name!: FieldState<string>;
@@ -45,6 +45,7 @@ export class FacilityCreateStore {
       facilityTypes: observable,
       saveState: observable.ref,
       logoUploadState: observable.ref,
+      facilityLogo: observable.ref,
     });
 
     this.initFields();
@@ -119,7 +120,16 @@ export class FacilityCreateStore {
       });
 
       const res = await createFacility(this.buildReq());
-      res.getOrThrow();
+      const facility = res.getOrThrow();
+
+      if (this.facilityLogo) {
+        try {
+          await uploadFacilityLogo(facility.facilityId, this.facilityLogo);
+        } catch (logoError) {
+          logger.error("Logo upload failed after facility creation:", logoError);
+          errorToast("Facility created but logo upload failed.");
+        }
+      }
 
       runInAction(() => {
         this.saveState = DataState.data(undefined);
@@ -131,6 +141,9 @@ export class FacilityCreateStore {
         }),
         { id: toastId }
       );
+
+      // Navigate to facilities list after successful creation
+      this.onNavigateToFacilities?.();
     } catch (error) {
       const appError = toAppError(error);
       runInAction(() => {
@@ -140,34 +153,10 @@ export class FacilityCreateStore {
     }
   }
 
-  async updateFacilityLogo(file: File | null) {
-    let toastId: ToastId | undefined;
-    try {
-      toastId = loadingToast(this.t('facilitySettings.logo.upload.loading', { ns: facilityMgmtNamespace }));
-      runInAction(() => {
-        this.logoUploadState = DataState.loading();
-      });
-
-      // For create page, we might need to handle this differently
-      // For now, just log that logo upload is not yet supported during creation
-      logger.warn("Logo upload during facility creation is not yet implemented");
-
-      runInAction(() => {
-        this.logoUploadState = DataState.data(undefined);
-      });
-
-      successToast(this.t('facilitySettings.logo.upload.success', { ns: facilityMgmtNamespace }), { id: toastId });
-    } catch (error) {
-      logger.error("updateFacilityLogo failed:", error);
-      const appError = toAppError(error);
-      runInAction(() => {
-        this.logoUploadState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-        id: toastId
-      });
-    }
+  updateFacilityLogo(file: File | null) {
+    runInAction(() => {
+      this.facilityLogo = file;
+    });
   }
 }
 

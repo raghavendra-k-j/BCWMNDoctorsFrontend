@@ -47,6 +47,8 @@
   "preview_action": "Preview",
   "preview_label": "Preview",
   "no_lab_records": "No lab records found",
+  "no_results_description": "No records match your search or filter criteria.",
+  "no_data_description": "No records have been created yet.",
   "data_error": "An error occurred",
   "view_details_action": "View Details",
   "appointments_no_results_description": "No appointments match your search or filter criteria.",

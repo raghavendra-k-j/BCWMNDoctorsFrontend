@@ -56,30 +56,18 @@ const patientProfileRoutes = [
 const patientRecordsRoutes = [
   route("visits", "./features/patient/visits/page.tsx"),
   route("lab-records", "./features/patient/lab-records/page.tsx"),
-  route("consultation-form", "./features/patient/consultation-form/page.tsx", {
-    id: "patient-consultation-form-redirect",
-  }),
-  route(
-    "consultation-form/:patientId",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-view" },
-  ),
-  route(
-    "consultation-form/:patientId/add",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-add" },
-  ),
-  route(
-    "consultation-form/:patientId/edit/:consultationId",
-    "./features/patient/consultation-form/with-id.tsx",
-    { id: "patient-consultation-form-edit" },
-  ),
   route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
   route("new-appointment", "./features/patient/new-appointments/page.tsx"),
   // This is the line we grabbed from the incoming changes:
+  route("visit-history", "./features/patient/visitHistory/page.tsx", { id: "visit-history-list" }),
+  route("visit-history/:visitId", "./features/patient/visitHistory/page.tsx", { id: "visit-history-detail" }),
   route(
     "gynaecology-records",
     "./features/patient/gynaecology-records/page.tsx",
+  ),
+  route(
+    "patient-obstetric-history",
+    "./features/patient/obs-history/page.tsx",
   ),
 ];
 
@@ -262,32 +250,25 @@ const adminNotificationRoutes = [
 ];
 
 const adminFacilityRoutes = [
-  route("facility-settings", "./features/admin/facilitymgmt/settings/page.tsx"),
-  route("new-facility", "./features/admin/facility-settings/page.tsx"),
-  route(
-    "all-facilities",
-    "./features/admin/facility-settings/facilities-list/page.tsx",
-  ),
-  route(
-    "facility-unavailability",
-    "./features/admin/facility-unavailability/page.tsx",
-  ),
-  route(
-    "facility-update/:facilityId",
-    "./features/admin/facility-settings/facility-update/page.tsx",
-  ),
-  route(
-    "facility-view/:facilityId",
-    "./features/admin/facility-settings/facility-view/page.tsx",
-  ),
+  route("facility-settings", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-settings" }),
+  route("facilities", "./features/admin/facilitymgmt/list/page.tsx", { id: "facility-list" }),
+  route("facilities/new", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-new" }),
+  route("facilities/:facilityId/edit", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-edit" }),
+  route("facility-unavailability","./features/admin/facility-unavailability/page.tsx"),
 ];
+
+//#region Admin Branch Management Routes
+// Code Review: COMPLETED
 const adminBranchRoutes = [
-  route(
-    "create-branch/:facilityId",
-    "./features/admin/branch-settings/create/page.tsx",
-  ),
-  route("branch-list", "./features/admin/branch-settings/branch-list/page.tsx"),
-];
+    route("facilities/:facilityId/branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-id-branches-list" }),
+    route("facilities/:facilityId/branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-new" }),
+    route("facilities/:facilityId/branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-edit" }),
+    route("branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-branches-list" }),
+    route("branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-new" }),
+    route("branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-edit" }),
+]
+//#endregion
+
 const adminMasterDataRoutes = [
   route(
     "master-data/medical-history",

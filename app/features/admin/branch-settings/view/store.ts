@@ -2,45 +2,51 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { AppError } from "@/core/error/app-error";
 import { DataState } from "@/ui/utils/data-state";
-import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-details";
-import { getFacilityDetailsById } from "@/domain/facilitymgmt/services/facility-service";
+import { branchUpdate } from "@/features/shared/routes/admin-routes";
+import type { NavigateFunction } from "react-router";
 
-export class FacilityViewStore {
+export class BranchViewStore {
     facilityId: string = "";
-    facilityDetailsState: DataState<FacilityDetails> = DataState.init();
+    branchId: string = "";
+    branchDetailsState: DataState<FacilityListItem> = DataState.init();
+    navigate?: NavigateFunction;
 
     constructor() {
         makeAutoObservable(this);
     }
 
-    async init(facilityId: string) {
+    async init(facilityId: string, branchId: string, navigate: NavigateFunction) {
         this.facilityId = facilityId;
-        await this.loadFacilityDetails();
+        this.branchId = branchId;
+        this.navigate = navigate;
+        await this.loadBranchDetails();
     }
 
-    async loadFacilityDetails() {
-        this.facilityDetailsState = DataState.loading();
-        const result = await getFacilityDetailsById(this.facilityId);
+    async loadBranchDetails() {
+        this.branchDetailsState = DataState.loading();
+        const result = await getBranchById(this.facilityId, this.branchId);
         runInAction(() => {
             if (result.isData()) {
-                this.facilityDetailsState = DataState.data(result.data!);
+                this.branchDetailsState = DataState.data(result.getData());
             } else {
-                this.facilityDetailsState = DataState.error(result.error!);
+                this.branchDetailsState = DataState.error(result.getError());
             }
         });
     }
 
     navigateToEdit() {
-        window.location.href = `/admin/facility-update/${this.facilityId}`;
+        if (this.navigate) {
+            this.navigate(branchUpdate(this.facilityId, this.branchId));
+        }
     }
 }
 
-export const FacilityViewContext = createContext<FacilityViewStore | null>(null);
+export const BranchViewContext = createContext<BranchViewStore | null>(null);
 
-export const useFacilityViewStore = () => {
-    const store = useContext(FacilityViewContext);
+export const useBranchViewStore = () => {
+    const store = useContext(BranchViewContext);
     if (!store) {
-        throw new Error("useFacilityViewStore must be used within a FacilityViewContext.Provider");
+        throw new Error("useBranchViewStore must be used within a BranchViewContext.Provider");
     }
     return store;
 };

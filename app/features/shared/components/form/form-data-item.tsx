@@ -16,10 +16,10 @@ export function FormDataItem({
 }) {
     return (
         <div className={cn(className)}>
-            <div className={cn("text-sm font-medium text-secondary", labelClassName)}>
+            <div className={cn("text-sm-m font-medium text-secondary", labelClassName)}>
                 {label}
             </div>
-            <div className={cn("text-base text-default wrap-break-word", valueClassName)}>
+            <div className={cn("text-sm text-default wrap-break-word", valueClassName)}>
                 {value == null || value === "" ? "-" : value}
             </div>
         </div>

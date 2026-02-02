@@ -8,7 +8,6 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 import { queryStaff } from "@/domain/usermgmt/services/staffs-service";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { ActiveStatus } from "@/domain/facilitymgmt/models/active-inactivestatus";
 import { errorToast, loadingToast, successToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 import { toAppError } from "@/core/error/app-error-factory";

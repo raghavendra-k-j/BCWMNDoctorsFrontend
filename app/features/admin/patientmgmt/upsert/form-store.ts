@@ -14,7 +14,7 @@ import { makeAutoObservable, reaction, runInAction } from "mobx";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -31,7 +31,7 @@ export class PatientFormStore {
 
     // Basic Info
     hospitalNo!: FieldState<string>;
-    branch!: FieldState<Branch | null>;
+    branch!: FieldState<BranchListItem | null>;
     registrationDate!: FieldState<Date | null>;
     registrationTime!: FieldState<TimeValue | null>;
     patientId!: FieldState<string>;
@@ -81,6 +81,7 @@ export class PatientFormStore {
     // Account and Salutation
     accountCreatedBy!: FieldState<string | null>
     salutation!: FieldState<string | null>
+    regMode!: FieldState<string | null>
 
     // Consent
     authorize!: FieldState<boolean>
@@ -112,7 +113,7 @@ export class PatientFormStore {
                 return buildHospitalNoValidator({})(val);
             },
         });
-        this.branch = this.form.field<Branch | null>("branch", null, {
+        this.branch = this.form.field<BranchListItem | null>("branch", null, {
             validator: (val) => !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
@@ -279,6 +280,7 @@ export class PatientFormStore {
 
         this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", this.parentStore.isSelfRegistration ? "Self" : null);
         this.salutation = this.form.field<string | null>("salutation", "Ms");
+        this.regMode = this.form.field<string | null>("regMode", null);
 
         this.authorize = this.form.field<boolean>("authorize", false);
         this.agree = this.form.field<boolean>("agree", false);
@@ -377,7 +379,7 @@ export class PatientFormStore {
         const rawData = {
             // Basic Info
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
-            branch: this.branch.value?.branchName || "",
+            branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
             regDate: (() => {
                 const date = this.registrationDate.value || new Date();
@@ -429,6 +431,7 @@ export class PatientFormStore {
             // Account and Salutation
             accountCreatedBy: this.accountCreatedBy.value,
             salutation: this.salutation.value,
+            regMode: this.regMode.value,
             authorize: this.authorize.value,
             agree: this.agree.value,
             profilePictureUrl: toOptionalString(this.parentStore.patientDetails?.profilePictureUrl || ""),
@@ -475,8 +478,8 @@ export class PatientFormStore {
         this.hospitalNo.set(patientDetails.hospitalNo || "");
 
         const selectedBranch = this.parentStore.branchOptions.find(b =>
-            (patientDetails.branchId && b.branchId === Number(patientDetails.branchId)) ||
-            (patientDetails.branch && b.branchName === patientDetails.branch)
+            (patientDetails.branchId && b.branchId === patientDetails.branchId) ||
+            (patientDetails.branch && b.name === patientDetails.branch)
         );
         this.branch.set(selectedBranch || null);
         if (patientDetails.createdAt) {
@@ -562,6 +565,7 @@ export class PatientFormStore {
         this.maritalStatus.set(patientDetails.maritalStatus || null);
         // this.accountCreatedBy.set(patientDetails.accountCreatedBy || null);
         this.salutation.set(patientDetails.salutation || null);
+        this.regMode.set(patientDetails.regMode || null);
 
         this.form.captureInitialState();
     }

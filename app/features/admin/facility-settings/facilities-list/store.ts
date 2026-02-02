@@ -3,9 +3,8 @@ import { createContext, useContext } from "react";
 import type { TFunction } from "i18next";
 import type { NavigateFunction } from "react-router";
 import { DataState } from "@/ui/utils/data-state";
-import { getFacilitiesDummy, deleteFacility } from "@/domain/facilitymgmt/services/facility-service";
 import type { FacilityListItem } from "@/domain/facilitymgmt/models/facility-list-item";
-import { adminFacilitySettings, createBranch, facilityView } from "@/features/shared/routes/admin-routes";
+import { adminFacilitySettings, branchList, createBranch, facilityView } from "@/features/shared/routes/admin-routes";
 import { logger } from "@/core/utils/logger";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "@/ui/components/toast";
@@ -120,11 +119,13 @@ export class FacilityListPageStore {
   navigateToCreateBranch(facilityId: string) {
    this.navigate(createBranch (facilityId)); 
   }
-
+  navigateToBranchList(facilityId: string) {
+    this.navigate(branchList (facilityId));
+  }
   onClickDelete(facilityId: string) {
     this.openDeleteConfirmation(facilityId);
   }
-
+  
   openDeleteConfirmation(facilityId: string) {
     this.deletingFacilityId = facilityId;
     this.isDeleteConfirmationOpen = true;

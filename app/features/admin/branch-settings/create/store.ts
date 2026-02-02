@@ -5,23 +5,24 @@ import { createContext, useContext } from "react";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { DataState } from "@/ui/utils/data-state";
-import { FacilityUpdateReqSchema } from "@/domain/branch-management/models/facility-upsert-models";
 import * as facilityValidations from "@/domain/validation/branch-validations";
-import { createFacility, getFacilityTypeOptions, uploadFacilityLogo } from "@/domain/branch-management/services/facility-service";
 import { toAppError } from "@/core/error/app-error-factory";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import { facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
-import type { FacilityType } from "@/domain/branch-management/models/facility-type";
+import type { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
 import { logger } from "@/core/utils/logger";
+
 
 export class FacilityCreateStore {
   t: TFunction;
+  facilityId: string;
 
   facilityTypes: Array<FacilityType> = [];
   saveState: DataState<void> = DataState.init();
   logoUploadState: DataState<void> = DataState.init();
   form = new FieldsController();
+  branchLogo: File | null = null;
 
   // Fields
   name!: FieldState<string>;
@@ -29,7 +30,7 @@ export class FacilityCreateStore {
   phone!: FieldState<string>;
   email!: FieldState<string>;
   website!: FieldState<string>;
-  
+
 
   addressLine1!: FieldState<string>;
   addressLandmark!: FieldState<string>;
@@ -38,13 +39,15 @@ export class FacilityCreateStore {
   country!: FieldState<string>;
   pincode!: FieldState<string>;
 
-  constructor(t: TFunction) {
+  constructor(t: TFunction, facilityId: string) {
     this.t = t;
+    this.facilityId = facilityId;
 
     makeObservable(this, {
       facilityTypes: observable,
       saveState: observable.ref,
       logoUploadState: observable.ref,
+      branchLogo: observable.ref,
     });
 
     this.initFields();
@@ -89,14 +92,17 @@ export class FacilityCreateStore {
       branchContactNumber: this.phone.value,
       branchEmail: this.email.value,
       branchWebsite: this.website.value,
-      
+
       branchAddressLine1: this.addressLine1.value,
       branchAddressLandmark: this.addressLandmark.value,
       branchCity: this.city.value,
       branchState: this.state.value,
       branchCountry: this.country.value,
       branchPincode: this.pincode.value,
+      facilityId: this.facilityId,
     });
+
+
   }
 
   async create() {
@@ -118,8 +124,19 @@ export class FacilityCreateStore {
         this.saveState = DataState.loading();
       });
 
-      const res = await createFacility(this.buildReq());
-      res.getOrThrow();
+      const res = await createBranch(this.buildReq());
+      const branch = res.getOrThrow();
+
+      // Upload logo if selected
+      if (this.branchLogo) {
+        try {
+          await uploadBranchLogo(branch.facilityId || this.facilityId, branch.branchId, this.branchLogo);
+        } catch (logoError) {
+          logger.error("Logo upload failed after branch creation:", logoError);
+          errorToast("Branch created but logo upload failed.");
+          // Don't throw here, branch is created
+        }
+      }
 
       runInAction(() => {
         this.saveState = DataState.data(undefined);
@@ -140,34 +157,10 @@ export class FacilityCreateStore {
     }
   }
 
-  async updateFacilityLogo(file: File | null) {
-    let toastId: ToastId | undefined;
-    try {
-      toastId = loadingToast(this.t('facilitySettings.logo.upload.loading', { ns: facilityMgmtNamespace }));
-      runInAction(() => {
-        this.logoUploadState = DataState.loading();
-      });
-
-      // For create page, we might need to handle this differently
-      // For now, just log that logo upload is not yet supported during creation
-      logger.warn("Logo upload during facility creation is not yet implemented");
-
-      runInAction(() => {
-        this.logoUploadState = DataState.data(undefined);
-      });
-
-      successToast(this.t('facilitySettings.logo.upload.success', { ns: facilityMgmtNamespace }), { id: toastId });
-    } catch (error) {
-      logger.error("updateFacilityLogo failed:", error);
-      const appError = toAppError(error);
-      runInAction(() => {
-        this.logoUploadState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-        id: toastId
-      });
-    }
+  updateFacilityLogo(file: File | null) {
+    runInAction(() => {
+      this.branchLogo = file;
+    });
   }
 }
 

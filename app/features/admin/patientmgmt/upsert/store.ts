@@ -1,21 +1,21 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { parseInputTimeString } from "@/core/utils/date-input-format";
 import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
-import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
-import { getEmergencyContactRelationships, getPatientDetailsById, uploadPatientProfilePicture, upsertPatient, getAccountCreatedByOptions, getSalutationOptions, getBranchOptions, getMaritalStatusOptions } from "@/domain/patientmgmt/services/patients-service";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
+import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelationships, getMaritalStatusOptions, getPatientDetailsById, getRegistrationModeOptions, getSalutationOptions, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
+import type { TranscribeResult } from "@/features/transcribe";
+import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
-import type { TFunction } from "i18next";
-import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
-import type { TranscribeResult } from "@/features/transcribe";
-import { parseInputTimeString } from "@/core/utils/date-input-format";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -58,7 +58,8 @@ export class PatientUpsertStore {
     accountCreatedByOptions: string[] = [];
     salutationOptions: string[] = [];
     maritalStatusOptions: string[] = [];
-    branchOptions: Branch[] = [];
+    registrationModeOptions: string[] = [];
+    branchOptions: BranchListItem[] = [];
     patientDetails: PatientDetails | null = null;
 
     // Save State
@@ -139,6 +140,8 @@ export class PatientUpsertStore {
             this.salutationOptions = (await getSalutationOptions()).getOrThrow();
             // Load Marital Status Options
             this.maritalStatusOptions = (await getMaritalStatusOptions()).getOrThrow();
+            // Load Registration Mode Options
+            this.registrationModeOptions = (await getRegistrationModeOptions()).getOrThrow();
             // Load Branch Options
             this.branchOptions = (await getBranchOptions()).getOrThrow();
 
@@ -356,12 +359,12 @@ export class PatientUpsertStore {
         }
     }
     //endregion
-      getBranchesForVoicePrompt(): { id: number; name: string }[] {
-  return this.branchOptions.map(b => ({
-    id: b.branchId,
-    name: b.branchName
-  }));
-}
+    getBranchesForVoicePrompt(): { id: string; name: string }[] {
+        return this.branchOptions.map(b => ({
+            id: b.branchId,
+            name: b.name
+        }));
+    }
 
     //#region Voice Prompt
     getPrompt(): string {
@@ -370,6 +373,7 @@ export class PatientUpsertStore {
     hospitalNo: string,
     registrationDate: date string in DD-MM-YYYY format,
     registrationTime: string in HH:MM format,
+    regMode: one of ["Online", "Offline", "Call centre"],
     accountCreatedBy: one of ["Self", "Parent", "Spouse", "Guardian", "Others"],
     salutation: one of ["Ms", "Mrs"],
     name: string,
@@ -431,7 +435,7 @@ export class PatientUpsertStore {
         const data = json.data;
 
         if (data.branch) {
-            const selectedBranch = this.branchOptions.find(b => b.branchName.toLowerCase() === data.branch.toLowerCase());
+            const selectedBranch = this.branchOptions.find(b => b.name.toLowerCase() === data.branch.toLowerCase());
             if (selectedBranch) {
                 this.formStore.branch.set(selectedBranch);
             }
@@ -445,6 +449,7 @@ export class PatientUpsertStore {
             const time = parseInputTimeString(data.registrationTime);
             if (time) this.formStore.registrationTime.set(time);
         }
+        if (data.regMode) this.formStore.regMode.set(data.regMode);
         if (data.accountCreatedBy) this.formStore.accountCreatedBy.set(data.accountCreatedBy);
         if (data.salutation) this.formStore.salutation.set(data.salutation);
         if (data.name) this.formStore.name.set(data.name);

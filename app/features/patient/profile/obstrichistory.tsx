@@ -86,8 +86,7 @@ const ObstetricHistoryContent = observer(() => {
               <div className="grid grid-cols-3 gap-2 md:hidden">
                 <SummaryInline label="Gravida" value={summaryData.gravida} />
                 <SummaryInline label="Para" value={summaryData.para} />
-                <SummaryInline label="Term" value={summaryData.totalTermBirths} />
-                <SummaryInline label="Preterm" value={summaryData.totalPretermBirths} />
+                <SummaryInline label="Ectopic" value={summaryData.ectopic} />
                 <SummaryInline label="Abortions" value={summaryData.totalAbortions} />
                 <SummaryInline label="Living" value={summaryData.totalLivingChildren} />
                 <SummaryInline label="Miscarriages" value={summaryData.totalMiscarriages} />
@@ -97,8 +96,7 @@ const ObstetricHistoryContent = observer(() => {
               <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-7 gap-2">
                 <SummaryItem label="Gravida" value={summaryData.gravida} />
                 <SummaryItem label="Para" value={summaryData.para} />
-                <SummaryItem label="Term" value={summaryData.totalTermBirths} />
-                <SummaryItem label="Preterm" value={summaryData.totalPretermBirths} />
+                <SummaryItem label="Ectopic" value={summaryData.ectopic} />
                 <SummaryItem label="Abortions" value={summaryData.totalAbortions} />
                 <SummaryItem label="Living" value={summaryData.totalLivingChildren} />
                 <SummaryItem label="Miscarriages" value={summaryData.totalMiscarriages} />

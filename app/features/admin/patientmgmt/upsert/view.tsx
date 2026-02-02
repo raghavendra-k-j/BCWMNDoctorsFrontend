@@ -29,8 +29,7 @@ import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from 
 import { Checkbox } from "@/ui/components/checkbox";
 import { Button } from "@/ui/components/button";
 import { facilityConfig } from "@/core/config/facility-config";
-import { CheckCircle } from "lucide-react";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 
 //region Main Form
 export default function PatientUpsertView({ store }: { store: PatientUpsertStore }) {
@@ -128,8 +127,8 @@ function BasicInformation() {
                                 placeholder="Select Branch"
                                 field={store.formStore.branch}
                                 options={store.branchOptions}
-                                optionValue={(option: Branch) => option.branchId}
-                                optionLabel={(option: Branch) => option.branchName}
+                                optionValue={(option: BranchListItem) => option.branchId}
+                                optionLabel={(option: BranchListItem) => option.name}
                                 required
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
@@ -168,6 +167,19 @@ function BasicInformation() {
                             />
 
 
+                            {/* Registration Mode */}
+                            <SelectFormField
+                                id="input-reg-mode"
+                                label="Registration Mode"
+                                placeholder="Select Mode"
+                                field={store.formStore.regMode}
+                                options={store.registrationModeOptions}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                            />
+
+
                             {/* Account Created By */}
                             {store.isSelfRegistration && (
                                 <SelectFormField
@@ -184,7 +196,7 @@ function BasicInformation() {
                             )}
 
                             {/* Name */}
-                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-5">
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-6">
                                 <Field>
                                     <FieldLabel htmlFor="input-name">
                                         {t('field_patient_name_label', { ns: patientManagementNamespace })}

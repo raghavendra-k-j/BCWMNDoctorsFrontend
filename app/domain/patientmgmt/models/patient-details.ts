@@ -63,6 +63,7 @@ export const PatientDetailsSchema = z.object({
     salutation: z.string().nullable(),
     authorize: z.boolean().nullable().optional(),
     agree: z.boolean().nullable().optional(),
+    regMode: z.string().nullable().optional(),
 
     // Status
     isActive: z.boolean(),

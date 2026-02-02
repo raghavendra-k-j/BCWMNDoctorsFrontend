@@ -13,7 +13,7 @@ export const fetchWomanData = async (
 ): Promise<WomanRegistration> => {
   try {
     const response = await api.client.get(
-      getuserprofiledetailsEndpoint(Number(patientId))
+      getuserprofiledetailsEndpoint(patientId)
     );
     const d = response.data;
 
@@ -69,7 +69,7 @@ export async function fetchMedicalHistory(
 ): Promise<ResEither<AppError, MedicalHistory>> {
   try {
     const response = await api.client.get(
-      getMedicalHistoryEndpoint(Number(patientId))
+      getMedicalHistoryEndpoint(patientId)
     );
 
     const parsed = MedicalHistorySchema.parse(response.data);
@@ -87,7 +87,7 @@ export async function fetchObstetricHistory(
 ): Promise<ResEither<AppError, ObstetricHistory[]>> {
     try {
         const response = await api.client.get(
-            getObstetricHistoryEndpoint(Number(patientId))
+            getObstetricHistoryEndpoint(patientId)
         );
         //const history = response.data ?? [];
         const summary = ObstetricHistoryListSchema.parse(response.data);
@@ -109,7 +109,7 @@ export async function fetchObstetricSummary(
 ): Promise<ResEither<AppError, ObstetricSummary>> {
   try {
     const response = await api.client.get(
-      getObstetricSummaryEndpoint(Number(patientId))
+      getObstetricSummaryEndpoint(patientId)
     );
     
     // Validate and parse the response

@@ -7,7 +7,7 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/shared/components/picture-upload";
+import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadPreview } from "@/features/shared/components/picture-upload";
 import { Button } from "@/ui/components/button";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -18,19 +18,26 @@ import { addressFormatter, locationFormatter } from "@/ui/input-formatters/ident
 import { cn } from "@/ui/utils/cn";
 import { Building, Building2, CircleUserRound, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useNavigate, useParams } from "react-router";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { FacilityCreateContext, FacilityCreateStore, useFacilityCreateStore } from "./store";
-import { allFacilities, branchList } from "@/features/shared/routes/admin-routes";
+import { adminSuperAdminBranchListRoute } from "@/features/shared/routes/admin-routes";
 
 export default function FacilityCreatePage() {
   const sessionStore = useSessionStore();
+  const navigate = useNavigate();
+  const { facilityId } = useParams<{ facilityId: string }>();
   const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
   const storeRef = useRef<FacilityCreateStore | null>(null);
 
+  if (!facilityId) {
+    return <div>Missing Facility ID</div>;
+  }
+
   if (!storeRef.current) {
-    storeRef.current = new FacilityCreateStore(t);
+    storeRef.current = new FacilityCreateStore(t, facilityId);
   }
 
   const store = storeRef.current;
@@ -42,12 +49,12 @@ export default function FacilityCreatePage() {
         <AdminPageHeaderBar>
           <AdminTitleGroup>
             <AdminPageCrumb
-                                    title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
-                                    variant="inactive"
-                                    to={branchList}
-                                    icon={Building2}
-                                />
-                                <AdminPageCrumbSeparator />
+              title={t('facilitySettings.branchTitle', { ns: facilityMgmtNamespace })}
+              variant="inactive"
+              to={adminSuperAdminBranchListRoute.replace(':facilityId', facilityId!)}
+              icon={Building2}
+            />
+            <AdminPageCrumbSeparator />
             <AdminPageCrumb title="New Branch" variant="active"
               icon={Building} />
           </AdminTitleGroup>
@@ -56,7 +63,12 @@ export default function FacilityCreatePage() {
           <Observer>
             {() => (
               <Button
-                onClick={async () => await store.create()}
+                onClick={async () => {
+                  await store.create();
+                  if (store.saveState.isLoaded) {
+                    navigate(adminSuperAdminBranchListRoute.replace(':facilityId', facilityId!));
+                  }
+                }}
                 loading={store.saveState.isLoading}
               >
                 {t('actions.save', { ns: baseNamespace })}
@@ -155,15 +167,19 @@ function StaffProfilePictureContent() {
   return (
     <Observer>
       {() => {
-        const profilePictureUrl = null; // For create, initially no logo
         return (
           <div className="flex flex-col">
             <input {...getInputProps()} />
 
+            {/* Image Area */}
             <div className="size-48 lg:size-56 shrink-0">
-              {profilePictureUrl ? (
+              {store.branchLogo ? (
                 <div className="size-full">
-                  <img className="object-cover rounded size-full" src={profilePictureUrl} />
+                  <ImageUploadPreview
+                    src={store.branchLogo}
+                    alt={store.t('facilitySettings.logo.alt', { ns: facilityMgmtNamespace })}
+                    className="object-cover rounded size-full border border-default"
+                  />
                 </div>
               ) : (
                 <ProfilePicturePlaceholder
@@ -174,6 +190,33 @@ function StaffProfilePictureContent() {
                 />
               )}
             </div>
+
+            {/* Action Buttons */}
+            {store.branchLogo && (
+              <div className="flex gap-3 mt-3">
+                <TooltipView
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="destructive-outline"
+                      size="icon"
+                      onClick={() => store.updateFacilityLogo?.(null)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  }
+                  content="Remove"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={openFileDialog}
+                >
+                  Change
+                </Button>
+              </div>
+            )}
           </div>
         );
       }}

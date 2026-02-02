@@ -27,6 +27,10 @@ import {
   useTranscriptionHandler
 } from "./form";
 import { string } from "zod";
+import { usePatientDetailsStore } from "../details/context";
+import { logger } from "@/core/utils/logger";
+
+
 
 // ============================================================================
 // UNIFIED PREGNANCY FORM COMPONENT
@@ -34,12 +38,17 @@ import { string } from "zod";
 function PregnancyForm() {
   const { t } = useTranslation([pregnancyNamespace]);
   const store = useCurrentPregnancyStore();
+  const patientDetailsStore = usePatientDetailsStore();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
   const handleTranscriptionResult = useTranscriptionHandler();
 
   const handleSubmit = async (e: React.FormEvent) => {
+    logger.debug("Form Submit Event Trigged");
     e.preventDefault();
-    await store.submit();
+    const success = await store.submit();
+    if (success) {
+      patientDetailsStore.updateCurrentPregnancy(store.pregnancyData);
+    }
   };
 
   const handleCancel = () => {

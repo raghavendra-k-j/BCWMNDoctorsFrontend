@@ -20,7 +20,8 @@
         "login": "Login",
         "logout": "Log Out",
         "more": "More Options",
-        "viewDetails": "View details"
+        "viewDetails": "View details",
+        "deactivate": "Deactivate"
     },
     "common": {
         "yes": "Yes",
@@ -121,6 +122,46 @@
         "connectionError": {
             "title": "Unable to Connect",
             "description": "Please check your internet connection and try again. If the issue persists, our server may be temporarily down."
+        }
+    },
+    "addressFields": {
+        "line1": {
+            "label": "Address Line 1",
+            "placeholder": "Flat/house number, building/apartment name"
+        },
+        "line2": {
+            "label": "Address Line 2",
+            "placeholder": "Area, street, village, landmark"
+        },
+        "city": {
+            "label": "City",
+            "placeholder": "City or town"
+        },
+        "state": {
+            "label": "State",
+            "placeholder": "State or Union Territory"
+        },
+        "country": {
+            "label": "Country",
+            "placeholder": "Country"
+        },
+        "pincode": {
+            "label": "PIN Code",
+            "placeholder": "PIN code"
+        }
+    },
+    "contactFields": {
+        "phone": {
+            "label": "Phone",
+            "placeholder": "Enter phone number"
+        },
+        "email": {
+            "label": "Email",
+            "placeholder": "Email address"
+        },
+        "website": {
+            "label": "Website",
+            "placeholder": "Website URL"
         }
     }
 }

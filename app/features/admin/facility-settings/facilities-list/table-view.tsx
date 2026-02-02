@@ -69,6 +69,12 @@ export function FacilityTableView() {
               onClick: () => store.navigateToCreateBranch(f.facilityId),
               icon: GitBranch,
               variant: "default",
+            },
+            {
+              label:"View Branches",
+              onClick: () => store.navigateToBranchList(f.facilityId),
+              icon: GitBranch,
+              variant: "default",
             }
           ]}
         />

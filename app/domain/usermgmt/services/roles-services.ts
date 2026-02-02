@@ -38,11 +38,11 @@ export async function queryRoles(req: QueryRolesReq): Promise<ResEither<AppError
     }
 }
 
-export async function upsertRole(req: RoleUpsertReq): Promise<ResEither<AppError, number>> {
+export async function upsertRole(req: RoleUpsertReq): Promise<ResEither<AppError, string>> {
     try {
         let resolvedEndpoint: string = req.roleId ? updateRoleEndpoint(req.roleId) : createRoleEndpoint;
         let response = await api.client.post(resolvedEndpoint, req);
-        return ResEither.data(response.data);
+        return ResEither.data(response.data.toString());
     } catch (error) {
         logger.error("Upsert role error:", error);
         const appError = parseApiError(error);

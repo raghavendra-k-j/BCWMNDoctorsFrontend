@@ -1,13 +1,37 @@
-import type { JsonObject } from "@/core/types/json";
-import z from "zod";
+export class FacilityType {
+    public readonly value: string;
+    public readonly label: string;
 
-export const FacilityTypeSchema = z.object({
-    value: z.string(),
-    label: z.string(),
-});
+    constructor({ value, label }: { value: string; label: string }) {
+        this.value = value;
+        this.label = label;
+    }
 
-export type FacilityType = z.infer<typeof FacilityTypeSchema>;
+    static CLINIC = new FacilityType({ value: "CLINIC", label: "Clinic" });
+    static HOSPITAL = new FacilityType({ value: "HOSPITAL", label: "Hospital" });
 
-export function parseFacilityType(json: JsonObject): FacilityType {
-    return FacilityTypeSchema.parse(json);
+    public static readonly list: FacilityType[] = [
+        FacilityType.CLINIC,
+        FacilityType.HOSPITAL
+    ];
+
+    static fromValue(value: string): FacilityType | null {
+        if (value === null || value === undefined) return null;
+        const type = Object.values(this).find(s => typeof s === 'object' && (s as any).value === value) as FacilityType | undefined;
+        return type ?? null;
+    }
+
+    static requireFromValue(value: string): FacilityType {
+        const type = FacilityType.fromValue(value);
+        if (!type) throw new Error(`Invalid FacilityType value: ${value}`);
+        return type;
+    }
+
+    get isClinic(): boolean {
+        return this.value === FacilityType.CLINIC.value;
+    }
+
+    get isHospital(): boolean {
+        return this.value === FacilityType.HOSPITAL.value;
+    }
 }
