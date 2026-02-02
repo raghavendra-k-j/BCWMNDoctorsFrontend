@@ -29,9 +29,10 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     };
 
     return (
-        <div>
+        <div className="pb-8">
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between"
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between top-[57px]
+"
                 style={getStickyTop('TABLE_HEADER')}
             >
                 <div className="flex items-center gap-3">
@@ -94,11 +95,11 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
             )}
 
             <div 
-                className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
+                className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3 "
                 style={getStickyTop('COLUMN_HEADER')}
             >
                 <div 
-                    className="grid gap-3 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
+                    className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
                     style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
                 >
                     <div className="col-span-3">{t('columns.condition')}</div>
@@ -116,7 +117,7 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                 ))}
             </div>
 
-            <div className="sticky bottom-0 border-t-2 border-gray-300 px-6 py-4 bg-gray-50">
+            <div className="border-t-2 border-gray-300 px-6 py-4 bg-gray-50 mt-8">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"

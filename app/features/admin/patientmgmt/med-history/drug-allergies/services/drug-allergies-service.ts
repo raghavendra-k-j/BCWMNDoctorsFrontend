@@ -18,7 +18,7 @@ export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     visitId?: number;
     visitType?: string;
     medicalHistoryMasterId: number;
@@ -34,7 +34,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -67,30 +67,33 @@ export class DrugAllergiesService {
     }
 
     static async getPatientData(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number = 1,
         visitType: string = 'Drug'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
+            logger.debug('[DrugAllergiesService] Fetching patient data from:', url);
+            
             const response = await api.client.get(url);
             
-            logger.info('[DrugAllergiesService] Patient data loaded successfully');
+            logger.info('[DrugAllergiesService] Patient data loaded successfully for patient:', patientId);
             return ResEither.data(response.data);
             
         } catch (e: any) {
             if (e.response?.status === 404) {
-                logger.info('[DrugAllergiesService] No data found for patient');
+                logger.info('[DrugAllergiesService] No data found for patient:', patientId);
                 return ResEither.data([]);
             }
             
             if (e.response?.status === 401 || e.response?.status === 403) {
-                logger.warn('[DrugAllergiesService] Authorization error');
+                logger.warn('[DrugAllergiesService] Authorization error for patient:', patientId);
                 return ResEither.data([]);
             }
             
             logger.error('[DrugAllergiesService] Failed to fetch patient data:', {
+                patientId,
                 message: e.message,
                 response: e.response?.data,
                 status: e.response?.status
@@ -99,6 +102,7 @@ export class DrugAllergiesService {
         }
     }
 
+    // ✅ SAVE (CREATE): Use simple URL - NO parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -107,6 +111,17 @@ export class DrugAllergiesService {
                 logger.warn('[DrugAllergiesService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
+            
+            logger.info('[DrugAllergiesService] Creating new drug allergies:', {
+                url,
+                method: 'POST',
+                payloadCount: payload.length,
+                allergies: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    allergen: p.meddSelectedOption
+                }))
+            });
             
             const response = await api.client.post(url, payload);
             
@@ -134,8 +149,9 @@ export class DrugAllergiesService {
         }
     }
 
+    // ✅ UPDATE: Use parameterized URL - WITH parameters
     static async update(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number,
         visitType: string,
         payload: MedicalHistoryDataPayload[]
@@ -143,17 +159,40 @@ export class DrugAllergiesService {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
+            logger.info('[DrugAllergiesService] Updating drug allergies:', {
+                url,
+                method: 'POST',
+                patientId,
+                visitId,
+                visitType,
+                payloadCount: payload.length,
+                allergies: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    allergen: p.meddSelectedOption
+                }))
+            });
+            
             const response = await api.client.post(url, payload);
             
             logger.info('[DrugAllergiesService] Update successful');
             return ResEither.data(response.data);
             
         } catch (e: any) {
-            logger.error('[DrugAllergiesService] Update failed:', e);
+            logger.error('[DrugAllergiesService] Update failed:', {
+                message: e.message,
+                status: e.response?.status,
+                data: e.response?.data
+            });
             
             let errorMessage = 'Failed to update drug allergies';
-            if (e.response?.data?.detail) {
+            
+            if (e.response?.data?.exceptionMessage) {
+                errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
+            } else if (e.response?.data?.detail) {
                 errorMessage = e.response.data.detail;
+            } else if (e.response?.data?.message) {
+                errorMessage = e.response.data.message;
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));

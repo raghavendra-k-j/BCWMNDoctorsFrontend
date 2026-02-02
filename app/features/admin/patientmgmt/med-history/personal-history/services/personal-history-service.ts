@@ -18,7 +18,7 @@ export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     visitId?: number;
     visitType?: string;
     medicalHistoryMasterId: number;
@@ -34,7 +34,7 @@ export interface MedicalHistoryDataItem {
     medicalHistoryDataId: number;
     facilityId: number;
     branchId: number;
-    patientId: string | number; // ✅ Changed to support string
+    patientId: string | number;
     medicalHistoryMasterId: number;
     meddSelectedOption: string;
     meddSince: string;
@@ -67,12 +67,14 @@ export class PersonalHistoryService {
     }
 
     static async getPatientData(
-        patientId: string | number, // ✅ Changed to support string
+        patientId: string | number,
         visitId: number = 1,
         visitType: string = 'Pers'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            
+            logger.debug('[PersonalHistoryService] Fetching patient data from:', url);
             
             const response = await api.client.get(url);
             
@@ -99,6 +101,8 @@ export class PersonalHistoryService {
         }
     }
 
+    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // Personal History only creates NEW entries, never updates
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -107,6 +111,18 @@ export class PersonalHistoryService {
                 logger.warn('[PersonalHistoryService] No data to save');
                 return ResEither.error(new AppError('No data to save', 400));
             }
+            
+            logger.info('[PersonalHistoryService] Saving new personal history:', {
+                url,
+                method: 'POST',
+                payloadCount: payload.length,
+                habits: payload.map(p => ({
+                    medicalHistoryDataId: p.medicalHistoryDataId,
+                    medicalHistoryMasterId: p.medicalHistoryMasterId,
+                    habit: p.meddSelectedOption,
+                    duration: p.meddSince
+                }))
+            });
             
             const response = await api.client.post(url, payload);
             
@@ -117,6 +133,7 @@ export class PersonalHistoryService {
             logger.error('[PersonalHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
+                statusText: e.response?.statusText,
                 data: e.response?.data
             });
             
@@ -128,32 +145,8 @@ export class PersonalHistoryService {
                 errorMessage = e.response.data.detail;
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
-            }
-            
-            return ResEither.error(new AppError(errorMessage, e.response?.status));
-        }
-    }
-
-    static async update(
-        patientId: string | number, // ✅ Changed to support string
-        visitId: number,
-        visitType: string,
-        payload: MedicalHistoryDataPayload[]
-    ): Promise<ResEither<AppError, any>> {
-        try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-            
-            const response = await api.client.post(url, payload);
-            
-            logger.info('[PersonalHistoryService] Update successful');
-            return ResEither.data(response.data);
-            
-        } catch (e: any) {
-            logger.error('[PersonalHistoryService] Update failed:', e);
-            
-            let errorMessage = 'Failed to update personal history';
-            if (e.response?.data?.detail) {
-                errorMessage = e.response.data.detail;
+            } else if (e.response?.status === 400) {
+                errorMessage = 'Invalid data sent to server. Please check the form data.';
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));

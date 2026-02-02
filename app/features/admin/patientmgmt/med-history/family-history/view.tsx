@@ -5,12 +5,9 @@ import { useTranslation } from "react-i18next";
 import { FamilyHistoryContext, useFamilyHistoryStore } from "./context";
 import { FamilyHistoryStore } from "./store";
 import { ConditionTable } from "./components/conditiontable";
-import { RecordsList } from "./components/recordslist";
-import { RecordModal } from "./components/recordmodal";
 import { familyHistoryNamespace } from "../../../../../i18n/namespaces";
 import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
-import type { SavedFamilyHistory } from "./store";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
 import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
 import { successToast } from "@/ui/components/toast";
@@ -19,16 +16,13 @@ const FamilyHistoryContent = observer(() => {
     const store = useFamilyHistoryStore();
     const { t } = useTranslation(familyHistoryNamespace);
 
-    const [selectedRecordForView, setSelectedRecordForView] = useState<SavedFamilyHistory | null>(null);
     const [showSuccessToast, setShowSuccessToast] = useState(false);
 
     const patientVisitContext = useOptPatientVisitContext();
     const gynacSaveContext = useGynacMedicalHistorySave();
 
-    const handleSave = async (isAuto = false) => {
-        // If in GYNAE visit context and external save handler is available
+    const handleSave = async () => {
         if (patientVisitContext != null && patientVisitContext.visitType === PatientVisitType.GYNAE && gynacSaveContext) {
-            // Collect the active conditions data
             const activeConditions = store.conditions.filter(c => {
                 if (Array.isArray(c.selectedOption)) {
                     return c.selectedOption.length > 0;
@@ -37,7 +31,6 @@ const FamilyHistoryContent = observer(() => {
                 return value !== "" && value !== "no";
             });
 
-            // Build the payload in the expected format
             const payload: MedicalHistoryDataPayload[] = activeConditions.map(c => {
                 const selectedOptionStr = Array.isArray(c.selectedOption)
                     ? c.selectedOption.join(", ")
@@ -62,37 +55,28 @@ const FamilyHistoryContent = observer(() => {
                 };
             });
 
-            // Call the external save handler to store in gynac store
             gynacSaveContext.savePastHistory(payload);
-            if (!isAuto) {
-                successToast("Family History data saved to GYNAE visit");
-            }
+            successToast("Family History data saved to GYNAE visit");
             return;
         }
 
-        // Original save logic for non-GYNAE visits
         const success = await store.saveFamilyHistory();
         if (success) {
             setShowSuccessToast(true);
             setTimeout(() => setShowSuccessToast(false), 3000);
+            
+            // ✅ Reload patient data after successful save
+            await store.loadPatientData();
         }
     };
 
-    // ✅ Handle editing a record
-    const handleEditRecord = (record: SavedFamilyHistory) => {
-        store.loadRecordForEditing(record);
-    };
-
-    // Auto-sync data to GynacStore when changes occur
+    // ✅ Load patient data when component mounts if not first visit
     useEffect(() => {
-        if (patientVisitContext?.visitType === PatientVisitType.GYNAE) {
-            // Using a small timeout to debounce slightly and ensure render cycle completes
-            const timer = setTimeout(() => {
-                handleSave(true);
-            }, 500);
-            return () => clearTimeout(timer);
+        if (!store.isFirstVisit && store.hasExistingData && store.savedRecords.length === 0) {
+            logger.info("[FamilyHistoryView] Loading patient data for subsequent visit editing...");
+            store.loadPatientData();
         }
-    });
+    }, [store.isFirstVisit, store.hasExistingData]);
 
     if (store.isLoading) {
         return (
@@ -138,108 +122,59 @@ const FamilyHistoryContent = observer(() => {
 
     return (
         <div className="flex flex-col h-full bg-white">
-            {/* Tab Navigation */}
-            <div className="flex border-b border-gray-200 bg-white">
-                <button
-                    onClick={() => store.setActiveTab("ADD")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "ADD"
-                        ? "text-purple-600 border-b-2 border-purple-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.add')}
-                </button>
-                <button
-                    onClick={() => store.setActiveTab("LIST")}
-                    className={`px-6 py-3 font-medium transition-colors ${store.activeTab === "LIST"
-                        ? "text-purple-600 border-b-2 border-purple-600"
-                        : "text-gray-500 hover:text-gray-700"
-                        }`}
-                >
-                    {t('tabs.list')}
-                </button>
-            </div>
-
+            {/* ✅ Removed tab navigation - No more LIST tab */}
+            
             <div className="flex-1 overflow-auto">
-                {store.activeTab === "ADD" && (
-                    <div>
-                        {/* ✅ Show editing indicator or Yes/No question */}
-                        {store.editingRecordId ? (
-                            // ✅ Editing Mode - Show record date
-                            <div className="sticky top-0 z-10 bg-purple-50 border-b-2 border-purple-200 px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                    <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    <span className="font-semibold text-purple-900">Currently Editing</span>
-                                    <span className="text-purple-700">-</span>
-                                    <span className="text-purple-800 font-medium">
-                                        {(() => {
-                                            const record = store.savedRecords.find(r => r.id === store.editingRecordId);
-                                            return record ? record.date.toLocaleDateString('en-GB', {
-                                                day: '2-digit',
-                                                month: 'short',
-                                                year: 'numeric',
-                                                hour: '2-digit',
-                                                minute: '2-digit'
-                                            }) : '';
-                                        })()}
-                                    </span>
-                                    <button
-                                        onClick={() => {
-                                            store.editingRecordId = null;
-                                            store.resetForm();
-                                        }}
-                                        className="ml-auto px-3 py-1 text-sm text-purple-700 hover:text-purple-900 font-medium flex items-center gap-1"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                        Cancel Edit
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            // ✅ Normal Mode - Show Yes/No question
-                            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
-                                <div className="flex items-center gap-4">
-                                    <span className="font-medium text-gray-700">{t('question.label')}</span>
-                                    <button
-                                        onClick={() => store.setHasFamilyHistory(true)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasFamilyHistory === true
-                                            ? "bg-green-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                            }`}
-                                    >
-                                        {t('question.yes')}
-                                    </button>
-                                    <button
-                                        onClick={() => store.setHasFamilyHistory(false)}
-                                        className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${store.hasFamilyHistory === false
-                                            ? "bg-gray-500 text-white"
-                                            : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
-                                            }`}
-                                    >
-                                        {t('question.no')}
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {(store.hasFamilyHistory === true || store.editingRecordId) && (
-                            <ConditionTable onSave={() => handleSave(false)} />
-                        )}
+                {/* ✅ Show question header ONLY for first visit */}
+                {store.isFirstVisit && !store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4">
+                        <div className="flex items-center gap-4">
+                            <span className="font-medium text-gray-700">{t('question.label')}</span>
+                            <button
+                                onClick={() => store.setHasFamilyHistory(true)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasFamilyHistory === true
+                                        ? "bg-green-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                {t('question.yes')}
+                            </button>
+                            <button
+                                onClick={() => store.setHasFamilyHistory(false)}
+                                className={`px-4 py-1.5 rounded font-medium transition-colors text-sm ${
+                                    store.hasFamilyHistory === false
+                                        ? "bg-gray-500 text-white"
+                                        : "bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200"
+                                }`}
+                            >
+                                {t('question.no')}
+                            </button>
+                        </div>
                     </div>
                 )}
 
-                {store.activeTab === "LIST" && (
-                    <div className="p-6">
-                        {/* ✅ Pass both onViewRecord and onEditRecord */}
-                        <RecordsList
-                            onViewRecord={setSelectedRecordForView}
-                            onEditRecord={handleEditRecord}
-                        />
+                {/* ✅ Show editing banner for subsequent visits */}
+                {!store.isFirstVisit && store.hasExistingData && (
+                    <div className="sticky top-0 z-10 bg-purple-50 border-b-2 border-purple-200 px-6 py-4">
+                        <div className="flex items-center gap-3">
+                            <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span className="font-semibold text-purple-900">
+                                Editing Existing Family History
+                            </span>
+                            <span className="text-purple-700 text-sm">
+                                - You can modify existing entries or add new conditions
+                            </span>
+                        </div>
                     </div>
+                )}
+
+                {/* ✅ Show table for both first and subsequent visits */}
+                {((store.isFirstVisit && store.hasFamilyHistory === true) || 
+                  (!store.isFirstVisit && store.hasExistingData)) && (
+                    <ConditionTable onSave={handleSave} />
                 )}
             </div>
 
@@ -250,62 +185,36 @@ const FamilyHistoryContent = observer(() => {
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
-                        <span className="font-medium">
-                            {store.editingRecordId ? "Record Updated Successfully!" : t('toast.success')}
-                        </span>
+                        <span className="font-medium">Family History Saved Successfully!</span>
                     </div>
                 </div>
             )}
-
-            <RecordModal
-                record={selectedRecordForView}
-                onClose={() => setSelectedRecordForView(null)}
-            />
         </div>
     );
 });
 
-const gynacFamilyStoreCache = new Map<string, FamilyHistoryStore>();
-
 export default function FamilyHistoryView() {
-    const { patientId } = useParams();
-    const patientVisitContext = useOptPatientVisitContext();
-
-    const store = useMemo(() => {
-        if (patientVisitContext?.visitType === PatientVisitType.GYNAE && patientId) {
-            const key = `gynac_family_${patientId}`;
-            if (!gynacFamilyStoreCache.has(key)) {
-                gynacFamilyStoreCache.set(key, new FamilyHistoryStore());
-            }
-            return gynacFamilyStoreCache.get(key)!;
-        }
-        return new FamilyHistoryStore();
-    }, [patientVisitContext?.visitType, patientId]);
-
+    const store = useMemo(() => new FamilyHistoryStore(), []);
     const { registerForm } = useGlobalTranscriber();
+    const { patientId } = useParams();
 
     useEffect(() => {
         if (patientId) {
-            // ✅ No parsing needed - use string directly
             const facilityId = 1;
             const branchId = 1;
 
-            logger.info('✅ Loading family history for patient:', patientId);
-
+            logger.info('🔄 Loading family history for patient:', patientId);
+            
+            store.reset();
             store.mount(patientId, facilityId, branchId);
         } else {
-            console.error('❌ No patient ID in URL!');
+            logger.error('[FamilyHistory] No patient ID in URL');
         }
 
-        return () => {
-            if (patientVisitContext?.visitType !== PatientVisitType.GYNAE) {
-                store.unmount();
-            }
-        };
-    }, [store, patientId, patientVisitContext?.visitType]);
+        return () => store.unmount();
+    }, [store, patientId]);
 
     useEffect(() => {
-        logger.debug("[FamilyHistory] Registering form with transcriber");
         const unregister = registerForm({
             id: 'family-history-form',
             name: 'Family History Form',

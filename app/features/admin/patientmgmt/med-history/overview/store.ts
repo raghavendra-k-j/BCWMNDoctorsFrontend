@@ -1,9 +1,12 @@
-import { makeObservable, observable, computed, runInAction } from "mobx";
-import type { SavedPastHistory } from "../past-history_old/store";
-import type { SavedSurgicalHistory } from "../surgical-history/store";
-import type { SavedFamilyHistory } from "../family-history/store";
-import type { SavedPersonalHistory } from "../personal-history/store";
-import type { SavedDrugAllergies } from "../drug-allergies/store";
+import { makeObservable, observable, computed, runInAction, action } from "mobx";
+import { logger } from '@/core/utils/logger';
+
+// ✅ Import all services
+import { PastHistoryService, type MedicalHistoryMasterItem as PastMasterItem, type MedicalHistoryDataItem as PastDataItem } from "../past-history_old/services/past-history-service";
+import { SurgicalHistoryService, type MedicalHistoryMasterItem as SurgicalMasterItem, type MedicalHistoryDataItem as SurgicalDataItem } from "../surgical-history/services/surgical-history-service";
+import { FamilyHistoryService, type MedicalHistoryMasterItem as FamilyMasterItem, type MedicalHistoryDataItem as FamilyDataItem } from "../family-history/services/family-history-service";
+import { PersonalHistoryService, type MedicalHistoryMasterItem as PersonalMasterItem, type MedicalHistoryDataItem as PersonalDataItem } from "../personal-history/services/personal-history-service";
+import { DrugAllergiesService, type MedicalHistoryMasterItem as AllergyMasterItem, type MedicalHistoryDataItem as AllergyDataItem } from "../drug-allergies/services/drug-allergies-service";
 import type { CurrentMedication } from "../current-medications/model";
 
 export interface OverviewSectionData {
@@ -12,27 +15,51 @@ export interface OverviewSectionData {
     count: number;
     lastUpdated: Date | null;
     hasRisk: boolean;
-    displayText: string; // HTML string with inline risk icons
+    displayText: string;
     color: string;
 }
 
 export class OverviewStore {
-    pastHistoryRecords: SavedPastHistory[] = [];
-    surgicalHistoryRecords: SavedSurgicalHistory[] = [];
-    familyHistoryRecords: SavedFamilyHistory[] = [];
-    personalHistoryRecords: SavedPersonalHistory[] = [];
+    // ✅ Store master data
+    pastHistoryMasterData: PastMasterItem[] = [];
+    surgicalHistoryMasterData: SurgicalMasterItem[] = [];
+    familyHistoryMasterData: FamilyMasterItem[] = [];
+    personalHistoryMasterData: PersonalMasterItem[] = [];
+    allergyMasterData: AllergyMasterItem[] = [];
+    
+    // ✅ Store patient data
+    pastHistoryData: PastDataItem[] = [];
+    surgicalHistoryData: SurgicalDataItem[] = [];
+    familyHistoryData: FamilyDataItem[] = [];
+    personalHistoryData: PersonalDataItem[] = [];
+    allergyData: AllergyDataItem[] = [];
     currentMedications: CurrentMedication[] = [];
-    allergiesRecords: SavedDrugAllergies[] = [];
+    
     patientId: string = "";
+    isLoading: boolean = false;
+    
+    // ✅ Visit parameters
+    visitId: number = 1;
+    pastHistoryVisitType: string = 'Past';
+    surgicalHistoryVisitType: string = 'Surg';
+    familyHistoryVisitType: string = 'Fam';
+    personalHistoryVisitType: string = 'Pers';
+    allergyVisitType: string = 'Drug';
 
     constructor() {
         makeObservable(this, {
-            pastHistoryRecords: observable,
-            surgicalHistoryRecords: observable,
-            familyHistoryRecords: observable,
-            personalHistoryRecords: observable,
+            pastHistoryMasterData: observable,
+            surgicalHistoryMasterData: observable,
+            familyHistoryMasterData: observable,
+            personalHistoryMasterData: observable,
+            allergyMasterData: observable,
+            pastHistoryData: observable,
+            surgicalHistoryData: observable,
+            familyHistoryData: observable,
+            personalHistoryData: observable,
+            allergyData: observable,
             currentMedications: observable,
-            allergiesRecords: observable,
+            isLoading: observable,
             pastHistorySummary: computed,
             surgicalHistorySummary: computed,
             familyHistorySummary: computed,
@@ -40,34 +67,38 @@ export class OverviewStore {
             medicationsSummary: computed,
             allergiesSummary: computed,
             lastVisitDate: computed,
+            loadAllData: action,
         });
-    }
-
-    private getMostRecentDate(records: Array<{ date: Date }>): Date | null {
-        if (records.length === 0) return null;
-        const dates = records.map(r => r.date.getTime());
-        const mostRecentTime = Math.max(...dates);
-        return new Date(mostRecentTime);
     }
 
     get lastVisitDate(): Date | null {
         const allDates: Date[] = [];
 
-        if (this.pastHistoryRecords.length > 0) {
-            allDates.push(...this.pastHistoryRecords.map(r => r.date));
-        }
-        if (this.surgicalHistoryRecords.length > 0) {
-            allDates.push(...this.surgicalHistoryRecords.map(r => r.date));
-        }
-        if (this.familyHistoryRecords.length > 0) {
-            allDates.push(...this.familyHistoryRecords.map(r => r.date));
-        }
-        if (this.personalHistoryRecords.length > 0) {
-            allDates.push(...this.personalHistoryRecords.map(r => r.date));
-        }
-        if (this.allergiesRecords.length > 0) {
-            allDates.push(...this.allergiesRecords.map(r => r.date));
-        }
+        // ✅ Extract dates from patient data
+        this.pastHistoryData.forEach(item => {
+            if (item.updatedAt) allDates.push(new Date(item.updatedAt));
+            else if (item.createdAt) allDates.push(new Date(item.createdAt));
+        });
+        
+        this.surgicalHistoryData.forEach(item => {
+            if (item.updatedAt) allDates.push(new Date(item.updatedAt));
+            else if (item.createdAt) allDates.push(new Date(item.createdAt));
+        });
+        
+        this.familyHistoryData.forEach(item => {
+            if (item.updatedAt) allDates.push(new Date(item.updatedAt));
+            else if (item.createdAt) allDates.push(new Date(item.createdAt));
+        });
+        
+        this.personalHistoryData.forEach(item => {
+            if (item.updatedAt) allDates.push(new Date(item.updatedAt));
+            else if (item.createdAt) allDates.push(new Date(item.createdAt));
+        });
+        
+        this.allergyData.forEach(item => {
+            if (item.updatedAt) allDates.push(new Date(item.updatedAt));
+            else if (item.createdAt) allDates.push(new Date(item.createdAt));
+        });
 
         if (allDates.length === 0) return null;
         const mostRecentTime = Math.max(...allDates.map(d => d.getTime()));
@@ -75,9 +106,7 @@ export class OverviewStore {
     }
 
     get pastHistorySummary(): OverviewSectionData {
-        const latestRecord = this.pastHistoryRecords[0];
-        
-        if (!latestRecord) {
+        if (this.pastHistoryData.length === 0) {
             return {
                 title: "Past History",
                 icon: "clock",
@@ -89,38 +118,50 @@ export class OverviewStore {
             };
         }
 
-        const activeDiseases = latestRecord.diseases.filter(d => {
-            if (d.selectedOption == null) return false;
-            if (Array.isArray(d.selectedOption)) {
-                return d.selectedOption.length > 0;
-            }
-            const value = String(d.selectedOption).toLowerCase();
-            return value !== "" && value !== "no";
+        // ✅ Filter active diseases (not "No")
+        const activeDiseases = this.pastHistoryData.filter(item => {
+            const option = item.meddSelectedOption?.toLowerCase();
+            return option && option !== "" && option !== "no";
         });
 
-        const hasRisk = activeDiseases.some(d => d.isRisk === "Yes");
-        
-        // ✅ Create display items with inline risk icons
-        const displayItems = activeDiseases.map(d => {
-            const option = Array.isArray(d.selectedOption) 
-                ? d.selectedOption.join(", ") 
-                : String(d.selectedOption ?? "");
+        const hasRisk = activeDiseases.some(item => item.meddIsRisk);
+
+        // ✅ Map to display text
+        const displayItems = activeDiseases.map(item => {
+            // Find the disease name from master data
+            const masterItem = this.pastHistoryMasterData.find(
+                m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+            );
             
-            const riskIcon = d.isRisk === "Yes" ? "⚠️ " : "";
-            const diseaseText = option.toLowerCase() === "yes" 
-                ? d.disease 
-                : `${d.disease} (${option})`;
+            const diseaseName = masterItem?.name || "Unknown";
+            const option = item.meddSelectedOption || "";
+            const riskIcon = item.meddIsRisk ? "⚠️ " : "";
             
-            return `${riskIcon}${diseaseText}`;
+            // If option is "Yes", just show disease name, otherwise show "Disease (Option)"
+            const displayText = option.toLowerCase() === "yes" 
+                ? diseaseName 
+                : `${diseaseName} (${option})`;
+            
+            return `${riskIcon}${displayText}`;
         });
 
         const displayText = displayItems.join(", ");
+
+        // ✅ Get last updated date
+        const dates = activeDiseases
+            .map(item => item.updatedAt || item.createdAt)
+            .filter(Boolean)
+            .map(d => new Date(d!));
+        
+        const lastUpdated = dates.length > 0 
+            ? new Date(Math.max(...dates.map(d => d.getTime())))
+            : null;
 
         return {
             title: "Past History",
             icon: "clock",
             count: activeDiseases.length,
-            lastUpdated: this.getMostRecentDate(this.pastHistoryRecords),
+            lastUpdated,
             hasRisk,
             displayText,
             color: "yellow"
@@ -128,9 +169,7 @@ export class OverviewStore {
     }
 
     get surgicalHistorySummary(): OverviewSectionData {
-        const latestRecord = this.surgicalHistoryRecords[0];
-        
-        if (!latestRecord) {
+        if (this.surgicalHistoryData.length === 0) {
             return {
                 title: "Surgical History",
                 icon: "scissors",
@@ -142,38 +181,45 @@ export class OverviewStore {
             };
         }
 
-        const activeSurgeries = latestRecord.surgeries.filter(s => {
-            if (s.selectedOption == null) return false;
-            if (Array.isArray(s.selectedOption)) {
-                return s.selectedOption.length > 0;
-            }
-            const value = String(s.selectedOption).toLowerCase();
-            return value !== "" && value !== "no";
+        const activeSurgeries = this.surgicalHistoryData.filter(item => {
+            const option = item.meddSelectedOption?.toLowerCase();
+            return option && option !== "" && option !== "no";
         });
 
-        const hasRisk = activeSurgeries.some(s => s.risk === "Yes");
-        
-        // ✅ Create display items with inline risk icons
-        const displayItems = activeSurgeries.map(s => {
-            const option = Array.isArray(s.selectedOption) 
-                ? s.selectedOption.join(", ") 
-                : String(s.selectedOption ?? "");
+        const hasRisk = activeSurgeries.some(item => item.meddIsRisk);
+
+        const displayItems = activeSurgeries.map(item => {
+            const masterItem = this.surgicalHistoryMasterData.find(
+                m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+            );
             
-            const riskIcon = s.risk === "Yes" ? "⚠️ " : "";
-            const surgeryText = option.toLowerCase() === "yes" 
-                ? s.surgery 
-                : `${s.surgery} (${option})`;
+            const surgeryName = masterItem?.name || "Unknown";
+            const option = item.meddSelectedOption || "";
+            const riskIcon = item.meddIsRisk ? "⚠️ " : "";
             
-            return `${riskIcon}${surgeryText}`;
+            const displayText = option.toLowerCase() === "yes" 
+                ? surgeryName 
+                : `${surgeryName} (${option})`;
+            
+            return `${riskIcon}${displayText}`;
         });
 
         const displayText = displayItems.join(", ");
+
+        const dates = activeSurgeries
+            .map(item => item.updatedAt || item.createdAt)
+            .filter(Boolean)
+            .map(d => new Date(d!));
+        
+        const lastUpdated = dates.length > 0 
+            ? new Date(Math.max(...dates.map(d => d.getTime())))
+            : null;
 
         return {
             title: "Surgical History",
             icon: "scissors",
             count: activeSurgeries.length,
-            lastUpdated: this.getMostRecentDate(this.surgicalHistoryRecords),
+            lastUpdated,
             hasRisk,
             displayText,
             color: "blue"
@@ -181,9 +227,7 @@ export class OverviewStore {
     }
 
     get familyHistorySummary(): OverviewSectionData {
-        const latestRecord = this.familyHistoryRecords[0];
-        
-        if (!latestRecord) {
+        if (this.familyHistoryData.length === 0) {
             return {
                 title: "Family History",
                 icon: "family",
@@ -195,33 +239,41 @@ export class OverviewStore {
             };
         }
 
-        const activeConditions = latestRecord.conditions.filter(c => {
-            if (Array.isArray(c.selectedOption)) {
-                return c.selectedOption.length > 0;
-            }
-            return c.selectedOption !== "" && c.selectedOption !== "No";
+        const activeConditions = this.familyHistoryData.filter(item => {
+            const option = item.meddSelectedOption?.toLowerCase();
+            return option && option !== "" && option !== "no";
         });
 
-        const hasRisk = activeConditions.some(c => c.isRisk === "Yes");
-        
-        // ✅ Create display items with inline risk icons
-        const displayItems = activeConditions.map(c => {
-            const members = Array.isArray(c.selectedOption) 
-                ? c.selectedOption.join(", ") 
-                : c.selectedOption;
+        const hasRisk = activeConditions.some(item => item.meddIsRisk);
+
+        const displayItems = activeConditions.map(item => {
+            const masterItem = this.familyHistoryMasterData.find(
+                m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+            );
             
-            const riskIcon = c.isRisk === "Yes" ? "⚠️ " : "";
+            const conditionName = masterItem?.name || "Unknown";
+            const members = item.meddSelectedOption || "";
+            const riskIcon = item.meddIsRisk ? "⚠️ " : "";
             
-            return `${riskIcon}${c.condition} (${members})`;
+            return `${riskIcon}${conditionName} (${members})`;
         });
 
         const displayText = displayItems.join(", ");
+
+        const dates = activeConditions
+            .map(item => item.updatedAt || item.createdAt)
+            .filter(Boolean)
+            .map(d => new Date(d!));
+        
+        const lastUpdated = dates.length > 0 
+            ? new Date(Math.max(...dates.map(d => d.getTime())))
+            : null;
 
         return {
             title: "Family History",
             icon: "family",
             count: activeConditions.length,
-            lastUpdated: this.getMostRecentDate(this.familyHistoryRecords),
+            lastUpdated,
             hasRisk,
             displayText,
             color: "purple"
@@ -229,9 +281,7 @@ export class OverviewStore {
     }
 
     get personalHistorySummary(): OverviewSectionData {
-        const latestRecord = this.personalHistoryRecords[0];
-        
-        if (!latestRecord) {
+        if (this.personalHistoryData.length === 0) {
             return {
                 title: "Personal History",
                 icon: "person",
@@ -243,16 +293,34 @@ export class OverviewStore {
             };
         }
 
-        const activeHabits = latestRecord.habits.filter(h => h.status === "Yes");
+        const activeHabits = this.personalHistoryData.filter(item => {
+            return item.meddSelectedOption?.toLowerCase() === "yes";
+        });
+
+        const displayItems = activeHabits.map(item => {
+            const masterItem = this.personalHistoryMasterData.find(
+                m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+            );
+            
+            return masterItem?.name || "Unknown";
+        });
+
+        const displayText = displayItems.join(", ");
+
+        const dates = activeHabits
+            .map(item => item.updatedAt || item.createdAt)
+            .filter(Boolean)
+            .map(d => new Date(d!));
         
-        // ✅ Simple comma-separated (no risk for personal history)
-        const displayText = activeHabits.map(h => h.habit).join(", ");
+        const lastUpdated = dates.length > 0 
+            ? new Date(Math.max(...dates.map(d => d.getTime())))
+            : null;
 
         return {
             title: "Personal History",
             icon: "person",
             count: activeHabits.length,
-            lastUpdated: this.getMostRecentDate(this.personalHistoryRecords),
+            lastUpdated,
             hasRisk: false,
             displayText,
             color: "pink"
@@ -286,9 +354,7 @@ export class OverviewStore {
     }
 
     get allergiesSummary(): OverviewSectionData {
-        const latestRecord = this.allergiesRecords[0];
-        
-        if (!latestRecord) {
+        if (this.allergyData.length === 0) {
             return {
                 title: "Drug Allergies",
                 icon: "alert",
@@ -300,106 +366,180 @@ export class OverviewStore {
             };
         }
 
-        const activeAllergies = latestRecord.allergies.filter(a => a.status === "Yes");
-        const hasRisk = activeAllergies.some(a => a.isRisk === "Yes");
-        
-        // ✅ Create display items with inline risk icons
-        const displayItems = activeAllergies.map(a => {
-            const riskIcon = a.isRisk === "Yes" ? "⚠️ " : "";
-            return `${riskIcon}${a.allergen}`;
+        const activeAllergies = this.allergyData.filter(item => {
+            return item.meddSelectedOption?.toLowerCase() === "yes";
+        });
+
+        const hasRisk = activeAllergies.some(item => item.meddIsRisk);
+
+        const displayItems = activeAllergies.map(item => {
+            const masterItem = this.allergyMasterData.find(
+                m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+            );
+            
+            const allergenName = masterItem?.name || "Unknown";
+            const riskIcon = item.meddIsRisk ? "⚠️ " : "";
+            
+            return `${riskIcon}${allergenName}`;
         });
 
         const displayText = displayItems.join(", ");
+
+        const dates = activeAllergies
+            .map(item => item.updatedAt || item.createdAt)
+            .filter(Boolean)
+            .map(d => new Date(d!));
+        
+        const lastUpdated = dates.length > 0 
+            ? new Date(Math.max(...dates.map(d => d.getTime())))
+            : null;
 
         return {
             title: "Drug Allergies",
             icon: "alert",
             count: activeAllergies.length,
-            lastUpdated: this.getMostRecentDate(this.allergiesRecords),
+            lastUpdated,
             hasRisk: true,
             displayText,
             color: "red"
         };
     }
 
-    loadAllData() {
-        this.loadPastHistory();
-        this.loadSurgicalHistory();
-        this.loadFamilyHistory();
-        this.loadPersonalHistory();
-        this.loadAllergies();
-    }
-
-    loadPastHistory() {
+    // ✅ Load master data and patient data
+    async loadPastHistory() {
         try {
-            const stored = localStorage.getItem('pastHistoryRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
+            logger.info("[OverviewStore] Loading Past History...");
+            
+            // Load master data
+            const masterResult = await PastHistoryService.getMasterData();
+            if (masterResult.isData()) {
                 runInAction(() => {
-                    this.pastHistoryRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date)
-                    }));
+                    this.pastHistoryMasterData = masterResult.getData();
                 });
             }
+
+            // Load patient data
+            const dataResult = await PastHistoryService.getPatientData(
+                this.patientId,
+                this.visitId,
+                this.pastHistoryVisitType
+            );
+            
+            if (dataResult.isData()) {
+                runInAction(() => {
+                    this.pastHistoryData = dataResult.getData();
+                });
+            }
+            
+            logger.info("[OverviewStore] Past History loaded:", {
+                masterCount: this.pastHistoryMasterData.length,
+                dataCount: this.pastHistoryData.length
+            });
         } catch (error) {
-            console.error("Failed to load past history:", error);
+            logger.error("[OverviewStore] Failed to load past history:", error);
         }
     }
 
-    loadSurgicalHistory() {
+    async loadSurgicalHistory() {
         try {
-            const stored = localStorage.getItem('surgicalHistoryRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
+            logger.info("[OverviewStore] Loading Surgical History...");
+            
+            const masterResult = await SurgicalHistoryService.getMasterData();
+            if (masterResult.isData()) {
                 runInAction(() => {
-                    this.surgicalHistoryRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date)
-                    }));
+                    this.surgicalHistoryMasterData = masterResult.getData();
                 });
             }
+
+            const dataResult = await SurgicalHistoryService.getPatientData(
+                this.patientId,
+                this.visitId,
+                this.surgicalHistoryVisitType
+            );
+            
+            if (dataResult.isData()) {
+                runInAction(() => {
+                    this.surgicalHistoryData = dataResult.getData();
+                });
+            }
+            
+            logger.info("[OverviewStore] Surgical History loaded:", {
+                masterCount: this.surgicalHistoryMasterData.length,
+                dataCount: this.surgicalHistoryData.length
+            });
         } catch (error) {
-            console.error("Failed to load surgical history:", error);
+            logger.error("[OverviewStore] Failed to load surgical history:", error);
         }
     }
 
-    loadFamilyHistory() {
+    async loadFamilyHistory() {
         try {
-            const stored = localStorage.getItem('familyHistoryRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
+            logger.info("[OverviewStore] Loading Family History...");
+            
+            const masterResult = await FamilyHistoryService.getMasterData();
+            if (masterResult.isData()) {
                 runInAction(() => {
-                    this.familyHistoryRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date)
-                    }));
+                    this.familyHistoryMasterData = masterResult.getData();
                 });
             }
+
+            const dataResult = await FamilyHistoryService.getPatientData(
+                this.patientId,
+                this.visitId,
+                this.familyHistoryVisitType
+            );
+            
+            if (dataResult.isData()) {
+                runInAction(() => {
+                    this.familyHistoryData = dataResult.getData();
+                });
+            }
+            
+            logger.info("[OverviewStore] Family History loaded:", {
+                masterCount: this.familyHistoryMasterData.length,
+                dataCount: this.familyHistoryData.length
+            });
         } catch (error) {
-            console.error("Failed to load family history:", error);
+            logger.error("[OverviewStore] Failed to load family history:", error);
         }
     }
 
-    loadPersonalHistory() {
+    async loadPersonalHistory() {
         try {
-            const stored = localStorage.getItem('personalHistoryRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
+            logger.info("[OverviewStore] Loading Personal History...");
+            
+            const masterResult = await PersonalHistoryService.getMasterData();
+            if (masterResult.isData()) {
                 runInAction(() => {
-                    this.personalHistoryRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date)
-                    }));
+                    this.personalHistoryMasterData = masterResult.getData();
                 });
             }
+
+            const dataResult = await PersonalHistoryService.getPatientData(
+                this.patientId,
+                this.visitId,
+                this.personalHistoryVisitType
+            );
+            
+            if (dataResult.isData()) {
+                runInAction(() => {
+                    this.personalHistoryData = dataResult.getData();
+                });
+            }
+            
+            logger.info("[OverviewStore] Personal History loaded:", {
+                masterCount: this.personalHistoryMasterData.length,
+                dataCount: this.personalHistoryData.length
+            });
         } catch (error) {
-            console.error("Failed to load personal history:", error);
+            logger.error("[OverviewStore] Failed to load personal history:", error);
         }
     }
 
     async loadCurrentMedications(patientId: string) {
         try {
+            logger.info("[OverviewStore] Loading Current Medications...");
+            
             const { CurrentMedicationService } = await import("../current-medications/services");
             const result = await CurrentMedicationService.getAll(patientId);
             
@@ -410,34 +550,73 @@ export class OverviewStore {
                     this.currentMedications = [];
                 }
             });
+            
+            logger.info("[OverviewStore] Current Medications loaded:", this.currentMedications.length);
         } catch (error) {
-            console.error("Failed to load current medications:", error);
+            logger.error("[OverviewStore] Failed to load current medications:", error);
             runInAction(() => {
                 this.currentMedications = [];
             });
         }
     }
 
-    loadAllergies() {
+    async loadAllergies() {
         try {
-            const stored = localStorage.getItem('drugAllergiesRecords');
-            if (stored) {
-                const records = JSON.parse(stored);
+            logger.info("[OverviewStore] Loading Drug Allergies...");
+            
+            const masterResult = await DrugAllergiesService.getMasterData();
+            if (masterResult.isData()) {
                 runInAction(() => {
-                    this.allergiesRecords = records.map((r: any) => ({
-                        ...r,
-                        date: new Date(r.date)
-                    }));
+                    this.allergyMasterData = masterResult.getData();
                 });
             }
+
+            const dataResult = await DrugAllergiesService.getPatientData(
+                this.patientId,
+                this.visitId,
+                this.allergyVisitType
+            );
+            
+            if (dataResult.isData()) {
+                runInAction(() => {
+                    this.allergyData = dataResult.getData();
+                });
+            }
+            
+            logger.info("[OverviewStore] Drug Allergies loaded:", {
+                masterCount: this.allergyMasterData.length,
+                dataCount: this.allergyData.length
+            });
         } catch (error) {
-            console.error("Failed to load allergies:", error);
+            logger.error("[OverviewStore] Failed to load allergies:", error);
         }
+    }
+
+    async loadAllData() {
+        logger.info("[OverviewStore] Loading all data for patient:", this.patientId);
+        
+        runInAction(() => {
+            this.isLoading = true;
+        });
+
+        await Promise.all([
+            this.loadPastHistory(),
+            this.loadSurgicalHistory(),
+            this.loadFamilyHistory(),
+            this.loadPersonalHistory(),
+            this.loadCurrentMedications(this.patientId),
+            this.loadAllergies()
+        ]);
+
+        runInAction(() => {
+            this.isLoading = false;
+        });
+        
+        logger.info("[OverviewStore] All data loaded successfully");
     }
 
     async mount(patientId: string) {
         this.patientId = patientId;
-        this.loadAllData();
-        await this.loadCurrentMedications(patientId);
+        await this.loadAllData();
     }
 }
