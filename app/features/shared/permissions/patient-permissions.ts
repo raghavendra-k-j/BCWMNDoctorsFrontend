@@ -1,3 +1,4 @@
+import { logger } from "@/core/utils/logger";
 import { Permissions } from "@/domain/auth/models/permissions";
 import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
 

@@ -14,7 +14,6 @@ export const LastRescheduleInfoSchema = z.object({
     previousSlot: RescheduleSlotInfoSchema,
     rescheduleReason: z.string().nullable(),
     rescheduledAt: z.coerce.date(),
-    totalRescheduleCount: z.number(),
 });
 
 export type LastRescheduleInfo = z.infer<typeof LastRescheduleInfoSchema>;

@@ -17,6 +17,7 @@ import {
     type PreviousDiagnosisResponse,
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
+    VisitItemSchema,
 } from "./model-schema";
 
 export class GynacService {
@@ -78,7 +79,17 @@ export class GynacService {
             const response = await api.client.post(url, filters);
             // const response = await api.client.get(url, { params: filters });
             // Validate and parse the response
-            const visitHistory = PaginatedVisitHistoryResponseSchema.parse(response.data);
+
+            let content = response.data;
+            let contentsParsed = content.map((item: any) => VisitItemSchema.parse(item));
+            const visitHistory = PaginatedVisitHistoryResponseSchema.parse({
+                content: contentsParsed,
+                page: 1,
+                size: 10,
+                totalElements: contentsParsed.length,
+                totalPages: 1,
+                last: true
+            });
 
             return ResEither.data(visitHistory);
         } catch (e) {
