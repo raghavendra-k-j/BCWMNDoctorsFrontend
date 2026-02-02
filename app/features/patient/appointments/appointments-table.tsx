@@ -14,6 +14,7 @@ import { ReportsStatusBadge } from "@/features/shared/components/badges/reports-
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { useAppointmentStore } from "./store";
+import { Button } from "@/ui/components/button";
 
 export function AppointmentsTable() {
   const store = useAppointmentStore();
@@ -225,7 +226,7 @@ export function AppointmentsTable() {
                             <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
                             : {formatDate(appt.slotStartsAt)} ({formatTime(appt.slotStartsAt)})
                           </div>
-                          
+
 
                           {/* Reports Status Badge */}
                           <div className="flex items-center gap-2">
@@ -240,25 +241,27 @@ export function AppointmentsTable() {
                         {/* Action Buttons - Moved outside */}
                         <div className="flex gap-2 mt-4">
                           {appt.status.isConfirmed && (
-                            <button
+                            <Button
+                              variant="secondary"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 store.navigateToPatientUploadReportsRoute(appt.apptId);
                               }}
-                              className="flex-1 px-3 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition-colors"
+                              className="flex-1"
                             >
                               {t("upload_report_action", { ns: patientNamespace })}
-                            </button>
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="primary-soft"
                             onClick={(e) => {
                               e.stopPropagation();
                               store.navigateToAppointmentDetails(appt.apptId);
                             }}
-                            className="flex-1 px-3 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
+                            className="flex-1"
                           >
                             {t("view_details_action", { ns: patientNamespace })}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ))}

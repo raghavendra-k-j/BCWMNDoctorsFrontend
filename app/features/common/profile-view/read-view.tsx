@@ -174,13 +174,13 @@ function BasicInformationView() {
                         <FormDataItem
                             label={t('field_secondary_phone_label', { ns: patientManagementNamespace })}
                             value={patientDetails.phoneSecondary && formatPhone(patientDetails.phoneSecondary)}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-4"
+                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
                         />
 
                         <FormDataItem
                             label={t('field_blood_group_label', { ns: patientManagementNamespace })}
                             value={patientDetails.bloodGroup ? `${patientDetails.bloodGroup.label}${patientDetails.bloodRhFactor?.label ?? ''}` : '-'}
-                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-2"
+                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
                         />
 
                         {/* Email */}
