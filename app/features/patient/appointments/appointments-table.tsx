@@ -10,7 +10,8 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { patientNamespace } from "@/i18n/namespaces";
+import { ReportsStatusBadge } from "@/features/shared/components/badges/reports-status-badge";
+import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { useAppointmentStore } from "./store";
 
@@ -41,27 +42,25 @@ export function AppointmentsTable() {
       {
         id: "apptDate",
         headerRenderFn: () => t("appointment_date", { ns: patientNamespace }),
-        cellRenderFn: (appt) => formatDate(appt.slotStartsAt),
+        cellRenderFn: (appt) => (
+          <div className="flex flex-col">
+            <span>{formatDate(appt.slotStartsAt)}</span>
+            <span className="text-secondary text-sm">{formatTime(appt.slotStartsAt)}</span>
+          </div>
+        ),
         width: { kind: "flex", weight: 1, min: 160 },
       },
       {
-        id: "startTime",
-        headerRenderFn: () => t("appointment_time_label", { ns: patientNamespace }),
-        cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
-        width: { kind: "flex", weight: 1, min: 120 },
+        id: 'reports',
+        headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
+        cellRenderFn: (appt) => (
+          <ReportsStatusBadge
+            reportsUploaded={appt.reportsUploaded}
+            hasRecordsToUpload={appt.hasRecordsToUpload}
+          />
+        ),
+        width: { kind: 'flex', weight: 1, min: 160 },
       },
-              {
-                  id: 'haveMedicalRecords',
-                  headerRenderFn: () => t("list.columns.medical.records", { ns: patientNamespace }),
-                  cellRenderFn: (appt) => (appt.haveMedicalRecords ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
-                  width: { kind: 'flex', weight: 1, min: 160 },
-              },
-              {
-                  id: 'reportsUploaded',
-                  headerRenderFn: () => t("list.columns.reports.uploaded", { ns: patientNamespace }),
-                  cellRenderFn: (appt) => (appt.reportsUploaded ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })),
-                  width: { kind: 'flex', weight: 1, min: 160 },
-              },
       {
         id: "status",
         headerRenderFn: () => t("appointment_status_label", { ns: patientNamespace }),
@@ -82,24 +81,24 @@ export function AppointmentsTable() {
         sticky: "right",
         width: { kind: "flex", weight: 1, min: 100 },
         cellRenderFn: (appt) => {
-  const actions = [];
+          const actions = [];
 
-  // Allow upload report ONLY for confirmed appointments
-  if (appt.status.isConfirmed) {
-    actions.push({
-      label: t("upload_report_action", { ns: patientNamespace }),
-      onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-    });
-  }
+          // Allow upload report ONLY for confirmed appointments
+          if (appt.status.isConfirmed) {
+            actions.push({
+              label: t("upload_report_action", { ns: patientNamespace }),
+              onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
+            });
+          }
 
-  // View details is always allowed
-  actions.push({
-    label: t("view_details_action", { ns: patientNamespace }),
-    onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-  });
+          // View details is always allowed
+          actions.push({
+            label: t("view_details_action", { ns: patientNamespace }),
+            onClick: () => store.navigateToAppointmentDetails(appt.apptId),
+          });
 
-  return <ActionCell actions={actions} />;
-},
+          return <ActionCell actions={actions} />;
+        },
 
       },
     ],
@@ -109,7 +108,7 @@ export function AppointmentsTable() {
   return (
     <AdminDataTableContainer>
       <div className="flex flex-col min-h-0 flex-1">
-        
+
         {/* DESKTOP TABLE */}
         <div className="hidden sm:flex flex-col min-h-0 flex-1">
           <Observer>
@@ -194,74 +193,72 @@ export function AppointmentsTable() {
                     {appointments.map((appt) => (
                       <div
                         key={appt.apptId}
-                        className="bg-white p-4 rounded-xl shadow-sm border"
+                        onClick={() => store.navigateToAppointmentDetails(appt.apptId)}
+                        className="bg-white p-4 rounded-xl shadow-sm border-default cursor-pointer hover:shadow-md transition-shadow"
                       >
-                        {/* Top section with Doctor and Actions */}
-                        <div className="flex items-center justify-between">
-                          <div
-                            className="flex items-center gap-2 cursor-pointer"
-                            onClick={() => store.navigateToAppointmentDetails(appt.apptId)}
-                          >
-                            <Avatar
-                              id={appt.apptId}
-                              name={`${appt.doctorFirstName} ${appt.doctorLastName}`}
-                              sizeClass="w-8 h-8"
-                              textSizeClass="text-sm"
-                            />
-                            <span className="font-semibold text-lg">
-                              {appt.doctorFirstName} {appt.doctorLastName}
-                            </span>
-                          </div>
-
-                          {/* Action Menu */}
-                          <ActionCell
-  actions={[
-    ...(appt.status.isTenative || appt.status.isConfirmed
-      ? [
-          {
-            label: t("upload_report_action", { ns: patientNamespace }),
-            onClick: () => store.navigateToPatientUploadReportsRoute(appt.apptId),
-          },
-        ]
-      : []),
-    {
-      label: t("view_details_action", { ns: patientNamespace }),
-      onClick: () => store.navigateToAppointmentDetails(appt.apptId),
-    },
-  ]}
-/>
-
+                        {/* Top section with Doctor */}
+                        <div className="flex items-center gap-2">
+                          <Avatar
+                            id={appt.apptId}
+                            name={`${appt.doctorFirstName} ${appt.doctorLastName}`}
+                            sizeClass="w-8 h-8"
+                            textSizeClass="text-sm"
+                          />
+                          <span className="font-semibold text-lg">
+                            {appt.doctorFirstName} {appt.doctorLastName}
+                          </span>
                         </div>
 
-                        {/* Appointment Details */}
-                        <div className="text-sm text-secondary mt-3 space-y-1">
-                          <div>
-                            <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
-                            : {formatDate(appt.slotStartsAt)}
-                          </div>
-                          <div>
-                            <span className="font-medium">{t("time_label", { ns: patientNamespace })}</span>
-                            : {formatTime(appt.slotStartsAt)}
-                          </div>
-                        
-                       
-                          <div>
-                             <span className="font-medium">{t("list.columns.medical.records", { ns: patientNamespace })}</span>
-                            : {appt.haveMedicalRecords ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })}
-                          </div>
-                          <div>
-                            <span className="font-medium">{t("list.columns.reports.uploaded", { ns: patientNamespace })}</span>
-                            : {appt.reportsUploaded ? t("list.status.yes", { ns: patientNamespace }) : t("list.status.no", { ns: patientNamespace })}
-                          </div>
-                         </div>
-                        {/* Status Badges */}
+                        {/* Status Badges - Moved to top */}
                         <div className="flex gap-2 mt-3">
-                          <AppointmentStatusBadge status={appt.status} />
                           <ApptPaymentStatusBadge
                             status={appt.paymentStatus}
                             variant="outline"
                             showIcon
                           />
+                          <AppointmentStatusBadge status={appt.status} />
+                        </div>
+
+                        {/* Appointment Details */}
+                        <div className="text-sm text-secondary mt-3 space-y-2">
+                          <div>
+                            <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
+                            : {formatDate(appt.slotStartsAt)} ({formatTime(appt.slotStartsAt)})
+                          </div>
+                          
+
+                          {/* Reports Status Badge */}
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{t("apptListTable.reports", { ns: apptMgmtNamespace })}</span>
+                            : <ReportsStatusBadge
+                              reportsUploaded={appt.reportsUploaded}
+                              hasRecordsToUpload={appt.hasRecordsToUpload}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Action Buttons - Moved outside */}
+                        <div className="flex gap-2 mt-4">
+                          {appt.status.isConfirmed && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                store.navigateToPatientUploadReportsRoute(appt.apptId);
+                              }}
+                              className="flex-1 px-3 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary/5 transition-colors"
+                            >
+                              {t("upload_report_action", { ns: patientNamespace })}
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              store.navigateToAppointmentDetails(appt.apptId);
+                            }}
+                            className="flex-1 px-3 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition-colors"
+                          >
+                            {t("view_details_action", { ns: patientNamespace })}
+                          </button>
                         </div>
                       </div>
                     ))}
@@ -297,7 +294,7 @@ export function AppointmentsTable() {
             {() =>
               store.apptsListState.isLoaded ? (
                 <DataTableFooterMobile
-                  currentPage={store.currentPage+1}
+                  currentPage={store.currentPage + 1}
                   pageSize={store.pageSize}
                   totalItems={store.apptListStateValue.totalElements}
                   onPageChange={(pageNumber) => store.changePageNumber(pageNumber)}

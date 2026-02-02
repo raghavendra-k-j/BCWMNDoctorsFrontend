@@ -6,12 +6,12 @@ import { AppointmentHeader } from "./header";
 import { AppointmentsTable } from "./appointments-table";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { useSessionStore } from "@/features/session/context";
-import { patientNamespace } from "@/i18n/namespaces";
+import { apptMgmtNamespace, apptMgmtOldNamespace, patientNamespace } from "@/i18n/namespaces";
 
 export default function PatientAppointmentsPage() {
   const sessionStore = useSessionStore();
   const navigate = useNavigate();
-  const { t } = useTranslation([patientNamespace]);
+  const { t } = useTranslation([patientNamespace, apptMgmtNamespace, apptMgmtOldNamespace]);
   const storeRef = useRef<AppointmentStore | null>(null);
 
   const patientId = sessionStore.patientUser.userId.toString();
