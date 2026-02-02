@@ -14,6 +14,9 @@ import GynacEdit from "./addeditgynac/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
 import { buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-routes";
+import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -35,6 +38,15 @@ export default function DoctorAncListPage() {
 function PageInner() {
   const store = useVisitListStore();
   const { patientId } = useParams();
+  const sessionStore = useSessionStore();
+
+  if (!canViewGynaeVisit(sessionStore.adminUser.sessionRole)) {
+    return (
+        <AdminMain scrollable={true} centered={true}>
+            <AdminPageForbidden />
+        </AdminMain>
+    );
+  }
 
   useEffect(() => {
     console.log("Gynac PageInner mounted");

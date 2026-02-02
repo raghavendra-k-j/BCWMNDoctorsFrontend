@@ -6,11 +6,24 @@ export class Permissions {
     static readonly PATIENT_CREATE = 'patient_create';
     static readonly PATIENT_EDIT = 'patient_edit';
     static readonly PATIENT_DEACTIVATE = 'patient_deactivate';
-    static readonly PATIENT_PREGNANCY_ADD = 'patient_pregnancy_add';
+    //#endregion
+
+    //#region Pregnancy Management Permissions
+    static readonly PATIENT_PREGNANCY_VIEW = 'patient_pregnancy_view';
+    static readonly PATIENT_PREGNANCY_CREATE = 'patient_pregnancy_create';
     static readonly PATIENT_PREGNANCY_EDIT = 'patient_pregnancy_edit';
     //#endregion
 
+    //#region Gynae Visit Management Permissions
+    static readonly GYNAE_VISIT_VIEW = 'gynae_visit_view';
+    static readonly GYNAE_VISIT_CREATE = 'gynae_visit_create';
+    static readonly GYNAE_VISIT_EDIT = 'gynae_visit_edit';
+    static readonly GYNAE_VISIT_PRINT = 'gynae_visit_print';
+    //#endregion
+    
+
     //#region Patient Medical Record Permissions
+    static readonly PATIENT_MEDICA_RECORD_VIEW = 'patient_medical_record_view';
     static readonly PATIENT_MEDICAL_RECORD_CREATE = 'patient_medical_record_create';
     static readonly PATIENT_MEDICAL_RECORD_EDIT = 'patient_medical_record_edit';
     static readonly PATIENT_MEDICAL_RECORD_DELETE = 'patient_medical_record_delete';
@@ -86,4 +99,6 @@ export class Permissions {
     static readonly MASTER_DATA_MEDICAL_HISTORY_EDIT = 'master_data_medical_history_edit';
     static readonly MASTER_DATA_MEDICAL_HISTORY_DELETE = 'master_data_medical_history_delete';
     //#endregion
+
+   
 }

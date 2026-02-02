@@ -2,36 +2,44 @@ import { AppError } from "@/core/error/app-error";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import type { StaffId } from "@/domain/common/types/staff-id";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
+import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { canCreateDoctorAvailability, canViewDoctorAvailability } from "@/features/shared/permissions/staff-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Badge } from "@/ui/components/badge";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
-import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
+import { useParams } from "react-router";
 import { DoctorAvailabilityContext, useDoctorAvailabilityStore } from "./context";
 import { DoctorAvailabilityStore } from "./store";
 import { UpsertDoctorAvailabilityView } from "./upsert-view";
-import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 
-
-export type DoctorAvailabilityPageProps = {
-    staffId: StaffId;
-};
-
-export default function DoctorAvailabilityPage({ staffId }: DoctorAvailabilityPageProps) {
+export default function DoctorAvailabilityPage() {
+    const params = useParams();
+    const staffId = params.staffId as StaffId;
     const storeRef = useRef<DoctorAvailabilityStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new DoctorAvailabilityStore({ staffId: staffId });
     }
     const store = storeRef.current;
+    const sessionStore = useSessionStore();
+    if (!canViewDoctorAvailability(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     return (
         <DoctorAvailabilityContext.Provider value={store}>
             <PageInner />
@@ -66,6 +74,8 @@ export default function DoctorAvailabilityPage({ staffId }: DoctorAvailabilityPa
 
 function PageInner() {
     const store = useDoctorAvailabilityStore();
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
 
     useEffect(() => {
         if (store.availabilityListState.isInit) {
@@ -73,17 +83,19 @@ function PageInner() {
         }
     }, [store]);
 
-    return (<AdminScrollableContainer className="p-6">
+    return (<AdminContainer className="p-6">
         <PanelCard>
             <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
                 <PanelTitle>Availability</PanelTitle>
                 <div className="flex flex-row items-center gap-2 flex-1 justify-end">
-                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Availability" />
+                    {canCreateDoctorAvailability(sessionRole) && (
+                        <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Availability" />
+                    )}
                 </div>
             </PanelHeader>
             <DoctorAvailabilityTable />
         </PanelCard>
-    </AdminScrollableContainer>);
+    </AdminContainer>);
 }
 
 function DoctorAvailabilityTable() {
@@ -166,31 +178,7 @@ function DoctorAvailabilityTable() {
                 </div>
             ),
             width: { kind: "fixed", value: 100, min: 80 },
-        },
-        // {
-        //     id: "actions",
-        //     headerRenderFn: () => "Actions",
-        //     cellRenderFn: (item: DoctorAvailability) => (
-        //         <div className="text-center">
-        //             <ActionCell
-        //                 actions={[
-        //                     {
-        //                         label: "Edit",
-        //                         icon: Edit,
-        //                         onClick: () => store.openUpsertDrawer(item.id)
-        //                     },
-        //                     {
-        //                         label: "Delete",
-        //                         icon: Trash2,
-        //                         onClick: () => store.openDeleteConfirmation(item.id),
-        //                         variant: "destructive"
-        //                     }
-        //                 ]}
-        //             />
-        //         </div>
-        //     ),
-        //     width: { kind: "fixed", value: 80, min: 80 },
-        // },
+        }
     ], [store]);
 
     return (

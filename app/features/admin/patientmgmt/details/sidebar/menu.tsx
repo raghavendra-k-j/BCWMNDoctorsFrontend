@@ -26,8 +26,11 @@ import {
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { canCreatePregnancy, canViewGynaeVisit, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
 import { usePatientDetailsStore } from "../context";
 import { patientDetailsTabRoute } from "../utils";
+import type { StaffSessionRole } from "@/domain/common/models/staff-session-role";
+import { useSessionStore } from "@/features/session/context";
 
 
 // #region Types
@@ -63,7 +66,7 @@ type MenuEntry = SingleMenuItem | MenuGroup;
 
 // #region Menu Configuration
 
-const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] => {
+const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean, sessionRole: StaffSessionRole): MenuEntry[] => {
     const baseMenuItems: MenuEntry[] = [
         {
             type: "item",
@@ -88,9 +91,7 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
         }
     ];
 
-    // Show "Add Pregnancy" only when there's no active pregnancy
-    // Once pregnancy is added, it's accessible via ANC/PNC Visits submenu
-    if (!hasActivePregnancy) {
+    if (!hasActivePregnancy && canCreatePregnancy(sessionRole)) {
         baseMenuItems.push({
             type: "item",
             label: t("patientDetailsMenu.addPregnancy"),
@@ -100,13 +101,15 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
         });
     }
 
-    baseMenuItems.push({
-        type: "item",
-        label: t("patientDetailsMenu.gynaecologicalVisits"),
-        icon: ClipboardList,
-        route: adminPatientDetailsGynecologyRecordsRoute,
-        colorVariant: "gynac"
-    });
+    if (canViewGynaeVisit(sessionRole)) {
+        baseMenuItems.push({
+            type: "item",
+            label: t("patientDetailsMenu.gynaecologicalVisits"),
+            icon: ClipboardList,
+            route: adminPatientDetailsGynecologyRecordsRoute,
+            colorVariant: "gynac"
+        });
+    }
 
     // Add ANC/PNC Visits group only when patient has an active pregnancy
     if (hasActivePregnancy) {
@@ -117,8 +120,10 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
             colorVariant: "pregnancy",
             defaultOpen: true,
             children: [
-                { label: t("patientDetailsMenu.currentPregnancy"), route: adminPatientDetailsCurrentPregnancyRoute },
-                { label: t("patientDetailsMenu.previousObstetricHistory"), route: adminPatientDetailsObstetricHistoryRoute },
+                ...(canViewPregnancy(sessionRole) ? [
+                    { label: t("patientDetailsMenu.currentPregnancy"), route: adminPatientDetailsCurrentPregnancyRoute },
+                    { label: t("patientDetailsMenu.previousObstetricHistory"), route: adminPatientDetailsObstetricHistoryRoute },
+                ] : []),
                 { label: t("patientDetailsMenu.medicalHistory"), route: adminPatientDetailsMedicalHistoryRoute },
                 { label: t("patientDetailsMenu.ancVisits"), route: adminPatientDetailsAncVisitsRoute },
                 { label: t("patientDetailsMenu.investigations"), route: adminPatientDetailsInvestigationsRoute },
@@ -146,6 +151,7 @@ const getMenuConfig = (t: TFunction, hasActivePregnancy: boolean): MenuEntry[] =
 
 export function PatientMenu() {
     const store = usePatientDetailsStore();
+    const sessionStore = useSessionStore();
 
     return (
         <div className="p-2 bg-surface flex flex-col">
@@ -156,7 +162,7 @@ export function PatientMenu() {
             </div>
             <Observer>
                 {() => {
-                    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy);
+                    const menuConfig = getMenuConfig(store.t, store.hasActivePregnancy, sessionStore.adminUser.sessionRole);
                     return (<nav className="flex flex-col gap-1">
                         {menuConfig.map((entry, index) => {
                             if (entry.type === "item") {

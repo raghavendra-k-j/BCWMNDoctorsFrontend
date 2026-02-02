@@ -306,27 +306,7 @@
     "actionView": "View",
     "actionCancel": "Cancel",
     "actionReschedule": "Reschedule",
-    "actionUploadReports": "Upload Reports"
-  },
-  "list": {
-    "status": {
-      "yes": "Yes",
-      "no": "No"
-    },
-    "actions": {
-      "view": "View",
-      "upload": {
-        "reports": "Upload Reports"
-      }
-    },
-    "columns": {
-      "medical": {
-        "records": "Medical Records"
-      },
-      "reports": {
-        "uploaded": "Reports Uploaded"
-      }
-    }
+    "actionUploadReports": "View/Upload Reports"
   },
   "refundPolicyPoints": {
     "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",

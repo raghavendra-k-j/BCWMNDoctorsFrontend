@@ -7,7 +7,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
-import { Permissions } from "@/domain/auth/models/permissions";
+import { canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { ProfileViewMode } from "./types";
 
 export class PatientDetailsStore {
@@ -55,7 +55,7 @@ export class PatientDetailsStore {
 
     get canView() {
         if (this.sessionStore.isAdminLoggedIn) {
-            return this.sessionStore.adminUser.sessionRole.hasPermission(Permissions.PATIENT_VIEW);
+            return canViewPatient(this.sessionStore.adminUser.sessionRole);
         }
         if (this.sessionStore.isPatientLoggedIn) {
             // A patient can view their own profile
@@ -66,7 +66,7 @@ export class PatientDetailsStore {
 
     get canEdit() {
         if (this.sessionStore.isAdminLoggedIn) {
-            return this.sessionStore.adminUser.sessionRole.hasPermission(Permissions.PATIENT_EDIT);
+            return canEditPatient(this.sessionStore.adminUser.sessionRole);
         }
         if (this.sessionStore.isPatientLoggedIn) {
             // A patient can edit their own profile

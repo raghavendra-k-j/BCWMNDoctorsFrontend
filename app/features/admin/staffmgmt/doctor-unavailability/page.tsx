@@ -1,13 +1,18 @@
 import { AppError } from "@/core/error/app-error";
-import { formatDate, formatDateRange, formatTimeRange } from "@/core/utils/date-fmt";
+import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import type { StaffId } from "@/domain/common/types/staff-id";
+import { useSessionStore } from "@/features/session/context";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { canCreateDoctorUnavailability, canDeleteDoctorUnavailability, canEditDoctorUnavailability, canViewDoctorUnavailability } from "@/features/shared/permissions/staff-permissions";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
@@ -16,21 +21,28 @@ import { isSameLocalDay } from "@/ui/utils/date-compare";
 import { Edit, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
+import { useParams } from "react-router";
 import { DoctorUnavailabilityContext, useDoctorUnavailabilityStore } from "./context";
 import { DoctorUnavailabilityStore } from "./store";
 import { UpsertDoctorUnavailabilityView } from "./upsert-view";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
-export type DoctorUnavailabilityPageProps = {
-    staffId: StaffId;
-};
-
-export default function DoctorUnavailabilityPage({ staffId }: DoctorUnavailabilityPageProps) {
+export default function DoctorUnavailabilityPage() {
+    const params = useParams();
+    const staffId = params.staffId as StaffId;
     const storeRef = useRef<DoctorUnavailabilityStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new DoctorUnavailabilityStore({ staffId: staffId });
     }
     const store = storeRef.current;
+    const sessionStore = useSessionStore();
+    if (!canViewDoctorUnavailability(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     return (
         <DoctorUnavailabilityContext.Provider value={store}>
             <PageInner />
@@ -61,12 +73,14 @@ export default function DoctorUnavailabilityPage({ staffId }: DoctorUnavailabili
 
 function PageInner() {
     const store = useDoctorUnavailabilityStore();
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
 
     useEffect(() => {
         store.loadUnavailabilityList();
     }, [store]);
 
-    return (<AdminScrollableContainer className="p-6">
+    return (<AdminContainer className="p-6">
         <PanelCard>
             <PanelHeader className="px-4 py-2 justify-between flex-row items-center gap-4">
                 <PanelTitle>Unavailability</PanelTitle>
@@ -81,12 +95,14 @@ function PageInner() {
                             />
                         )}
                     </Observer>
-                    <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Unavailability" />
+                    {canCreateDoctorUnavailability(sessionRole) && (
+                        <CreateButton onClick={() => store.openUpsertDrawer()} text="Add Unavailability" />
+                    )}
                 </div>
             </PanelHeader>
             <DoctorUnavailabilityTable />
         </PanelCard>
-    </AdminScrollableContainer>);
+    </AdminContainer>);
 }
 
 function DateCell({ item }: { item: DoctorUnavailabilityNew }) {
@@ -109,7 +125,14 @@ function DateCell({ item }: { item: DoctorUnavailabilityNew }) {
 
 function DoctorUnavailabilityTable() {
     const store = useDoctorUnavailabilityStore();
-    const columns = useMemo<ColumnDef<DoctorUnavailabilityNew>[]>(() => [
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser.sessionRole;
+
+    const columns = useMemo<ColumnDef<DoctorUnavailabilityNew>[]>(() => {
+        const canEdit = canEditDoctorUnavailability(sessionRole);
+        const canDelete = canDeleteDoctorUnavailability(sessionRole);
+
+        const baseColumns: ColumnDef<DoctorUnavailabilityNew>[] = [
         {
             id: "unavailabilityDates",
             headerRenderFn: () => "Unavailability Period",
@@ -129,31 +152,35 @@ function DoctorUnavailabilityTable() {
             id: "reason",
             headerRenderFn: () => "Reason",
             cellRenderFn: (item: DoctorUnavailabilityNew) => item.reason,
-            width: { kind: "flex", value: 1, min: 250 },
-        },
-        {
-            id: "actions",
-            headerRenderFn: () => "Actions",
-            cellRenderFn: (item: DoctorUnavailabilityNew) => (
-                <ActionCell
-                    actions={[
-                        {
-                            label: "Edit",
-                            icon: Edit,
-                            onClick: () => store.onClickEdit(item.batchId)
-                        },
-                        {
-                            label: "Delete",
-                            icon: Trash2,
-                            onClick: () => store.onClickDelete(item.doctorId, item.batchId),
-                            variant: "destructive"
-                        }
-                    ]}
-                />
-            ),
-            width: { kind: "fixed", value: 120, min: 120 },
-        },
-    ], [store]);
+            width: { kind: "flex", weight: 1, min: 250 },
+        }];
+
+        if (canEdit || canDelete) {
+            baseColumns.push({
+                id: "actions",
+                headerRenderFn: () => "Actions",
+                cellRenderFn: (item: DoctorUnavailabilityNew) => (
+                    <ActionCell
+                        actions={[
+                            ...(canEdit ? [{
+                                label: "Edit",
+                                icon: Edit,
+                                onClick: () => store.onClickEdit(item.batchId)
+                            }] : []),
+                            ...(canDelete ? [{
+                                label: "Delete",
+                                icon: Trash2,
+                                onClick: () => store.onClickDelete(item.doctorId, item.batchId),
+                                variant: "destructive" as const
+                            }] : [])
+                        ]}
+                    />
+                ),
+                width: { kind: "fixed", value: 120, min: 120 },
+            });
+        }
+        return baseColumns;
+    }, [store, sessionRole]);
     return (
         <>
             <DataTable

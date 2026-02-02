@@ -7,7 +7,7 @@ import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { canViewStaff } from "@/features/shared/permissions/staff-permissions";
+import { canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { Users } from "lucide-react";
@@ -116,15 +116,19 @@ function NavigationSection() {
                 </AdminNavTabsTrigger>
 
                 {store.staffDetails.role.type.isDoctor && (<>
-                    <AdminNavTabsTrigger
-                        to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
-                        {t('staffDetailsLayout.tabs.availability')}
-                    </AdminNavTabsTrigger>
+                    {canViewDoctorAvailability(store.sessionStore.adminUser.sessionRole) && (
+                        <AdminNavTabsTrigger
+                            to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
+                            {t('staffDetailsLayout.tabs.availability')}
+                        </AdminNavTabsTrigger>
+                    )}
 
-                    <AdminNavTabsTrigger
-                        to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
-                        {t('staffDetailsLayout.tabs.unavailability')}
-                    </AdminNavTabsTrigger>
+                    {canViewDoctorUnavailability(store.sessionStore.adminUser.sessionRole) && (
+                        <AdminNavTabsTrigger
+                            to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
+                            {t('staffDetailsLayout.tabs.unavailability')}
+                        </AdminNavTabsTrigger>
+                    )}
                 </>)}
             </AdminNavTabsList>
         </AdminNavTabs>

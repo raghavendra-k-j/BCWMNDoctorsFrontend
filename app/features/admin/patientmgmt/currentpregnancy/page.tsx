@@ -29,6 +29,9 @@ import {
 import { string } from "zod";
 import { usePatientDetailsStore } from "../details/context";
 import { logger } from "@/core/utils/logger";
+import { canEditPregnancy, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
+import { useSessionStore } from "@/features/session/context";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 
 
 
@@ -41,6 +44,8 @@ function PregnancyForm() {
   const patientDetailsStore = usePatientDetailsStore();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
   const handleTranscriptionResult = useTranscriptionHandler();
+  const sessionStore = useSessionStore();
+  const canEdit = canEditPregnancy(sessionStore.adminUser.sessionRole);
 
   const handleSubmit = async (e: React.FormEvent) => {
     logger.debug("Form Submit Event Trigged");
@@ -78,9 +83,11 @@ function PregnancyForm() {
               <DetailPanelHeader>
                 <div className="flex justify-between items-center">
                   <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
-                  <Button variant="outline" onClick={() => store.enterEditMode()}>
-                    {t("button_edit")}
-                  </Button>
+                  {canEdit && (
+                    <Button variant="outline" onClick={() => store.enterEditMode()}>
+                      {t("button_edit")}
+                    </Button>
+                  )}
                 </div>
               </DetailPanelHeader>
               <DetailPanelContent className="p-6">
@@ -168,8 +175,22 @@ function PageInner() {
   const store = useCurrentPregnancyStore();
   const { patientId } = useParams<{ patientId: string }>();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
+  const sessionStore = useSessionStore();
 
   const hasLoadedRef = useRef(false);
+
+  // View Permission Check
+  if (!canViewPregnancy(sessionStore.adminUser.sessionRole)) {
+    return (
+      <AdminFixedMain>
+        <AdminScrollableContainer>
+          <div className="flex items-center justify-center h-full">
+            <AdminPageForbidden />
+          </div>
+        </AdminScrollableContainer>
+      </AdminFixedMain>
+    );
+  }
 
   // Navigation blocker for unsaved changes
   const blocker = useBlocker(

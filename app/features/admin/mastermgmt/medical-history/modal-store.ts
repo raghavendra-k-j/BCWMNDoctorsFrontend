@@ -1,20 +1,20 @@
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { upsertMedicalHistoryMaster, queryMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
 import { MedicalHistoryCategory, MedicalHistoryInputType, type MedicalHistoryMasterItem } from "@/domain/admin/medical-history-master/models";
+import { queryMedicalHistoryMaster, upsertMedicalHistoryMaster } from "@/domain/admin/medical-history-master/services";
 import { calculateMaxDisplayOrder } from "@/domain/admin/medical-history-master/utils";
-import { MedicalHistoryMasterSchema } from "@/domain/validation/medhis-master-validation";
 import {
     MEDHIS_DISPLAY_NAME_MAX_LENGTH,
     MEDHIS_DISPLAY_NAME_MIN_LENGTH,
     MEDHIS_DISPLAY_ORDER_MIN,
     MEDHIS_OPTIONS_MAX_COUNT
 } from "@/domain/common/const/medhis-master-const";
-import { toast } from "@/ui/components/toast";
-import { ZodError } from "zod";
+import { MedicalHistoryMasterSchema } from "@/domain/validation/medhis-master-validation";
+import { errorToast, successToast, toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { ZodError } from "zod";
 
 export class MedicalHistoryUpsertStore {
     id?: string;
@@ -126,7 +126,7 @@ export class MedicalHistoryUpsertStore {
             }
         } catch (error) {
             logger.error("Failed to load items", error);
-            toast.error("Failed to load medical history settings");
+            errorToast("Failed to load medical history settings");
         } finally {
             runInAction(() => {
                 this.isLoading = false;
@@ -139,14 +139,14 @@ export class MedicalHistoryUpsertStore {
 
         // Check if max limit reached
         if (this.optionsList.length >= MEDHIS_OPTIONS_MAX_COUNT) {
-            toast.error(`Maximum ${MEDHIS_OPTIONS_MAX_COUNT} options allowed`);
+            errorToast(`Maximum ${MEDHIS_OPTIONS_MAX_COUNT} options allowed`);
             return;
         }
 
         if (trimmed && !this.optionsList.includes(trimmed)) {
             this.optionsList.push(trimmed);
         } else if (this.optionsList.includes(trimmed)) {
-            toast.error("This option already exists");
+            errorToast("This option already exists");
         }
     }
 
@@ -214,7 +214,7 @@ export class MedicalHistoryUpsertStore {
                 this.isSaving = true;
             });
             await upsertMedicalHistoryMaster(validatedData as any).then(res => res.getOrThrow());
-            toast.success(this.id ? "Item updated successfully" : "Item added successfully");
+            successToast(this.id ? "Item updated successfully" : "Item added successfully");
             return true;
         } catch (error) {
             if (error instanceof ZodError) {
@@ -227,9 +227,9 @@ export class MedicalHistoryUpsertStore {
 
                 // Show first error in toast
                 if (fieldErrors.length > 0) {
-                    toast.error(fieldErrors[0]);
+                    errorToast(fieldErrors[0]);
                 } else {
-                    toast.error("Validation failed. Please check the form.");
+                    errorToast("Validation failed. Please check the form.");
                 }
 
                 // Set field-level errors
@@ -239,10 +239,15 @@ export class MedicalHistoryUpsertStore {
                 });
             } else if (error instanceof Error) {
                 logger.error("Validation or Save error", error);
-                toast.error(error.message);
+                const appError = toAppError(error);
+                errorToast(appError.message, {
+                    description: appError.description,
+                });
             } else {
-                const appError = AppError.fromAny(error);
-                toast.error(appError.message);
+                const appError = toAppError(error);
+                errorToast(appError.message, {
+                    description: appError.description,
+                });
             }
             return false;
         } finally {

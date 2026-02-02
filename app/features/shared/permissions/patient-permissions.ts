@@ -13,14 +13,28 @@ export function canEditPatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_EDIT);
 }
 
+export function canDeactivatePatient(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.PATIENT_DEACTIVATE);
+}
+
 // View All Patients List
 export function canViewPatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_VIEW);
 }
 
-// Add Pregnancy
-export function canAddPregnancy(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_ADD);
+//#endregion
+
+//#region Pregnancy Management
+//Code Review: COMPLETED
+
+// Create Pregnancy
+export function canCreatePregnancy(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_CREATE);
+}
+
+// View Pregnancy
+export function canViewPregnancy(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_VIEW);
 }
 
 // Edit Pregnancy
@@ -68,6 +82,25 @@ export function canDeletePatientReport(sessionRole: StaffSessionRole) {
 
 // View All Patient Reports
 export function canViewPatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_VIEW);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICA_RECORD_VIEW);
+}
+
+//#region Gynae Visit Management
+//Code Review: COMPLETED
+
+export function canViewGynaeVisit(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.GYNAE_VISIT_VIEW);
+}
+
+export function canCreateGynaeVisit(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.GYNAE_VISIT_CREATE);
+}
+
+export function canEditGynaeVisit(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.GYNAE_VISIT_EDIT);
+}
+
+export function canPrintGynaeVisit(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.GYNAE_VISIT_PRINT);
 }
 //#endregion

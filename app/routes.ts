@@ -151,12 +151,12 @@ const adminStaffManagementRoutes = [
           }),
           route(
             "availability",
-            "./features/admin/staffmgmt/availability/view.tsx",
+            "./features/admin/staffmgmt/doctor-availability/page.tsx",
             { id: "staff-availability" },
           ),
           route(
             "unavailability",
-            "./features/admin/staffmgmt/unavailability/view.tsx",
+            "./features/admin/staffmgmt/doctor-unavailability/page.tsx",
             { id: "staff-unavailability" },
           ),
         ],
