@@ -1,4 +1,8 @@
 // page.tsx - Main page with view/edit/create logic
+import { logger } from "@/core/utils/logger";
+import { useSessionStore } from "@/features/session/context";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import {
   DetailPanelCard,
@@ -6,32 +10,31 @@ import {
   DetailPanelHeader,
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { Button } from "@/ui/components/button";
+import {
+  canCreatePregnancy,
+  canEditPregnancy,
+  canViewPregnancy
+} from "@/features/shared/permissions/patient-permissions";
+import { RecordButton } from "@/features/transcribe";
+import { pregnancyNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import { Button } from "@/ui/components/button";
+import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
-import { useBlocker, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { pregnancyNamespace } from "@/i18n/namespaces";
-import { cn } from "@/ui/utils/cn";
+import { useBlocker, useParams } from "react-router-dom";
+import { usePatientDetailsStore } from "../details/context";
 import { CurrentPregnancyContext, useCurrentPregnancyStore } from "./context";
-import { CurrentPregnancyStore } from "./store";
-import { RecordButton } from "@/features/transcribe";
 import {
   PregnancyFormFields,
   generateCurrentPregnancyPrompt,
   useTranscriptionHandler
 } from "./form";
-import { string } from "zod";
-import { usePatientDetailsStore } from "../details/context";
-import { logger } from "@/core/utils/logger";
-import { canEditPregnancy, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
-import { useSessionStore } from "@/features/session/context";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { CurrentPregnancyStore } from "./store";
 
 
 
@@ -46,6 +49,7 @@ function PregnancyForm() {
   const handleTranscriptionResult = useTranscriptionHandler();
   const sessionStore = useSessionStore();
   const canEdit = canEditPregnancy(sessionStore.adminUser.sessionRole);
+  const canCreate = canCreatePregnancy(sessionStore.adminUser.sessionRole);
 
   const handleSubmit = async (e: React.FormEvent) => {
     logger.debug("Form Submit Event Trigged");
@@ -109,32 +113,36 @@ function PregnancyForm() {
                       {store.isEditing && " - Edit"}
                     </DetailPanelTitle>
                     <div className="flex items-center gap-2">
-                      <RecordButton
-                        prompt={generateCurrentPregnancyPrompt()}
-                        onResult={handleTranscriptionResult}
-                      />
-                      {store.isEditing && (
-                        <Button
-                          variant="outline"
-                          type="button"
-                          onClick={handleCancel}
-                          disabled={store.isLoading}
-                        >
-                          {t("button_cancel")}
-                        </Button>
+                      {(store.isEditing ? canEdit : canCreate) && (
+                        <>
+                          <RecordButton
+                            prompt={generateCurrentPregnancyPrompt()}
+                            onResult={handleTranscriptionResult}
+                          />
+                          {store.isEditing && (
+                            <Button
+                              variant="outline"
+                              type="button"
+                              onClick={handleCancel}
+                              disabled={store.isLoading}
+                            >
+                              {t("button_cancel")}
+                            </Button>
+                          )}
+                          <SaveButton
+                            text={
+                              store.isLoading
+                                ? t("button_saving")
+                                : store.isEditing
+                                  ? t("button_save_changes")
+                                  : t("button_save")
+                            }
+                            type="submit"
+                            loading={store.isLoading}
+                            disabled={store.isLoading}
+                          />
+                        </>
                       )}
-                      <SaveButton
-                        text={
-                          store.isLoading
-                            ? t("button_saving")
-                            : store.isEditing
-                              ? t("button_save_changes")
-                              : t("button_save")
-                        }
-                        type="submit"
-                        loading={store.isLoading}
-                        disabled={store.isLoading}
-                      />
                     </div>
                   </div>
                 </DetailPanelHeader>

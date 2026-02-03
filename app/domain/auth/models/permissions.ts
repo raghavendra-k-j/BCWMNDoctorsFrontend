@@ -21,6 +21,25 @@ export class Permissions {
     static readonly GYNAE_VISIT_PRINT = 'gynae_visit_print';
     //#endregion
     
+    //#region ANC/PNC Management Permissions
+    static readonly MATERNAL_CARE_VIEW = 'maternal_care_view';
+    static readonly ANCPNC_VISIT_VIEW = 'ancpnc_visit_view';
+    static readonly ANCPNC_VISIT_CREATE = 'ancpnc_visit_create';
+    static readonly ANCPNC_VISIT_EDIT = 'ancpnc_visit_edit';
+    static readonly ANCPNC_VISIT_PRINT = 'ancpnc_visit_print';
+
+    static readonly OBSTETRIC_SUMMARY_VIEW = 'obstetric_summary_view';
+    static readonly OBSTETRIC_SUMMARY_CREATE = 'obstetric_summary_create';
+    static readonly OBSTETRIC_SUMMARY_EDIT = 'obstetric_summary_edit';
+
+    static readonly OBSTETRIC_HISTORY_VIEW = 'obstetric_history_view';
+    static readonly OBSTETRIC_HISTORY_CREATE = 'obstetric_history_create';
+    static readonly OBSTETRIC_HISTORY_EDIT = 'obstetric_history_edit';
+
+    static readonly ANCPNC_MEDICAL_HISTORY_VIEW = 'ancpnc_medical_history_view';
+    static readonly ANCPNC_MEDICAL_HISTORY_CREATE = 'ancpnc_medical_history_create';
+    static readonly ANCPNC_MEDICAL_HISTORY_EDIT = 'ancpnc_medical_history_edit';
+    //#endregion
 
     //#region Patient Medical Record Permissions
     static readonly PATIENT_MEDICAL_RECORD_VIEW = 'patient_medical_record_view';

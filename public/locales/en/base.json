@@ -86,7 +86,8 @@
         "phone": "Phone Number",
         "lastUpdatedAt": "Last Updated At",
         "txnRef": "Transaction ID",
-        "pgRef": "PG Reference ID"
+        "pgRef": "PG Reference ID",
+        "ageSuffix": " Y"
     },
     "units": {
         "year_one": "{{count}} year",
@@ -112,8 +113,8 @@
             "description": "We're experiencing a technical issue on our end. Please try again later or contact support if the problem persists."
         },
         "facilityNotFound": {
-          "title": "Facility Not Configured",
-          "description": "The facility configuration is missing or incomplete. Please reach out to your system administrator for assistance."
+            "title": "Facility Not Configured",
+            "description": "The facility configuration is missing or incomplete. Please reach out to your system administrator for assistance."
         },
         "unexpected": {
             "title": "Something Went Wrong",

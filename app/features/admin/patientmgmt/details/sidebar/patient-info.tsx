@@ -1,68 +1,57 @@
-/**
- * Patient Info Component
- * Displays patient profile header with contact info, address, and occupation.
- */
-
-import { formatPhone } from "@/core/utils/phone-fmt";
-import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
-import { patientManagementNamespace } from "@/i18n/namespaces";
+import type { ObstetricSummary } from "@/domain/patientmgmt/models/obs-summary";
+import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import { Briefcase, ChevronDown, Droplet, Info, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
+import { Droplet } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import type { ReactNode } from "react";
-import { FaWhatsapp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { usePatientDetailsStore } from "../context";
 
-
-// #region PatientInfo
-
-/**
- * Renders the patient profile header section within the sidebar.
- */
-export function PatientInfo() {
+export function ProfileSummary() {
+    const { t } = useTranslation(baseNamespace);
     const store = usePatientDetailsStore();
-    const { t } = useTranslation(patientManagementNamespace);
     return (
         <Observer>
             {() => {
                 const patient = store.patientDetails;
-                const formattedPatientId = formatHashedId(patient.patientId);
+                const formattedPatientId = patient.patientId;
                 const hasBloodGroup = patient.bloodGroup?.label && patient.bloodRhFactor?.label;
-                const bloodGroup = hasBloodGroup ? `${patient.bloodGroup?.label}${patient.bloodRhFactor?.label}` : null;
-                return (
-                    <div className="p-3">
-                        <div className="flex gap-2.5">
+                const bloodGroupText = hasBloodGroup ? `${patient.bloodGroup?.label} ${patient.bloodRhFactor?.label}` : null;
 
+                return (
+                    <div>
+                        <div className="flex items-baseline gap-2 px-2.5 py-1.5 border-b border-default text-xs">
+                            <span className="font-bold uppercase tracking-wider text-secondary">
+                                {t('labels.patientId')}:
+                            </span>
+                            <span className="font-bold text-primary-600">
+                                {formattedPatientId}
+                            </span>
+                        </div>
+                        <div className="flex gap-3 items-center px-2.5 py-1.5 align-top">
                             <Avatar
                                 id={patient.patientId}
                                 name={patient.name}
                                 imageUrl={serverFileUrlSafe(patient.profilePictureUrl)}
-                                sizeClass="size-16"
-                                textSizeClass="text-2xl"
+                                sizeClass="size-10"
+                                textSizeClass="text-sm"
+                                className="shrink-0"
                             />
-
-                            <div className="flex-1 min-w-0 space-y-1.5">
-                                <div className="text-base font-semibold truncate">
+                            <div className="flex-1 min-w-0">
+                                <div className="text-base-m font-bold text-default truncate">
                                     {patient.name}
                                 </div>
-                                <div className="space-y-0.5">
-                                    <div className="text-xs font-semibold tracking-wide text-primary">
-                                        {formattedPatientId}
+                                <div className="flex items-center flex-wrap gap-2 text-sm-m font-semibold text-secondary">
+                                    <div className="uppercase">
+                                        {patient.age}{t('labels.ageSuffix')}
                                     </div>
-                                    <div className="flex items-center flex-wrap gap-2">
-                                        <div className="text-xs font-semibold text-secondary uppercase">
-                                            {patient.age}{t('patientInfoSidebar.ageSuffix')}
+                                    {bloodGroupText && (
+                                        <div className="flex items-center gap-0.5 uppercase">
+                                            <Droplet className="size-2.5 text-error fill-current" />
+                                            <span>{bloodGroupText}</span>
                                         </div>
-                                        {bloodGroup && (
-                                            <div className="flex items-center gap-0.5 text-xs font-semibold text-secondary uppercase">
-                                                <Droplet className="size-3 text-red-500 fill-current" />
-                                                <span>{bloodGroup}</span>
-                                            </div>
-                                        )}
-                                    </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -73,103 +62,64 @@ export function PatientInfo() {
     );
 }
 
-// #endregion
-
-
-// #region PatientContactInfo
-
-/**
- * Collapsible section displaying the patient's contact details, occupation, and address.
- */
-export function PatientContactInfo() {
-    const store = usePatientDetailsStore();
-    const { t } = useTranslation(patientManagementNamespace);
+export function ObstetricSummary({ data }: { data: ObstetricSummary }) {
     return (
-        <Observer>
-            {() => {
-                const patient = store.patientDetails;
-                const hasPhone = !!patient.phone;
-                const hasEmail = !!patient.email;
-                const hasWhatsApp = !!patient.whatsappNo;
-                const hasOccupation = !!patient.occupation;
-                const hasAddress = !!patient.addressLine1;
-
-                const addressParts = [
-                    patient.addressLine1,
-                    patient.addressLine2,
-                    patient.city,
-                    patient.state,
-                    patient.pincode
-                ].filter(Boolean);
-                const fullAddress = addressParts.join(', ');
-
-                return (
-                    <details className="group">
-                        <summary className="flex px-3 py-2 items-center gap-2 cursor-pointer select-none text-xs font-medium hover:text-strong transition-colors list-none [&::-webkit-details-marker]:hidden">
-                            <Info className="size-3.5 text-secondary" />
-                            <span>{t('patientInfoSidebar.moreDetails')}</span>
-                            <ChevronDown className="size-3.5 ml-auto transition-transform group-open:rotate-180" />
-                        </summary>
-                        <div className="px-3 py-2 space-y-3 border-t border-secondary">
-                            {hasPhone && (
-                                <InfoRow icon={Phone}>
-                                    {formatPhone(patient.phone)}
-                                </InfoRow>
-                            )}
-                            {hasWhatsApp && patient.whatsappNo !== patient.phone && (
-                                <InfoRow icon={FaWhatsapp}>
-                                    {formatPhone(patient.whatsappNo!)}
-                                </InfoRow>
-                            )}
-                            {hasEmail && (
-                                <InfoRow icon={Mail}>
-                                    {patient.email}
-                                </InfoRow>
-                            )}
-                            {hasOccupation && (
-                                <InfoRow icon={Briefcase}>
-                                    {patient.occupation}
-                                </InfoRow>
-                            )}
-                            {hasAddress && (
-                                <InfoRow icon={MapPin}>
-                                    {fullAddress}
-                                </InfoRow>
-                            )}
-                        </div>
-                    </details>
-                );
-            }}
-        </Observer>
-    );
-}
-
-// #endregion
-
-
-// #region InfoRow
-
-interface InfoRowProps {
-    icon: LucideIcon | React.ComponentType<{ className?: string }>;
-    children: ReactNode;
-    className?: string;
-}
-
-/**
- * A row displaying an icon alongside text content.
- */
-function InfoRow({ icon: Icon, children, className }: InfoRowProps) {
-    return (
-        <div className={cn(
-            "flex items-start gap-2.5  text-secondary",
-            className
-        )}>
-            <Icon className="shrink-0 mt-0.5 size-3.5 text-tertiary" />
-            <span className="font-medium tracking-tight break-words text-xs">
-                {children}
-            </span>
+        <div className="grid grid-cols-4 gap-2 px-2.5 py-2">
+            <CountPill 
+                countLabel="G" 
+                countValue={data.gravida} 
+                bgColor="bg-green-50" 
+                fgColor="text-green-700" 
+                borderColor="border-green-200" 
+            />
+            <CountPill 
+                countLabel="P" 
+                countValue={data.para} 
+                bgColor="bg-blue-50" 
+                fgColor="text-blue-700" 
+                borderColor="border-blue-200" 
+            />
+            <CountPill 
+                countLabel="L" 
+                countValue={data.living} 
+                bgColor="bg-yellow-50" 
+                fgColor="text-yellow-700" 
+                borderColor="border-yellow-200" 
+            />
+            <CountPill 
+                countLabel="A" 
+                countValue={data.abortion} 
+                bgColor="bg-red-50" 
+                fgColor="text-red-700" 
+                borderColor="border-red-200" 
+            />
         </div>
     );
 }
 
-// #endregion
+function CountPill({ 
+    countLabel, 
+    countValue, 
+    bgColor, 
+    fgColor, 
+    borderColor 
+}: { 
+    countLabel: string; 
+    countValue: number; 
+    bgColor: string; 
+    fgColor: string; 
+    borderColor: string; 
+}) {
+    return (
+        <span 
+            className={cn(
+                "flex items-center justify-center gap-0.5 px-1 py-0.5 text-xs font-semibold border rounded-sm tabular-nums",
+                bgColor,
+                fgColor,
+                borderColor
+            )}
+        >
+            {countLabel}{countValue}
+        </span>
+    );
+}

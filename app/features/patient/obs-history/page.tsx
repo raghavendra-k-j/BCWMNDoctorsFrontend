@@ -9,7 +9,7 @@ import { useSessionStore } from "@/features/session/context";
 export default function PatientObstetricHistoryPage() {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const sessionStore = useSessionStore();
-    const patientId = sessionStore.patientUser?.userId?.toString();
+    const patientId = sessionStore.patientUser.userId;
     const storeRef = useRef<ObstetricHistoryStore | null>(null);
 
     if (!storeRef.current) {

@@ -97,6 +97,19 @@
         "promptDesc": "We need access to your {{device}} to join the call"
     },
 
+    "preCall": {
+        "cameraPermission": {
+            "denied": {
+                "title": "Camera Access Blocked",
+                "message": "Please update your browser settings to allow camera access."
+            },
+            "prompt": {
+                "title": "Camera Access Needed",
+                "message": "We need access to your camera so others can see you during the call. Please allow camera access when prompted."
+            }
+        }
+    },
+
     "deviceActions": {
         "turnOn": "Turn On",
         "turnOff": "Turn Off",
@@ -234,11 +247,11 @@
         },
         "cameraPermission": {
             "blockedTitle": "Camera Access Blocked",
-            "blockedDescription": "Camera access has been blocked. Please update your browser settings to allow camera access."
+            "blockedDescription": "Please update your browser settings to allow camera access."
         },
         "micPermission": {
             "blockedTitle": "Microphone Access Blocked",
-            "blockedDescription": "Microphone access has been blocked. Please update your browser settings to allow microphone access."
+            "blockedDescription": "Please update your browser settings to allow microphone access."
         },
         "screenShareNotSupported": {
             "title": "Screen Sharing Not Available",

@@ -28,6 +28,9 @@ export const useConsultationDetailsStore = () => {
 };
 //endregion
 
+export const SHOW_CONSULATION_FEE_INFO_MODAL = false;
+export const SHOW_CONSULTATION_MODE_FIELD = false;
+
 
 //region Store
 export class ConsultationDetailsStore {
@@ -64,9 +67,15 @@ export class ConsultationDetailsStore {
         });
 
         // Initialize form fields
-         this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", null, {
-            validator: buildNotNullValidator(this.t('validation.consultationMode.required')),
-        });
+         this.consultationMode = this.form.field<ConsultationMode | null>(
+            "consultationMode", 
+            SHOW_CONSULTATION_MODE_FIELD ? null : ConsultationMode.ONLINE, 
+            {
+                validator: SHOW_CONSULTATION_MODE_FIELD 
+                    ? buildNotNullValidator(this.t('validation.consultationMode.required'))
+                    : undefined,
+            }
+        );
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
             validator: buildNotNullValidator(this.t('labels.clinicalCategory')),
         });
@@ -183,9 +192,14 @@ export class ConsultationDetailsStore {
             logger.debug("loadFeeInfoForApptType: ", error);
             const appError = toAppError(error);
             if (error instanceof ApiError && error.statusCode === 404) {
-                runInAction(() => {
-                    this.fallbackFeeModalOpen = true;
-                });
+                if (SHOW_CONSULATION_FEE_INFO_MODAL) {
+                    runInAction(() => {
+                        this.fallbackFeeModalOpen = true;
+                    });
+                } else {
+                    logger.debug("Fee not found for appointment type. Silently applying fallback fee.");
+                    this.applyFallbackFee();
+                }
             }
             else {
                 errorToast(appError.message, { description: appError.description });

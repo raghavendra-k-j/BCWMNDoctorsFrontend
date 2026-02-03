@@ -227,7 +227,11 @@ function RolesTable() {
                 isLoaded={() => store.rolesListState.isLoaded}
                 getError={() => store.rolesListState.error}
                 getData={() => store.rolesList}
-                onRowClick={(role: RoleListItem) => store.openRoleUpsertModal({ roleId: role.roleId })}
+                onRowClick={(role: RoleListItem) => {
+                    if (canEditRole(store.actor.sessionRole)) {
+                        store.openRoleUpsertModal({ roleId: role.roleId });
+                    }
+                }}
                 errorRenderFn={(error) => {
                     const appError = toAppError(error);
                     return (

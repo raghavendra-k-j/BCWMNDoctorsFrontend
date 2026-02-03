@@ -221,7 +221,7 @@ const TempDoctorDashboard: React.FC = () => {
             />
             <div className="text-center sm:text-left">
               <h2 className="text-xl font-semibold text-white">
-                Welcome Dr. {actor.fullName}
+                Welcome {actor.fullName}
               </h2>
               <p className="text-sm text-white/90">
                 MBBS, MD (General Medicine)

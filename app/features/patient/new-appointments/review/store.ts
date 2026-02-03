@@ -83,7 +83,7 @@ export class ConfirmCreateApptStore {
             successToast(this.t('messages.apptCreateSuccess'));
             await new Promise((resolve) => setTimeout(resolve, 500));
             this.parentStore.navigate(
-                buildRouteUrl(patientAppointmentDetailsRoute, { pathParams: { appointmentId: apptDetails.apptId } }),
+                buildRouteUrl(patientAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
                 { replace: true }
             );
             runInAction(() => {
