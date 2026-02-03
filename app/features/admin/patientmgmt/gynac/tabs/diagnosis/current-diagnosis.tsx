@@ -1,5 +1,5 @@
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Plus, Eraser, Trash2, Eye } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
@@ -14,18 +14,25 @@ import { Textarea } from "@/ui/components/textarea/textarea";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { usegyaneStore } from "../../addeditgynac/context";
-
-const MOCK_ICD: Record<string, string> = {
-    "Heavy menstrual bleeding": "N92.0",
-    "Fibroids": "D25",
-    "Endometriosis": "N80",
-    "PCOS": "E28.2",
-    "Ovarian Cyst": "N83.2"
-};
+import { DiagnosisService } from "../../api/diagnosis-service";
+import type { DiagnosisCondition } from "../../api/diagnosis-search-schema";
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
+    const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
+
+    useEffect(() => {
+        const fetchConditions = async () => {
+            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
+            if (result.isData()) {
+                setConditions(result.getData());
+            } else {
+                console.error("Failed to load diagnosis conditions");
+            }
+        };
+        fetchConditions();
+    }, []);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -34,7 +41,7 @@ export function CurrentDiagnosis() {
             width: "30%",
             cellRender: (row) => (
                 <div className="relative">
-                    <Popover open={!!(row.diagnosis && !MOCK_ICD[row.diagnosis] && Object.keys(MOCK_ICD).some(k => k.toLowerCase().includes(row.diagnosis.toLowerCase())))}>
+                    <Popover open={!!(row.diagnosis && conditions.length > 0 && conditions.some(c => c.conditionName.toLowerCase().includes(row.diagnosis.toLowerCase())) && !conditions.find(c => c.conditionName === row.diagnosis))}>
                         <PopoverTrigger asChild>
                             <div>
                                 <SearchInput
@@ -49,21 +56,18 @@ export function CurrentDiagnosis() {
                         </PopoverTrigger>
                         <PopoverContent className="p-0" align="start">
                             <div className="bg-white max-h-60 overflow-y-auto w-full min-w-[300px]">
-                                {Object.entries(MOCK_ICD)
-                                    .filter(([name]) => name.toLowerCase().includes(row.diagnosis.toLowerCase()))
-                                    .map(([name, code]) => (
+                                {conditions
+                                    .filter((c) => c.conditionName.toLowerCase().includes(row.diagnosis.toLowerCase()))
+                                    .map((c) => (
                                         <div
-                                            key={name}
+                                            key={c.conditionId}
                                             className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
                                             onClick={() => {
-                                                store.updateDiagnosisRow(row.id, 'diagnosis', name);
-                                                store.updateDiagnosisRow(row.id, 'icd', code);
+                                                store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
+                                                // store.updateDiagnosisRow(row.id, 'icd', c.icdCode); // If API returns ICD later
                                             }}
                                         >
-                                            <div className="shrink-0 w-12 h-8 bg-indigo-50 border border-indigo-100 rounded flex items-center justify-center text-[10px] font-bold text-indigo-600">
-                                                {code}
-                                            </div>
-                                            <div className="font-medium text-sm text-gray-700">{name}</div>
+                                            <div className="font-medium text-sm text-gray-700">{c.conditionName}</div>
                                         </div>
                                     ))}
                             </div>
@@ -175,7 +179,7 @@ export function CurrentDiagnosis() {
                 </div>
             )
         }
-    ], [store]);
+    ], [store, conditions]);
 
     return (
         <Observer>

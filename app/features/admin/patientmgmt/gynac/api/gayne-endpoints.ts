@@ -7,3 +7,4 @@ export const getPatientDetailsEndpoint = (patientId: string) => `/dev/api/v2/pat
 export const getPreviousDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/previousdiagnosis`;
 export const getDiagnosisFlowEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/diagnosis-flow?visitId=${visitId}`;
 export const getActiveDiagnosisEndpoint = (patientId: string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/activediagnosis`;
+export const getDiagnosisConditionsEndpoint = (applicable: string, type: string) => `/dev/api/conditions/${applicable}/${type}`;
