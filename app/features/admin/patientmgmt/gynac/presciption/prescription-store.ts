@@ -300,7 +300,7 @@ export class PrescriptionStore {
         const durationUnit = (match && match[2].trim()) ? match[2].trim() : "days";
 
         const prescriptionRow: PrescriptionRow = {
-          id: prescription.id || null,
+          id: prescription.id ?? null,
           medicineName: this.prescriptionForm.field<string>(
             "medicineName_loaded_" + index + "_" + Date.now(),
             prescription.medName || ""
@@ -349,7 +349,7 @@ export class PrescriptionStore {
     return this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
       .map(p => ({
-        id: p.id || undefined,
+        id: p.id || 0,
         patientId,
         visitId,
         medName: p.medicineName.value.trim(),

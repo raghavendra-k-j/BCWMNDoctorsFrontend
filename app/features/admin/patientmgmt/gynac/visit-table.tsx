@@ -121,7 +121,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 {
                     id: "visit_number",
                     headerRenderFn: () => "#",
-                    cellRenderFn: (a) => a.bp,
+                    cellRenderFn: (a) => a.id,
                 },
                 {
                     id: "visit_date",

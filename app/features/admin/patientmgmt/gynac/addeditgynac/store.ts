@@ -233,7 +233,18 @@ export class GynacAddStore {
     ];
   }
   get investigationReqListPayload(): InvestigationReq[] {
-    return (this.labTest.value || this.scans.value) ? [{ test: this.labTest.value, scans: this.scans.value, patientId: this.currentPatientId, visitId: this.currentVisitId }] : [];
+    if (!this.labTest.value && !this.scans.value) return [];
+
+    // Get the ID associated with the first investigation (index 0) if it exists
+    const id = this.investigationIds.get(0);
+
+    return [{
+      id: id,
+      test: this.labTest.value,
+      scans: this.scans.value,
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId
+    }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }
   get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] { return this.diagnosisStore.getFollowUpPayload(this.currentPatientId, this.currentVisitId); }

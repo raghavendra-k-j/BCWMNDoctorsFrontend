@@ -223,7 +223,7 @@ export class GynacDataLoader {
             if (data.prescriptionDetailsEntities) {
                 const meds = data.prescriptionDetailsEntities.map((p, index) => {
                     // Explicitly map presscriptionId (response) to id (store/request)
-                    const pId = p.presscriptionId || 0;
+                    const pId = p.presscriptionId ?? 0;
                     // if (pId) {
                     //     this.store.prescriptionIds.set(index, pId);
                     // }
