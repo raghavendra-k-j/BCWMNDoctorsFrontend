@@ -683,10 +683,10 @@ export class ConsultationFormStore {
     }
 
     // After successful save, reload the list to ensure fresh data
-    if (success && this.currentPatientId) {
-      logger.info("✅ Save successful, reloading consultations list");
-      await this.loadConsultations(this.currentPatientId);
-    }
+    // if (success && this.currentPatientId) {
+    //   logger.info("✅ Save successful, reloading consultations list");
+    //   await this.loadConsultations(this.currentPatientId);
+    // }
 
     return success;
   }
