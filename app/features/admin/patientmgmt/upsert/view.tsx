@@ -229,8 +229,14 @@ function BasicInformation() {
                                                     value={store.formStore.name.value}
                                                     onChange={(e) => store.formStore.name.set(e.target.value)}
                                                     onBlur={() => store.formStore.name.touch()}
+                                                    inputFormatters={[personNameFormatter()]}
                                                 />
                                             </InputGroup>
+                                        )}
+                                    </Observer>
+                                    <Observer>
+                                        {() => (
+                                            <FieldError errors={[{ message: store.formStore.name.errorMessage }]} />
                                         )}
                                     </Observer>
                                 </Field>

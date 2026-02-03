@@ -8,7 +8,7 @@ export const NAME_PART_MIN_LENGTH = 1;
 export const NAME_PART_MAX_LENGTH = 50;
 export const PERSON_NAME_PART_MIN_LENGTH = 1;
 export const PERSON_NAME_PART_MAX_LENGTH = 50;
-export const PERSON_FULL_NAME_MIN_LENGTH = 1;
+export const PERSON_FULL_NAME_MIN_LENGTH = 3;
 export const PERSON_FULL_NAME_MAX_LENGTH = 100;
 
 // Username
