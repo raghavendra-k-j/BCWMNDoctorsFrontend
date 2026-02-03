@@ -289,7 +289,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                     );
                                 }}
                                 emptyRenderFn={() => (
-                                    <DataTableEmpty description="No appointments found" />
+                                    <DataTableEmpty description="No gynecology records found" />
                                 )}
                             />
                             <Observer>
