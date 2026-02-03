@@ -1,12 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { Observer } from "mobx-react-lite";
+import { Observer, observer } from "mobx-react-lite";
 
 // Import your actual components
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
@@ -458,7 +454,7 @@ function ConsultationTableContent({
   );
 }
 
-export function ConsultationFormContent() {
+export const ConsultationFormContent = observer(function ConsultationFormContent() {
   const store = useConsultationFormStore();
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
 
@@ -524,5 +520,5 @@ export function ConsultationFormContent() {
       </div>
     </AdminFixedContainer>
   );
-}
+});
 

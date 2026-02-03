@@ -797,7 +797,7 @@ export class ConsultationFormStore {
     });
 
     // Exit form mode to return to view
-    this.exitFormMode();
+    // this.exitFormMode();
 
     toast.success("Consultation added successfully");
 
