@@ -12,6 +12,12 @@ import type { TranscribeResult } from "@/features/transcribe";
 // ============================================================================
 // TRANSCRIPTION PROMPT GENERATOR
 // ============================================================================
+import { PREGNANCY_OUTCOMES } from "@/domain/common/const/currentpregancy-const";
+import { TextField } from "@/ui/components/text-field/text-field";
+
+// ============================================================================
+// TRANSCRIPTION PROMPT GENERATOR
+// ============================================================================
 export function generateCurrentPregnancyPrompt(): string {
     return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
 
@@ -20,6 +26,7 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
 - scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
 - modeOfConception: string (one of ["Nil", "Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization"])
+- pregnancyOutcome: string (one of ["Termination", "Miscarriage", "Delivery"])
 
 Example: "Last menstrual period was January 15th 2024, expected delivery date October 22nd 2024, scan shows EDD October 25th, natural conception"
 Response: {"lmpDate": "2024-01-15", "eddDate": "2024-10-22", "scanEddDate": "2024-10-25", "modeOfConception": "Natural"}
@@ -80,6 +87,17 @@ export function useTranscriptionHandler() {
                     store.modeOfConception.set(modeMatch);
                 }
             }
+
+            // Set pregnancy outcome
+            if (data.pregnancyOutcome && store.pregnancyOutcome) {
+                const outcomeMatch = Array.from(PREGNANCY_OUTCOMES).find(
+                    (option) => option.toLowerCase() === data.pregnancyOutcome.toLowerCase()
+                );
+                if (outcomeMatch) {
+                    store.pregnancyOutcome.set(outcomeMatch);
+                }
+            }
+
         } catch (e) {
             console.error('Failed to parse current pregnancy transcription:', e);
         }
@@ -116,7 +134,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             label={t("field_edd_date_label")}
                             placeholder={t("field_edd_date_placeholder")}
                             field={store.eddDate}
-                            disabled={disabled}
+                            disabled={true}
                         />
 
                         <DateFormField
@@ -124,7 +142,15 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             label={t("field_scan_edd_date_label")}
                             placeholder={t("field_scan_edd_date_placeholder")}
                             field={store.scanEddDate}
-                            disabled={disabled}
+                        // disabled={true}
+                        />
+
+                        <TextField
+                            id={`${idPrefix}-gestational-age`}
+                            label="Gestational Age"
+                            field={store.gestationalAge as any}
+                            disabled={true}
+                            placeholder="-"
                         />
 
                         <SelectFormField
@@ -135,6 +161,25 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
                             optionValue={(option: string) => option}
                             optionLabel={(option: string) => option}
+                            disabled={disabled}
+                        />
+
+                        <SelectFormField
+                            id={`${idPrefix}-pregnancy-outcome`}
+                            label="Pregnancy Outcome"
+                            placeholder="Select outcome..."
+                            field={store.pregnancyOutcome}
+                            options={Array.from(PREGNANCY_OUTCOMES)}
+                            optionValue={(option: string) => option}
+                            optionLabel={(option: string) => option}
+                            disabled={disabled}
+                        />
+
+                        <DateFormField
+                            id={`${idPrefix}-pregnancy-end-date`}
+                            label="Pregnancy End Date"
+                            placeholder="Select end date..."
+                            field={store.pregnancyEndDate}
                             disabled={disabled}
                         />
                     </div>
