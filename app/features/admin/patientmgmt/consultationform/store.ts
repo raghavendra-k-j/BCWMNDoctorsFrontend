@@ -986,6 +986,9 @@ export class ConsultationFormStore {
     logger.info("Consultation updated successfully:", result.data);
     toast.success("Consultation updated successfully");
 
+    // Start with blank state or detailed view state//3rd-feb-2026(added the exitform)
+    this.exitFormMode();
+
     return true;
   }
 
