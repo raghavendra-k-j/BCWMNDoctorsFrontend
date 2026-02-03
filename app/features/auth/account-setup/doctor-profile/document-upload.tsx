@@ -1,6 +1,7 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { buildAcceptFromExtensions, getFileTypeFromUrl } from "@/core/utils/file-utils";
-import { ImagePickerWithCropper, ImageUploadContainer } from "@/features/shared/components/picture-upload";
+import { ImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
+import { ImageUploadContainer } from "@/features/common/shared/components/picture-upload-preview";
 import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";

@@ -1,23 +1,25 @@
-import { AppError } from "@/core/error/app-error";
 import { appEnv } from "@/core/config/app-env";
-import { facilityConfig } from "@/core/config/facility-config";
-import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
+import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
-import { upsertFacilityUnavailability, updateFacilityUnavailability, getFacilityUnavailabilityById } from "@/domain/availability/services/availability-service";
+import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
+import { getFacilityUnavailabilityById, updateFacilityUnavailability, upsertFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import type { TimeValue } from "@/domain/common/models/time-value";
-import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/facility-unavailability-validations";
+import { validateEndDate, validateEndTime, validateNotes, validateReason, validateStartDate, validateStartTime } from "@/domain/validation/facility-unavailability-validations";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import { isSameLocalDay } from "@/ui/utils/date-compare";
 import { FormController } from "@/ui/utils/form-controller";
 import { InputValue } from "@/ui/utils/input-value";
-import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { makeObservable, observable, runInAction, reaction } from "mobx";
-import { toast } from "@/ui/components/toast";
-import { logger } from "@/core/utils/logger";
+import type { TFunction } from "i18next";
+import { makeObservable, observable, reaction, runInAction } from "mobx";
 
 type UpsertFacilityUnavailabilityStoreParams = {
     id: number | null;
     onClose: () => void;
     onSave: (id: number) => void;
+    t: TFunction;
 };
 
 export class UpsertFacilityUnavailabilityStore {
@@ -42,7 +44,10 @@ export class UpsertFacilityUnavailabilityStore {
     initialLoadState: DataState<undefined> = DataState.init();
     submissionState: DataState<number> = DataState.init();
 
-    constructor({ id, onClose, onSave }: UpsertFacilityUnavailabilityStoreParams) {
+    private t: TFunction;
+
+    constructor({ id, onClose, onSave, t }: UpsertFacilityUnavailabilityStoreParams) {
+        this.t = t;
         this.id = id;
         this.onClose = onClose;
         this.onSave = onSave;
@@ -110,10 +115,18 @@ export class UpsertFacilityUnavailabilityStore {
         this.reason.validator = (value) => validateReason(value);
 
         this.form.register("fromDate", this.fromDate);
-        this.fromDate.validator = (value) => validateStartDate(value, this.toDate.value);
+        this.fromDate.validator = (value) => validateStartDate(
+            value, 
+            this.toDate.value, 
+            this.facilityUnavailability?.startDate
+        );
 
         this.form.register("toDate", this.toDate);
-        this.toDate.validator = (value) => validateEndDate(value, this.fromDate.value);
+        this.toDate.validator = (value) => validateEndDate(
+            value, 
+            this.fromDate.value, 
+            this.facilityUnavailability?.endDate
+        );
 
         this.form.register("description", this.description);
         this.description.validator = (value) => validateNotes(value);
@@ -122,7 +135,14 @@ export class UpsertFacilityUnavailabilityStore {
         this.form.register("startTime", this.startTime, {
             isActive: () => !this.isFullDate
         });
-        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay, this.fromDate.value);
+        this.startTime.validator = (value) => validateStartTime(
+            value,
+            this.endTime.value,
+            this.isSameLocalDay,
+            this.fromDate.value,
+            this.facilityUnavailability?.startTime,
+            this.facilityUnavailability?.startDate
+        );
 
         this.form.register("endTime", this.endTime, {
             isActive: () => !this.isFullDate
@@ -189,7 +209,7 @@ export class UpsertFacilityUnavailabilityStore {
     async submitForm() {
         const isValid = this.validateForm();
         if (!isValid) {
-            toast.error("Please fix the errors in the form");
+            errorToast(this.t("facilityHolidayUpsert.validationError"));
             return;
         }
         try {
@@ -222,16 +242,16 @@ export class UpsertFacilityUnavailabilityStore {
             runInAction(() => {
                 this.submissionState = DataState.data(savedId);
             });
-            toast.success(`Saved successfully`);
+            successToast(this.t("facilityHolidayUpsert.success"));
             this.onSave(savedId);
         }
         catch (error) {
             logger.error("Failed to submit facility unavailability form", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.submissionState = DataState.error(appError);
             });
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description
             });
         }

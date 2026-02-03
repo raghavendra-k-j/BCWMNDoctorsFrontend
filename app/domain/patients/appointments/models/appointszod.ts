@@ -19,6 +19,7 @@ export const ApptListItemSchema = z.object({
     isFreeAppointment: z.boolean().optional(),
     haveMedicalRecords: z.boolean().optional(),
     reportsUploaded: z.boolean().optional(),
+    hasRecordsToUpload: z.boolean().optional(),
     createdAt: z.string().transform(val => new Date(val)),
 });
 

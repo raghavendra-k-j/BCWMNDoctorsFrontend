@@ -54,7 +54,7 @@ export function PaymentSuccessView() {
             details={
                 <PaymentDetails
                     amount={paymentInfo?.totalAmount ?? 0}
-                    pgOrderId={paymentInfo?.pgRefId ?? "-"}
+                    pgOrderId={paymentInfo?.pgPaymentId ?? "-"}
                     paidAt={paymentInfo?.updatedAt ?? new Date()}
                 />
             }
@@ -91,13 +91,13 @@ function PaymentDetails({
             </div>
             <div className="px-4 py-3 space-y-2">
                 <div className="flex justify-between text-sm">
-                    <span className="text-success-700">PG Order ID</span>
+                    <span className="text-success-700">Transaction ID</span>
                     <span className="font-mono text-success-900">{pgOrderId}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                {/* <div className="flex justify-between text-sm">
                     <span className="text-success-700">Paid At</span>
                     <span className="text-success-900">{formatDateTime(paidAt)}</span>
-                </div>
+                </div> */}
             </div>
         </div>
     );

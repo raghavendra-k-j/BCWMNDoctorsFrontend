@@ -1,4 +1,5 @@
-import { HelpCircle, Search } from "lucide-react";
+import { HelpCircle } from "lucide-react";
+import { SearchInput } from "@/ui/components/search-input";
 import { useMemo, useState } from "react";
 
 import {
@@ -20,8 +21,10 @@ const FAQ = () => {
   const [search, setSearch] = useState("");
 
   const filteredFaqs = useMemo(() => {
+    const query = search.toLowerCase();
     return faqData.filter((faq) =>
-      faq.question.toLowerCase().includes(search.toLowerCase())
+      faq.question.toLowerCase().includes(query) ||
+      faq.answer.toLowerCase().includes(query)
     );
   }, [search]);
 
@@ -39,16 +42,12 @@ const FAQ = () => {
 
       {/* SEARCH BAR (FIXED) */}
       <div className="px-6 pt-6 bg-white z-10">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search questions..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-200"
-          />
-        </div>
+        <SearchInput
+          placeholder="Search questions..."
+          value={search}
+          onTextChanged={setSearch}
+          className="max-w-md"
+        />
       </div>
 
       {/* SCROLLABLE FAQ LIST */}

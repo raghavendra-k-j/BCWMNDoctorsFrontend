@@ -17,8 +17,10 @@ import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
+import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
-import { canManagePatientRecords } from '@/features/shared/permission/patientmgmt';
+import { canViewPatientReport } from "@/features/shared/permissions";
+import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptMgmtNamespace, apptMgmtOldNamespace, commonNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
@@ -46,12 +48,20 @@ export default function ApptListPage() {
         return () => store.unmount();
     }, [store]);
 
+    if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     return (
         <ApptListContext.Provider value={store}>
             <AdminMain>
                 <Header />
                 <ApptsListTable />
-                
+
                 {/* Cancel Dialog */}
                 <Observer>
                     {() => store.cancelDialogOpen && store.selectedApptId ? (
@@ -83,40 +93,33 @@ function Header() {
     const { t } = store;
     const isDoctor = store.actor.sessionRole.type.isDoctor;
     const titleKey = isDoctor ? "apptsList.myApptsPageTitle" : "apptsList.allApptsPageTitle";
-    return (<AdminPageHeaderBar>
-        <AdminTitleGroup>
-            <AdminPageCrumb
-                title={t(titleKey, { ns: apptMgmtNamespace })}
-                icon={Calendar}
-            />
-        </AdminTitleGroup>
-        <AdminActionsGroup className="flex-1 justify-end">
-            <Headernew />
-            <CreateButton
-                onClick={() => store.navigate(adminNewAppointmentRoute)}
-                text={t("actions.newAppt", { ns: apptMgmtNamespace })}
-            />
-        </AdminActionsGroup>
-    </AdminPageHeaderBar>);
-}
-
-// Inlined Headernew component from header.tsx
-function Headernew() {
-    const store = useApptListStore();
-    const { t } = useTranslation([apptMgmtNamespace]);
-
     return (
-        <>
-            <SearchInput
-                className="w-full max-w-sm"
-                placeholder={t("apptsList.searchPlaceholder", { ns: apptMgmtNamespace })}
-                onTextChanged={(text) => store.changeSearchQuery(text)}
-            />
-
-            <ApptListFilter />
-        </>
+        <AdminPageHeaderBar>
+            <AdminTitleGroup>
+                <AdminPageCrumb
+                    title={t(titleKey, { ns: apptMgmtNamespace })}
+                    icon={Calendar}
+                />
+            </AdminTitleGroup>
+            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+                <SearchInput
+                    className="flex-1 min-w-0 max-w-md"
+                    placeholder={t("apptsList.searchPlaceholder", { ns: apptMgmtNamespace })}
+                    onTextChanged={(text) => store.changeSearchQuery(text)}
+                />
+                <ApptListFilter />
+                {canCreateAppt(store.actor.sessionRole) && (
+                    <CreateButton
+                        onClick={() => store.navigate(adminNewAppointmentRoute)}
+                        text={t("actions.newAppt", { ns: apptMgmtNamespace })}
+                    />
+                )}
+            </AdminActionsGroup>
+        </AdminPageHeaderBar>
     );
 }
+
+
 
 // Inlined ApptsListTable component from view.tsx
 function ApptsListTable() {
@@ -124,98 +127,110 @@ function ApptsListTable() {
     const t = store.t;
     const roleType = store.actor.sessionRole.type;
     const isDoctor = roleType.isDoctor;
+    const sessionRole = store.actor.sessionRole;
+    
+    const columns = useMemo<ColumnDef<ApptListItem>[]>(() => {
+        const baseColumns: ColumnDef<ApptListItem>[] = [
+            {
+                id: 'apptId',
+                headerRenderFn: () => t("apptListTable.id", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => formatHashedId(appt.apptId),
+                width: { kind: 'flex', weight: 1, min: 160 },
+            },
+            {
+                id: 'patient',
+                headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => appt.patientName,
+                width: { kind: 'flex', weight: 1, min: 200 },
+            },
+        ];
 
-    const baseColumns: ColumnDef<ApptListItem>[] = [
-        {
-            id: 'apptId',
-            headerRenderFn: () => t("apptListTable.id", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatHashedId(appt.apptId),
-            width: { kind: 'flex', weight: 1, min: 160 },
-        },
-        {
-            id: 'patient',
-            headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => appt.patientName,
+        const doctorColumn: ColumnDef<ApptListItem> = {
+            id: 'doctor',
+            headerRenderFn: () => t("apptListTable.doctorName", { ns: apptMgmtNamespace }),
+            cellRenderFn: (appt) => formatFullName(appt.doctorFirstName, appt.doctorLastName),
             width: { kind: 'flex', weight: 1, min: 200 },
-        },
-    ];
+        };
 
-    const doctorColumn: ColumnDef<ApptListItem> = {
-        id: 'doctor',
-        headerRenderFn: () => t("apptListTable.doctorName", { ns: apptMgmtNamespace }),
-        cellRenderFn: (appt) => formatFullName(appt.doctorFirstName, appt.doctorLastName),
-        width: { kind: 'flex', weight: 1, min: 200 },
-    };
+        const midColumns: ColumnDef<ApptListItem>[] = [
+            {
+                id: 'apptDate',
+                headerRenderFn: () => t("apptListTable.appointmentDate", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => formatDate(appt.slotStartsAt),
+                width: { kind: 'flex', weight: 1, min: 160 },
+            },
+            {
+                id: 'startTime',
+                headerRenderFn: () => t("apptListTable.startTime", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
+                width: { kind: 'flex', weight: 1, min: 120 },
+            },
+            {
+                id: 'endTime',
+                headerRenderFn: () => t("apptListTable.endTime", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => formatTime(appt.slotEndsAt),
+                width: { kind: 'flex', weight: 1, min: 120 },
+            },
 
-    const endColumns: ColumnDef<ApptListItem>[] = [
-        {
-            id: 'apptDate',
-            headerRenderFn: () => t("apptListTable.appointmentDate", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatDate(appt.slotStartsAt),
-            width: { kind: 'flex', weight: 1, min: 160 },
-        },
-        {
-            id: 'startTime',
-            headerRenderFn: () => t("apptListTable.startTime", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatTime(appt.slotStartsAt),
-            width: { kind: 'flex', weight: 1, min: 120 },
-        },
-        {
-            id: 'endTime',
-            headerRenderFn: () => t("apptListTable.endTime", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatTime(appt.slotEndsAt),
-            width: { kind: 'flex', weight: 1, min: 120 },
-        },
+            {
+                id: 'reports',
+                headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    <ReportsStatusBadge
+                        reportsUploaded={appt.reportsUploaded}
+                        hasRecordsToUpload={appt.hasRecordsToUpload}
+                    />
+                ),
+                width: { kind: 'flex', weight: 1, min: 160 },
+            },
+            {
+                id: 'status',
+                headerRenderFn: () => t("apptListTable.status", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (<AppointmentStatusBadge status={appt.status} />),
+                width: { kind: 'flex', weight: 1, min: 120 },
+            },
+            {
+                id: 'paymentStatus',
+                headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    <ApptDomainStatusBadge
+                        status={appt.paymentStatus?.value || null}
+                        isFreeAppointment={appt.isFreeAppointment}
+                    />
+                ),
+                width: { kind: 'flex', weight: 1, min: 140 },
+            },
+            {
+                id: 'createdAt',
+                headerRenderFn: () => t("apptListTable.createdAt", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => formatDate(appt.createdAt),
+                width: { kind: 'flex', weight: 1, min: 160 },
+            },
+        ];
 
-        {
-            id: 'reports',
-            headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => (
-                <ReportsStatusBadge
-                    reportsUploaded={appt.reportsUploaded}
-                    hasRecordsToUpload={appt.hasRecordsToUpload}
-                />
-            ),
-            width: { kind: 'flex', weight: 1, min: 160 },
-        },
-        {
-            id: 'status',
-            headerRenderFn: () => t("apptListTable.status", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => (<AppointmentStatusBadge status={appt.status} />),
-            width: { kind: 'flex', weight: 1, min: 120 },
-        },
-        {
-            id: 'paymentStatus',
-            headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => (
-                <ApptDomainStatusBadge 
-                    status={appt.paymentStatus?.value || null} 
-                    isFreeAppointment={appt.isFreeAppointment} 
-                />
-            ),
-            width: { kind: 'flex', weight: 1, min: 140 },
-        },
-        {
-            id: 'createdAt',
-            headerRenderFn: () => t("apptListTable.createdAt", { ns: apptMgmtNamespace }),
-            cellRenderFn: (appt) => formatDate(appt.createdAt),
-            width: { kind: 'flex', weight: 1, min: 160 },
-        },
-        {
+        // Permissions
+        const hasAnyAction = canViewAppt(sessionRole) || canCancelAppt(sessionRole) || canRescheduleAppt(sessionRole) || canViewPatientReport(sessionRole);
+
+        const actionColumn: ColumnDef<ApptListItem> = {
             id: 'actions',
             headerRenderFn: () => t("apptListTable.actions", { ns: apptMgmtNamespace }),
             sticky: "right",
             width: { kind: 'flex', weight: 1, min: 120 },
             cellRenderFn: (appt) => {
-                const actions = [
-                    {
-                        label: t("list.actions.view", { ns: apptMgmtNamespace }),
+                const showView = canViewAppt(sessionRole);
+                const showCancel = canCancelAppt(sessionRole) && isCancellableInThisState(appt.status);
+                const showReschedule = canRescheduleAppt(sessionRole) && isReschedulableInThisState(appt.status);
+                const showUploadReports = canViewPatientReport(sessionRole);
+                const actions = [];
+                if (showView) {
+                    actions.push({
+                        label: t("apptListTable.actionView", { ns: apptMgmtNamespace }),
                         icon: Edit,
                         onClick: () => { store.navigateToAppointmentDetails(appt.apptId) }
-                    }
-                ];
+                    });
+                }
 
-                if (isCancellableInThisState(appt.status)) {
+                if (showCancel) {
                     actions.push({
                         label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }),
                         icon: X,
@@ -223,7 +238,7 @@ function ApptsListTable() {
                     });
                 }
 
-                if (isReschedulableInThisState(appt.status)) {
+                if (showReschedule) {
                     actions.push({
                         label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }),
                         icon: RotateCcw,
@@ -231,23 +246,30 @@ function ApptsListTable() {
                     });
                 }
 
-                if (canManagePatientRecords(store.actor) && appt.status.isConfirmed && appt.status.isTentative) {
+                if (showUploadReports) {
                     actions.push({
                         label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }),
                         icon: UploadCloud,
                         onClick: () => { store.navigateToUploadReport(appt.apptId) }
                     });
                 }
+
+                if (actions.length === 0) return null;
+
                 return <ActionCell actions={actions} />;
             },
-        }
-    ];
+        };
 
-    const columns = useMemo<ColumnDef<ApptListItem>[]>(() => {
-        if (isDoctor) {
-            return [...baseColumns, ...endColumns];
+        const result = isDoctor
+            ? [...baseColumns, ...midColumns]
+            : [...baseColumns, doctorColumn, ...midColumns];
+
+        if (hasAnyAction) {
+            result.push(actionColumn);
         }
-        return [...baseColumns, doctorColumn, ...endColumns];
+
+        return result;
+
     }, [isDoctor, t, store]);
 
     return (

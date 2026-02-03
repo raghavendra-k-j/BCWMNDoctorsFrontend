@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { FileUploadPolicySchema } from "./file-upload-policy";
 
-export const ImageUploadPolicySchema = z.object({
-    maxFileSize: z.number(),
-    supportedExtensions: z.array(z.string()),
-    aspectRatio: z.string(),
+export const ImageUploadPolicySchema = FileUploadPolicySchema.extend({
+    aspectRatio: z.string().nullable(),
 });
 
 export type ImageUploadPolicy = z.infer<typeof ImageUploadPolicySchema>;

@@ -1,23 +1,26 @@
 "use client"
 
-import React, { useEffect, useRef } from 'react';
 import { observer, Observer } from 'mobx-react-lite';
-import { MedicalHistoryStore } from './store';
-import { MedicalHistoryContext } from './context';
+import { useEffect, useRef } from 'react';
 import { MedicalHistoryTable } from './components/medical-history-table';
 import { MedicalHistoryUnifiedFilter } from './components/medical-history-unified-filter';
+import { MedicalHistoryContext } from './context';
+import { MedicalHistoryStore } from './store';
 
-import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main';
+import { useSessionStore } from '@/features/session/context';
+import { AdminMain } from '@/features/shared/components/admin-containers/admin-main';
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from '@/features/shared/components/admin-containers/admin-page-header-container';
 import { AdminPageCrumb } from '@/features/shared/components/admin-containers/admin-page-title';
 import { AdminDataTableContainer } from '@/features/shared/components/admin-containers/data-table-container';
 import { CreateButton } from '@/features/shared/components/button/create-button';
-import { ClipboardList } from 'lucide-react';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/ui/components/drawer';
+import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
+import { canCreateMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from '@/features/shared/permissions/master-data-permissions';
+import { commonNamespace, medicalHistoryNamespace } from '@/i18n/namespaces';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/ui/components/alert-dialog';
+import { Drawer, DrawerContent } from '@/ui/components/drawer';
 import { SearchInput } from '@/ui/components/search-input';
+import { ClipboardList } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
 import { MedicalHistoryUpsertView } from './components/medical-history-modal';
 
 const MedicalHistoryPage = observer(() => {
@@ -27,14 +30,23 @@ const MedicalHistoryPage = observer(() => {
     }
     const store = storeRef.current;
     const { t } = useTranslation([medicalHistoryNamespace, commonNamespace]);
+    const sessionStore = useSessionStore();
 
     useEffect(() => {
         store.loadList();
     }, [store]);
 
+    if (!canViewMedicalHistoryMasterData(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable={true} centered={true}>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
+    }
+
     return (
         <MedicalHistoryContext.Provider value={store}>
-            <AdminFixedMain>
+            <AdminMain scrollable={false}>
                 <AdminPageHeaderBar className="z-10 relative">
                     <AdminTitleGroup>
                         <AdminPageCrumb
@@ -50,10 +62,13 @@ const MedicalHistoryPage = observer(() => {
                             onTextChanged={(text) => store.changeSearchQuery(text)}
                         />
                         <MedicalHistoryUnifiedFilter />
-                        <CreateButton
-                            text={t('master.actions.add')}
-                            onClick={() => store.openUpsertDrawer()}
-                        />
+
+                        {canCreateMedicalHistoryMasterData(sessionStore.adminUser.sessionRole) && (
+                            <CreateButton
+                                text={t('master.actions.add')}
+                                onClick={() => store.openUpsertDrawer()}
+                            />
+                        )}
                     </AdminActionsGroup>
                 </AdminPageHeaderBar>
 
@@ -107,8 +122,7 @@ const MedicalHistoryPage = observer(() => {
                         </AlertDialog>
                     )}
                 </Observer>
-
-            </AdminFixedMain>
+            </AdminMain>
         </MedicalHistoryContext.Provider>
     );
 });

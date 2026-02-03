@@ -1,6 +1,6 @@
 
-import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
+import { AppError } from "@/core/error/app-error";
 import {
     DataTable,
     DataTableFooter,
@@ -11,16 +11,16 @@ import {
     DataTableError,
 } from "@/features/shared/components/datatable/data-table-state-views";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Edit, Printer, Eye, CalendarPlus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
-import dayjs from "dayjs";
-import { DataState } from "@/ui/utils/data-state";
-import { Button } from "@/ui/components/button";
 
-import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
+import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
+import { useSessionStore } from "@/features/session/context";
+import { canCreateGynaeVisit, canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 
 // Define the shape of a VisitItem (duplicated from store for now to avoid circular deps if store imports this, 
 // strictly it should be in a shared types file)
@@ -73,6 +73,11 @@ interface VisitTableProps {
 
 export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitTableProps) {
     const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
+    const sessionStore = useSessionStore();
+    const sessionRole = sessionStore.adminUser?.sessionRole;
+    const canEdit = sessionRole ? canEditGynaeVisit(sessionRole) : false;
+    const canCreate = sessionRole ? canCreateGynaeVisit(sessionRole) : false;
+    const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
 
     // Helper function to truncate text to 30 characters
     const truncateText = (text: string, maxLength: number = 20) => {
@@ -205,8 +210,8 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         {() => (
                             <ActionCell
                                 actions={[
-                                    // Only show Edit if mode is admin and onEdit is provided
-                                    ...(mode === "admin" && onEdit ? [{
+                                    // Only show Edit if mode is admin and onEdit is provided AND user has permission
+                                    ...(mode === "admin" && onEdit && canEdit ? [{
                                         label: "Edit",
                                         icon: Edit,
                                         onClick: () => onEdit(anc.id),
@@ -220,8 +225,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
-
-                                    {
+                                    ...(mode === "admin" && canPrint ? [{
                                         label: "Print",
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
@@ -241,7 +245,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
-                                ]}
+                                    ]}
                             />
                         )}
                     </Observer>

@@ -13,7 +13,7 @@ export const PatientListItemSchema = z.object({
     email: z.string().nullable(),
     hasRisks: z.boolean().nullable(),
     isActive: z.boolean(),
-    createdAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    createdAt: z.coerce.date(),
 });
 
 export type PatientListItem = z.infer<typeof PatientListItemSchema>;

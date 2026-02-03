@@ -3,8 +3,8 @@
 import { cn } from "@/ui/utils/cn"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Button } from "../button"
-import { Input } from "../input"
-import { Textarea } from "../textarea"
+import { Input, type InputProps } from "../input"
+import { Textarea, type TextareaProps } from "../textarea"
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -127,7 +127,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 function InputGroupInput({
   className,
   ...props
-}: React.ComponentProps<"input">) {
+}: InputProps) {
   return (
     <Input
       data-slot="input-group-control"
@@ -143,7 +143,7 @@ function InputGroupInput({
 function InputGroupTextarea({
   className,
   ...props
-}: React.ComponentProps<"textarea">) {
+}: TextareaProps) {
   return (
     <Textarea
       data-slot="input-group-control"
@@ -161,4 +161,3 @@ export {
   InputGroupAddon,
   InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea
 }
-

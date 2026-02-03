@@ -35,6 +35,15 @@ export default function DoctorAncListPage() {
 function PageInner() {
   const store = useVisitListStore();
   const { patientId } = useParams();
+  const sessionStore = useSessionStore();
+
+  if (!canViewGynaeVisit(sessionStore.adminUser.sessionRole)) {
+    return (
+      <AdminMain scrollable={true} centered={true}>
+        <AdminPageForbidden />
+      </AdminMain>
+    );
+  }
 
   useEffect(() => {
     console.log("Gynac PageInner mounted");

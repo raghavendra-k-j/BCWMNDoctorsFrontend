@@ -4,7 +4,9 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
+import { canEditFacilitySettings } from "@/features/shared/permissions";
 import { adminFacilityEditRoute, adminFacilityListRoute, adminFacilitySettingsRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -27,15 +29,10 @@ type UpsertRouteParams = {
 function useUpsertRouteParams(): UpsertRouteParams {
     const params = useParams<{ facilityId?: string }>();
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
-    
-    // Check if this is the create route (no facilityId in URL and not settings route)
     const isCreateMode = !params.facilityId && !isSettingsRoute;
-    
-    // For settings route, use config facilityId; for create, null; otherwise URL param
     const facilityId = isSettingsRoute 
         ? facilityConfig.facilityId 
         : (params.facilityId ?? null);
-    
     return { facilityId, isCreateMode };
 }
 
@@ -61,7 +58,7 @@ export default function FacilityUpsertPage() {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
     const sessionStore = useSessionStore();
 
-    const { facilityId } = useUpsertRouteParams();
+    const { facilityId, isCreateMode } = useUpsertRouteParams();
 
     const store = useMemo(() => new FacilityUpsertStore({
         facilityId: facilityId,
@@ -82,17 +79,12 @@ export default function FacilityUpsertPage() {
         return () => store.unmount();
     }, [store]);
 
-    const actor = sessionStore.isAdminLoggedIn ? sessionStore.adminUser : null;
-    if (actor) {
-        // TODO: Add permission check for editing facility
-        // const hasPermission = canEditFacilityDetails(actor.sessionRole);
-        // if (!hasPermission) {
-        //     return (
-        //         <AdminMain scrollable centered>
-        //             <AdminPageForbidden />
-        //         </AdminMain>
-        //     );
-        // }
+    if(!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
+        return (
+            <AdminMain scrollable centered>
+                <AdminPageForbidden />
+            </AdminMain>
+        );
     }
 
     return (<Observer>

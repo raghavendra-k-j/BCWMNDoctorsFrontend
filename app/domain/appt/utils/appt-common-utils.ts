@@ -159,6 +159,7 @@ export function isCancellableInThisState(status: ApptStatus) {
     return status.isTenative || status.isConfirmed;
 }
 
+
 /**
  * Returns the relevant meeting participant based on the user type.
  * Code Review: COMPLETED

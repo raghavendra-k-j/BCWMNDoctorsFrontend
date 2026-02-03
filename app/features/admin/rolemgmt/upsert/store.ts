@@ -4,8 +4,10 @@ import type { PermissionGroup } from "@/domain/common/models/permission";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { RoleDetails, RoleUpsertReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import { getAllPermissionGroups, getRoleById, upsertRole } from "@/domain/usermgmt/services/roles-services";
-import { errorToast, successToast, toast } from "@/ui/components/toast";
+import { roleMgmtNamespace } from "@/i18n/namespaces";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { RoleUpsertFormStore } from "./form-store";
@@ -35,6 +37,7 @@ type RoleUpsertStoreProps = {
     onClose: () => void;
     onSave: (id: string) => void;
     mode: RoleUpsertMode;
+    t: TFunction;
 }
 //endregion
 
@@ -47,6 +50,7 @@ export class RoleUpsertStore {
     readonly onClose: () => void;
     readonly onSave: (id: string) => void;
     readonly mode: RoleUpsertMode;
+    readonly t: TFunction;
 
     // Sub-stores
     readonly formStore: RoleUpsertFormStore;
@@ -61,13 +65,14 @@ export class RoleUpsertStore {
     saveState: DataState<string> = DataState.init();
     permissionsLoadState: DataState<undefined> = DataState.init();
 
-    constructor({ roleId, onClose, onSave, mode }: RoleUpsertStoreProps) {
+    constructor({ roleId, onClose, onSave, mode, t }: RoleUpsertStoreProps) {
         this.roleId = roleId;
         this.onClose = onClose;
         this.onSave = onSave;
         this.mode = mode;
+        this.t = t;
 
-        this.formStore = new RoleUpsertFormStore({ upsertStore: this });
+        this.formStore = new RoleUpsertFormStore({ upsertStore: this, t });
         this.permissionsStore = new PermissionsStore({ upsertStore: this });
 
         makeObservable(this, {
@@ -164,12 +169,12 @@ export class RoleUpsertStore {
     validateForm(): boolean {
         const isFormValid = this.formStore.form.validateForm();
         if (!isFormValid) {
-            errorToast("Please correct the errors in the form.");
+            errorToast(this.t("validation.formErrors", { ns: roleMgmtNamespace }));
             return false;
         }
         const isPermissionsValid = this.permissionsStore.selectedPermissionIds.size > 0;
         if (!isPermissionsValid) {
-            errorToast("Please select at least one permission.");
+            errorToast(this.t("validation.permissionsRequired", { ns: roleMgmtNamespace }));
             return false;
         }
         return true;
@@ -200,7 +205,9 @@ export class RoleUpsertStore {
 
             this.onSave(upsertResult);
 
-            const successMessage = this.isUpdateMode ? "Role updated successfully." : "Role created successfully.";
+            const successMessage = this.isUpdateMode ? 
+                this.t('upsert.messages.updated', { ns: roleMgmtNamespace }) : 
+                this.t('upsert.messages.created', { ns: roleMgmtNamespace });
             successToast(successMessage);
         }
         catch (error) {

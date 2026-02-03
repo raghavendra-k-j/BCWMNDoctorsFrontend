@@ -16,6 +16,7 @@ import {
     deactivateStaffEndpoint,
     generateSlotsEndpoint,
     getStaffDetailByIdEndpoint,
+    getStaffUpsertPolicyEndpoint,
     listDoctorFeesEndpoint,
     listDoctorSlotsEndpoint,
     listDoctorTimeslotsEndpoint,
@@ -36,7 +37,7 @@ import type { QueryStaffReq } from "../models/query-staff-models";
 import { parseStaffDetails, type StaffDetails } from "../models/staff-details";
 import type { StaffListItem } from "../models/staff-list-item";
 import { StaffListItemSchema } from "../models/staff-list-item";
-import { DoctorProfileDetailsSchema, type DoctorProfileDetails, type DoctorProfileUpdateReq, type StaffUpsertReq } from "../models/staff-upsert-models";
+import { DoctorProfileDetailsSchema, type DoctorProfileDetails, type DoctorProfileUpdateReq, type StaffUpsertReq, StaffUpsertPolicySchema, type StaffUpsertPolicy } from "../models/staff-upsert-models";
 
 //region Query Staff
 export async function queryStaff(req: QueryStaffReq): Promise<ResEither<AppError, PagedRes<StaffListItem>>> {
@@ -105,6 +106,22 @@ export async function deactivateStaffById({ staffId, reason }: { staffId: string
     }
 }
 //endregion
+
+//region Get Staff Upsert Policy
+export async function getStaffUpsertPolicy(): Promise<ResEither<AppError, StaffUpsertPolicy>> {
+    try {
+        const endpoint = getStaffUpsertPolicyEndpoint();
+        const response = await api.client.get(endpoint);
+        const policy = StaffUpsertPolicySchema.parse(response.data);
+        return ResEither.data(policy);
+    } catch (error) {
+        logger.error("Error fetching staff upsert policy:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//endregion
+
 
 //region Upload Staff Profile Picture
 export async function uploadStaffProfilePicture(staffId: string, file: File | null): Promise<ResEither<AppError, StaffDetails>> {

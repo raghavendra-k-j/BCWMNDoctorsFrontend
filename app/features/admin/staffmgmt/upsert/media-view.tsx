@@ -1,28 +1,32 @@
-import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_ALLOWED_FILE_TYPES, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/staff-const";
-import { ImagePickerWithCropper, useImagePickerWithCropper, ImageUploadContainer } from "@/features/shared/components/picture-upload";
-import { MEDICAL_CERT_ALLOWED_EXTENSIONS, MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
-import { serverFileUrl } from "@/infra/api/server-file";
-import { Button } from "@/ui/components/button";
-import { TooltipView } from "@/ui/components/tooltip";
-import { cn } from "@/ui/utils/cn";
-import { CircleUserRound, Trash2, FileText, Edit } from "lucide-react";
+import { DocumentUpload } from "@/features/common/shared/components/document-upload";
+import { ProfilePictureUpload } from "@/features/common/shared/components/profile-upload";
+import { SignatureUpload } from "@/features/common/shared/components/signature-upload"; // Updated import
+import { staffMgmtNamespace } from '@/i18n/namespaces';
+import { FieldLabel } from "@/ui/components/field/field";
 import { Observer } from "mobx-react-lite";
 import { useStaffUpsertStore } from "./store";
-import { staffMgmtNewNamespace } from '@/i18n/namespaces';
 
 
-//region Profile Picture View
 export function StaffProfilePictureView() {
     const store = useStaffUpsertStore();
     return (
-        <ImagePickerWithCropper
-            onImageSelected={file => store.handleProfilePictureSelect(file)}
-            extensions={PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS}
-            maxFileSizeInBytes={PROFILE_PICTURE_MAX_SIZE_IN_BYTES}
-        >
-            <StaffProfilePictureContent />
-        </ImagePickerWithCropper>
+        <Observer>
+            {() => (<ProfilePictureUpload
+                image={store.staffDetails?.profilePictureUrl}
+                onImageSelected={file => store.handleProfilePictureSelect(file)}
+                onImageRemoved={() => store.handleProfilePictureSelect(null)}
+                extensions={store.profilePictureAllowedExtensions}
+                maxFileSizeInBytes={store.profilePictureMaxFileSize}
+                translations={{
+                    placeholder: 'staffUpsert.photoUpload.placeholder',
+                    supportedFormats: 'staffUpsert.photoUpload.supportedFormats',
+                    maxSize: 'staffUpsert.photoUpload.maxSize',
+                    change: 'staffUpsert.photoUpload.change',
+                    remove: 'staffUpsert.photoUpload.remove',
+                    ns: staffMgmtNamespace
+                }}
+            />)}
+        </Observer>
     );
 }
 
@@ -30,92 +34,20 @@ export function StaffProfilePictureView() {
 export function StaffRegistrationCertificateView() {
     const store = useStaffUpsertStore();
     return (
-        <ImageUploadContainer
-            onFileSelected={(file) => store.handleRegistrationCertificateSelect(file)}
-            accept={{ 'application/pdf': ['.pdf'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] }}
-            maxSize={MEDICAL_CERT_MAX_SIZE}
-            render={({ open, getInputProps }) => <StaffRegistrationCertificateContent openFileDialog={open} getInputProps={getInputProps} />}
-        />
-    );
-}
-
-function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: { openFileDialog: () => void; getInputProps: () => any }) {
-    const store = useStaffUpsertStore();
-    return (
         <Observer>
-            {() => {
-                const staffDetails = store.staffDetails;
-                const certUrl = staffDetails?.doctorDetails?.registrationCertificateUrl;
-                const isImage = !!certUrl && (certUrl.endsWith('.jpg') || certUrl.endsWith('.jpeg') || certUrl.endsWith('.png'));
-                return (
-                    <div className="flex flex-col gap-3">
-                        <label className="text-sm font-medium">{store.t('upsert.media.certificate.label', { ns: staffMgmtNewNamespace })}</label>
-                        <input {...getInputProps()} />
+            {() => (<DocumentUpload
+            label={store.t('staffUpsert.certUpload.label', { ns: staffMgmtNamespace })}
+            fileUrl={store.staffDetails?.doctorDetails?.registrationCertificateUrl}
+            onFileSelected={(file) => store.handleRegistrationCertificateSelect(file)}
+            onDelete={() => store.handleRegistrationCertificateSelect(null)}
 
-                        {certUrl ? (
-                            <div className="flex flex-col gap-3">
-                                {/* Certificate Preview */}
-                                <div className="border-2 border-dashed border-default rounded p-4 min-h-48 flex items-center justify-center">
-                                    {isImage ? (
-                                        <img src={serverFileUrl(certUrl)} className="max-h-44 object-contain rounded" />
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-2 text-center">
-                                            <FileText className="size-12 text-tertiary" />
-                                            <a 
-                                                className="text-primary underline font-medium" 
-                                                href={serverFileUrl(certUrl)} 
-                                                target="_blank" 
-                                                rel="noreferrer"
-                                            >
-                                                {store.t('upsert.media.certificate.view', { ns: staffMgmtNewNamespace })}
-                                            </a>
-                                        </div>
-                                    )}
-                                </div>
+            changeLabel={store.t('staffUpsert.certUpload.change', { ns: staffMgmtNamespace })}
+            deleteTooltip={store.t('staffUpsert.certUpload.delete', { ns: staffMgmtNamespace })}
+            viewLabel={store.t('staffUpsert.certUpload.view', { ns: staffMgmtNamespace })}
 
-                                {/* Action Buttons */}
-                                <div className="flex gap-3">
-                                    <TooltipView 
-                                        trigger={
-                                            <Button
-                                                type="button"
-                                                variant="destructive-outline"
-                                                size="icon"
-                                                onClick={() => store.handleRegistrationCertificateSelect(null)}
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        } 
-                                        content={store.t('upsert.media.certificate.delete', { ns: staffMgmtNewNamespace })}
-                                    />
-                                    <Button 
-                                        type="button" 
-                                        variant="outline" 
-                                        onClick={openFileDialog} 
-                                        className="flex-1"
-                                    >
-                                        {store.t('upsert.media.certificate.change', { ns: staffMgmtNewNamespace })}
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <div 
-                                className="border-2 border-dashed border-default rounded p-6 min-h-48 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors"
-                                onClick={openFileDialog}
-                            >
-                                <FileText className="size-14 text-tertiary mb-3" />
-                                <div className="text-tertiary text-sm">
-                                    {`Supports ${MEDICAL_CERT_ALLOWED_FILE_TYPES.join(', ')} `}
-                                    <span className="whitespace-nowrap">{`up to ${formatFileSize(MEDICAL_CERT_MAX_SIZE)}`}</span>
-                                </div>
-                                    <div className="text-tertiary text-sm font-semibold mt-3">
-                                    {store.t('upsert.media.certificate.placeholder', { ns: staffMgmtNewNamespace })}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            }}
+            allowedFileTypes={store.registrationCertificateAllowedExtensions}
+            maxSize={store.registrationCertificateMaxFileSize}
+        />)}
         </Observer>
     );
 }
@@ -124,196 +56,32 @@ function StaffRegistrationCertificateContent({ openFileDialog, getInputProps }: 
 //region Digital Signature View
 export function StaffDigitalSignatureView() {
     const store = useStaffUpsertStore();
-    return (
-        <ImagePickerWithCropper
-            onImageSelected={file => store.handleDigitalSignatureSelect(file)}
-            extensions={SIGNATURE_ALLOWED_EXTENSIONS.map((e: string) => e.replace('.', ''))}
-            maxFileSizeInBytes={SIGNATURE_MAX_SIZE}
-            aspectRatio={4}
-        >
-            <StaffDigitalSignatureContent />
-        </ImagePickerWithCropper>
-    );
-}
 
-function StaffDigitalSignatureContent() {
-    const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
-    const store = useStaffUpsertStore();
     return (
         <Observer>
-            {() => {
-                const staffDetails = store.staffDetails;
-                const url = staffDetails?.doctorDetails?.digitalSignatureUrl;
-                return (
-                    <div className="flex flex-col gap-3">
-                        <label className="text-sm font-medium">{store.t('upsert.media.signature.label', { ns: staffMgmtNewNamespace })}</label>
-                        <input {...getInputProps()} />
+            {() => (
+                <div className="flex flex-col gap-2">
+                    <FieldLabel>{store.t('staffUpsert.signUpload.label', { ns: staffMgmtNamespace })}</FieldLabel>
+                    <SignatureUpload
+                        image={store.staffDetails?.doctorDetails?.digitalSignatureUrl ?? null}
+                        onImageSelected={(file) => store.handleDigitalSignatureSelect(file)}
+                        onImageRemoved={() => store.handleDigitalSignatureSelect(null)}
 
-                        {url ? (
-                            <div className="flex flex-col gap-3">
-                                {/* Signature Preview */}
-                                <div className="border-2 border-dashed border-default rounded p-4 h-48 flex items-center justify-center">
-                                    <img src={serverFileUrl(url)} className="object-contain max-h-full max-w-full" />
-                                </div>
+                        translations={{
+                            placeholder: 'staffUpsert.photoUpload.placeholder',
+                            supportedFormats: 'staffUpsert.photoUpload.supportedFormats',
+                            maxSize: 'staffUpsert.photoUpload.maxSize',
+                            change: 'staffUpsert.signUpload.change',
+                            remove: 'staffUpsert.signUpload.delete',
+                            ns: staffMgmtNamespace
+                        }}
 
-                                {/* Action Buttons */}
-                                <div className="flex gap-3">
-                                    <TooltipView 
-                                        trigger={
-                                            <Button 
-                                                type="button" 
-                                                variant="destructive-outline" 
-                                                size="icon" 
-                                                onClick={() => store.handleDigitalSignatureSelect(null)}
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        } 
-                                        content={store.t('upsert.media.signature.delete', { ns: staffMgmtNewNamespace })}
-                                    />
-                                    <Button 
-                                        type="button" 
-                                        variant="outline" 
-                                        className="flex-1" 
-                                        onClick={openFileDialog}
-                                    >
-                                        {store.t('upsert.media.signature.change', { ns: staffMgmtNewNamespace })}
-                                    </Button>
-                                </div>
-                            </div>
-                        ) : (
-                            <div 
-                                {...getRootProps()}
-                                className={cn(
-                                    "border-2 border-dashed border-default rounded p-6 h-48 flex flex-col items-center justify-center text-center cursor-pointer transition-colors",
-                                    isDragActive ? "border-primary bg-primary-50" : "hover:border-primary"
-                                )}
-                                onClick={openFileDialog}
-                            >
-                                <Edit className="size-14 text-tertiary mb-3" />
-                                <div className="text-tertiary text-sm">
-                                    {`Supports ${SIGNATURE_ALLOWED_FILE_TYPES.join(', ')} `}
-                                    <span className="whitespace-nowrap">{`up to ${formatFileSize(SIGNATURE_MAX_SIZE)}`}</span>
-                                </div>
-                                <div className="text-tertiary text-sm font-semibold mt-3">
-                                    {store.t('upsert.media.signature.placeholder', { ns: staffMgmtNewNamespace })}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            }}
-        </Observer>
-    );
-}
-//endregion
-
-function StaffProfilePictureContent() {
-    const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
-    const store = useStaffUpsertStore();
-    return (
-        <Observer>
-            {() => {
-                const staffDetails = store.staffDetails;
-                const profilePictureUrl = staffDetails?.profilePictureUrl;
-                return (
-                    <div className="flex flex-col">
-                        <input {...getInputProps()} />
-
-                        {/* Image Area */}
-                        <div className="size-48 lg:size-56 shrink-0">
-                            {profilePictureUrl ? (
-                                <div className="size-full">
-                                    <img
-                                        className="object-cover rounded size-full"
-                                        src={serverFileUrl(profilePictureUrl)}
-                                    />
-                                </div>
-                            ) : (
-                                <ProfilePicturePlaceholder
-                                    openFileDialog={openFileDialog}
-                                    getRootProps={getRootProps}
-                                    getInputProps={getInputProps}
-                                    isDragActive={isDragActive}
-                                />
-                            )}
-                        </div>
-
-                        {/* Action Buttons */}
-                        {profilePictureUrl && (
-                            <div className="flex gap-3 mt-3">
-                                <TooltipView
-                                    trigger={<Button
-                                        type="button"
-                                        variant="destructive-outline"
-                                        size="icon"
-                                        onClick={() => store.handleProfilePictureSelect(null)}
-                                    >
-                                        <Trash2 className="size-4" />
-                                    </Button>}
-                                    content={store.t('upsert.media.photo.remove', { ns: staffMgmtNewNamespace })}>
-                                </TooltipView>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="flex-1"
-                                        onClick={openFileDialog}
-                                    >
-                                        {store.t('upsert.media.photo.change', { ns: staffMgmtNewNamespace })}
-                                    </Button>
-                            </div>
-                        )}
-
-                    </div>
-                );
-            }}
-        </Observer>
-    );
-}
-
-function ProfilePicturePlaceholder({
-    openFileDialog,
-    getRootProps,
-    getInputProps,
-    isDragActive,
-}: {
-    openFileDialog: () => void;
-    getRootProps: () => any;
-    getInputProps: () => any;
-    isDragActive: boolean;
-}) {
-    const store = useStaffUpsertStore();
-    return (
-        <div
-            {...getRootProps()}
-            className={cn(
-                "size-full border-2 border-dashed border-default rounded flex flex-col items-center justify-center p-5 text-center cursor-pointer",
-                isDragActive && "border-primary bg-primary-50"
+                        extensions={store.digitalSignatureAllowedExtensions}
+                        maxFileSizeInBytes={store.digitalSignatureMaxFileSize}
+                    />
+                </div>
             )}
-            onClick={openFileDialog}
-            tabIndex={0}
-        >
-            <CircleUserRound className="size-18 text-tertiary mb-4" />
-            <div className="text-tertiary text-sm mt-1">
-                {`Supports ${PROFILE_PICTURE_ALLOWED_FILE_TYPES.join(", ")} `}
-                <span className="whitespace-nowrap">{`up to ${formatFileSize(PROFILE_PICTURE_MAX_SIZE_IN_BYTES)}`}</span>
-            </div>
-            <div className="text-tertiary text-sm font-semibold mt-4">
-                {store.t('upsert.media.photo.placeholder', { ns: staffMgmtNewNamespace })}
-                <button
-                    type="button"
-                    className="underline text-primary cursor-pointer"
-                    tabIndex={-1}
-                    onClick={e => {
-                        e.stopPropagation();
-                        openFileDialog();
-                    }}
-                >
-                    click here
-                </button>{" "}
-                to upload
-            </div>
-        </div>
+        </Observer>
     );
 }
 //endregion

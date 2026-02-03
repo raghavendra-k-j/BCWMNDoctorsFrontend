@@ -22,6 +22,8 @@ export const updateDigitalSignatureEndpoint = (staffId: string) => `dev/api/staf
 export const generateSlotsEndpoint = (staffId: string) => `dev/api/staff/${staffId}/generate-slots`;
 export const listDoctorSlotsEndpoint = (staffId: string) => `dev/api/staff/${staffId}/slots`;
 export const updateDoctorProfileEndpoint = (staffId: string) => `dev/api/staff/${staffId}/update-doctor-profile`;
+export const getStaffUpsertPolicyEndpoint = () => `dev/api/staff/upsert-policy`;
+
 
 
 // Doctor fee endpoints

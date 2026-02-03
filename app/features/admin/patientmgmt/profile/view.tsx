@@ -1,6 +1,6 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canViewPatient } from "@/features/shared/permission/patientmgmt";
+import { canViewPatient } from "@/features/shared/permissions";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { usePatientDetailsStore } from "../details/context";
@@ -19,7 +19,7 @@ export default function PatientProfilePage() {
     }
     const store = storeRef.current;
 
-    if (!canViewPatient(sessionStore.adminUser)) {
+    if (!canViewPatient(sessionStore.adminUser.sessionRole)) {
         return (<AdminPageForbidden />);
     }
 

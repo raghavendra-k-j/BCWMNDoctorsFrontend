@@ -1,34 +1,35 @@
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
-import { canCreatePatient, canViewPatient } from "@/features/shared/permission/patientmgmt";
+import { canCreatePatient, canViewPatient } from "@/features/shared/permissions";
 import { adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
 import { commonNamespace, patientManagementNamespace } from '@/i18n/namespaces';
-import { SearchInput } from "@/ui/components/search-input";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
+import { SearchInput } from "@/ui/components/search-input";
 import { Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from "react-router";
+import { UnifiedPatientFilterPopover } from "./filters";
 import { PatientListContext, PatientListPageStore, usePatientListStore } from "./store";
 import { PatientTableView } from "./table-view";
-import { serverFileUrlSafe } from "@/infra/api/server-file";
-import { UnifiedPatientFilterPopover } from "./filters";
 
 
 
 export default function PatientListPage() {
     const sessionStore = useSessionStore();
-    if (!canViewPatient(sessionStore.adminUser)) {
-        return (<AdminPageForbidden />);
+    if (!canViewPatient(sessionStore.adminUser.sessionRole)) {
+        return (<AdminMain scrollable={true}>
+            <AdminPageForbidden />
+        </AdminMain>);
     }
 
     const storeRef = useRef<PatientListPageStore | null>(null);
@@ -104,7 +105,7 @@ function Header() {
                     onTextChanged={(text) => { store.changeSearchQuery(text) }}
                 />
                 <UnifiedPatientFilterPopover />
-                {canCreatePatient(store.sessionStore.adminUser) && <CreateButton
+                {canCreatePatient(store.sessionStore.adminUser.sessionRole) && <CreateButton
                     onClick={() => navigate(adminNewPatientRoute)}
                     text={store.t('patients_list_btn_create', { ns: patientManagementNamespace })}
                 />}

@@ -16,18 +16,22 @@ export function validateReason(value: string): string | null {
 }
 
 
-export function validateStartDate(startDate: Date | null, endDate: Date | null): string | null {
+export function validateStartDate(startDate: Date | null, endDate: Date | null, originalStartDate?: Date | null): string | null {
     if (startDate === null) {
         return "Please select a start date.";
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const startDateOnly = new Date(startDate);
-    startDateOnly.setHours(0, 0, 0, 0);
+    const isOriginal = originalStartDate && startDate.getTime() === originalStartDate.getTime();
 
-    if (startDateOnly < today) {
-        return "The start date can’t be in the past.";
+    if (!isOriginal) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const startDateOnly = new Date(startDate);
+        startDateOnly.setHours(0, 0, 0, 0);
+
+        if (startDateOnly < today) {
+            return "The start date can’t be in the past.";
+        }
     }
 
     if (endDate && startDate > endDate) {
@@ -37,18 +41,22 @@ export function validateStartDate(startDate: Date | null, endDate: Date | null):
     return null;
 }
 
-export function validateEndDate(endDate: Date | null, startDate: Date | null): string | null {
+export function validateEndDate(endDate: Date | null, startDate: Date | null, originalEndDate?: Date | null): string | null {
     if (endDate === null) {
         return "Please select an end date.";
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const endDateOnly = new Date(endDate);
-    endDateOnly.setHours(0, 0, 0, 0);
+    const isOriginal = originalEndDate && endDate.getTime() === originalEndDate.getTime();
 
-    if (endDateOnly < today) {
-        return "The end date can’t be in the past.";
+    if (!isOriginal) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const endDateOnly = new Date(endDate);
+        endDateOnly.setHours(0, 0, 0, 0);
+
+        if (endDateOnly < today) {
+            return "The end date can’t be in the past.";
+        }
     }
 
     if (startDate && endDate < startDate) {
@@ -63,7 +71,9 @@ export function validateStartTime(
     startTime: TimeValue | null,
     endTime: TimeValue | null,
     isSameDay: boolean,
-    startDate?: Date | null
+    startDate?: Date | null,
+    originalStartTime?: TimeValue | null,
+    originalStartDate?: Date | null
 ): string | null {
     if (!startTime) {
         return "Please select a start time.";
@@ -78,10 +88,14 @@ export function validateStartTime(
         effectiveDate.setHours(0, 0, 0, 0);
 
         if (effectiveDate.getTime() === startOfToday.getTime()) {
-            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
-            const startTotalMinutes = startTime.hours * 60 + startTime.minutes;
-            if (startTotalMinutes <= currentTotalMinutes) {
-                return "Start time must be after the current time for today.";
+            const isOriginalDate = originalStartDate && startDate.getTime() === originalStartDate.getTime();
+            const isOriginalTime = originalStartTime && startTime.hours === originalStartTime.hours && startTime.minutes === originalStartTime.minutes;
+            if (!(isOriginalDate && isOriginalTime)) {
+                const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+                const startTotalMinutes = startTime.hours * 60 + startTime.minutes;
+                if (startTotalMinutes <= currentTotalMinutes) {
+                    return "Start time must be after the current time for today.";
+                }
             }
         }
     }

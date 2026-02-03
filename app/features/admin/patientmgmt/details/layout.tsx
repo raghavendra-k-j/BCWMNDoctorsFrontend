@@ -2,7 +2,7 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { patientManagementNamespace } from '@/i18n/namespaces';
+import { baseNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ import { usePatientIdFromPath } from "./utils";
 export default function PatientDetailsLayout() {
     const patientId = usePatientIdFromPath();
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([patientManagementNamespace]);
+    const { t } = useTranslation([patientManagementNamespace, baseNamespace]);
 
     const store = useMemo(() => new PatientDetailsStore({
         patientId: patientId,

@@ -165,10 +165,10 @@ function CameraPermissionMessage({ variant }: { variant: "denied" | "prompt" }) 
             </div>
             <div className="text-center">
                 <p className="text-(--meeting-text-strong) text-lg  font-bold mb-1">
-                    {t(isDenied ? "pre_call_camera_permission_denied_title" : "pre_call_camera_permission_prompt_title")}
+                    {t(isDenied ? "preCall.cameraPermission.denied.title" : "preCall.cameraPermission.prompt.title")}
                 </p>
                 <p className="text-(--meeting-text-default) text-sm max-w-xs">
-                    {t(isDenied ? "pre_call_camera_permission_denied_message" : "pre_call_camera_permission_prompt_message")}
+                    {t(isDenied ? "preCall.cameraPermission.denied.message" : "preCall.cameraPermission.prompt.message")}
                 </p>
             </div>
         </div>

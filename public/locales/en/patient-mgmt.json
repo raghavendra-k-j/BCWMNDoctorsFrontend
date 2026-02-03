@@ -149,8 +149,8 @@
     "subtitle": "Select an action to proceed with the patient's care journey."
   },
   "patientInfoSidebar": {
-    "moreDetails": "More Details",
-    "ageSuffix": "Y"
+    "risksSummary": "Risks Summary",
+    "drugAllergies": "Drug Allergies"
   },
   "patientDetailsMenu": {
     "sectionTitle": "Menu",
@@ -161,13 +161,11 @@
     "addPregnancy": "Add Pregnancy",
     "currentPregnancy": "Current Pregnancy",
     "gynaecologicalVisits": "Gynaecological Visits",
-    "gynaecOverview": "Overview",
     "gynaecHistory": "History",
-    "ancPncVisits": "ANC/PNC Visits",
-    "previousObstetricHistory": "Previous Obstetric History",
+    "ancPncVisits": "ANC/PNC",
+    "previousObstetricHistory": "Obstetric History",
     "medicalHistory": "Medical History",
-    "ancVisits": "ANC Visits",
-    "investigations": "Investigations",
+    "ancVisits": "ANC/PNC Visits",
     "medicalRecord": "Medical Record"
   }
 }

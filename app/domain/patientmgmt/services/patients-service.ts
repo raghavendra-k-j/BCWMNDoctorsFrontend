@@ -104,7 +104,7 @@ export async function getEmergencyContactRelationships(): Promise<ResEither<AppE
 
 export async function getRegistrationModeOptions(): Promise<ResEither<AppError, string[]>> {
     try {
-        const options = ["Online", "Offline", "Call centre"];
+        const options = ["Online", "Offline", "Call Center"];
         return ResEither.data(options);
     } catch (error) {
         logger.error("Error fetching registration mode options:", error);

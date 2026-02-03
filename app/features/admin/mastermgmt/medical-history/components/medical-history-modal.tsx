@@ -1,24 +1,25 @@
-import { useState } from 'react';
-import { observer, Observer } from 'mobx-react-lite';
 import { MedicalHistoryCategory, MedicalHistoryInputType } from '@/domain/admin/medical-history-master/models';
-import { Button } from '@/ui/components/button';
-import { SaveButton } from '@/features/shared/components/button/save-button';
-import { useMedicalHistoryStore } from '../context';
-import { useTranslation } from 'react-i18next';
-import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
-import { cn } from '@/ui/utils/cn';
-import { FieldLabel, FieldDescription } from '@/ui/components/field/field';
-import { X } from 'lucide-react';
-import { Badge } from '@/ui/components/badge';
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { CheckField } from "@/ui/components/check-field/check-field";
-import { MedicalHistoryUpsertStore } from '../modal-store';
-import { Input } from '@/ui/components/input/input';
-import { CreateButton } from '@/features/shared/components/button/create-button';
-import { alphanumericFormatter, digitsOnlyFormatter } from '@/ui/input-formatters';
 import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from '@/features/shared/components/admin-containers/quick-drawer';
+import { CreateButton } from '@/features/shared/components/button/create-button';
+import { SaveButton } from '@/features/shared/components/button/save-button';
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader';
+import { commonNamespace, medicalHistoryNamespace } from '@/i18n/namespaces';
+import { Badge } from '@/ui/components/badge';
+import { Button } from '@/ui/components/button';
+import { CheckField } from "@/ui/components/check-field/check-field";
+import { FieldDescription, FieldLabel } from '@/ui/components/field/field';
+import { Input } from '@/ui/components/input/input';
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { digitsOnlyFormatter } from '@/ui/input-formatters';
+import { sentenceTextFormatter } from '@/ui/input-formatters/base-formatters';
+import { cn } from '@/ui/utils/cn';
+import { X } from 'lucide-react';
+import { observer, Observer } from 'mobx-react-lite';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useMedicalHistoryStore } from '../context';
+import { MedicalHistoryUpsertStore } from '../modal-store';
 import { AuditHistoryCard } from './audit-history-card';
 
 export const MedicalHistoryUpsertView = observer(() => {
@@ -113,7 +114,7 @@ export const MedicalHistoryUpsertView = observer(() => {
                                                 onChange={(e) => setCurrentOption(e.target.value)}
                                                 onKeyDown={handleKeyPress}
                                                 placeholder={t('master.upsert.option_placeholder')}
-                                                inputFormatters={[alphanumericFormatter()]}
+                                                inputFormatters={[sentenceTextFormatter()]}
                                             />
                                             <CreateButton
                                                 type="button"

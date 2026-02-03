@@ -41,14 +41,7 @@ const patientApptRoutes = [
 
 // Patient profile routes
 const patientProfileRoutes = [
-  route("profile", "./features/patient/profile/page.tsx", [
-    route("overview", "./features/patient/profile/profilecontent.tsx"),
-    route(
-      "medical-history",
-      "./features/patient/profile/medicalhistorycontent.tsx",
-    ),
-    route("obstetric-history", "./features/patient/profile/obstrichistory.tsx"),
-  ]),
+  route("profile", "./features/patient/profile/page.tsx"),
   route("me", "./features/patient/my-profile/page.tsx"),
 ];
 
@@ -120,20 +113,7 @@ const adminAppConfig = [
 ];
 
 const adminStaffManagementRoutes = [
-  // route("roles", "./features/admin/rolemgmt/page.tsx", { id: "roles" }),
-  route(
-    "roles",
-    "./features/admin/rolemgmt/layout.tsx",
-    {
-      id: "rolemgmt-layout",
-    },
-    [
-      index("./features/admin/rolemgmt/list/page.tsx", {
-        id: "roles-list",
-      }),
-    ],
-  ),
-
+  route("roles", "./features/admin/rolemgmt/list/page.tsx", { id: "roles-list" }),
   route(
     "staffs",
     "./features/admin/staffmgmt/layout.tsx",
@@ -164,12 +144,12 @@ const adminStaffManagementRoutes = [
           }),
           route(
             "availability",
-            "./features/admin/staffmgmt/availability/view.tsx",
+            "./features/admin/staffmgmt/doctor-availability/page.tsx",
             { id: "staff-availability" },
           ),
           route(
             "unavailability",
-            "./features/admin/staffmgmt/unavailability/view.tsx",
+            "./features/admin/staffmgmt/doctor-unavailability/page.tsx",
             { id: "staff-unavailability" },
           ),
         ],

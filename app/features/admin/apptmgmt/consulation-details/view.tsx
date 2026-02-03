@@ -1,5 +1,6 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { baseNamespace } from "@/i18n/namespaces";
@@ -9,12 +10,11 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-textarea-form-field";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
+import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
 import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
-import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
-import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
-import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { ConsulationDetailsContext, useConsultationDetailsStore, SHOW_CONSULATION_FEE_INFO_MODAL, SHOW_CONSULTATION_MODE_FIELD } from "./store";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -46,7 +46,7 @@ export function ConsultationDetailsView() {
         </AdminFixedContainer>
 
         {/* Fallback Fee Confirmation Dialog */}
-        <FallbackFeeConfirmDialog />
+        {SHOW_CONSULATION_FEE_INFO_MODAL && <FallbackFeeConfirmDialog />}
 
     </ConsulationDetailsContext.Provider>);
 }
@@ -60,15 +60,17 @@ function MainForm() {
         {/* Clinical Category, Appt Type and Fee */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 
-                    <SelectFormField<ConsultationMode>
-                      label={t("labels.consultationMode")}
-                      placeholder={t("fields.consultationMode.placeholder")}
-                      field={store.consultationMode}
-                      options={store.consultationModes}
-                      optionValue={(o) => o.value}
-                      optionLabel={(o) => o.label}
-                      required
-                    />
+            {SHOW_CONSULTATION_MODE_FIELD && (
+                <SelectFormField<ConsultationMode>
+                    label={t("labels.consultationMode")}
+                    placeholder={t("fields.consultationMode.placeholder")}
+                    field={store.consultationMode}
+                    options={store.consultationModes}
+                    optionValue={(o) => o.value}
+                    optionLabel={(o) => o.label}
+                    required
+                />
+            )}
 
             {/* Clinical Category */}
             <SelectFormField<ClinicalCategory>
@@ -95,14 +97,14 @@ function MainForm() {
 
             <FeeInputField />
             <SelectFormField<boolean>
-          label={t("labels.hasMedicalReports")}
-          placeholder={t("fields.hasMedicalReports.placeholder")}
-          field={store.hasMedicalReports}
-          options={[true, false]}
-          optionValue={(o) => o ? "YES" : "NO"}
-          optionLabel={(o) => o ? t("common.yes", { ns: baseNamespace }) : t("common.no", { ns: baseNamespace })}
-          required
-        />
+                label={t("labels.hasMedicalReports")}
+                placeholder={t("fields.hasMedicalReports.placeholder")}
+                field={store.hasMedicalReports}
+                options={[true, false]}
+                optionValue={(o) => o ? "YES" : "NO"}
+                optionLabel={(o) => o ? t("common.yes", { ns: baseNamespace }) : t("common.no", { ns: baseNamespace })}
+                required
+            />
 
         </div>
 
@@ -167,24 +169,6 @@ function FeeInputField() {
         }}
     </Observer>);
 }
-
-
-/* 
-"consultationDetails": {
-    "sectionTitle": "Consultation Details",
-    "sectionDescription": "Provide consultation details for the appointment",
-    "fee": {
-      "loading": "Loading fee...",
-      "tooltip": "Default: ₹{{amount}}, Allowed range: ₹{{min}} - ₹{{max}}",
-    },
-    "fallbackFeeModal": {
-      "title": "Fee Not Available",
-      "description": "This doctor hasn't set a fee for this appointment type yet. You can use the standard consultation fee of ₹{{amount}} (allowed range: ₹{{min}} - ₹{{max}}) or select a different doctor.",
-      "actionUseDefault": "Use Default Fee",
-      "actionChangeDoctor": "Select Different Doctor"
-    }
-  },
-*/
 
 function FallbackFeeConfirmDialog() {
     const store = useConsultationDetailsStore();

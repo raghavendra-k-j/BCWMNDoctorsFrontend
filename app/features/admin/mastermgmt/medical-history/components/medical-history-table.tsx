@@ -1,22 +1,25 @@
 "use client"
 
-import React, { useMemo } from 'react';
-import { observer } from 'mobx-react-lite';
-import { useMedicalHistoryStore } from '../context';
-import { CheckCircle2, XCircle, Edit, Trash2 } from 'lucide-react';
-import { DataTable, type ColumnDef, DataTableFooter } from '@/features/shared/components/datatable';
+import type { MedicalHistoryMasterItem } from '@/domain/admin/medical-history-master/models';
+import { useSessionStore } from '@/features/session/context';
+import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
+import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { canEditMedicalHistoryMasterData } from '@/features/shared/permissions/master-data-permissions';
+import { commonNamespace, medicalHistoryNamespace } from '@/i18n/namespaces';
+import { CheckCircle2, Edit, SearchX, XCircle } from 'lucide-react';
+import { observer } from 'mobx-react-lite';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { medicalHistoryNamespace, commonNamespace } from '@/i18n/namespaces';
-import type { MedicalHistoryMasterItem } from '@/domain/admin/medical-history-master/models';
-import { SearchX } from 'lucide-react';
-import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
+import { useMedicalHistoryStore } from '../context';
 import { InlineEditableOrder } from './inline-editable-order';
 
 export const MedicalHistoryTable = observer(() => {
     const store = useMedicalHistoryStore();
     const { t } = useTranslation([medicalHistoryNamespace, commonNamespace]);
+    const sessionStore = useSessionStore();
+    const canEdit = canEditMedicalHistoryMasterData(sessionStore.adminUser.sessionRole);
 
     const columns = useMemo<ColumnDef<MedicalHistoryMasterItem>[]>(() => [
         {
@@ -57,12 +60,12 @@ export const MedicalHistoryTable = observer(() => {
             id: 'displayOrder',
             headerRenderFn: () => t('master.table.order'),
             cellRenderFn: (item) => (
-                <InlineEditableOrder
+                canEdit ? <InlineEditableOrder
                     value={item.displayOrder}
                     itemId={item.id}
                     category={item.category}
                     onSave={(itemId, newOrder, category) => store.updateItemDisplayOrder(itemId, newOrder, category)}
-                />
+                /> : <span>{item.displayOrder}</span>
             ),
             width: { kind: 'fixed', value: 100 },
             align: 'center'
@@ -81,7 +84,7 @@ export const MedicalHistoryTable = observer(() => {
             headerRenderFn: () => t('master.table.actions'),
             cellRenderFn: (item) => (
                 <div className="flex justify-end pr-2">
-                    <ActionCell
+                    {canEdit && <ActionCell
                         actions={[
                             {
                                 id: 'edit',
@@ -93,14 +96,14 @@ export const MedicalHistoryTable = observer(() => {
                                 }
                             },
                         ]}
-                    />
+                    />}
                 </div>
             ),
             width: { kind: 'fixed', value: 80 },
             align: 'right',
             sticky: 'right'
         }
-    ], [t, store]);
+    ], [t, store, canEdit]);
 
     return (
         <div className="flex flex-col h-full overflow-hidden">

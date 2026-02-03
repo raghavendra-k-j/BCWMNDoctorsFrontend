@@ -5,7 +5,7 @@ import { calculateAge } from "@/domain/common/utils/calender-util";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
-import { canEditPatient } from "@/features/shared/permission/patientmgmt";
+
 import { patientManagementNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -53,7 +53,7 @@ function BasicInformationView() {
         <FormCardSection>
             <FormSectionHeader className="justify-between pe-3">
                 <FormSectionTitle>{t('upsert_section_basic_info', { ns: patientManagementNamespace })}</FormSectionTitle>
-                {canEditPatient(patientDetailsStore.actor) && (
+                {patientDetailsStore.canEdit && (
                     <Button variant="outline" size="sm" onClick={() => patientDetailsStore.enterEditMode()}>
                         Edit
                     </Button>

@@ -1,16 +1,17 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { MEDICAL_CERT_ALLOWED_EXTENSIONS, MEDICAL_CERT_ALLOWED_FILE_TYPES, MEDICAL_CERT_MAX_SIZE, PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_ALLOWED_FILE_TYPES, PROFILE_PICTURE_MAX_SIZE_IN_BYTES, SIGNATURE_ALLOWED_EXTENSIONS, SIGNATURE_ALLOWED_FILE_TYPES, SIGNATURE_MAX_SIZE } from "@/domain/common/const/staff-const";
 import type { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import type { LookupRolesReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import type { StaffDetails } from "@/domain/usermgmt/models/staff-details";
+import type { StaffUpsertPolicy } from "@/domain/usermgmt/models/staff-upsert-models";
 import { lookupRoles } from "@/domain/usermgmt/services/roles-services";
-import type { TFunction } from 'i18next';
-import { staffMgmtNewNamespace, commonNamespace } from '@/i18n/namespaces';
-import { getStaffDetailsById, uploadStaffProfilePicture, uploadStaffRegistrationCertificate, uploadStaffDigitalSignature, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
-import { toast, type ToastId } from "@/ui/components/toast";
+import { getStaffDetailsById, getStaffUpsertPolicy, uploadStaffDigitalSignature, uploadStaffProfilePicture, uploadStaffRegistrationCertificate, upsertStaff } from "@/domain/usermgmt/services/staffs-service";
+import type { SessionStore } from "@/features/session/store";
+import { baseNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
+import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { StaffFormStore } from "./form-store";
@@ -31,6 +32,7 @@ export type StaffUpsertStoreParams = {
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
     t: TFunction;
+    sessionStore: SessionStore;
 };
 //endregion
 
@@ -40,7 +42,8 @@ export class StaffUpsertStore {
     onSave: (staffDetails: StaffDetails) => void;
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
     isUpdate: boolean;
-    t!: TFunction;
+    t: TFunction;
+    sessionStore: SessionStore;
 
 
     // Form Store
@@ -58,7 +61,10 @@ export class StaffUpsertStore {
     // Roles
     roles: StaffRoleBase[] = [];
 
-    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t }: StaffUpsertStoreParams) {
+    // Policy
+    private _upsertPolicy: StaffUpsertPolicy | null = null;
+
+    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t, sessionStore }: StaffUpsertStoreParams) {
         // Input Properties
         this._staffDetails = staffDetails;
         this.onSave = onSave;
@@ -66,10 +72,12 @@ export class StaffUpsertStore {
 
         this.isUpdate = !!staffDetails;
         this.t = t;
+        this.sessionStore = sessionStore;
         this.formStore = new StaffFormStore({ parentStore: this });
 
-        makeObservable(this, {
+        makeObservable<StaffUpsertStore, "_staffDetails" | "_upsertPolicy">(this, {
             _staffDetails: observable.ref,
+            _upsertPolicy: observable.ref,
             initDataLoadState: observable.ref,
             saveState: observable.ref,
             profilePictureUploadState: observable.ref,
@@ -82,6 +90,11 @@ export class StaffUpsertStore {
     //region Common Getters
     get staffDetails(): StaffDetails { return this._staffDetails!; }
 
+    get upsertPolicy(): StaffUpsertPolicy {
+        if (!this._upsertPolicy) throw new Error("upsertPolicy is not loaded");
+        return this._upsertPolicy;
+    }
+
     get hasUnsavedChanges(): boolean {
         return !this.saveState.isSuccess && this.formStore.form.hasChanges;
     }
@@ -92,14 +105,25 @@ export class StaffUpsertStore {
     async loadInitData() {
         try {
             runInAction(() => this.initDataLoadState = DataState.loading());
+            const policy = (await getStaffUpsertPolicy()).getOrThrow();
             const lookupReq: LookupRolesReq = { searchQuery: null, isActive: null, roleTypes: [] };
             const roles = (await lookupRoles(lookupReq)).getOrThrow();
             let details: StaffDetails | null = null;
             if (this.isUpdate) {
                 details = (await getStaffDetailsById(this._staffDetails!.staffId)).getOrThrow();
             }
-            runInAction(() => { this.roles = roles; this._staffDetails = details; this.onStaffDetailsLoaded?.(details!); });
-            if (details) this.formStore.populateForm(details);
+            runInAction(() => { 
+                this._upsertPolicy = policy;
+                this.roles = roles; 
+                this._staffDetails = details; 
+                this.formStore.initFields();
+                if (details) {
+                    this.formStore.populateForm(details);
+                } else {
+                    this.formStore.populateForm(null);
+                }
+                this.onStaffDetailsLoaded?.(details!); 
+            });
             runInAction(() => this.initDataLoadState = DataState.data(undefined));
         }
         catch (err) {
@@ -114,16 +138,16 @@ export class StaffUpsertStore {
         try {
             // Validate Form
             if (!this.formStore.form.validateForm()) {
-                toastId = toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+                toastId = errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
                 return null;
             }
             const staffId = this.isUpdate ? this._staffDetails!.staffId : null;
-            toastId = toast.loading(this.isUpdate ? this.t('upsert.status.update.loading', { ns: staffMgmtNewNamespace }) : this.t('upsert.status.create.loading', { ns: staffMgmtNewNamespace }));
+            toastId = loadingToast(this.isUpdate ? this.t('staffUpsert.messages.updatingStaff', { ns: staffMgmtNamespace }) : this.t('staffUpsert.messages.creatingStaff', { ns: staffMgmtNamespace }));
             runInAction(() => {
                 return this.saveState = DataState.loading();
             });
             let staffDetails = (await upsertStaff(staffId, this.formStore.getUpsertRequest())).getOrThrow();
-            toastId = toast.success(this.isUpdate ? this.t('upsert.status.update.success', { ns: staffMgmtNewNamespace }) : this.t('upsert.status.create.success', { ns: staffMgmtNewNamespace }), { id: toastId });
+            toastId = successToast(this.isUpdate ? this.t('staffUpsert.messages.updateStaffSuccess', { ns: staffMgmtNamespace }) : this.t('staffUpsert.messages.createStaffSuccess', { ns: staffMgmtNamespace }), { id: toastId });
             runInAction(() => {
                 return this.saveState = DataState.data(undefined);
             });
@@ -134,7 +158,7 @@ export class StaffUpsertStore {
             logger.error("Error saving staff", err);
             const appErr = toAppError(err);
             runInAction(() => this.saveState = DataState.error(appErr));
-            toast.error(appErr.message, { description: appErr.description, id: toastId });
+            errorToast(appErr.message, { description: appErr.description, id: toastId });
             return null;
         }
     }
@@ -146,15 +170,14 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffProfilePicture,
             setState: (s: DataState<void>) => this.profilePictureUploadState = s,
-            loadingText: this.t('upsert.media.photo.loading', { ns: staffMgmtNewNamespace }),
-            successText: this.t('upsert.media.photo.success', { ns: staffMgmtNewNamespace }),
+            loadingText: this.t('staffUpsert.photoUpload.loading', { ns: staffMgmtNamespace }),
+            successText: this.t('staffUpsert.photoUpload.success', { ns: staffMgmtNamespace }),
             errorLogPrefix: "Profile upload failed",
         });
     }
 
-    get profilePictureMaxFileSize(): number { return PROFILE_PICTURE_MAX_SIZE_IN_BYTES; }
-    get profilePictureAllowedExtensions(): string[] { return PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS; }
-    get profilePictureAllowedFileTypes(): string[] { return PROFILE_PICTURE_ALLOWED_FILE_TYPES; }
+    get profilePictureMaxFileSize(): number { return this._upsertPolicy!.profileUploadPolicy.maxFileSize; }
+    get profilePictureAllowedExtensions(): string[] { return this._upsertPolicy!.profileUploadPolicy.supportedExtensions; }
     //endregion
 
     //region Registration Certificate Handling
@@ -163,15 +186,14 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffRegistrationCertificate,
             setState: (s: DataState<void>) => this.registrationCertificateUploadState = s,
-            loadingText: this.t('upsert.media.certificate.loading', { ns: staffMgmtNewNamespace }),
-            successText: this.t('upsert.media.certificate.success', { ns: staffMgmtNewNamespace }),
+            loadingText: this.t('staffUpsert.certUpload.loading', { ns: staffMgmtNamespace }),
+            successText: this.t('staffUpsert.certUpload.success', { ns: staffMgmtNamespace }),
             errorLogPrefix: "Registration certificate upload failed",
         });
     }
 
-    get registrationCertificateMaxFileSize(): number { return MEDICAL_CERT_MAX_SIZE; }
-    get registrationCertificateAllowedExtensions(): string[] { return MEDICAL_CERT_ALLOWED_EXTENSIONS; }
-    get registrationCertificateAllowedFileTypes(): string[] { return MEDICAL_CERT_ALLOWED_FILE_TYPES; }
+    get registrationCertificateMaxFileSize(): number { return this._upsertPolicy!.certUploadPolicy.maxFileSize; }
+    get registrationCertificateAllowedExtensions(): string[] { return this._upsertPolicy!.certUploadPolicy.supportedExtensions; }
     //endregion
 
 
@@ -181,15 +203,14 @@ export class StaffUpsertStore {
             file,
             uploadFn: uploadStaffDigitalSignature,
             setState: (s: DataState<void>) => this.digitalSignatureUploadState = s,
-            loadingText: this.t('upsert.media.signature.loading', { ns: staffMgmtNewNamespace }),
-            successText: this.t('upsert.media.signature.success', { ns: staffMgmtNewNamespace }),
+            loadingText: this.t('staffUpsert.signUpload.loading', { ns: staffMgmtNamespace }),
+            successText: this.t('staffUpsert.signUpload.success', { ns: staffMgmtNamespace }),
             errorLogPrefix: "Digital signature upload failed",
         });
     }
 
-    get digitalSignatureMaxFileSize(): number { return SIGNATURE_MAX_SIZE; }
-    get digitalSignatureAllowedExtensions(): string[] { return SIGNATURE_ALLOWED_EXTENSIONS; }
-    get digitalSignatureAllowedFileTypes(): string[] { return SIGNATURE_ALLOWED_FILE_TYPES; }
+    get digitalSignatureMaxFileSize(): number { return this._upsertPolicy!.signUploadPolicy.maxFileSize; }
+    get digitalSignatureAllowedExtensions(): string[] { return this._upsertPolicy!.signUploadPolicy.supportedExtensions; }
     //endregion
 
 
@@ -211,20 +232,20 @@ export class StaffUpsertStore {
     }) {
         let toastId: ToastId | undefined;
         try {
-            toastId = toast.loading(loadingText);
+            toastId = loadingToast(loadingText);
             runInAction(() => setState(DataState.loading()));
             const staffDetails = (await uploadFn(this.staffDetails.staffId, file)).getOrThrow();
             runInAction(() => {
                 this._staffDetails = staffDetails;
                 setState(DataState.data(undefined));
             });
-            toast.success(successText, { id: toastId });
+            successToast(successText, { id: toastId });
         }
         catch (error) {
             logger.error(errorLogPrefix, error);
             const appErr = toAppError(error);
             runInAction(() => setState(DataState.error(appErr)));
-            toast.error(appErr.message, { description: appErr.description, id: toastId });
+            errorToast(appErr.message, { description: appErr.description, id: toastId });
         }
     }
     //endregion
