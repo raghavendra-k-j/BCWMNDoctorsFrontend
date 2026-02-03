@@ -165,7 +165,7 @@
     "ancPncVisits": "ANC/PNC",
     "previousObstetricHistory": "Obstetric History",
     "medicalHistory": "Medical History",
-    "ancVisits": "ANC Visits",
+    "ancVisits": "ANC/PNC Visits",
     "medicalRecord": "Medical Record"
   }
 }
