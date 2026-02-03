@@ -134,7 +134,8 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             label={t("field_edd_date_label")}
                             placeholder={t("field_edd_date_placeholder")}
                             field={store.eddDate}
-                            disabled={true}
+                            // disabled={false}
+                            disabled={disabled}
                         />
 
                         <DateFormField
@@ -142,6 +143,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             label={t("field_scan_edd_date_label")}
                             placeholder={t("field_scan_edd_date_placeholder")}
                             field={store.scanEddDate}
+                            disabled={disabled}
                         // disabled={true}
                         />
 

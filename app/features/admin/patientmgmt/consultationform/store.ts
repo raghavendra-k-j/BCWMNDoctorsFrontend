@@ -26,6 +26,7 @@ import {
   fetchAllConsultations,
   fetchAppointmentId,
 } from "./services";
+import { getPregnancyByPatientId } from "../currentpregnancy/service";
 
 // Import models
 import type {
@@ -97,6 +98,15 @@ export class ConsultationFormStore {
   // UI State
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
+
+  // Pregnancy Data (for header display)
+  pregnancyData: {
+    lmpDate: string | null;
+    eddDate: string | null;
+    scanEDD: string | null;
+  } | null = null;
+  pregnancyLoadState: DataState<void> = DataState.init();
+
 
   // Load States
   // Load States
@@ -338,6 +348,53 @@ export class ConsultationFormStore {
       this.loadState = DataState.data(undefined);
     });
     logger.info("Consultations loaded:", result.data.length, "records");
+
+    // Load pregnancy data for header display
+    await this.loadPregnancyData(patientId);
+  }
+
+  /**
+   * Load pregnancy data for header display
+   */
+  async loadPregnancyData(patientId: string): Promise<void> {
+    runInAction(() => {
+      this.pregnancyLoadState = DataState.loading();
+    });
+
+    try {
+      const result = await getPregnancyByPatientId(patientId);
+
+      if (result.isError()) {
+        runInAction(() => {
+          this.pregnancyLoadState = DataState.error(result.error);
+          this.pregnancyData = null;
+        });
+        logger.warn("Failed to load pregnancy data:", result.error);
+        return;
+      }
+
+      const data = result.data;
+      runInAction(() => {
+        if (data) {
+          this.pregnancyData = {
+            lmpDate: data.lmpDate || null,
+            eddDate: data.eddDate || null,
+            scanEDD: data.scanEDD || null,
+          };
+          this.pregnancyLoadState = DataState.data(undefined);
+        } else {
+          this.pregnancyData = null;
+          this.pregnancyLoadState = DataState.data(undefined);
+        }
+      });
+      logger.info("Pregnancy data loaded successfully");
+    } catch (error) {
+      runInAction(() => {
+        this.pregnancyLoadState = DataState.error(toAppError(error));
+        this.pregnancyData = null;
+      });
+      logger.error("Error loading pregnancy data:", error);
+    }
   }
 
   // ============ PRESCRIPTION MANAGEMENT ============

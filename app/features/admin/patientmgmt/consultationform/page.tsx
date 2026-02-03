@@ -40,6 +40,7 @@ import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import { ConsultationRightPanel } from "./visitrightsidebar";
+import { PregnancyDataInline } from "./pregnancy-data-inline";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -250,6 +251,14 @@ function PageInner() {
               )}
             </Observer>
           </AdminTitleGroup>
+
+          {/* Pregnancy Data Display - Only show when form is open */}
+          <Observer>
+            {() => (
+              store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
+            )}
+          </Observer>
+
 
 
 

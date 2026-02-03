@@ -6,19 +6,19 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 
-// Visit Type Options
+// Visit Category Options
 export class VisitType {
     constructor(public value: string, public label: string) { }
 
-    static readonly ANTENATAL = new VisitType("Antenatal", "Antenatal");
-    static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
-    static readonly GYNAE = new VisitType("Gynae", "Gynae");
+    static readonly FIRST_TIME = new VisitType("First-time", "First-time");
+    static readonly FOLLOW_UP = new VisitType("Follow-up", "Follow-up");
+    static readonly REPORTS_REVIEW = new VisitType("Reports review", "Reports review");
     static readonly TRIAGE = new VisitType("Triage", "Triage");
 
     static readonly values = [
-        VisitType.ANTENATAL,
-        VisitType.POSTNATAL,
-        VisitType.GYNAE,
+        VisitType.FIRST_TIME,
+        VisitType.FOLLOW_UP,
+        VisitType.REPORTS_REVIEW,
         VisitType.TRIAGE
     ];
 }

@@ -17,6 +17,7 @@ import {
     // buildPregnancyOutcomeValidator 
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
+import { formatGestationalAgeLong, formatGestationalAgeFromEDDLong, getDisplayEDD } from "@/domain/current-pregnancy";
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
@@ -134,21 +135,27 @@ export class CurrentPregnancyStore {
                     this.eddDate.value
                 );
 
-                // Auto-calculate EDD
-                if (lmpValue && !this.isReadOnly) {
-                    const calculatedEdd = new Date(lmpValue);
-                    calculatedEdd.setDate(calculatedEdd.getDate() + 280);
-                    this.eddDate.set(calculatedEdd);
-                }
-
-                // Calculate Gestational Age
                 if (lmpValue) {
+                    // LMP has a value - auto-calculate EDD
+                    if (!this.isReadOnly) {
+                        const calculatedEdd = new Date(lmpValue);
+                        calculatedEdd.setDate(calculatedEdd.getDate() + 280);
+                        this.eddDate.set(calculatedEdd);
+                    }
+
+                    // Calculate Gestational Age
                     this.calculateAndSetGestationalAge(lmpValue);
                 } else {
-                    this.gestationalAge.set("");
+                    // LMP is cleared - clear all dependent fields and their errors
+                    this.eddDate.set(null);
+                    this.eddDate.clearError();
+
+                    this.scanEddDate.set(null);
+                    this.scanEddDate.clearError();
+
                 }
 
-
+                // Validate remaining fields if they have values
                 if (this.eddDate.value) this.eddDate.validate();
                 if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
             }
@@ -164,29 +171,45 @@ export class CurrentPregnancyStore {
                     eddValue
                 );
 
+                // Recalculate Gestational Age when EDD changes
+                if (this.lmpDate.value) {
+                    this.calculateAndSetGestationalAge(this.lmpDate.value);
+                }
+
                 if (this.scanEddDate.value) this.scanEddDate.validate();
                 if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
+            }
+        );
+
+        // Reaction for Scan EDD changes
+        reaction(
+            () => this.scanEddDate.value,
+            () => {
+                // Recalculate Gestational Age when Scan EDD changes
+                if (this.lmpDate.value) {
+                    this.calculateAndSetGestationalAge(this.lmpDate.value);
+                }
             }
         );
     }
 
     private calculateAndSetGestationalAge(lmpDate: Date) {
-        const today = new Date();
-        const diffTime = today.getTime() - lmpDate.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        // Only calculate GA from EDD or Scan EDD (NOT from LMP)
+        // Priority: Scan EDD > Calculated EDD
+        const scanEddValue = this.scanEddDate.value;
+        const eddValue = this.eddDate.value;
 
-        if (diffDays < 0) {
-            this.gestationalAge.set("");
-            return;
-        }
+        // Determine which EDD to use (Scan EDD takes priority)
+        const finalEDD = scanEddValue || eddValue;
 
-        const weeks = Math.floor(diffDays / 7);
-        const days = diffDays % 7;
-
-        if (weeks === 0 && days === 0) {
-            this.gestationalAge.set("0 Weeks 0 Days");
+        if (finalEDD) {
+            // Use EDD-based calculation only
+            const eddIsoStr = finalEDD.toISOString();
+            const formattedAge = formatGestationalAgeFromEDDLong(eddIsoStr);
+            this.gestationalAge.set(formattedAge);
         } else {
-            this.gestationalAge.set(`${weeks} Weeks ${days} Days`);
+            // No EDD available, clear GA
+            this.gestationalAge.set("");
         }
     }
 
@@ -241,6 +264,19 @@ export class CurrentPregnancyStore {
 
     get isLoading(): boolean {
         return this.submitState.isLoading;
+    }
+
+    /**
+     * Computed property for pregnancy summary (used in header)
+     */
+    get pregnancySummary() {
+        if (!this.pregnancyData) return null;
+
+        return {
+            lmpDate: this.pregnancyData.lmpDate || null,
+            eddDate: this.pregnancyData.eddDate || null,
+            scanEDD: this.pregnancyData.scanEDD || null,
+        };
     }
 
     // Format date for API
