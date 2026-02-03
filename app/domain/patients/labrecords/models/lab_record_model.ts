@@ -14,6 +14,7 @@ export const PatientUploadedReportSchema = z.object({
   description: z.string().nullable(),
   reportOriginalName: z.string().nullable(),
   reportDoneLocation: z.string().nullable(),
+  updatedDate: z.string().optional(),
 });
 
 export type PatientUploadedReport = z.infer<
@@ -29,6 +30,7 @@ export const LabRecordSchema = z.object({
   reportName: z.string(),
   reportUrl: z.string(),
   reportDoneAt: z.date(),
+  updatedAt: z.date(),
   reportDoneFacilityName: z.string(),
   reportDoneLocation: z.enum(["Internal", "External"]),
 });

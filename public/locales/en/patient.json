@@ -40,6 +40,7 @@
   "visit_details_title": "Visit Details",
   "test_name_label": "Test Name",
   "test_date_label": "Test Date",
+  "updated_at":"Updated At",
   "conducted_by_label": "Conducted By",
   "suggested_by_label": "Suggested By",
   "report_label": "Report",

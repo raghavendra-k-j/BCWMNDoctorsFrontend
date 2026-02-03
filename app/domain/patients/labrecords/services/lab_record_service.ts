@@ -16,6 +16,7 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
       reportName: "blood-test.pdf",
       reportUrl: "/sample-reports/blood-test.pdf",
       reportDoneAt: new Date("2025-10-01T10:00:00Z"),
+      updatedAt: new Date("2025-10-01T10:00:00Z"),
       reportDoneFacilityName: "City Hospital Lab",
       reportDoneLocation: "Internal",
     },
@@ -25,6 +26,7 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
       reportName: "chest-xray.pdf",
       reportUrl: "/sample-reports/chest-xray.pdf",
       reportDoneAt: new Date("2025-09-27T14:30:00Z"),
+      updatedAt: new Date("2025-09-27T14:30:00Z"),
       reportDoneFacilityName: "Sunrise Diagnostics",
       reportDoneLocation: "External",
     },
@@ -34,6 +36,7 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
       reportName: "urine-analysis.pdf",
       reportUrl: "/sample-reports/urine-analysis.pdf",
       reportDoneAt: new Date("2025-09-18T09:00:00Z"),
+      updatedAt: new Date("2025-09-18T09:00:00Z"),
       reportDoneFacilityName: "Metro Labs",
       reportDoneLocation: "Internal",
     },
@@ -43,6 +46,7 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
       reportName: "brain-mri.pdf",
       reportUrl: "/sample-reports/brain-mri.pdf",
       reportDoneAt: new Date("2025-08-15T11:30:00Z"),
+      updatedAt: new Date("2025-08-15T11:30:00Z"),
       reportDoneFacilityName: "Advanced Imaging Center",
       reportDoneLocation: "External",
     },
@@ -52,6 +56,7 @@ const dummyLabRecordsResponse: LabRecordListResponse = {
       reportName: "ecg-report.pdf",
       reportUrl: "/sample-reports/ecg-report.pdf",
       reportDoneAt: new Date("2025-07-22T09:15:00Z"),
+      updatedAt: new Date("2025-07-22T09:15:00Z"),
       reportDoneFacilityName: "City Hospital Lab",
       reportDoneLocation: "Internal",
     },
@@ -154,13 +159,16 @@ export async function getLabRecords(
         reportName: report.reportOriginalName || "Unnamed Report",
         reportUrl: report.fileUrl,
         reportDoneAt: new Date(report.uploadDate),
+        updatedAt: report.updatedDate
+          ? new Date(report.updatedDate)
+          : new Date(report.uploadDate),
         reportDoneFacilityName: report.facilityName || "Unknown Facility",
         //reportDoneLocation: report.reportDoneLocation,
-         reportDoneLocation: 
-      report.reportDoneLocation?.toLowerCase() === "internal" 
-        ? "Internal" 
-        : "External",
-         //reportDoneLocation: "Internal",
+        reportDoneLocation:
+          report.reportDoneLocation?.toLowerCase() === "internal"
+            ? "Internal"
+            : "External",
+        //reportDoneLocation: "Internal",
       })),
       totalElements: parsedResponse.totalElements,
       pageNumber: parsedResponse.page,
