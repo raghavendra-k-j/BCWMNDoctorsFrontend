@@ -6,7 +6,6 @@ import { composeRules } from "@/core/validation/validator";
 import {
     buildVisitNumberValidator,
     buildVisitTypeValidator,
-    buildSeenByValidator,
     buildRisksconsultValidator,
     buildChiefComplaintsValidator,
     buildSymptomsValidator,
@@ -19,7 +18,10 @@ import type { ConsultationRecord } from "../model";
 
 export class VisitFormStore {
     visitNumber!: FieldState<string>;
+    visitDate!: FieldState<Date | null>;
+    visitTime!: FieldState<string>;
     visitType!: FieldState<string>;
+    visitCategory!: FieldState<string>; // ANC / PNC / Others
     seenBy!: FieldState<string>;
     chiefComplaints!: FieldState<string>;
     symptoms!: FieldState<string>;
@@ -40,12 +42,30 @@ export class VisitFormStore {
             validator: buildVisitNumberValidator({ label: "Visit Number" })
         });
 
+        // Initialize with current date and time
+        const now = new Date();
+        const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+
+        this.visitDate = this.form.field<Date | null>("visitDate", now, {
+            // Optional field, no validator needed
+        });
+
+        this.visitTime = this.form.field<string>("visitTime", currentTime, {
+            // Optional field, no validator needed
+        });
+
         this.visitType = this.form.field<string>("visitType", "", {
             validator: buildVisitTypeValidator({ label: "Visit Type" })
         });
 
-        this.seenBy = this.form.field<string>("seenBy", "", {
-            validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
+        this.visitCategory = this.form.field<string>("visitCategory", "", {
+            // Optional field, no validator needed
+        });
+
+        // Initialize seenBy with current logged-in user's name
+        const currentUserName = this.sessionStore.adminUser?.fullName || "";
+        this.seenBy = this.form.field<string>("seenBy", currentUserName, {
+            // validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
         });
 
         this.chiefComplaints = this.form.field<string>("chiefComplaints", "", {
@@ -81,6 +101,16 @@ export class VisitFormStore {
         this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
             validator: composeRules<boolean>([])
         });
+    }
+
+    /**
+     * Get the seenBy userId for payload (as number)
+     * Matches the pattern used in gynac-payload-builder.ts
+     */
+    get seenByUserId(): number | null {
+        return this.sessionStore.adminUser?.userId
+            ? parseInt(this.sessionStore.adminUser.userId)
+            : null;
     }
 
     populate(consultation: ConsultationRecord) {

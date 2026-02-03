@@ -775,6 +775,7 @@ export class ConsultationFormStore {
       .map(p => ({
         id: p.id || undefined, // 13Dec2025 - Bindu set pres id
         patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -793,7 +794,8 @@ export class ConsultationFormStore {
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
         id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
-        patientId: this.currentPatientId || undefined
+        patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0
       });
     }
 
@@ -803,7 +805,7 @@ export class ConsultationFormStore {
       appointmentId: this.currentAppointmentId || null,
       visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
-      doctorId: 0,
+      doctorId: this.visitForm.seenByUserId || 0,
       visitDate: new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
@@ -883,6 +885,7 @@ export class ConsultationFormStore {
       .map(p => ({
         id: p.id || undefined, // 13Dec2025 - Bindu set id 
         patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -901,7 +904,8 @@ export class ConsultationFormStore {
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
         id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu set id
-        patientId: this.currentPatientId || undefined
+        patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0
       });
     }
 
@@ -912,7 +916,7 @@ export class ConsultationFormStore {
       appointmentId: this.currentAppointmentId,
       visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
-      doctorId: 0, // Backend will set this from session
+      doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
       visitDate: new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
