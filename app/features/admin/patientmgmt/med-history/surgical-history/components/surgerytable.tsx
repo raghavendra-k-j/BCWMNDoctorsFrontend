@@ -96,7 +96,7 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
             {/* Column Headers */}
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
-                style={{ top: '105px' }}
+                style={{ top: '125px' }}
             >
                 <div 
                     className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
@@ -118,7 +118,7 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
             </div>
 
             {/* Add Custom Surgery */}
-            <div className="border-t-2 border-gray-300 px-6 py-5 bg-gray-50 mt-6 mb-20">
+            <div className="border-t border-gray-200 px-6 py-4 bg-white">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"

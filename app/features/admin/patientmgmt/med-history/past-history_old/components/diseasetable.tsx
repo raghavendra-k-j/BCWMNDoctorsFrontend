@@ -29,7 +29,7 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     };
 
     return (
-        <div className="pb-8">
+        <div>
             <div 
                 className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between top-[57px]
 "
@@ -117,7 +117,8 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                 ))}
             </div>
 
-            <div className="border-t-2 border-gray-300 px-6 py-4 bg-gray-50 mt-8">
+            {/* Add Custom Disease */}
+            <div className="border-t border-gray-200 px-6 py-4 bg-white">
                 <div className="flex gap-2 items-center max-w-2xl">
                     <input
                         type="text"
