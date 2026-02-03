@@ -83,14 +83,7 @@ export class GynacService {
 
             let content = response.data;
             let contentsParsed = content.map((item: any) => VisitItemSchema.parse(item));
-            const visitHistory = PaginatedVisitHistoryResponseSchema.parse({
-                content: contentsParsed,
-                page: 1,
-                size: 10,
-                totalElements: contentsParsed.length,
-                totalPages: 1,
-                last: true
-            });
+            const visitHistory = PaginatedVisitHistoryResponseSchema.parse(contentsParsed);
 
             return ResEither.data(visitHistory);
         } catch (e) {

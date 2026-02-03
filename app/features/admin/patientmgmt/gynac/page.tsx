@@ -1,5 +1,5 @@
 
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
@@ -14,6 +14,8 @@ import GynacEdit from "./addeditgynac/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
 import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
+import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);

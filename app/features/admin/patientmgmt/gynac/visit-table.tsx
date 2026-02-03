@@ -21,6 +21,8 @@ import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table
 import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { useSessionStore } from "@/features/session/context";
 import { canCreateGynaeVisit, canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import type { DataState } from "@/ui/utils/data-state";
+import dayjs from "dayjs";
 
 // Define the shape of a VisitItem (duplicated from store for now to avoid circular deps if store imports this, 
 // strictly it should be in a shared types file)
@@ -230,8 +232,8 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
                                         disabled: store.selectedItems.size > 0,
-                                    },
-                                    // Only show Edit if mode is admin and onEdit is provided
+                                    }] : []),
+                                    // Only show Follow-up if mode is admin and onFollowUp is provided
                                     ...(mode === "admin" && onFollowUp ? [{
                                         label: "Follow-up",
                                         icon: CalendarPlus,
@@ -244,8 +246,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         onClick: () => onTriage(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
-
-                                    ]}
+                                ]}
                             />
                         )}
                     </Observer>
