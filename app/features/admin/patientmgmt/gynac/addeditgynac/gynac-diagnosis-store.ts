@@ -85,17 +85,19 @@ export class GynacDiagnosisStore {
         }
     }
     //region Payload Methods
+    //region Payload Methods
     getDiagnosisPayload(patientId: string, visitId: number) {
         return this.diagnosisRows.map(row => ({
-            visitDiagnosisId: row.visitDiagnosisId || 0,
+            visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
-            visitId,
+            visitId: visitId || null,
+            visitType: "Gyane",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            diagnosisFinalStatus: "ACTIVE", // Default for new diagnosis
-            diagnosisFinalVisitId: 0,
+            diagnosisFinalStatus: "Active", // Default for new diagnosis
+            diagnosisFinalVisitId: null,
             notes: row.notes
         }));
     }
@@ -104,16 +106,18 @@ export class GynacDiagnosisStore {
         return this.activeDiagnoses
             .filter(d => d.action && d.action !== "No Action")
             .map(d => ({
-                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || 0,
+                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
                 patientId,
-                visitDiagnosisId: d.visitDiagnosisId || 0,
-                visitId: visitId || 0,
+                visitDiagnosisId: d.visitDiagnosisId || null,
+                visitId: visitId || null,
+                visitType: "Gyane",
                 initialOrigin: d.action,
-                diagnosisStatus: d.newStatus,
-                treatment: d.newPlan,
-                notes: d.newNotes
+                diagnosisStatus: d.status,
+                treatment: d.newPlan || "",
+                notes: d.newNotes || ""
             }));
     }
+    //endregion
     //endregion
 }
 

@@ -5,9 +5,10 @@ export const VisitNumberResponseSchema = z.number();
 
 export type VisitNumberResponse = z.infer<typeof VisitNumberResponseSchema>;
 
+// ExaminationReqSchema
 export const ExaminationReqSchema = z.object({
-    visitExaminationId: z.number().optional(),
-    visitId: z.number().optional(),
+    visitExaminationId: z.number().nullish(),
+    visitId: z.number().nullish(),
     visitType: z.string().nullish(),
     patientId: z.string().optional(),
     height: z.number().nullish(),
@@ -30,17 +31,16 @@ export const ExaminationReqSchema = z.object({
 
 export type ExaminationReq = z.infer<typeof ExaminationReqSchema>;
 
-// Partial schema for the full request, focusing on examinationReq for now
 // Visit Header Schema
 export const VisitHeaderReqSchema = z.object({
-    visitHeaderId: z.number().optional(),
-    facilityId: z.number().optional(),
-    branchId: z.number().optional(),
+    visitHeaderId: z.number().nullish(),
+    facilityId: z.number().nullish(),
+    branchId: z.number().nullish(),
     patientId: z.string().optional(),
-    appointmentId: z.number().optional(),
+    appointmentId: z.number().nullish(),
     consultationMode: z.string().nullish(),
-    seenBy: z.number().nullish(), // Changed to number to match ID expectation, or keep string if name
-    visitId: z.number().optional(),
+    seenBy: z.number().nullish(),
+    visitId: z.number().nullish(),
     visitType: z.string().nullish(),
     visitCategory: z.string().nullish(),
     visitDate: z.string().nullish(),
@@ -55,9 +55,9 @@ export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;
 
 // Gynaecology Request Schema
 export const GynaecologyReqSchema = z.object({
-    gyneVisitId: z.number().optional(),
+    gyneVisitId: z.number().nullish(),
     patientId: z.string().optional(),
-    visitId: z.number().optional(),
+    visitId: z.number().nullish(),
     presentComplaints: z.string().nullish(),
     menstrualStatus: z.string().nullish(),
     cervicalScreeningDone: z.string().nullish(),
@@ -65,7 +65,7 @@ export const GynaecologyReqSchema = z.object({
     cervicalScreeningDate: z.string().nullish(),
     cervicalScreeningResult: z.string().nullish(),
     lmp: z.string().nullish(),
-    para: z.union([z.number(), z.string()]).nullish(), // Accept number or string for flexibility
+    para: z.union([z.number(), z.string()]).nullish(),
     contraception: z.string().nullish(),
     menstrualPattern: z.string().nullish(),
     menarche: z.number().nullish(),
@@ -89,12 +89,12 @@ export type GynaecologyReq = z.infer<typeof GynaecologyReqSchema>;
 
 // Prescription Schema
 export const PrescriptionReqSchema = z.object({
-    id: z.number().optional(),
+    id: z.number().nullish(),
     patientId: z.string().optional(),
-    doctorId: z.number().optional(),
-    visitId: z.number().optional(),
+    doctorId: z.number().nullish(),
+    visitId: z.number().nullish(),
     visitType: z.string().nullish(),
-    noteId: z.number().optional(),
+    noteId: z.number().nullish(),
     isCurrentMedication: z.boolean().optional(),
     visitDate: z.string().nullish(),
     medName: z.string().nullish(),
@@ -109,11 +109,12 @@ export type PrescriptionReq = z.infer<typeof PrescriptionReqSchema>;
 
 // Investigation Schema
 export const InvestigationReqSchema = z.object({
-    id: z.number().optional(),
+    id: z.number().nullish(),
     patientId: z.string().optional(),
-    doctorId: z.number().optional(),
-    noteId: z.number().optional(),
-    visitId: z.number().optional(),
+    doctorId: z.number().nullish(),
+    noteId: z.number().nullish(),
+    visitId: z.number().nullish(),
+    visitType: z.string().nullish(),
     prescribedAt: z.string().nullish(),
     test: z.string().nullish(),
     scans: z.string().nullish(),
@@ -126,15 +127,15 @@ export type InvestigationReq = z.infer<typeof InvestigationReqSchema>;
 
 // Diagnosis Request Schema
 export const DiagnosisReqSchema = z.object({
-    visitDiagnosisId: z.number().optional().default(0),
+    visitDiagnosisId: z.number().nullish(),
     patientId: z.string().optional(),
-    visitId: z.number().optional(),
+    visitId: z.number().nullish(),
     icdCode: z.string().nullish(),
     diagnosisName: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(),
-    diagnosisFinalVisitId: z.number().optional().default(0),
+    diagnosisFinalVisitId: z.number().nullish(),
     diagnosisResolvedDate: z.string().nullish(),
     notes: z.string().nullish()
 });
@@ -145,14 +146,14 @@ export type { DiagnosisFollowUpReq };
 
 // Medical History Data Schema
 export const MedicalHistoryDataSchema = z.object({
-    medicalHistoryDataId: z.number().optional().default(0),
-    facilityId: z.number().optional().default(0),
-    branchId: z.number().optional().default(0),
+    medicalHistoryDataId: z.number().nullish(),
+    facilityId: z.number().nullish(),
+    branchId: z.number().nullish(),
     patientId: z.string().optional(),
-    visitId: z.number().optional(),
+    visitId: z.number().nullish(),
     visitType: z.string().nullish(),
-    pregnancyNo: z.number().optional().default(0),
-    medicalHistoryMasterId: z.number().optional().default(0),
+    pregnancyNo: z.number().nullish(),
+    medicalHistoryMasterId: z.number().nullish(),
     category: z.string().nullish(),
     name: z.string().nullish(),
     meddSelectedOption: z.string().nullish(),

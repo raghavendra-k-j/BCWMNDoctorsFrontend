@@ -36,9 +36,9 @@ export interface PrescriptionRow {
 }
 
 export interface PrescriptionData {
-  id?: number;
+  id?: number | null;
   patientId?: string;
-  visitId?: number;
+  visitId?: number | null;
   medName: string;
   dose: string;
   medIntakeTiming: string;
@@ -345,13 +345,14 @@ export class PrescriptionStore {
   }
 
   // Get prescriptions in API format
-  getPrescriptionsForAPI(patientId?: string, visitId?: number): PrescriptionData[] {
+  getPrescriptionsForAPI(patientId?: string, visitId?: number | null): PrescriptionData[] {
     return this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
       .map(p => ({
-        id: p.id || 0,
-        patientId,
-        visitId,
+        id: p.id || null,
+        patientId: patientId,
+        visitId: visitId ?? null,
+        visitType: "Gyane",
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),

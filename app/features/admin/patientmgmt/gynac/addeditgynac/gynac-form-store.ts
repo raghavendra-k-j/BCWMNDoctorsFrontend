@@ -395,15 +395,16 @@ export class GynacFormStore {
 
     private getVisitHeaderPayload() {
         return VisitHeaderReqSchema.parse({
-            visitHeaderId: this.parentStore.visitHeaderId || 0,
-            branchId: this.branch.value || undefined,
+            visitHeaderId: this.parentStore.visitHeaderId || null,
+            branchId: this.branch.value || null,
             patientId: this.parentStore.currentPatientId,
-            seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : undefined,
+            seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
+            visitType: "Gyane",
             visitCategory: this.visitCategory.value,
             visitDate: this.visitDate.value ? dayjs(this.visitDate.value).format("YYYY-MM-DD") : undefined,
             visitTime: this.visitTime.value,
-            visitId: this.parentStore.currentVisitId,
+            visitId: this.parentStore.currentVisitId || null,
             advice: this.parentStore.advice.value,
             followUpDate: this.parentStore.followUpDate.value ? dayjs(this.parentStore.followUpDate.value).format("YYYY-MM-DD") : undefined,
             doctorPrivateNotes: this.doctorPrivateNotes.value,
@@ -414,8 +415,8 @@ export class GynacFormStore {
 
     private getGynaecologyPayload() {
         return GynaecologyReqSchema.parse({
-            gyneVisitId: this.parentStore.gyneVisitId || 0,
-            visitId: this.parentStore.currentVisitId,
+            gyneVisitId: this.parentStore.gyneVisitId || null,
+            visitId: this.parentStore.currentVisitId || null,
             patientId: this.parentStore.currentPatientId,
             presentComplaints: this.complaints.value,
             menstrualStatus: this.menstrualStatus.value,
@@ -447,8 +448,9 @@ export class GynacFormStore {
 
     private getExaminationPayload() {
         return ExaminationReqSchema.parse({
-            visitExaminationId: this.parentStore.visitExaminationId || 0,
-            visitId: this.parentStore.currentVisitId,
+            visitExaminationId: this.parentStore.visitExaminationId || null,
+            visitId: this.parentStore.currentVisitId || null,
+            visitType: "Gyane",
             patientId: this.parentStore.currentPatientId,
             height: this.height.value ? parseFloat(this.height.value) : undefined,
             weight: this.weight.value ? parseFloat(this.weight.value) : undefined,

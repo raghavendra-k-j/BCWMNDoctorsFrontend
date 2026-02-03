@@ -23,23 +23,23 @@ export class GynacPayloadBuilder {
 
         return {
             ...this.store.examinationReqPayloadBase,
-            visitId: this.store.currentVisitId,
-            visitType: this.store.visitType.value || "GYNAEcologicalVisit",
+            visitId: this.store.currentVisitId || null,
+            visitType: "Gyane",
             patientId: pId
         };
     }
 
     get visitHeaderReqPayload(): VisitHeaderReq {
         return {
-            visitHeaderId: this.store.visitHeaderId || 0,
-            facilityId: 0,
-            branchId: this.store.branch.value || 0,
+            visitHeaderId: this.store.visitHeaderId || null,
+            facilityId: null,
+            branchId: this.store.branch.value || null,
             patientId: this.store.currentPatientId,
-            appointmentId: 0,
+            appointmentId: null,
             consultationMode: this.store.consultationMode.value,
             seenBy: this.store.sessionStore.adminUser?.userId ? parseInt(this.store.sessionStore.adminUser.userId) : null,
-            visitId: this.store.currentVisitId,
-            visitType: this.store.visitType.value,
+            visitId: this.store.currentVisitId || null,
+            visitType: "Gyane",
             visitCategory: this.store.visitCategory.value || "Normal",
             visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
 
@@ -56,18 +56,18 @@ export class GynacPayloadBuilder {
         return {
             ...this.store.gynaecologyReqPayloadBase,
             patientId: this.store.currentPatientId,
-            visitId: this.store.currentVisitId
+            visitId: this.store.currentVisitId || null
         };
     }
 
     get prescriptionReqListPayload(): PrescriptionReq[] {
         return this.store.prescriptionStore.prescriptionsList.map(p => ({
-            id: p.id || 0,
+            id: p.id || null,
             patientId: this.store.currentPatientId,
-            doctorId: 0,
-            visitId: this.store.currentVisitId,
-            visitType: this.store.visitType.value,
-            noteId: 0,
+            doctorId: null,
+            visitId: this.store.currentVisitId || null,
+            visitType: "Gyane",
+            noteId: null,
             visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString() : new Date().toISOString(),
             medName: p.medicineName.value,
             dose: p.dose.value,
@@ -83,10 +83,10 @@ export class GynacPayloadBuilder {
         const list: InvestigationReq[] = [];
         if (this.store.labTest.value || this.store.scans.value) {
             list.push({
-                id: this.store.investigationIds.get(0) || 0,
+                id: this.store.investigationIds.get(0) || null,
                 patientId: this.store.currentPatientId,
-                doctorId: 0,
-                noteId: 0,
+                doctorId: null,
+                noteId: null,
                 prescribedAt: new Date().toISOString(),
                 test: this.store.labTest.value,
                 scans: this.store.scans.value,
@@ -100,16 +100,16 @@ export class GynacPayloadBuilder {
 
     get diagnosisReqListPayload(): DiagnosisReq[] {
         return this.store.diagnosisRows.map(row => ({
-            visitDiagnosisId: this.store.diagnosisStore.diagnosisEntityIds.get(row.id) || 0,
+            visitDiagnosisId: this.store.diagnosisStore.diagnosisEntityIds.get(row.id) || null,
             patientId: this.store.currentPatientId,
-            visitId: this.store.currentVisitId,
-            visitType: this.store.visitType.value,
+            visitId: this.store.currentVisitId || null,
+            visitType: "Gyane",
             diagnosisName: row.diagnosis,
             icdCode: row.icd,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
             diagnosisFinalStatus: row.action === 'Resolved' ? 'RESOLVED' : 'ACTIVE',
-            diagnosisFinalVisitId: 0,
+            diagnosisFinalVisitId: null,
             diagnosisResolvedDate: row.action === 'Resolved' ? new Date().toISOString().split('T')[0] : undefined,
             notes: row.notes
         }));
@@ -117,22 +117,33 @@ export class GynacPayloadBuilder {
 
     get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
         return this.store.activeDiagnoses.map(row => {
-            const existingFollowupId = this.store.diagnosisStore.diagnosisFollowupIds.get(row.id) || 0;
+            const existingFollowupId = this.store.diagnosisStore.diagnosisFollowupIds.get(row.id) || null;
 
             return {
                 diagnosisFollowupId: existingFollowupId,
                 patientId: this.store.currentPatientId,
-                visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || 0,
-                visitId: this.store.currentVisitId,
+                visitDiagnosisId: parseInt(row.id.replace(/\D/g, '')) || null,
+                visitId: this.store.currentVisitId || null,
                 initialOrigin: row.newStatus || null,
-                diagnosisStatus: row.action,
-                treatment: row.newPlan || null,
-                notes: row.newNotes || null
+                diagnosisStatus: row.action === 'Resolved' ? 'RESOLVED' : 'ACTIVE',
+                treatment: row.newPlan || "",
+                notes: row.newNotes || "",
+                visitType: "Gyane"
             };
         });
     }
 
     get medicalHistoryDataListPayload(): MedicalHistoryData[] {
-        return this.store.medicalHistoryDataList as MedicalHistoryData[];
+        return this.store.medicalHistoryDataList.map(i => ({
+            ...i,
+            visitType: "Gyane",
+            medicalHistoryDataId: i.medicalHistoryDataId || null,
+            facilityId: null,
+            branchId: null,
+            pregnancyNo: null,
+            medicalHistoryMasterId: null,
+            patientId: this.store.currentPatientId,
+            visitId: this.store.currentVisitId || null
+        } as MedicalHistoryData));
     }
 }

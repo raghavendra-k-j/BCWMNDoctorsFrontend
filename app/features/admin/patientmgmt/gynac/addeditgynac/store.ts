@@ -228,7 +228,7 @@ export class GynacAddStore {
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {
     return [
-      ...this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId),
+      ...this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null),
       ...this.currentMedicationsList
     ];
   }
@@ -236,14 +236,15 @@ export class GynacAddStore {
     if (!this.labTest.value && !this.scans.value) return [];
 
     // Get the ID associated with the first investigation (index 0) if it exists
-    const id = this.investigationIds.get(0);
+    const id = this.investigationIds.get(0) || null;
 
     return [{
       id: id,
       test: this.labTest.value,
       scans: this.scans.value,
       patientId: this.currentPatientId,
-      visitId: this.currentVisitId
+      visitId: this.currentVisitId || null,
+      visitType: "Gyane"
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }
@@ -263,5 +264,8 @@ export class GynacAddStore {
       meddIsRisk: i.meddIsRisk
     }));
   }
+  // Placeholder for base payloads referenced in builder (if needed)
+  get examinationReqPayloadBase(): Partial<ExaminationReq> { return {}; }
+  get gynaecologyReqPayloadBase(): Partial<GynaecologyReq> { return {}; }
   //endregion
 }
