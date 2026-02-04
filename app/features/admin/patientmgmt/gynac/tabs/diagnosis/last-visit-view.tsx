@@ -5,7 +5,7 @@ import {
     type DiagnosisRow,
     getStatusBadgeClass,
     ActionStatusBadge
-} from "./DiagnosisBadgeHelpers";
+} from "./diagnosisbadgehelpers";
 
 interface LastVisitViewProps {
     lastVisit: { visitNum: number; items: DiagnosisRow[] } | undefined;

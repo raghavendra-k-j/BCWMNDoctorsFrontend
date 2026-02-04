@@ -8,7 +8,7 @@ import {
     type DiagnosisRow,
     getStatusBadgeClass,
     ActionStatusBadge
-} from "./DiagnosisBadgeHelpers";
+} from "./diagnosisbadgehelpers";
 import { useState } from "react";
 
 interface PreviousHistoryViewProps {

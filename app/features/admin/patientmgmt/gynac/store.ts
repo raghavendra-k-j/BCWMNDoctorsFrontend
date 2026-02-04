@@ -19,7 +19,7 @@ type VisitListStoreProps = {
 import { GynacService } from "./api/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
 
-import type { VisitItem } from "./dummy-data";
+import type { VisitItem } from "./visit-types";
 import { VisitStorage } from "./visit-storage";
 
 export type { VisitItem };

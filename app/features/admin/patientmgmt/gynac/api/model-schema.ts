@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DiagnosisFollowUpReqSchema, type DiagnosisFollowUpReq } from "./diagnosis-followup-schema";
+import { DiagnosisFollowUpReqSchema, type DiagnosisFollowUpReq } from "../followup/diagnosis-followup-schema";
 
 export const VisitNumberResponseSchema = z.number();
 

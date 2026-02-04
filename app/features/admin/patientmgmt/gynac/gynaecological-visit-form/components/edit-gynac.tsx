@@ -5,12 +5,12 @@ import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-rout
 import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
 import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
-import { GynacAddStore } from './store'
-import { GynacAddContext, usegyaneStore } from './context'
-import type { VisitItem } from '../store'
+import { GynacAddStore } from '../stores/store'
+import { GynacAddContext, usegyaneStore } from '../context'
+import type { VisitItem } from '../../store'
 import { useSessionStore } from '@/features/session/context'
 import { GlobalNavigationBlocker } from './globalNavigationblocker'
-import { AddEditHeader } from "../header";
+import { AddEditHeader } from "../../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
@@ -20,10 +20,10 @@ import {
   generateFormFillingPrompt,
   handleGynacTranscriptionResult,
   useGynacTranscription
-} from '../tabs/form-logic/transcription'
-import { HOPiFormView } from '../tabs/hopi/hopi-view'
-import { ManagementSection } from '../tabs/management-section'
-import { ExaminationSection } from '../tabs/examination-section'
+} from '../../tabs/form-logic/transcription'
+import { HOPiFormView } from '../../tabs/hopi/hopi-view'
+import { ManagementSection } from '../../tabs/management-section'
+import { ExaminationSection } from '../../tabs/examination-section'
 interface AncEditPageProps {
   onBack: () => void
   editData: VisitItem

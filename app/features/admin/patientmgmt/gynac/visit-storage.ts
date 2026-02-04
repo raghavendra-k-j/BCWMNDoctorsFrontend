@@ -1,4 +1,4 @@
-import type { VisitItem } from "./dummy-data";
+import type { VisitItem } from "./visit-types";
 
 export class VisitStorage {
   private static visits: VisitItem[] = [];

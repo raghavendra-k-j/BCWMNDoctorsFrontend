@@ -1,20 +1,20 @@
 
 import { makeObservable, observable, runInAction, computed, action, reaction } from "mobx";
-import type { VisitItem } from "../store";
-import { GynacService } from "../api/services";
+import type { VisitItem } from "../../store";
+import { GynacService } from "../../api/services";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "sonner";
 import type { SessionStore } from "@/features/session/store";
-import { PrescriptionStore } from "../presciption/prescription-store";
-import { AppointmentDetailsStore } from "../apptdetails/store";
+import { PrescriptionStore } from "../../presciption/prescription-store";
+import { AppointmentDetailsStore } from "../../apptdetails/store";
 import { GynacDiagnosisStore, type DiagnosisRow } from "./gynac-diagnosis-store";
-import { GynacFollowUpStore } from "./gynac-followup-store";
+import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacFormStore } from "./gynac-form-store";
-import type { MedicalHistoryDataPayload } from "../gynac-medical-history-context";
-import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq, DiagnosisReq, DiagnosisFollowUpReq, MedicalHistoryData } from "../api/model-schema";
+import type { MedicalHistoryDataPayload } from "../../gynac-medical-history-context";
+import type { ExaminationReq, GynaecologyReq, VisitHeaderReq, PrescriptionReq, InvestigationReq, DiagnosisReq, DiagnosisFollowUpReq, MedicalHistoryData } from "../../api/model-schema";
 
 export type { DiagnosisRow };
 

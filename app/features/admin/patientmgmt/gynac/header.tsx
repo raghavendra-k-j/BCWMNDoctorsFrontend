@@ -32,7 +32,7 @@ import CurrentMedicationsView from "../med-history/current-medications/view";
 import DrugAllergiesView from "../med-history/drug-allergies/view";
 import "../details/styles.css";
 import "../med-history/styles.css";
-import { usegyaneStore } from "./addeditgynac/context";
+import { usegyaneStore } from "./gynaecological-visit-form/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";

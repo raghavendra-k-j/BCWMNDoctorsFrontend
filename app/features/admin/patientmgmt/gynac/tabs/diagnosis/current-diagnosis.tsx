@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/ui/components/textarea/textarea";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { usegyaneStore } from "../../addeditgynac/context";
+import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { DiagnosisService } from "../../api/diagnosis-service";
 import type { DiagnosisCondition } from "../../api/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "./diagnosis-search-cell";

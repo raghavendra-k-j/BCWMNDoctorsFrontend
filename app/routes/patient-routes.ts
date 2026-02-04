@@ -23,8 +23,8 @@ export const adminPatientRoutes = [
     route("current-pregnancy", "./features/admin/patientmgmt/currentpregnancy/page.tsx", { id: "patient-current-pregnancy" }),
     route("gynecology-records", "./features/admin/patientmgmt/gynac/page.tsx", { id: "patient-gynecology-records" }),
 
-    route("gynecology-records/add", "./features/admin/patientmgmt/gynac/addeditgynac/add-gynac.tsx", { id: "patient-gynecology-records-add" }),
-    route("gynecology-records/edit/:visitId", "./features/admin/patientmgmt/gynac/addeditgynac/edit-gynac.tsx", { id: "patient-gynecology-records-edit" }),
+    route("gynecology-records/add", "./features/admin/patientmgmt/gynac/gynaecological-visit-form/components/add-gynac.tsx", { id: "patient-gynecology-records-add" }),
+    route("gynecology-records/edit/:visitId", "./features/admin/patientmgmt/gynac/gynaecological-visit-form/components/edit-gynac.tsx", { id: "patient-gynecology-records-edit" }),
 
     route("medical-history", "./features/admin/patientmgmt/med-history/layout.tsx", { id: "patient-med-history-layout" }, [
       index("./features/admin/patientmgmt/med-history/redirect.tsx", { id: "patient-med-history-index" }),

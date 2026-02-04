@@ -9,7 +9,7 @@ import type {
     DiagnosisReq,
     DiagnosisFollowUpReq,
     MedicalHistoryData
-} from "../api/model-schema";
+} from "../../api/model-schema";
 
 export class GynacPayloadBuilder {
     constructor(private store: GynacAddStore) { }

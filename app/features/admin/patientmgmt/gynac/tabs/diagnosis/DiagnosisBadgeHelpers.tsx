@@ -1,4 +1,3 @@
-import React from "react";
 import { cn } from "@/ui/utils/cn";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 

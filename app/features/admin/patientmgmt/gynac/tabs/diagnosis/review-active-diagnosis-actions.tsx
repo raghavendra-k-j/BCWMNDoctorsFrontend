@@ -3,8 +3,8 @@ import { type TableWithFormColumn } from "@/features/shared/components/datatable
 import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
-import type { GynacDiagnosisStore, DiagnosisRow } from "../../addeditgynac/gynac-diagnosis-store";
-import type { DiagnosisFollowUpReq } from "../../api/diagnosis-followup-schema";
+import type { GynacDiagnosisStore, DiagnosisRow } from "../../gynaecological-visit-form/stores/gynac-diagnosis-store";
+import type { DiagnosisFollowUpReq } from "../../followup/diagnosis-followup-schema";
 
 export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
 

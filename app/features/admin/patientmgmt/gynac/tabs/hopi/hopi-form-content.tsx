@@ -1,6 +1,6 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
-import { usegyaneStore } from "../../addeditgynac/context";
+import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import {
     FormCard,
     FormCardSection,

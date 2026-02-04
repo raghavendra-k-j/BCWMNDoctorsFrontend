@@ -1,4 +1,4 @@
-import { usegyaneStore } from "../addeditgynac/context";
+import { usegyaneStore } from "../gynaecological-visit-form/context";
 import {
     FormCard,
     FormCardSection,
