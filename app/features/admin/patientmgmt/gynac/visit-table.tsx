@@ -148,7 +148,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "consultation_mode",
-                    headerRenderFn: () => "Visit Mode",
+                    headerRenderFn: () => "V Mode",
                     cellRenderFn: (a) => a.consultation_mode || "-",
                 },
 

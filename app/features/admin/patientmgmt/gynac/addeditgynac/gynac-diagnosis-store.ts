@@ -113,7 +113,11 @@ export class GynacDiagnosisStore {
                 visitId: visitId || null,
                 visitType: "Gyane",
                 initialOrigin: d.newStatus || d.status,
-                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved')) ? 'RESOLVED' : 'ACTIVE',
+                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
+                    ? 'RESOLVED'
+                    : (d.action && d.action.toLowerCase().includes('ruled'))
+                        ? 'Ruled-Out'
+                        : 'ACTIVE',
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
             }));
