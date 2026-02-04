@@ -4,7 +4,7 @@ import { Observer } from "mobx-react-lite";
 import { RotateCw, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
-import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
+import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/doubleheaderwithexpand-collpase";
 import { usegyaneStore } from "../../addeditgynac/context";
 import { getReadOnlyColumns } from "./read-only-review-active";
 import { getActionColumns } from "./review-active-diagnosis-actions";
@@ -57,7 +57,7 @@ export function ReviewActiveDiagnosis() {
 
     const activeColumns: TableWithFormColumn<any>[] = useMemo(() => [
         ...getReadOnlyColumns(),
-        ...getActionColumns(store)
+        ...getActionColumns(store.diagnosisStore)
     ], [store]);
 
     return (

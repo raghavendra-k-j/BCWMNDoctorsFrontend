@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Triangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { type DiagnosisRow } from "./DiagnosisBadgeHelpers";
-import { LastVisitView } from "./last-visit-view";
+// import { LastVisitView } from "./last-visit-view";
 import { PreviousHistoryView } from "./previous-history-view";
 
 interface PreviousVisitsViewProps {
@@ -97,11 +97,11 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                 />
 
                                 {/* Right Side - Last Visit */}
-                                <LastVisitView
+                                {/* <LastVisitView
                                     lastVisit={lastVisit}
                                     viewMode={viewMode}
                                     onToggleViewMode={() => setViewMode(viewMode === 'last-full' ? 'normal' : 'last-full')}
-                                />
+                                /> */}
                             </div>
                         </div>
 

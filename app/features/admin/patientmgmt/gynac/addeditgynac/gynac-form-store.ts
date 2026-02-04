@@ -396,7 +396,7 @@ export class GynacFormStore {
     private getVisitHeaderPayload() {
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,
-            branchId: this.branch.value || null,
+            branchId: this.branch.value || 0,
             patientId: this.parentStore.currentPatientId,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,

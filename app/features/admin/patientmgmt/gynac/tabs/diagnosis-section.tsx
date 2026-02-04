@@ -103,7 +103,7 @@ export function DiagnosisView() {
                                             status: item.diagnosisInitialStatus || "CLINICAL",
                                             plan: item.diagnosisTreatment || "",
                                             notes: item.notes || "",
-                                            action: "Maintain Active",
+                                            action: " Active",
                                             visitNumber: item.visitId
                                         };
 
@@ -114,7 +114,7 @@ export function DiagnosisView() {
                                             status: fu.initialOrigin || "CLINICAL",
                                             plan: fu.treatment || "",
                                             notes: fu.notes || "",
-                                            action: fu.diagnosisStatus || "Maintain Active",
+                                            action: fu.diagnosisStatus || " Active",
                                             visitNumber: fu.visitId
                                         }));
 

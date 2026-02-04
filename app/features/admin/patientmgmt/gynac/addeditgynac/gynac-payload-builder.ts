@@ -33,7 +33,7 @@ export class GynacPayloadBuilder {
         return {
             visitHeaderId: this.store.visitHeaderId || null,
             facilityId: null,
-            branchId: this.store.branch.value || null,
+            branchId: this.store.branch.value || 0,
             patientId: this.store.currentPatientId,
             appointmentId: null,
             consultationMode: this.store.consultationMode.value,

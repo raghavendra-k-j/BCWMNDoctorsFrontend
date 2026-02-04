@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover
 import { usegyaneStore } from "../../addeditgynac/context";
 import { DiagnosisService } from "../../api/diagnosis-service";
 import type { DiagnosisCondition } from "../../api/diagnosis-search-schema";
+import { DiagnosisSearchCell } from "./diagnosis-search-cell";
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
@@ -40,65 +41,40 @@ export function CurrentDiagnosis() {
             header: "Diagnosis ",
             width: "30%",
             cellRender: (row) => (
-                <div className="relative">
-                    <Popover open={!!(row.diagnosis && conditions.length > 0 && conditions.some(c => c.conditionName.toLowerCase().includes(row.diagnosis.toLowerCase())) && !conditions.find(c => c.conditionName === row.diagnosis))}>
-                        <PopoverTrigger asChild>
-                            <div>
-                                <SearchInput
-                                    placeholder="Search… (e.g., PCOS)"
-                                    value={row.diagnosis}
-                                    onTextChanged={(val) => {
-                                        store.updateDiagnosisRow(row.id, 'diagnosis', val);
-                                    }}
-                                    className="h-9 text-sm"
-                                />
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="p-0" align="start">
-                            <div className="bg-white max-h-60 overflow-y-auto w-full min-w-[300px]">
-                                {conditions
-                                    .filter((c) => c.conditionName.toLowerCase().includes(row.diagnosis.toLowerCase()))
-                                    .map((c) => (
-                                        <div
-                                            key={c.conditionId}
-                                            className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-0"
-                                            onClick={() => {
-                                                store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
-                                                // store.updateDiagnosisRow(row.id, 'icd', c.icdCode); // If API returns ICD later
-                                            }}
-                                        >
-                                            <div className="font-medium text-sm text-gray-700">{c.conditionName}</div>
-                                        </div>
-                                    ))}
-                            </div>
-                        </PopoverContent>
-                    </Popover>
-                </div>
+                <DiagnosisSearchCell
+                    value={row.diagnosis}
+                    conditions={conditions}
+                    onUpdate={(val) => store.updateDiagnosisRow(row.id, 'diagnosis', val)}
+                    onSelect={(c) => {
+                        store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
+                        // store.updateDiagnosisRow(row.id, 'icd', c.icdCode);
+                    }}
+                />
             )
         },
-        {
-            id: "icd",
-            header: "ICD",
-            width: "10%",
-            cellRender: (row) => (
-                <div className="flex items-center gap-1.5 font-mono text-sm text-gray-600">
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <button type="button" className="cursor-pointer hover:bg-gray-100 p-0.5 rounded">
-                                {/* <Eye className="w-3.5 h-3.5 text-gray-400" /> */}
-                            </button>
-                        </PopoverTrigger>
-                        {/* <PopoverContent className="w-auto p-3" align="start">
-                            <div className="space-y-1">
-                                <h4 className="font-medium text-sm text-gray-900">{row.diagnosis || "No Diagnosis Selected"}</h4>
-                                <p className="text-xs text-gray-500 font-mono">ICD: {row.icd || "---"}</p>
-                            </div>
-                        </PopoverContent> */}
-                    </Popover>
-                    {/* {row.icd || "---"} */}
-                </div>
-            )
-        },
+        // {
+        //     id: "icd",
+        //     header: "ICD",
+        //     width: "10%",
+        //     cellRender: (row) => (
+        //         <div className="flex items-center gap-1.5 font-mono text-sm text-gray-600">
+        //             <Popover>
+        //                 <PopoverTrigger asChild>
+        //                     <button type="button" className="cursor-pointer hover:bg-gray-100 p-0.5 rounded">
+        //                         <Eye className="w-3.5 h-3.5 text-gray-400" />
+        //                     </button>
+        //                 </PopoverTrigger>
+        //                 <PopoverContent className="w-auto p-3" align="start">
+        //                     <div className="space-y-1">
+        //                         <h4 className="font-medium text-sm text-gray-900">{row.diagnosis || "No Diagnosis Selected"}</h4>
+        //                         <p className="text-xs text-gray-500 font-mono">ICD: {row.icd || "---"}</p>
+        //                     </div>
+        //                 </PopoverContent>
+        //             </Popover>
+        //             {row.icd || "---"}
+        //         </div>
+        //     )
+        // },
         {
             id: "status",
             header: "Origin",

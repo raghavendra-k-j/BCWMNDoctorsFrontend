@@ -1,9 +1,9 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
-import type { Branch } from "@/domain/branch-management/models/branch";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 
 export class GynacBranchStore {
-    branchOptions: Branch[] = [];
+    branchOptions: BranchListItem[] = [];
     isLoading = false;
 
     constructor() {

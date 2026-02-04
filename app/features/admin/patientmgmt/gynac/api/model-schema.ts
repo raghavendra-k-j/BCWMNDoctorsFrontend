@@ -215,13 +215,13 @@ export const PaginatedVisitHistoryResponseSchema = z.array(VisitItemSchema);
 export type PaginatedVisitHistoryResponse = z.infer<typeof PaginatedVisitHistoryResponseSchema>;
 export const VisitDetailsResponseSchema = z.object({
     visitHeaderEntity: z.object({
-        visitHeaderId: z.number(),
+        visitHeaderId: z.coerce.number(),
         facilityId: z.number().nullish(),
         branchId: z.number().nullish(),
         patientId: z.string().nullish(),
         consultationMode: z.string().nullish(),
-        seenBy: z.number().nullish(), // API sends number (ID)
-        visitId: z.number(),
+        seenBy: z.union([z.number(), z.string()]).nullish(), // seenBy can be string name or ID
+        visitId: z.coerce.number(),
         appointmentId: z.number().nullish(),
         visitType: z.string().nullish(),
         visitCategory: z.string().nullish(),
@@ -236,9 +236,9 @@ export const VisitDetailsResponseSchema = z.object({
     }).nullish(),
 
     diagnosisEntityList: z.array(z.object({
-        visitDiagnosisId: z.number(),
+        visitDiagnosisId: z.coerce.number(),
         patientId: z.string().nullish(),
-        visitId: z.number(),
+        visitId: z.coerce.number(),
         icdCode: z.string().nullish(),
         diagnosisName: z.string().nullish(),
         diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
@@ -250,10 +250,10 @@ export const VisitDetailsResponseSchema = z.object({
     })).nullish(),
 
     diagnosisFollowupEntityList: z.array(z.object({
-        diagnosisFollowupId: z.number(),
+        diagnosisFollowupId: z.coerce.number(),
         patientId: z.string().nullish(),
-        visitDiagnosisId: z.number(),
-        visitId: z.number(),
+        visitDiagnosisId: z.coerce.number(),
+        visitId: z.coerce.number(),
         initialOrigin: z.string().nullish(),
         diagnosisName: z.string().nullish(),
         diagnosisStatus: z.string().nullish(),
@@ -262,8 +262,8 @@ export const VisitDetailsResponseSchema = z.object({
     })).nullish(),
 
     examinationEntity: z.object({
-        visitExaminationId: z.number(),
-        visitId: z.number(),
+        visitExaminationId: z.coerce.number(),
+        visitId: z.coerce.number(),
         examHeight: z.number().nullish(),
         examWeight: z.number().nullish(),
         examBmi: z.number().nullish(),
@@ -283,8 +283,8 @@ export const VisitDetailsResponseSchema = z.object({
     }).nullish(),
 
     gynaecologyEntity: z.object({
-        gyneVisitId: z.number(),
-        visitId: z.number(),
+        gyneVisitId: z.coerce.number(),
+        visitId: z.coerce.number(),
         presentComplaints: z.string().nullish(),
         menstrualStatus: z.string().nullish(),
         cervicalScreeningDone: z.string().nullish(),
@@ -292,15 +292,15 @@ export const VisitDetailsResponseSchema = z.object({
         cervicalScreeningDate: z.string().nullish(),
         cervicalScreeningResult: z.string().nullish(),
         lmp: z.string().nullish(),
-        para: z.number().nullish(), // API number
+        para: z.union([z.number(), z.string()]).nullish(), // API number or string
         contraception: z.string().nullish(),
         menstrualPattern: z.string().nullish(),
-        menarche: z.number().nullish(),
+        menarche: z.coerce.number().nullish(),
         flow: z.string().nullish(),
-        cycleLength: z.number().nullish(),
-        bleedingDuration: z.number().nullish(),
+        cycleLength: z.coerce.number().nullish(),
+        bleedingDuration: z.coerce.number().nullish(),
         painWithPeriods: z.string().nullish(),
-        painDuration: z.number().nullish(),
+        painDuration: z.coerce.number().nullish(),
         menopauseAttainedYear: z.string().nullish(),
         interMenstrualSpotting: z.boolean().nullish(),
         postcoitalBleeding: z.boolean().nullish(),
@@ -313,7 +313,7 @@ export const VisitDetailsResponseSchema = z.object({
     }).nullish(),
 
     prescriptionDetailsEntities: z.array(z.object({
-        presscriptionId: z.number(),
+        presscriptionId: z.coerce.number(),
         patientId: z.string().nullish(),
         medName: z.string().nullish(),
         dose: z.string().nullish(),
@@ -324,7 +324,7 @@ export const VisitDetailsResponseSchema = z.object({
     })).nullish(),
 
     investigationHistoryEntity: z.array(z.object({
-        investigationId: z.number(),
+        investigationId: z.coerce.number(),
         test: z.string().nullish(),
         scans: z.string().nullish()
     })).nullish()
@@ -350,16 +350,16 @@ export type PatientDetails = z.infer<typeof PatientDetailsSchema>;
 
 // Previous Diagnosis Item Schema
 export const PreviousDiagnosisItemSchema = z.object({
-    visitDiagnosisId: z.number(),
+    visitDiagnosisId: z.coerce.number(),
     patientId: z.string().nullish(),
-    visitId: z.number(),
+    visitId: z.coerce.number(),
     visitType: z.string().nullish(),
     icdCode: z.string().nullish(),
     diagnosisName: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(), // ACTIVE, RESOLVED, etc.
-    diagnosisFinalVisitId: z.number().nullish(),
+    diagnosisFinalVisitId: z.coerce.number().nullish(),
     diagnosisResolvedDate: z.string().nullish(),
     notes: z.string().nullish(),
     createdBy: z.string().nullish(),
@@ -375,16 +375,16 @@ export const PreviousDiagnosisResponseSchema = z.array(PreviousDiagnosisItemSche
 
 // Diagnosis Flow Schema
 export const DiagnosisFlowItemSchema = z.object({
-    visitDiagnosisId: z.number(),
+    visitDiagnosisId: z.coerce.number(),
     patientId: z.string().nullish(),
-    visitId: z.number(),
+    visitId: z.coerce.number(),
     visitType: z.string().nullish(),
     diagnosisName: z.string().nullish(),
     icdCode: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(),
-    diagnosisFinalVisitId: z.number().nullish(),
+    diagnosisFinalVisitId: z.coerce.number().nullish(),
     diagnosisResolvedDate: z.string().nullish(),
     notes: z.string().nullish(),
     createdBy: z.custom<any>(), // Allow any type for now as schema says 0 but potentially string
@@ -392,10 +392,10 @@ export const DiagnosisFlowItemSchema = z.object({
     updatedBy: z.custom<any>(),
     updatedAt: z.string().nullish(),
     followUps: z.array(z.object({
-        diagnosisFollowupId: z.number().optional(),
+        diagnosisFollowupId: z.coerce.number().optional(),
         patientId: z.string().optional(),
-        visitDiagnosisId: z.number().optional(),
-        visitId: z.number().optional(),
+        visitDiagnosisId: z.coerce.number().optional(),
+        visitId: z.coerce.number().optional(),
         initialOrigin: z.string().nullish(),
         diagnosisStatus: z.string().nullish(),
         treatment: z.string().nullish(),
