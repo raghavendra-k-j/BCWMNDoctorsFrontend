@@ -7,7 +7,7 @@ import { Button } from "@/ui/components/button/button";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { usePatientDetailsStore } from "../../admin/patientmgmt/details/context";
+import { usePatientDetailsStore } from "./context";
 import { PatientUpsertStore } from "../../admin/patientmgmt/upsert/store";
 import PatientUpsertView from "../../admin/patientmgmt/upsert/view";
 import { RecordButton } from "@/features/transcribe";

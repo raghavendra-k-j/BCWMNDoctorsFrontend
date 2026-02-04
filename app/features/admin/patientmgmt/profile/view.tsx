@@ -4,10 +4,11 @@ import { canViewPatient } from "@/features/shared/permissions";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { usePatientDetailsStore } from "../details/context";
-import { ProfileViewMode } from "../details/types";
-import { PatientProfileEditView } from "./edit-view";
-import { PatientProfileReadView } from "./read-view";
+import { ProfileViewMode } from "../../../common/profile-view/types";
+
 import { PatientProfileContext, PatientProfileStore } from "./store";
+import { PatientProfileReadView } from "@/features/common/profile-view/read-view";
+import { PatientProfileEditView } from "@/features/common/profile-view/edit-view";
 
 export default function PatientProfilePage() {
     const patientDetailsStore = usePatientDetailsStore();

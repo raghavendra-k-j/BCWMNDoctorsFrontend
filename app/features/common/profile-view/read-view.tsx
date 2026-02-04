@@ -10,7 +10,7 @@ import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
 import { useTranslation } from "react-i18next";
-import { usePatientDetailsStore } from "../../admin/patientmgmt/details/context";
+import { usePatientDetailsStore } from "./context";
 
 export function PatientProfileReadView() {
     const store = usePatientDetailsStore();
@@ -83,7 +83,7 @@ function BasicInformationView() {
                             {/* Branch */}
                             <FormDataItem
                                 label="Branch"
-                                value={patientDetails.branch}
+                                value={(patientDetails as any).branchName || (patientDetails as any).branch}
                                 className="@3xs/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
