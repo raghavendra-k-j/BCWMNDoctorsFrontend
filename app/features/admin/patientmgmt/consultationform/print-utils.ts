@@ -183,13 +183,12 @@ export function generateConsultationPrintHTML(
 
             <!-- Footer -->
             <div class="flex justify-between items-end">
-                <div class="text-[10px] text-gray-400">
-                    CITY HEALTH HOSPITAL | 123 HEALTHCARE AVE, METRO CITY<br>
-                    DIGITAL REPORT ID: ${recordId.replace('#', '')}
+                 <div class="text-[10px] text-gray-400">
+               
                 </div>
                 <div class="text-right">
                     <div class="text-sm font-bold text-gray-900">${seenBy}</div>
-                    <div class="text-[10px] text-gray-500">Consultant</div>
+                   
                 </div>
             </div>
         </div>
