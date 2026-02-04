@@ -141,16 +141,34 @@ export function useConsultationColumns({
           )
       },
       {
-        id: "diagnosis",
+        id: "labs",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Lab/Scan test",
-        cellRenderFn: (row: ConsultationRecord) =>
-          renderTruncatedCell(
-            row.diagnosis || "",
-            "Lab/Scan test ",
+        headerRenderFn: () => "Labs",
+        cellRenderFn: (row: ConsultationRecord) => {
+          const dummyLabs = ["CBC, Lipid Profile", "HbA1c, Keytone", "Liver Function Test", "-"];
+          const dummy = dummyLabs[(row.visitId || 0) % dummyLabs.length];
+          return renderTruncatedCell(
+            dummy,
+            "Labs",
             row.visitId.toString(),
             18
-          )
+          );
+        }
+      },
+      {
+        id: "scans",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Scans",
+        cellRenderFn: (row: ConsultationRecord) => {
+          const dummyScans = ["USG Abdomen", "MRI Brain", "X-Ray Chest", "-"];
+          const dummy = dummyScans[(row.visitId || 0) % dummyScans.length];
+          return renderTruncatedCell(
+            dummy,
+            "Scans",
+            row.visitId.toString(),
+            18
+          );
+        }
       },
       {
         id: "followUpDate",
