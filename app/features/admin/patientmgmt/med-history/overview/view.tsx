@@ -5,18 +5,27 @@ import { OverviewContext, useOverviewStore } from "./context";
 import { OverviewStore } from "./store";
 import { SummaryCard } from "./components/summary";
 
-// ✅ Simple Modal Component to show full list
+// ✅ Enhanced Modal Component with table layout matching Past History Record design
 interface DetailModalProps {
     title: string;
+    type: 'past' | 'surgical' | 'family' | 'personal' | 'medications' | 'allergies';
     items: Array<{
         name: string;
-        details: string;
+        option?: string;
+        since?: string;
+        notes?: string;
         hasRisk: boolean;
+        pom?: string;
+        // For medications
+        dose?: string;
+        timing?: string;
+        frequency?: string;
+        duration?: string;
     }>;
     onClose: () => void;
 }
 
-const DetailModal = ({ title, items, onClose }: DetailModalProps) => {
+const DetailModal = ({ title, type, items, onClose }: DetailModalProps) => {
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
@@ -29,6 +38,27 @@ const DetailModal = ({ title, items, onClose }: DetailModalProps) => {
         };
     }, [onClose]);
 
+    // Define columns based on type
+    const getColumns = () => {
+        switch (type) {
+            case 'past':
+            case 'surgical':
+                return ['Name', 'Options', 'Since', 'Notes', 'Risk', 'POM'];
+            case 'family':
+                return ['Name', 'Family Members', 'Notes', 'Risk'];
+            case 'personal':
+                return ['Name', 'Duration', 'Notes'];
+            case 'medications':
+                return ['Medicine Name', 'Dose', 'Timing', 'Frequency', 'Duration'];
+            case 'allergies':
+                return ['Name', 'Notes', 'Plan of Management', 'Risk'];
+            default:
+                return [];
+        }
+    };
+
+    const columns = getColumns();
+
     return (
         <div 
             className="fixed inset-0 flex items-center justify-center z-50 p-4"
@@ -36,46 +66,113 @@ const DetailModal = ({ title, items, onClose }: DetailModalProps) => {
             onClick={onClose}
         >
             <div 
-                className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] overflow-hidden flex flex-col"
+                className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[85vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                    <h3 className="text-gray-800 font-semibold text-lg">{title}</h3>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+                {/* Header - matching the Past History Record style */}
+                <div className="bg-gray-50 px-6 py-3 border-b border-gray-300 flex items-center justify-between">
+                    <h3 className="text-gray-900 font-semibold text-base">{title}</h3>
+                    <button 
+                        onClick={onClose} 
+                        className="text-gray-400 hover:text-gray-600 transition-colors"
+                        aria-label="Close"
+                    >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-6">
+                {/* Table Content */}
+                <div className="flex-1 overflow-auto">
                     {items.length === 0 ? (
-                        <div className="text-center py-8 text-gray-500">No records</div>
+                        <div className="text-center py-12 text-gray-500">No records</div>
                     ) : (
-                        <div className="space-y-3">
-                            {items.map((item, index) => (
-                                <div 
-                                    key={index} 
-                                    className={`p-4 rounded-lg border ${
-                                        item.hasRisk 
-                                            ? 'bg-red-50 border-red-200' 
-                                            : 'bg-gray-50 border-gray-200'
-                                    }`}
-                                >
-                                    <div className="flex items-start gap-3">
-                                        {item.hasRisk && (
-                                            <span className="text-red-600 text-xl">⚠️</span>
-                                        )}
-                                        <div className="flex-1">
-                                            <h4 className="font-semibold text-gray-900">{item.name}</h4>
-                                            {item.details && (
-                                                <p className="text-sm text-gray-600 mt-1">{item.details}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        <table className="w-full">
+                            <thead className="bg-gray-100 sticky top-0">
+                                <tr>
+                                    {columns.map((col, idx) => (
+                                        <th 
+                                            key={idx}
+                                            className="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b border-gray-300"
+                                        >
+                                            {col}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {items.map((item, index) => (
+                                    <tr 
+                                        key={index}
+                                        className="hover:bg-gray-50"
+                                    >
+                                        {type === 'past' || type === 'surgical' ? (
+                                            <>
+                                                <td className="px-4 py-3 text-sm text-gray-900">{item.name}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.option || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.since || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.notes || '-'}</td>
+                                                <td className="px-4 py-3">
+                                                    {item.hasRisk ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                            Yes
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-sm text-gray-400">-</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.pom || '-'}</td>
+                                            </>
+                                        ) : type === 'family' ? (
+                                            <>
+                                                <td className="px-4 py-3 text-sm text-gray-900">{item.name}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.option || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.notes || '-'}</td>
+                                                <td className="px-4 py-3">
+                                                    {item.hasRisk ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                            Yes
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-sm text-gray-400">-</span>
+                                                    )}
+                                                </td>
+                                            </>
+                                        ) : type === 'personal' ? (
+                                            <>
+                                                <td className="px-4 py-3 text-sm text-gray-900">{item.name}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.since || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.notes || '-'}</td>
+                                            </>
+                                        ) : type === 'medications' ? (
+                                            <>
+                                                <td className="px-4 py-3 text-sm text-gray-900">{item.name}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.dose || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.timing || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.frequency || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.duration || '-'}</td>
+                                            </>
+                                        ) : type === 'allergies' ? (
+                                            <>
+                                                <td className="px-4 py-3 text-sm text-gray-900">{item.name}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.notes || '-'}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-700">{item.pom || '-'}</td>
+                                                <td className="px-4 py-3">
+                                                    {item.hasRisk ? (
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                            Yes
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-sm text-gray-400">-</span>
+                                                    )}
+                                                </td>
+                                            </>
+                                        ) : null}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     )}
                 </div>
             </div>
@@ -89,10 +186,23 @@ const OverviewContent = observer(() => {
     const [modalState, setModalState] = useState<{
         isOpen: boolean;
         title: string;
-        items: Array<{ name: string; details: string; hasRisk: boolean }>;
+        type: 'past' | 'surgical' | 'family' | 'personal' | 'medications' | 'allergies';
+        items: Array<{
+            name: string;
+            option?: string;
+            since?: string;
+            notes?: string;
+            hasRisk: boolean;
+            pom?: string;
+            dose?: string;
+            timing?: string;
+            frequency?: string;
+            duration?: string;
+        }>;
     }>({
         isOpen: false,
         title: "",
+        type: 'past',
         items: []
     });
 
@@ -115,7 +225,7 @@ const OverviewContent = observer(() => {
         store.currentMedications.length > 0 ||
         store.allergyData.length > 0;
 
-    // ✅ Modal handlers
+    // ✅ Updated Modal handlers with structured data
     const handleShowPastHistory = () => {
         const items = store.pastHistoryData
             .filter(item => {
@@ -126,20 +236,21 @@ const OverviewContent = observer(() => {
                 const masterItem = store.pastHistoryMasterData.find(
                     m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
                 );
-                const name = masterItem?.name || "Unknown";
-                const option = item.meddSelectedOption || "";
-                const details = `${option !== "yes" && option !== "Yes" ? `Type: ${option}, ` : ""}Since: ${item.meddSince || "N/A"}, Notes: ${item.meddNotes || "None"}`;
                 
                 return {
-                    name,
-                    details,
-                    hasRisk: item.meddIsRisk || false
+                    name: masterItem?.name || "Unknown",
+                    option: item.meddSelectedOption || "",
+                    since: item.meddSince || "",
+                    notes: item.meddNotes || "",
+                    hasRisk: item.meddIsRisk || false,
+                    pom: item.meddPlanOfManagement || ""
                 };
             });
 
         setModalState({
             isOpen: true,
             title: "Past History - All Records",
+            type: 'past',
             items
         });
     };
@@ -154,20 +265,21 @@ const OverviewContent = observer(() => {
                 const masterItem = store.surgicalHistoryMasterData.find(
                     m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
                 );
-                const name = masterItem?.name || "Unknown";
-                const option = item.meddSelectedOption || "";
-                const details = `${option !== "yes" && option !== "Yes" ? `Type: ${option}, ` : ""}Since: ${item.meddSince || "N/A"}, Notes: ${item.meddNotes || "None"}`;
                 
                 return {
-                    name,
-                    details,
-                    hasRisk: item.meddIsRisk || false
+                    name: masterItem?.name || "Unknown",
+                    option: item.meddSelectedOption || "",
+                    since: item.meddSince || "",
+                    notes: item.meddNotes || "",
+                    hasRisk: item.meddIsRisk || false,
+                    pom: item.meddPlanOfManagement || ""
                 };
             });
 
         setModalState({
             isOpen: true,
             title: "Surgical History - All Records",
+            type: 'surgical',
             items
         });
     };
@@ -182,13 +294,11 @@ const OverviewContent = observer(() => {
                 const masterItem = store.familyHistoryMasterData.find(
                     m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
                 );
-                const name = masterItem?.name || "Unknown";
-                const members = item.meddSelectedOption || "";
-                const details = `Family members: ${members}, Notes: ${item.meddNotes || "None"}`;
                 
                 return {
-                    name,
-                    details,
+                    name: masterItem?.name || "Unknown",
+                    option: item.meddSelectedOption || "", // Family members
+                    notes: item.meddNotes || "",
                     hasRisk: item.meddIsRisk || false
                 };
             });
@@ -196,6 +306,7 @@ const OverviewContent = observer(() => {
         setModalState({
             isOpen: true,
             title: "Family History - All Records",
+            type: 'family',
             items
         });
     };
@@ -207,12 +318,11 @@ const OverviewContent = observer(() => {
                 const masterItem = store.personalHistoryMasterData.find(
                     m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
                 );
-                const name = masterItem?.name || "Unknown";
-                const details = `Duration: ${item.meddSince || "N/A"}, Notes: ${item.meddNotes || "None"}`;
                 
                 return {
-                    name,
-                    details,
+                    name: masterItem?.name || "Unknown",
+                    since: item.meddSince || "",
+                    notes: item.meddNotes || "",
                     hasRisk: false
                 };
             });
@@ -220,6 +330,7 @@ const OverviewContent = observer(() => {
         setModalState({
             isOpen: true,
             title: "Personal History - All Records",
+            type: 'personal',
             items
         });
     };
@@ -227,13 +338,17 @@ const OverviewContent = observer(() => {
     const handleShowMedications = () => {
         const items = store.currentMedications.map(med => ({
             name: med.medicineName,
-            details: `Dose: ${med.dose || "N/A"}, Timing: ${med.medIntakeTiming || "N/A"}, Frequency: ${med.frequency || "N/A"}, Duration: ${med.duration || "N/A"}`,
+            dose: med.dose || "",
+            timing: med.medIntakeTiming || "",
+            frequency: med.frequency || "",
+            duration: med.duration || "",
             hasRisk: false
         }));
 
         setModalState({
             isOpen: true,
             title: "Current Medications - All Records",
+            type: 'medications',
             items
         });
     };
@@ -245,12 +360,11 @@ const OverviewContent = observer(() => {
                 const masterItem = store.allergyMasterData.find(
                     m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
                 );
-                const name = masterItem?.name || "Unknown";
-                const details = `Notes: ${item.meddNotes || "None"}, Plan: ${item.meddPlanOfManagement || "None"}`;
                 
                 return {
-                    name,
-                    details,
+                    name: masterItem?.name || "Unknown",
+                    notes: item.meddNotes || "",
+                    pom: item.meddPlanOfManagement || "",
                     hasRisk: item.meddIsRisk || false
                 };
             });
@@ -258,6 +372,7 @@ const OverviewContent = observer(() => {
         setModalState({
             isOpen: true,
             title: "Drug Allergies - All Records",
+            type: 'allergies',
             items
         });
     };
@@ -266,6 +381,7 @@ const OverviewContent = observer(() => {
         setModalState({
             isOpen: false,
             title: "",
+            type: 'past',
             items: []
         });
     };
@@ -316,10 +432,11 @@ const OverviewContent = observer(() => {
                 )}
             </div>
 
-            {/* ✅ Modal */}
+            {/* ✅ Enhanced Modal */}
             {modalState.isOpen && (
                 <DetailModal
                     title={modalState.title}
+                    type={modalState.type}
                     items={modalState.items}
                     onClose={closeModal}
                 />
