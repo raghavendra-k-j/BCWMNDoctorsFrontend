@@ -64,11 +64,11 @@ export const useConsultationColumns = ({
     return useMemo<ColumnDef<ConsultationRecord>[]>(() => [
         {
             id: "visitId",
-            headerRenderFn: () => t("visitNumber"),
+            headerRenderFn: () => t("#"),
             cellRenderFn: (row: ConsultationRecord) =>
                 renderTruncatedCell(
                     `${row.visitId}`,
-                    t("visitNumber"),
+                    t("#"),
                     row.visitId.toString(),
                     18
                 )
