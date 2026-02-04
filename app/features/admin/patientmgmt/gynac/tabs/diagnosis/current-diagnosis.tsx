@@ -123,7 +123,7 @@ export function CurrentDiagnosis() {
                         <SelectValue placeholder="Select Plan..." />
                     </SelectTrigger>
                     <SelectContent>
-                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                        {["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
                             <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                         ))}
                     </SelectContent>

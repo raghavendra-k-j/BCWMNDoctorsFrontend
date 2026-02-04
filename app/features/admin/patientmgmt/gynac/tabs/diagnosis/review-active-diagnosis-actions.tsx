@@ -63,6 +63,7 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                         <SelectValue placeholder="Select Action..." />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value="Select Option"> Select Option</SelectItem>
                         <SelectItem value="Maintain Active"> Active</SelectItem>
                         <SelectItem value="Resolved">Resolved</SelectItem>
                         <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>
@@ -78,7 +79,7 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
         minWidth: 140,
         cellRender: (row) => (
             <Observer>{() => {
-                const planOptions = ["Medical", "Surgery", "Mirena", "Conservative", "Referral"];
+                const planOptions = ["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"];
                 const currentPlan = row.newPlan || "";
 
                 return (
