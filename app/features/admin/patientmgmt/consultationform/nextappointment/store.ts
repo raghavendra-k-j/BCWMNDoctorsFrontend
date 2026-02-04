@@ -11,6 +11,8 @@ export class NextAppointmentStore {
     followUpDate!: FieldState<Date | null>;
     followUpType!: FieldState<string>;
     followUpValue!: FieldState<string>;
+    nextVisitMode!: FieldState<string>;
+    instructionsForNextVisit!: FieldState<string>;
 
     constructor(private form: FieldsController) {
         makeAutoObservable(this);
@@ -36,6 +38,14 @@ export class NextAppointmentStore {
                     return null;
                 }
             ])
+        });
+
+        this.nextVisitMode = this.form.field<string>("nextVisitMode", "in_person", {
+            validator: composeRules<string>([])
+        });
+
+        this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "", {
+            validator: composeRules<string>([])
         });
     }
 
@@ -106,11 +116,15 @@ export class NextAppointmentStore {
         }
 
         this.followUpValue.set("");
+        this.nextVisitMode.set("in_person");
+        this.instructionsForNextVisit.set("");
     }
 
     reset() {
         this.followUpDate.set(null);
         this.followUpType.set("");
         this.followUpValue.set("");
+        this.nextVisitMode.set("in_person");
+        this.instructionsForNextVisit.set("");
     }
 }
