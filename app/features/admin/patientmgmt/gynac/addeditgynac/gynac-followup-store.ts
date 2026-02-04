@@ -33,7 +33,7 @@ export class GynacFollowUpStore {
         this.amountToCollect = this.form.field<string>("amountToCollect", "", { validator: GynacValidators.buildAmountToCollectValidator() });
 
         this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
-        this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "in_person");
+        this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "");
         this.followUpOption = this.form.field<string>("followUpOption", "none");
         this.numberOfDays = this.form.field<string>("numberOfDays", "", {
             validator: GynacValidators.buildNumberOfDaysValidator({
@@ -102,7 +102,7 @@ export class GynacFollowUpStore {
             this.nextVisitMode.set(null);
         } else {
             if (!this.nextVisitMode.value) {
-                this.nextVisitMode.set("in_person");
+                this.nextVisitMode.set("In-Person");
             }
         }
 
