@@ -1,14 +1,17 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/data-table-models";
-import { Edit, Eye } from "lucide-react";
+import { Edit, Eye, Printer } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ConsultationFormStore, ConsultationRecord } from "./store";
 import { formatDate } from "@/core/utils/date-fmt";
+import { Checkbox } from "@/ui/components/checkbox";
+import { Observer } from "mobx-react-lite";
 
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: ConsultationFormStore;
   onViewMore: (data: { title: string; content: string; visitNumber: string }) => void;
+  onPrint?: (visitId: number) => void;
   isPatientContext?: boolean;
 }
 
@@ -16,6 +19,7 @@ export function useConsultationColumns({
   onEdit,
   store,
   onViewMore,
+  onPrint,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
 
@@ -61,6 +65,39 @@ export function useConsultationColumns({
 
   return useMemo<ColumnDef<ConsultationRecord>[]>(
     () => [
+      {
+        id: "select",
+        headerRenderFn: () => (
+          <Observer>
+            {() => (
+              <Checkbox
+                checked={
+                  store.consultations.length > 0 &&
+                  store.consultations.every((item) =>
+                    item.visitId ? store.selectedItems.has(item.visitId) : false
+                  )
+                }
+                onCheckedChange={(checked) => {
+                  if (checked) store.selectAllItems();
+                  else store.clearSelection();
+                }}
+              />
+            )}
+          </Observer>
+        ),
+        cellRenderFn: (row: ConsultationRecord) => (
+          <Observer>
+            {() => (
+              <Checkbox
+                checked={!!row.visitId && store.selectedItems.has(row.visitId)}
+                onCheckedChange={() => {
+                  if (row.visitId) store.toggleItemSelection(row.visitId);
+                }}
+              />
+            )}
+          </Observer>
+        ),
+      },
       {
         id: "visitId",
         width: { kind: "fixed", value: 60 },
@@ -272,13 +309,18 @@ export function useConsultationColumns({
                     });
                     onEdit(String(recordId));
                   }
-                }
+                },
+                ...(onPrint && row.visitId ? [{
+                  label: "Print",
+                  icon: Printer,
+                  onClick: () => onPrint(row.visitId!)
+                }] : [])
               ]}
             />
           );
         }
       }
     ],
-    [onEdit, onViewMore]
+    [onEdit, onViewMore, onPrint]
   );
 }
