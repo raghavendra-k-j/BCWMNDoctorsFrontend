@@ -88,12 +88,40 @@ export const useConsultationColumns = ({
             }
         },
         {
+            id: "visitTime",
+            width: { kind: "flex", min: 160 },
+            headerRenderFn: () => "Time",
+            cellRenderFn: (row: ConsultationRecord) => {
+                const timeStr = row.visitDate
+                    ? new Date(row.visitDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : "-";
+                return renderTruncatedCell(
+                    timeStr,
+                    "Time",
+                    row.visitId.toString(),
+                    18
+                );
+            }
+        },
+        {
             id: "visitCategory",
             headerRenderFn: () => t("category"),
             cellRenderFn: (row: ConsultationRecord) =>
                 renderTruncatedCell(
                     row.visitCategory || "",
                     t("category"),
+                    row.visitId.toString(),
+                    18
+                )
+        },
+
+        {
+            id: "complaints",
+            headerRenderFn: () => t("chiefComplaints"),
+            cellRenderFn: (row: ConsultationRecord) =>
+                renderTruncatedCell(
+                    row.complaints || "",
+                    t("chiefComplaints"),
                     row.visitId.toString(),
                     18
                 )
@@ -109,27 +137,46 @@ export const useConsultationColumns = ({
                     18
                 )
         },
+        // {
+        //     id: "diagnosis",
+        //     headerRenderFn: () => t("diagnosis"),
+        //     cellRenderFn: (row: ConsultationRecord) =>
+        //         renderTruncatedCell(
+        //             row.diagnosis || "",
+        //             t("diagnosis"),
+        //             row.visitId.toString(),
+        //             18
+        //         )
+        // },
         {
-            id: "complaints",
-            headerRenderFn: () => t("chiefComplaints"),
-            cellRenderFn: (row: ConsultationRecord) =>
-                renderTruncatedCell(
-                    row.complaints || "",
-                    t("chiefComplaints"),
+            id: "labs",
+            width: { kind: "flex", min: 160 },
+            headerRenderFn: () => "Labs",
+            cellRenderFn: (row: ConsultationRecord) => {
+                const dummyLabs = ["CBC, Lipid Profile", "HbA1c, Keytone", "Liver Function Test", "-"];
+                const dummy = dummyLabs[(row.visitId || 0) % dummyLabs.length];
+                return renderTruncatedCell(
+                    dummy,
+                    "Labs",
                     row.visitId.toString(),
                     18
-                )
+                );
+            }
         },
         {
-            id: "diagnosis",
-            headerRenderFn: () => t("diagnosis"),
-            cellRenderFn: (row: ConsultationRecord) =>
-                renderTruncatedCell(
-                    row.diagnosis || "",
-                    t("diagnosis"),
+            id: "scans",
+            width: { kind: "flex", min: 160 },
+            headerRenderFn: () => "Scans",
+            cellRenderFn: (row: ConsultationRecord) => {
+                const dummyScans = ["USG Abdomen", "MRI Brain", "X-Ray Chest", "-"];
+                const dummy = dummyScans[(row.visitId || 0) % dummyScans.length];
+                return renderTruncatedCell(
+                    dummy,
+                    "Scans",
                     row.visitId.toString(),
                     18
-                )
+                );
+            }
         },
         {
             id: "followUpDate",
@@ -146,6 +193,43 @@ export const useConsultationColumns = ({
                 );
             }
         },
+        {
+            id: "SeenBy",
+            width: { kind: "flex", min: 160 },
+            headerRenderFn: () => t("seenBy"),
+            cellRenderFn: (row: ConsultationRecord) => {
+                const displayDoctor = row.doctorName || "";
+                return renderTruncatedCell(
+                    displayDoctor,
+                    t("seenBy"),
+                    row.visitId.toString(),
+                    18
+                );
+            }
+        },
+        {
+            id: "status",
+            width: { kind: "flex", min: 200 },
+            headerRenderFn: () => "Status",
+            cellRenderFn: (row: ConsultationRecord) => {
+                const dummyVisits = [
+                    { category: "ANC", statusDisplay: "Miscarriage – GA 13 W 6 D" },
+                    { category: "ANC", statusDisplay: "Termination – GA 12 W 1 D" },
+                    { category: "PNC", statusDisplay: " 4 Days from Delivery" },
+                ];
+                // Use visitId to pick a dummy status consistently
+                const dummy = dummyVisits[(row.visitId || 0) % dummyVisits.length];
+                const display = `${dummy.category} - ${dummy.statusDisplay}`;
+
+                return renderTruncatedCell(
+                    display,
+                    "Status",
+                    row.visitId.toString(),
+                    18
+                );
+            }
+        },
+
         {
             id: "actions",
             headerRenderFn: () => t("actions"),
