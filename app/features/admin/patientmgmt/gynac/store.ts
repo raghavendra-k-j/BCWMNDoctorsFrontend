@@ -392,7 +392,7 @@ export class VisitListStore {
 
       const data: VisitItem[] = response.map(apiItem => ({
         id: apiItem.visitId,
-        visit_type: apiItem.visitType || apiItem.visitCategory || "Gynae Checkup",
+        visit_type: apiItem.visitType || "Gynae Checkup",
         visit_date: apiItem.visitDate,
         weight: apiItem.weight || 0,
         bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "N/A",
@@ -404,6 +404,7 @@ export class VisitListStore {
         labs: apiItem.labs || [],
         scans: apiItem.scans || [],
         consultation_mode: apiItem.consultationMode || undefined,
+        visit_category: apiItem.visitCategory || undefined,
       } as VisitItem));
 
       runInAction(() => {

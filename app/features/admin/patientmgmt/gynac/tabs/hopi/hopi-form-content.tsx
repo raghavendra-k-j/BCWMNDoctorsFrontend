@@ -126,19 +126,36 @@ export function HOPiFormContent() {
                             );
                         }}</Observer>
 
-                        <Observer>{() => (
-                            <SelectFormField
-                                id="input-branch"
-                                label="Branch"
-                                placeholder="Select Branch"
-                                className="flex-1 min-w-[200px]"
-                                field={store.formStore.branch}
-                                options={store.branchOptions}
-                                optionValue={(option: any) => option.branchId}
-                                optionLabel={(option: any) => option.name}
-                            // disabled
-                            />
-                        )}</Observer>
+
+
+                        <Observer>{() => {
+                            // In edit mode, show branch name as disabled text field
+                            if (store.isEdit && store.branchName.value) {
+                                return (
+                                    <TextFormField
+                                        id="input-branch-name"
+                                        label="Branch"
+                                        className="flex-1 min-w-[200px]"
+                                        field={store.branchName}
+                                        disabled
+                                    />
+                                );
+                            }
+
+                            // In add mode, show branch selector
+                            return (
+                                <SelectFormField
+                                    id="input-branch"
+                                    label="Branch"
+                                    placeholder="Select Branch"
+                                    className="flex-1 min-w-[200px]"
+                                    field={store.formStore.branch}
+                                    options={store.branchOptions}
+                                    optionValue={(option: any) => parseInt(option.branchId)}
+                                    optionLabel={(option: any) => option.name}
+                                />
+                            );
+                        }}</Observer>
                     </div>
                 </FormSectionContent>
             </FormCardSection>

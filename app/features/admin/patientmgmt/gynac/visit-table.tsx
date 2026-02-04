@@ -40,6 +40,7 @@ export type VisitTableItem = {
     labs?: string[];
     scans?: string[];
     consultation_mode?: string;
+    visit_category?: string;
 };
 
 // Interface for the store that this table expects
@@ -132,13 +133,18 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "visit_date",
-                    headerRenderFn: () => "Visit Date",
+                    headerRenderFn: () => "V Date",
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
+                // {
+                //     id: "visit_type",
+                //     headerRenderFn: () => "Visit Type",
+                //     cellRenderFn: (a) => a.visit_type,
+                // },
                 {
-                    id: "visit_type",
-                    headerRenderFn: () => "Visit Type",
-                    cellRenderFn: (a) => a.visit_type,
+                    id: "visit_category",
+                    headerRenderFn: () => "V Category",
+                    cellRenderFn: (a) => a.visit_category || "-",
                 },
                 {
                     id: "consultation_mode",

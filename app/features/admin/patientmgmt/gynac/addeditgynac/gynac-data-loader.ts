@@ -100,6 +100,7 @@ export class GynacDataLoader {
                 this.store.nextVisitMode.set(data.visitHeaderEntity.followUpMode || "");
                 this.store.instructionsForNextVisit.set(data.visitHeaderEntity.followUpInstruction || "");
                 this.store.formStore.branch.set(data.visitHeaderEntity.branchId || null);
+                this.store.formStore.branchName.set(data.visitHeaderEntity.branchName || "");
 
                 if (data.visitHeaderEntity.followUpDate) {
                     this.store.followUpOption.set("specificDate");

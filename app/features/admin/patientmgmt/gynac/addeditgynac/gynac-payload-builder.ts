@@ -30,10 +30,32 @@ export class GynacPayloadBuilder {
     }
 
     get visitHeaderReqPayload(): VisitHeaderReq {
+        // Extract branchId - handle number, string, and object cases
+        let branchId: number | null = null;
+        const branchValue = this.store.branch.value;
+
+        if (branchValue) {
+            if (typeof branchValue === 'number') {
+                branchId = branchValue;
+            } else if (typeof branchValue === 'string') {
+                const parsed = parseInt(branchValue);
+                branchId = !isNaN(parsed) ? parsed : null;
+            } else if (typeof branchValue === 'object' && 'branchId' in branchValue) {
+                const objBranchId = (branchValue as any).branchId;
+                // Handle branchId as string or number
+                if (typeof objBranchId === 'number') {
+                    branchId = objBranchId;
+                } else if (typeof objBranchId === 'string') {
+                    const parsed = parseInt(objBranchId);
+                    branchId = !isNaN(parsed) ? parsed : null;
+                }
+            }
+        }
+
         return {
             visitHeaderId: this.store.visitHeaderId || null,
             facilityId: null,
-            branchId: this.store.branch.value || 0,
+            branchId: branchId,
             patientId: this.store.currentPatientId,
             appointmentId: null,
             consultationMode: this.store.consultationMode.value,

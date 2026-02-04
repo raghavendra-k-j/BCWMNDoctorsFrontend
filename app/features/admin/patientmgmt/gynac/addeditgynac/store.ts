@@ -95,6 +95,7 @@ export class GynacAddStore {
   get seenBy() { return this.formStore.seenBy; }
   get consultationMode() { return this.formStore.consultationMode; }
   get branch() { return this.formStore.branch; }
+  get branchName() { return this.formStore.branchName; }
   get doctorPrivateNotes() { return this.formStore.doctorPrivateNotes; }
 
   // Field Proxying for UI/Validators
@@ -155,7 +156,12 @@ export class GynacAddStore {
 
   //region Operations
   async submit(onSuccess: () => void) {
-    if (!this.form.validateForm()) return;
+    // Validate form and show error if validation fails
+    if (!this.form.validateForm()) {
+      toast.error("Please fill in all required fields correctly");
+      return;
+    }
+
     try {
       runInAction(() => {
         this.submitState = DataState.loading();
@@ -169,7 +175,7 @@ export class GynacAddStore {
       if (result.isError()) throw result.getError();
 
       runInAction(() => this.submitState = DataState.data(undefined));
-      toast.success(this.isEdit ? "Gynac visit updated" : "Gynac visit created");
+      toast.success(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
       onSuccess();
     } catch (error) {
@@ -177,7 +183,9 @@ export class GynacAddStore {
         this.submitState = DataState.error(AppError.fromAny(error));
         this.isSubmitting = false;
       });
-      toast.error(this.submitState.error?.message);
+      const errorMessage = this.submitState.error?.message || "Failed to save gynac visit";
+      toast.error(errorMessage);
+      console.error("Gynac form submission error:", error);
     }
   }
 

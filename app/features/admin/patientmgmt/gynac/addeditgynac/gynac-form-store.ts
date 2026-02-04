@@ -25,6 +25,7 @@ export class GynacFormStore {
     consultationMode!: FieldState<string | null>;
     visitCategory!: FieldState<string | null>;
     branch!: FieldState<number | null>;
+    branchName!: FieldState<string>;
     doctorPrivateNotes!: FieldState<string>;
     //endregion
 
@@ -120,6 +121,7 @@ export class GynacFormStore {
         this.consultationMode = this.form.field<string | null>("consultationMode", "");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
+        this.branchName = this.form.field<string>("branchName", "");
         this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
 
         // Obstetric History
@@ -320,6 +322,7 @@ export class GynacFormStore {
             this.parentStore.nextVisitMode.set(h.followUpMode || "");
             this.parentStore.instructionsForNextVisit.set(h.followUpInstruction || "");
             this.branch.set(h.branchId || null);
+            this.branchName.set(h.branchName || "");
         }
 
         // Gynaecology
@@ -394,9 +397,31 @@ export class GynacFormStore {
     }
 
     private getVisitHeaderPayload() {
+        // Extract branchId - handle number, string, and object cases
+        let branchId: number | null = null;
+        const branchValue = this.branch.value;
+
+        if (branchValue) {
+            if (typeof branchValue === 'number') {
+                branchId = branchValue;
+            } else if (typeof branchValue === 'string') {
+                const parsed = parseInt(branchValue);
+                branchId = !isNaN(parsed) ? parsed : null;
+            } else if (typeof branchValue === 'object' && 'branchId' in branchValue) {
+                const objBranchId = (branchValue as any).branchId;
+                // Handle branchId as string or number
+                if (typeof objBranchId === 'number') {
+                    branchId = objBranchId;
+                } else if (typeof objBranchId === 'string') {
+                    const parsed = parseInt(objBranchId);
+                    branchId = !isNaN(parsed) ? parsed : null;
+                }
+            }
+        }
+
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,
-            branchId: this.branch.value || 0,
+            branchId: branchId,
             patientId: this.parentStore.currentPatientId,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,

@@ -218,6 +218,7 @@ export const VisitDetailsResponseSchema = z.object({
         visitHeaderId: z.coerce.number(),
         facilityId: z.number().nullish(),
         branchId: z.number().nullish(),
+        branchName: z.string().nullish(),
         patientId: z.string().nullish(),
         consultationMode: z.string().nullish(),
         seenBy: z.union([z.number(), z.string()]).nullish(), // seenBy can be string name or ID
