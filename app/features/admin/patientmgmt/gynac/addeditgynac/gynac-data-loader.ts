@@ -37,22 +37,26 @@ export class GynacDataLoader {
             const result = await GynacService.getActiveDiagnosis(patientId);
             if (result.isData()) {
                 runInAction(() => {
-                    this.store.diagnosisStore.activeDiagnoses = result.getData().map((item: any) => ({
-                        id: `api-${item.visitDiagnosisId}`,
-                        visitDiagnosisId: item.visitDiagnosisId,
-                        diagnosis: item.diagnosisName || item.icdCode || " ",
-                        diagnosisName: item.diagnosisName || item.icdCode || "",
-                        icd: item.icdCode || "",
-                        status: item.diagnosisInitialStatus || "",
-                        plan: item.diagnosisTreatment || "",
-                        notes: item.notes || "",
-                        // Fields for actions (ReviewActiveDiagnosisActions)
-                        action: "", // Default
-                        newStatus: undefined,
-                        newPlan: undefined,
-                        newNotes: undefined,
-                        visitNumber: item.visitId
-                    }));
+                    this.store.diagnosisStore.activeDiagnoses = result.getData().map((item: any) => {
+                        const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+
+                        return {
+                            id: `api-${item.visitDiagnosisId}`,
+                            visitDiagnosisId: item.visitDiagnosisId,
+                            diagnosis: item.diagnosisName || item.icdCode || " ",
+                            diagnosisName: item.diagnosisName || item.icdCode || "",
+                            icd: item.icdCode || "",
+                            status: diagnosisInitialStatus || "CLINICAL",
+                            plan: item.diagnosisTreatment || "",
+                            notes: item.notes || "",
+                            // Fields for actions (ReviewActiveDiagnosisActions)
+                            action: "", // Default
+                            newStatus: diagnosisInitialStatus || "CLINICAL",
+                            newPlan: undefined,
+                            newNotes: undefined,
+                            visitNumber: item.visitId
+                        };
+                    });
                 });
             }
         } catch (error) {
@@ -201,6 +205,8 @@ export class GynacDataLoader {
                     }
                     // We might need to store visitDiagnosisId too if it's needed for update payload
 
+                    const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
+
                     return {
                         id: rowId,
                         visitDiagnosisId: d.visitDiagnosisId,
@@ -211,7 +217,10 @@ export class GynacDataLoader {
                         plan: d.treatment || "",
                         notes: d.notes || "",
                         visitDate: new Date(), // Placeholder
-                        action: d.diagnosisStatus || undefined
+                        action: d.diagnosisStatus || undefined,
+                        newStatus: initialOrigin || "CLINICAL",
+                        newPlan: undefined,
+                        newNotes: undefined
                     };
                 });
                 // Populate previous diagnoses as mock if needed, or clear if API manages all history
@@ -295,36 +304,45 @@ export class GynacDataLoader {
                     const prevFollowUps = this.store.previousVisitData.diagnosisFollowupEntityList || [];
                     const prevNewDiagnoses = this.store.previousVisitData.diagnosisEntityList || [];
 
-                    const mappedFollowUps = prevFollowUps.map((d: any, index: number) => ({
-                        id: `active-prev-${index + 1}`,
-                        visitDiagnosisId: d.visitDiagnosisId,
-                        diagnosis: d.diagnosis || d.diagnosisName || "",
-                        icd: d.icdCode || "",
-                        status: d.diagnosisStatus || "",
-                        plan: d.treatment || "",
-                        notes: d.notes || "",
-                        newPlan: "",
-                        newNotes: "",
-                        newStatus: "", // Default for new action
-                        visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
-                        action: undefined
-                    }));
+                    const mappedFollowUps = prevFollowUps.map((d: any, index: number) => {
+                        const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const diagnosisStatus = d.diagnosisStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
 
-                    const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => ({
-                        id: `active-new-${index + 1}`,
-                        visitDiagnosisId: d.visitDiagnosisId,
-                        diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
-                        diagnosisName: d.diagnosisName || d.icdCode || "",
-                        icd: d.icdCode || "",
-                        status: d.diagnosisInitialStatus || "",
-                        plan: d.diagnosisTreatment || "",
-                        notes: d.notes || "",
-                        newPlan: "",
-                        newNotes: "",
-                        newStatus: "",
-                        visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
-                        action: undefined
-                    }));
+                        return {
+                            id: `active-prev-${index + 1}`,
+                            visitDiagnosisId: d.visitDiagnosisId,
+                            diagnosis: d.diagnosis || d.diagnosisName || "",
+                            icd: d.icdCode || "",
+                            status: diagnosisStatus || "CLINICAL",
+                            plan: d.treatment || "",
+                            notes: d.notes || "",
+                            newPlan: "",
+                            newNotes: "",
+                            newStatus: initialOrigin || diagnosisStatus || "CLINICAL",
+                            visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
+                            action: undefined
+                        };
+                    });
+
+                    const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => {
+                        const diagnosisInitialStatus = d.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+
+                        return {
+                            id: `active-new-${index + 1}`,
+                            visitDiagnosisId: d.visitDiagnosisId,
+                            diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
+                            diagnosisName: d.diagnosisName || d.icdCode || "",
+                            icd: d.icdCode || "",
+                            status: diagnosisInitialStatus || "CLINICAL",
+                            plan: d.diagnosisTreatment || "",
+                            notes: d.notes || "",
+                            newPlan: "",
+                            newNotes: "",
+                            newStatus: diagnosisInitialStatus || "CLINICAL",
+                            visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
+                            action: undefined
+                        };
+                    });
 
                     this.store.diagnosisStore.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
                 }

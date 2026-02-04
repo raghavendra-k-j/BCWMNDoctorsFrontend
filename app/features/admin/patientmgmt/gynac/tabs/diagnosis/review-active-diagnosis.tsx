@@ -23,21 +23,25 @@ export function ReviewActiveDiagnosis() {
             const result = await GynacService.getActiveDiagnosis(store.currentPatientId);
             if (result.isData()) {
                 // Transform API data to table format
-                const transformedData = result.data.map((item: any) => ({
-                    id: `api-${item.visitDiagnosisId}`,
-                    diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                    diagnosisName: item.diagnosisName || item.icdCode || "",
-                    icd: item.icdCode || "",
-                    status: item.diagnosisInitialStatus || "CLINICAL",
-                    plan: item.diagnosisTreatment || "",
-                    notes: item.notes || "",
-                    // Fields for actions (ReviewActiveDiagnosisActions)
-                    action: "", // Default
-                    newStatus: undefined,
-                    newPlan: undefined,
-                    newNotes: undefined,
-                    visitNumber: item.visitId
-                }));
+                const transformedData = result.data.map((item: any) => {
+                    const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+
+                    return {
+                        id: `api-${item.visitDiagnosisId}`,
+                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                        diagnosisName: item.diagnosisName || item.icdCode || "",
+                        icd: item.icdCode || "",
+                        status: diagnosisInitialStatus || "CLINICAL",
+                        plan: item.diagnosisTreatment || "",
+                        notes: item.notes || "",
+                        // Fields for actions (ReviewActiveDiagnosisActions)
+                        action: "", // Default
+                        newStatus: diagnosisInitialStatus || "CLINICAL",
+                        newPlan: undefined,
+                        newNotes: undefined,
+                        visitNumber: item.visitId
+                    };
+                });
                 setActiveDiagnosesData(transformedData);
                 // Also update store if this view is meant to drive the store's active diagnoses for submission
                 // For now, I will just display them here. If they need to be editable via store actions, 
