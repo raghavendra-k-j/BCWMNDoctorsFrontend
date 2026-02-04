@@ -13,7 +13,7 @@ import {
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Edit, Printer, Eye, CalendarPlus } from "lucide-react";
+import { Edit, Printer, Eye, CalendarPlus, AlertTriangle, Repeat, CheckCircle2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
 
@@ -242,13 +242,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                     // Only show Follow-up if mode is admin and onFollowUp is provided
                                     ...(mode === "admin" && onFollowUp ? [{
                                         label: "Follow-up",
-                                        icon: CalendarPlus,
+                                        icon: Repeat,
                                         onClick: () => onFollowUp(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
                                     ...(mode === "admin" && onTriage ? [{
                                         label: "Triage",
-                                        icon: CalendarPlus,
+                                        icon: AlertTriangle,
                                         onClick: () => onTriage(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
