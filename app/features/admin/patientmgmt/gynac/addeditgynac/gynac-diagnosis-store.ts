@@ -23,6 +23,7 @@ export class GynacDiagnosisStore {
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
     diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+    activeDiagnosisVisitIds: Map<string, number> = new Map(); // active diagnosis row id -> visitDiagnosisId (from active diagnosis api)
 
     constructor() {
         makeObservable(this, {
@@ -108,7 +109,7 @@ export class GynacDiagnosisStore {
             .map(d => ({
                 diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
                 patientId,
-                visitDiagnosisId: d.visitDiagnosisId || null,
+                visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
                 visitId: visitId || null,
                 visitType: "Gyane",
                 initialOrigin: d.newStatus || d.status,

@@ -37,11 +37,18 @@ export class GynacDataLoader {
             const result = await GynacService.getActiveDiagnosis(patientId);
             if (result.isData()) {
                 runInAction(() => {
+                    // Populating Active Diagnosis Map
                     this.store.diagnosisStore.activeDiagnoses = result.getData().map((item: any) => {
                         const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const rowId = `api-${item.visitDiagnosisId}`;
+
+                        // Store the visitDiagnosisId in the map
+                        if (item.visitDiagnosisId) {
+                            this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, item.visitDiagnosisId);
+                        }
 
                         return {
-                            id: `api-${item.visitDiagnosisId}`,
+                            id: rowId,
                             visitDiagnosisId: item.visitDiagnosisId,
                             diagnosis: item.diagnosisName || item.icdCode || " ",
                             diagnosisName: item.diagnosisName || item.icdCode || "",
@@ -177,6 +184,7 @@ export class GynacDataLoader {
             // Diagnosis
             this.store.diagnosisStore.diagnosisEntityIds.clear();
             this.store.diagnosisStore.diagnosisFollowupIds.clear();
+            this.store.diagnosisStore.activeDiagnosisVisitIds.clear(); // Clear old ID map
 
             if (data.diagnosisEntityList) {
                 // Map API response to UI rows
@@ -204,7 +212,9 @@ export class GynacDataLoader {
                     if (d.diagnosisFollowupId) {
                         this.store.diagnosisStore.diagnosisFollowupIds.set(rowId, d.diagnosisFollowupId);
                     }
-                    // We might need to store visitDiagnosisId too if it's needed for update payload
+                    if (d.visitDiagnosisId) {
+                        this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
+                    }
 
                     const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
 
@@ -301,7 +311,7 @@ export class GynacDataLoader {
                 // If we are adding a new visit, the "active" list comes from:
                 // 1. Previous active diagnoses (diagnosisFollowupEntityList)
                 // 2. Newly created diagnoses in the previous visit (diagnosisEntityList)
-                if (!this.store.editData) {
+                if (!this.store.editData && this.store.diagnosisStore.activeDiagnoses.length === 0) {
                     const prevFollowUps = this.store.previousVisitData.diagnosisFollowupEntityList || [];
                     const prevNewDiagnoses = this.store.previousVisitData.diagnosisEntityList || [];
 
