@@ -207,8 +207,8 @@ export function useConsultationColumns({
         headerRenderFn: () => "Status",
         cellRenderFn: (row: ConsultationRecord) => {
           const dummyVisits = [
-            { category: "ANC", statusDisplay: "Miscarriage – GA 13 W 6 D" },
-            { category: "ANC", statusDisplay: "Termination – GA 12 W 1 D" },
+            { category: "ANC", statusDisplay: "GA :-13 W 6 D" },
+            { category: "ANC", statusDisplay: "  GA :-12 W 1 D" },
             { category: "PNC", statusDisplay: " 4 Days from Delivery" },
           ];
           // Use visitId to pick a dummy status consistently

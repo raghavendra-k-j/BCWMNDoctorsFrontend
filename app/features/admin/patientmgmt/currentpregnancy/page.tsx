@@ -86,7 +86,7 @@ function PregnancyForm() {
             <DetailPanelCard>
               <DetailPanelHeader>
                 <div className="flex justify-between items-center">
-                  <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
+                  <DetailPanelTitle>Current Pregnancy</DetailPanelTitle>
                   {canEdit && (
                     <Button variant="outline" onClick={() => store.enterEditMode()}>
                       {t("button_edit")}

@@ -33,7 +33,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                         {data.lmpDate && (
                             <td className="px-3 py-1.5">
                                 <div className="flex items-center gap-1.5">
-                                    <Calendar className="w-3.5 h-3.5 text-pink-600 flex-shrink-0" />
+                                    {/* <Calendar className="w-3.5 h-3.5 text-pink-600 flex-shrink-0" /> */}
                                     <div className="flex flex-col">
                                         <span className="text-gray-500 font-medium text-[10px] uppercase tracking-wide">LMP</span>
                                         <span className="text-gray-900 font-semibold">
@@ -48,7 +48,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                         {displayEDD && (
                             <td className="px-3 py-1.5">
                                 <div className="flex items-center gap-1.5">
-                                    <Heart className="w-3.5 h-3.5 text-purple-600 flex-shrink-0" />
+                                    {/* <Heart className="w-3.5 h-3.5 text-purple-600 flex-shrink-0" /> */}
                                     <div className="flex flex-col">
                                         <span className="text-gray-500 font-medium text-[10px] uppercase tracking-wide">
                                             {isScanned ? "Scan EDD" : "EDD"}
@@ -65,7 +65,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                         {gestationalAge !== "-" && (
                             <td className="px-3 py-1.5">
                                 <div className="flex items-center gap-1.5">
-                                    <Activity className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
+                                    {/* <Activity className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" /> */}
                                     <div className="flex flex-col">
                                         <span className="text-gray-500 font-medium text-[10px] uppercase tracking-wide">GA</span>
                                         <span className="text-gray-900 font-semibold">{gestationalAge}</span>

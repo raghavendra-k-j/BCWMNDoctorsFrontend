@@ -60,7 +60,7 @@ export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Dat
 
         if (value < minLmpDate) {
             const refLabel = regDate ? 'registration date' : 'current date';
-            return `LMP date cannot be more than ${MAX_LMP_MONTHS_IN_PAST} months prior to ${refLabel} (${formatDate(minLmpDate)})`;
+            return `LMP date cannot be more than ${MAX_LMP_MONTHS_IN_PAST} months prior to ${refLabel} `;
         }
         return null;
     });
