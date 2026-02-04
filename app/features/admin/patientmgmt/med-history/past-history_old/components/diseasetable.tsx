@@ -15,13 +15,8 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     const { t } = useTranslation(pastHistoryNamespace);
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    const activeCount = store.diseases.filter(d => {
-        if (Array.isArray(d.selectedOption)) {
-            return d.selectedOption.length > 0;
-        }
-        const value = (d.selectedOption as string).toLowerCase();
-        return value !== "" && value !== "no";
-    }).length;
+    // ✅ FIX: Use store's smart activeDiseaseCount instead of manual filtering
+    const activeCount = store.activeDiseaseCount;
 
     const handleClear = () => {
         store.clearForm();
@@ -31,8 +26,7 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     return (
         <div>
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between top-[57px]
-"
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between top-[57px]"
                 style={getStickyTop('TABLE_HEADER')}
             >
                 <div className="flex items-center gap-3">

@@ -402,7 +402,7 @@ export class SurgicalHistoryStore {
             return false;
         }
 
-        // ✅ FIX: Split surgeries into EXISTING and NEW
+        // ✅ Split surgeries into EXISTING and NEW
         const existingSurgeries = activeSurgeries.filter(s => s.medicalHistoryDataId && s.medicalHistoryDataId > 0);
         const newSurgeries = activeSurgeries.filter(s => !s.medicalHistoryDataId || s.medicalHistoryDataId === 0);
         
@@ -441,7 +441,7 @@ export class SurgicalHistoryStore {
 
         let allResponses: any[] = [];
 
-        // ✅ UPDATE existing surgeries if any
+        // ✅ FIX: UPDATE existing surgeries if any
         if (existingSurgeries.length > 0) {
             logger.info("[SurgicalHistoryStore] Updating existing surgeries");
             const updatePayload = createPayloadFromSurgeries(existingSurgeries);
@@ -456,10 +456,18 @@ export class SurgicalHistoryStore {
                 throw new Error(`Failed to update existing surgeries: ${updateResult.getError().message}`);
             }
 
-            allResponses.push(...updateResult.getData());
+            // ✅ FIX: Handle both array and single object responses
+            const updateResponse = updateResult.getData();
+            logger.info("[SurgicalHistoryStore] Update response type:", Array.isArray(updateResponse) ? 'array' : typeof updateResponse);
+            
+            if (Array.isArray(updateResponse)) {
+                allResponses.push(...updateResponse);
+            } else if (updateResponse && typeof updateResponse === 'object') {
+                allResponses.push(updateResponse);
+            }
         }
 
-        // ✅ CREATE new surgeries if any
+        // ✅ FIX: CREATE new surgeries if any
         if (newSurgeries.length > 0) {
             logger.info("[SurgicalHistoryStore] Creating new surgeries");
             const createPayload = createPayloadFromSurgeries(newSurgeries);
@@ -469,10 +477,18 @@ export class SurgicalHistoryStore {
                 throw new Error(`Failed to create new surgeries: ${createResult.getError().message}`);
             }
 
-            allResponses.push(...createResult.getData());
+            // ✅ FIX: Handle both array and single object responses
+            const createResponse = createResult.getData();
+            logger.info("[SurgicalHistoryStore] Create response type:", Array.isArray(createResponse) ? 'array' : typeof createResponse);
+            
+            if (Array.isArray(createResponse)) {
+                allResponses.push(...createResponse);
+            } else if (createResponse && typeof createResponse === 'object') {
+                allResponses.push(createResponse);
+            }
         }
 
-        // ✅ Handle "No Surgical History" case
+        // ✅ FIX: Handle "No Surgical History" case
         if (this.noSurgicalHistoryEntry && this.hasSurgicalHistory === false) {
             const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                 medicalHistoryDataId: 0,
@@ -494,8 +510,17 @@ export class SurgicalHistoryStore {
             if (noHistoryResult.isError()) {
                 throw new Error(`Failed to save "No Surgical History": ${noHistoryResult.getError().message}`);
             }
-            allResponses.push(...noHistoryResult.getData());
+            
+            // ✅ FIX: Handle both array and single object responses
+            const noHistoryResponse = noHistoryResult.getData();
+            if (Array.isArray(noHistoryResponse)) {
+                allResponses.push(...noHistoryResponse);
+            } else if (noHistoryResponse && typeof noHistoryResponse === 'object') {
+                allResponses.push(noHistoryResponse);
+            }
         }
+
+        logger.info("[SurgicalHistoryStore] Total responses collected:", allResponses.length);
 
         runInAction(() => {
             this.loadError = null;
@@ -507,7 +532,6 @@ export class SurgicalHistoryStore {
         if (allResponses.length > 0) {
             const mappedSurgeries: SurgeryEntry[] = allResponses
                 .map((responseItem: any) => {
-                    // Find the original surgery by medicalHistoryMasterId
                     const originalSurgery = activeSurgeries.find(
                         s => s.medicalHistoryMasterId === responseItem.medicalHistoryMasterId
                     );

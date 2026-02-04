@@ -400,7 +400,7 @@ export class FamilyHistoryStore {
         this.activeTab = tab;
     }
 
-    async saveFamilyHistory() {
+   async saveFamilyHistory() {
         this.isSaving = true;
 
         try {
@@ -458,7 +458,7 @@ export class FamilyHistoryStore {
 
             let allResponses: any[] = [];
 
-            // ✅ UPDATE existing conditions if any
+            // ✅ FIX: UPDATE existing conditions if any
             if (existingConditions.length > 0) {
                 logger.info("[FamilyHistoryStore] Updating existing conditions");
                 const updatePayload = createPayloadFromConditions(existingConditions);
@@ -473,10 +473,18 @@ export class FamilyHistoryStore {
                     throw new Error(`Failed to update existing conditions: ${updateResult.getError().message}`);
                 }
 
-                allResponses.push(...updateResult.getData());
+                // ✅ FIX: Handle both array and single object responses
+                const updateResponse = updateResult.getData();
+                logger.info("[FamilyHistoryStore] Update response type:", Array.isArray(updateResponse) ? 'array' : typeof updateResponse);
+                
+                if (Array.isArray(updateResponse)) {
+                    allResponses.push(...updateResponse);
+                } else if (updateResponse && typeof updateResponse === 'object') {
+                    allResponses.push(updateResponse);
+                }
             }
 
-            // ✅ CREATE new conditions if any
+            // ✅ FIX: CREATE new conditions if any
             if (newConditions.length > 0) {
                 logger.info("[FamilyHistoryStore] Creating new conditions");
                 const createPayload = createPayloadFromConditions(newConditions);
@@ -486,10 +494,18 @@ export class FamilyHistoryStore {
                     throw new Error(`Failed to create new conditions: ${createResult.getError().message}`);
                 }
 
-                allResponses.push(...createResult.getData());
+                // ✅ FIX: Handle both array and single object responses
+                const createResponse = createResult.getData();
+                logger.info("[FamilyHistoryStore] Create response type:", Array.isArray(createResponse) ? 'array' : typeof createResponse);
+                
+                if (Array.isArray(createResponse)) {
+                    allResponses.push(...createResponse);
+                } else if (createResponse && typeof createResponse === 'object') {
+                    allResponses.push(createResponse);
+                }
             }
 
-            // ✅ Handle "No Family History" case
+            // ✅ FIX: Handle "No Family History" case
             if (this.noFamilyHistoryEntry && this.hasFamilyHistory === false) {
                 const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
@@ -511,8 +527,17 @@ export class FamilyHistoryStore {
                 if (noHistoryResult.isError()) {
                     throw new Error(`Failed to save "No Family History": ${noHistoryResult.getError().message}`);
                 }
-                allResponses.push(...noHistoryResult.getData());
+                
+                // ✅ FIX: Handle both array and single object responses
+                const noHistoryResponse = noHistoryResult.getData();
+                if (Array.isArray(noHistoryResponse)) {
+                    allResponses.push(...noHistoryResponse);
+                } else if (noHistoryResponse && typeof noHistoryResponse === 'object') {
+                    allResponses.push(noHistoryResponse);
+                }
             }
+
+            logger.info("[FamilyHistoryStore] Total responses collected:", allResponses.length);
 
             runInAction(() => {
                 this.loadError = null;
@@ -607,7 +632,6 @@ export class FamilyHistoryStore {
             });
         }
     }
-
     // ✅ FIXED: Handle input types in reset
     async resetForm() {
         runInAction(() => {

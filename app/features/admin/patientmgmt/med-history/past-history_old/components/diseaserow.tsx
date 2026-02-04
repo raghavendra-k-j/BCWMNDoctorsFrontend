@@ -13,15 +13,10 @@ export const DiseaseRow = observer(({ entry, index }: DiseaseRowProps) => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
     
-    const isDisabled = (() => {
-        if (Array.isArray(entry.selectedOption)) {
-            return entry.selectedOption.length === 0;
-        }
-        const value = (entry.selectedOption as string).toLowerCase();
-        return value === "" || value === "no";
-    })();
-
-    const isActive = !isDisabled;
+    // ✅ FIX: Use smart default detection from store instead of hardcoded logic
+    const isInDefaultState = store.isDiseaseInDefaultState(index);
+    const isDisabled = isInDefaultState;
+    const isActive = !isInDefaultState;
 
     const handleMultiSelectToggle = (option: string) => {
         const currentSelection = entry.selectedOption as string[];
