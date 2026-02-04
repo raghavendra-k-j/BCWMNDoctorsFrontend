@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import type { VisitDetailsResponse, PatientDetails } from "../api/model-schema";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 
 export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDetails: PatientDetails | null, printDateTime: string, printDateFull: string, currentUserFullName: string) {
     const formatDate = (dateString: string | null | undefined): string => {
@@ -38,6 +39,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
         // Seen By logic: use historical data if available, else fallback to current user
         const seenBy = header?.doctorName || header?.seenBy || currentUserFullName || '-';
+        const doctorSignatureUrl = serverFileUrlSafe(header?.doctorSignature);
 
         // Complaints processing
         const complaintsList = cardio?.presentComplaints
@@ -196,7 +198,10 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                 </div>
                 <div class="text-right">
                     <div class="mb-1 flex justify-end">
-                         <span class="text-3xl text-gray-400 italic" style="font-family: 'Brush Script MT', cursive; transform: rotate(-5deg);">${seenBy}</span>
+                        ${doctorSignatureUrl
+                ? `<img src="${doctorSignatureUrl}" class="h-12 object-contain" alt="Dr Signature" />`
+                : `<span class="text-3xl text-gray-400 italic" style="font-family: 'Brush Script MT', cursive; transform: rotate(-5deg);">${seenBy}</span>`
+            }
                     </div>
                     <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr.${seenBy}</div>
                 </div>
