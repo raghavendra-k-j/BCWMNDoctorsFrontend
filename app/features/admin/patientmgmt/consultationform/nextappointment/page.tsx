@@ -21,7 +21,7 @@ function FollowUpSectionContent() {
     const store = useConsultationFormStore();
 
     const followUpOptions = [
-        { value: "no_followup", label: "None" },
+        { value: "no_followup", label: "No Follow-up Required" },
         { value: "days", label: "Days" },
         { value: "weeks", label: "Weeks" },
         { value: "date", label: "Specific Date" }
@@ -55,8 +55,8 @@ function FollowUpSectionContent() {
                                                 }
                                             }}
                                             className={`px-4 py-2 rounded border transition-all ${store.nextAppointment.followUpType.value === option.value
-                                                    ? "bg-green-600 text-white border-green-600 font-semibold"
-                                                    : "bg-white border-gray-300 hover:border-gray-400"
+                                                ? "bg-green-600 text-white border-green-600 font-semibold"
+                                                : "bg-white border-gray-300 hover:border-gray-400"
                                                 }`}
                                         >
                                             {option.label}

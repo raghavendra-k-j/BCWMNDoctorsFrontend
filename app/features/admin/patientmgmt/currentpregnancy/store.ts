@@ -136,15 +136,23 @@ export class CurrentPregnancyStore {
                 );
 
                 if (lmpValue) {
-                    // LMP has a value - auto-calculate EDD
+                    // LMP has a value
+                    // Validate LMP first - if valid, auto-calculate EDD
+                    this.lmpDate.validate();
+
                     if (!this.isReadOnly) {
-                        const calculatedEdd = new Date(lmpValue);
-                        calculatedEdd.setDate(calculatedEdd.getDate() + 280);
-                        this.eddDate.set(calculatedEdd);
+                        if (!this.lmpDate.error) {
+                            const calculatedEdd = new Date(lmpValue);
+                            calculatedEdd.setDate(calculatedEdd.getDate() + 280);
+                            this.eddDate.set(calculatedEdd);
+                        } else {
+                            // LMP invalid (e.g. future date) - do not pre-fill/clear EDD
+                            this.eddDate.set(null);
+                        }
                     }
 
                     // Calculate Gestational Age
-                    this.calculateAndSetGestationalAge(lmpValue);
+                    this.recalculateGestationalAge();
                 } else {
                     // LMP is cleared - clear all dependent fields and their errors
                     this.eddDate.set(null);
@@ -172,9 +180,7 @@ export class CurrentPregnancyStore {
                 );
 
                 // Recalculate Gestational Age when EDD changes
-                if (this.lmpDate.value) {
-                    this.calculateAndSetGestationalAge(this.lmpDate.value);
-                }
+                this.recalculateGestationalAge();
 
                 if (this.scanEddDate.value) this.scanEddDate.validate();
                 if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
@@ -186,14 +192,12 @@ export class CurrentPregnancyStore {
             () => this.scanEddDate.value,
             () => {
                 // Recalculate Gestational Age when Scan EDD changes
-                if (this.lmpDate.value) {
-                    this.calculateAndSetGestationalAge(this.lmpDate.value);
-                }
+                this.recalculateGestationalAge();
             }
         );
     }
 
-    private calculateAndSetGestationalAge(lmpDate: Date) {
+    private recalculateGestationalAge() {
         // Only calculate GA from EDD or Scan EDD (NOT from LMP)
         // Priority: Scan EDD > Calculated EDD
         const scanEddValue = this.scanEddDate.value;
@@ -319,10 +323,8 @@ export class CurrentPregnancyStore {
                     this.pregnancyEndDate.value = this.parseDate(data.endDate);
                     this.pregnancyOutcome.set(data.outCome || null);
                     this.gestationalAge.set(""); // Will be updated by reaction to lmpChange or explicitly here
-                    // Trigger calc if LMP is present
-                    if (this.lmpDate.value) {
-                        this.calculateAndSetGestationalAge(this.lmpDate.value);
-                    }
+                    // Trigger calc if needed
+                    this.recalculateGestationalAge();
                     this.modeOfConception.set(data.conceptionMode || null);
 
                     logger.info(" Field values set:", {
@@ -378,11 +380,8 @@ export class CurrentPregnancyStore {
             this.pregnancyOutcome.value = this.pregnancyData!.outCome || null;
 
             // Recalculate GA
-            if (this.lmpDate.value) {
-                this.calculateAndSetGestationalAge(this.lmpDate.value);
-            } else {
-                this.gestationalAge.value = "";
-            }
+            // Recalculate GA
+            this.recalculateGestationalAge();
 
             this.modeOfConception.value = this.pregnancyData!.conceptionMode || null;
 
