@@ -12,7 +12,7 @@ import {
   RecentWeightChange,
   FollowUpOption
 } from "@/domain/common/models/gyanerecord";
-import { type MedicalHistoryDataPayload } from "../../gynac-medical-history-context";
+import { type MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
 export function generateFormFillingPrompt(activeDiagnoses: string[] = []): string {

@@ -1,3 +1,4 @@
+// Header component
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -36,7 +37,7 @@ import { usegyaneStore } from "./gynaecological-visit-form/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
-import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./gynac-medical-history-context";
+import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./utils/context/gynac-medical-history-context";
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
 

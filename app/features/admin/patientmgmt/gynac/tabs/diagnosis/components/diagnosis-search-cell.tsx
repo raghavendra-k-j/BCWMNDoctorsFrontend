@@ -3,7 +3,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
-import type { DiagnosisCondition } from "../../api/diagnosis-search-schema";
+import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
+
 
 interface DiagnosisSearchCellProps {
     value: string;

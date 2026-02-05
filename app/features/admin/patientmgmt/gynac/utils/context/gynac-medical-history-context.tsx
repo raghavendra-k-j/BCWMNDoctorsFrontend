@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { PrescriptionReq } from "./api/model-schema";
+import type { PrescriptionReq } from "../../api/model-schema";
 
 export type MedicalHistoryDataPayload = {
     medicalHistoryDataId: number;

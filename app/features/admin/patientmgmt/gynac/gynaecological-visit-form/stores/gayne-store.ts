@@ -5,10 +5,8 @@ import type { FieldState } from "@/ui/forms/field-state";
 import dayjs from "dayjs";
 import * as GynacValidators from "@/domain/validation/gynac-validations";
 import type { ExaminationReq, GynaecologyReq } from "../../api/model-schema";
-
 export class GynecologyStore {
     form = new FieldsController();
-
     //region Obstetric History Fields
     menstrualStatus!: FieldState<string | null>;
     menopauseAttainedYear!: FieldState<string>;
@@ -22,7 +20,6 @@ export class GynecologyStore {
     previousSmear!: FieldState<string>;
     menstrualCycles!: FieldState<string>;
     //endregion
-
     //region Menstrual Pattern Fields
     menstrualPattern!: FieldState<string | null>;
     menarcheAge!: FieldState<string>;
@@ -34,7 +31,6 @@ export class GynecologyStore {
     interMenstrualBleeding!: FieldState<string | null>;
     postCoitalBleeding!: FieldState<string | null>;
     //endregion
-
     //region Presenting Complaints Additional Fields
     micturition!: FieldState<string | null>;
     micturitionComments!: FieldState<string>;
@@ -244,7 +240,6 @@ export class GynecologyStore {
             }
         );
     }
-
     private setupBmiCalculation() {
         reaction(
             () => ({
@@ -279,7 +274,6 @@ export class GynecologyStore {
         }
     }
     //endregion
-
 
     //region API Payload Getters (Base)
     get examinationReqPayloadBase(): Omit<ExaminationReq, 'visitId' | 'visitType' | 'patientId'> {

@@ -16,11 +16,11 @@ type VisitListStoreProps = {
   sessionStore: SessionStore;
 };
 
-import { GynacService } from "./api/services";
+import { GynacService } from "./api/services/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
 
-import type { VisitItem } from "./visit-types";
-import { VisitStorage } from "./visit-storage";
+import { VisitStorage } from "./utils/storage/visit-storage";
+import type { VisitItem } from "./utils/types/visit-types";
 
 export type { VisitItem };
 export { VisitStorage };

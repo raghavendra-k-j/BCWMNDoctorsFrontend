@@ -1,8 +1,8 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { DiagnosisSearchResponseSchema, type DiagnosisCondition } from "./diagnosis-search-schema";
-import { getDiagnosisConditionsEndpoint } from "./gayne-endpoints";
+import { DiagnosisSearchResponseSchema, type DiagnosisCondition } from "../models/diagnosis-search-schema";
+import { getDiagnosisConditionsEndpoint } from "../endpoints/gayne-endpoints";
 
 export class DiagnosisService {
     static async searchConditions(applicable: string, type: string): Promise<ResEither<AppError, DiagnosisCondition[]>> {

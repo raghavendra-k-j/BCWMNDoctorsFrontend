@@ -5,10 +5,10 @@ import { RotateCw, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/doubleheaderwithexpand-collpase";
-import { usegyaneStore } from "../../gynaecological-visit-form/context";
-import { getReadOnlyColumns } from "./read-only-review-active";
+import { usegyaneStore } from "../../../gynaecological-visit-form/context";
+import { GynacService } from "../../../api/services/services";
 import { getActionColumns } from "./review-active-diagnosis-actions";
-import { GynacService } from "../../api/services";
+import { getReadOnlyColumns } from "./read-only-review-active";
 
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();

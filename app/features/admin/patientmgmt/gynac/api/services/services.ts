@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint } from "./gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -18,8 +18,8 @@ import {
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
     VisitItemSchema,
-} from "./model-schema";
-import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "./active-diagnosis-schema";
+} from "../model-schema";
+import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../models/active-diagnosis-schema";
 
 export class GynacService {
     static async getPatientDetails(patientId: string): Promise<ResEither<AppError, PatientDetails>> {

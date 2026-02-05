@@ -5,7 +5,7 @@ import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-rout
 import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
 import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
-import { GynacAddStore } from '../stores/store'
+import { GynacAddStore } from '../stores/gynac-add-store'
 import { GynacAddContext, usegyaneStore } from '../context'
 import type { VisitItem } from '../../store'
 import { useSessionStore } from '@/features/session/context'

@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { GynacAddStore } from "./stores/store";
+import type { GynacAddStore } from "./stores/gynac-add-store";
 
 export const GynacAddContext = createContext<GynacAddStore | null>(null);
 

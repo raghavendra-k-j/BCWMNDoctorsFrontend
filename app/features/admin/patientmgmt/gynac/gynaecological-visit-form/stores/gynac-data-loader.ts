@@ -1,7 +1,7 @@
 import { action, computed, observable, runInAction } from "mobx";
-import type { GynacAddStore } from "./store";
+import type { GynacAddStore } from "./gynac-add-store";
 import { DataState } from "@/ui/utils/data-state";
-import { GynacService } from "../../api/services";
+import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 export class GynacDataLoader {

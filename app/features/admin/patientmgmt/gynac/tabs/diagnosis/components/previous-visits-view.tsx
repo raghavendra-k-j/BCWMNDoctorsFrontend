@@ -1,9 +1,9 @@
 import { useState, useMemo } from "react";
 import { Triangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
-import { LastVisitView } from "./last-visit-view";
+import { LastVisitView } from "./last-visit-data-view";
 import { PreviousHistoryView } from "./previous-history-view";
-import { type DiagnosisRow } from "./diagnosisbadgehelpers";
+import { type DiagnosisRow } from "../utils/diagnosisbadgehelpers";
 
 interface PreviousVisitsViewProps {
     diagnoses: DiagnosisRow[]; // For Previous History (Left side)

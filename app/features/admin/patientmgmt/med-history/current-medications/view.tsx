@@ -8,7 +8,7 @@ import { AdminPageTitle } from "@/features/shared/components/admin-containers/ad
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { Pill } from "lucide-react";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
-import { useGynacMedicalHistorySave } from "../../gynac/gynac-medical-history-context";
+import { useGynacMedicalHistorySave } from "../../gynac/utils/context/gynac-medical-history-context";
 
 export default function CurrentMedicationsView() {
     const store = useMemo(() => new CurrentMedicationsStore(), []);

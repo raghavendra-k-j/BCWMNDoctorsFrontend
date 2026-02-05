@@ -1,15 +1,13 @@
 import { action, computed, observable } from "mobx";
-import type { GynacAddStore } from "./store";
-import type {
-    VisitHeaderReq,
-    ExaminationReq,
-    GynaecologyReq,
-    PrescriptionReq,
-    InvestigationReq,
-    DiagnosisReq,
-    DiagnosisFollowUpReq,
-    MedicalHistoryData
-} from "../../api/model-schema";
+import type { GynacAddStore } from "./gynac-add-store";
+import type { VisitHeaderReq } from "../../api/models/visit-header-req";
+import type { ExaminationReq } from "../../api/models/examination-req";
+import type { GynaecologyReq } from "../../api/models/gynaecology-req";
+import type { PrescriptionReq } from "../../api/models/prescription-req";
+import type { InvestigationReq } from "../../api/models/investigation-req";
+import type { DiagnosisReq } from "../../api/models/diagnosis-req";
+import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
+import type { MedicalHistoryData } from "../../api/models/medical-history-data";
 
 export class GynacPayloadBuilder {
     constructor(private store: GynacAddStore) { }

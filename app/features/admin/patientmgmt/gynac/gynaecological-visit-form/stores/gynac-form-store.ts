@@ -4,13 +4,12 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import dayjs from "dayjs";
 import * as GynacValidators from "@/domain/validation/gynac-validations";
-import {
-    VisitHeaderReqSchema,
-    GynaecologyReqSchema,
-    ExaminationReqSchema,
-    type VisitDetailsResponse
-} from "../../api/model-schema";
-import type { GynacAddStore } from "./store";
+
+import type { GynacAddStore } from "./gynac-add-store";
+import type { VisitDetailsResponse } from "../../api/models/visit-details-response";
+import { VisitHeaderReqSchema } from "../../api/models/visit-header-req";
+import { GynaecologyReqSchema } from "../../api/models/gynaecology-req";
+import { ExaminationReqSchema } from "../../api/models/examination-req";
 
 export class GynacFormStore {
     form = new FieldsController();
