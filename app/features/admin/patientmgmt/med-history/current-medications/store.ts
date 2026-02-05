@@ -1,4 +1,3 @@
-
 import { makeAutoObservable, runInAction } from "mobx";
 import type { PrescriptionData } from "../../gynac/presciption/prescription-store";
 import { PrescriptionStore } from "../../gynac/presciption/prescription-store";
@@ -6,39 +5,47 @@ import { CurrentMedicationService } from "./services";
 import { toast } from "sonner";
 import { DataState } from "@/ui/utils/data-state";
 import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from '@/core/utils/logger';
 
 export class CurrentMedicationsStore {
     prescriptionStore: PrescriptionStore;
     patientId: string = "";
+    visitId: number = 1;
+    visitType: string = 'ANC';
 
     constructor() {
         this.prescriptionStore = new PrescriptionStore();
         makeAutoObservable(this);
 
-        // Override methods on the instance to use our backend logic
         this.prescriptionStore.savePrescriptionModalData = this.savePrescriptionModalDataOverride.bind(this);
-  
     }
 
-    mount(patientId: string) {
+    mount(patientId: string, visitId: number = 1, visitType: string = 'ANC') {
         this.patientId = patientId;
+        this.visitId = visitId;
+        this.visitType = visitType;
+        
+        logger.info("[CurrentMedicationsStore] Mounting for patient:", {
+            patientId,
+            visitId,
+            visitType
+        });
+        
         this.loadFromBackend();
     }
 
     unmount() {
+        logger.info("[CurrentMedicationsStore] Unmounting");
         this.prescriptionStore.clearPrescriptions();
     }
 
-    // Custom Save Implementation
     async savePrescriptionModalDataOverride(editingIndex: number | null = null): Promise<boolean> {
-        // Use the store's validation logic
         if (!this.prescriptionStore.validatePrescriptionModalForm(editingIndex)) return false;
 
         runInAction(() => {
             this.prescriptionStore.prescriptionModalSaveState = DataState.loading();
         });
 
-        // Extract data from prescriptionStore fields
         const fields = this.prescriptionStore.prescriptionModalFields;
         const combinedDuration = (fields.durationValue?.value && fields.durationUnit?.value)
             ? `${fields.durationValue.value} ${fields.durationUnit.value}`
@@ -55,25 +62,45 @@ export class CurrentMedicationsStore {
 
         try {
             let result;
+            
             if (editingIndex !== null && editingIndex >= 0) {
                 const id = this.prescriptionStore.prescriptionsList[editingIndex].id;
+                
                 if (id) {
-                    result = await CurrentMedicationService.update(this.patientId, id, payload);
+                    logger.info("[CurrentMedicationsStore] Updating medication:", id);
+                    result = await CurrentMedicationService.update(
+                        this.patientId, 
+                        id, 
+                        payload,
+                        this.visitId,
+                        this.visitType
+                    );
                 } else {
-                    result = await CurrentMedicationService.create(this.patientId, payload);
+                    logger.info("[CurrentMedicationsStore] Creating new medication (from edit without ID)");
+                    result = await CurrentMedicationService.create(
+                        this.patientId, 
+                        payload,
+                        this.visitId,
+                        this.visitType
+                    );
                 }
             } else {
-                result = await CurrentMedicationService.create(this.patientId, payload);
+                logger.info("[CurrentMedicationsStore] Creating new medication");
+                result = await CurrentMedicationService.create(
+                    this.patientId, 
+                    payload,
+                    this.visitId,
+                    this.visitType
+                );
             }
 
             if (result.isData()) {
                 runInAction(() => {
-                    toast.success("Saved successfully");
+                    toast.success("Medication saved successfully");
                     this.prescriptionStore.prescriptionModalSaveState = DataState.data(undefined);
                 });
-                // Reload list 
+                
                 await this.loadFromBackend();
-
                 this.prescriptionStore.resetPrescriptionModalFields();
                 return true;
             } else {
@@ -82,19 +109,30 @@ export class CurrentMedicationsStore {
 
         } catch (e) {
             const appError = toAppError(e);
+            logger.error("[CurrentMedicationsStore] Save failed:", appError.message);
+            
             runInAction(() => {
                 this.prescriptionStore.prescriptionModalSaveState = DataState.error(appError);
             });
-            toast.error("Failed to save");
+            toast.error("Failed to save medication");
             return false;
         }
     }
 
- 
-
     async loadFromBackend() {
-        if (!this.patientId) return;
-        const result = await CurrentMedicationService.getAll(this.patientId);
+        if (!this.patientId) {
+            logger.warn("[CurrentMedicationsStore] Cannot load: invalid patientId");
+            return;
+        }
+        
+        logger.info("[CurrentMedicationsStore] Loading medications for patient:", this.patientId);
+        
+        const result = await CurrentMedicationService.getAll(
+            this.patientId,
+            this.visitId,
+            this.visitType
+        );
+        
         if (result.isData()) {
             const list = result.getData();
             const data: PrescriptionData[] = list.map(m => ({
@@ -106,8 +144,11 @@ export class CurrentMedicationsStore {
                 duration: m.duration,
                 instructions: m.instructions
             }));
+            
+            logger.info("[CurrentMedicationsStore] Loaded medications:", data.length);
             this.prescriptionStore.loadPrescriptions(data);
+        } else {
+            logger.error("[CurrentMedicationsStore] Failed to load medications:", result.getError().message);
         }
     }
 }
-

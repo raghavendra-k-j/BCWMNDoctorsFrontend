@@ -1,247 +1,273 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
+import { logger } from '@/core/utils/logger';
 import type { CurrentMedication } from "./model";
 
-// ✅ Backend expects this structure based on swagger
-interface MedicalHistoryDataPayload {
-    medicalHistoryDataId: number;
-    facilityId: number;
-    branchId: number;
-    patientId: string;
-    visitId: number;
-    visitType: string;
-    pregnancyNumber?: number;
-    medicalHistoryMasterId: number;
-    category: string;
-    name: string;
-    meddSelectedOption: string;
-    meddSince: string;
-    meddIsRisk: boolean;
-    meddNotes: string;
-    meddPlanOfManagement: string;
-    meddComments: string;
-    prescriptionReqList: PrescriptionRequest[];
-}
-
+// ✅ Request structure (what we SEND to backend)
 interface PrescriptionRequest {
-    id?: number;
-    patientId: string;
+    presscriptionId?: number;  // ✅ For UPDATE (with existing ID)
+    patientid: string;
     branchId: number;
-    doctorId?: number;
+    doctorId: number;
     visitId: number;
     visitType: string;
-    noteId?: number;
-    isCurrentMedication: boolean;
-    visitDate?: string;
-    medName: string;
-    dose: string;
-    frequency: string;
-    duration: string;
-    instructions: string;
-    url?: string;
-    medIntakeTiming: string;
-}
-
-// ✅ Backend response structure (actual format)
-interface BackendResponse {
-    medicalHistoryDataDetailsList: any[];
-    prescriptionDetailsDTOList: PrescriptionDTO[];
-}
-
-interface PrescriptionDTO {
-    presscriptionId: number;
-    branchId: number;
-    doctorId?: number;
-    patientId: string;
-    visitId: number;
-    visitType?: string;
-    noteId?: number;
+    noteId: number;
     isCurrentMedication: boolean;
     medName: string;
     dose: string;
     frequency: string;
     duration: string;
     instructions: string;
-    url?: string;
+    url: string;
     meanTime: string;  // ✅ Backend uses "meanTime" not "medIntakeTiming"
 }
 
-export class CurrentMedicationService {
-    private static readonly BASE_URL = "/dev/api/patient/medicalhistorydata";
-    
-    static async getAll(patientId: string): Promise<ResEither<AppError, CurrentMedication[]>> {
-        try {
-            // ✅ FIXED: Backend doesn't support GET, use POST with query payload
-            const payload: MedicalHistoryDataPayload[] = [{
-                medicalHistoryDataId: 0,
-                facilityId: 1,
-                branchId: 1,
-                patientId: patientId,
-                visitId: 1,
-                visitType: "Current",
-                pregnancyNumber: 0,
-                medicalHistoryMasterId: 0,
-                category: "CURRENTMEDICATION",
-                name: "Current Medications",
-                meddSelectedOption: "",
-                meddSince: "",
-                meddIsRisk: false,
-                meddNotes: "",
-                meddPlanOfManagement: "",
-                meddComments: "",
-                prescriptionReqList: []  // Empty list for fetching
-            }];
+// ✅ Response structure (what backend RETURNS) - matches your screenshot
+interface PrescriptionResponse {
+    presscriptionId: number;  // ✅ Note the spelling
+    branchId: number;
+    doctorId: number;
+    patientid: string;
+    visitId: number;
+    visitType: string;
+    noteId: number;
+    isCurrentMedication: boolean;
+    medName: string;
+    dose: string;
+    frequency: string;
+    duration: string;
+    instructions: string;
+    url: string;
+    meanTime: string;  // ✅ Backend uses "meanTime"
+}
 
-            const response = await api.client.post(this.BASE_URL, payload);
+export class CurrentMedicationService {
+    
+    // ✅ GET - Fetch all current medications
+    static async getAll(
+        patientId: string,
+        visitId: number = 1,
+        visitType: string = 'ANC'
+    ): Promise<ResEither<AppError, CurrentMedication[]>> {
+        try {
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
-            const data = response.data;
+            logger.debug('[CurrentMedicationService] Fetching medications from:', url);
             
-            // ✅ Handle the actual response structure
-            if (data.prescriptionDetailsDTOList && Array.isArray(data.prescriptionDetailsDTOList)) {
-                const medications: CurrentMedication[] = data.prescriptionDetailsDTOList
-                    .filter((p: PrescriptionDTO) => p.isCurrentMedication)
-                    .map((prescription: PrescriptionDTO) => ({
-                        id: prescription.presscriptionId,
-                        patientId: prescription.patientId,
-                        medicineName: prescription.medName || "",
-                        dose: prescription.dose || "",
-                        medIntakeTiming: prescription.meanTime || "",
-                        frequency: prescription.frequency || "",
-                        duration: prescription.duration || "",
-                        instructions: prescription.instructions || ""
-                    }));
-                
-                return ResEither.data(medications);
+            const response = await api.client.get(url);
+            
+            logger.debug('[CurrentMedicationService] Raw response:', response.data);
+            
+            // ✅ Response is an array of prescriptions
+            const prescriptionList: PrescriptionResponse[] = Array.isArray(response.data) 
+                ? response.data 
+                : [];
+            
+            // ✅ Filter only current medications
+            const medications: CurrentMedication[] = prescriptionList
+                .filter((p: PrescriptionResponse) => p.isCurrentMedication === true)
+                .map((prescription: PrescriptionResponse) => ({
+                    id: prescription.presscriptionId,  // ✅ Correct field name
+                    patientId: prescription.patientid,
+                    medicineName: prescription.medName || "",
+                    dose: prescription.dose || "",
+                    medIntakeTiming: prescription.meanTime || "",  // ✅ meanTime → medIntakeTiming
+                    frequency: prescription.frequency || "",
+                    duration: prescription.duration || "",
+                    instructions: prescription.instructions || ""
+                }));
+            
+            logger.info('[CurrentMedicationService] Loaded current medications:', medications.length);
+            return ResEither.data(medications);
+            
+        } catch (e: any) {
+            if (e.response?.status === 404) {
+                logger.info('[CurrentMedicationService] No data found for patient:', patientId);
+                return ResEither.data([]);
             }
             
-            return ResEither.data([]);
-        } catch (e) {
+            if (e.response?.status === 401 || e.response?.status === 403) {
+                logger.warn('[CurrentMedicationService] Authorization error for patient:', patientId);
+                return ResEither.data([]);
+            }
+            
+            logger.error('[CurrentMedicationService] Failed to fetch medications:', {
+                patientId,
+                message: e.message,
+                response: e.response?.data
+            });
             return ResEither.error(AppError.fromAny(e));
         }
     }
 
+    // ✅ CREATE - Add new current medication
     static async create(
         patientId: string, 
-        data: Omit<CurrentMedication, "id" | "patientId">
+        data: Omit<CurrentMedication, "id" | "patientId">,
+        visitId: number = 1,
+        visitType: string = 'ANC'
     ): Promise<ResEither<AppError, CurrentMedication>> {
         try {
-            const payload: MedicalHistoryDataPayload[] = [{
-                medicalHistoryDataId: 0,
-                facilityId: 1,
+            const url = '/dev/api/patient/medicalhistorydata/currentmedication';
+            
+            // ✅ Direct prescription payload matching backend structure
+            const payload: PrescriptionRequest[] = [{
+                presscriptionId: 0,  // ✅ 0 for new record
+                patientid: patientId,  // ✅ lowercase 'id'
                 branchId: 1,
-                patientId: patientId,
-                visitId: 1,
-                visitType: "Current",
-                pregnancyNumber: 0,
-                medicalHistoryMasterId: 0,
-                category: "CURRENTMEDICATION",
-                name: "Current Medications",
-                meddSelectedOption: "",
-                meddSince: "",
-                meddIsRisk: false,
-                meddNotes: "",
-                meddPlanOfManagement: "",
-                meddComments: "",
-                prescriptionReqList: [{
-                    patientId: patientId,
-                    branchId: 1,
-                    visitId: 1,
-                    visitType: "Current",
-                    isCurrentMedication: true,
-                    medName: data.medicineName,
-                    dose: data.dose,
-                    frequency: data.frequency || "",
-                    duration: data.duration || "",
-                    instructions: data.instructions || "",
-                    medIntakeTiming: data.medIntakeTiming || ""
-                }]
+                doctorId: 0,
+                visitId: visitId,
+                visitType: visitType,
+                noteId: 0,
+                isCurrentMedication: true,  // ✅ CRITICAL
+                medName: data.medicineName,
+                dose: data.dose,
+                frequency: data.frequency || "",
+                duration: data.duration || "",
+                instructions: data.instructions || "",
+                url: "",
+                meanTime: data.medIntakeTiming || ""  // ✅ medIntakeTiming → meanTime
             }];
 
-            const response = await api.client.post(this.BASE_URL, payload);
+            logger.info('[CurrentMedicationService] Creating medication:', {
+                url,
+                visitType,
+                medicineName: data.medicineName,
+                payload
+            });
+
+            const response = await api.client.post(url, payload);
             
-            // ✅ Handle actual backend response structure
-            const responseData = response.data as BackendResponse;
-            if (responseData.prescriptionDetailsDTOList && responseData.prescriptionDetailsDTOList.length > 0) {
-                const prescription = responseData.prescriptionDetailsDTOList[0];
+            logger.debug('[CurrentMedicationService] Create response:', response.data);
+            
+            // ✅ Response is an array
+            const responseList: PrescriptionResponse[] = Array.isArray(response.data) 
+                ? response.data 
+                : [];
+            
+            if (responseList.length > 0) {
+                const prescription = responseList[0];
+                
+                logger.info('[CurrentMedicationService] Medication created successfully, id:', prescription.presscriptionId);
+                
                 return ResEither.data({
-                    id: prescription.presscriptionId,
-                    patientId: prescription.patientId,
+                    id: prescription.presscriptionId,  // ✅ Correct field name
+                    patientId: prescription.patientid,
                     medicineName: prescription.medName,
                     dose: prescription.dose,
-                    medIntakeTiming: prescription.meanTime || "",
+                    medIntakeTiming: prescription.meanTime || "",  // ✅ meanTime → medIntakeTiming
                     frequency: prescription.frequency || "",
                     duration: prescription.duration || "",
                     instructions: prescription.instructions || ""
                 });
             }
             
-            throw new Error("Failed to extract created medication from response");
-        } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            throw new Error("No medication returned in response");
+            
+        } catch (e: any) {
+            logger.error('[CurrentMedicationService] Create failed:', {
+                message: e.message,
+                response: e.response?.data,
+                status: e.response?.status
+            });
+            
+            let errorMessage = 'Failed to create medication';
+            if (e.response?.data?.exceptionMessage) {
+                errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
+            } else if (e.response?.data?.detail) {
+                errorMessage = e.response.data.detail;
+            } else if (e.response?.data?.message) {
+                errorMessage = e.response.data.message;
+            }
+            
+            return ResEither.error(new AppError(errorMessage, e.response?.status));
         }
     }
 
+    // ✅ UPDATE - Update existing current medication
     static async update(
         patientId: string, 
         id: number, 
-        data: Partial<CurrentMedication>
+        data: Partial<CurrentMedication>,
+        visitId: number = 1,
+        visitType: string = 'ANC'
     ): Promise<ResEither<AppError, CurrentMedication>> {
         try {
-            const payload: MedicalHistoryDataPayload[] = [{
-                medicalHistoryDataId: 0,
-                facilityId: 1,
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            
+            // ✅ Direct prescription payload with existing ID
+            const payload: PrescriptionRequest[] = [{
+                presscriptionId: id,  // ✅ Existing ID for update
+                patientid: patientId,  // ✅ lowercase 'id'
                 branchId: 1,
-                patientId: patientId,
-                visitId: 1,
-                visitType: "Current",
-                pregnancyNumber: 0,
-                medicalHistoryMasterId: 0,
-                category: "CURRENTMEDICATION",
-                name: "Current Medications",
-                meddSelectedOption: "",
-                meddSince: "",
-                meddIsRisk: false,
-                meddNotes: "",
-                meddPlanOfManagement: "",
-                meddComments: "",
-                prescriptionReqList: [{
-                    id: id,
-                    patientId: patientId,
-                    branchId: 1,
-                    visitId: 1,
-                    visitType: "Current",
-                    isCurrentMedication: true,
-                    medName: data.medicineName || "",
-                    dose: data.dose || "",
-                    frequency: data.frequency || "",
-                    duration: data.duration || "",
-                    instructions: data.instructions || "",
-                    medIntakeTiming: data.medIntakeTiming || ""
-                }]
+                doctorId: 0,
+                visitId: visitId,
+                visitType: visitType,
+                noteId: 0,
+                isCurrentMedication: true,  // ✅ CRITICAL
+                medName: data.medicineName || "",
+                dose: data.dose || "",
+                frequency: data.frequency || "",
+                duration: data.duration || "",
+                instructions: data.instructions || "",
+                url: "",
+                meanTime: data.medIntakeTiming || ""  // ✅ medIntakeTiming → meanTime
             }];
 
-            const response = await api.client.post(this.BASE_URL, payload);
+            logger.info('[CurrentMedicationService] Updating medication:', {
+                url,
+                visitType,
+                id,
+                medicineName: data.medicineName,
+                payload
+            });
+
+            const response = await api.client.post(url, payload);
             
-            // ✅ Handle actual backend response structure
-            const responseData = response.data as BackendResponse;
-            if (responseData.prescriptionDetailsDTOList && responseData.prescriptionDetailsDTOList.length > 0) {
-                const prescription = responseData.prescriptionDetailsDTOList[0];
+            logger.debug('[CurrentMedicationService] Update response:', response.data);
+            
+            // ✅ Response is an array
+            const responseList: PrescriptionResponse[] = Array.isArray(response.data) 
+                ? response.data 
+                : [];
+            
+            if (responseList.length > 0) {
+                const prescription = responseList[0];
+                
+                logger.info('[CurrentMedicationService] Medication updated successfully, id:', prescription.presscriptionId);
+                
                 return ResEither.data({
-                    id: prescription.presscriptionId,
-                    patientId: prescription.patientId,
+                    id: prescription.presscriptionId,  // ✅ Correct field name
+                    patientId: prescription.patientid,
                     medicineName: prescription.medName,
                     dose: prescription.dose,
-                    medIntakeTiming: prescription.meanTime || "",
+                    medIntakeTiming: prescription.meanTime || "",  // ✅ meanTime → medIntakeTiming
                     frequency: prescription.frequency || "",
                     duration: prescription.duration || "",
                     instructions: prescription.instructions || ""
                 });
             }
             
-            throw new Error("Failed to extract updated medication from response");
-        } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            throw new Error("No medication returned in response");
+            
+        } catch (e: any) {
+            logger.error('[CurrentMedicationService] Update failed:', {
+                message: e.message,
+                response: e.response?.data,
+                status: e.response?.status
+            });
+            
+            let errorMessage = 'Failed to update medication';
+            if (e.response?.data?.exceptionMessage) {
+                errorMessage = 'Database error: ' + e.response.data.exceptionMessage;
+            } else if (e.response?.data?.detail) {
+                errorMessage = e.response.data.detail;
+            } else if (e.response?.data?.message) {
+                errorMessage = e.response.data.message;
+            }
+            
+            return ResEither.error(new AppError(errorMessage, e.response?.status));
         }
     }
 }
