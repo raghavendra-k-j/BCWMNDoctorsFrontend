@@ -16,11 +16,11 @@ type VisitListStoreProps = {
   sessionStore: SessionStore;
 };
 
-import { GynacService } from "./api/services";
+import { GynacService } from "./api/services/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
 
-import type { VisitItem } from "./dummy-data";
-import { VisitStorage } from "./visit-storage";
+import { VisitStorage } from "./utils/storage/visit-storage";
+import type { VisitItem } from "./utils/types/visit-types";
 
 export type { VisitItem };
 export { VisitStorage };
@@ -388,11 +388,11 @@ export class VisitListStore {
 
       const response = result.getData();
 
-      this.totalElements = response.totalElements;
+      this.totalElements = response.length;
 
-      const data: VisitItem[] = response.content.map(apiItem => ({
+      const data: VisitItem[] = response.map(apiItem => ({
         id: apiItem.visitId,
-        visit_type: apiItem.visitCategory || "Gynae Checkup",
+        visit_type: apiItem.visitType || "Gynae Checkup",
         visit_date: apiItem.visitDate,
         weight: apiItem.weight || 0,
         bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "N/A",
@@ -401,6 +401,10 @@ export class VisitListStore {
         follow_up_date: apiItem.followUpDate || undefined,
         visit_time: "00:00",
         risks: "None",
+        labs: apiItem.labs || [],
+        scans: apiItem.scans || [],
+        consultation_mode: apiItem.consultationMode || undefined,
+        visit_category: apiItem.visitCategory || undefined,
       } as VisitItem));
 
       runInAction(() => {

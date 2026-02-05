@@ -12,12 +12,21 @@ import {
   RecentWeightChange,
   FollowUpOption
 } from "@/domain/common/models/gyanerecord";
+import { type MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
-export function generateFormFillingPrompt(): string {
-  return `You are a medical transcription assistant. Listen to the doctor's dictation and extract structured data to fill a gynecology patient form.
+export function generateFormFillingPrompt(activeDiagnoses: string[] = []): string {
+  const diagnosisContext = activeDiagnoses.length > 0
+    ? `\n**Existing Active Diagnoses for this patient:**\n${activeDiagnoses.map(name => `- ${name}`).join('\n')}\n`
+    : "";
 
-Return ONLY a valid JSON object with the fields that were mentioned. Do not include fields that were not mentioned.
+  return `You are a medical transcription assistant. Listen to the doctor's dictation and extract structured data to fill a gynecology patient form.
+${diagnosisContext}
+Return ONLY a valid JSON object with the fields that were mentioned. 
+CRITICAL: 
+1. Use "reviewActiveDiagnoses" ONLY for updating the existing diagnoses listed above.
+2. Use "newDiagnosesCapture" ONLY for capturing NEW diagnoses from this visit that are NOT in the list above.
+Do not include fields that were not mentioned.
 
 Available form fields and their valid values:
 
@@ -28,7 +37,6 @@ Available form fields and their valid values:
 - seenBy: string (doctor's name)
 - visitCategory: one of ["Normal", "Emergency", "Follow-up"]
 - branch: string (branch name)
-
 **Present Complaint:**
 - complaints: string (free text description)
 - doctorPrivateNotes: string (private notes not visible to patient)
@@ -36,6 +44,7 @@ Available form fields and their valid values:
 **Physical Examination:**
 - height: string (in cm)
 - weight: string (in kg)
+- bmi: string (Body Mass Index)
 - pulse: string (/min)
 - bpSystolic: string
 - bpDiastolic: string
@@ -84,18 +93,48 @@ Available form fields and their valid values:
 - recentWeightChange: one of [${RecentWeightChange.values.map(o => `"${o.value}"`).join(', ')}]
 - recentWeightChangeComments: string
 
-**Diagnosis:**
-- diagnoses: array of objects with the following fields:
+**Active Diagnosis Review:**
+- reviewActiveDiagnoses: array of objects to update EXISTING active diagnoses (lookup by diagnosis name). 
+  Only use this for diagnoses already present in the "Existing Active Diagnoses" list above.
+  - diagnosis: string (MANDATORY: Name of the existing diagnosis to update)
+  - action: one of ["Maintain Active", "Resolved", or "Ruled-Out"]
+  - newStatus: one of ["CLINICAL", "CONFIRMED"]
+  - newPlan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
+  - newNotes: string (Update Advice/Notes)
+
+**New Diagnoses Capture:**
+- newDiagnosesCapture: array of objects with the following fields:
   - diagnosis: string (Diagnosis Search/Name)
   - icd: string (ICD Code)
-  - status: one of ["CLINICAL", "CONFIRMED"] (Origin)
-  - Treatment/plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
-  - advice: string (Advice/Notes for this diagnosis)
+  - status: one of ["CLINICAL", "CONFIRMED"]
+  - plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
+  - notes: string (Advice/Notes for this diagnosis)
 
 **Investigations:**
 - labTest: string (lab tests ordered)
 - scans: string (scans or imaging ordered)
 - remarks: string (remarks or advice/summary)
+
+**Clinical Assessment:**
+- impression: string (clinical impression/diagnosis summary)
+- risks: string (identified risks)
+- doctorNotes: string (general clinical notes)
+
+**Prescriptions:**
+- prescriptions: array of objects with the following fields:
+  - medName: string (Name of medicine)
+  - dose: string (e.g., "500mg", "1 tab")
+  - medIntakeTiming: one of ["Empty Stomach", "After Food", "Before food"]
+  - frequency: one of ["1-1-1", "1-0-1", "1-1-0", "0-0-1", "1-0-0", "SOS", "Stat"]
+  - duration: string (e.g., "5 days", "1 week")
+  - instructions: string (special instructions)
+
+**Medical History:**
+- medicalHistory: array of objects to add to patient history:
+  - category: one of ["Past History", "Surgical History", "Family History", "Personal History", "Drug Allergies"]
+  - name: string (The condition or procedure, e.g., "Appendicectomy")
+  - notes: string (Additional details)
+  - dateOccurred: string (Approximate date or year)
 
 **Follow-up Details:**
 - followUpOption: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
@@ -105,9 +144,51 @@ Available form fields and their valid values:
 - instructionsForNextVisit: string
 
 Example response:
-{"complaints": "Patient presents with irregular periods for 3 months", "menstrualPattern": "irregular", "flow": "heavy", "painWithPeriods": "moderate"}
+{ "complaints": "Heavy flow", "newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery"}], "prescriptions": [{ "medName": "Tranexamic Acid", "dose": "500mg", "frequency": "1-1-1", "duration": "5 days" }] }
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
+}
+
+/**
+ * Generate a simplified prompt specifically for capturing new diagnoses in the current encounter.
+ */
+export function generateNewDiagnosisPrompt(): string {
+  return `You are a medical assistant extracting NEW diagnoses capture from a doctor's dictation.
+Extract the following fields for each diagnosis mentioned:
+- diagnosis: string (Name of the diagnosis)
+- icd: string (ICD-10 code if mentioned)
+- status: one of ["CLINICAL", "CONFIRMED"] (Origin, default to CLINICAL)
+- plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"] (Treatment Plan)
+- notes: string (Advice or notes)
+
+Return ONLY a valid JSON object with a "newDiagnosesCapture" array.
+Example: {"newDiagnosesCapture": [{"diagnosis": "Fibroids", "status": "CLINICAL", "plan": "Surgery", "notes": "Book for myomectomy"}]}
+`;
+}
+
+/**
+ * Generate a specialized prompt for reviewing existing active diagnoses.
+ */
+export function generateReviewActiveDiagnosisPrompt(activeDiagnoses: string[] = []): string {
+  const diagnosisList = activeDiagnoses.length > 0
+    ? activeDiagnoses.map(name => `- ${name}`).join('\n')
+    : "No active diagnoses recorded.";
+
+  return `You are a medical assistant reviewing the patient's existing active diagnoses.
+Existing Active Diagnoses for this patient:
+${diagnosisList}
+
+Extract updates for these EXISTING diagnoses from the doctor's speech.
+Fields for each review:
+- diagnosis: string (MANDATORY: Name of the existing diagnosis to update)
+- action: one of ["Maintain Active", "Resolved", or "Ruled-Out"]
+- newStatus: one of ["CLINICAL", "CONFIRMED"]
+- newPlan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
+- newNotes: string (Advice or advice for this diagnosis)
+
+Return ONLY a JSON object with a "reviewActiveDiagnoses" array.
+Example: {"reviewActiveDiagnoses": [{"diagnosis": "${activeDiagnoses[0] || 'Diagnosis'}", "action": "Resolved", "newNotes": "Condition cleared"}]}
+`;
 }
 
 // Exported interface for voice transcription field values
@@ -159,6 +240,15 @@ export interface GynacFormFieldValues {
   cervix?: string;
   uterus?: string;
   adnexa?: string;
+  newDiagnosesCapture?: {
+    diagnosis: string;
+    icd?: string;
+    status?: string;
+    plan?: string;
+    "Treatment/plan"?: string;
+    advice?: string;
+    notes?: string;
+  }[];
   diagnoses?: {
     diagnosis: string;
     icd?: string;
@@ -168,9 +258,33 @@ export interface GynacFormFieldValues {
     advice?: string;
     notes?: string;
   }[];
+  reviewActiveDiagnoses?: {
+    diagnosis: string;
+    action?: string;
+    newStatus?: string;
+    newPlan?: string;
+    newNotes?: string;
+  }[];
   labTest?: string;
   scans?: string;
   remarks?: string;
+  impression?: string;
+  risks?: string;
+  doctorNotes?: string;
+  prescriptions?: {
+    medName: string;
+    dose?: string;
+    medIntakeTiming?: string;
+    frequency?: string;
+    duration?: string;
+    instructions?: string;
+  }[];
+  medicalHistory?: {
+    category: string;
+    name: string;
+    notes?: string;
+    dateOccurred?: string;
+  }[];
   followUpOption?: string;
   numberOfDays?: string;
   followUpDate?: string;
@@ -189,18 +303,112 @@ export function generateActiveDiagnosisReviewPrompt(diagnosisName: string): stri
   return `You are a medical assistant helping to review an active diagnosis: "${diagnosisName}".
 Listen to the doctor's decision and extract:
 1. Action: "Maintain Active", "Resolved", or "Ruled-Out".
-2. New Origin/Status: "CLINICAL" or "CONFIRMED".
+2. New Origin / Status: "CLINICAL" or "CONFIRMED".
 3. New Plan: "Medical", "Surgery", "Mirena", "Conservative", "Referral".
-4. New Advice/Notes: Free text.
+4. New Advice / Notes: Free text.
 
 Return JSON only:
 {
   "action": "...",
-  "newStatus": "...",
-  "newPlan": "...",
-  "newNotes": "..."
+    "newStatus": "...",
+      "newPlan": "...",
+        "newNotes": "..."
 }
 `;
+}
+
+export function generateBulkActiveDiagnosisReviewPrompt(diagnosisNames: string[]): string {
+  return `You are a medical assistant helping to review multiple active diagnoses:
+${diagnosisNames.map(name => `- ${name}`).join('\n')}
+
+Listen to the doctor's decisions and extract reviews for each. 
+
+Return ONLY a JSON object mapping diagnosis names to their review details.
+Only include the diagnoses mentioned by the doctor.
+
+Valid values for each detail:
+  - action: "Maintain Active", "Resolved", or "Ruled-Out"
+    - newStatus: "CLINICAL" or "CONFIRMED"
+      - newPlan: "Medical", "Surgery", "Mirena", "Conservative", "Referral"
+        - newNotes: string(Free text)
+
+Example response:
+{
+  "${diagnosisNames[0] || 'Diagnosis Name'}": {
+    "action": "Resolved",
+      "newStatus": "CONFIRMED",
+        "newPlan": "Medical",
+          "newNotes": "Patient responded well to treatment"
+  }
+}
+`;
+}
+
+/**
+ * Applies structured transcription data to an active diagnosis row.
+ */
+export function applyActiveDiagnosisReviewData(store: any, rowId: string, data: ActiveDiagnosisReviewValues) {
+  if (data.action) store.updateActiveDiagnosisRow(rowId, 'action', data.action);
+  if (data.newStatus) store.updateActiveDiagnosisRow(rowId, 'newStatus', data.newStatus.toUpperCase() === 'CONFIRMED' ? 'CONFIRMED' : 'CLINICAL');
+  if (data.newPlan) store.updateActiveDiagnosisRow(rowId, 'newPlan', data.newPlan);
+  if (data.newNotes) store.updateActiveDiagnosisRow(rowId, 'newNotes', data.newNotes);
+}
+
+/**
+ * Common handler for RecordButton results in Bulk Active Diagnosis Review.
+ */
+export function handleBulkActiveDiagnosisReviewResult(result: any, store: any) {
+  const text = result.data._text?.trim();
+  if (!text) return;
+
+  try {
+    let jsonStr = text;
+    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) {
+      jsonStr = jsonMatch[1].trim();
+    }
+
+    const data: Record<string, ActiveDiagnosisReviewValues> = JSON.parse(jsonStr);
+
+    // Iterate through all rows in store and apply data if diagnosis name matches
+    store.activeDiagnoses.forEach((row: any) => {
+      const review = data[row.diagnosis] || data[row.diagnosisName];
+      if (review) {
+        applyActiveDiagnosisReviewData(store, row.id, review);
+      }
+    });
+
+    console.log("Bulk active diagnosis review updated from voice:", data);
+  } catch (e) {
+    console.warn("Could not parse as JSON for bulk review", e);
+  }
+}
+
+/**
+ * Common handler for RecordButton results in Active Diagnosis Review.
+ */
+export function handleActiveDiagnosisReviewResult(result: any, store: any, rowId: string) {
+  const text = result.data._text?.trim();
+  if (!text) return;
+
+  try {
+    let jsonStr = text;
+    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) {
+      jsonStr = jsonMatch[1].trim();
+    }
+
+    const data: ActiveDiagnosisReviewValues = JSON.parse(jsonStr);
+    applyActiveDiagnosisReviewData(store, rowId, data);
+    console.log("Active diagnosis review updated from voice:", data);
+  } catch (e) {
+    console.warn("Could not parse as JSON, adding as notes:", e);
+    const row = store.activeDiagnoses.find((r: any) => r.id === rowId);
+    if (row) {
+      const current = row.newNotes || "";
+      store.updateActiveDiagnosisRow(rowId, 'newNotes', current + (current ? " " : "") + text);
+    }
+  }
 }
 
 /**
@@ -286,9 +494,10 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.adnexa) store.adnexa.set(data.adnexa);
 
 
-  // Diagnosis
-  if (data.diagnoses && Array.isArray(data.diagnoses)) {
-    data.diagnoses.forEach((d) => {
+  // Diagnosis (Capture New)
+  const newDiagnoses = data.newDiagnosesCapture || data.diagnoses;
+  if (newDiagnoses && Array.isArray(newDiagnoses)) {
+    newDiagnoses.forEach((d) => {
       let targetRow = null;
       // Check if the last row is empty (has no diagnosis name) to reuse it
       const lastRow = store.diagnosisRows.length > 0 ? store.diagnosisRows[store.diagnosisRows.length - 1] : null;
@@ -321,6 +530,85 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.scans) store.scans.set(data.scans);
   if (data.remarks) store.advice.set(data.remarks);
 
+  // Active Diagnosis Review (Updates existing)
+  if (data.reviewActiveDiagnoses && Array.isArray(data.reviewActiveDiagnoses)) {
+    data.reviewActiveDiagnoses.forEach((review) => {
+      // Find the row in activeDiagnoses by diagnosis name
+      const row = store.diagnosisStore?.activeDiagnoses?.find((r: any) =>
+        r.diagnosis?.toLowerCase() === review.diagnosis?.toLowerCase() ||
+        r.diagnosisName?.toLowerCase() === review.diagnosis?.toLowerCase()
+      );
+
+      if (row) {
+        if (review.action) store.updateActiveDiagnosisRow(row.id, 'action', review.action);
+        if (review.newStatus) store.updateActiveDiagnosisRow(row.id, 'newStatus', review.newStatus.toUpperCase() === 'CONFIRMED' ? 'CONFIRMED' : 'CLINICAL');
+        if (review.newPlan) store.updateActiveDiagnosisRow(row.id, 'newPlan', review.newPlan);
+        if (review.newNotes) store.updateActiveDiagnosisRow(row.id, 'newNotes', review.newNotes);
+      }
+    });
+  }
+
+  // Clinical Assessment
+  if (data.impression) store.formStore.impression.set(data.impression);
+  if (data.risks) store.formStore.risks.set(data.risks);
+  if (data.doctorNotes) store.formStore.doctorNotes.set(data.doctorNotes);
+
+  // Prescriptions
+  if (data.prescriptions && Array.isArray(data.prescriptions)) {
+    data.prescriptions.forEach((p) => {
+      // Avoid duplicates if same medicine name
+      const exists = store.prescriptionStore.prescriptionsList.some(
+        (existing: any) => existing.medicineName.value.toLowerCase() === p.medName.toLowerCase()
+      );
+
+      if (!exists) {
+        // Create a new prescription row and add it to the list
+        // Note: We use the store's existing field creation logic via savePrescriptionModalData 
+        // but here we can just push if we want to bypass the modal state
+        // To be safe and reuse validation/formatting, we set modal fields and save
+        store.prescriptionStore.resetPrescriptionModalFields();
+        if (p.medName) store.prescriptionStore.prescriptionModalFields.medicineName.set(p.medName);
+        if (p.dose) store.prescriptionStore.prescriptionModalFields.dose.set(p.dose);
+        if (p.medIntakeTiming) store.prescriptionStore.prescriptionModalFields.medIntakeTiming.set(p.medIntakeTiming);
+        if (p.frequency) store.prescriptionStore.prescriptionModalFields.frequency.set(p.frequency);
+        if (p.duration) {
+          store.prescriptionStore.prescriptionModalFields.duration.set(p.duration);
+          // Also try to split for the UI
+          const match = p.duration.match(/^(\d+)\s*(.*)$/);
+          if (match) {
+            store.prescriptionStore.prescriptionModalFields.durationValue.set(match[1]);
+            store.prescriptionStore.prescriptionModalFields.durationUnit.set(match[2].trim() || "days");
+          }
+        }
+        if (p.instructions) store.prescriptionStore.prescriptionModalFields.instructions.set(p.instructions);
+
+        // Save to the list
+        store.prescriptionStore.savePrescriptionModalData();
+      }
+    });
+  }
+
+  // Medical History
+  if (data.medicalHistory && Array.isArray(data.medicalHistory)) {
+    const historyData: MedicalHistoryDataPayload[] = data.medicalHistory.map(h => ({
+      medicalHistoryDataId: 0,
+      facilityId: 0,
+      branchId: 0,
+      patientId: store.currentPatientId || "",
+      visitId: store.currentVisitId || 0,
+      visitType: "GYNAE",
+      pregnancyNo: 0,
+      medicalHistoryMasterId: 0,
+      category: h.category,
+      name: h.name,
+      meddSelectedOption: "yes", // Default to yes if dictating
+      meddIsRisk: false,
+      meddSince: h.dateOccurred,
+      meddNotes: h.notes
+    }));
+    store.setMedicalHistoryData(historyData);
+  }
+
   // Follow-up Details
   if (data.followUpOption) store.followUpOption.set(data.followUpOption);
   if (data.numberOfDays) store.numberOfDays.set(data.numberOfDays);
@@ -328,6 +616,8 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
     const fuDate = dayjs(data.followUpDate);
     if (fuDate.isValid()) {
       store.followUpDate.set(fuDate.toDate());
+      // Auto-set option to specificDate if a date was dictated but no option was specified
+      if (!data.followUpOption) store.followUpOption.set("specificDate");
     }
   }
   if (data.nextVisitMode) store.nextVisitMode.set(data.nextVisitMode);
@@ -366,7 +656,7 @@ export function useGynacTranscription(store: any) {
     const unregister = registerForm({
       id: "gynac-hopi-form",
       name: "Gynac History Form",
-      getPrompt: generateFormFillingPrompt,
+      getPrompt: () => generateFormFillingPrompt(store.activeDiagnoses.map((d: any) => d.diagnosis)),
       handleData: (data: JsonObject) => {
         console.log("[GynacForm] Received transcription data:", data);
         applyGynacTranscribedData(store, data as unknown as GynacFormFieldValues);

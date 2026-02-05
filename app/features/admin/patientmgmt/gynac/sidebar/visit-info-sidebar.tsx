@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Accordion } from "@/ui/components/accordion/accordion";
 import { cn } from "@/ui/utils/cn";
-import type { GynacAddStore } from "../addeditgynac/store";
+import type { GynacAddStore } from "../gynaecological-visit-form/stores/gynac-add-store";
 import { CustomSidebar, CustomSidebarCollapsedIcons } from "@/features/shared/components/admin-containers/custom-sidebar";
 import {
     InfoRow,

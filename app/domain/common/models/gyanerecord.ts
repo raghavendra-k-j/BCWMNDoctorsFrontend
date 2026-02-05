@@ -279,14 +279,16 @@ export class VisitCategory extends GynacOption {
         VisitCategory.FOLLOW_UP,
         VisitCategory.TRIAGE
     ];
-    private static readonly _optionsMap = new Map<string, VisitCategory>(
-        VisitCategory.values.map(o => [o.value, o])
-    );
+    private static readonly _optionsMap = new Map<string, VisitCategory>([
+        [VisitCategory.NORMAL.value, VisitCategory.NORMAL],
+        [VisitCategory.FOLLOW_UP.value, VisitCategory.FOLLOW_UP],
+        [VisitCategory.TRIAGE.value, VisitCategory.TRIAGE],
+    ]);
 }
 
 export class FilterConsultationMode extends GynacOption {
     static ONLINE = new FilterConsultationMode({ value: "online", label: "Online" });
-    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "Inperson" });
+    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "In-person" });
 
     static readonly values = [FilterConsultationMode.ONLINE, FilterConsultationMode.IN_PERSON];
     private static readonly _optionsMap = new Map<string, FilterConsultationMode>(

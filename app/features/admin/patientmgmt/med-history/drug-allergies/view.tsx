@@ -12,7 +12,7 @@ import { useGlobalTranscriber } from '@/features/transcribe/global/context';
 import { logger } from '@/core/utils/logger';
 import type { SavedDrugAllergies } from "./store";
 import { PatientVisitType, useOptPatientVisitContext } from "../../patient-visit-context";
-import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/gynac-medical-history-context";
+import { useGynacMedicalHistorySave, type MedicalHistoryDataPayload } from "../../gynac/utils/context/gynac-medical-history-context";
 import { successToast } from "@/ui/components/toast";
 
 const DrugAllergiesContent = observer(() => {

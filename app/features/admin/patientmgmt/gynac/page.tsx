@@ -1,5 +1,5 @@
 
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
@@ -9,14 +9,13 @@ import { useSessionStore } from "@/features/session/context";
 import { Header } from "./header";
 import { VisitListStore, type VisitItem } from "./store";
 import { VisitTable } from "./visit-table";
-import GynacAdd from "./addeditgynac/add-gynac";
-import GynacEdit from "./addeditgynac/edit-gynac";
+import GynacAdd from "./gynaecological-visit-form/components/add-gynac";
+import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
-import { buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-routes";
+import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -42,9 +41,9 @@ function PageInner() {
 
   if (!canViewGynaeVisit(sessionStore.adminUser.sessionRole)) {
     return (
-        <AdminMain scrollable={true} centered={true}>
-            <AdminPageForbidden />
-        </AdminMain>
+      <AdminMain scrollable={true} centered={true}>
+        <AdminPageForbidden />
+      </AdminMain>
     );
   }
 
@@ -84,6 +83,8 @@ function PageInner() {
                     store={store as any}
                     mode="admin"
                     onEdit={(id) => navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))}
+                    onFollowUp={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up`)}
+                    onTriage={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage`)}
                   />
                 </AdminDataTableContainer>
               </>
