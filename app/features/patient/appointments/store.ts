@@ -1,11 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import type { DateRange } from "@/core/types/date-range";
-import type { ApptListItem, ApptListResponse } from "@/domain/patients/appointments/models/appointszod";
-import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { ApptPatientListTabStatus, type ApptStatusCounts } from "@/domain/appt/models/query-appt-models";
+import type { ApptListResponse } from "@/domain/patients/appointments/models/appointszod";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute,patientAppointmentDetailsRoute,patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
+import { PatientAppointmentDetailsRoute, PatientUploadReportsRoute, patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
 import { debounce } from "@/features/shared/utils/debounce";
 import { replaceRouteParams } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
@@ -53,6 +54,9 @@ export class AppointmentStore {
   paymentStatusFilterValues: string[] = [];
   dateRangeFilter: DateRange | null = null;
 
+  // Tabs
+  activeTabStatus: ApptPatientListTabStatus = ApptPatientListTabStatus.ALL;
+
   // List State
   apptsListState: DataState<ApptListResponse> = DataState.init();
 
@@ -78,6 +82,11 @@ export class AppointmentStore {
       dateRangeFilter: observable.ref,
       hasSearchOrFilters: computed,
       
+      // Tabs
+      activeTabStatus: observable,
+      changeActiveTabStatus: action,
+      statusCounts: computed,
+
       // New batch update methods
       updateFiltersWithoutLoad: action,
       applyFilters: action,
@@ -175,7 +184,29 @@ export class AppointmentStore {
       paymentStatusFilterValues: [],
       dateRangeFilter: null,
     });
+    this.activeTabStatus = ApptPatientListTabStatus.ALL;
     this.applyFilters();
+  }
+  //endregion
+
+  //region Tabs
+  changeActiveTabStatus(status: ApptPatientListTabStatus) {
+    this.activeTabStatus = status;
+    this.currentPage = DEFAULT_PAGE_NUMBER;
+    this.loadAppointments();
+  }
+
+  /**
+   * Gets the status counts - Mocked for now as response doesn't have it
+   */
+  get statusCounts(): ApptStatusCounts {
+    return {
+        paymentPending: 0,
+        reservationExpired: 0,
+        confirmed: 0,
+        cancelled: 0,
+        completed: 0,
+    };
   }
   //endregion
 
@@ -188,6 +219,7 @@ export class AppointmentStore {
     if (this.apptStatusFilter.length > 0) return true;
     if (this.paymentStatusFilter.length > 0) return true;
     if (this.dateRangeFilter) return true;
+    if (this.activeTabStatus !== ApptPatientListTabStatus.ALL) return true;
     return false;
   }
 
@@ -204,8 +236,40 @@ export class AppointmentStore {
       };
 
       if (this.searchQuery) body.searchQuery = this.searchQuery;
-      if (this.apptStatusFilterValues.length) body.statuses = this.apptStatusFilterValues;
-      if (this.paymentStatusFilterValues.length) body.paymentStatuses = this.paymentStatusFilterValues;
+
+      // Map Tabs to Filters
+      let tabStatuses: string[] = [];
+      let tabPaymentStatuses: string[] = [];
+
+      if (this.activeTabStatus !== ApptPatientListTabStatus.ALL) {
+        switch (this.activeTabStatus) {
+            case ApptPatientListTabStatus.TENTATIVE:
+                tabPaymentStatuses = [ApptPaymentStatus.PENDING.value];
+                break;
+            case ApptPatientListTabStatus.CONFIRMED:
+                tabStatuses = [ApptStatus.CONFIRMED.value];
+                break;
+            case ApptPatientListTabStatus.COMPLETED:
+                tabStatuses = [ApptStatus.COMPLETED.value];
+                break;
+            case ApptPatientListTabStatus.CANCELLED:
+                tabStatuses = [ApptStatus.CANCELLED.value];
+                break;
+        }
+      }
+
+      // Merge with manual filters if any (Tabs take precedence if active? Or merge?)
+      // Let's assume tabs override or merge. For now, if tab is active, use tab filters.
+      // If manual filters are used, they are added.
+      // Actually, standard is to use one source of truth.
+      // If we use tabs, we ignore manual status filters for now to avoid conflict, Or we merge them.
+      
+      const finalStatuses = [...this.apptStatusFilterValues, ...tabStatuses];
+      const finalPaymentStatuses = [...this.paymentStatusFilterValues, ...tabPaymentStatuses];
+
+      if (finalStatuses.length) body.statuses = finalStatuses;
+      if (finalPaymentStatuses.length) body.paymentStatuses = finalPaymentStatuses;
+
 
       if (this.dateRangeFilter) {
         body.slotStartsAt = this.dateRangeFilter.startDate.toISOString();

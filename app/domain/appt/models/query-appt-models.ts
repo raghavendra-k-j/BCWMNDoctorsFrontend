@@ -31,6 +31,22 @@ export const ApptStatusCountsSchema = z.object({
     completed: z.number(),
 });
 
+export enum ApptStaffListTabStatus {
+    ALL = "All",
+    TENTATIVE = "Pending Payment",
+    CONFIRMED = "Confirmed",
+    COMPLETED = "Completed",
+    CANCELLED = "Cancelled"
+}
+
+export enum ApptPatientListTabStatus {
+    ALL = "All",
+    TENTATIVE = "Pending Payment",
+    CONFIRMED = "Confirmed",
+    COMPLETED = "Completed",
+    CANCELLED = "Cancelled"
+}
+
 export type ApptStatusCounts = z.infer<typeof ApptStatusCountsSchema>;
 
 export class ApptListPagedRes<T> extends PagedRes<T> {

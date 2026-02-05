@@ -18,7 +18,8 @@ import { useNavigate } from "react-router";
 
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
-import { ApptStatusTabs } from "./appt-status-tabs";
+import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
+import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 
 export default function ApptListPage() {
@@ -134,9 +135,89 @@ function ApptPageHeader() {
 }
 
 function ApptFiltersBar() {
+    const store = useApptListStore();
+
+    const getCountForStatus = (status: ApptStaffListTabStatus): number => {
+        const counts = store.statusCounts;
+        switch (status) {
+            case ApptStaffListTabStatus.ALL:
+                return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired;
+            case ApptStaffListTabStatus.TENTATIVE:
+                return counts.paymentPending;
+            case ApptStaffListTabStatus.CONFIRMED:
+                return counts.confirmed;
+            case ApptStaffListTabStatus.COMPLETED:
+                return counts.completed;
+            case ApptStaffListTabStatus.CANCELLED:
+                return counts.cancelled + counts.reservationExpired;
+            default:
+                return 0;
+        }
+    };
+
+    const getTabStyle = (status: ApptStaffListTabStatus) => {
+         const baseActive = "bg-white shadow-sm ring-1 ring-black/5 font-bold";
+         let activeText = "";
+         let activeBadge = "";
+
+         switch (status) {
+            case ApptStaffListTabStatus.TENTATIVE:
+                activeText = "text-amber-700";
+                activeBadge = "bg-amber-100 text-amber-800";
+                break;
+            case ApptStaffListTabStatus.CONFIRMED:
+                activeText = "text-blue-700";
+                activeBadge = "bg-blue-100 text-blue-800";
+                break;
+            case ApptStaffListTabStatus.COMPLETED:
+                activeText = "text-emerald-700";
+                activeBadge = "bg-emerald-100 text-emerald-800";
+                break;
+            case ApptStaffListTabStatus.CANCELLED:
+                activeText = "text-red-700";
+                activeBadge = "bg-red-100 text-red-800";
+                break;
+            case ApptStaffListTabStatus.ALL:
+            default:
+                activeText = "text-primary-700";
+                activeBadge = "bg-primary-100 text-primary-800";
+                break;
+        }
+        return {
+            colorClass: `${baseActive} ${activeText}`,
+            badgeClass: activeBadge
+        };
+    };
+
     return (
-        <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-default">
-            <ApptStatusTabs />
-        </div>
+        <Observer>
+            {() => {
+                const tabs: StatusTabOption<ApptStaffListTabStatus>[] = [
+                    { label: "All", value: ApptStaffListTabStatus.ALL },
+                    { label: "Tentative", value: ApptStaffListTabStatus.TENTATIVE },
+                    { label: "Confirmed", value: ApptStaffListTabStatus.CONFIRMED },
+                    { label: "Completed", value: ApptStaffListTabStatus.COMPLETED },
+                    { label: "Cancelled", value: ApptStaffListTabStatus.CANCELLED },
+                ].map(tab => {
+                    const style = getTabStyle(tab.value);
+                    return {
+                        ...tab,
+                        count: getCountForStatus(tab.value),
+                        colorClass: style.colorClass,
+                        badgeClass: style.badgeClass
+                    };
+                });
+
+                return (
+                    <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-default">
+                        <ApptStatusTabs
+                            tabs={tabs}
+                            activeTab={store.activeTabStatus}
+                            onTabChange={(status) => store.changeActiveTabStatus(status)}
+                        />
+                    </div>
+                );
+            }}
+        </Observer>
     );
 }

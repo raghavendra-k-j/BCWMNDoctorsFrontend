@@ -1,16 +1,8 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "@/domain/appt/models/appt-derived-statuses";
-export enum ApptListTabStatus {
-    ALL = "All",
-    TENTATIVE = "Tentative",
-    CONFIRMED = "Confirmed",
-    COMPLETED = "Completed",
-    CANCELLED = "Cancelled"
-}
-
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
-import type { ApptListPagedRes, ApptStatusCounts, QueryApptListReq } from "@/domain/appt/models/query-appt-models";
+import { ApptStaffListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
 import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
@@ -69,7 +61,7 @@ export class ApptListStore {
     selectedApptId: string | null = null;
 
     // State: Tabs
-    activeTabStatus: ApptListTabStatus = ApptListTabStatus.ALL;
+    activeTabStatus: ApptStaffListTabStatus = ApptStaffListTabStatus.ALL;
 
     private debounceLoadAppts: () => void;
 
@@ -174,7 +166,7 @@ export class ApptListStore {
         this.resetPageAndLoad(() => { this.pageSize = pageSize; });
     }
 
-    changeActiveTabStatus(status: ApptListTabStatus) {
+    changeActiveTabStatus(status: ApptStaffListTabStatus) {
         this.activeTabStatus = status;
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
@@ -200,18 +192,18 @@ export class ApptListStore {
 
             // Map Tab Status to API Status Filters
             let mappedStatusFilters: ApptDerivedStatus[] | null = null;
-            if (this.activeTabStatus !== ApptListTabStatus.ALL) {
+            if (this.activeTabStatus !== ApptStaffListTabStatus.ALL) {
                 switch (this.activeTabStatus) {
-                    case ApptListTabStatus.TENTATIVE:
+                    case ApptStaffListTabStatus.TENTATIVE:
                         mappedStatusFilters = [ApptDerivedStatus.PAYMENT_PENDING];
                         break;
-                    case ApptListTabStatus.CONFIRMED:
+                    case ApptStaffListTabStatus.CONFIRMED:
                         mappedStatusFilters = [ApptDerivedStatus.CONFIRMED];
                         break;
-                    case ApptListTabStatus.COMPLETED:
+                    case ApptStaffListTabStatus.COMPLETED:
                         mappedStatusFilters = [ApptDerivedStatus.COMPLETED];
                         break;
-                    case ApptListTabStatus.CANCELLED:
+                    case ApptStaffListTabStatus.CANCELLED:
                         mappedStatusFilters = [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED];
                         break;
                 }
