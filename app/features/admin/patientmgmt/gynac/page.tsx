@@ -11,8 +11,6 @@ import { VisitListStore, type VisitItem } from "./store";
 import { VisitTable } from "./visit-table";
 import GynacAdd from "./gynaecological-visit-form/components/add-gynac";
 import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
-import { facilityConfig } from "@/core/config/facility-config";
-import dayjs from "dayjs";
 import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";

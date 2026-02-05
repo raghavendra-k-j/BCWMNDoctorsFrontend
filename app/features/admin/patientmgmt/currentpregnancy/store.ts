@@ -6,7 +6,6 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import { makeAutoObservable, reaction, runInAction, computed } from "mobx";
 import type { TFunction } from "i18next";
-import { pregnancyNamespace } from "@/i18n/namespaces";
 import type { PregnancyDetailsDto } from "./service";
 import { getPregnancyByPatientId, createPregnancy, updatePregnancy } from "./service";
 import {
@@ -17,7 +16,7 @@ import {
     // buildPregnancyOutcomeValidator 
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
-import { formatGestationalAgeLong, formatGestationalAgeFromEDDLong, getDisplayEDD } from "@/domain/current-pregnancy";
+import { formatGestationalAgeFromEDDLong } from "@/domain/current-pregnancy";
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;

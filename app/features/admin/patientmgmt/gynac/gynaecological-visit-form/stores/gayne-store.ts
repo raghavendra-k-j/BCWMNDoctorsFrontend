@@ -327,7 +327,6 @@ export class GynecologyStore {
 
             // Derive painDuration from durationOfPain array length, or undefined if empty
             painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
-
             interMenstrualSpotting: this.interMenstrualBleeding.value === "yes",
             postcoitalBleeding: this.postCoitalBleeding.value === "yes",
             micturition: this.micturition.value,

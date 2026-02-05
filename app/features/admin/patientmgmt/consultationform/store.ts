@@ -963,7 +963,8 @@ export class ConsultationFormStore {
         medIntakeTiming: p.medIntakeTiming.value.trim(),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim()
+        instructions: p.instructions.value.trim(),
+        visitType: "Anc",
       }));
 
     // Only include investigations if there's actual content
@@ -1073,7 +1074,8 @@ export class ConsultationFormStore {
         medIntakeTiming: p.medIntakeTiming.value.trim(),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim()
+        instructions: p.instructions.value.trim(),
+        visitType: "Anc",
       }));
 
     // Only include investigations if there's actual content

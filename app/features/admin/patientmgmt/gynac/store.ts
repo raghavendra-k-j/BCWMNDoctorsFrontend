@@ -5,17 +5,12 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import dayjs from "dayjs";
 import { generateVisitPrintHTML } from "./print/multipleprint";
-import { PrintTemplate } from "./print/printtemplate";
-
-
-
 import type { SessionStore } from "@/features/session/store";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
   sessionStore: SessionStore;
 };
-
 import { GynacService } from "./api/services/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
 
@@ -395,12 +390,12 @@ export class VisitListStore {
         visit_type: apiItem.visitType || "Gynae Checkup",
         visit_date: apiItem.visitDate,
         weight: apiItem.weight || 0,
-        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "N/A",
+        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "-",
         seen_by: apiItem.seenBy || "Unknown",
-        complaints: apiItem.presentComplaints || apiItem.complaints || "No complaints",
+        complaints: apiItem.presentComplaints || apiItem.complaints || "-",
         follow_up_date: apiItem.followUpDate || undefined,
         visit_time: "00:00",
-        risks: "None",
+        risks: "-",
         labs: apiItem.labs || [],
         scans: apiItem.scans || [],
         consultation_mode: apiItem.consultationMode || undefined,
