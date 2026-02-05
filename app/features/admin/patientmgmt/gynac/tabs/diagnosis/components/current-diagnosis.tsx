@@ -11,8 +11,6 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
-import { SearchInput } from "@/ui/components/search-input/search-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import { DiagnosisService } from "../../../api/services/diagnosis-service";
 import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";

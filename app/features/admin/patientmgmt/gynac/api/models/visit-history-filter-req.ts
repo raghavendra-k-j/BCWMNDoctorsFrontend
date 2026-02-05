@@ -3,7 +3,7 @@ import { z } from "zod";
 export const VisitHistoryFilterReqSchema = z.object({
     page: z.number().optional(),
     size: z.number().optional(),
-    searchName: z.string().nullish(),
+    search: z.string().nullish(),
     visitCategory: z.string().nullish(),
     consultationMode: z.string().nullish(),
     sortBy: z.string().nullish(),

@@ -208,6 +208,11 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     headerRenderFn: () => "FU Date",
                     cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
+                {
+                    id: "seen_by",
+                    headerRenderFn: () => "Seenby",
+                    cellRenderFn: (a) => a.seen_by,
+                },
             ];
 
             cols.push({

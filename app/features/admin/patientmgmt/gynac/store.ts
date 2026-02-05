@@ -368,7 +368,7 @@ export class VisitListStore {
         size: this.pageSize,
         sortBy: "visitId",
         sortDirection: "DESC",
-        searchName: this.searchQuery || undefined,
+        search: this.searchQuery || undefined,
         consultationMode: this.filterVisitType || undefined,
         fromDate: this.filterDateFrom || undefined,
         toDate: this.filterDateTo || undefined,
@@ -383,15 +383,15 @@ export class VisitListStore {
 
       const response = result.getData();
 
-      this.totalElements = response.length;
+      this.totalElements = response.totalElements;
 
-      const data: VisitItem[] = response.map(apiItem => ({
+      const data: VisitItem[] = response.content.map(apiItem => ({
         id: apiItem.visitId,
         visit_type: apiItem.visitType || "Gynae Checkup",
         visit_date: apiItem.visitDate,
         weight: apiItem.weight || 0,
         bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "-",
-        seen_by: apiItem.seenBy || "Unknown",
+        seen_by: apiItem.seenBy || "-",
         complaints: apiItem.presentComplaints || apiItem.complaints || "-",
         follow_up_date: apiItem.followUpDate || undefined,
         visit_time: "00:00",
