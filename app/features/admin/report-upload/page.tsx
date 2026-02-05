@@ -17,6 +17,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { useSessionStore } from "@/features/session/context";
 import { CommonUploadReport } from "@/features/common/upload report/page";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 
 /* ------------------------------------------------------------------ */
@@ -52,7 +53,8 @@ const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
   /* const sessionStore = useSessionStore(); */
-  const patientId = store.appointment?.patientId || "1202601040002";
+  /* const sessionStore = useSessionStore(); */
+  const patientId = store.appointment?.patientId;
 
   useEffect(() => {
     if (!id) return;
@@ -80,7 +82,7 @@ const UploadFilePageInner: React.FC = observer(() => {
   }, [id, store]);
 
   return (
-    <div className="flex flex-col w-full h-full bg-gray-50">
+    <AdminFixedMain className="bg-gray-50">
       {/* Breadcrumb / Header */}
       <div className="bg-surface border-b border-default flex flex-col">
         {/* Desktop view */}
@@ -165,8 +167,8 @@ const UploadFilePageInner: React.FC = observer(() => {
       </div>
 
       {/* Content */}
-      <CommonUploadReport id={id!} patientId={patientId} />
-    </div>
+      <CommonUploadReport id={id!} patientId={patientId || ""} />
+    </AdminFixedMain>
   );
 });
 

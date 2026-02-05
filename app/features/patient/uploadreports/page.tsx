@@ -17,6 +17,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { useSessionStore } from "@/features/session/context";
 import { CommonUploadReport } from "@/features/common/upload report/page";
+import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 
 /* ------------------------------------------------------------------ */
 
@@ -51,7 +52,14 @@ const UploadFilePageInner: React.FC = observer(() => {
   const store = React.useContext(UploadFileContext)!;
   const { id } = useParams<{ id: string }>();
   const sessionStore = useSessionStore();
-  const patientId = sessionStore.patientUser.patientId;
+  const patientId = sessionStore.patientUser?.patientId ? String(sessionStore.patientUser.patientId) : "";
+
+  // Log if patientId is missing for debugging
+  React.useEffect(() => {
+    if (!patientId) {
+      console.warn("Patient Upload Report: Missing patientId from session");
+    }
+  }, [patientId]);
 
   useEffect(() => {
     if (!id) return;
@@ -79,7 +87,7 @@ const UploadFilePageInner: React.FC = observer(() => {
   }, [id, store]);
 
   return (
-    <div className="flex flex-col w-full h-full bg-gray-50">
+    <PatientPageContainer scrollable={false} className="bg-gray-50">
       {/* Breadcrumb / Header */}
       <div className="bg-surface border-b border-default flex flex-col">
         {/* Desktop view */}
@@ -165,7 +173,7 @@ const UploadFilePageInner: React.FC = observer(() => {
 
       {/* Content */}
       <CommonUploadReport id={id!} patientId={patientId} />
-    </div>
+    </PatientPageContainer>
   );
 });
 

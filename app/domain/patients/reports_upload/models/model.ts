@@ -70,8 +70,8 @@ export const PatientUploadedReportDTOSchema = z.object({
   reportDoneFacilityName: z.string(),
   reviewedAt: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
-  branchId: z.number(),
-  patientId: z.number().optional(),
+ 
+  patientId: z.string().optional(),
 });
 
 export type PatientUploadedReportDTO = z.infer<
@@ -85,7 +85,7 @@ export const PatientUploadedReportUpdateDTOSchema = z.object({
   patientUploadedReportId: z.number(),
   appointmentId: z.number(),
   branchId: z.number().nullish(),
-  patientId: z.number().nullish(),
+  patientId: z.string().nullish(),
   visitId: z.number().nullish(),
   doctorId: z.number().nullish(),
   visitType: z.string().nullable(),

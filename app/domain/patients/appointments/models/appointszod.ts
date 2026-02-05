@@ -6,7 +6,7 @@ import { ApptPaymentStatus } from "@/domain/appt/models/appt-payment-status";
 // appointszod.ts
 export const ApptListItemSchema = z.object({
     apptId: z.string(),
-    patientId: z.string().default("1202601070002"),
+    patientId: z.string(),
     patientName: z.string(),
     doctorFirstName: z.string(),
     doctorLastName: z.string().nullish(),

@@ -13,8 +13,8 @@ type Props = {
 };
 
 const LOCATION_OPTIONS = [
-  { value: "Internal", label: "Internal" },
-  { value: "External", label: "External" },
+  { value: "At this Hospital", label: "At this Hospital" },
+  { value: "Another lab / Hospital", label: "Another lab / Hospital" },
 ];
 
 export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props) {

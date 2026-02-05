@@ -9,7 +9,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
-import { ProfileViewMode } from "./types";
+import { ProfileViewMode } from "../../../common/profile-view/types";
 
 export class PatientDetailsStore {
 
@@ -55,25 +55,11 @@ export class PatientDetailsStore {
     }
 
     get canView() {
-        if (this.sessionStore.isAdminLoggedIn) {
-            return canViewPatient(this.sessionStore.adminUser.sessionRole);
-        }
-        if (this.sessionStore.isPatientLoggedIn) {
-            // A patient can view their own profile
-            return this.sessionStore.patientUser.userId === this.patientId;
-        }
-        return false;
+        return canViewPatient(this.sessionStore.adminUser.sessionRole);
     }
 
     get canEdit() {
-        if (this.sessionStore.isAdminLoggedIn) {
             return canEditPatient(this.sessionStore.adminUser.sessionRole);
-        }
-        if (this.sessionStore.isPatientLoggedIn) {
-            // A patient can edit their own profile
-            return this.sessionStore.patientUser.userId === this.patientId;
-        }
-        return false;
     }
 
     get patientDetails(): PatientDetails {
@@ -107,7 +93,7 @@ export class PatientDetailsStore {
     }
     //#endregion
 
-    //region Loading Patient Details
+    //region Loading Patient Details-
     //TODO: Refractor the Get Current Preganancy Part
     async loadPatientDetails() {
         try {

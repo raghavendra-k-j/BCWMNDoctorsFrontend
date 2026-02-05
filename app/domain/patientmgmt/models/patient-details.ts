@@ -11,7 +11,7 @@ export const PatientDetailsSchema = z.object({
     patientId: z.string(),
     facilityId: z.string(),
     branchId: z.string().nullable(),
-    branch: z.string().nullable().optional(),
+    branchName: z.string().nullable().optional(),
     registrationDate: z.string().nullable().optional().transform(val => val ? new Date(val) : null),
 
     // Basic Info

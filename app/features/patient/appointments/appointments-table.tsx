@@ -75,11 +75,11 @@ function AppointmentsDesktopTable() {
                   description={
                     store.hasSearchOrFilters
                       ? store.t("appointments_no_results_description", {
-                          ns: patientNamespace
-                        })
+                        ns: patientNamespace
+                      })
                       : store.t("appointments_no_data_description", {
-                          ns: patientNamespace
-                        })
+                        ns: patientNamespace
+                      })
                   }
                 />
               )}
@@ -104,8 +104,8 @@ function AppointmentsDesktopFooter() {
             currentPage={store.currentPage}
             pageSize={store.pageSize}
             totalItems={store.apptListStateValue.totalElements}
-            onPageChange={store.changePageNumber}
-            onPageSizeChange={store.changePageSize}
+            onPageChange={(page) => store.changePageNumber(page)}
+            onPageSizeChange={(size) => store.changePageSize(size)}
           />
         ) : null
       }
@@ -192,14 +192,14 @@ function useAppointmentsColumns() {
             actions={[
               ...(appt.status.isConfirmed
                 ? [
-                    {
-                      label: t("upload_report_action", {
-                        ns: patientNamespace
-                      }),
-                      onClick: () =>
-                        store.navigateToPatientUploadReportsRoute(appt.apptId)
-                    }
-                  ]
+                  {
+                    label: t("upload_report_action", {
+                      ns: patientNamespace
+                    }),
+                    onClick: () =>
+                      store.navigateToPatientUploadReportsRoute(appt.apptId)
+                  }
+                ]
                 : []),
               {
                 label: t("view_details_action", { ns: patientNamespace }),
@@ -255,11 +255,11 @@ function AppointmentsMobileView() {
                     description={
                       store.hasSearchOrFilters
                         ? t("appointments_no_results_description", {
-                            ns: patientNamespace
-                          })
+                          ns: patientNamespace
+                        })
                         : t("appointments_no_data_description", {
-                            ns: patientNamespace
-                          })
+                          ns: patientNamespace
+                        })
                     }
                   />
                 );
@@ -312,22 +312,22 @@ function AppointmentMobileCard({ appt }: { appt: ApptListItem }) {
         <ApptPaymentStatusBadge status={appt.paymentStatus} />
         <AppointmentStatusBadge status={appt.status} />
       </div>
-      
+
       {/* Appointment Details */}
-                        <div className="text-sm text-secondary mt-3 space-y-2">
-                          <div>
-                            <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
-                            : {formatDate(appt.slotStartsAt)} ({formatTime(appt.slotStartsAt)})
-                          </div>
-                         
-                                                    <div className="flex items-center gap-2">
-                            <span className="font-medium">{t("apptListTable.reports", { ns: apptMgmtNamespace })}</span>
-                            : <ReportsStatusBadge
-                              reportsUploaded={appt.reportsUploaded}
-                              hasRecordsToUpload={appt.hasRecordsToUpload}
-                            />
-                          </div>
-                          </div>
+      <div className="text-sm text-secondary mt-3 space-y-2">
+        <div>
+          <span className="font-medium">{t("date_label", { ns: patientNamespace })}</span>{" "}
+          : {formatDate(appt.slotStartsAt)} ({formatTime(appt.slotStartsAt)})
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="font-medium">{t("apptListTable.reports", { ns: apptMgmtNamespace })}</span>
+          : <ReportsStatusBadge
+            reportsUploaded={appt.reportsUploaded}
+            hasRecordsToUpload={appt.hasRecordsToUpload}
+          />
+        </div>
+      </div>
 
       <div className="mt-4 flex gap-2">
         {appt.status.isConfirmed && (
@@ -363,8 +363,8 @@ function AppointmentsMobileFooter() {
               currentPage={store.currentPage + 1}
               pageSize={store.pageSize}
               totalItems={store.apptListStateValue.totalElements}
-              onPageChange={store.changePageNumber}
-              onPageSizeChange={store.changePageSize}
+              onPageChange={(page) => store.changePageNumber(page - 1)}
+              onPageSizeChange={(size) => store.changePageSize(size)}
             />
           </div>
         ) : null
