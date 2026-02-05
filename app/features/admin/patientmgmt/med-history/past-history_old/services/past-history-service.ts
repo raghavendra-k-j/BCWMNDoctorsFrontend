@@ -14,14 +14,18 @@ export interface MedicalHistoryMasterItem {
     isActive: boolean;
 }
 
+// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
     patientId: string | number;
-    visitId?: number;
-    visitType?: string;
+    visitId: number;
+    visitType: string;
+    pregnancyNumber: number;
     medicalHistoryMasterId: number;
+    category: string;  // ✅ NEW: e.g., "PASTHISTORY", "SURGICALHISTORY"
+    name: string;      // ✅ NEW: Disease name
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -66,13 +70,15 @@ export class PastHistoryService {
         }
     }
 
+    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
-        visitType: string = 'Past'
+        visitType: string = 'ANC',
+        category: string = 'PASTHISTORY'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.debug('[PastHistoryService] Fetching patient data from:', url);
             
@@ -102,7 +108,7 @@ export class PastHistoryService {
         }
     }
 
-    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -119,7 +125,8 @@ export class PastHistoryService {
                 diseases: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    disease: p.meddSelectedOption
+                    name: p.name,
+                    category: p.category
                 }))
             });
             
@@ -149,15 +156,16 @@ export class PastHistoryService {
         }
     }
 
-    // ✅ UPDATE: Use parameterized URL - WITH parameters
+    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
         visitType: string,
+        category: string,
         payload: MedicalHistoryDataPayload[]
     ): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.info('[PastHistoryService] Updating past history:', {
                 url,
@@ -165,11 +173,12 @@ export class PastHistoryService {
                 patientId,
                 visitId,
                 visitType,
+                category,
                 payloadCount: payload.length,
                 diseases: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    disease: p.meddSelectedOption
+                    name: p.name
                 }))
             });
             

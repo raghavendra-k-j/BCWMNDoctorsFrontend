@@ -45,7 +45,7 @@ export class PastHistoryStore {
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
-    visitType: string = 'Past';
+    visitType: string = 'ANC';  // ✅ CHANGED from 'Past' to 'ANC'
     
     editingRecordId: string | null = null;
     
@@ -262,6 +262,7 @@ export class PastHistoryStore {
         return since;
     }
 
+    // ✅ UPDATED: Added category parameter
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -274,7 +275,12 @@ export class PastHistoryStore {
 
         logger.info("[PastHistoryStore] Checking for existing patient data for:", this.patientId);
 
-        const result = await PastHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await PastHistoryService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "PASTHISTORY"  // ✅ NEW PARAMETER
+        );
 
         runInAction(() => {
             this.hasCheckedForData = true;
@@ -294,6 +300,7 @@ export class PastHistoryStore {
         });
     }
 
+    // ✅ UPDATED: Added category parameter
     async loadPatientData() {
         if (!this.patientId || this.patientId === "") {
             logger.warn("[PastHistoryStore] Cannot load patient data: invalid patientId");
@@ -306,7 +313,12 @@ export class PastHistoryStore {
             this.isLoading = true;
         });
 
-        const result = await PastHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await PastHistoryService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "PASTHISTORY"  // ✅ NEW PARAMETER
+        );
 
         runInAction(() => {
             if (result.isData()) {
@@ -477,6 +489,7 @@ export class PastHistoryStore {
         }
     }
 
+    // ✅ UPDATED: Added new fields to payload and category parameter to update call
     async savePastHistory() {
         this.isSaving = true;
 
@@ -503,6 +516,7 @@ export class PastHistoryStore {
                 newList: newDiseases.map(d => d.disease)
             });
             
+            // ✅ UPDATED: Added category, name, and pregnancyNumber to payload
             const createPayloadFromDiseases = (diseases: DiseaseEntry[]): MedicalHistoryDataPayload[] => {
                 return diseases.map(d => {
                     const selectedOptionStr = Array.isArray(d.selectedOption)
@@ -516,7 +530,10 @@ export class PastHistoryStore {
                         patientId: this.patientId,
                         visitId: this.visitId,
                         visitType: this.visitType,
+                        pregnancyNumber: 0,  // ✅ NEW FIELD
                         medicalHistoryMasterId: d.medicalHistoryMasterId,
+                        category: "PASTHISTORY",  // ✅ NEW FIELD
+                        name: d.disease,  // ✅ NEW FIELD
                         meddSelectedOption: selectedOptionStr,
                         meddSince: d.since || "",
                         meddIsRisk: d.isRisk === "Yes",
@@ -532,10 +549,12 @@ export class PastHistoryStore {
             if (existingDiseases.length > 0) {
                 logger.info("[PastHistoryStore] Updating existing diseases");
                 const updatePayload = createPayloadFromDiseases(existingDiseases);
+                // ✅ UPDATED: Added category parameter
                 const updateResult = await PastHistoryService.update(
                     this.patientId,
                     this.visitId,
                     this.visitType,
+                    "PASTHISTORY",  // ✅ NEW PARAMETER
                     updatePayload
                 );
 
@@ -571,6 +590,7 @@ export class PastHistoryStore {
             }
 
             if (this.noPastHistoryEntry && this.hasPastHistory === false) {
+                // ✅ UPDATED: Added category, name, and pregnancyNumber
                 const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
                     facilityId: this.facilityId,
@@ -578,7 +598,10 @@ export class PastHistoryStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
+                    pregnancyNumber: 0,  // ✅ NEW FIELD
                     medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
+                    category: "PASTHISTORY",  // ✅ NEW FIELD
+                    name: "No Past History",  // ✅ NEW FIELD
                     meddSelectedOption: "Yes",
                     meddSince: "",
                     meddIsRisk: false,
@@ -864,7 +887,7 @@ Only include diseases that are mentioned. Use empty strings for missing optional
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
-        visitType: string = 'Past'
+        visitType: string = 'ANC'  // ✅ CHANGED default from 'Past' to 'ANC'
     ) {
         this.patientId = patientId;
         this.facilityId = facilityId;
