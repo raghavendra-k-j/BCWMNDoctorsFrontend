@@ -164,7 +164,12 @@ export class GynacAddStore {
   async submit(onSuccess: () => void) {
     // Validate form and show error if validation fails
     if (!this.form.validateForm()) {
-      toast.error("Please fill in all required fields correctly");
+      const errors = this.form.getErrors();
+      const errorMessages = Object.entries(errors)
+        .map(([field, error]) => `${field}: ${error}`)
+        .join("\n");
+      // console.log("Validation Errors:", errors); // Keep for debugging if needed
+      toast.error(`Please correct the following errors:\n${errorMessages}`);
       return;
     }
 

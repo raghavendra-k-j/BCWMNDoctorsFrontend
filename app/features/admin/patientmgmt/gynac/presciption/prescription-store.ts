@@ -178,7 +178,11 @@ export class PrescriptionStore {
     const isFormValid = this.prescriptionForm.validateForm();
     if (!isFormValid) {
       logger.error("Validation failed");
-      toast.error("Please fix validation errors before saving");
+      const errors = this.prescriptionForm.getErrors();
+      const errorMessages = Object.entries(errors)
+        .map(([field, error]) => `${field}: ${error}`)
+        .join("\n");
+      toast.error(`Please fix the following errors:\n${errorMessages}`);
       return false;
     }
 

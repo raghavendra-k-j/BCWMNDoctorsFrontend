@@ -25,7 +25,7 @@ type ConditionalFieldBuilder<T> = {
 
 export class FieldsController {
     reset() {
-      throw new Error("Method not implemented.");
+        throw new Error("Method not implemented.");
     }
 
     private fields = new Map<string, FieldState<any>>();
@@ -199,7 +199,16 @@ export class FieldsController {
         }
         return true;
     }
-
+    //3-feb 2026 map the exact error message of the field
+    getErrors(): Record<string, string> {
+        const errors: Record<string, string> = {};
+        for (const [name, field] of this.fields) {
+            if (this.activeFields.has(name) && field.hasError && field.error) {
+                errors[name] = field.error;
+            }
+        }
+        return errors;
+    }
     get hasChanges(): boolean {
         return Array.from(this.fields.entries()).some(([name, field]) => {
             const initial = this.initialSnapshot.get(name);
