@@ -40,6 +40,8 @@ export class VisitListStore {
   filterSeenBy: string = "";
   isWomanActive: boolean = true;
   totalElements: number = 0;
+  sortBy: string = "visitId";
+  sortDirection: string = "DESC";
 
   showPrintView: boolean = false;
   printData: VisitItem[] = [];
@@ -65,6 +67,8 @@ export class VisitListStore {
       filterDateTo: observable,
       filterSeenBy: observable,
       totalElements: observable,
+      sortBy: observable,
+      sortDirection: observable,
       selectedItems: observable,
       isWomanActive: observable,
       showPrintView: observable,
@@ -366,8 +370,8 @@ export class VisitListStore {
       const filters: VisitHistoryFilterReq = {
         page: Math.max(0, this.currentPage - 1),
         size: this.pageSize,
-        sortBy: "visitId",
-        sortDirection: "DESC",
+        sortBy: this.sortBy,
+        sortDirection: this.sortDirection,
         search: this.searchQuery || undefined,
         consultationMode: this.filterVisitType || undefined,
         fromDate: this.filterDateFrom || undefined,
