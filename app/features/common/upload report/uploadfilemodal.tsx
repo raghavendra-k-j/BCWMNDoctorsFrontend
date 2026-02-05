@@ -137,10 +137,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                                 <SelectValue placeholder="Select source" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="internal">
+                                                <SelectItem value="At this hospital">
                                                     At this hospital
                                                 </SelectItem>
-                                                <SelectItem value="external">
+                                                <SelectItem value="Another lab / hospital">
                                                     Another lab / hospital
                                                 </SelectItem>
                                             </SelectContent>

@@ -168,13 +168,10 @@ function useLabRecordsColumns() {
       {
         id: "reportDoneLocation",
         headerRenderFn: () => t("location_table", { ns: patientNamespace }),
-        cellRenderFn: (record) => (
-          <Badge variant="outline">
-            {record.reportDoneLocation === "Internal"
-              ? t("internal", { ns: patientNamespace })
-              : t("external", { ns: patientNamespace })}
-          </Badge>
-        ),
+
+        cellRenderFn: (record) => record.reportDoneLocation,
+
+
         width: { kind: "flex", weight: 1, min: 100 },
       },
       {
@@ -348,7 +345,6 @@ function LabRecordsMobileFooter() {
               onPageChange={(page) => store.changePageNumber(page - 1)} // 🔥 convert to 0-based
               onPageSizeChange={(size) => {
                 store.changePageSize(size);
-                store.changePageNumber(0); // 🔥 reset to first page
               }}
             />
           ) : null

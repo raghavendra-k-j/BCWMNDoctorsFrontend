@@ -16,6 +16,7 @@ import {
     validateTestSource,
 } from "@/domain/validation/reportvalidations";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
+import { logger } from "@/core/utils/logger";
 
 export interface UploadedReport {
     id: number;
@@ -59,7 +60,7 @@ export class UploadFileStore {
     modalDateOfTest: string = "";
     modalFacilityName: string = "";
     modalDescription: string = "";
-    modalTestSource: "internal" | "external" | "" = "";
+    modalTestSource: string="";
     isExistingFileRemoved: boolean = false;
     showCancelWarning: boolean = false;
     isSaving: boolean = false;
@@ -184,7 +185,7 @@ export class UploadFileStore {
         this.modalDescription = desc;
     }
 
-    setModalTestSource(source: "internal" | "external" | "") {
+    setModalTestSource(source: string) {
         this.modalTestSource = source;
         this.markTouched("testSource");
         const error = validateTestSource(source);
@@ -244,7 +245,7 @@ export class UploadFileStore {
             this.modalDateOfTest = report.dateOfTest ? formatDateForInput(report.dateOfTest) : "";
             this.modalFacilityName = report.facilityName;
             this.modalDescription = report.description || "";
-            this.modalTestSource = report.testSource as "internal" | "external";
+            this.modalTestSource = report.testSource;
         }
     }
 
@@ -256,6 +257,13 @@ export class UploadFileStore {
     async init(appointmentId: string, patientId: string) {
         this.appointmentId = appointmentId;
         this.patientId = patientId;
+
+        if (!this.patientId) {
+            console.warn("UploadFileStore initialized without patientId", { appointmentId });
+        } else {
+            console.log("UploadFileStore initialized with", { appointmentId, patientId });
+        }
+
         await this.loadData();
     }
 
@@ -274,7 +282,14 @@ export class UploadFileStore {
 
             runInAction(() => {
                 if (apptRes.isData()) {
-                    this.setAppointment(apptRes.getData().content[0] ?? null);
+                    const appt = apptRes.getData().content[0] ?? null;
+                    this.setAppointment(appt);
+
+                    // Fallback: If patientId was missing in init, try to get it from appointment
+                    if (!this.patientId && appt?.patientId) {
+                        console.log("Recovered patientId from appointment details:", appt.patientId);
+                        this.patientId = appt.patientId;
+                    }
                 }
                 if (reportsRes.isData()) {
                     this.loadReportsFromAPI(reportsRes.getData());
@@ -294,6 +309,8 @@ export class UploadFileStore {
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
         });
+        logger.debug("Patient Id: ", this.patientId);
+        
 
         const fieldErrors = validateReportForm({
             reportType: this.modalReportType,
@@ -310,6 +327,18 @@ export class UploadFileStore {
         if (Object.keys(fieldErrors).length > 0) {
             toast.error("Please fix the errors in the form");
             return;
+        }
+
+        // Final check for patientId
+        if (!this.patientId) {
+            console.error("Attempting to save report without patientId");
+            if (this.appointment?.patientId) {
+                this.patientId = this.appointment.patientId;
+                console.log("Used patientId from appointment store fallback");
+            } else {
+                toast.error("Missing Patient ID. Cannot save report.");
+                return;
+            }
         }
 
         this.isSaving = true;
@@ -407,7 +436,7 @@ export class UploadFileStore {
                 dateOfTest,
                 facilityName: report.facilityName || "-",
                 description: report.description || "",
-                testSource: report.reportDoneLocation || "external",
+                testSource: report.reportDoneLocation || "",
                 reportUrl,
                 fileName,
                 reportName: report.reportName || undefined,

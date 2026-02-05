@@ -51,7 +51,7 @@ export async function fetchPatientReportsByAppointment(
 ====================================================== */
 export async function uploadFileToServer(
   file: File,
-  patientId: number,
+  patientId: string,
   reportType: string
 ): Promise<ResEither<AppError, FileUploadResponse>> {
   try {
@@ -86,7 +86,7 @@ export async function createPatientReports(
     const branchId = facilityConfig.branchId;
     const response = await api.client.post(
       createPatientUploadedReportEndpoint,
-      reports.map((r) => ({ ...r, branchId })),
+      reports.map((r) => ({ ...r})),
       {
         headers: {
           "Content-Type": "application/json",
@@ -157,7 +157,7 @@ export async function uploadReportComplete(
     facilityName: string;
     testSource: string;
     description?: string;
-    branchId: number;
+    
     patientId: string;
     visitId?: number;
     doctorId?: number;
@@ -167,11 +167,12 @@ export async function uploadReportComplete(
     existingReportOriginalName?: string; // ✅ ADDED
   }
 ): Promise<ResEither<AppError, ReportUploadResponse>> {
+  logger.debug("Patient Id: ", reportData.patientId);
   try {
     let reportUrl = reportData.existingReportUrl || "";
     let reportName = reportData.existingReportName || "";
     let reportOriginalName = reportData.existingReportOriginalName || ""; // ✅ ADDED
-    const patientId = Number(reportData.patientId);
+    const patientId = reportData.patientId;
 
     /* ---------- Upload file if provided ---------- */
     if (file) {
@@ -191,7 +192,7 @@ export async function uploadReportComplete(
       const updateDTO: PatientUploadedReportUpdateDTO = {
         patientUploadedReportId: reportData.reportId,
         appointmentId: Number(reportData.appointmentId),
-        branchId: reportData.branchId,
+        
         patientId,
         visitId: reportData.visitId,
         doctorId: reportData.doctorId,
@@ -212,7 +213,7 @@ export async function uploadReportComplete(
 
     /* ---------- CREATE ---------- */
     const createDTO: PatientUploadedReportDTO = {
-      branchId: reportData.branchId,
+      
       appointmentId: reportData.appointmentId,
       reportType: reportData.reportType,
       reportName,
@@ -222,7 +223,7 @@ export async function uploadReportComplete(
       reportDoneLocation: reportData.testSource,
       reportDoneFacilityName: reportData.facilityName,
       description: reportData.description ?? "",
-      patientId,
+      patientId: patientId,
     };
 
     return createPatientReports([createDTO]);
