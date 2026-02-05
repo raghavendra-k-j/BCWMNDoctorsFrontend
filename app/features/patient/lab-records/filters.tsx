@@ -7,15 +7,11 @@ import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { Filter } from "lucide-react";
 import { usePatientLabRecordsStore } from "./store";
+import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
 
 type Props = {
   includeSearch?: boolean;
 };
-
-const LOCATION_OPTIONS = [
-  { value: "At this Hospital", label: "At this Hospital" },
-  { value: "Another lab / Hospital", label: "Another lab / Hospital" },
-];
 
 export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props) {
   const store = usePatientLabRecordsStore();
@@ -134,7 +130,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
           <div>
             <h4 className="font-medium text-sm mb-1">Location</h4>
             <div className="space-y-2">
-              {LOCATION_OPTIONS.map((loc) => (
+              {TestLocation.list.map((loc) => (
                 <label key={loc.value} className="flex items-center gap-2">
                   <Checkbox
                     checked={selectedLocations.includes(loc.value)}

@@ -12,6 +12,7 @@ import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
 import { useUploadFileStore } from "./context";
+import { patientNamespace } from "@/i18n/namespaces";
 
 /* ========================================================================
    #region Main Component
@@ -24,6 +25,7 @@ interface UploadReportViewProps {
 
 export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id, patientId }) => {
     const store = useUploadFileStore();
+    
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
@@ -310,13 +312,13 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
             },
             {
                 id: "dateOfTest",
-                headerRenderFn: () => "TestDate",
+                headerRenderFn: () => "Test Date",
                 cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "reportName",
-                headerRenderFn: () => "Report",
+                headerRenderFn: () => "Reports",
                 cellRenderFn: (r) =>
                     r.id ? (
                         <Button
@@ -336,9 +338,9 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
 
             {
                 id: "facility",
-                headerRenderFn: () => "Facility",
+                headerRenderFn: () =>"Hospital/Facility Name",
                 cellRenderFn: (r) => r.facilityName || "-",
-                width: { kind: "flex", weight: 1, min: 160 },
+                width: { kind: "flex", weight: 1, min: 160, max:200 },
             },
             {
                 id: "actions",

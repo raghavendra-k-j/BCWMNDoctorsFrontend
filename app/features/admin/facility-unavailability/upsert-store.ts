@@ -116,15 +116,15 @@ export class UpsertFacilityUnavailabilityStore {
 
         this.form.register("fromDate", this.fromDate);
         this.fromDate.validator = (value) => validateStartDate(
-            value, 
-            this.toDate.value, 
+            value,
+            this.toDate.value,
             this.facilityUnavailability?.startDate
         );
 
         this.form.register("toDate", this.toDate);
         this.toDate.validator = (value) => validateEndDate(
-            value, 
-            this.fromDate.value, 
+            value,
+            this.fromDate.value,
             this.facilityUnavailability?.endDate
         );
 
@@ -174,7 +174,17 @@ export class UpsertFacilityUnavailabilityStore {
 
         reaction(
             () => this.toDate.value,
-            () => {
+            (value) => {
+                if (value) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const endDateOnly = new Date(value);
+                    endDateOnly.setHours(0, 0, 0, 0);
+
+                    if (endDateOnly < today) {
+                        errorToast(this.t("facilityHolidayListPage.edit.notAllowedPast"));
+                    }
+                }
                 if (this.fromDate.error) this.fromDate.validate();
             }
         );

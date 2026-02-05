@@ -57,9 +57,9 @@
   "report_type": "Report Type",
   "upload_date": "Upload Date",
   "done_at": "Test Date",
-  "facility_name": "Facility Name",
-  "report_name": "Report Name",
-  "location_table": "Location",
+  "facility_name": "Hospital/Facility Name",
+  "report_name": "Reports",
+  "location_table": "Test Location",
 
   "list": {
     "columns": {

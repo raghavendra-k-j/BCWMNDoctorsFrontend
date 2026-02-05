@@ -156,7 +156,7 @@ function useLabRecordsColumns() {
               onClick={() => openReport(record.id)}
               className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
             >
-              {record.reportName}
+              {record.reportOriginalName}
             </button>
           ) : (
             <span className="text-secondary flex items-center gap-1">
@@ -281,7 +281,7 @@ function LabRecordMobileCard({ record }: { record: LabRecord }) {
           onClick={() => openReport(record.id)}
           className="flex items-center justify-start text-left gap-1 text-primary hover:underline"
         >
-          {record.reportName}
+          {record.reportOriginalName}
         </button>
       </p>
 
@@ -315,17 +315,7 @@ function LabRecordMobileCard({ record }: { record: LabRecord }) {
         {record.reportDoneFacilityName}
       </p>
 
-      <div className="mt-3">
-        <Badge variant="outline">
-          {record.reportDoneLocation === "Internal"
-            ? t("internal", {
-              ns: patientNamespace,
-            })
-            : t("external", {
-              ns: patientNamespace,
-            })}
-        </Badge>
-      </div>
+     
     </div>
   );
 }
@@ -342,7 +332,7 @@ function LabRecordsMobileFooter() {
               currentPage={store.currentPage + 1} // UI is 1-based
               pageSize={store.pageSize}
               totalItems={store.labRecordsListStateValue.totalElements}
-              onPageChange={(page) => store.changePageNumber(page - 1)} // 🔥 convert to 0-based
+              onPageChange={(page) => store.changePageNumber(page - 1)} 
               onPageSizeChange={(size) => {
                 store.changePageSize(size);
               }}

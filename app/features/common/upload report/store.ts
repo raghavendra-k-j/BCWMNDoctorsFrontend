@@ -1,7 +1,7 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
-import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
@@ -60,7 +60,7 @@ export class UploadFileStore {
     modalDateOfTest: string = "";
     modalFacilityName: string = "";
     modalDescription: string = "";
-    modalTestSource: string="";
+    modalTestSource: string = "";
     isExistingFileRemoved: boolean = false;
     showCancelWarning: boolean = false;
     isSaving: boolean = false;
@@ -310,7 +310,7 @@ export class UploadFileStore {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
         });
         logger.debug("Patient Id: ", this.patientId);
-        
+
 
         const fieldErrors = validateReportForm({
             reportType: this.modalReportType,
@@ -425,7 +425,7 @@ export class UploadFileStore {
             const dateOfTest = rawDate instanceof Date ? rawDate : (rawDate ? new Date(rawDate) : new Date());
 
             const reportType = report.reportType ?? "other";
-            const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+            const reportTypeLabel = TestType.fromValue(reportType)?.label ?? reportType ?? "Unknown";
 
             return {
                 id,

@@ -12,18 +12,12 @@ import {
     SelectItem,
     SelectValue,
 } from "@/ui/components/select";
-import {
-    ActionDialog,
-    ActionDialogBody,
-    ActionDialogContent,
-    ActionDialogFooter,
-    ActionDialogHeader,
-    ActionDialogTitle,
-} from "@/ui/components/dialog/action-dialog";
+import { ActionDialog, ActionDialogBody, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Check, Upload, AlertCircle, FileText, X } from "lucide-react";
-import { REPORT_TYPE_OPTIONS } from "@/domain/patients/reports_upload/constants/reportconstants";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
+import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -84,7 +78,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             <SelectValue placeholder="Select report type" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {REPORT_TYPE_OPTIONS.map((opt) => (
+                                            {TestType.list.map((opt) => (
                                                 <SelectItem key={opt.value} value={opt.value}>
                                                     {opt.label}
                                                 </SelectItem>
@@ -137,12 +131,11 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                                 <SelectValue placeholder="Select source" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="At this hospital">
-                                                    At this hospital
-                                                </SelectItem>
-                                                <SelectItem value="Another lab / hospital">
-                                                    Another lab / hospital
-                                                </SelectItem>
+                                                {TestLocation.list.map((loc) => (
+                                                    <SelectItem key={loc.value} value={loc.value}>
+                                                        {loc.label}
+                                                    </SelectItem>
+                                                ))}
                                             </SelectContent>
                                         </Select>
                                         {showError("testSource") && (

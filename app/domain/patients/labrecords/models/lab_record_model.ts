@@ -30,6 +30,7 @@ export const LabRecordSchema = z.object({
   id: z.number(),
   reportType: z.string(),
   reportName: z.string(),
+  reportOriginalName:z.string(),
   reportUrl: z.string(),
   reportDoneAt: z.date(),
   updatedAt: z.date(),
@@ -54,6 +55,7 @@ export const LabRecordListResponseSchema = z
       id: item.id,
       reportType: item.reportType || item.fileType || "Unknown",
       reportName: item.fileName || "Unknown",
+      reportOriginalName:item.reportOriginalName||"-",
       reportUrl: item.fileUrl || "",
       reportDoneAt: item.uploadDate
         ? new Date(item.uploadDate)

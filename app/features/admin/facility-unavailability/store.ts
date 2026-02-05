@@ -5,7 +5,7 @@ import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { queryFacilityUnavailabilities, deleteFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import { logger } from "@/core/utils/logger";
-import { toast } from "@/ui/components/toast";
+import { errorToast, successToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 
 export class FacilityUnavailabilityStore {
@@ -97,6 +97,18 @@ export class FacilityUnavailabilityStore {
     }
 
     onClickEdit(transId: number) {
+        const item = this.items.find((i) => i.transId === transId);
+        if (item) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const endDate = new Date(item.endDate);
+            endDate.setHours(0, 0, 0, 0);
+
+            if (endDate < today) {
+                errorToast(this.t("facilityHolidayListPage.edit.notAllowedPast"));
+                return;
+            }
+        }
         this.openUpsertDrawer(transId);
     }
 
@@ -127,7 +139,7 @@ export class FacilityUnavailabilityStore {
                 throw result.error;
             }
 
-            toast.success(this.t("facilityHolidayListPage.delete.success"));
+            successToast(this.t("facilityHolidayListPage.delete.success"));
 
             // Close the confirmation dialog
             this.closeDeleteConfirmation();
@@ -138,7 +150,7 @@ export class FacilityUnavailabilityStore {
         catch (error) {
             logger.error("Failed to delete facility unavailability", error);
             const appError = AppError.fromAny(error);
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
             });
         }
