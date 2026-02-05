@@ -3,7 +3,7 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
@@ -57,9 +57,9 @@ export default function PatientListPage() {
                 {() => (
                     <AdminFixedMain>
                         <Header />
-                        <AdminDataTableContainer>
+                        <DataTableContainer>
                             <PatientTableView />
-                        </AdminDataTableContainer>
+                        </DataTableContainer>
 
                         {/* Deactivate Modal */}
                         <Observer>

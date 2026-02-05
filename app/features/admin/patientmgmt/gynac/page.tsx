@@ -1,6 +1,6 @@
 
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -78,7 +78,7 @@ function PageInner() {
             ) : (
               <>
                 <Header />
-                <AdminDataTableContainer>
+                <DataTableContainer>
                   <VisitTable
                     store={store as any}
                     mode="admin"
@@ -86,7 +86,7 @@ function PageInner() {
                     onFollowUp={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up`)}
                     onTriage={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage`)}
                   />
-                </AdminDataTableContainer>
+                </DataTableContainer>
               </>
             )}
           </div>

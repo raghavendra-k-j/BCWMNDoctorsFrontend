@@ -1,23 +1,24 @@
+import { facilityConfig } from '@/core/config/facility-config';
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
-import { ApptListItemSchema, type ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
+import { ConmpleteApptReqSchema, CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type ConmpleteApptReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
-import { QueryApptsReqSchema, type QueryApptsReq } from '@/domain/appt/models/query-appt-models';
+import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
+import { ApptListItemSchema, type ApptListItem } from '../models/appt-list-item';
 import { ApptPaymentInfoSchema, type ApptPaymentInfo } from '../models/appt-payment-info';
 import { ApptCancellationPreviewSchema, type ApptCancellationPreview } from '../models/cancellation-preview';
 import { CaptureApptPaymentReqSchema, type CaptureApptPaymentReq } from '../models/capture-appt-payment';
-import { facilityConfig } from '@/core/config/facility-config';
 
+//#region Configuration
 export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, ApptSchedulingPolicy>> {
     try {
         const response = await api.client.get(apptSchedulingPolicyEndpoint);
@@ -30,8 +31,10 @@ export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, App
         return ResEither.error(appError);
     }
 }
+//#endregion
 
 
+//#region Doctor Availability
 export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsReq): Promise<ResEither<AppError, PagedRes<DoctorSlotListItem>>> {
     try {
         const parsedReq = QueryDoctorSlotsReqSchema.parse(req);
@@ -45,7 +48,9 @@ export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsR
         return ResEither.error(appError);
     }
 }
+//#endregion
 
+//#region Create Appointment
 export async function createAppointment(req: CreateApptReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const parsedReq = CreateApptReqSchema.parse(req);
@@ -59,16 +64,18 @@ export async function createAppointment(req: CreateApptReq): Promise<ResEither<A
         return ResEither.error(appError);
     }
 }
+//#endregion
 
-export async function queryAppts(req: QueryApptsReq): Promise<ResEither<AppError, PagedRes<ApptListItem>>> {
+//#region Appointment Queries
+export async function queryApptList(req: QueryApptListReq): Promise<ResEither<AppError, ApptListPagedRes<ApptListItem>>> {
     try {
-        const parsedReq = QueryApptsReqSchema.parse(req);
+        const parsedReq = QueryApptListReqSchema.parse(req);
         const response = await api.client.post(queryAppointmentsEndpoint, parsedReq);
-        const result = PagedRes.fromJson(response.data, ApptListItemSchema.parse);
+        const result = ApptListPagedRes.fromJsonWithCounts(response.data, ApptListItemSchema.parse);
         return ResEither.data(result);
     }
     catch (error) {
-        logger.error('Error querying appointments:', error);
+        logger.error('Error listing appointments V2:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
@@ -86,22 +93,13 @@ export async function getApptDetails(apptId: string): Promise<ResEither<AppError
         return ResEither.error(appError);
     }
 }
+//#endregion
 
 
-export async function getApptPaymentDetails(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
-    try {
-        const response = await api.client.get(getApptPaymentInfoEndpoint(apptId));
-        const paymentDetails = ApptPaymentInfoSchema.parse(response.data);
-        return ResEither.data(paymentDetails);
-    }
-    catch (error) {
-        logger.error('Error fetching appointment payment details:', error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
 
 
+
+//#region Manage Appointment
 export async function cancelAppointment(apptId: string, req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const response = await api.client.post(cancelAppointmentEndpoint(apptId), req);
@@ -154,6 +152,38 @@ export async function confirmAppointment(apptId: string): Promise<ResEither<AppE
     }
 }
 
+export async function completeAppt(apptId: string, req: ConmpleteApptReq): Promise<ResEither<AppError, ApptDetails>> {
+    try {
+        const parsedReq = ConmpleteApptReqSchema.parse(req);
+        const res = await api.client.post(completeAppointmentEndpoint(apptId), parsedReq);
+        return ResEither.data(ApptDetailsSchema.parse(res.data));
+    }
+    catch (error) {
+        logger.error('Error completing appointment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+
+/**
+ * Reconcile appt payment status from the payment gateway.
+ * Fetches and updates the latest payment status for the appointment.
+ */
+//#region Payment Management
+export async function getApptPaymentDetails(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
+    try {
+        const response = await api.client.get(getApptPaymentInfoEndpoint(apptId));
+        const paymentDetails = ApptPaymentInfoSchema.parse(response.data);
+        return ResEither.data(paymentDetails);
+    }
+    catch (error) {
+        logger.error('Error fetching appointment payment details:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
 
 /**
  * Reconcile appt payment status from the payment gateway.
@@ -190,3 +220,4 @@ export async function captureApptPayment(apptId: string, payload: CaptureApptPay
         return ResEither.error(appError);
     }
 }
+//#endregion

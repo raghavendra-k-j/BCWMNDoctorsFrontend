@@ -6,12 +6,12 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { Button } from "@/ui/components/button";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable } from "@/features/shared/components/datatable";
 import {
   DataTableEmpty,
   DataTableError
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
@@ -109,7 +109,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
           </div>
         </DetailPanelHeader>
 
-        <AdminDataTableContainer>
+        <DataTableContainer>
           <Observer>
             {() => (
               <DataTable
@@ -136,7 +136,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
               />
             )}
           </Observer>
-        </AdminDataTableContainer>
+        </DataTableContainer>
       </DetailPanelCard>
 
       {/* View Modal for Risks/Remarks */}

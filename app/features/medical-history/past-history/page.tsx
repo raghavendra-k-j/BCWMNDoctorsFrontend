@@ -1,6 +1,6 @@
 import { useMemo, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { PastHistoryContext } from "./context";
 import { PastHistoryStore } from "./store";
@@ -115,7 +115,7 @@ export default function PastHistorySection() {
         />
       </AdminPageHeaderBar>
 
-      <AdminDataTableContainer>
+      <DataTableContainer>
         <Observer>
           {() => (
             <DataTable
@@ -136,7 +136,7 @@ export default function PastHistorySection() {
             />
           )}
         </Observer>
-      </AdminDataTableContainer>
+      </DataTableContainer>
     </PastHistoryContext.Provider>
   );
 }

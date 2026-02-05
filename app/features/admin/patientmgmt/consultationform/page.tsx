@@ -15,8 +15,8 @@ import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
 import { toAppError } from "@/core/error/app-error-factory";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 import { Calendar, FileText, Pill, TestTube, Printer } from "lucide-react";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import {
@@ -428,7 +428,7 @@ function ConsultationTableContent({
   });
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <Observer>
         {() => (
           <DataTable
@@ -467,7 +467,7 @@ function ConsultationTableContent({
           />
         ) : null}
       </Observer>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }
 

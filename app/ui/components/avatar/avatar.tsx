@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { getColorForId } from "@/features/shared/const/avatar-colors";
 import { cn } from "@/ui/utils/cn";
-import { getColorForId, getInitials } from "@/features/shared/const/avatar-colors";
+import { useEffect, useState } from "react";
 
 interface AvatarProps {
     id: string;
@@ -27,7 +27,7 @@ export function Avatar({
     }, [imageUrl, id]);
 
     const { bg, text } = getColorForId(id);
-    const initials = name ? getInitials(name) : String(id).slice(0, 1).toUpperCase();
+    const initials = name ? name.charAt(0).toUpperCase() : String(id).slice(0, 1).toUpperCase();
 
     if (!shouldShowImage) {
         return (

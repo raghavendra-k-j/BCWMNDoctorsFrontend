@@ -1,7 +1,7 @@
 import {
-    AdminActionsGroup,
-    AdminPageHeaderBar,
-    AdminTitleGroup
+  AdminActionsGroup,
+  AdminPageHeaderBar,
+  AdminTitleGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
@@ -12,7 +12,7 @@ import { CalendarDays } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import React from "react";
 import { CalendarDoctorFilter } from "../filters/doctorfilter";
-import { CalendarUnifiedFilter } from "../filters/unified-filter";
+
 import { CalendarViewContext } from "../store";
 // --- Sub-components ---
 
@@ -38,7 +38,8 @@ export default function CalendarHeader() {
             {() => (!store.isUserDoctor ? <CalendarDoctorFilter /> : null)}
           </Observer>
 
-          <CalendarUnifiedFilter />
+
+
 
           <Observer>
             {() => (canCreateAppt(store.sessionStore.adminUser.sessionRole) ? (

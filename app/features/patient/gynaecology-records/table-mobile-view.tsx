@@ -2,7 +2,7 @@ import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { Eye, Calendar, Printer, MoreVertical, Edit, CalendarPlus } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";

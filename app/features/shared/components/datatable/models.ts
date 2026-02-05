@@ -3,7 +3,7 @@ export type RowKey = string | number;
 
 export type FixedColumnWidth = { kind: "fixed"; value: number; min?: number; max?: number };
 export type FlexColumnWidth = { kind: "flex"; weight?: number; min?: number; max?: number };
-export type AutoColumnWidth = { kind: "auto"; min?: number; max?: number };
+export type AutoColumnWidth = { kind: "auto"; min?: number; max?: number, whitespace?: "normal" | "nowrap" | "pre" | "pre-wrap" | "pre-line" };
 
 export type ColumnWidth = FixedColumnWidth | FlexColumnWidth | AutoColumnWidth;
 

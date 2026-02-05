@@ -1,7 +1,8 @@
-import { formatDateTime } from "@/core/utils/date-fmt";
+import { formatDate } from "@/core/utils/date-fmt";
 import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import type { ApptRefundInfo } from "@/domain/appt/models/appt-refund-info";
+import { CancellationRefundStatus } from "@/domain/appt/models/cancellation-refund-status";
 import { reconcileApptPayment } from "@/domain/appt/services/apptmgmt-service";
 import type { UserType } from "@/domain/common/models/user-type";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
@@ -10,8 +11,9 @@ import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
+import dayjs from "dayjs";
 import type { TFunction } from "i18next";
-import { CheckCircle, Clock, IndianRupee, Loader2, RefreshCw, XCircle, RotateCcw, type LucideIcon } from "lucide-react";
+import { CheckCircle, Clock, IndianRupee, Loader2, RefreshCw, RotateCcw, XCircle, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ApptCard, ApptCardHeader } from "./appt-card";
@@ -111,62 +113,45 @@ function PaidApptPaymentInfoView({
     const totalAmount = paymentInfo.totalAmount;
     const badgeConfig = getPaymentStatusBadgeConfig(computedPaymentStatus);
     const hasRefund = !!paymentInfo?.refundInfo;
+    
+    // Status Logic
     const statusMessage = getStatusMessage(computedPaymentStatus, actorType.isPatient, hasRefund, t);
-    const showRefundMessage = shouldShowRefundMessage(computedPaymentStatus);
-    const showReconcileButton = computedPaymentStatus === ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT;
+    const showLegacyRefundMsg = shouldShowRefundMessage(computedPaymentStatus) && !hasRefund;
+    const showReconcileAction = computedPaymentStatus === ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT;
+
+    const refundProgressMessage = getRefundProgressMessage(
+        paymentInfo.refundInfo,
+        paymentInfo.updatedAt,
+        actorType.isPatient,
+        t
+    );
 
     return (
         <div className="flex flex-col divide-y divide-default">
-            {/* Amount + Status Badge Row */}
-            <div className="px-4 py-3">
-                <div className="flex items-center justify-between">
-                    <div className="flex flex-col gap-0.5">
-                        <span className="text-xs text-secondary tracking-wide">
-                            {t("labels.consultationFee", { ns: apptBaseNamespace })}
-                        </span>
-                        <span className="text-xl font-bold text-default">
-                            {formatAmtWithSymbol(totalAmount)}
-                        </span>
-                        {paymentInfo.pgPaymentId && (
-                            <span className="text-xs text-secondary">
-                                {t("labels.transactionId", { ns: apptBaseNamespace })}: {paymentInfo.pgPaymentId}
-                            </span>
-                        )}
-                    </div>
-                    <PaymentStatusBadge config={badgeConfig} t={t} />
-                </div>
-            </div>
+            
+            <PaymentHeaderRow 
+                totalAmount={totalAmount}
+                pgPaymentId={paymentInfo.pgPaymentId}
+                badgeConfig={badgeConfig}
+                t={t}
+            />
 
-            {/* Status Message */}
-            {statusMessage && (
-                <div className="px-4 py-3">
-                    <p className="text-sm text-secondary">{statusMessage}</p>
-                </div>
-            )}
+            <PaymentStatusMessage message={statusMessage} />
 
-            {/* Refund Message for Approved Cancelled/Expired */}
-            {showRefundMessage && (
-                <div className="px-4 py-3 bg-amber-50">
-                    <p className="text-sm text-amber-700">
-                        {t("messages.refundInDays", {
-                            ns: apptBaseNamespace,
-                            days: t("labels.refundDays", { ns: apptBaseNamespace })
-                        })}
-                    </p>
-                </div>
-            )}
-
-            {/* Refund Section - Full Details */}
-            {hasRefund && paymentInfo?.refundInfo && (
+            {hasRefund && paymentInfo.refundInfo && (
                 <RefundSection 
                     refundInfo={paymentInfo.refundInfo} 
                     paymentInfo={paymentInfo} 
                     t={t} 
+                    actorType={actorType}
                 />
             )}
 
-            {/* Reconcile Button for Approved Pending Receipt */}
-            {showReconcileButton && (
+            <RefundProgressMessageView message={refundProgressMessage} />
+
+            <LegacyRefundInDaysMessage show={showLegacyRefundMsg} t={t} />
+
+            {showReconcileAction && (
                 <ReconcilePaymentSection
                     apptId={apptId}
                     onPaymentReconciled={onPaymentReconciled}
@@ -176,6 +161,65 @@ function PaidApptPaymentInfoView({
         </div>
     );
 }
+
+//#region Sub-Components
+function PaymentHeaderRow({ totalAmount, pgPaymentId, badgeConfig, t }: { totalAmount: number, pgPaymentId: string | null, badgeConfig: PaymentBadgeData, t: TFunction }) {
+    return (
+        <div className="px-4 py-3">
+            <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-xs text-secondary tracking-wide">
+                        {t("labels.consultationFee", { ns: apptBaseNamespace })}
+                    </span>
+                    <span className="text-xl font-bold text-default">
+                        {formatAmtWithSymbol(totalAmount)}
+                    </span>
+                    {pgPaymentId && (
+                        <span className="text-xs text-secondary">
+                            {t("labels.transactionId", { ns: apptBaseNamespace })}: {pgPaymentId}
+                        </span>
+                    )}
+                </div>
+                <PaymentStatusBadge config={badgeConfig} t={t} />
+            </div>
+        </div>
+    );
+}
+
+function PaymentStatusMessage({ message }: { message: string | null }) {
+    if (!message) return null;
+    return (
+        <div className="px-4 py-3">
+            <p className="text-sm text-secondary">{message}</p>
+        </div>
+    );
+}
+
+function RefundProgressMessageView({ message }: { message: string | null }) {
+    if (!message) return null;
+    return (
+        <div className="px-4 py-3 bg-amber-50">
+            <p className="text-sm text-amber-900 border-l-2 border-amber-500 pl-3 py-1">
+                {message}
+            </p>
+        </div>
+    );
+}
+
+function LegacyRefundInDaysMessage({ show, t }: { show: boolean, t: TFunction }) {
+    if (!show) return null;
+    return (
+        <div className="px-4 py-3 bg-amber-50">
+            <p className="text-sm text-amber-700">
+                {t("messages.refundInDays", {
+                    ns: apptBaseNamespace,
+                    days: t("labels.refundDays", { ns: apptBaseNamespace })
+                })}
+            </p>
+        </div>
+    );
+}
+//#endregion
 
 // Code Review: COMPLETED
 function ReconcilePaymentSection({
@@ -317,6 +361,37 @@ function shouldShowRefundMessage(status: ApptComputedPaymentStatus): boolean {
         status === ApptComputedPaymentStatus.APPROVED_EXPIRED
     );
 }
+
+function getRefundProgressMessage(
+    refundInfo: ApptRefundInfo | null,
+    referenceDate: Date,
+    isPatient: boolean,
+    t: TFunction
+): string | null {
+    if (!refundInfo) return null;
+
+    const status = refundInfo.refundStatus;
+    const isPending = status === CancellationRefundStatus.CREATED || status === CancellationRefundStatus.PROCESSING;
+    const isProcessedOrFailed = status === CancellationRefundStatus.COMPLETED || status === CancellationRefundStatus.FAILED;
+
+    const daysPassed = dayjs().diff(dayjs(referenceDate), 'day');
+    const isOverdue = daysPassed > 9;
+
+    const userKey = isPatient ? "patient" : "staff";
+    const ns = apptBaseNamespace;
+
+    if (isPending) {
+        if (isOverdue) {
+            return t(`messages.refundProcessedOrOverdue.${userKey}`, { ns });
+        } else {
+            return t(`messages.refundInitiated.${userKey}`, { ns, date: formatDate(referenceDate) });
+        }
+    } else if (isProcessedOrFailed) {
+        return t(`messages.refundProcessedOrOverdue.${userKey}`, { ns });
+    }
+
+    return null;
+}
 //#endregion
 
 //#region Refund Section (Integrated)
@@ -324,10 +399,11 @@ function shouldShowRefundMessage(status: ApptComputedPaymentStatus): boolean {
  * Section displaying refund details with a complete calculation breakdown.
  * Shows: Amount Paid, Processing Fee, Net Refundable, Refund Rate, Calculated & Final Refund.
  */
-export function RefundSection({ refundInfo, paymentInfo, t }: { refundInfo: ApptRefundInfo; paymentInfo: ApptPaymentInfo; t: TFunction }) {
+export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refundInfo: ApptRefundInfo; paymentInfo: ApptPaymentInfo; t: TFunction; actorType: UserType }) {
     const totalAmount = paymentInfo.totalAmount;
     const pgFee = paymentInfo.pgFee ?? 0;
     const netRefundable = totalAmount - pgFee;
+    const deduction = netRefundable - refundInfo.calculatedRefundAmount;
     const hasRefundDifference = refundInfo.calculatedRefundAmount !== refundInfo.refundAmount;
 
     return (
@@ -401,6 +477,18 @@ export function RefundSection({ refundInfo, paymentInfo, t }: { refundInfo: Appt
                     </span>
                 </div>
 
+                {/* 5. Less: Cancellation Charges */}
+                {deduction > 0 && (
+                    <div className="flex justify-between items-center py-1">
+                        <span className="text-secondary text-sm">
+                            {t("labels.lessCancellationCharges", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="font-medium text-destructive text-sm tabular-nums">
+                            - {formatAmtWithSymbol(deduction)}
+                        </span>
+                    </div>
+                )}
+
                 {/* Divider 2: Calculated Refund (Full Width) */}
                 {hasRefundDifference && (
                     <div className="border-t border-neutral-200 -mx-3 my-2" />
@@ -421,7 +509,7 @@ export function RefundSection({ refundInfo, paymentInfo, t }: { refundInfo: Appt
                 {/* Final Amount - Highlighted Section */}
                 <div className="-mx-3 -mb-3 mt-3 bg-neutral-100 px-3 py-3 border-t border-neutral-200 flex items-center justify-between">
                     <span className="text-default text-sm font-bold">
-                        {t("labels.yourRefund", { ns: apptBaseNamespace })}
+                        {t(actorType.isPatient ? "labels.yourRefund" : "labels.refundAmount", { ns: apptBaseNamespace })}
                     </span>
                     <span className={cn(
                         "text-xl font-bold tabular-nums",

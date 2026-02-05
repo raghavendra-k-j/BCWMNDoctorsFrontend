@@ -7,7 +7,7 @@ import { VisitListContext } from "@/features/admin/patientmgmt/gynac/context";
 import { Header } from "@/features/admin/patientmgmt/gynac/header";
 
 import { AdminFixedMain, AdminMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { VisitTable } from "@/features/admin/patientmgmt/gynac/visit-table";
 
 export default function PatientGynaecologyRecordsPage() {
@@ -34,9 +34,9 @@ export default function PatientGynaecologyRecordsPage() {
         <VisitListContext.Provider value={store}>
             <AdminMain>
                 <Header mode="patient" />
-                <AdminDataTableContainer>
+                <DataTableContainer>
                     <VisitTable store={store as any} mode="patient" />
-                </AdminDataTableContainer>
+                </DataTableContainer>
             </AdminMain>
         </VisitListContext.Provider>
     );

@@ -4,7 +4,7 @@ import { PatientConsultationStore } from "../store";
 import type { ConsultationRecord } from "../model";
 import { formatDate } from "@/core/utils/date-fmt";
 import { Button } from "@/ui/components/button";
-import { DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty } from "@/features/shared/components/datatable/components";
 
 export function ConsultationMobileList({
     store,

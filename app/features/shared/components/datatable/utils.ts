@@ -1,4 +1,4 @@
-import type { ColumnWidth, ColumnDef } from "./data-table-models";
+import type { ColumnDef, ColumnWidth } from "./models";
 
 /**
  * Converts a ColumnWidth configuration to CSS style properties
@@ -39,9 +39,11 @@ export function getColumnWidthStyles(width?: ColumnWidth): React.CSSProperties {
             if (width.max !== undefined) {
                 styles.maxWidth = `${width.max}px`;
             }
+            if (width.whitespace !== undefined) {
+                styles.whiteSpace = width.whitespace;
+            }
             break;
     }
-
     return styles;
 }
 
@@ -54,7 +56,6 @@ export function calculateStickyOffset<T>(
     position: "left" | "right"
 ): number {
     let offset = 0;
-    
     if (position === "left") {
         // Calculate offset for left sticky columns
         for (let i = 0; i < currentIndex; i++) {
@@ -72,7 +73,6 @@ export function calculateStickyOffset<T>(
             }
         }
     }
-    
     return offset;
 }
 

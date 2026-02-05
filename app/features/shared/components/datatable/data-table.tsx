@@ -1,19 +1,19 @@
-import { useRef } from "react";
-import { DataTableContext, useDataTableContext } from "./data-table-context";
-import type { ColumnDef, RowClickCallback } from "./data-table-models";
-import { DataTableStore } from "./data-table-store";
 import { Observer } from "mobx-react-lite";
+import { useRef } from "react";
 import {
     Table,
-    TableHeader,
     TableBody,
-    TableHead,
-    TableRow,
     TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from "../../../../ui/components/table/table";
-import { getColumnWidthStyles, getStickyColumnStyles, getStickyHeaderStyles } from "./data-table-utils";
 import { cn } from "../../../../ui/utils/cn";
+import type { ColumnDef, RowClickCallback } from "./models";
+import { DataTableContext, DataTableStore, useDataTableContext } from "./store";
+import { getColumnWidthStyles, getStickyColumnStyles, getStickyHeaderStyles } from "./utils";
 
+//Code Review: COMPLETED
 export interface DataTableProps<T> {
     columns: ColumnDef<T>[];
     isInit: () => boolean;
@@ -23,13 +23,13 @@ export interface DataTableProps<T> {
     getError: () => Error;
     getData: () => T[];
     errorRenderFn: (error: Error) => React.ReactNode;
-    loadingRenderFn?: () => React.ReactNode;
     emptyRenderFn: () => React.ReactNode;
+    loadingRenderFn?: () => React.ReactNode;
     onRowClick?: RowClickCallback<T>;
-    striped?: boolean;
     nullValueRenderer?: () => React.ReactNode;
 }
 
+//Code Review: COMPLETED
 export function DataTable<T = any>(props: DataTableProps<T>) {
     const storeRef = useRef<DataTableStore<T> | null>(null);
     if (!storeRef.current) {
@@ -43,13 +43,14 @@ export function DataTable<T = any>(props: DataTableProps<T>) {
     );
 }
 
-
+//Code Review: COMPLETED
 function DataTableInner<T = any>() {
     const store = useDataTableContext<T>();
     return (
         <div className="min-h-0 overflow-auto flex-1">
             <Table>
-                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs text-xs font-normal">
+                {/* Header */}
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs text-xs [font-weight:var(--table-header-font-weight)] [text-transform:var(--table-header-case)]">
                     <TableRow>
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);
@@ -66,6 +67,7 @@ function DataTableInner<T = any>() {
                         })}
                     </TableRow>
                 </TableHeader>
+
                 <Observer>
                     {() => {
                         if (store.isLoaded()) {
@@ -113,9 +115,10 @@ function DataTableInner<T = any>() {
     );
 }
 
+//Code Review: COMPLETED
 function DataTableSpanRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
     return (
-        <TableRow>
+        <TableRow className="hover:bg-transparent">
             <TableCell colSpan={colSpan} className="text-sm">
                 {children}
             </TableCell>
@@ -123,6 +126,7 @@ function DataTableSpanRow({ colSpan, children }: { colSpan: number; children: Re
     );
 }
 
+//Code Review: COMPLETED
 function MainTableBody<T = any>() {
     const store = useDataTableContext<T>();
     return (
@@ -135,8 +139,8 @@ function MainTableBody<T = any>() {
                         key={rowIndex}
                         onClick={() => store.onRowClick?.(row, rowIndex)}
                         className={cn(
+                            "hover:bg-(--table-row-hover-bg)",
                             store.onRowClick ? "cursor-pointer" : "",
-                            store.striped ? "even:bg-neutral-100/50" : ""
                         )}
                     >
                         {store.visibleColumns.map((col, colIndex) => {
@@ -153,20 +157,11 @@ function MainTableBody<T = any>() {
                             if (col.align) {
                                 combinedStyles.textAlign = col.align;
                             }
-
                             // Add SOLID background for sticky cells to prevent text overlap
                             if (col.sticky) {
-                                if (store.striped && !isEvenRow) {
-                                    // Even row - use slightly gray background with FULL OPACITY
-                                    combinedStyles.backgroundColor = '#f3f4f6'; // gray-100 with full opacity
-                                } else {
-                                    // Odd row - white background
-                                    combinedStyles.backgroundColor = '#ffffff';
-                                }
-                                // Ensure background is not transparent
+                                combinedStyles.backgroundColor = 'var(--color-surface)';
                                 combinedStyles.backgroundClip = 'padding-box';
                             }
-
                             return (
                                 <TableCell
                                     key={col.id}

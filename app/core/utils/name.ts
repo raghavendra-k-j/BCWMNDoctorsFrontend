@@ -1,5 +1,10 @@
-export function formatFullName(firstName: string, lastName: string | null | undefined): string {
-    return lastName ? `${firstName} ${lastName}` : firstName;
+export function formatFullName(
+    firstName: string,
+    lastName: string | null | undefined,
+    prefix?: string | null
+): string {
+    const fullName = lastName ? `${firstName} ${lastName}` : firstName;
+    return prefix ? `${prefix} ${fullName}` : fullName;
 }
 
 export function formatMiddleDotSeparated(...args: (string | null | undefined)[]): string {

@@ -3,7 +3,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
 import { canDeactivatePatient, canEditPatient, canViewPatient } from "@/features/shared/permissions";

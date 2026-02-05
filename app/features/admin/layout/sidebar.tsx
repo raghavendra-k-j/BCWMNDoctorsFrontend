@@ -316,7 +316,7 @@ export function AdminSidebar() {
                             {options.showAllAppointments && (
                                 <MenuItem
                                     to={adminAppointmentsListRoute}
-                                    label={t("navmenu.all-appointments")}
+                                    label={sessionRole.type.isDoctor ? t("navmenu.my-appointments") : t("navmenu.all-appointments")}
                                     icon={CalendarCheck}
                                     iconColor="appointments"
                                     isCollapsed={isCollapsed}

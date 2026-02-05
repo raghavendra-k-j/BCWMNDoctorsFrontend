@@ -5,12 +5,17 @@ import { Avatar } from "@/ui/components/avatar/avatar";
 import { cn } from "@/ui/utils/cn";
 import { useTranslation } from "react-i18next";
 
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+
 interface ApptPersonViewProps {
     id: string;
     name: string;
     imageUrl?: string | null;
     typeLabel: string;
     subContent?: React.ReactNode;
+    detailsLink?: string;
+    detailsLinkLabel?: string;
     className?: string;
 }
 
@@ -25,6 +30,8 @@ export function ApptPersonView({
     imageUrl,
     typeLabel,
     subContent,
+    detailsLink,
+    detailsLinkLabel,
     className
 }: ApptPersonViewProps) {
     return (
@@ -46,6 +53,17 @@ export function ApptPersonView({
                 <div className="font-medium text-base-m truncate" title={name}>
                     {name}
                 </div>
+                
+                {detailsLink && (
+                    <Link 
+                        to={detailsLink} 
+                        className="flex items-center gap-1 text-sm text-primary hover:text-primary-dark w-fit mt-0.5"
+                    >
+                        <span>{detailsLinkLabel || "View Details"}</span>
+                        <ArrowUpRight className="size-3.5" />
+                    </Link>
+                )}
+
                 {subContent && (
                     <div>
                         {subContent}
@@ -61,6 +79,7 @@ interface ApptPatientViewProps {
     patientId: string;
     name: string;
     profilePictureUrl?: string | null;
+    detailsLink?: string;
     className?: string;
 }
 
@@ -68,7 +87,7 @@ interface ApptPatientViewProps {
  * Displays patient information: Avatar, Patient Label, ID, and Name.
  * Code Review: COMPLETED
  */
-export function ApptPatientView({ patientId, name, profilePictureUrl, className }: ApptPatientViewProps) {
+export function ApptPatientView({ patientId, name, profilePictureUrl, detailsLink, className }: ApptPatientViewProps) {
     const { t } = useTranslation(apptBaseNamespace);
     return (
         <ApptPersonView
@@ -76,6 +95,8 @@ export function ApptPatientView({ patientId, name, profilePictureUrl, className 
             name={name}
             imageUrl={profilePictureUrl}
             typeLabel={t("labels.patient", {ns: apptBaseNamespace})}
+            detailsLink={detailsLink}
+            detailsLinkLabel={t("actions.viewPatientDetails", {ns: apptBaseNamespace})}
             className={className}
         />
     );

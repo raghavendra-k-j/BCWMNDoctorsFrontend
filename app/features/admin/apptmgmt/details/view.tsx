@@ -1,5 +1,4 @@
 import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
-import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
 import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
 import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
@@ -12,98 +11,49 @@ import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-sta
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
 import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
-import { useInAppMeetingStore } from "@/features/meeting/in-app";
-import { useApptId } from "@/features/patient/details/utils";
-import { useSessionStore } from "@/features/session/context";
-import { AdminBackButton } from "@/features/shared/components/admin-containers/admin-app-bar";
-import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminHeaderContainer, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
-import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
-import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { DataStatus } from "@/ui/utils/data-state";
-import { CalendarCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 import { ApptBasicInfo } from "../../../common/apptmgmt/components/appt-basic-info";
-import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "./store";
+import { useApptDetailsStore } from "./store";
 
 
-//#region Main View
-// Code Review: COMPLETED
-export default function AppointmentDetailsView() {
-    const apptId = useApptId();
-    const navigate = useNavigate();
-    const sessionStore = useSessionStore();
-
-    if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
-        return (
-            <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
-            </AdminMain>
-        );
-    }
-
-    const inAppMeetingStore = useInAppMeetingStore();
-    const { t } = useTranslation([apptMgmtNamespace, apptBaseNamespace, baseNamespace]);
-
-    const store = useMemo(() => new ApptDetailsStore({
-        apptId: apptId,
-        navigate: navigate,
-        sessionStore: sessionStore,
-        inAppMeetingStore: inAppMeetingStore,
-        t: t
-    }), [apptId, navigate, sessionStore, inAppMeetingStore]);
-
-
-    useEffect(() => {
-        store.mount();
-        return () => store.unmount();
-    }, [store]);
-
+//#region Main View Component
+// This is the reusable appointment details view that can be embedded in pages
+export function AppointmentDetailsView() {
+    const store = useApptDetailsStore();
 
     return (
-        <ApptDetailsContext.Provider value={store}>
-            <AdminMain>
-                <ApptDetailsPageHeader />
-                <Observer>
-                    {() => {
-                        const state = store.initDataState;
-                        switch (state.state) {
-                            case DataStatus.INIT:
-                            case DataStatus.LOADING:
-                                return <AdminPageLoader />;
-                            case DataStatus.LOADED:
-                                return <MainContentBody />;
-                            case DataStatus.ERROR:
-                                return <AdminContainer scrollable>
-                                    <AdminPageError
-                                        appError={state.error}
-                                        onRetry={() => store.loadAppointmentDetails()}
-                                    />
-                                </AdminContainer>;
-                            default:
-                                return null;
-                        }
-                    }}
-                </Observer>
-            </AdminMain>
-        </ApptDetailsContext.Provider>
+        <Observer>
+            {() => {
+                const state = store.initDataState;
+                switch (state.state) {
+                    case DataStatus.INIT:
+                    case DataStatus.LOADING:
+                        return <AdminPageLoader />;
+                    case DataStatus.LOADED:
+                        return <MainContentBody />;
+                    case DataStatus.ERROR:
+                        return <AdminContainer scrollable>
+                            <AdminPageError
+                                appError={state.error}
+                                onRetry={() => store.loadAppointmentDetails()}
+                            />
+                        </AdminContainer>;
+                    default:
+                        return null;
+                }
+            }}
+        </Observer>
     );
 }
 //#endregion
 
 
 //#region MainContentBody
-// Code Review: COMPLETED
 function MainContentBody() {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
@@ -132,6 +82,8 @@ function MainContentBody() {
                     />
                 ) : null}
             </Observer>
+
+
 
             {/* Main Content */}
             <AdminContainer className="p-6 @container/appt-details">
@@ -171,45 +123,7 @@ function MainContentBody() {
 //#endregion
 
 
-
-
-
-
-
-
-
-
-//#region Appointment Details Header
-// Code Review: COMPLETED
-function ApptDetailsPageHeader() {
-    const store = useApptDetailsStore();
-    const { t } = store;
-    return (
-        <AdminHeaderContainer>
-            <AdminTitleGroup>
-                <AdminBackButton
-                    to={adminAppointmentsListRoute}
-                />
-                <AdminPageCrumb
-                    title={t('pageBreadCrumbs.rootPage')}
-                    variant="inactive"
-                    to={adminAppointmentsListRoute}
-                    icon={CalendarCheck}
-                />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                    title={formatHashedId(store.apptId)}
-                    variant="active"
-                />
-            </AdminTitleGroup>
-        </AdminHeaderContainer>
-    );
-}
-//#endregion
-
-
 //#region Appt Overview Card
-// Code Review: COMPLETED
 function ApptOverviewCard({ className }: { className?: string }) {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
@@ -248,6 +162,7 @@ function ApptOverviewCard({ className }: { className?: string }) {
                 <ApptCancellationSection
                     cancellationInfo={apptDetails.cancellationInfo!}
                     t={store.t}
+                    actor={store.actor}
                 />
             )}
 
@@ -257,31 +172,27 @@ function ApptOverviewCard({ className }: { className?: string }) {
                 patientInfo={apptDetails.patientInfo}
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
+                actor={store.actor}
                 onViewRescheduleDetails={() => store.setRescheduleDetailsDialogOpen(true)}
             />
 
             {/* Actions Section */}
-            <div className="border-t border-default">
-                <ApptActionsView
-                    status={apptDetails.status}
-                    actor={store.actor}
-                    doctorId={apptDetails.doctorInfo.doctorId}
-                    patientId={apptDetails.patientInfo.patientId}
-                    meetingDetails={apptDetails.meetingDetails}
-                    consultationMode={apptDetails.consultationMode}
-                    visitId={apptDetails.visitId}
-                    cancellationInfo={apptDetails.cancellationInfo}
-                    onJoinMeetingInApp={() => store.joinMeetingInApp()}
-                    onViewVisit={() => store.viewVisit()}
-                    onViewCancellation={() => store.setCancellationDetailsDialogOpen(true)}
-                    onReschedule={() => store.setRescheduleDialogOpen(true)}
-                    onCancel={() => store.setCancelDialogOpen(true)}
-                    t={store.t}
-                />
-            </div>
+            <ApptActionsView
+                status={apptDetails.status}
+                actor={store.actor}
+                doctorId={apptDetails.doctorInfo.doctorId}
+                patientId={apptDetails.patientInfo.patientId}
+                meetingDetails={apptDetails.meetingDetails}
+                consultationMode={apptDetails.consultationMode}
+                visitId={apptDetails.visitId}
+                isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
+                onJoinMeetingInApp={() => store.joinMeetingInApp()}
+                onViewVisit={() => store.viewVisit()}
+                onReschedule={() => store.setRescheduleDialogOpen(true)}
+                onCancel={() => store.setCancelDialogOpen(true)}
+                t={store.t}
+            />
         </ApptCard>
     );
 }
 //#endregion
-
-
