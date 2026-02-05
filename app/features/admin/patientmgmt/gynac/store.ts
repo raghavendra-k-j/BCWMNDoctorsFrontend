@@ -132,7 +132,7 @@ export class VisitListStore {
   }
 
   changePage(page: number) {
-    this.currentPage = page;
+    this.currentPage = Math.max(1, page);
     this.loadAppointments();
   }
 
@@ -364,7 +364,7 @@ export class VisitListStore {
       });
 
       const filters: VisitHistoryFilterReq = {
-        page: this.currentPage - 1,
+        page: Math.max(0, this.currentPage - 1),
         size: this.pageSize,
         sortBy: "visitId",
         sortDirection: "DESC",

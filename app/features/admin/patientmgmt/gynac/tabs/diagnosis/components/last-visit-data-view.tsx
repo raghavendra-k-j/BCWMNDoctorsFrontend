@@ -25,7 +25,7 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                 style={{ backgroundColor: 'var(--appbar-bg)' }}
             >
                 <span>
-                    Last Visit
+                    Reviewed Visit
                     {viewMode === 'last-full' && ' (Expand View)'}
                 </span>
                 <button

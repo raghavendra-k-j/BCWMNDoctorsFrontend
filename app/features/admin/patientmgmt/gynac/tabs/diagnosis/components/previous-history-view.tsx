@@ -61,7 +61,7 @@ export function PreviousHistoryView({
                         )}
                     </button>
                     <span>
-                        Previous History
+                        Diagnosis Flow
                         {viewMode === 'previous-full' && ' (Expand View)'}
                     </span>
                 </div>
