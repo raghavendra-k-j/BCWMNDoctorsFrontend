@@ -47,7 +47,7 @@ function LabRecordsDesktopTable() {
   const columns = useLabRecordsColumns();
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
@@ -87,7 +87,7 @@ function LabRecordsDesktopTable() {
         </Observer>
         <LabRecordsDesktopFooter />
       </div>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }
 
