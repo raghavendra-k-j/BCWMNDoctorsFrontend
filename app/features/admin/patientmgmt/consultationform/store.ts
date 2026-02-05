@@ -27,7 +27,6 @@ import {
   fetchAppointmentId,
 } from "./services";
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
-import { GynacService } from "../gynac/api/services";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
 
@@ -44,6 +43,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
+import { GynacService } from "../gynac/api/services/services";
 
 // ============ INTERFACES ============
 
