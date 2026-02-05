@@ -7,9 +7,9 @@ export class TestType {
         this.label = label;
     }
 
-    static TEST = new TestType({ value: "test", label: "Test Report" });
-    static SCAN = new TestType({ value: "scan", label: "Scan Report" });
-    static OTHER = new TestType({ value: "other", label: "Other" });
+    static TEST = new TestType({ value: "Test", label: "Test Report" });
+    static SCAN = new TestType({ value: "Scan", label: "Scan Report" });
+    static OTHER = new TestType({ value: "Other", label: "Other" });
 
     public static readonly list: TestType[] = [
         TestType.TEST,

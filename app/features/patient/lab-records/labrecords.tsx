@@ -141,12 +141,7 @@ function useLabRecordsColumns() {
         cellRenderFn: (record) => formatDate(record.reportDoneAt),
         width: { kind: "flex", weight: 1, min: 120 },
       },
-      {
-        id: "updatedAt",
-        headerRenderFn: () => t("updated_at", { ns: patientNamespace }),
-        cellRenderFn: (record) => formatDate(record.updatedAt),
-        width: { kind: "flex", weight: 1, min: 120 },
-      },
+      
       {
         id: "reportName",
         headerRenderFn: () => t("report_name", { ns: patientNamespace }),
@@ -165,20 +160,18 @@ function useLabRecordsColumns() {
           ),
         width: { kind: "flex", weight: 1, min: 180 },
       },
-      {
-        id: "reportDoneLocation",
-        headerRenderFn: () => t("location_table", { ns: patientNamespace }),
-
-        cellRenderFn: (record) => record.reportDoneLocation,
-
-
-        width: { kind: "flex", weight: 1, min: 100 },
-      },
+      
       {
         id: "reportDoneFacilityName",
         headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
         cellRenderFn: (record) => record.reportDoneFacilityName,
         width: { kind: "flex", weight: 1, min: 160 },
+      },
+      {
+        id: "updatedAt",
+        headerRenderFn: () => t("updated_at", { ns: patientNamespace }),
+        cellRenderFn: (record) => formatDate(record.updatedAt),
+        width: { kind: "flex", weight: 1, min: 120 },
       },
     ],
     [t]

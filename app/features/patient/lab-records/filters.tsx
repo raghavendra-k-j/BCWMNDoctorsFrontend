@@ -127,26 +127,7 @@ export function UnifiedLabRecordsFilterPopover({ includeSearch = false }: Props)
           </div>
 
           {/* Location Filter */}
-          <div>
-            <h4 className="font-medium text-sm mb-1">Location</h4>
-            <div className="space-y-2">
-              {TestLocation.list.map((loc) => (
-                <label key={loc.value} className="flex items-center gap-2">
-                  <Checkbox
-                    checked={selectedLocations.includes(loc.value)}
-                    onCheckedChange={() =>
-                      setSelectedLocations((prev) =>
-                        prev.includes(loc.value)
-                          ? prev.filter((v) => v !== loc.value)
-                          : [...prev, loc.value]
-                      )
-                    }
-                  />
-                  <span className="text-sm">{loc.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+         
         </div>
 
         {/* Footer */}

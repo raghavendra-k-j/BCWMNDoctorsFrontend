@@ -231,7 +231,7 @@ function ReportMobileCard({
             {/* Header */}
             <div className="flex items-center justify-between h-10 border-b border-default mb-3">
                 <div className="font-semibold text-base">
-                    #{index + 1} - {row.reportTypeLabel}
+                    #{index + 1} - {row.reportType}
                 </div>
             </div>
 
@@ -307,7 +307,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
             {
                 id: "reportType",
                 headerRenderFn: () => "Report Type",
-                cellRenderFn: (r) => <TwoColCell primaryText={r.reportTypeLabel} />,
+                cellRenderFn: (r) => <TwoColCell primaryText={r.reportType} />,
                 width: { kind: "flex", weight: 1, min: 150 },
             },
             {
