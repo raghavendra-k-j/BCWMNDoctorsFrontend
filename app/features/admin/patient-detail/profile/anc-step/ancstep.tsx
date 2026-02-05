@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import {
   DataTable,
   DataTableFooter,
@@ -10,7 +10,7 @@ import {
 import {
   DataTableEmpty,
   DataTableError,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { Observer } from "mobx-react-lite";
 // import { Header } from "../header";
 import { VisitListProvider, useVisitListStore } from "./context";
@@ -34,9 +34,9 @@ function PageInner() {
   return (
     <AdminFixedMain>
       {/* <Header /> */}
-      <AdminDataTableContainer>
+      <DataTableContainer>
         <VisitTable />
-      </AdminDataTableContainer>
+      </DataTableContainer>
     </AdminFixedMain>
   );
 }

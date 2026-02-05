@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { observer, Observer } from "mobx-react-lite";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Button } from "@/ui/components/button/button";
@@ -221,7 +221,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                             <div className="hidden sm:flex flex-col min-h-0 flex-1">
                                 <Observer>
                                     {() => (
-                                        <AdminDataTableContainer wrapperClassName="p-0" cardClassName="bg-transparent shadow-none border-none">
+                                        <DataTableContainer wrapperClassName="p-0" cardClassName="bg-transparent shadow-none border-none">
                                             <DataTable
                                                 columns={columns}
                                                 isInit={() => false}
@@ -239,7 +239,7 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
                                                 loadingRenderFn={() => <div className="p-4">Loading...</div>}
                                                 emptyRenderFn={() => <DataTableEmpty description={"No reports uploaded"} />}
                                             />
-                                        </AdminDataTableContainer>
+                                        </DataTableContainer>
                                     )}
                                 </Observer>
                             </div>

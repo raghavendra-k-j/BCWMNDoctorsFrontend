@@ -1,6 +1,7 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { ApptCancellationInfo } from "@/domain/appt/models/appt-cancellation-info";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { UserType } from "@/domain/common/models/user-type";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { apptPgFullURL, apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 import { apptBaseNamespace } from "@/i18n/namespaces";
@@ -164,28 +165,48 @@ export function ApptPaymentAction({
  * Shows cancellation reason for cancelled appointments.
  * Code Review: COMPLETED
  * */
-export function ApptCancellationSection({ cancellationInfo, t }: {
+export function ApptCancellationSection({ cancellationInfo, t, actor }: {
     cancellationInfo: ApptCancellationInfo;
     t: TFunction;
+    actor: CurrentUser;
 }) {
+    const isSystemCancelled = cancellationInfo.isSystemInitiated;
     return (
-        <div className="px-4 py-3 border-b border-default space-y-3">
-            <div>
-                <span className="text-xs text-secondary tracking-wide">
-                    {t("labels.cancellationReason", { ns: apptBaseNamespace })}
-                </span>
-                <p className="text-sm text-default font-medium mt-1">
-                    {cancellationInfo.cancellationReason}
-                </p>
-            </div>
+        <div className="px-4 py-3 border-b border-default @container/cancellation">
+            <div className="grid grid-cols-1 @lg:grid-cols-2 gap-4">
+                {/* Cancelled At */}
+                <div>
+                    <span className="text-xs text-secondary tracking-wide">
+                        {t("cancellationDetails.cancelledAt", { ns: apptBaseNamespace })}
+                    </span>
+                    <p className="text-sm text-default font-medium mt-1">
+                        {formatDate(cancellationInfo.canceledAt)} {t("labels.at", { ns: apptBaseNamespace })} {formatTime(cancellationInfo.canceledAt)}
+                    </p>
+                </div>
 
-            <div>
-                <span className="text-xs text-secondary tracking-wide">
-                    {t("labels.cancelledAt", { ns: apptBaseNamespace })}
-                </span>
-                <p className="text-sm text-default font-medium mt-1">
-                    {formatDate(cancellationInfo.canceledAt)} {t("labels.at", { ns: apptBaseNamespace })} {formatTime(cancellationInfo.canceledAt)}
-                </p>
+                {/* Cancelled By */}
+                <div>
+                    <span className="text-xs text-secondary tracking-wide">
+                        {t("cancellationDetails.cancelledBy", { ns: apptBaseNamespace })}
+                    </span>
+                    <p className="text-sm text-default font-medium mt-1">
+                        {isSystemCancelled 
+                            ? t("cancellationDetails.system", { ns: apptBaseNamespace }) 
+                            : (cancellationInfo.cancelledBy 
+                                ? `${cancellationInfo.cancelledBy.name} (${UserType.requireFromValue(cancellationInfo.cancelledBy.userType).label})`
+                                : "-")}
+                    </p>
+                </div>
+
+                {/* Reason */}
+                <div className="col-span-1 @lg:col-span-2">
+                    <span className="text-xs text-secondary tracking-wide">
+                        {t("cancellationDetails.reason", { ns: apptBaseNamespace })}
+                    </span>
+                    <p className="text-sm text-default font-medium mt-1">
+                        {cancellationInfo.cancellationReason}
+                    </p>
+                </div>
             </div>
         </div>
     );

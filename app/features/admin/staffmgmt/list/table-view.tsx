@@ -3,7 +3,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";

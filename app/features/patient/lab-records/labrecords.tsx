@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite";
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import {
   DataTable,
   DataTableFooter,
@@ -13,7 +13,7 @@ import { DataTableFooterMobile } from "@/features/shared/components/datatable/da
 import {
   DataTableEmpty,
   DataTableError,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { patientNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
@@ -100,7 +100,7 @@ export function LabRecordsTable() {
   );
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <div className="flex flex-col min-h-0 flex-1">
         {/* DESKTOP TABLE */}
         <div className="hidden sm:flex flex-col min-h-0 flex-1">
@@ -306,6 +306,6 @@ export function LabRecordsTable() {
           </Observer>
         </div>
       </div>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }

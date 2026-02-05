@@ -23,10 +23,9 @@ interface ApptActionsViewProps {
     meetingDetails: ApptMeetingDetails | null;
     consultationMode: ConsultationMode;
     visitId: string | null;
-    cancellationInfo: ApptCancellationInfo | null;
+    isSlotExpired?: boolean;
     onJoinMeetingInApp?: () => void;
     onViewVisit?: () => void;
-    onViewCancellation?: () => void;
     onReschedule: () => void;
     onCancel: () => void;
     t: TFunction;
@@ -45,18 +44,17 @@ export function ApptActionsView({
     meetingDetails,
     consultationMode,
     visitId,
-    cancellationInfo,
+    isSlotExpired = false,
     onJoinMeetingInApp,
     onViewVisit,
-    onViewCancellation,
     onReschedule,
     onCancel,
     t
 }: ApptActionsViewProps) {
     const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
-    const canReschedule = isReschedulableInThisState(status) && hasReschedulePermission;
-    const canCancel = isCancellableInThisState(status) && hasCancelPermission;
+    const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission;
+    const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission;
     const isDoctor = actor.isStaff && actor.userId === doctorId;
     const isPatient = actor.isPatient && actor.userId === patientId;
     const isApptRelatedUser = isDoctor || isPatient;
@@ -65,7 +63,6 @@ export function ApptActionsView({
     const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
     const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
     const showViewVisit = !!visitId && status.isCompleted;
-    const showViewCancellation = status.isCancelled && !!cancellationInfo;
 
     let primaryActionConfig: ActionButtonConfig | null = null;
 
@@ -137,17 +134,16 @@ export function ApptActionsView({
             onClick: onViewVisit,
             options: []
         };
-    } else if (showViewCancellation && onViewCancellation) {
-        primaryActionConfig = {
-            label: t("actions.viewCancellationDetails", { ns: apptBaseNamespace }),
-            icon: Info,
-            onClick: onViewCancellation,
-            options: []
-        };
+    }
+
+    const hasActions = !!primaryActionConfig || canReschedule || canCancel;
+
+    if (!hasActions) {
+        return null;
     }
 
     return (
-        <div className="@container/appt-actions p-4">
+        <div className="@container/appt-actions p-4 border-t border-default">
             <div className="grid grid-cols-12 gap-3 @2xl/appt-actions:flex @2xl/appt-actions:flex-wrap @2xl/appt-actions:items-center">
                 {primaryActionConfig && (
                     <div className="col-span-12">

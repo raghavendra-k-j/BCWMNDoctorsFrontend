@@ -3,13 +3,17 @@ import { Spinner } from "@/ui/components/spinner";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from "@/ui/components/empty";
 import { Button } from "@/ui/components/button";
 
+//#region Loading State
+//Code Review: COMPLETED
 export function DataTableLoader() {
     return (<Center className="min-h-24">
         <Spinner />
     </Center>);
 }
+//#endregion
 
-
+//#region Error State
+//Code Review: COMPLETED
 export type DataTableErrorProps = {
     icon?: React.ReactNode;
     message?: string;
@@ -43,7 +47,10 @@ export function DataTableError({
         </Empty>
     );
 }
+//#endregion
 
+//#region Empty State
+//Code Review: COMPLETED
 export function DataTableEmpty({
     icon,
     messsage,
@@ -66,3 +73,4 @@ export function DataTableEmpty({
         </Empty>
     );
 }
+//#endregion

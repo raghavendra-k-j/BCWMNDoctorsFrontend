@@ -1,7 +1,7 @@
 import { Button } from "@/ui/components/button";
 import { DataTable } from "@/features/shared/components/datatable";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
@@ -74,7 +74,7 @@ export function PrescriptionSection({
 
     const innerContent = (
         <>
-            <AdminDataTableContainer wrapperClassName="pb-6">
+            <DataTableContainer wrapperClassName="pb-6">
                 <Observer>
                     {() => (
                         <DataTable
@@ -100,7 +100,7 @@ export function PrescriptionSection({
                         />
                     )}
                 </Observer>
-            </AdminDataTableContainer>
+            </DataTableContainer>
 
             <AddPrescriptionModal
                 store={store}

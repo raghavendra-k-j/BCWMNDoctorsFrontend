@@ -4,7 +4,7 @@ import type { MedicalHistoryMasterItem } from '@/domain/admin/medical-history-ma
 import { useSessionStore } from '@/features/session/context';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
-import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
+import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { canEditMedicalHistoryMasterData } from '@/features/shared/permissions/master-data-permissions';
 import { commonNamespace, medicalHistoryNamespace } from '@/i18n/namespaces';

@@ -4,8 +4,8 @@ import { PatientConsultationStore } from "../store";
 import { toAppError } from "@/core/error/app-error-factory";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 
 import { useConsultationColumns } from "./table-columns";
 import { ConsultationMobileList } from "./mobile-list";
@@ -37,7 +37,7 @@ export function ConsultationTableContent({
     });
 
     return (
-        <AdminDataTableContainer>
+        <DataTableContainer>
             {/* Desktop View */}
             <div className="hidden sm:flex flex-col min-h-0 flex-1">
                 <Observer>
@@ -105,6 +105,6 @@ export function ConsultationTableContent({
                     </>
                 ) : null}
             </Observer>
-        </AdminDataTableContainer>
+        </DataTableContainer>
     );
 }

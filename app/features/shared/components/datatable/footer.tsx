@@ -15,13 +15,6 @@ interface DataTableFooterProps {
     showButtonLabels?: boolean;
 }
 
-interface PageInfoViewProps {
-    startItem: number;
-    endItem: number;
-    totalItems: number;
-    className?: string;
-}
-
 export function DataTableFooter(props: DataTableFooterProps) {
     const totalPages = calculateTotalPages({ totalItems: props.totalItems, pageSize: props.pageSize });
     const { startItem, endItem } = calculatePaginationRange({

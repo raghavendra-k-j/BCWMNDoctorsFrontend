@@ -5,7 +5,7 @@ import { AdminPageTitle } from "@/features/shared/components/admin-containers/ad
 import { Button } from "@/ui/components/button";
 import { Bell, Edit, Trash2 } from "lucide-react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { Checkbox } from "@/ui/components/checkbox";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
@@ -204,7 +204,7 @@ function PageInner({
         </div>
       </AdminHeaderContainer>
 
-      <AdminDataTableContainer>
+      <DataTableContainer>
         <Observer>
           {() => (
             <>
@@ -233,7 +233,7 @@ function PageInner({
             </>
           )}
         </Observer>
-      </AdminDataTableContainer>
+      </DataTableContainer>
     </AdminFixedMain>
   );
 }

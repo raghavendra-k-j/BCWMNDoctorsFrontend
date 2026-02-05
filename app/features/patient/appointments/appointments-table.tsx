@@ -3,7 +3,7 @@ import { Observer } from "mobx-react-lite";
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { ApptPaymentStatusBadge } from "@/features/shared/components/badges/appt-payment-status-badge";
 import { AppointmentStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
 import {
@@ -15,7 +15,7 @@ import { DataTableFooterMobile } from "@/features/shared/components/datatable/da
 import {
   DataTableEmpty,
   DataTableError
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { ReportsStatusBadge } from "@/features/shared/components/badges/reports-status-badge";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
@@ -49,7 +49,7 @@ function AppointmentsDesktopTable() {
   const columns = useAppointmentsColumns();
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
@@ -89,7 +89,7 @@ function AppointmentsDesktopTable() {
 
         <AppointmentsDesktopFooter />
       </div>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }
 

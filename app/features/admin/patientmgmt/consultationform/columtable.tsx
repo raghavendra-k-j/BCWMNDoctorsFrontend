@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ColumnDef } from "@/features/shared/components/datatable/data-table-models";
+import type { ColumnDef } from "@/features/shared/components/datatable/models";
 import { Edit, Eye } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ConsultationFormStore, ConsultationRecord } from "./store";

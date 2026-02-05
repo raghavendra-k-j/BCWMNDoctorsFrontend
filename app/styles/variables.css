@@ -1,8 +1,7 @@
-/* Tailwind Sematic Tokens */
 @theme {
   --font-sans: "DM Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 
-  /* Gigas Colors */
+  /* Brand Colors - Gigas */
   --color-gigas-50: #f0f2fd;
   --color-gigas-100: #e4e7fb;
   --color-gigas-200: #ced2f7;
@@ -16,8 +15,7 @@
   --color-gigas-950: #262145;
   --color-gigas-1000: #19172d;
 
-
-  /* Primary Colors - Tailwind Sky */
+  /* Primary Theme Colors */
   --color-primary-50: var(--color-wmn-blue-50);
   --color-primary-100: var(--color-wmn-blue-100);
   --color-primary-200: var(--color-wmn-blue-200);
@@ -32,9 +30,7 @@
   --color-primary-1000: var(--color-wmn-blue-1000);
   --color-primary: var(--color-wmn-blue-500);
 
-
-
-  /* Semantic Colors */
+  /* Semantic - Error/Destructive */
   --color-error-50: var(--color-red-50);
   --color-error-100: var(--color-red-100);
   --color-error-200: var(--color-red-200);
@@ -61,6 +57,7 @@
   --color-destructive-950: var(--color-red-950);
   --color-destructive: var(--color-red-500);
 
+  /* Semantic - Success */
   --color-success-50: var(--color-emerald-50);
   --color-success-100: var(--color-emerald-100);
   --color-success-200: var(--color-emerald-200);
@@ -74,6 +71,7 @@
   --color-success-950: var(--color-emerald-950);
   --color-success: var(--color-emerald-500);
 
+  /* Semantic - Warning */
   --color-warning-50: var(--color-amber-50);
   --color-warning-100: var(--color-amber-100);
   --color-warning-200: var(--color-amber-200);
@@ -87,6 +85,7 @@
   --color-warning-950: var(--color-amber-950);
   --color-warning: var(--color-amber-500);
 
+  /* Neutrals */
   --color-neutral-50: var(--color-gray-50);
   --color-neutral-100: var(--color-gray-100);
   --color-neutral-200: var(--color-gray-200);
@@ -100,6 +99,7 @@
   --color-neutral-950: var(--color-gray-950);
   --color-neutral: var(--color-gray-500);
 
+  /* Surface & Background */
   --color-background: var(--color-slate-100);
   --color-surface: #ffffff;
   --color-foreground: var(--color-gray-900);
@@ -112,90 +112,89 @@
   --text-lg-p: 19px;
 }
 
-
-/* Base Tokens */
 :root {
+  /* Layout & Global */
   --container-max-width: 1200px;
+  --main-card-shadow: var(--shadow-sm);
 
-  /* Base Colors */
-
-  /* Layout Colors */
-
-
-  /* Text Colors */
+  /* Global Text Colors */
   --color-text-strong: var(--color-gray-900);
   --color-text-default: #0F1824;
   --color-text-secondary: #5E6978;
   --color-text-tertiary: var(--color-gray-400);
 
-  /* Border Colors */
+  /* Global Border Colors */
   --color-border-strong: var(--color-gray-300);
   --color-border-default: var(--color-gray-200);
   --color-border-secondary: var(--color-gray-100);
   --color-border-tertiary: var(--color-gray-50);
 
-  /* On Colors */
+  /* Global On-Colors (Contrast) */
   --color-on-primary: #f5f5f5;
   --color-on-primary-secondary: #e8e8e8;
   --color-on-primary-tertiary: #d4d4d4;
-
-
   --color-on-error: white;
   --color-on-destructive: white;
   --color-on-success: white;
 
-  /* Scrollbar - Using direct colors since @theme vars aren't accessible here */
+  /* Global Scrollbar */
   --scrollbar-width: 6px;
-  --scrollbar-thumb-color: #d1d5db;       /* gray-300 equivalent */
-  --scrollbar-thumb-hover-color: #9ca3af; /* gray-400 equivalent */
-  --scrollbar-track-color: #f3f4f6;       /* gray-100 equivalent */
+  --scrollbar-thumb-color: #d1d5db;
+  --scrollbar-thumb-hover-color: #9ca3af;
+  --scrollbar-track-color: #f3f4f6;
 
-  /* Define extra small shadow */
+  /* Global Elevation Shadow */
   --shadow-xs-m: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
 }
 
-
-
-
-/* Component Specific Tokens */
+/* --- Component Specific Tokens --- */
 :root {
-
+  /* Forms & Inputs */
   --input-bg: var(--color-surface);
   --input-bg-disabled: var(--color-neutral-50);
   --input-border-color: var(--color-gray-300);
   --input-text-color: var(--color-text-default);
   --input-placeholder-color: var(--color-gray-400);
-
-
   --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 6px;
   --input-font-size: 15px;
   --input-shadow: var(--shadow-xs-m);
-
   --input-ring-color: var(--color-primary-400);
   --input-ring-offset-color: var(--color-surface);
 
-
-
-
+  /* Buttons */
   --button-shadow: var(--shadow-xs);
   --button-radius: 8px;
   --button-ring-width: 3px;
 
+  /* Data Table & Table Specifics */
+  --table-header-bg: #f3f4f6;
+  --table-header-text-default: var(--color-neutral-600);
+  --table-header-font-weight: 600;
+  --table-header-case: normal;
+  --table-row-divider: var(--color-gray-200);
+  --table-row-hover-bg: var(--color-neutral-50);
+  --table-row-selected-bg: var(--color-primary-50);
+  --table-border-color: var(--color-gray-200);
+
+  /* General UI Radii */
   --avatar-radius: 8px;
   --card-radius: 12px;
+  --panel-card-radius: 8px;
   --detail-icon-radius: 8px;
   --badge-radius: 9999px;
 
-
-
-  /* Overlays */
+  /* Overlays & Sheets */
   --dialog-backdrop: rgba(0, 0, 0, 0.2);
   --dialog-border-radius: 8px;
   --dialog-viewport-padding: 12px;
+  --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+  --sheet-radius: 1rem;
 
-  /* Component Tokens */
+  /* Popovers & Dropdowns */
+  --popover-border-radius: 8px;
+  --popover-border-color: var(--color-gray-300);
   --dropdown-min-width: 200px;
   --dropdown-border-radius: 6px;
   --dropdown-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -206,27 +205,6 @@
   --dropdown-item-focus-bg: var(--color-neutral-100);
   --dropdown-separator-margin: 4px;
 
-  --popover-border-radius: 8px;
-  --popover-border-color: var(--color-gray-300);
-
-
-  --table-footer-bg: var(--color-neutral-50);
-  --table-border-color: var(--color-gray-200);
-  --table-row-hover-bg: var(--color-neutral-50);
-  --table-row-selected-bg: var(--color-primary-50);
-  --table-header-bg: var(--color-neutral-100);
-  --table-header-text-default: var(--color-text-default);
-
-  /* Data Table specific */
-  --data-table-max-height: calc(100vh - 300px);
-  --data-table-header-sticky-bg: var(--color-neutral-200);
-
-
-  --panel-card-radius: 8px;
-  
-  /* Sheet */
-  --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
-  --sheet-radius: 1rem;
-
-
+  /* Skeleton */
+  --skeleton-bg: var(--color-neutral-200);
 }

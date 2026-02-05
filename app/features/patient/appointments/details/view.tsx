@@ -229,6 +229,7 @@ function ApptOverviewCard({ className }: { className?: string }) {
                 <ApptCancellationSection
                     cancellationInfo={apptDetails.cancellationInfo!}
                     t={store.t}
+                    actor={store.actor}
                 />
             )}
 
@@ -239,6 +240,7 @@ function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 onViewRescheduleDetails={() => store.setRescheduleDetailsDialogOpen(true)}
+                actor={store.actor}
             />
 
             {/* Actions Section */}
@@ -251,10 +253,8 @@ function ApptOverviewCard({ className }: { className?: string }) {
                     meetingDetails={apptDetails.meetingDetails}
                     consultationMode={apptDetails.consultationMode}
                     visitId={apptDetails.visitId}
-                    cancellationInfo={apptDetails.cancellationInfo}
                     onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
                     onViewVisit={() => store.viewVisit()}
-                    onViewCancellation={() => store.setCancellationDetailsDialogOpen(true)}
                     onReschedule={() => store.setRescheduleDialogOpen(true)}
                     onCancel={() => store.setCancelDialogOpen(true)}
                     t={store.t}

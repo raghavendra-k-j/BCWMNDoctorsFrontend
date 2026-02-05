@@ -8,7 +8,7 @@ import {
 import {
   DataTableEmpty,
   DataTableLoader,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 import { useVisitStore } from "./context";

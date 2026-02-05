@@ -9,7 +9,7 @@ import {
 import {
     DataTableEmpty,
     DataTableError,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";

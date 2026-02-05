@@ -5,10 +5,10 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
@@ -80,10 +80,10 @@ function PageInner() {
                     )}
                 </div>
             </AdminPageHeaderBar>
-            <AdminDataTableContainer>
+            <DataTableContainer>
                 <FacilityUnavailabilityTable />
                 <FacilityUnavailabilityUpsertDrawer />
-            </AdminDataTableContainer>
+            </DataTableContainer>
             <Observer>
                 {() => {
                     if (!store.isDeleteConfirmationOpen) {
