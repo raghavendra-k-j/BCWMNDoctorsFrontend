@@ -1,23 +1,37 @@
 import { z } from "zod";
-import { ApptStatus } from "./appt-status";
+import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "./appt-derived-statuses";
 import { ApptPaymentStatus } from "./appt-payment-status";
+import { ApptStatus } from "./appt-status";
 
 export const ApptListItemSchema = z.object({
-    apptId: z.string(),
-    patientId: z.coerce.string(),
+    apptId: z.coerce.string(),
+
+    derivedStatus: z.enum(ApptDerivedStatus),
+    status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
+    holdExpiresAt: z.coerce.date().nullable(),
+
+    patientId: z.string(),
+    patientSalutation: z.string().nullable(),
     patientName: z.string(),
+    patientProfilePictureUrl: z.string().nullable(),
+
     doctorId: z.coerce.string(),
+    doctorSalutation: z.string().nullable(),
     doctorFirstName: z.string(),
     doctorLastName: z.string().nullable(),
-    slotStartsAt: z.string().transform(val => new Date(val)),
-    slotEndsAt: z.string().transform(val => new Date(val)),
-    status: z.string().transform((s) => ApptStatus.requireFromValue(s)),
+    doctorProfilePictureUrl: z.string().nullable(),
+    doctorSpeciality: z.string().nullable(),
+
+    slotStartsAt: z.coerce.date(),
+    slotEndsAt: z.coerce.date(),
+
+    derivedPaymentStatus: z.enum(ApptDerivedPaymentStatus),
     paymentStatus: z.string().transform((s) => ApptPaymentStatus.fromValue(s)).nullable(),
+
     isFreeAppointment: z.boolean(),
-    haveMedicalRecords: z.boolean().optional(),
-    reportsUploaded: z.boolean().optional(),
-    hasRecordsToUpload: z.boolean(),
-    createdAt: z.string().transform(val => new Date(val)),
+    hasMedicalRecordsToUpload: z.boolean(),
+    isMedicalRecordsUploaded: z.boolean().nullable(),
+    createdAt: z.coerce.date(),
 });
 
 export type ApptListItem = z.infer<typeof ApptListItemSchema>;

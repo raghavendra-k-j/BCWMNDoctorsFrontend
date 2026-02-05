@@ -5,11 +5,11 @@ import type { FacilityListItem } from '@/domain/facilitymgmt/models/facility-lis
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from '@/features/shared/components/admin-containers/data-table-container';
+import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { ActiveStatusBadge } from '@/features/shared/components/badges/active-status-badge';
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
-import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/data-table-state-views';
+import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
@@ -123,7 +123,7 @@ function ListTable() {
     ];
 
     return (
-        <AdminDataTableContainer>
+        <DataTableContainer>
             <DataTable
                 columns={columns}
                 isInit={() => store.facilitiesListState.isInit}
@@ -170,7 +170,7 @@ function ListTable() {
                     />
                 ) : null}
             </Observer>
-        </AdminDataTableContainer>
+        </DataTableContainer>
     );
 }
 //#endregion

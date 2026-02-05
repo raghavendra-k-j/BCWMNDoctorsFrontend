@@ -1,6 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import {
   DataTable,
   DataTableFooter,
@@ -9,7 +9,7 @@ import {
 import {
   DataTableEmpty,
   DataTableError,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Edit, Printer, FileDown } from "lucide-react";
@@ -58,10 +58,10 @@ function PageInner() {
           ) : (
             <>
              <Header />
-              <AdminDataTableContainer>
+              <DataTableContainer>
                 <VisitTable />
                
-              </AdminDataTableContainer>
+              </DataTableContainer>
             </>
           )}
         </AdminFixedMain>

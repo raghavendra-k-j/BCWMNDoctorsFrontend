@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { Badge } from "@/ui/components/badge";
@@ -37,9 +37,9 @@ function PageInner() {
   return (
     <AdminFixedMain>
       <Header />
-      <AdminDataTableContainer>
+      <DataTableContainer>
         <TemplatesTable />
-      </AdminDataTableContainer>
+      </DataTableContainer>
     </AdminFixedMain>
   );
 }

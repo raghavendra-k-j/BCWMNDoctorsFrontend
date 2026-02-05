@@ -1,6 +1,6 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
-import { makeAutoObservable, reaction, observable } from "mobx";
+import { makeAutoObservable, reaction, observable, action } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import { composeRules } from "@/core/validation/validator";
 import { toast } from "sonner";
@@ -26,6 +26,9 @@ import {
   fetchAllConsultations,
   fetchAppointmentId,
 } from "./services";
+import { getPregnancyByPatientId } from "../currentpregnancy/service";
+import { generateConsultationPrintHTML } from "./print-utils";
+import dayjs from "dayjs";
 
 // Import models
 import type {
@@ -40,6 +43,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
+import { GynacService } from "../gynac/api/services/services";
 
 // ============ INTERFACES ============
 
@@ -97,6 +101,17 @@ export class ConsultationFormStore {
   // UI State
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
+  selectedItems: Set<number> = new Set();
+
+
+  // Pregnancy Data (for header display)
+  pregnancyData: {
+    lmpDate: string | null;
+    eddDate: string | null;
+    scanEDD: string | null;
+  } | null = null;
+  pregnancyLoadState: DataState<void> = DataState.init();
+
 
   // Load States
   // Load States
@@ -137,7 +152,12 @@ export class ConsultationFormStore {
       visitNumberLoadState: observable.ref,
       appointmentLoadState: observable.ref,
       submitState: observable.ref,
-      prescriptionModalSaveState: observable.ref
+      prescriptionModalSaveState: observable.ref,
+      selectedItems: observable,
+      toggleItemSelection: action,
+      selectAllItems: action,
+      clearSelection: action,
+      printSelectedConsultations: action
     });
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
@@ -338,6 +358,53 @@ export class ConsultationFormStore {
       this.loadState = DataState.data(undefined);
     });
     logger.info("Consultations loaded:", result.data.length, "records");
+
+    // Load pregnancy data for header display
+    await this.loadPregnancyData(patientId);
+  }
+
+  /**
+   * Load pregnancy data for header display
+   */
+  async loadPregnancyData(patientId: string): Promise<void> {
+    runInAction(() => {
+      this.pregnancyLoadState = DataState.loading();
+    });
+
+    try {
+      const result = await getPregnancyByPatientId(patientId);
+
+      if (result.isError()) {
+        runInAction(() => {
+          this.pregnancyLoadState = DataState.error(result.error);
+          this.pregnancyData = null;
+        });
+        logger.warn("Failed to load pregnancy data:", result.error);
+        return;
+      }
+
+      const data = result.data;
+      runInAction(() => {
+        if (data) {
+          this.pregnancyData = {
+            lmpDate: data.lmpDate || null,
+            eddDate: data.eddDate || null,
+            scanEDD: data.scanEDD || null,
+          };
+          this.pregnancyLoadState = DataState.data(undefined);
+        } else {
+          this.pregnancyData = null;
+          this.pregnancyLoadState = DataState.data(undefined);
+        }
+      });
+      logger.info("Pregnancy data loaded successfully");
+    } catch (error) {
+      runInAction(() => {
+        this.pregnancyLoadState = DataState.error(toAppError(error));
+        this.pregnancyData = null;
+      });
+      logger.error("Error loading pregnancy data:", error);
+    }
   }
 
   // ============ PRESCRIPTION MANAGEMENT ============
@@ -494,6 +561,106 @@ export class ConsultationFormStore {
     if (index >= 0 && index < this.prescriptionsList.length) {
       this.prescriptionsList.splice(index, 1);
       toast.success("Prescription removed successfully");
+    }
+  }
+
+  // ============ SELECTION MANAGEMENT ============
+
+  toggleItemSelection(visitId: number) {
+    if (this.selectedItems.has(visitId)) {
+      this.selectedItems.delete(visitId);
+    } else {
+      this.selectedItems.add(visitId);
+    }
+  }
+
+  selectAllItems() {
+    this.consultations.forEach(c => {
+      if (c.visitId) {
+        this.selectedItems.add(c.visitId);
+      }
+    });
+  }
+
+  clearSelection() {
+    this.selectedItems.clear();
+  }
+
+  get selectedItemsArray(): ConsultationRecord[] {
+    return this.consultations.filter(c => c.visitId && this.selectedItems.has(c.visitId));
+  }
+
+  async printSelectedConsultations() {
+    const ids = Array.from(this.selectedItems);
+    if (ids.length === 0) return;
+
+    if (!this.currentPatientId) {
+      toast.error("Cannot print: Patient ID missing");
+      return;
+    }
+
+    runInAction(() => {
+      this.loadState = DataState.loading();
+    });
+
+    try {
+      // Fetch details for all selected visits
+      const promises = ids.map(id => fetchConsultationByVisitId(this.currentPatientId!, id));
+      const results = await Promise.all(promises);
+
+      const consultationsToPrint: ConsultationRecord[] = [];
+      results.forEach(res => {
+        if (res.isData()) {
+          consultationsToPrint.push(res.getData());
+        }
+      });
+
+      if (consultationsToPrint.length === 0) {
+        toast.error("No valid consultations found to print");
+        runInAction(() => { this.loadState = DataState.data(undefined); });
+        return;
+      }
+
+      // Get Patient Details
+      let patientDetails = null;
+      try {
+        const pResult = await GynacService.getPatientDetails(this.currentPatientId);
+        if (pResult.isData()) {
+          patientDetails = pResult.getData();
+        }
+      } catch (e) {
+        console.error("Failed to fetch patient details", e);
+      }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
+
+      // Generate HTML
+      const now = new Date();
+      const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
+      const printDateFull = dayjs(now).format('DD-MM-YY');
+      const currentUserFullName = this.sessionStore.currentUser?.fullName || "";
+
+      const html = generateConsultationPrintHTML(
+        consultationsToPrint,
+        patientDetails,
+        printDateTime,
+        printDateFull,
+        currentUserFullName
+      );
+
+      // Print
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.write(html);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.print();
+        }, 1000);
+      }
+    } catch (error) {
+      console.error("Batch print error", error);
+      toast.error("An error occurred while printing");
+      runInAction(() => { this.loadState = DataState.error(toAppError(error)); });
     }
   }
 
@@ -683,12 +850,84 @@ export class ConsultationFormStore {
     }
 
     // After successful save, reload the list to ensure fresh data
-    if (success && this.currentPatientId) {
-      logger.info("✅ Save successful, reloading consultations list");
-      await this.loadConsultations(this.currentPatientId);
-    }
+    // if (success && this.currentPatientId) {
+    //   logger.info("✅ Save successful, reloading consultations list");
+    //   await this.loadConsultations(this.currentPatientId);
+    // }
 
     return success;
+  }
+
+  async printSingleConsultation(visitId: number) {
+    if (!this.currentPatientId) {
+      toast.error("Cannot print: Patient ID missing");
+      return;
+    }
+
+    // 1. Get Consultation Record
+    // We try to find it in loaded consultations first
+    let consultation = this.allConsultations.find(c => c.visitId === visitId);
+
+    runInAction(() => {
+      this.loadState = DataState.loading();
+    });
+
+    try {
+      // Always fetch fresh to ensure we have full details (prescriptions etc)
+      const result = await fetchConsultationByVisitId(this.currentPatientId, visitId);
+
+      if (result.isData()) {
+        consultation = result.getData();
+      } else {
+        // Fallback to existing if API fails? Or error out?
+        if (!consultation) {
+          toast.error("Failed to load consultation details for printing");
+          runInAction(() => { this.loadState = DataState.data(undefined); });
+          return;
+        }
+      }
+
+      // 2. Get Patient Details
+      let patientDetails = null;
+      try {
+        const pResult = await GynacService.getPatientDetails(this.currentPatientId);
+        if (pResult.isData()) {
+          patientDetails = pResult.getData();
+        }
+      } catch (e) {
+        console.error("Failed to fetch patient details", e);
+      }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
+
+      // 3. Generate HTML
+      const now = new Date();
+      const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
+      const printDateFull = dayjs(now).format('DD-MM-YY');
+      const currentUserFullName = this.sessionStore.currentUser?.fullName || "";
+
+      const html = generateConsultationPrintHTML(
+        [consultation!], // We checked consultation is not null above
+        patientDetails,
+        printDateTime,
+        printDateFull,
+        currentUserFullName
+      );
+
+      // 4. Print
+      const printWindow = window.open("", "_blank");
+      if (printWindow) {
+        printWindow.document.write(html);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.print();
+        }, 1000);
+      }
+    } catch (error) {
+      console.error("Print error", error);
+      toast.error("An error occurred while printing");
+      runInAction(() => { this.loadState = DataState.error(toAppError(error)); });
+    }
   }
 
 
@@ -718,6 +957,7 @@ export class ConsultationFormStore {
       .map(p => ({
         id: p.id || undefined, // 13Dec2025 - Bindu set pres id
         patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -736,7 +976,8 @@ export class ConsultationFormStore {
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
         id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
-        patientId: this.currentPatientId || undefined
+        patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0
       });
     }
 
@@ -746,7 +987,7 @@ export class ConsultationFormStore {
       appointmentId: this.currentAppointmentId || null,
       visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
-      doctorId: 0,
+      doctorId: this.visitForm.seenByUserId || 0,
       visitDate: new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
@@ -797,7 +1038,7 @@ export class ConsultationFormStore {
     });
 
     // Exit form mode to return to view
-    this.exitFormMode();
+    // this.exitFormMode();
 
     toast.success("Consultation added successfully");
 
@@ -826,6 +1067,7 @@ export class ConsultationFormStore {
       .map(p => ({
         id: p.id || undefined, // 13Dec2025 - Bindu set id 
         patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),
@@ -844,7 +1086,8 @@ export class ConsultationFormStore {
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
         id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu set id
-        patientId: this.currentPatientId || undefined
+        patientId: this.currentPatientId || undefined,
+        doctorId: this.visitForm.seenByUserId || 0
       });
     }
 
@@ -855,7 +1098,7 @@ export class ConsultationFormStore {
       appointmentId: this.currentAppointmentId,
       visitCategory: this.visitForm.visitType.value || "",
       patientId: this.currentPatientId || "",
-      doctorId: 0, // Backend will set this from session
+      doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
       visitDate: new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
@@ -924,6 +1167,9 @@ export class ConsultationFormStore {
 
     logger.info("Consultation updated successfully:", result.data);
     toast.success("Consultation updated successfully");
+
+    // Start with blank state or detailed view state//3rd-feb-2026(added the exitform)
+    this.exitFormMode();
 
     return true;
   }

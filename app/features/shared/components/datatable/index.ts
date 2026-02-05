@@ -1,9 +1,10 @@
-export type { ColumnDef, ColumnId, RowKey, ColumnWidth, FixedColumnWidth, FlexColumnWidth, AutoColumnWidth, RowClickCallback } from "./data-table-models";
-export { DataTableStore } from "./data-table-store";
-export { DataTableContext, useDataTableContext } from "./data-table-context";
 export { DataTable } from "./data-table";
 export type { DataTableProps } from "./data-table";
-export { DataTableLoader } from "./data-table-state-views";
-export { getColumnWidthStyles } from "./data-table-utils";
-export { DataTableFooter } from "./data-table-footer";
+export { DataTableFooter } from "./footer";
+export { DataTableLoader } from "./components";
+export { DataTableContext, DataTableStore, useDataTableContext } from "./store";
+export { getColumnWidthStyles } from "./utils";
+export type { AutoColumnWidth, ColumnDef, ColumnId, ColumnWidth, FixedColumnWidth, FlexColumnWidth, RowClickCallback, RowKey } from "./models";
 export * from "./read-view-table";
+
+

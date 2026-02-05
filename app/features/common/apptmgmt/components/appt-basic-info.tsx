@@ -5,12 +5,16 @@ import type { ApptSlotInfo } from "@/domain/appt/models/appt-slot-info";
 import type { LastRescheduleInfo } from "@/domain/appt/models/last-reschedule-info";
 import { ApptDateTimeView } from "@/features/common/apptmgmt/components/appt-date-time-view";
 import { ApptDoctorView, ApptPatientView } from "@/features/common/apptmgmt/components/appt-person-view";
+import type { CurrentUser } from "@/domain/common/models/current-user";
+import { adminPatientDetailsRoute } from "@/features/shared/routes/admin-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 
 type ApptBasicInfoProps = {
     slotInfo: ApptSlotInfo;
     patientInfo: ApptPatientInfo;
     doctorInfo: ApptDoctorInfo;
     lastRescheduleInfo: LastRescheduleInfo | null;
+    actor: CurrentUser;
     onViewRescheduleDetails?: () => void;
 };
 
@@ -18,7 +22,11 @@ type ApptBasicInfoProps = {
  * Displays basic appointment information: Date/Time, Patient, and Doctor.
  * Code Review: COMPLETED
  */
-export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastRescheduleInfo, onViewRescheduleDetails }: ApptBasicInfoProps) {
+export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastRescheduleInfo, actor, onViewRescheduleDetails }: ApptBasicInfoProps) {
+    const patientDetailsLink = actor.isStaff
+        ? buildRouteUrl(adminPatientDetailsRoute, { pathParams: { patientId: patientInfo.patientId } })
+        : undefined;
+
     return (
         <div className="@container/appt-basic-info flex flex-col divide-y divide-default">
             {/* First Row: Date and Time */}
@@ -35,6 +43,7 @@ export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastReschedul
                     patientId={String(patientInfo.patientId)}
                     name={patientInfo.name}
                     profilePictureUrl={patientInfo.profilePictureUrl}
+                    detailsLink={patientDetailsLink}
                 />
 
                 <ApptDoctorView

@@ -8,7 +8,7 @@ import {
   DetailPanelHeader,
   DetailPanelTitle
 } from '@/features/shared/components/card/detail-panel-card';
-import { AdminDataTableContainer } from '@/features/shared/components/admin-containers/data-table-container';
+import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { DataTable, type ColumnDef } from '@/features/shared/components/datatable';
 import { Button } from '@/ui/components/button';
 
@@ -149,7 +149,7 @@ export default function PastHistorySection() {
       
       <div className='w-[260px]'>side navigation menu</div>
 
-        <AdminDataTableContainer>
+        <DataTableContainer>
           <Observer>
             {() => (
                 <DataTable
@@ -169,7 +169,7 @@ export default function PastHistorySection() {
                 />
             )}
           </Observer>
-        </AdminDataTableContainer>
+        </DataTableContainer>
      
 
       {/* View More Modal */}

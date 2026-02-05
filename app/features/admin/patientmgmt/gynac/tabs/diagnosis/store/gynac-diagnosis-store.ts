@@ -1,0 +1,128 @@
+import { makeObservable, observable, action } from "mobx";
+
+export interface DiagnosisRow {
+    id: string;
+    visitDiagnosisId?: number; // Added
+    diagnosis: string;
+    diagnosisName?: string;
+    icd: string;
+    status: 'CLINICAL' | 'CONFIRMED';
+    plan: string;
+    notes: string;
+    newPlan?: string;
+    newNotes?: string;
+    newStatus?: 'CLINICAL' | 'CONFIRMED';
+    action?: string;
+}
+
+export class GynacDiagnosisStore {
+    diagnosisRows: DiagnosisRow[] = [];
+    activeDiagnoses: DiagnosisRow[] = [];
+    previousDiagnoses: DiagnosisRow[] = [];
+
+    // Entity IDs for Update Operations
+    diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
+    diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+    activeDiagnosisVisitIds: Map<string, number> = new Map(); // active diagnosis row id -> visitDiagnosisId (from active diagnosis api)
+
+    constructor() {
+        makeObservable(this, {
+            diagnosisRows: observable,
+            activeDiagnoses: observable,
+            previousDiagnoses: observable,
+            addDiagnosisRow: action,
+            removeDiagnosisRow: action,
+            updateDiagnosisRow: action,
+            clearAllDiagnoses: action,
+            saveDiagnoses: action,
+            updateActiveDiagnosisRow: action,
+        });
+    }
+
+    addDiagnosisRow(diagnosis = "", icd = "") {
+        this.diagnosisRows.push({
+            id: crypto.randomUUID(),
+            visitDiagnosisId: 0,
+            diagnosis,
+            icd,
+            status: 'CLINICAL',
+            plan: "",
+            notes: ""
+        });
+    }
+
+    removeDiagnosisRow(id: string) {
+        this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
+    }
+
+    updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+        const row = this.diagnosisRows.find(r => r.id === id);
+        if (row) {
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+            (row as any)[field] = value;
+        }
+    }
+
+    clearAllDiagnoses() {
+        this.diagnosisRows = [];
+    }
+
+    saveDiagnoses() {
+        // Add new diagnoses to active
+        if (this.diagnosisRows.length > 0) {
+            this.activeDiagnoses = [...this.activeDiagnoses, ...this.diagnosisRows];
+            this.diagnosisRows = [];
+        }
+    }
+
+    updateActiveDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
+        const row = this.activeDiagnoses.find(r => r.id === id);
+        if (row) {
+            if (field === 'status' && (value === 'CLINICAL' || value === 'CONFIRMED')) {
+                row.status = value;
+            } else {
+                (row as any)[field] = value;
+            }
+        }
+    }
+    //region Payload Methods
+    //region Payload Methods
+    getDiagnosisPayload(patientId: string, visitId: number) {
+        return this.diagnosisRows.map(row => ({
+            visitDiagnosisId: row.visitDiagnosisId || null,
+            patientId,
+            visitId: visitId || null,
+            visitType: "Gyane",
+            icdCode: row.icd,
+            diagnosisName: row.diagnosisName || row.diagnosis,
+            diagnosisInitialStatus: row.status,
+            diagnosisTreatment: row.plan,
+            diagnosisFinalStatus: "Active", // Default for new diagnosis
+            diagnosisFinalVisitId: null,
+            notes: row.notes
+        }));
+    }
+
+    getFollowUpPayload(patientId: string, visitId: number) {
+        return this.activeDiagnoses
+            .filter(d => d.action && d.action !== "No Action")
+            .map(d => ({
+                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
+                patientId,
+                visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
+                visitId: visitId || null,
+                visitType: "Gyane",
+                initialOrigin: d.newStatus || d.status,
+                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
+                    ? 'RESOLVED'
+                    : (d.action && d.action.toLowerCase().includes('ruled'))
+                        ? 'Ruled-Out'
+                        : 'ACTIVE',
+                treatment: d.newPlan || "",
+                notes: d.newNotes || ""
+            }));
+    }
+    //endregion
+    //endregion
+}
+

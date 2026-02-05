@@ -5,23 +5,9 @@ import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitl
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-
-// Visit Type Options
-export class VisitType {
-    constructor(public value: string, public label: string) { }
-
-    static readonly ANTENATAL = new VisitType("Antenatal", "Antenatal");
-    static readonly POSTNATAL = new VisitType("Postnatal", "Postnatal");
-    static readonly GYNAE = new VisitType("Gynae", "Gynae");
-    static readonly TRIAGE = new VisitType("Triage", "Triage");
-
-    static readonly values = [
-        VisitType.ANTENATAL,
-        VisitType.POSTNATAL,
-        VisitType.GYNAE,
-        VisitType.TRIAGE
-    ];
-}
+import { DateFormField } from "@/ui/components/date-field/date-form-field";
+import { PregnancyOutcomeDisplay } from "./pregnancy-outcome-display";
+import { VisitType, VisitCategory } from "./constants";
 
 export default function VisitFormTab() {
     return (
@@ -54,18 +40,26 @@ function VisitInformationSection() {
                                 field={store.visitForm.visitNumber}
                                 required
                                 disabled
-                                className="lg:col-span-4"
+                                className="lg:col-span-2"
                             />
 
-                            <SelectFormField
-                                id="input-visit-type"
-                                label="Visit Category "
-                                placeholder="Select Visit Category "
-                                field={store.visitForm.visitType as any}
-                                options={VisitType.values.map(t => t.value)}
-                                optionValue={(value) => value}
-                                optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
-                                className="lg:col-span-4"
+                            <DateFormField
+                                id="input-visit-date"
+                                label="Visit Date"
+                                placeholder="Select visit date"
+                                field={store.visitForm.visitDate}
+                                className="lg:col-span-3"
+                                disabled={true}
+                            />
+
+                            <TextFormField
+                                id="input-visit-time"
+                                label="Visit Time"
+                                placeholder="HH:MM"
+                                field={store.visitForm.visitTime}
+                                type="time"
+                                className="lg:col-span-2"
+                                disabled
                             />
 
                             <TextFormField
@@ -75,8 +69,35 @@ function VisitInformationSection() {
                                 field={store.visitForm.seenBy}
                                 required
                                 disabled
-                                className="lg:col-span-4"
+                                className="lg:col-span-5"
                             />
+
+                            <SelectFormField
+                                id="input-visit-category"
+                                label="Visit Category"
+                                placeholder="Select Visit Category"
+                                field={store.visitForm.visitType as any}
+                                options={VisitType.values.map(t => t.value)}
+                                optionValue={(value) => value}
+                                optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
+                                className="lg:col-span-3"
+                            />
+
+                            <SelectFormField
+                                id="input-visit-type"
+                                label="Visit Type"
+                                placeholder="Select Visit Type"
+                                field={store.visitForm.visitCategory as any}
+                                options={VisitCategory.values.map(t => t.value)}
+                                optionValue={(value) => value}
+                                optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
+                                className="lg:col-span-3"
+                            />
+
+                            {/* Pregnancy Outcome Information (if applicable) - in same row */}
+                            {store.currentPatientId && (
+                                <PregnancyOutcomeDisplay patientId={store.currentPatientId} />
+                            )}
                         </>
                     )}
                 </Observer>

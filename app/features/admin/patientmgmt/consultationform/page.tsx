@@ -1,12 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { Observer } from "mobx-react-lite";
-
+import { Observer, observer } from "mobx-react-lite";
 // Import your actual components
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
@@ -18,14 +13,11 @@ import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/compo
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
-import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { cn } from "@/ui/utils/cn";
-import { Checkbox } from "@/ui/components/checkbox";
-import { Label } from "@/ui/components/label";
 import { toAppError } from "@/core/error/app-error-factory";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
-import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
-import { Calendar, FileText, Pill, TestTube } from "lucide-react";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
+import { Calendar, FileText, Pill, TestTube, Printer } from "lucide-react";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import {
   Dialog,
@@ -41,10 +33,6 @@ import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import { GenericFilterPopover } from "./fliter";
 import { useConsultationColumns } from "./columtable";
 import { PrescriptionSection } from "./presciptiontab/presciption";
-import AppointmentDetails from "./appdetails/appointment";
-import LastVisitStatus from "./lastvisit/lastvisit";
-import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
-import { Input } from "@/ui/components/input";
 import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
 import { RecordButton } from "@/features/transcribe";
 import VisitFormTab from "./visitform/page";
@@ -52,9 +40,7 @@ import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import { ConsultationRightPanel } from "./visitrightsidebar";
-
-
-
+import { PregnancyDataInline } from "./pregnancy-data-inline";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -204,6 +190,10 @@ function PageInner() {
     setViewMoreData(data);
   };
 
+  const handlePrint = (visitId: number) => {
+    store.printSingleConsultation(visitId);
+  };
+
   return (
     <AdminFixedMain asChild>
       <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
@@ -266,6 +256,14 @@ function PageInner() {
             </Observer>
           </AdminTitleGroup>
 
+          {/* Pregnancy Data Display - Only show when form is open */}
+          <Observer>
+            {() => (
+              store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
+            )}
+          </Observer>
+
+
 
 
           <Observer>
@@ -316,6 +314,17 @@ function PageInner() {
                     }}
                   />
 
+                  <Observer>
+                    {() =>
+                      store.selectedItems.size > 0 ? (
+                        <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
+                          <Printer className="h-4 w-4 mr-2" />
+                          Print Selected ({store.selectedItems.size})
+                        </Button>
+                      ) : null
+                    }
+                  </Observer>
+
                   <Button
                     variant="default"
                     onClick={handleAddNew}
@@ -344,6 +353,7 @@ function PageInner() {
                   handleEdit={handleEdit}
                   handleRetry={handleRetry}
                   handleViewMore={handleViewMore}
+                  handlePrint={handlePrint}
                 />
               )
             }
@@ -395,7 +405,8 @@ function PageInner() {
 function ConsultationTableContent({
   handleEdit,
   handleRetry,
-  handleViewMore
+  handleViewMore,
+  handlePrint
 }: {
   handleEdit: (consultationId: string) => void;
   handleRetry: () => void;
@@ -404,6 +415,7 @@ function ConsultationTableContent({
     content: string;
     visitNumber: string;
   }) => void;
+  handlePrint: (visitId: number) => void;
 }) {
   const store = useConsultationFormStore();
 
@@ -411,11 +423,12 @@ function ConsultationTableContent({
     onEdit: handleEdit,
     store,
     onViewMore: handleViewMore,
+    onPrint: handlePrint,
     isPatientContext: false
   });
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <Observer>
         {() => (
           <DataTable
@@ -454,11 +467,11 @@ function ConsultationTableContent({
           />
         ) : null}
       </Observer>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }
 
-export function ConsultationFormContent() {
+export const ConsultationFormContent = observer(function ConsultationFormContent() {
   const store = useConsultationFormStore();
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
 
@@ -524,5 +537,5 @@ export function ConsultationFormContent() {
       </div>
     </AdminFixedContainer>
   );
-}
+});
 

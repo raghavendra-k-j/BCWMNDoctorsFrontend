@@ -7,7 +7,7 @@ import { AdminContainer } from "@/features/shared/components/admin-containers/ad
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateDoctorUnavailability, canDeleteDoctorUnavailability, canEditDoctorUnavailability, canViewDoctorUnavailability } from "@/features/shared/permissions/staff-permissions";

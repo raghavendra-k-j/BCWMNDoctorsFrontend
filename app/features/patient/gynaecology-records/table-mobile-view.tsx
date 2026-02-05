@@ -2,9 +2,9 @@ import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-import { Eye, Calendar, Printer, MoreVertical } from "lucide-react";
+import { Eye, Calendar, Printer, MoreVertical, Edit, CalendarPlus } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";
 import {
     DropdownMenu,
@@ -18,9 +18,11 @@ interface MobileViewForGynaeProps {
     store: IVisitTableStore;
     mode: "admin" | "patient";
     onEdit?: (id: number) => void;
+    onFollowUp?: (id: number) => void;
+    onTriage?: (id: number) => void;
 }
 
-export function MobileViewForGynae({ store, mode, onEdit }: MobileViewForGynaeProps) {
+export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }: MobileViewForGynaeProps) {
     return (
         <Observer>
             {() => {
@@ -88,7 +90,7 @@ export function MobileViewForGynae({ store, mode, onEdit }: MobileViewForGynaePr
                             </div>
                             <div className="flex-1 overflow-y-auto p-2 space-y-3">
                                 {records.map((record) => (
-                                    <ViewCard key={record.id} record={record} store={store} mode={mode} />
+                                    <ViewCard key={record.id} record={record} store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                                 ))}
                             </div>
                             <div className="shrink-0 bg-white border-t border-slate-200">
@@ -109,7 +111,14 @@ export function MobileViewForGynae({ store, mode, onEdit }: MobileViewForGynaePr
     );
 }
 
-function ViewCard({ record, store, mode }: { record: VisitTableItem, store: IVisitTableStore, mode: string }) {
+function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
+    record: VisitTableItem,
+    store: IVisitTableStore,
+    mode: string,
+    onEdit?: (id: number) => void,
+    onFollowUp?: (id: number) => void,
+    onTriage?: (id: number) => void
+}) {
     return (
         <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
@@ -138,6 +147,21 @@ function ViewCard({ record, store, mode }: { record: VisitTableItem, store: IVis
                         {mode === "patient" && (
                             <DropdownMenuItem onClick={() => store.viewVisit(record.id)} className="cursor-pointer">
                                 <Eye className="w-4 h-4 mr-2" /> View Details
+                            </DropdownMenuItem>
+                        )}
+                        {mode === "admin" && onEdit && (
+                            <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
+                                <Edit className="w-4 h-4 mr-2" /> Edit
+                            </DropdownMenuItem>
+                        )}
+                        {mode === "admin" && onFollowUp && (
+                            <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
+                                <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
+                            </DropdownMenuItem>
+                        )}
+                        {mode === "admin" && onTriage && (
+                            <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
+                                <CalendarPlus className="w-4 h-4 mr-2" /> Triage
                             </DropdownMenuItem>
                         )}
                     </DropdownMenuContent>

@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { toast } from "sonner";
-import { usegyaneStore } from "../addeditgynac/context";
+import { usegyaneStore } from "../gynaecological-visit-form/context";
 import {
     FormCard,
     FormCardSection,
@@ -13,13 +13,12 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
 import { Activity, History } from "lucide-react";
-import { PreviousVisitsView } from "./diagnosis/previous-visits-view";
-import { GynacService } from "../api/services";
+import { PreviousVisitsView } from "./diagnosis/components/previous-visits-view";
+import { GynacService } from "../api/services/services";
 import type { PreviousDiagnosisItem, DiagnosisFlowItem } from "../api/model-schema";
-import { ReviewActiveDiagnosis } from "./diagnosis/review-active-diagnosis";
-import { CurrentDiagnosis } from "./diagnosis/current-diagnosis";
-
-
+//Diagnosis Tabs Components
+import { ReviewActiveDiagnosis } from "./diagnosis/components/active-diagnosis-review";
+import { CurrentDiagnosis } from "./diagnosis/components/current-diagnosis";
 export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -84,7 +83,9 @@ export function DiagnosisView() {
                                 {t("management.diagnosis.previous_visits", "Previous Visits ")}
                                 <span className="ml-1">({previousDiagnosisData.length})</span>
                             </SquareTabTrigger>
+
                         </SquareTabList>
+
                         <SquareTabContent value="current" className="p-4 bg-gray-50/50">
                             <div className="space-y-4">
                                 <ReviewActiveDiagnosis />
@@ -103,7 +104,7 @@ export function DiagnosisView() {
                                             status: item.diagnosisInitialStatus || "CLINICAL",
                                             plan: item.diagnosisTreatment || "",
                                             notes: item.notes || "",
-                                            action: "Maintain Active",
+                                            action: " Active",
                                             visitNumber: item.visitId
                                         };
 
@@ -114,7 +115,7 @@ export function DiagnosisView() {
                                             status: fu.initialOrigin || "CLINICAL",
                                             plan: fu.treatment || "",
                                             notes: fu.notes || "",
-                                            action: fu.diagnosisStatus || "Maintain Active",
+                                            action: fu.diagnosisStatus || " Active",
                                             visitNumber: fu.visitId
                                         }));
 
@@ -134,6 +135,7 @@ export function DiagnosisView() {
                                     }));
 
                                     return (
+                                        //Previous Visits View:-Display data from bakend all time visits diagonsis
                                         <PreviousVisitsView
                                             diagnoses={transformedHistoryDiagnoses}
                                             lastVisitDiagnoses={transformedLastVisitDiagnoses}

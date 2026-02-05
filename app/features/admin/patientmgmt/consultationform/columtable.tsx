@@ -1,14 +1,17 @@
 import { useMemo } from "react";
-import type { ColumnDef } from "@/features/shared/components/datatable/data-table-models";
-import { Edit, Eye } from "lucide-react";
+import type { ColumnDef } from "@/features/shared/components/datatable/models";
+import { Edit, Eye, Printer } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import type { ConsultationFormStore, ConsultationRecord } from "./store";
 import { formatDate } from "@/core/utils/date-fmt";
+import { Checkbox } from "@/ui/components/checkbox";
+import { Observer } from "mobx-react-lite";
 
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: ConsultationFormStore;
   onViewMore: (data: { title: string; content: string; visitNumber: string }) => void;
+  onPrint?: (visitId: number) => void;
   isPatientContext?: boolean;
 }
 
@@ -16,9 +19,10 @@ export function useConsultationColumns({
   onEdit,
   store,
   onViewMore,
+  onPrint,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
-  
+
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
     const trimmed = text.trim();
@@ -62,35 +66,110 @@ export function useConsultationColumns({
   return useMemo<ColumnDef<ConsultationRecord>[]>(
     () => [
       {
+        id: "select",
+        headerRenderFn: () => (
+          <Observer>
+            {() => (
+              <Checkbox
+                checked={
+                  store.consultations.length > 0 &&
+                  store.consultations.every((item) =>
+                    item.visitId ? store.selectedItems.has(item.visitId) : false
+                  )
+                }
+                onCheckedChange={(checked) => {
+                  if (checked) store.selectAllItems();
+                  else store.clearSelection();
+                }}
+              />
+            )}
+          </Observer>
+        ),
+        cellRenderFn: (row: ConsultationRecord) => (
+          <Observer>
+            {() => (
+              <Checkbox
+                checked={!!row.visitId && store.selectedItems.has(row.visitId)}
+                onCheckedChange={() => {
+                  if (row.visitId) store.toggleItemSelection(row.visitId);
+                }}
+              />
+            )}
+          </Observer>
+        ),
+      },
+      {
         id: "visitId",
-          width:{kind:"flex",min:160},
-        headerRenderFn: () => "Visit Number",
+        width: { kind: "fixed", value: 60 },
+        headerRenderFn: () => "#",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             `${row.visitId}`,
-            "Visit Number",
+            "#",
             row.visitId.toString(),
             18
           )
       },
       {
-        id: "visitDate",
-          width:{kind:"flex",min:160},
-        headerRenderFn: () => "Visit Date",
+        id: "visitDateTime",
+        width: { kind: "flex", min: 200 },
+        headerRenderFn: () => "Visit Date & Time",
         cellRenderFn: (row: ConsultationRecord) => {
-          const dateStr = formatDate(new Date(row.visitDate));
+          if (!row.visitDate) return "-";
+
+          const date = new Date(row.visitDate);
+
+          const dateStr = formatDate(date);
+          const timeStr = date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          const dateTimeStr = `${dateStr} ${timeStr}`;
+
           return renderTruncatedCell(
-            dateStr,
-            "Visit Date",
+            dateTimeStr,
+            "Visit Date & Time",
             row.visitId.toString(),
-            18
+            24
           );
-        }
+        },
       },
+
+      // {
+      //   id: "visitDate",
+      //   width: { kind: "flex", min: 160 },
+      //   headerRenderFn: () => "Visit Date",
+      //   cellRenderFn: (row: ConsultationRecord) => {
+      //     const dateStr = formatDate(new Date(row.visitDate));
+      //     return renderTruncatedCell(
+      //       dateStr,
+      //       "Visit Date",
+      //       row.visitId.toString(),
+      //       18
+      //     );
+      //   }
+      // },
+      // {
+      //   id: "visitTime",
+      //   width: { kind: "flex", min: 160 },
+      //   headerRenderFn: () => "Time",
+      //   cellRenderFn: (row: ConsultationRecord) => {
+      //     const timeStr = row.visitDate
+      //       ? new Date(row.visitDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      //       : "-";
+      //     return renderTruncatedCell(
+      //       timeStr,
+      //       "Time",
+      //       row.visitId.toString(),
+      //       18
+      //     );
+      //   }
+      // },
       {
         id: "visitCategory",
-          width:{kind:"flex",min:160},
-        headerRenderFn: () => "visitCategory",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Visit Category",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.visitCategory || "",
@@ -100,20 +179,31 @@ export function useConsultationColumns({
           )
       },
       {
-        id: "risks",
-          width:{kind:"flex",min:160},
-        headerRenderFn: () => "Risks",
-        cellRenderFn: (row: ConsultationRecord) =>
-          renderTruncatedCell(
-            ` ${row.risks}`,
-            "risks",
+        id: "status",
+        width: { kind: "flex", min: 200 },
+        headerRenderFn: () => "Status",
+        cellRenderFn: (row: ConsultationRecord) => {
+          const dummyVisits = [
+            { category: "ANC", statusDisplay: "GA :-13 W 6 D" },
+            { category: "ANC", statusDisplay: "  GA :-12 W 1 D" },
+            { category: "PNC", statusDisplay: " 4 Days from Delivery" },
+          ];
+          // Use visitId to pick a dummy status consistently
+          const dummy = dummyVisits[(row.visitId || 0) % dummyVisits.length];
+          const display = `${dummy.category} - ${dummy.statusDisplay}`;
+
+          return renderTruncatedCell(
+            display,
+            "Status",
             row.visitId.toString(),
             18
-          )
+          );
+        }
       },
+
       {
         id: "complaints",
-          width:{kind:"flex",min:160},
+        width: { kind: "flex", min: 160 },
         headerRenderFn: () => "Chief Complaints",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
@@ -124,20 +214,50 @@ export function useConsultationColumns({
           )
       },
       {
-        id: "diagnosis",
-          width:{kind:"flex",min:160},
-        headerRenderFn: () => "Diagnosis",
+        id: "risks",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Risks",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
-            row.diagnosis || "",
-            "Diagnosis",
+            ` ${row.risks}`,
+            "risks",
             row.visitId.toString(),
             18
           )
       },
       {
+        id: "labs",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Labs",
+        cellRenderFn: (row: ConsultationRecord) => {
+          const dummyLabs = ["CBC, Lipid Profile", "HbA1c, Keytone", "Liver Function Test", "-"];
+          const dummy = dummyLabs[(row.visitId || 0) % dummyLabs.length];
+          return renderTruncatedCell(
+            dummy,
+            "Labs",
+            row.visitId.toString(),
+            18
+          );
+        }
+      },
+      {
+        id: "scans",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Scans",
+        cellRenderFn: (row: ConsultationRecord) => {
+          const dummyScans = ["USG Abdomen", "SG Obstetric", "Growth Scan", "-"];
+          const dummy = dummyScans[(row.visitId || 0) % dummyScans.length];
+          return renderTruncatedCell(
+            dummy,
+            "Scans",
+            row.visitId.toString(),
+            18
+          );
+        }
+      },
+      {
         id: "followUpDate",
-          width:{kind:"flex",min:160},
+        width: { kind: "flex", min: 160 },
         headerRenderFn: () => "Follow-up Date",
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.followUpDate) return "-";
@@ -151,12 +271,30 @@ export function useConsultationColumns({
         }
       },
       {
+        id: "SeenBy",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Seen By",
+        cellRenderFn: (row: ConsultationRecord) => {
+          // Show row's doctor name, or fallback to current logged-in user
+          const displayDoctor = row.doctorName || store.sessionStore.adminUser?.fullName || "";
+
+          return renderTruncatedCell(
+            displayDoctor,
+            "Seen By",
+            row.visitId.toString(),
+            18
+          );
+        }
+      },
+
+
+      {
         id: "actions",
         headerRenderFn: () => "Actions",
         cellRenderFn: (row: ConsultationRecord) => {
           // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
           const recordId = row.visitHistoryId || row.visitId;
-          
+
           return (
             <ActionCell
               actions={[
@@ -171,13 +309,18 @@ export function useConsultationColumns({
                     });
                     onEdit(String(recordId));
                   }
-                }
+                },
+                ...(onPrint && row.visitId ? [{
+                  label: "Print",
+                  icon: Printer,
+                  onClick: () => onPrint(row.visitId!)
+                }] : [])
               ]}
             />
           );
         }
       }
     ],
-    [onEdit, onViewMore]
+    [onEdit, onViewMore, onPrint]
   );
 }

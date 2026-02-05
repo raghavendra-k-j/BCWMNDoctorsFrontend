@@ -36,6 +36,7 @@
         "refundType": "Refund Type",
         "amountPaid": "Amount Paid",
         "lessPgFee": "Processing Fee",
+        "lessCancellationCharges": "Cancellation Charges",
         "netRefundable": "Net Refundable",
         "refundRate": "Refund Rate",
         "calculatedRefund": "Calculated Refund",
@@ -72,7 +73,15 @@
         "fullRefundSoon": "A full refund will be issued shortly.",
         "noPaymentMade": "No payment was made for this appointment.",
         "reconcileSuccess": "Payment status verified successfully.",
-        "reconcileError": "Failed to verify payment status. Please try again."
+        "reconcileError": "Failed to verify payment status. Please try again.",
+        "refundInitiated": {
+            "patient": "Refund was initiated on {{date}}. It will be credited to your account within 5-7 business days.",
+            "staff": "Refund was initiated on {{date}}. It will be credited to the patient's account within 5-7 business days."
+        },
+        "refundProcessedOrOverdue": {
+            "patient": "Refund has been processed to your account. If it was not processed, please contact the support team for further guidance.",
+            "staff": "Refund has been processed to the patient's account. If reported otherwise, please contact the support team for further guidance."
+        }
     },
     "countdown": {
         "days_one": "{{count}} day",
@@ -91,6 +100,7 @@
         "viewLocation": "View on Map",
         "copyMapLink": "Copy Map Link",
         "viewVisit": "View Visit Details",
+        "viewPatientDetails": "View Patient Details",
         "viewCancellationDetails": "View Cancellation Details",
         "cartPaymentPendingWarning": "Payment pending",
         "copyPaymentLink": "Copy Payment Link",
@@ -141,7 +151,7 @@
         }
     },
     "reportUploadStatuses": {
-        "notRequired": "Not Required",
+        "notRequired": "No",
         "pending": "Pending",
         "uploaded": "Uploaded"
     },
@@ -196,5 +206,37 @@
             "patient": "Due to a timing issue, your payment was processed after cancellation. A full refund will be issued shortly.",
             "staff": "⚠️ Race condition: Payment captured after cancellation. Immediate full refund required. Flagged for review."
         }
+    },
+    "filter": {
+        "apptDateAndTime": "Appointment Date & Time",
+        "createdDate": "Created Date",
+        "status": "Appointment Status",
+        "paymentStatus": "Payment Status",
+        "fromDate": "From Date",
+        "toDate": "To Date",
+        "fromTime": "From Time",
+        "toTime": "To Time",
+        "clearAll": "Clear All",
+        "apply": "Apply",
+        "filters": "Filters",
+        "statusCount_one": "{{count}} status",
+        "statusCount_other": "{{count}} statuses",
+        "paymentCount_one": "{{count}} payment",
+        "paymentCount_other": "{{count}} payments",
+        "apptDateLabel": "Appt Date",
+        "createdLabel": "Created",
+        "presets": {
+            "today": "Today",
+            "tomorrow": "Tomorrow",
+            "thisWeek": "This Week",
+            "custom": "Custom"
+        }
+    },
+    "cancellationDetails": {
+        "title": "Cancellation Details",
+        "cancelledAt": "Cancelled At",
+        "cancelledBy": "Cancelled By",
+        "system": "System",
+        "reason": "Reason"
     }
 }

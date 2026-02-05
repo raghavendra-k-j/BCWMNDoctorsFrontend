@@ -6,10 +6,10 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { baseNamespace, configMgmtNamespace } from "@/i18n/namespaces";
 import {
@@ -265,7 +265,7 @@ function ConfigsTable({ t }: ConfigsTableProps) {
     }, [t, store]);
 
     return (
-        <AdminDataTableContainer>
+        <DataTableContainer>
             <DataTable
                 columns={columns}
                 isInit={() => store.configsListState.isInit}
@@ -294,7 +294,7 @@ function ConfigsTable({ t }: ConfigsTableProps) {
                     />
                 )}
             />
-        </AdminDataTableContainer>
+        </DataTableContainer>
     );
 }
 

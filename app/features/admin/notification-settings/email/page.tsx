@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
-import { AdminNotificationSettingsEmailContext } from "./context";
-import { AdminNotificationSettingsEmailStore } from "./store";
-import { Input } from "@/ui/components/input/input";
-import { Field, FieldLabel, FieldDescription, FieldGroup } from "@/ui/components/field/field";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { Badge } from "@/ui/components/badge/badge";
 import { Button } from "@/ui/components/button/button";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/ui/components/field/field";
+import { Input } from "@/ui/components/input/input";
+import { useRef, useState } from "react";
+import { AdminNotificationSettingsEmailContext } from "./context";
+import { AdminNotificationSettingsEmailStore } from "./store";
 
 export default function AdminNotificationSettingsEmailPage() {
     const storeRef = useRef<AdminNotificationSettingsEmailStore | null>(null);
@@ -226,7 +226,6 @@ function EmailTemplates() {
                         No templates found matching your search.
                     </div>
                 )}
-                striped={true}
             />
         </div>
     );

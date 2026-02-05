@@ -1,7 +1,7 @@
 // domain/patients/visits/pages/VisitsPage.tsx
 import { useRef, useEffect } from "react";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { VisitsHeader } from "./header";
 import { VisitsTable } from "./visitspage";
 import { PatientVisitsContext } from "./context";
@@ -19,9 +19,9 @@ export function VisitsPage() {
     <PatientVisitsContext.Provider value={storeRef.current}>
       <AdminFixedMain>
         <VisitsHeader />
-        <AdminDataTableContainer>
+        <DataTableContainer>
           <VisitsTable />
-        </AdminDataTableContainer>
+        </DataTableContainer>
       </AdminFixedMain>
     </PatientVisitsContext.Provider>
   );

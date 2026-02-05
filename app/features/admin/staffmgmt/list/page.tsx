@@ -2,7 +2,7 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
@@ -127,7 +127,7 @@ function StaffListPageContent() {
                     />}
                 </AdminActionsGroup>
             </AdminPageHeaderBar>
-            <AdminDataTableContainer>
+            <DataTableContainer>
                 {/* Main Table */}
                 <StaffTableView />
 
@@ -153,7 +153,7 @@ function StaffListPageContent() {
                     }}
                 </Observer>
 
-            </AdminDataTableContainer>
+            </DataTableContainer>
         </AdminMain>
     );
 }

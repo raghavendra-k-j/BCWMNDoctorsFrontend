@@ -17,7 +17,7 @@ import { composeRules } from '@/core/validation/validator';
 
 
 
-export function buildLmpDateValidator(isRequired: boolean = false) {
+export function buildLmpDateValidator(isRequired: boolean = false, regDate?: Date | null) {
     const rules: any[] = [];
 
     if (isRequired) {
@@ -26,27 +26,41 @@ export function buildLmpDateValidator(isRequired: boolean = false) {
 
     rules.push(validDate('LMP must be a valid date'));
 
-    // LMP must be in the past
+    // LMP must be in the past (cannot be in future relative to real time)
     rules.push((value: Date | null) => {
         if (value === null) return null;
         const today = new Date();
         today.setHours(23, 59, 59, 999);
-        
+
         if (value > today) {
             return 'LMP date cannot be in the future';
         }
         return null;
     });
 
-    // LMP should not be more than 12 months ago (for active pregnancy tracking)
-    const maxPastDate = new Date();
-    maxPastDate.setMonth(maxPastDate.getMonth() - MAX_LMP_MONTHS_IN_PAST);
-    maxPastDate.setHours(0, 0, 0, 0);
+    // If Registration Date is available, check against it
+    if (regDate) {
+        rules.push((value: Date | null) => {
+            if (value === null) return null;
+            if (value > regDate) {
+                return `LMP cannot be after registration date (${formatDate(regDate)})`;
+            }
+            return null;
+        });
+    }
 
+    // LMP should not be more than X months ago (default 10)
     rules.push((value: Date | null) => {
         if (value === null) return null;
-        if (value < maxPastDate) {
-            return `LMP date cannot be more than ${MAX_LMP_MONTHS_IN_PAST} months ago (${formatDate(maxPastDate)})`;
+
+        const referenceDate = regDate ? new Date(regDate) : new Date();
+        const minLmpDate = new Date(referenceDate);
+        minLmpDate.setMonth(minLmpDate.getMonth() - MAX_LMP_MONTHS_IN_PAST);
+        minLmpDate.setHours(0, 0, 0, 0);
+
+        if (value < minLmpDate) {
+            const refLabel = regDate ? 'registration date' : 'current date';
+            return `LMP date cannot be more than ${MAX_LMP_MONTHS_IN_PAST} months prior to ${refLabel} `;
         }
         return null;
     });
@@ -191,7 +205,7 @@ export function buildPregnancyOutcomeValidator(
         max(PREGNANCY_OUTCOME_MAX_LENGTH, `Pregnancy outcome must be at most {{max}} characters`)
     );
 
-    return composeRules<string>(rules);
+    return composeRules<string | null>(rules);
 }
 
 export function buildGestationalAgeValidator(

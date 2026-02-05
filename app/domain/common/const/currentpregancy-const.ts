@@ -14,8 +14,9 @@ export const MAX_PREGNANCY_DURATION_DAYS = 294; // 42 weeks
 export const EXTENDED_MIN_PREGNANCY_DURATION_DAYS = 154; // ~22 weeks (viability threshold)
 export const EXTENDED_MAX_PREGNANCY_DURATION_DAYS = 308; // ~44 weeks
 
-// Maximum reasonable time in the past for LMP (e.g., 12 months)
-export const MAX_LMP_MONTHS_IN_PAST = 12;
+
+// Maximum reasonable time in the past for LMP (e.g., 10 months)
+export const MAX_LMP_MONTHS_IN_PAST = 10;
 
 // EDD (Estimated Due Date) typically calculated as LMP + 280 days
 // Scan EDD can vary ±2 weeks from calculated EDD
@@ -23,13 +24,9 @@ export const SCAN_EDD_VARIANCE_DAYS = 14;
 
 // Common pregnancy outcomes
 export const PREGNANCY_OUTCOMES = [
-    "Live Birth",
-    "Stillbirth",
+    "Termination",
     "Miscarriage",
-    "Abortion",
-    "Ectopic Pregnancy",
-    "Molar Pregnancy",
-    "Ongoing",
+    "Delivery"
 ] as const;
 
 export type PregnancyOutcomeType = typeof PREGNANCY_OUTCOMES[number];

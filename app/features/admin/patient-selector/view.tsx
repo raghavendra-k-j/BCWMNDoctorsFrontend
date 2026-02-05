@@ -4,7 +4,7 @@ import { formatPhone } from "@/core/utils/phone-fmt";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { AdminModalDataListFooter } from "@/features/shared/components/navigation/admin-model-list-footer";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
 import { patientManagementNamespace } from '@/i18n/namespaces';

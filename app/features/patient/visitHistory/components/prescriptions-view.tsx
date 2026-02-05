@@ -2,8 +2,8 @@ import React from "react";
 import type { ConsultationRecord } from "../model";
 import { FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
-import { DataTableEmpty } from "@/features/shared/components/datatable/data-table-state-views";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableEmpty } from "@/features/shared/components/datatable/components";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 
 export function PrescriptionsView({ consultation, t }: { consultation: ConsultationRecord, t: any }) {
     const hasPrescriptions = consultation.prescriptions && consultation.prescriptions.length > 0;
@@ -77,7 +77,7 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
             </FormSectionHeader>
             <FormSectionContent className="p-2 sm:p-4">
                 <div className="overflow-x-auto -mx-2 sm:mx-0">
-                    <AdminDataTableContainer>
+                    <DataTableContainer>
                         {/* Desktop View */}
                         <div className="hidden sm:block">
                             <DataTable
@@ -146,7 +146,7 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                                 <DataTableEmpty description={t("noRecords")} />
                             )}
                         </div>
-                    </AdminDataTableContainer>
+                    </DataTableContainer>
                 </div>
             </FormSectionContent>
         </FormCardSection>

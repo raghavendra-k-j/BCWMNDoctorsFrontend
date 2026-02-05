@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Observer } from "mobx-react-lite";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Button } from "@/ui/components/button";
 import { Filter } from "lucide-react";
@@ -65,8 +64,8 @@ export function GenericFilterPopover({
                     <div>
                         <h3 className="text-sm font-semibold mb-2">Date Range</h3>
                         <div className="grid grid-cols-2 gap-3">
-                            <Input type="date" value={fromDate} onChange={(e)=>setFromDate(e.target.value)} />
-                            <Input type="date" value={toDate} onChange={(e)=>setToDate(e.target.value)} />
+                            <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                            <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                         </div>
                     </div>
                 )}

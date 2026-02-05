@@ -1,9 +1,8 @@
 import * as React from "react"
 
 import { cn } from "@/ui/utils/cn"
-import { Loader } from "lucide-react"
+import { Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle } from "../empty"
 import { Spinner } from "../spinner"
-import { Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from "../empty"
 
 const Table = React.forwardRef<
   HTMLTableElement,
@@ -11,7 +10,7 @@ const Table = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <table
     ref={ref}
-    className={cn("w-full caption-bottom text-sm", className)}
+    className={cn("min-w-full caption-bottom text-sm", className)}
     {...props}
   />
 ))
@@ -89,7 +88,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("px-4 py-1.5 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("px-4 py-2 align-middle [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ))
@@ -156,14 +155,7 @@ TableEmpty.displayName = "TableEmpty"
 
 
 export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-  TableLoading,
-  TableEmpty,
+  Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter,
+  TableHead, TableHeader, TableLoading, TableRow
 }
+

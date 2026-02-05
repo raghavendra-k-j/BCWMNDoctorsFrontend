@@ -4,7 +4,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import {
   DataTable,
   DataTableFooter,
@@ -14,7 +14,7 @@ import { DataTableFooterMobile } from "@/features/shared/components/datatable/da
 import {
   DataTableEmpty,
   DataTableError,
-} from "@/features/shared/components/datatable/data-table-state-views";
+} from "@/features/shared/components/datatable/components";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { patientNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
@@ -47,7 +47,7 @@ function LabRecordsDesktopTable() {
   const columns = useLabRecordsColumns();
 
   return (
-    <AdminDataTableContainer>
+    <DataTableContainer>
       <div className="hidden sm:flex flex-col min-h-0 flex-1">
         <Observer>
           {() => (
@@ -87,7 +87,7 @@ function LabRecordsDesktopTable() {
         </Observer>
         <LabRecordsDesktopFooter />
       </div>
-    </AdminDataTableContainer>
+    </DataTableContainer>
   );
 }
 

@@ -1,14 +1,14 @@
 import { Observer } from "mobx-react-lite";
 import { DataTable, type ColumnDef, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/data-table-state-views";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { Button } from "@/ui/components/button";
 import { Badge } from "@/ui/components/badge";
 import { Edit, Trash2 } from "lucide-react";
 import { useDoctorFeeListStore } from "./context";
 import { type DoctorFee, DoctorFeeStatus } from "@/domain/doctor-fee-management/models/model";
 import { toAppError } from "@/core/error/app-error-factory";
-import { AdminDataTableContainer } from "@/features/shared/components/admin-containers/data-table-container";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 
 export function DoctorFeeTable() {
     const store = useDoctorFeeListStore();
@@ -85,7 +85,7 @@ export function DoctorFeeTable() {
     ];
 
     return (
-        <AdminDataTableContainer>
+        <DataTableContainer>
             <div className="flex flex-col min-h-0 flex-1 overflow-hidden">
                 {/* DESKTOP TABLE */}
                 <div className="hidden sm:flex flex-col min-h-0 flex-1">
@@ -178,6 +178,6 @@ export function DoctorFeeTable() {
                     </Observer>
                 </div>
             </div>
-        </AdminDataTableContainer>
+        </DataTableContainer>
     );
 }
