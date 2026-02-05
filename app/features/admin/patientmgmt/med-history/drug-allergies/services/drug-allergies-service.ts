@@ -14,14 +14,18 @@ export interface MedicalHistoryMasterItem {
     isActive: boolean;
 }
 
+// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
     patientId: string | number;
-    visitId?: number;
-    visitType?: string;
+    visitId: number;
+    visitType: string;
+    pregnancyNumber: number;  // ✅ NEW
     medicalHistoryMasterId: number;
+    category: string;  // ✅ NEW: e.g., "DRUGALLERGIES"
+    name: string;      // ✅ NEW: Allergen name
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -66,13 +70,15 @@ export class DrugAllergiesService {
         }
     }
 
+    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
-        visitType: string = 'Drug'
+        visitType: string = 'ANC',
+        category: string = 'DRUGALLERGIES'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.debug('[DrugAllergiesService] Fetching patient data from:', url);
             
@@ -102,7 +108,7 @@ export class DrugAllergiesService {
         }
     }
 
-    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -119,7 +125,8 @@ export class DrugAllergiesService {
                 allergies: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    allergen: p.meddSelectedOption
+                    name: p.name,
+                    category: p.category
                 }))
             });
             
@@ -149,15 +156,16 @@ export class DrugAllergiesService {
         }
     }
 
-    // ✅ UPDATE: Use parameterized URL - WITH parameters
+    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
         visitType: string,
+        category: string,
         payload: MedicalHistoryDataPayload[]
     ): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.info('[DrugAllergiesService] Updating drug allergies:', {
                 url,
@@ -165,11 +173,12 @@ export class DrugAllergiesService {
                 patientId,
                 visitId,
                 visitType,
+                category,
                 payloadCount: payload.length,
                 allergies: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    allergen: p.meddSelectedOption
+                    name: p.name
                 }))
             });
             

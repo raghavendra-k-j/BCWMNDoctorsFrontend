@@ -14,14 +14,18 @@ export interface MedicalHistoryMasterItem {
     isActive: boolean;
 }
 
+// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
     patientId: string | number;
-    visitId?: number;
-    visitType?: string;
+    visitId: number;
+    visitType: string;
+    pregnancyNumber: number;  // ✅ NEW FIELD
     medicalHistoryMasterId: number;
+    category: string;  // ✅ NEW FIELD - e.g., "FAMILYHISTORY"
+    name: string;      // ✅ NEW FIELD - Condition name
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -66,33 +70,36 @@ export class FamilyHistoryService {
         }
     }
 
+    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
-        visitType: string = 'Fam'
+        visitType: string = 'ANC',
+        category: string = 'FAMILYHISTORY'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.debug('[FamilyHistoryService] Fetching patient data from:', url);
             
             const response = await api.client.get(url);
             
-            logger.info('[FamilyHistoryService] Patient data loaded successfully');
+            logger.info('[FamilyHistoryService] Patient data loaded successfully for patient:', patientId);
             return ResEither.data(response.data);
             
         } catch (e: any) {
             if (e.response?.status === 404) {
-                logger.info('[FamilyHistoryService] No data found for patient');
+                logger.info('[FamilyHistoryService] No data found for patient:', patientId);
                 return ResEither.data([]);
             }
             
             if (e.response?.status === 401 || e.response?.status === 403) {
-                logger.warn('[FamilyHistoryService] Authorization error');
+                logger.warn('[FamilyHistoryService] Authorization error for patient:', patientId);
                 return ResEither.data([]);
             }
             
             logger.error('[FamilyHistoryService] Failed to fetch patient data:', {
+                patientId,
                 message: e.message,
                 response: e.response?.data,
                 status: e.response?.status
@@ -101,7 +108,7 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -118,7 +125,8 @@ export class FamilyHistoryService {
                 conditions: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    condition: p.meddSelectedOption
+                    name: p.name,
+                    category: p.category
                 }))
             });
             
@@ -148,15 +156,16 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ UPDATE: Use parameterized URL - WITH parameters
+    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
         visitType: string,
+        category: string,
         payload: MedicalHistoryDataPayload[]
     ): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.info('[FamilyHistoryService] Updating family history:', {
                 url,
@@ -164,11 +173,12 @@ export class FamilyHistoryService {
                 patientId,
                 visitId,
                 visitType,
+                category,
                 payloadCount: payload.length,
                 conditions: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    condition: p.meddSelectedOption
+                    name: p.name
                 }))
             });
             

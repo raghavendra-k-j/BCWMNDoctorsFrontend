@@ -43,11 +43,10 @@ export class FamilyHistoryStore {
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
-    visitType: string = 'Fam';
+    visitType: string = 'ANC';
     
     editingRecordId: string | null = null;
     
-    // ✅ NEW: Workflow state management
     isFirstVisit: boolean = true;
     hasExistingData: boolean = false;
     hasCheckedForData: boolean = false;
@@ -88,7 +87,6 @@ export class FamilyHistoryStore {
         });
     }
 
-    // ✅ Reset method to clear all data when switching patients
     reset() {
         this.hasFamilyHistory = null;
         this.conditions = [];
@@ -128,7 +126,6 @@ export class FamilyHistoryStore {
         });
     }
 
-    // ✅ FIXED: Handle null options for Free text inputs
     private initializeConditionsFromAPI(masterData: MedicalHistoryMasterItem[]) {
         this.noFamilyHistoryEntry = masterData.find(
             item => item.name.toLowerCase() === "no family history"
@@ -141,10 +138,9 @@ export class FamilyHistoryStore {
         const sortedData = [...actualConditions].sort((a, b) => a.displayOrder - b.displayOrder);
 
         this.conditions = sortedData.map(item => {
-            // ✅ FIX: Handle null options for Free text inputs
             const options = item.options 
                 ? item.options.split(',').map(opt => opt.trim())
-                : []; // Empty array for Free text inputs
+                : [];
             
             const isMultiSelect = item.inputType.toLowerCase() === "multi select";
             const isFreeText = item.inputType.toLowerCase() === "free text";
@@ -155,7 +151,6 @@ export class FamilyHistoryStore {
                 condition: item.name,
                 inputType: item.inputType,
                 options: options,
-                // ✅ For free text, use empty string; for multi-select use array
                 selectedOption: isFreeText ? "" : (isMultiSelect ? [] : ""),
                 notes: "",
                 isRisk: "No",
@@ -172,7 +167,6 @@ export class FamilyHistoryStore {
         });
     }
 
-    // ✅ Check for existing data without loading it
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -185,7 +179,12 @@ export class FamilyHistoryStore {
 
         logger.info("[FamilyHistoryStore] Checking for existing patient data for:", this.patientId);
 
-        const result = await FamilyHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await FamilyHistoryService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "FAMILYHISTORY"
+        );
 
         runInAction(() => {
             this.hasCheckedForData = true;
@@ -205,7 +204,6 @@ export class FamilyHistoryStore {
         });
     }
 
-    // ✅ Load patient data and auto-edit
     async loadPatientData() {
         if (!this.patientId || this.patientId === "") {
             logger.warn("[FamilyHistoryStore] Cannot load patient data: invalid patientId");
@@ -218,7 +216,12 @@ export class FamilyHistoryStore {
             this.isLoading = true;
         });
 
-        const result = await FamilyHistoryService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await FamilyHistoryService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "FAMILYHISTORY"
+        );
 
         runInAction(() => {
             if (result.isData()) {
@@ -231,7 +234,6 @@ export class FamilyHistoryStore {
                 if (patientData.length > 0) {
                     this.hasFamilyHistory = true;
                     
-                    // ✅ Group ALL items together as one record
                     const allConditions: FamilyConditionEntry[] = patientData
                         .filter(item => item.medicalHistoryMasterId !== this.noFamilyHistoryEntry?.medicalHistoryMasterId)
                         .map(item => {
@@ -259,7 +261,6 @@ export class FamilyHistoryStore {
                     if (allConditions.length > 0) {
                         const firstItem = patientData[0];
                         
-                        // ✅ Create ONE record with ALL conditions
                         const record: SavedFamilyHistory = {
                             id: `record_${this.patientId}`,
                             date: new Date(firstItem.createdAt || firstItem.updatedAt || new Date()),
@@ -268,8 +269,6 @@ export class FamilyHistoryStore {
                         };
                         
                         this.savedRecords = [record];
-                        
-                        // ✅ Load this record for editing
                         this.loadRecordForEditingInternal(record);
                     }
                     
@@ -288,12 +287,10 @@ export class FamilyHistoryStore {
         });
     }
 
-    // ✅ FIXED: Internal method to load record with input type handling
     private loadRecordForEditingInternal(record: SavedFamilyHistory) {
         this.editingRecordId = record.id;
         this.hasFamilyHistory = record.hasFamilyHistory;
         
-        // Reset ALL conditions first based on their input type
         this.conditions.forEach(condition => {
             const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
             const isFreeText = condition.inputType.toLowerCase() === "free text";
@@ -312,7 +309,6 @@ export class FamilyHistoryStore {
             condition.medicalHistoryDataId = undefined;
         });
 
-        // Load ALL saved conditions
         record.conditions.forEach(savedCondition => {
             const conditionIndex = this.conditions.findIndex(
                 c => c.medicalHistoryMasterId === savedCondition.medicalHistoryMasterId
@@ -335,7 +331,6 @@ export class FamilyHistoryStore {
         logger.debug("[FamilyHistoryStore] Loaded record for editing and switched to ADD tab:", record.id);
     }
 
-    // ✅ FIXED: Handle different input types properly
     setHasFamilyHistory(value: boolean) {
         this.hasFamilyHistory = value;
         
@@ -344,7 +339,6 @@ export class FamilyHistoryStore {
                 const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
                 const isFreeText = condition.inputType.toLowerCase() === "free text";
                 
-                // Reset based on input type
                 if (isFreeText) {
                     condition.selectedOption = "";
                 } else if (isMultiSelect) {
@@ -364,12 +358,10 @@ export class FamilyHistoryStore {
         }
     }
 
-    // ✅ FIXED: Better empty detection for different input types
     updateConditionOption(index: number, option: string | string[]) {
         const condition = this.conditions[index];
         condition.selectedOption = option;
         
-        // Check if it's empty based on input type
         const isFreeText = condition.inputType.toLowerCase() === "free text";
         const isEmpty = isFreeText 
             ? (typeof option === "string" && option.trim() === "")
@@ -400,7 +392,7 @@ export class FamilyHistoryStore {
         this.activeTab = tab;
     }
 
-   async saveFamilyHistory() {
+    async saveFamilyHistory() {
         this.isSaving = true;
 
         try {
@@ -419,7 +411,6 @@ export class FamilyHistoryStore {
                 return false;
             }
 
-            // ✅ Split conditions into EXISTING and NEW
             const existingConditions = activeConditions.filter(c => c.medicalHistoryDataId && c.medicalHistoryDataId > 0);
             const newConditions = activeConditions.filter(c => !c.medicalHistoryDataId || c.medicalHistoryDataId === 0);
             
@@ -445,7 +436,10 @@ export class FamilyHistoryStore {
                         patientId: this.patientId,
                         visitId: this.visitId,
                         visitType: this.visitType,
+                        pregnancyNumber: 0,
                         medicalHistoryMasterId: c.medicalHistoryMasterId,
+                        category: "FAMILYHISTORY",
+                        name: c.condition,
                         meddSelectedOption: selectedOptionStr,
                         meddSince: "",
                         meddIsRisk: c.isRisk === "Yes",
@@ -458,7 +452,6 @@ export class FamilyHistoryStore {
 
             let allResponses: any[] = [];
 
-            // ✅ FIX: UPDATE existing conditions if any
             if (existingConditions.length > 0) {
                 logger.info("[FamilyHistoryStore] Updating existing conditions");
                 const updatePayload = createPayloadFromConditions(existingConditions);
@@ -466,6 +459,7 @@ export class FamilyHistoryStore {
                     this.patientId,
                     this.visitId,
                     this.visitType,
+                    "FAMILYHISTORY",
                     updatePayload
                 );
 
@@ -473,7 +467,6 @@ export class FamilyHistoryStore {
                     throw new Error(`Failed to update existing conditions: ${updateResult.getError().message}`);
                 }
 
-                // ✅ FIX: Handle both array and single object responses
                 const updateResponse = updateResult.getData();
                 logger.info("[FamilyHistoryStore] Update response type:", Array.isArray(updateResponse) ? 'array' : typeof updateResponse);
                 
@@ -484,7 +477,6 @@ export class FamilyHistoryStore {
                 }
             }
 
-            // ✅ FIX: CREATE new conditions if any
             if (newConditions.length > 0) {
                 logger.info("[FamilyHistoryStore] Creating new conditions");
                 const createPayload = createPayloadFromConditions(newConditions);
@@ -494,7 +486,6 @@ export class FamilyHistoryStore {
                     throw new Error(`Failed to create new conditions: ${createResult.getError().message}`);
                 }
 
-                // ✅ FIX: Handle both array and single object responses
                 const createResponse = createResult.getData();
                 logger.info("[FamilyHistoryStore] Create response type:", Array.isArray(createResponse) ? 'array' : typeof createResponse);
                 
@@ -505,7 +496,6 @@ export class FamilyHistoryStore {
                 }
             }
 
-            // ✅ FIX: Handle "No Family History" case
             if (this.noFamilyHistoryEntry && this.hasFamilyHistory === false) {
                 const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
@@ -514,7 +504,10 @@ export class FamilyHistoryStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
+                    pregnancyNumber: 0,
                     medicalHistoryMasterId: this.noFamilyHistoryEntry.medicalHistoryMasterId,
+                    category: "FAMILYHISTORY",
+                    name: "No Family History",
                     meddSelectedOption: "Yes",
                     meddSince: "",
                     meddIsRisk: false,
@@ -528,7 +521,6 @@ export class FamilyHistoryStore {
                     throw new Error(`Failed to save "No Family History": ${noHistoryResult.getError().message}`);
                 }
                 
-                // ✅ FIX: Handle both array and single object responses
                 const noHistoryResponse = noHistoryResult.getData();
                 if (Array.isArray(noHistoryResponse)) {
                     allResponses.push(...noHistoryResponse);
@@ -632,7 +624,7 @@ export class FamilyHistoryStore {
             });
         }
     }
-    // ✅ FIXED: Handle input types in reset
+
     async resetForm() {
         runInAction(() => {
             this.conditions.forEach(condition => {
@@ -810,7 +802,7 @@ Only include conditions that are mentioned. Use empty strings for missing option
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
-        visitType: string = 'Fam'
+        visitType: string = 'ANC'
     ) {
         this.patientId = patientId;
         this.facilityId = facilityId;

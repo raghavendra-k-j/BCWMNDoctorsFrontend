@@ -42,11 +42,10 @@ export class DrugAllergiesStore {
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
-    visitType: string = 'Drug';
+    visitType: string = 'ANC';  // ✅ CHANGED from 'Drug' to 'ANC'
     
     editingRecordId: string | null = null;
     
-    // ✅ New properties for visit state management
     isFirstVisit: boolean = true;
     hasExistingData: boolean = false;
     hasCheckedForData: boolean = false;
@@ -87,7 +86,6 @@ export class DrugAllergiesStore {
         });
     }
 
-    // ✅ Reset method to clear all data when switching patients
     reset() {
         this.hasDrugAllergies = null;
         this.allergies = [];
@@ -129,12 +127,13 @@ export class DrugAllergiesStore {
 
     private initializeAllergiesFromAPI(masterData: MedicalHistoryMasterItem[]) {
         this.noDrugAllergiesEntry = masterData.find(
-            item => item.name.toLowerCase() === "no drug allergies" || 
-                    item.name.toLowerCase() === "no known drug allergies"
+            item => item?.name?.toLowerCase() === "no drug allergies" || 
+                    item?.name?.toLowerCase() === "no known drug allergies"
         ) || null;
 
         const actualAllergies = masterData.filter(
-            item => item.name.toLowerCase() !== "no drug allergies" && 
+            item => item?.name && 
+                    item.name.toLowerCase() !== "no drug allergies" && 
                     item.name.toLowerCase() !== "no known drug allergies"
         );
 
@@ -155,7 +154,7 @@ export class DrugAllergiesStore {
         logger.debug("[DrugAllergiesStore] Initialized allergies from API:", this.allergies.length);
     }
 
-    // ✅ Check for existing data without loading it
+    // ✅ UPDATED: Added category parameter
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -168,7 +167,12 @@ export class DrugAllergiesStore {
 
         logger.info("[DrugAllergiesStore] Checking for existing patient data for:", this.patientId);
 
-        const result = await DrugAllergiesService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await DrugAllergiesService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "DRUGALLERGIES"  // ✅ NEW PARAMETER
+        );
 
         runInAction(() => {
             this.hasCheckedForData = true;
@@ -188,6 +192,7 @@ export class DrugAllergiesStore {
         });
     }
 
+    // ✅ UPDATED: Added category parameter
     async loadPatientData() {
         if (!this.patientId || this.patientId === "") {
             logger.warn("[DrugAllergiesStore] Cannot load patient data: invalid patientId");
@@ -200,7 +205,12 @@ export class DrugAllergiesStore {
             this.isLoading = true;
         });
 
-        const result = await DrugAllergiesService.getPatientData(this.patientId, this.visitId, this.visitType);
+        const result = await DrugAllergiesService.getPatientData(
+            this.patientId, 
+            this.visitId, 
+            this.visitType,
+            "DRUGALLERGIES"  // ✅ NEW PARAMETER
+        );
 
         runInAction(() => {
             if (result.isData()) {
@@ -213,7 +223,6 @@ export class DrugAllergiesStore {
                 if (patientData.length > 0) {
                     this.hasDrugAllergies = true;
                     
-                    // ✅ Group ALL items together as one record
                     const allAllergies: AllergyEntry[] = patientData
                         .filter(item => item.medicalHistoryMasterId !== this.noDrugAllergiesEntry?.medicalHistoryMasterId)
                         .map(item => {
@@ -237,7 +246,6 @@ export class DrugAllergiesStore {
                     if (allAllergies.length > 0) {
                         const firstItem = patientData[0];
                         
-                        // ✅ Create ONE record with ALL allergies
                         const record: SavedDrugAllergies = {
                             id: `record_${this.patientId}`,
                             date: new Date(firstItem.createdAt || firstItem.updatedAt || new Date()),
@@ -246,8 +254,6 @@ export class DrugAllergiesStore {
                         };
                         
                         this.savedRecords = [record];
-                        
-                        // ✅ Load this record for editing
                         this.loadRecordForEditingInternal(record);
                     }
                     
@@ -260,18 +266,16 @@ export class DrugAllergiesStore {
                     logger.info("[DrugAllergiesStore] No patient data found for patient", this.patientId);
                 }
             } else {
-                logger.warn("[DrugAllergiesStore] Failed to load patient data for patient", this.patientId);
+                logger.warn("[DrugAllergiesStore] Failed to load patient data for patient", this.patientId, ":", result.getError().message);
             }
             this.isLoading = false;
         });
     }
 
-    // ✅ Internal method to load record without switching tabs
     private loadRecordForEditingInternal(record: SavedDrugAllergies) {
         this.editingRecordId = record.id;
         this.hasDrugAllergies = record.hasDrugAllergies;
         
-        // Reset ALL allergies first
         this.allergies.forEach(allergy => {
             allergy.status = "No";
             allergy.notes = "";
@@ -280,7 +284,6 @@ export class DrugAllergiesStore {
             allergy.medicalHistoryDataId = undefined;
         });
 
-        // Load ALL saved allergies
         record.allergies.forEach(savedAllergy => {
             const allergyIndex = this.allergies.findIndex(
                 a => a.medicalHistoryMasterId === savedAllergy.medicalHistoryMasterId
@@ -293,14 +296,14 @@ export class DrugAllergiesStore {
             }
         });
         
-        logger.debug("[DrugAllergiesStore] Loaded record for editing (internal):", record.id);
+        logger.info("[DrugAllergiesStore] Finished loading record - allergies with data:", 
+            this.allergies.filter(a => a.status === "Yes").length
+        );
     }
 
     loadRecordForEditing(record: SavedDrugAllergies) {
         this.loadRecordForEditingInternal(record);
         this.activeTab = "ADD";
-        
-        logger.debug("[DrugAllergiesStore] Loaded record for editing and switched to ADD tab:", record.id);
     }
 
     setHasDrugAllergies(value: boolean) {
@@ -321,32 +324,45 @@ export class DrugAllergiesStore {
     }
 
     updateAllergyStatus(index: number, status: "No" | "Yes") {
-        this.allergies[index].status = status;
-        
-        if (status === "No") {
-            this.allergies[index].notes = "";
-            this.allergies[index].isRisk = "No";
-            this.allergies[index].planOfManagement = "";
+        if (this.allergies[index]) {
+            this.allergies[index].status = status;
+            
+            if (status === "No") {
+                this.allergies[index].notes = "";
+                this.allergies[index].isRisk = "No";
+                this.allergies[index].planOfManagement = "";
+            }
         }
     }
 
     updateAllergyNotes(index: number, value: string) {
-        this.allergies[index].notes = value;
+        if (this.allergies[index]) {
+            this.allergies[index].notes = value;
+        }
     }
 
     updateAllergyIsRisk(index: number, risk: "Yes" | "No") {
-        this.allergies[index].isRisk = risk;
+        if (this.allergies[index]) {
+            this.allergies[index].isRisk = risk;
+        }
     }
 
     updateAllergyPlanOfManagement(index: number, value: string) {
-        this.allergies[index].planOfManagement = value;
+        if (this.allergies[index]) {
+            this.allergies[index].planOfManagement = value;
+        }
     }
 
     setActiveTab(tab: "ADD" | "LIST") {
         this.activeTab = tab;
+        
+        if (tab === "LIST" && this.savedRecords.length === 0) {
+            this.loadPatientData();
+        }
     }
 
-   async saveDrugAllergies() {
+    // ✅ UPDATED: Added new fields to payload and category parameter to update call
+    async saveDrugAllergies() {
         this.isSaving = true;
 
         try {
@@ -360,7 +376,6 @@ export class DrugAllergiesStore {
                 return false;
             }
 
-            // ✅ Split allergies into EXISTING and NEW
             const existingAllergies = activeAllergies.filter(a => a.medicalHistoryDataId && a.medicalHistoryDataId > 0);
             const newAllergies = activeAllergies.filter(a => !a.medicalHistoryDataId || a.medicalHistoryDataId === 0);
             
@@ -373,6 +388,7 @@ export class DrugAllergiesStore {
                 newList: newAllergies.map(a => a.allergen)
             });
             
+            // ✅ UPDATED: Added category, name, and pregnancyNumber to payload
             const createPayloadFromAllergies = (allergies: AllergyEntry[]): MedicalHistoryDataPayload[] => {
                 return allergies.map(a => ({
                     medicalHistoryDataId: a.medicalHistoryDataId || 0,
@@ -381,7 +397,10 @@ export class DrugAllergiesStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
+                    pregnancyNumber: 0,  // ✅ NEW FIELD
                     medicalHistoryMasterId: a.medicalHistoryMasterId,
+                    category: "DRUGALLERGIES",  // ✅ NEW FIELD
+                    name: a.allergen,  // ✅ NEW FIELD
                     meddSelectedOption: a.status,
                     meddSince: "",
                     meddIsRisk: a.isRisk === "Yes",
@@ -393,14 +412,15 @@ export class DrugAllergiesStore {
 
             let allResponses: any[] = [];
 
-            // ✅ FIX: UPDATE existing allergies if any
             if (existingAllergies.length > 0) {
                 logger.info("[DrugAllergiesStore] Updating existing allergies");
                 const updatePayload = createPayloadFromAllergies(existingAllergies);
+                // ✅ UPDATED: Added category parameter
                 const updateResult = await DrugAllergiesService.update(
                     this.patientId,
                     this.visitId,
                     this.visitType,
+                    "DRUGALLERGIES",  // ✅ NEW PARAMETER
                     updatePayload
                 );
 
@@ -408,9 +428,7 @@ export class DrugAllergiesStore {
                     throw new Error(`Failed to update existing allergies: ${updateResult.getError().message}`);
                 }
 
-                // ✅ FIX: Handle both array and single object responses
                 const updateResponse = updateResult.getData();
-                logger.info("[DrugAllergiesStore] Update response type:", Array.isArray(updateResponse) ? 'array' : typeof updateResponse);
                 
                 if (Array.isArray(updateResponse)) {
                     allResponses.push(...updateResponse);
@@ -419,7 +437,6 @@ export class DrugAllergiesStore {
                 }
             }
 
-            // ✅ FIX: CREATE new allergies if any
             if (newAllergies.length > 0) {
                 logger.info("[DrugAllergiesStore] Creating new allergies");
                 const createPayload = createPayloadFromAllergies(newAllergies);
@@ -429,9 +446,7 @@ export class DrugAllergiesStore {
                     throw new Error(`Failed to create new allergies: ${createResult.getError().message}`);
                 }
 
-                // ✅ FIX: Handle both array and single object responses
                 const createResponse = createResult.getData();
-                logger.info("[DrugAllergiesStore] Create response type:", Array.isArray(createResponse) ? 'array' : typeof createResponse);
                 
                 if (Array.isArray(createResponse)) {
                     allResponses.push(...createResponse);
@@ -440,8 +455,8 @@ export class DrugAllergiesStore {
                 }
             }
 
-            // ✅ FIX: Handle "No Drug Allergies" case
             if (this.noDrugAllergiesEntry && this.hasDrugAllergies === false) {
+                // ✅ UPDATED: Added category, name, and pregnancyNumber
                 const noAllergiesPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
                     facilityId: this.facilityId,
@@ -449,7 +464,10 @@ export class DrugAllergiesStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
+                    pregnancyNumber: 0,  // ✅ NEW FIELD
                     medicalHistoryMasterId: this.noDrugAllergiesEntry.medicalHistoryMasterId,
+                    category: "DRUGALLERGIES",  // ✅ NEW FIELD
+                    name: "No Drug Allergies",  // ✅ NEW FIELD
                     meddSelectedOption: "Yes",
                     meddSince: "",
                     meddIsRisk: false,
@@ -463,7 +481,6 @@ export class DrugAllergiesStore {
                     throw new Error(`Failed to save "No Drug Allergies": ${noAllergiesResult.getError().message}`);
                 }
                 
-                // ✅ FIX: Handle both array and single object responses
                 const noAllergiesResponse = noAllergiesResult.getData();
                 if (Array.isArray(noAllergiesResponse)) {
                     allResponses.push(...noAllergiesResponse);
@@ -556,6 +573,7 @@ export class DrugAllergiesStore {
             });
         }
     }
+
     async resetForm() {
         runInAction(() => {
             this.allergies.forEach(allergy => {
@@ -591,7 +609,7 @@ export class DrugAllergiesStore {
     addCustomAllergen() {
         if (this.newAllergenName.trim()) {
             const existingAllergen = this.allergies.find(
-                a => a.allergen.toLowerCase() === this.newAllergenName.trim().toLowerCase()
+                a => a.allergen?.toLowerCase() === this.newAllergenName.trim().toLowerCase()
             );
 
             if (existingAllergen) {
@@ -667,7 +685,7 @@ Return ONLY a valid JSON object with this structure:
                 if (!allergyData || typeof allergyData !== 'object') continue;
 
                 const allergyIndex = this.allergies.findIndex(
-                    a => a.allergen.toLowerCase() === allergenName.toLowerCase()
+                    a => a.allergen?.toLowerCase() === allergenName.toLowerCase()
                 );
                 
                 if (allergyIndex === -1) {
@@ -697,30 +715,24 @@ Return ONLY a valid JSON object with this structure:
         });
     }
 
-   async mount(
-    patientId: string | number,
-    facilityId: number = 1, 
-    branchId: number = 0,
-    visitId: number = 1,
-    visitType: string = 'Drug' // ✅ Or try 'Drug Allergies' if 'Drug' doesn't work
-) {
-    this.patientId = patientId;
-    this.facilityId = facilityId;
-    this.branchId = branchId;
-    this.visitId = visitId;
-    this.visitType = visitType;
-    
-    logger.info("[DrugAllergiesStore] Mounting for patient:", {
-        patientId,
-        facilityId,
-        branchId,
-        visitId,
-        visitType
-    });
-    
-    await this.loadMasterData();
-    await this.checkForExistingData();
-}
+    async mount(
+        patientId: string | number, 
+        facilityId: number = 1, 
+        branchId: number = 0,
+        visitId: number = 1,
+        visitType: string = 'ANC'  // ✅ CHANGED default from 'Drug' to 'ANC'
+    ) {
+        this.patientId = patientId;
+        this.facilityId = facilityId;
+        this.branchId = branchId;
+        this.visitId = visitId;
+        this.visitType = visitType;
+        
+        logger.info("[DrugAllergiesStore] Mounting for patient:", patientId);
+        
+        await this.loadMasterData();
+        await this.checkForExistingData();
+    }
 
     unmount() {
         logger.info("[DrugAllergiesStore] Unmounting");

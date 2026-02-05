@@ -14,14 +14,18 @@ export interface MedicalHistoryMasterItem {
     isActive: boolean;
 }
 
+// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
     branchId: number;
     patientId: string | number;
-    visitId?: number;
-    visitType?: string;
+    visitId: number;
+    visitType: string;
+    pregnancyNumber: number;  // ✅ NEW FIELD
     medicalHistoryMasterId: number;
+    category: string;  // ✅ NEW FIELD - e.g., "SURGICALHISTORY"
+    name: string;      // ✅ NEW FIELD - Surgery name
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -66,33 +70,36 @@ export class SurgicalHistoryService {
         }
     }
 
+    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
-        visitType: string = 'Surg'
+        visitType: string = 'ANC',
+        category: string = 'SURGICALHISTORY'
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.debug('[SurgicalHistoryService] Fetching patient data from:', url);
             
             const response = await api.client.get(url);
             
-            logger.info('[SurgicalHistoryService] Patient data loaded successfully');
+            logger.info('[SurgicalHistoryService] Patient data loaded successfully for patient:', patientId);
             return ResEither.data(response.data);
             
         } catch (e: any) {
             if (e.response?.status === 404) {
-                logger.info('[SurgicalHistoryService] No data found for patient');
+                logger.info('[SurgicalHistoryService] No data found for patient:', patientId);
                 return ResEither.data([]);
             }
             
             if (e.response?.status === 401 || e.response?.status === 403) {
-                logger.warn('[SurgicalHistoryService] Authorization error');
+                logger.warn('[SurgicalHistoryService] Authorization error for patient:', patientId);
                 return ResEither.data([]);
             }
             
             logger.error('[SurgicalHistoryService] Failed to fetch patient data:', {
+                patientId,
                 message: e.message,
                 response: e.response?.data,
                 status: e.response?.status
@@ -101,7 +108,7 @@ export class SurgicalHistoryService {
         }
     }
 
-    // ✅ SAVE (CREATE): Use simple URL - NO parameters
+    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -118,7 +125,8 @@ export class SurgicalHistoryService {
                 surgeries: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    surgery: p.meddSelectedOption
+                    name: p.name,
+                    category: p.category
                 }))
             });
             
@@ -131,7 +139,6 @@ export class SurgicalHistoryService {
             logger.error('[SurgicalHistoryService] Save failed:', {
                 message: e.message,
                 status: e.response?.status,
-                statusText: e.response?.statusText,
                 data: e.response?.data
             });
             
@@ -143,23 +150,22 @@ export class SurgicalHistoryService {
                 errorMessage = e.response.data.detail;
             } else if (e.response?.data?.message) {
                 errorMessage = e.response.data.message;
-            } else if (e.response?.status === 400) {
-                errorMessage = 'Invalid data sent to server. Please check the form data.';
             }
             
             return ResEither.error(new AppError(errorMessage, e.response?.status));
         }
     }
 
-    // ✅ UPDATE: Use parameterized URL - WITH parameters
+    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
         visitType: string,
+        category: string,
         payload: MedicalHistoryDataPayload[]
     ): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
             
             logger.info('[SurgicalHistoryService] Updating surgical history:', {
                 url,
@@ -167,11 +173,12 @@ export class SurgicalHistoryService {
                 patientId,
                 visitId,
                 visitType,
+                category,
                 payloadCount: payload.length,
                 surgeries: payload.map(p => ({
                     medicalHistoryDataId: p.medicalHistoryDataId,
                     medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    surgery: p.meddSelectedOption
+                    name: p.name
                 }))
             });
             
@@ -184,7 +191,6 @@ export class SurgicalHistoryService {
             logger.error('[SurgicalHistoryService] Update failed:', {
                 message: e.message,
                 status: e.response?.status,
-                statusText: e.response?.statusText,
                 data: e.response?.data
             });
             
