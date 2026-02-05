@@ -325,7 +325,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                             variant="link"
                             size="sm"
                             onClick={() => store.openReport(r.id)}
-                            className="p-0 h-auto flex items-center justify-start text-left w-full gap-1 text-primary hover:underline"
+                            className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
                         >
 
                             {r.reportOriginalName || r.fileName || "Report"}

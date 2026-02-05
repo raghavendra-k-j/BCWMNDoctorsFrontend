@@ -141,7 +141,7 @@ function useLabRecordsColumns() {
         cellRenderFn: (record) => formatDate(record.reportDoneAt),
         width: { kind: "flex", weight: 1, min: 120 },
       },
-      
+
       {
         id: "reportName",
         headerRenderFn: () => t("report_name", { ns: patientNamespace }),
@@ -160,7 +160,7 @@ function useLabRecordsColumns() {
           ),
         width: { kind: "flex", weight: 1, min: 180 },
       },
-      
+
       {
         id: "reportDoneFacilityName",
         headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
@@ -261,54 +261,55 @@ function LabRecordMobileCard({ record }: { record: LabRecord }) {
 
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border-default">
-      <p className="font-semibold text-lg">{record.reportType}</p>
+      {/* Header */}
+      <div className="flex items-center justify-between h-10 border-b border-default mb-3">
+        <div className="font-semibold text-base">{record.reportType}</div>
+      </div>
 
-      <p className="text-secondary mt-3">
-        <strong>
-          {t("report_name", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        <button
-          onClick={() => openReport(record.id)}
-          className="flex items-center justify-start text-left gap-1 text-primary hover:underline"
-        >
-          {record.reportOriginalName}
-        </button>
-      </p>
+      {/* Details */}
+      <div className="text-sm text-secondary space-y-2">
+        <div>
+          <span className="font-medium text-default">
+            {t("report_name", {
+              ns: patientNamespace,
+            })}
+          </span>
+          :{" "}
+          <button
+            onClick={() => openReport(record.id)}
+            className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
+          >
+            {record.reportOriginalName}
+          </button>
+        </div>
 
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("done_at", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {formatDate(record.reportDoneAt)}
-      </p>
+        <div>
+          <span className="font-medium text-default">
+            {t("done_at", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {formatDate(record.reportDoneAt)}
+        </div>
 
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("updated_at", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {formatDate(record.updatedAt)}
-      </p>
+        <div>
+          <span className="font-medium text-default">
+            {t("updated_at", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {formatDate(record.updatedAt)}
+        </div>
 
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("facility_name", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {record.reportDoneFacilityName}
-      </p>
-
-     
+        <div>
+          <span className="font-medium text-default">
+            {t("facility_name", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {record.reportDoneFacilityName}
+        </div>
+      </div>
     </div>
   );
 }
@@ -325,7 +326,7 @@ function LabRecordsMobileFooter() {
               currentPage={store.currentPage + 1} // UI is 1-based
               pageSize={store.pageSize}
               totalItems={store.labRecordsListStateValue.totalElements}
-              onPageChange={(page) => store.changePageNumber(page - 1)} 
+              onPageChange={(page) => store.changePageNumber(page - 1)}
               onPageSizeChange={(size) => {
                 store.changePageSize(size);
               }}
