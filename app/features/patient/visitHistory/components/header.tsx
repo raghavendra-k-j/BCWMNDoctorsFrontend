@@ -4,42 +4,10 @@ import { FileText, Eye } from "lucide-react";
 import {
     AdminPageHeaderBar,
     AdminTitleGroup,
-    AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
-import { SearchInput } from "@/ui/components/search-input";
-import { FilterPopover } from "./filter-popover";
 import { PatientConsultationStore } from "../store";
 import { formatDate } from "@/core/utils/date-fmt";
-
-export function VisitHistoryListHeader({
-    store,
-    t
-}: {
-    store: PatientConsultationStore;
-    t: any;
-}) {
-    return (
-        <AdminPageHeaderBar>
-            <AdminTitleGroup>
-                <AdminPageCrumb
-                    title={t("pageTitle")}
-                    variant="active"
-                    icon={FileText}
-                />
-            </AdminTitleGroup>
-
-            <AdminActionsGroup className="flex-1 justify-end flex-col sm:flex-row gap-2 sm:gap-4">
-                <SearchInput
-                    className="w-full sm:max-w-sm"
-                    placeholder={t("searchPlaceholder")}
-                    onTextChanged={(text) => store.changeSearchQuery(text)}
-                />
-                <FilterPopover store={store} t={t} />
-            </AdminActionsGroup>
-        </AdminPageHeaderBar>
-    );
-}
 
 export function VisitHistoryDetailHeader({
     store,

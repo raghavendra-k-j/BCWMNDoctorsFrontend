@@ -44,26 +44,25 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         {/* Tabs Navigation - Mobile Responsive */}
                         <ConsultationTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
-                        {/* Tab Content */}
                         {activeTab === 'form' && (
-                            <div className="p-3 sm:p-6">
-                                <FormCard className="h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                                <div className="h-full overflow-y-auto scrollbar-hide">
                                     <VisitFormView consultation={store.selectedConsultation} t={t} />
-                                </FormCard>
+                                </div>
                             </div>
                         )}
 
                         {activeTab === 'TestsScansSection' && (
-                            <div className="p-3 sm:p-6">
-                                <FormCard className="h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                                <div className="h-full overflow-y-auto scrollbar-hide">
                                     <TestsScansView consultation={store.selectedConsultation} t={t} />
-                                </FormCard>
+                                </div>
                             </div>
                         )}
 
                         {activeTab === 'prescriptions' && (
-                            <div className="p-3 sm:p-6">
-                                <FormCard className="h-[calc(100vh-240px)] sm:h-[calc(100vh-280px)] overflow-y-auto scrollbar-hide">
+                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                                <FormCard className="h-full overflow-y-auto scrollbar-hide">
                                     <PrescriptionsView consultation={store.selectedConsultation} t={t} />
                                 </FormCard>
                             </div>

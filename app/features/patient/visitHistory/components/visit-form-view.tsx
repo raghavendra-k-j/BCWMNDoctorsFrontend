@@ -1,6 +1,6 @@
 import React from "react";
 import type { ConsultationRecord } from "../model";
-import { FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
+import { FormCard, FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 import { formatDate } from "@/core/utils/date-fmt";
 
@@ -11,68 +11,85 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
     };
 
     return (
-        <>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Visit Information */}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle className="text-sm sm:text-base">{t("visitInfo")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
-                    <FormDataItem
-                        label={t("category")}
-                        value={renderValue(consultation.visitCategory)}
-                        className="text-sm"
-                    />
-                    <FormDataItem
-                        label={t("nextAppointment")}
-                        value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
-                        className="text-sm"
-                    />
-                </FormSectionContent>
-            </FormCardSection>
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("visitInfo")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
+                        <FormDataItem
+                            label={t("category")}
+                            value={renderValue(consultation.visitCategory)}
+                        />
+                        <FormDataItem
+                            label={t("nextAppointment")}
+                            value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
+                        />
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
 
-            {/* Patient Complaints & Symptoms */}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle className="text-sm sm:text-base">{t("complaintsAndSymptoms")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
-                    <FormDataItem
-                        label={t("chiefComplaints")}
-                        value={renderValue(consultation.complaints)}
-                        className="text-sm"
-                    />
-                    <FormDataItem
-                        label={t("symptoms")}
-                        value={renderValue(consultation.symptoms)}
-                        className="text-sm"
-                    />
-                </FormSectionContent>
-            </FormCardSection>
+            {/* Complaints */}
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("chiefComplaints")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
+                        {renderValue(consultation.complaints)}
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
 
-            {/* Clinical Assessment */}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle className="text-sm sm:text-base">{t("clinicalAssessment")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
-                    <FormDataItem
-                        label={t("diagnosis")}
-                        value={renderValue(consultation.diagnosis)}
-                        className="text-sm"
-                    />
-                    <FormDataItem
-                        label={t("risks")}
-                        value={renderValue(consultation.risks)}
-                        className="text-sm"
-                    />
-                    <FormDataItem
-                        label={t("planOfManagement")}
-                        value={renderValue(consultation.planOfManagement)}
-                        className="text-sm"
-                    />
-                </FormSectionContent>
-            </FormCardSection>
-        </>
+            {/* Symptoms */}
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("symptoms")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
+                        {renderValue(consultation.symptoms)}
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
+
+            {/* Diagnosis */}
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("diagnosis")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
+                        {renderValue(consultation.diagnosis)}
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
+
+            {/* Risks */}
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("risks")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
+                        {renderValue(consultation.risks)}
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
+
+            {/* Plan */}
+            <FormCard>
+                <FormCardSection>
+                    <FormSectionHeader>
+                        <FormSectionTitle>{t("planOfManagement")}</FormSectionTitle>
+                    </FormSectionHeader>
+                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
+                        {renderValue(consultation.planOfManagement)}
+                    </FormSectionContent>
+                </FormCardSection>
+            </FormCard>
+        </div>
     );
 }

@@ -40,6 +40,7 @@ import { PatientVisitContext, PatientVisitType } from "../patient-visit-context"
 import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./utils/context/gynac-medical-history-context";
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
+import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -321,27 +322,7 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
 
   // Handle Patient View Mode
   if (mode === 'patient' && store.showViewPage) {
-    return (
-      <AdminPageHeaderBar>
-        <AdminTitleGroup>
-          <AdminPageCrumb
-            title={t("header.title")}
-            variant="inactive"
-            onClick={() => store.closeView()}
-            icon={Calendar}
-          />
-          <AdminPageCrumbSeparator />
-          <AdminPageCrumb
-            title={t("actions.view")}
-            variant="active"
-
-          />
-
-
-
-        </AdminTitleGroup>
-      </AdminPageHeaderBar>
-    );
+    return <PatientViewHeader store={store} />;
   }
 
   return (

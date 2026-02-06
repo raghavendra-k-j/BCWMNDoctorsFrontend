@@ -6,10 +6,12 @@ import type { NavigateFunction } from "react-router";
 import dayjs from "dayjs";
 import { generateVisitPrintHTML } from "./print/multipleprint";
 import type { SessionStore } from "@/features/session/store";
+import type { AppStore } from "@/features/app-shell/store";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
   sessionStore: SessionStore;
+  appStore: AppStore;
 };
 import { GynacService } from "./api/services/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
@@ -48,13 +50,16 @@ export class VisitListStore {
   viewData: any | null = null;
   showViewPage: boolean = false;
   currentPatientId: string = "";
+
   sessionStore: SessionStore;
+  appStore: AppStore;
 
   private debouncedLoadAppointments: () => void;
 
-  constructor({ navigate, sessionStore }: VisitListStoreProps) {
+  constructor({ navigate, sessionStore, appStore }: VisitListStoreProps) {
     this.navigate = navigate;
     this.sessionStore = sessionStore;
+    this.appStore = appStore;
     makeObservable(this, {
       searchQuery: observable,
       currentPage: observable,
@@ -339,7 +344,8 @@ export class VisitListStore {
       patientDetails,
       printDateTime,
       printDateFull,
-      currentUserFullName
+      currentUserFullName,
+      this.appStore.logoPath
     );
 
     printWindow.document.write(htmlContent);

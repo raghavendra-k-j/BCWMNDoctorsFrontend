@@ -6,10 +6,13 @@ import type { ConsultationFormStore, ConsultationRecord } from "./store";
 import { formatDate } from "@/core/utils/date-fmt";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Observer } from "mobx-react-lite";
+import { useSessionStore } from "@/features/session/context";
+import { generateVisitPrintHTML } from "@/features/admin/patientmgmt/gynac/print/multipleprint";
+import dayjs from "dayjs";
 
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
-  store: ConsultationFormStore;
+  store: any;
   onViewMore: (data: { title: string; content: string; visitNumber: string }) => void;
   onPrint?: (visitId: number) => void;
   isPatientContext?: boolean;
@@ -22,6 +25,68 @@ export function useConsultationColumns({
   onPrint,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
+  const sessionStore = useSessionStore();
+
+  const handlePatientPrint = async (visitId: number) => {
+    const patientId = sessionStore.patientUser?.userId || store.currentPatientId;
+    if (!patientId) return;
+
+    // Load fresh detail to ensure all meds/investigations are present
+    // Assuming store is PatientConsultationStore in patient context
+    if (typeof store.loadConsultationDetail === 'function') {
+      await store.loadConsultationDetail(patientId, visitId);
+    }
+
+    const record = store.selectedConsultation;
+    if (!record) return;
+
+    // Map to structure expected by generateVisitPrintHTML
+    const mappedVisit = {
+      visitHeaderEntity: {
+        visitId: record.visitId,
+        visitDate: record.visitDate,
+        doctorName: record.doctorName,
+        consultationMode: record.visitCategory,
+        advice: record.planOfManagement,
+        followUpDate: record.followUpDate,
+        followUpInstruction: "",
+        seenBy: record.doctorName
+      },
+      gynaecologyEntity: {
+        presentComplaints: record.complaints
+      },
+      prescriptionDetailsEntities: record.prescriptions,
+      investigationHistoryEntity: record.investigations?.map((i: any) => ({
+        test: i.testName || i.test,
+        scans: i.scanName || i.scans
+      })) || []
+    };
+
+    const patientDetails = {
+      name: sessionStore.patientUser?.fullName || "Patient",
+      age: "",
+      dob: "",
+      bloodGroup: ""
+    };
+
+    const html = generateVisitPrintHTML(
+      [mappedVisit as any],
+      patientDetails as any,
+      dayjs().format('DD/MM/YYYY HH:mm'),
+      dayjs().format('DD MMMM YYYY'),
+      sessionStore.patientUser?.fullName || "System",
+      "/logo.png"
+    );
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
+    }
+  };
 
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
@@ -73,7 +138,7 @@ export function useConsultationColumns({
               <Checkbox
                 checked={
                   store.consultations.length > 0 &&
-                  store.consultations.every((item) =>
+                  store.consultations.every((item: any) =>
                     item.visitId ? store.selectedItems.has(item.visitId) : false
                   )
                 }
@@ -275,8 +340,9 @@ export function useConsultationColumns({
         width: { kind: "flex", min: 160 },
         headerRenderFn: () => "Seen By",
         cellRenderFn: (row: ConsultationRecord) => {
-          // Show row's doctor name, or fallback to current logged-in user
-          const displayDoctor = row.doctorName || store.sessionStore.adminUser?.fullName || "";
+          // Show row's doctor name, or fallback to current logged-in user if NOT patient context
+          const fallback = !isPatientContext ? store.sessionStore?.adminUser?.fullName : "";
+          const displayDoctor = row.doctorName || fallback || "";
 
           return renderTruncatedCell(
             displayDoctor,
@@ -302,18 +368,20 @@ export function useConsultationColumns({
                   label: isPatientContext ? "View" : "Edit",
                   icon: isPatientContext ? Eye : Edit,
                   onClick: () => {
-                    console.log(isPatientContext ? "View clicked for record:" : "Edit clicked for record:", {
-                      visitHistoryId: row.visitHistoryId,
-                      visitId: row.visitId,
-                      using: recordId
-                    });
+                    // For patient context, onEdit is mapped to handleViewDetail
                     onEdit(String(recordId));
                   }
                 },
-                ...(onPrint && row.visitId ? [{
+                ...((onPrint || isPatientContext) && row.visitId ? [{
                   label: "Print",
                   icon: Printer,
-                  onClick: () => onPrint(row.visitId!)
+                  onClick: () => {
+                    if (isPatientContext) {
+                      handlePatientPrint(row.visitId!);
+                    } else if (onPrint) {
+                      onPrint(row.visitId!);
+                    }
+                  }
                 }] : [])
               ]}
             />
@@ -321,6 +389,6 @@ export function useConsultationColumns({
         }
       }
     ],
-    [onEdit, onViewMore, onPrint]
+    [onEdit, onViewMore, onPrint, isPatientContext]
   );
 }

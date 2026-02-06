@@ -238,7 +238,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
-                                    ...(mode === "admin" && canPrint ? [{
+                                    ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
                                         label: "Print",
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
