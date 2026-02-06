@@ -51,6 +51,8 @@ export function AppointmentDetailsView({ store }: AppointmentDetailsViewProps) {
                         <InfoRow label="Date" value={appt.aptDate ? formatDate(new Date(appt.aptDate)) : "-"} />
                         <InfoRow label="Time" value={appt.startTime ? formatTime(new Date(appt.startTime)) : "-"} />
                         <InfoRow label="Type" value={appt.consultationType} />
+                        <InfoRow label="Status" value={appt.status} />
+                        {appt.amount != null && <InfoRow label="Amount" value={`${appt.amount}`} />}
 
                         <div className="flex justify-between gap-4 py-0.5">
                             <span className="text-gray-500 shrink-0 text-sm">Payment:</span>

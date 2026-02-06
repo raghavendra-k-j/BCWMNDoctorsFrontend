@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
-import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Paperclip, MessageSquare, MoreHorizontal, Eye } from "lucide-react";
+import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, MessageSquare, MoreHorizontal } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { fetchAppointmentDetails } from "./appservices";
 import type { AppointmentData } from "./appmodel";
 import { formatDate } from "@/core/utils/date-fmt";
+
+import { PatientUploadedReportStore } from "../../gynac/reportview/store";
+import { PatientReportsView } from "../../gynac/reportview/page";
 
 interface AppointmentDetailsProps {
   className?: string;
@@ -17,11 +20,21 @@ export default function AppointmentDetails({ className, patientId }: Appointment
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Initialize store for reports
+  const [reportsStore] = useState(() => new PatientUploadedReportStore());
+
   useEffect(() => {
     if (patientId) {
       loadAppointmentDetails(patientId);
     }
   }, [patientId]);
+
+  // Load reports when appointment data is available
+  useEffect(() => {
+    if (data?.appointmentId) {
+      reportsStore.loadReports(data.appointmentId);
+    }
+  }, [data?.appointmentId, reportsStore]);
 
   const loadAppointmentDetails = async (patId: string) => {
     setIsLoading(true);
@@ -203,47 +216,15 @@ export default function AppointmentDetails({ className, patientId }: Appointment
               </div>
             )}
 
-            {/* Reports Section */}
-            {data.attachedReports.length > 0 && (
-              <div className="border-t border-blue-100 pt-3">
-                <div className="flex items-center gap-2 mb-2 px-3">
-                  <div className="p-1 bg-blue-100 rounded">
-                    <Paperclip className="h-3.5 w-3.5 text-blue-600" />
-                  </div>
-                  <label className="text-xs font-bold text-blue-700 uppercase tracking-wide">Attached Reports</label>
-                  <span className="ml-auto text-[10px] font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">
-                    {data.attachedReports.length}
-                  </span>
-                </div>
-                <div className="px-3 grid grid-cols-3 gap-2">
-                  {data.attachedReports.map((report) => (
-                    <a
-                      key={report.id}
-                      href={report.url || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => !report.url && e.preventDefault()}
-                      className={cn(
-                        "group flex items-center gap-1.5 px-2.5 py-2 bg-white text-blue-700 rounded-lg text-[10px] font-medium transition-all border border-blue-200",
-                        report.url
-                          ? "hover:bg-blue-50 hover:shadow-md hover:border-blue-300 cursor-pointer"
-                          : "opacity-60 cursor-not-allowed bg-gray-50"
-                      )}
-                      title={report.url ? `${report.description} - ${report.facilityName} (${report.reportDoneAt})` : "No document URL available"}
-                    >
-                      <Paperclip className="h-3 w-3 flex-shrink-0 group-hover:rotate-12 transition-transform" />
-                      <span className="truncate flex-1">{report.name}</span>
-                      {report.url && (
-                        <Eye className="h-3 w-3 flex-shrink-0 opacity-50 group-hover:opacity-100 transition-opacity" />
-                      )}
-                    </a>
-                  ))}
-                </div>
+            {/* Reused Reports View Component */}
+            {data.appointmentId && (
+              <div className="border-t border-blue-100 pt-3 px-3">
+                <PatientReportsView store={reportsStore} />
               </div>
             )}
           </div>
         </div>
       )}
-    </div>
+    </div >
   );
 }
