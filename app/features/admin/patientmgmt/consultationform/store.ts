@@ -230,7 +230,7 @@ export class ConsultationFormStore {
     });
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
-    this.nextAppointment = new NextAppointmentStore(this.form);
+    this.nextAppointment = new NextAppointmentStore(this.form, () => this.visitForm.visitDate.value);
 
     this.initFields();
     this.initializePrescriptionModalFields();
@@ -565,8 +565,21 @@ export class ConsultationFormStore {
   validatePrescriptionModalForm(): boolean {
     const isFormValid = this.prescriptionForm.validateForm();
     if (!isFormValid) {
-      logger.error("Prescription form validation failed");
-      toast.error("Please fix validation errors before saving");
+      const errors = this.prescriptionForm.getErrors();
+      const errorMessages = Object.values(errors);
+
+      logger.error("Prescription form validation failed", errors);
+
+      if (errorMessages.length > 0) {
+        // Display the first few errors to avoid flooding the toast
+        const displayMsg = errorMessages.length > 1
+          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
+          : errorMessages[0];
+
+        toast.error(`Validation Failed: ${displayMsg}`);
+      } else {
+        toast.error("Please fix validation errors before saving");
+      }
       return false;
     }
     return true;
@@ -868,8 +881,22 @@ export class ConsultationFormStore {
   validateForm(): boolean {
     const isFormValid = this.form.validateForm();
     if (!isFormValid) {
-      logger.error("Form validation failed");
-      toast.error("Please fix validation errors before saving");
+      const errors = this.form.getErrors();
+      const errorMessages = Object.values(errors);
+
+      logger.error("Form validation failed", errors);
+
+      if (errorMessages.length > 0) {
+        // Display the first few errors to avoid flooding the toast
+        const displayMsg = errorMessages.length > 1
+          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
+          : errorMessages[0];
+
+        toast.error(`Validation Failed: ${displayMsg}`);
+      } else {
+        toast.error("Please fix validation errors before saving");
+      }
+
       return false;
     }
     return true;
@@ -1007,6 +1034,13 @@ export class ConsultationFormStore {
         duration: p.duration.value.trim(),
         instructions: p.instructions.value.trim(),
         visitType: "Anc",
+
+        //     medName: p.medicineName.value,
+        // dose: p.dose.value,
+        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
+        // frequency: p.frequency.value,
+        // duration: p.duration.value,
+        // instructions: p.instructions.value,
       }));
 
     // Only include investigations if there's actual content
@@ -1118,6 +1152,13 @@ export class ConsultationFormStore {
         duration: p.duration.value.trim(),
         instructions: p.instructions.value.trim(),
         visitType: "Anc",
+
+        //       medName: p.medicineName.value,
+        // dose: p.dose.value,
+        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
+        // frequency: p.frequency.value,
+        // duration: p.duration.value,
+        // instructions: p.instructions.value,
       }));
 
     // Only include investigations if there's actual content

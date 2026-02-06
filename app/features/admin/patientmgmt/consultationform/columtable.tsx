@@ -194,7 +194,7 @@ export function useConsultationColumns({
 
           return renderTruncatedCell(
             dateTimeStr,
-            "Visit Date & Time",
+            "V Date & Time",
             row.visitId.toString(),
             24
           );
@@ -234,7 +234,7 @@ export function useConsultationColumns({
       {
         id: "visitCategory",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Visit Category",
+        headerRenderFn: () => "V Category",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.visitCategory || "",

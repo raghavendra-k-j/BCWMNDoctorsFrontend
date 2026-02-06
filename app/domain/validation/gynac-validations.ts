@@ -327,7 +327,7 @@ export function buildNumberOfDaysValidator({ label = "Number of Days/Weeks", isR
       if (!trimmed) return `${label} is required`;
       const num = Number(trimmed);
       if (isNaN(num)) return `${label} must be a valid number`;
-      if (num <= 0) return `${label} must be greater than zero`;
+      if (num <= 0) return `Invalid Days/Weeks/Year`;
       if (num > 365) return `${label} is too large`;
       return null;
     }

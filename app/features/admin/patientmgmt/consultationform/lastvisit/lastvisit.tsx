@@ -122,7 +122,7 @@ export default function LastVisitStatus({
 
   // Fallback text if API returns null
   const safe = (val: string | null | undefined) =>
-    val && val.trim() !== "" ? val : "No data available";
+    val && val.trim() !== "" ? val : "-";
 
   return (
     <div className={className}>

@@ -31,6 +31,12 @@ class MedicinemealTime {
   static readonly EMPTY_STOMACH = new MedicinemealTime("empty_stomach", "Empty Stomach");
   static readonly ANYTIME = new MedicinemealTime("anytime", "Anytime");
 
+  //   static readonly BEFORE_MEAL = new MedicinemealTime("BEFORE_MEAL", "Before Meal");
+  // static readonly AFTER_MEAL = new MedicinemealTime("AFTER_MEAL", "After Meal");
+  // static readonly WITH_MEAL = new MedicinemealTime("WITH_MEAL", "With Meal");
+  // static readonly EMPTY_STOMACH = new MedicinemealTime("EMPTY_STOMACH", "Empty Stomach");
+  // static readonly ANYTIME = new MedicinemealTime("ANYTIME", "Anytime");
+
   static readonly values = [
     MedicinemealTime.BEFORE_MEAL,
     MedicinemealTime.AFTER_MEAL,
