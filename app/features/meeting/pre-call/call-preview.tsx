@@ -11,6 +11,10 @@ import { usePreCallStore } from "./store";
 
 
 //#region Call Preview
+/**
+ * Renders the primary video preview region, handling multiple states like permission requests,
+ * active video feed, or placeholders when the camera is off.
+ */
 export function CallPreview({ className }: { className?: string }) {
     const preCallStore = usePreCallStore();
     const meetingStore = preCallStore.meetingStore;
@@ -66,6 +70,10 @@ export function CallPreview({ className }: { className?: string }) {
 
 
 //#region Video Preview
+/**
+ * Helper component that attaches the actual local video track to a DOM element.
+ * Manages the lifecycle of the video element insertion and cleanup.
+ */
 function VideoPreview() {
     const preCallStore = usePreCallStore();
     const deviceSetupStore = preCallStore.deviceSetupStore;
@@ -101,6 +109,10 @@ function VideoPreview() {
 
 
 //#region Video Placeholder
+/**
+ * Displays a fallback avatar or generic user icon when the camera is turned off.
+ * Uses the local participant's profile picture if available.
+ */
 function VideoPlaceholder() {
     const meetingStore = useMeetingStore();
     const preCallStore = usePreCallStore();
@@ -108,8 +120,8 @@ function VideoPlaceholder() {
         <div className="w-full h-full flex flex-col items-center justify-center gap-3">
             <Observer>
                 {() => {
-                    if (meetingStore.optLocalParticipant) {
-                        const localParticipant = meetingStore.localParticipant;
+                    const localParticipant = meetingStore.localParticipant;
+                    if (localParticipant) {
                         const profilePictureUrl = meetingStore.getProfilePictureUrl(localParticipant.id);
                         return (
                             <Avatar
@@ -122,23 +134,10 @@ function VideoPlaceholder() {
                         );
                     }
 
-                    const guestName = preCallStore.guestName;
-                    if (!guestName || guestName.trim() === "") {
-                        return (
-                            <div className="flex items-center justify-center size-20 @sm:size-24 @md:size-28 rounded-full bg-white/10 border border-white/10">
-                                <UserRound className="size-10 @sm:size-12 @md:size-14 text-(--meeting-text-tertiary)" />
-                            </div>
-                        );
-                    }
-
                     return (
-                        <Avatar
-                            id={meetingStore._guestParticipantLocalId!}
-                            name={guestName}
-                            imageUrl={undefined}
-                            className="size-20 @sm:size-24 @md:size-28"
-                            textSizeClass="text-3xl @sm:text-4xl"
-                        />
+                        <div className="flex items-center justify-center size-20 @sm:size-24 @md:size-28 rounded-full bg-white/10 border border-white/10">
+                            <UserRound className="size-10 @sm:size-12 @md:size-14 text-(--meeting-text-tertiary)" />
+                        </div>
                     );
                 }}
             </Observer>
@@ -148,6 +147,10 @@ function VideoPlaceholder() {
 //#endregion
 
 //#region Camera Permission
+/**
+ * Renders an informational message when camera access is denied or pending user approval.
+ * Provides distinct visual feedback for both 'denied' and 'prompt' states.
+ */
 function CameraPermissionMessage({ variant }: { variant: "denied" | "prompt" }) {
     const preCallStore = usePreCallStore();
     const { t } = preCallStore;
@@ -177,6 +180,10 @@ function CameraPermissionMessage({ variant }: { variant: "denied" | "prompt" }) 
 //#endregion
 
 //#region Control Buttons
+/**
+ * Renders the microphone and video toggle buttons used to control device state.
+ * Connects directly to the device setup store to reflect current on/off status.
+ */
 function ControlButtons() {
     const preCallStore = usePreCallStore();
     const deviceSetupStore = preCallStore.deviceSetupStore;
@@ -213,6 +220,10 @@ function ControlButtons() {
     );
 }
 
+/**
+ * Displays the control buttons as an overlay on top of the video feed.
+ * Visible only on larger screens where overlay layout is appropriate.
+ */
 function ControlBarOverlay() {
     return (
         <div className="absolute inset-x-0 bottom-0 z-20 hidden @lg:block p-4">
@@ -221,6 +232,10 @@ function ControlBarOverlay() {
     );
 }
 
+/**
+ * Displays the control buttons below the video feed.
+ * Visible only on smaller screens to ensure buttons remain accessible without obscuring video.
+ */
 function ControlBarBelow() {
     return (
         <div className="@lg:hidden py-4">

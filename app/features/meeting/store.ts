@@ -3,15 +3,13 @@ import { logger } from "@/core/utils/logger";
 import { formatFullName } from "@/core/utils/name";
 import type { MeetingConfig } from "@/domain/appt/models/meeting-config";
 import { AttendeeRole, type MeetingDetails } from "@/domain/appt/models/meeting-details";
-import { getMeetingConfig, getMeetingDetails } from "@/domain/appt/services/meeting-service";
+import { fetchMeetingDetails, getMeetingConfig } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
-import { v4 as uuidv4 } from "uuid";
 import { MeetingViewMode, type LocalParticipant } from "./models";
 
 //#region Types
-
 export type MeetingStoreParams = {
     meetingLink: string;
     autoJoin: boolean;
@@ -20,19 +18,10 @@ export type MeetingStoreParams = {
     participantId: string;
     password: string;
 }
-
 //#endregion
 
-/**
- * MeetingStore manages the meeting state, including meeting details, configuration,
- * and participant information. It handles data loading and provides role-based
- * access to participant information.
- */
 export class MeetingStore {
 
-    //#region Properties
-
-    // Public configuration
     t: TFunction;
     meetingLink: string;
     viewMode: MeetingViewMode;
@@ -42,26 +31,15 @@ export class MeetingStore {
 
     // Init state
     initDataState: DataState<void> = DataState.init();
-    _meetingDetails: MeetingDetails | null = null;
-    _meetingConfig: MeetingConfig | null = null;
+    private _meetingDetails: MeetingDetails | null = null;
+    private _meetingConfig: MeetingConfig | null = null;
 
     // Participants
-    _doctorParticipant: LocalParticipant | null = null;
-    _patientParticipant: LocalParticipant | null = null;
-    _localParticipant: LocalParticipant | null = null;
-    _guestParticipantLocalId: string | null = null;
+    private _doctorParticipant: LocalParticipant | null = null;
+    private _patientParticipant: LocalParticipant | null = null;
+    private _localParticipant: LocalParticipant | null = null;
 
-    /**
-     * Map of userIdentity (doctorId/patientId) to profile picture URL.
-     * Used to display actual profile pictures in video tiles and avatars.
-     */
     profilePictureMap: Map<string, string | null> = new Map();
-
-    /**
-     * Unique session identifier for this browser tab (format: meetingId:uuid).
-     * Used to detect when the same meeting is joined from another tab.
-     */
-    private _browserMeetingSessionId: string | null = null;
     //#endregion
 
     //#region Initialization
@@ -74,24 +52,34 @@ export class MeetingStore {
         this.password = params.password;
         makeObservable(this, {
             initDataState: observable.ref,
-            _meetingDetails: observable.ref,
-            _meetingConfig: observable.ref,
         });
+    }
+
+    mount() {
+        if (this.initDataState.isInit) {
+            this.loadMeetingDetails();
+        }
+    }
+
+    unmount() {
+        this.initDataState = DataState.init();
+        this._meetingDetails = null;
+        this._meetingConfig = null;
+        this._localParticipant = null;
+        this._doctorParticipant = null;
+        this._patientParticipant = null;
+        this.profilePictureMap.clear();
     }
     //#endregion
 
-    //#region Common Getters
 
+    //#region Common Getters
     get meetingDetails(): MeetingDetails {
         return this._meetingDetails!;
     }
 
     get meetingConfig(): MeetingConfig {
         return this._meetingConfig!;
-    }
-
-    get optLocalParticipant(): LocalParticipant | null {
-        return this._localParticipant;
     }
 
     get localParticipant(): LocalParticipant {
@@ -107,65 +95,34 @@ export class MeetingStore {
     }
 
     get localParticipantId(): string {
-        if (this._localParticipant) {
-            return this._localParticipant.id;
-        }
-        return this._guestParticipantLocalId!;
+        return this.localParticipant.id;
     }
 
-    /**
-     * Gets the profile picture URL for a participant by their userIdentity.
-     * Returns undefined if no profile picture is available.
-     */
     getProfilePictureUrl(userIdentity: string): string | null | undefined {
         return this.profilePictureMap.get(userIdentity);
-    }
-
-    /** Gets the current browser session ID. Must call generateBrowserMeetingSessionId first. */
-    get browserMeetingSessionId(): string {
-        return this._browserMeetingSessionId!;
-    }
-
-    /**
-     * Generates a unique session ID for this browser tab.
-     * Format: meetingId:uuid
-     */
-    generateBrowserMeetingSessionId(): string {
-        this._browserMeetingSessionId = `${this.meetingDetails.apptId}:${uuidv4()}`;
-        return this._browserMeetingSessionId;
     }
     //#endregion
 
     //#region Participant Update
-    private createParticipant(
-        id: string,
-        name: string,
-        profilePictureUrl: string | undefined | null,
-        role: AttendeeRole
-    ): LocalParticipant {
-        return { id, name, profilePictureUrl, role };
-    }
-
     private setParticipants(meetingDetails: MeetingDetails) {
         const { attendeeRole, doctorInfo, patientInfo } = meetingDetails;
+        this._doctorParticipant = {
+            id: doctorInfo.doctorId,
+            name: formatFullName(doctorInfo.firstName, doctorInfo.lastName, doctorInfo.salutation),
+            profilePictureUrl: doctorInfo.profilePictureUrl,
+            role: AttendeeRole.DOCTOR,
+        };
 
-        this._doctorParticipant = this.createParticipant(
-            doctorInfo.doctorId,
-            formatFullName(doctorInfo.firstName, doctorInfo.lastName),
-            doctorInfo.profilePictureUrl,
-            AttendeeRole.DOCTOR
-        );
-
-        this._patientParticipant = this.createParticipant(
-            patientInfo.patientId,
-            patientInfo.name,
-            patientInfo.profilePictureUrl,
-            AttendeeRole.PATIENT
-        );
+        this._patientParticipant = {
+            id: patientInfo.patientId,
+            name: formatFullName(patientInfo.name, null, patientInfo.salutation),
+            profilePictureUrl: patientInfo.profilePictureUrl,
+            role: AttendeeRole.PATIENT,
+        };
 
         // Populate profile picture map for avatar display
-        this.profilePictureMap.set(doctorInfo.doctorId, doctorInfo.profilePictureUrl ?? null);
-        this.profilePictureMap.set(patientInfo.patientId, patientInfo.profilePictureUrl ?? null);
+        this.profilePictureMap.set(doctorInfo.doctorId, doctorInfo.profilePictureUrl);
+        this.profilePictureMap.set(patientInfo.patientId, patientInfo.profilePictureUrl);
 
         switch (attendeeRole) {
             case AttendeeRole.DOCTOR:
@@ -174,15 +131,24 @@ export class MeetingStore {
             case AttendeeRole.PATIENT:
                 this._localParticipant = this._patientParticipant;
                 break;
-            case AttendeeRole.CO_HOST:
-            case AttendeeRole.CO_PARTICIPANT:
-                this._guestParticipantLocalId = meetingDetails.guestUserId!;
-                this._localParticipant = null;
-                break;
+            case AttendeeRole.GUEST:
+                 const guestInfo = meetingDetails.guests?.find(g => g.meetingParticipantId === meetingDetails.meetingParticipantId);
+                 if (!guestInfo) {
+                     throw new Error(`Guest info not found for participant ID: ${meetingDetails.meetingParticipantId}`);
+                 }
+                 this._localParticipant = {
+                    id: meetingDetails.meetingParticipantId,
+                    name: guestInfo.name,
+                    profilePictureUrl: null,
+                    role: AttendeeRole.GUEST,
+                 };
+                 break;
             default:
                 throw new Error(`Invalid attendee role: ${attendeeRole}`);
         }
     }
+
+
     //#endregion
 
     //#region Data Loading
@@ -191,8 +157,10 @@ export class MeetingStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const meetingDetails = (await getMeetingDetails(this.meetingLink, this.participantId, this.password)).getOrThrow();
-            const meetingConfig = (await getMeetingConfig(this.meetingLink)).getOrThrow();
+            const [meetingDetails, meetingConfig] = await Promise.all([
+                fetchMeetingDetails(this.meetingLink, this.participantId, this.password).then(r => r.getOrThrow()),
+                getMeetingConfig(this.meetingLink).then(r => r.getOrThrow())
+            ]);
             this.setParticipants(meetingDetails);
             runInAction(() => {
                 this._meetingDetails = meetingDetails;

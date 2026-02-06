@@ -38,6 +38,10 @@ export const useMeetingZone = () => {
 
 
 //#region Store
+/**
+ * MeetingZoneStore manages the overall meeting environment, device permissions, and the meeting lifecycle phases.
+ * It handles the global state for devices (camera/mic/speakers) and transitions between pre-call, in-call, and post-call states.
+ */
 export class MeetingZoneStore {
 
     //#region Properties
@@ -46,8 +50,8 @@ export class MeetingZoneStore {
     callPhase: CallPhase = CallPhase.PRE_CALL;
 
     // Permission States
-    _cameraPermissionState: PermissionState | null = null;
-    _microphonePermissionState: PermissionState | null = null;
+    private _cameraPermissionState: PermissionState | null = null;
+    private _microphonePermissionState: PermissionState | null = null;
 
     // Devices
     microphones: MediaDeviceInfo[] = [];
@@ -55,9 +59,9 @@ export class MeetingZoneStore {
     cameras: MediaDeviceInfo[] = [];
 
     // Selected Device IDs
-    _selectedMicrophoneId: string | null = null;
-    _selectedSpeakerId: string | null = null;
-    _selectedCameraId: string | null = null;
+    private _selectedMicrophoneId: string | null = null;
+    private _selectedSpeakerId: string | null = null;
+    private _selectedCameraId: string | null = null;
 
     // UI State
     activePermissionModal: ActivePermissionModal | null = null;
@@ -69,7 +73,7 @@ export class MeetingZoneStore {
     postCallErrorCode: number | null = null;
 
     // Audio Test
-    _testAudioElement: HTMLAudioElement | null = null;
+    private _testAudioElement: HTMLAudioElement | null = null;
     isTestingSpeaker: boolean = false;
 
     // Device Change Listeners
@@ -83,7 +87,11 @@ export class MeetingZoneStore {
     //#region Constructor
     constructor({ meetingStore }: { meetingStore: MeetingStore }) {
         this.meetingStore = meetingStore;
-        makeObservable(this, {
+        makeObservable<
+            MeetingZoneStore,
+            "_cameraPermissionState" | "_microphonePermissionState" |
+            "_selectedMicrophoneId" | "_selectedSpeakerId" | "_selectedCameraId"
+        >(this, {
             callPhase: observable.ref,
 
             _cameraPermissionState: observable,
@@ -267,7 +275,7 @@ export class MeetingZoneStore {
     //#endregion
 
 
-    // #region Sync Permission States
+    //#region Sync Permission States
     // Updates the permisson states and syncs the devices
     private updatePermissionStates(camera?: PermissionState, microphone?: PermissionState) {
         runInAction(() => {
@@ -370,7 +378,7 @@ export class MeetingZoneStore {
 
 
 
-    //#region Call Romm Enter and Exit
+    //#region Call Room Enter and Exit
     enterCallRoom(callRoomParams: CallRoomParams): void {
         runInAction(() => {
             this.callRoomParams = callRoomParams;
@@ -445,7 +453,7 @@ export class MeetingZoneStore {
     //#endregion
 
 
-    // Device Selection
+    //#region Device Selection
     setSelectedMicrophone(deviceId: string) {
         runInAction(() => {
             this._selectedMicrophoneId = deviceId;

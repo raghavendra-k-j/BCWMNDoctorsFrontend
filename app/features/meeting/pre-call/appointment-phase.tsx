@@ -1,25 +1,26 @@
 import { AttendeeRole } from "@/domain/appt/models/meeting-details";
-import { formatApptId } from "@/features/shared/utils/appt-formatter";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
-import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
-import { Input } from "@/ui/components/input/input";
-import { personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 import { Calendar, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingPageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
-import { formatScheduleForHost, formatScheduleForParticipant, getBadgeKeyForRole } from "../ui-utils";
+import { formatScheduleForHost, formatScheduleForParticipant } from "../ui-utils";
 import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 //#region AppointmentDetailsPhase
+/**
+ * Renders the detailed view of the appointment including ID, schedule, and participants.
+ * serves as the landing page before the user proceeds to the device setup phase.
+ */
 export function AppointmentDetailsPhase() {
     const preCallStore = usePreCallStore();
     const meetingStore = preCallStore.meetingStore;
     const { t } = preCallStore;
-    const { meetingDetails, doctorParticipant, patientParticipant, optLocalParticipant } = meetingStore;
+    const { meetingDetails, doctorParticipant, patientParticipant, localParticipant } = meetingStore;
     return (
         <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
             <SurfacePanel className="mx-auto w-full max-w-lg">
@@ -40,7 +41,7 @@ export function AppointmentDetailsPhase() {
                         <SurfaceTileContent>
                             <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
                             <SurfaceTileValue className="font-mono">
-                                {formatApptId(meetingDetails.apptId)}
+                                {formatHashedId(meetingDetails.apptId)}
                             </SurfaceTileValue>
                         </SurfaceTileContent>
                     </SurfaceContainerTile>
@@ -49,23 +50,53 @@ export function AppointmentDetailsPhase() {
                     <AppointmentScheduleTile />
 
                     {/* Doctor */}
-                    <ParticipantTile
-                        label={t("roles.doctor")}
-                        participant={doctorParticipant}
-                        isYou={optLocalParticipant?.id === doctorParticipant.id}
-                        youLabel={t("badges.you")}
-                    />
+                    {/* Participants List */}
+                    <div className="flex flex-col gap-3">
+                        {(() => {
+                            // 1. Collect all participants
+                            const allParticipants: LocalParticipant[] = [
+                                doctorParticipant,
+                                patientParticipant,
+                                ...(meetingDetails.guests || []).map(g => ({
+                                    id: g.meetingParticipantId,
+                                    name: g.name,
+                                    profilePictureUrl: null,
+                                    role: AttendeeRole.GUEST
+                                }))
+                            ];
 
-                    {/* Patient */}
-                    <ParticipantTile
-                        label={t("roles.patient")}
-                        participant={patientParticipant}
-                        isYou={optLocalParticipant?.id === patientParticipant.id}
-                        youLabel={t("badges.you")}
-                    />
+                            // 2. Sort: "You" (localParticipant) first, then others
+                            const sortedParticipants = allParticipants.sort((a, b) => {
+                                const isAYou = a.id === localParticipant.id;
+                                const isBYou = b.id === localParticipant.id;
+                                if (isAYou && !isBYou) return -1;
+                                if (!isAYou && isBYou) return 1;
+                                return 0;
+                            });
 
-                    {/* Guest Name Input (if no local participant) */}
-                    {!optLocalParticipant && <GuestNameInput />}
+                            // 3. Render
+                            return sortedParticipants.map(p => {
+                                const isYou = p.id === localParticipant.id;
+                                let label = "";
+                                switch (p.role) {
+                                    case AttendeeRole.DOCTOR: label = t("roles.doctor"); break;
+                                    case AttendeeRole.PATIENT: label = t("roles.patient"); break;
+                                    case AttendeeRole.GUEST: label = t("roles.guest"); break;
+                                    default: label = p.role;
+                                }
+
+                                return (
+                                    <ParticipantTile
+                                        key={p.id}
+                                        label={label}
+                                        participant={p}
+                                        isYou={isYou}
+                                        youLabel={t("badges.you")}
+                                    />
+                                );
+                            });
+                        })()}
+                    </div>
                 </div>
 
                 {/* Action Button */}
@@ -94,6 +125,10 @@ export function AppointmentDetailsPhase() {
 
 
 //#region AppointmentScheduleTile
+/**
+ * Displays the meeting schedule (date/time) and a dynamic countdown timer.
+ * Updates visual styling based on meeting state (upcoming, live, ended).
+ */
 function AppointmentScheduleTile() {
     const preCallStore = usePreCallStore();
     const meetingStore = preCallStore.meetingStore;
@@ -101,10 +136,9 @@ function AppointmentScheduleTile() {
     const { startsAt, endsAt } = meetingStore.meetingDetails;
 
     // Check if local participant is host or co-host
-    const localParticipant = meetingStore.optLocalParticipant;
+    const localParticipant = meetingStore.localParticipant;
     const isHostOrCoHost = localParticipant && (
-        localParticipant.role === AttendeeRole.DOCTOR ||
-        localParticipant.role === AttendeeRole.CO_HOST
+        localParticipant.role === AttendeeRole.DOCTOR
     );
 
     // Get formatted schedule based on role
@@ -192,6 +226,10 @@ function buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t 
 //#endregion
 
 //#region ParticipantTile
+/**
+ * Renders a participant's details including their avatar, name, and role label.
+ * Optionally displays a "You" badge if the participant corresponds to the current user.
+ */
 function ParticipantTile({ label, participant, isYou, youLabel }: {
     label: string;
     participant: LocalParticipant;
@@ -218,53 +256,6 @@ function ParticipantTile({ label, participant, isYou, youLabel }: {
                 </div>
             </SurfaceTileContent>
         </SurfaceContainerTile>
-    );
-}
-//#endregion
-
-//#region GuestNameInput
-function GuestNameInput() {
-    const preCallStore = usePreCallStore();
-    const meetingStore = preCallStore.meetingStore;
-    const { t } = preCallStore;
-
-    return (
-        <Observer>
-            {() => (
-                <SurfaceContainerTile className="flex-col items-stretch">
-                    <Field className="gap-2">
-                        <FieldLabel
-                            htmlFor="guest-name-input"
-                            className="text-xs uppercase tracking-wider"
-                        >
-                            {t("guestName.label")}
-                            <FieldReqMark />
-                            <Badge className="ml-2 bg-primary-500/20 text-primary-400 border-primary-500/20">{t(getBadgeKeyForRole(meetingStore.meetingDetails.attendeeRole))}</Badge>
-                        </FieldLabel>
-                        <Input
-                            id="guest-name-input"
-                            type="text"
-                            inputFormatters={[personNameFormatter()]}
-                            placeholder={t("guestName.placeholder")}
-                            value={preCallStore.guestName}
-                            onChange={(e) => preCallStore.setGuestName(e.target.value)}
-                            className={`
-                                bg-(--meeting-surface-tertiary)
-                                border-none 
-                                text-(--meeting-text-default)
-                                placeholder:text-(--meeting-text-secondary)
-                                `}
-                        />
-                        {preCallStore.guestNameError && (
-                            <FieldError
-                                className="text-(--meeting-text-error)">
-                                {preCallStore.guestNameError}
-                            </FieldError>
-                        )}
-                    </Field>
-                </SurfaceContainerTile>
-            )}
-        </Observer>
     );
 }
 //#endregion

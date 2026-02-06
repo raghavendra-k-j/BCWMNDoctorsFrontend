@@ -12,6 +12,10 @@ import { DisplayMode, InAppMeetingStore } from "./store";
 
 const MeetingView = lazy(() => import("@/features/meeting/view"));
 
+/**
+ * Initializes the in-app meeting store and wraps the child components within the meeting context.
+ * Renders the floating meeting view alongside the main application layout to support picture-in-picture mode.
+ */
 export function InAppMeetingLayout({ children }: { children: React.ReactNode }) {
     const storeRef = useRef<InAppMeetingStore | null>(null);
     if (!storeRef.current) {
@@ -29,6 +33,10 @@ export function InAppMeetingLayout({ children }: { children: React.ReactNode }) 
 }
 
 
+/**
+ * Manages the draggable and resizable meeting window using `react-rnd`.
+ * Handles transitioning between maximized and minimized display modes based on store state and window events.
+ */
 function FloatingMeetingView() {
     const store = useInAppMeetingStore();
     const { t } = useTranslation([meetingNamespace]);

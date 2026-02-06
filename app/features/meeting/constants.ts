@@ -1,5 +1,4 @@
 export const MEETING_KEYS = {
-    ACTIVE_MEETING_ID: "meeting.activeMeetingId",
 };
 
 
@@ -60,3 +59,10 @@ export const IN_APP_MIN_WINDOW_WIDTH = 200;
 export const IN_APP_MIN_WINDOW_HEIGHT = 200;
 /** Padding from screen edges when positioning minimized window */
 export const IN_APP_WINDOW_EDGE_PADDING = 20;
+
+//Parameters needed for meeting page to load
+export const MEETING_PAGE_QUERY_PARAMS = {
+    AUTO_JOIN: "auto_join",
+    PARTICIPANT_ID: "participantId",
+    PASSWORD: "password",
+};

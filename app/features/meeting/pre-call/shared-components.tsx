@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { MeetingButton } from "../components/button";
 
 
+/**
+ * Renders a styled container for grouping related content within a surface panel.
+ * Provides consistent background color, rounding, and padding.
+ */
 export function SurfaceContainerTile({
     children,
     className
@@ -23,6 +27,10 @@ export function SurfaceContainerTile({
 }
 
 
+/**
+ * Displays an icon within a styled tile container with support for custom sizing and colors.
+ * Typically used alongside text in a generic surface tile.
+ */
 export function SufaceContainerTileIcon({
     icon: Icon,
     className,
@@ -52,6 +60,10 @@ export function SufaceContainerTileIcon({
 
 
 
+/**
+ * Wraps the text content (label and value) within a surface tile.
+ * Ensures proper spacing and layout for the inner elements.
+ */
 export function SurfaceTileContent({
     children,
     className
@@ -68,6 +80,10 @@ export function SurfaceTileContent({
 
 
 
+/**
+ * Renders a small, uppercase label for a property within a surface tile.
+ * Used for describing data points like "Date", "Time", or "Duration".
+ */
 export function SurfaceTileLabel({
     children,
     className
@@ -86,6 +102,10 @@ export function SurfaceTileLabel({
 }
 
 
+/**
+ * Renders the primary value text within a surface tile with bold styling.
+ * Used for displaying emphasis text such as participant names or appointment IDs.
+ */
 export function SurfaceTileValue({
     children,
     className
@@ -104,6 +124,10 @@ export function SurfaceTileValue({
 }
 
 
+/**
+ * The main card-like container for pre-call phases.
+ * Provides the standard meeting surface background and border styling.
+ */
 export function SurfacePanel({
     children,
     className
@@ -123,6 +147,10 @@ export function SurfacePanel({
 }
 
 
+/**
+ * Renders the header section of a SurfacePanel with a bottom border.
+ * Contains the title and optional actions/indicators.
+ */
 export function SurfacePanelHeader({
     children,
     className
@@ -140,6 +168,10 @@ export function SurfacePanelHeader({
     );
 }
 
+/**
+ * Displays the primary title text within a SurfacePanelHeader.
+ * Styled with bold font and specific color for hierarchy.
+ */
 export function SurfacePanelTile({
     children,
     className
@@ -157,6 +189,10 @@ export function SurfacePanelTile({
     );
 }
 
+/**
+ * A primary action button with a video icon, used for joining the meeting.
+ * Supports loading and disabled states.
+ */
 export function JoinMeetingButton({label, className, onClick, loading, disabled}: {label: string; className?: string; onClick?: () => void; loading?: boolean; disabled?: boolean}) {
     return (
         <MeetingButton

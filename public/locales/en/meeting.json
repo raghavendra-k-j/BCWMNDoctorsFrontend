@@ -8,9 +8,11 @@
         "cancelledState": {
             "title": "Meeting Cancelled",
             "description": "This meeting has been cancelled. If this is a mistake, please contact support."
+        },
+        "messages": {
+            "invalidMeetingLink": "The meeting link is invalid or expired. Please check the URL and try again."
         }
     },
-
     "labels": {
         "meetingDetails": "Meeting Details",
         "deviceSetup": "Check Your Devices",
@@ -23,18 +25,14 @@
         "meetingInfo": "Meeting Info",
         "timerTooltip": "Time remaining in this session"
     },
-
     "roles": {
         "doctor": "Doctor",
         "patient": "Patient",
-        "coHost": "Co-Host",
-        "coParticipant": "Co-Participant"
+        "guest": "Guest"
     },
-
     "badges": {
         "you": "You"
     },
-
     "countdown": {
         "startsIn": "Starts in",
         "inProgress": "● Live Now",
@@ -48,23 +46,11 @@
         "seconds_one": "{{count}}s",
         "seconds_other": "{{count}}s"
     },
-
     "actions": {
         "getReady": "Get Ready for Meeting",
         "joinMeeting": "Join Meeting",
         "joinNow": "Join Now"
     },
-
-    "guestName": {
-        "label": "Your Name",
-        "placeholder": "Enter your name",
-        "errors": {
-            "empty": "Name cannot be empty.",
-            "tooShort": "Name is too short.",
-            "tooLong": "Name is too long."
-        }
-    },
-
     "devices": {
         "camera": {
             "label": "Camera",
@@ -90,13 +76,11 @@
             "lastTested": "Tested {{time}}"
         }
     },
-
     "permissions": {
         "deniedDesc": "Access has been blocked",
         "deniedHelp": "Open your browser settings to allow {{device}} access",
         "promptDesc": "We need access to your {{device}} to join the call"
     },
-
     "preCall": {
         "cameraPermission": {
             "denied": {
@@ -109,7 +93,6 @@
             }
         }
     },
-
     "deviceActions": {
         "turnOn": "Turn On",
         "turnOff": "Turn Off",
@@ -122,7 +105,6 @@
         "stopTest": "Stop",
         "restartCheck": "Recheck"
     },
-
     "autoCheck": {
         "checkingPermissions": "Checking permissions...",
         "testingSpeaker": "Testing speaker...",
@@ -130,7 +112,6 @@
         "completed": "Device check completed",
         "idle": "Ready to check"
     },
-
     "controls": {
         "camera": {
             "turnOn": "Turn on camera",
@@ -153,7 +134,6 @@
             "tooltip": "Participants"
         }
     },
-
     "footer": {
         "miniPlayer": {
             "enter": "Picture-in-Picture",
@@ -162,7 +142,6 @@
         "endCall": "End Call",
         "more": "More"
     },
-
     "status": {
         "loading": "Loading...",
         "joining": "Joining meeting...",
@@ -173,7 +152,6 @@
             "userIsSharing": "{{name}} is sharing their screen"
         }
     },
-
     "settings": {
         "title": "Settings",
         "deviceLabel": "Device ({{id}}...)",
@@ -194,13 +172,11 @@
         "permissionRequired": "Permission required",
         "permissionDenied": "Blocked"
     },
-
     "pip": {
         "title": "Picture-in-Picture Mode",
         "description": "The meeting is currently running in a mini-player. Click the button below to return to the main window.",
         "exitBtn": "Return to main window"
     },
-
     "window": {
         "maximize": "Maximize",
         "minimize": "Minimize",
@@ -210,7 +186,6 @@
         "minimizeToMove": "Minimize first to move",
         "moreOptions": "More options"
     },
-
     "participants": {
         "title": "Participants",
         "actions": {
@@ -219,7 +194,6 @@
             "remove": "Remove from meeting"
         }
     },
-
     "chat": {
         "title": "Chat",
         "input": {
@@ -235,7 +209,6 @@
             "hint": "Start a conversation by sending a message"
         }
     },
-
     "modals": {
         "mediaPermission": {
             "title": "Allow Camera & Microphone",
@@ -277,24 +250,14 @@
             "keepWaitingBtn": "Keep Waiting"
         }
     },
-
     "toast": {
         "speakingWhileMuted": {
             "message": "You are speaking while muted",
             "unmute": "Unmute"
         }
     },
-
     "joinIssues": {
         "modalTitle": "Cannot Join Meeting",
-        "apptCompleted": {
-            "title": "Appointment Completed",
-            "description": "This appointment has already been completed. You cannot join a completed appointment."
-        },
-        "apptNotConfirmed": {
-            "title": "Appointment Not Confirmed",
-            "description": "The appointment is not yet confirmed. Please wait for confirmation before joining."
-        },
         "cameraRequired": {
             "title": "Camera Access Required",
             "description": "Please allow camera access in your browser settings to join this meeting."
@@ -320,7 +283,6 @@
         "allowCameraBtn": "Allow Camera",
         "allowMicrophoneBtn": "Allow Microphone"
     },
-
     "postCall": {
         "completed": {
             "title": "Session Complete",

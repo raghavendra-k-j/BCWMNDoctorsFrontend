@@ -1,2 +1,8 @@
-export const getMeetingDetailsEndpoint = (link: string) => `dev/api/appointments/meeting/${link}/details`;
-export const generateMeetingTokenEndpoint = (link: string) => `dev/api/appointments/meeting/${link}/token`;
+export const getActiveMeetingEndpoint = () => `/dev/api/appointments/meeting/active`;
+export const getMeetingDetailsByIdEndpoint = (meetingId: string) => `/dev/api/appointments/meeting/${meetingId}`;
+export const joinMeetingEndpoint = (meetingId: string) => `/dev/api/appointments/meeting/${meetingId}/join`;
+export const updateLastActiveEndpoint = () => `/dev/api/appointments/meeting/update-last-active`;
+export const leaveMeetingEndpoint = () => `/dev/api/appointments/meeting/leave`;
+
+export const addGuestParticipantEndpoint = (meetingId: string) => `/dev/api/appointments/meeting/${meetingId}/guest-participants`;
+export const removeGuestParticipantEndpoint = (meetingId: string, participantId: string | number) => `/dev/api/appointments/meeting/${meetingId}/guest-participants/${participantId}`;

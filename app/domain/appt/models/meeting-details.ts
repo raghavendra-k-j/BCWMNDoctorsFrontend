@@ -1,52 +1,29 @@
 import type { JsonObject } from "@/core/types/json";
 import { z } from "zod";
+import { ApptDoctorInfoSchema } from "./appt-doctor-info";
+import { MeetingParticipantSchema } from "./appt-meeting-details";
+import { ApptPatientInfoSchema } from "./appt-patient-info";
 import { ApptStatus } from "./appt-status";
 
 export enum AttendeeRole {
     DOCTOR = "DOCTOR",
     PATIENT = "PATIENT",
-    CO_HOST = "CO_HOST",
-    CO_PARTICIPANT = "CO_PARTICIPANT",
+    GUEST = "GUEST",
 }
 
-export const MeetingDoctorInfoSchema = z.object({
-    doctorId: z.coerce.string(),
-    firstName: z.string(),
-    lastName: z.string().nullable().optional(),
-    username: z.string().nullable().optional(),
-    email: z.string().nullable().optional(),
-    phone: z.string().nullable().optional(),
-    profilePictureUrl: z.string().nullable().optional(),
-    showProfilePicture: z.boolean().optional().default(true),
-    speciality: z.string().nullable().optional(),
-    yearsOfExperience: z.number().nullable().optional(),
-});
-
-export type MeetingDoctorInfo = z.infer<typeof MeetingDoctorInfoSchema>;
-
-export const MeetingPatientInfoSchema = z.object({
-    patientId: z.coerce.string(),
-    name: z.string(),
-    email: z.string().nullable().optional(),
-    phone: z.string().nullable().optional(),
-    phoneSecondary: z.string().nullable().optional(),
-    profilePictureUrl: z.string().nullable().optional(),
-});
-
-export type MeetingPatientInfo = z.infer<typeof MeetingPatientInfoSchema>;
-
-
+//#region Meeting Details
 export const MeetingDetailsSchema = z.object({
     apptId: z.coerce.string(),
     apptStatus: z.string().transform((val) => ApptStatus.requireFromValue(val)),
     attendeeRole: z.enum(AttendeeRole),
     sessionId: z.string(),
-    doctorInfo: MeetingDoctorInfoSchema,
-    patientInfo: MeetingPatientInfoSchema,
+    meetingParticipantId: z.coerce.string(),
+    doctorInfo: ApptDoctorInfoSchema,
+    patientInfo: ApptPatientInfoSchema,
+    guests: z.array(MeetingParticipantSchema).default([]),
     startsAt: z.string().transform((val) => new Date(val)),
     endsAt: z.string().transform((val) => new Date(val)),
     durationInMinutes: z.number().optional(),
-    guestUserId: z.string().nullable().optional(),
 });
 
 export type MeetingDetails = z.infer<typeof MeetingDetailsSchema>;
@@ -54,10 +31,14 @@ export type MeetingDetails = z.infer<typeof MeetingDetailsSchema>;
 export function parseMeetingDetails(json: JsonObject) {
     return MeetingDetailsSchema.parse(json);
 }
+//#endregion
 
+//#region Meeting Token
 export const MeetingTokenSchema = z.object({
+    meetingParticipantId: z.coerce.string(),
     sessionId: z.string(),
-    token: z.string(),
+    sessionToken: z.string(),
+    videoProviderToken: z.string(),
 });
 
 export type MeetingToken = z.infer<typeof MeetingTokenSchema>;
@@ -65,3 +46,17 @@ export type MeetingToken = z.infer<typeof MeetingTokenSchema>;
 export function parseMeetingToken(json: JsonObject) {
     return MeetingTokenSchema.parse(json);
 }
+//#endregion
+
+//#region Active Meeting
+export const ActiveMeetingInfoSchema = z.object({
+    apptId: z.coerce.string(),
+    apptMeetingId: z.string(),
+});
+
+export type ActiveMeetingInfo = z.infer<typeof ActiveMeetingInfoSchema>;
+
+export function parseActiveMeetingInfo(json: JsonObject) {
+    return ActiveMeetingInfoSchema.parse(json);
+}
+//#endregion

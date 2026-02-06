@@ -1,7 +1,7 @@
 import { AlertTriangle, Camera, Mic, Wifi, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingButton } from "../components/button";
-import type { JoinIssue, JoinIssueType } from "./models";
+import { JoinIssueType, type JoinIssue } from "./models";
 import { usePreCallStore } from "./store";
 
 export function JoinIssuesModal() {
@@ -109,13 +109,13 @@ function getIssueIcon(type: JoinIssueType) {
     const iconClass = "size-5 text-red-400";
 
     switch (type) {
-        case 'camera_required':
+        case JoinIssueType.CAMERA_REQUIRED:
             return <Camera className={iconClass} />;
-        case 'microphone_required':
+        case JoinIssueType.MICROPHONE_REQUIRED:
             return <Mic className={iconClass} />;
-        case 'speed_test_required':
-        case 'download_speed_low':
-        case 'upload_speed_low':
+        case JoinIssueType.SPEED_TEST_REQUIRED:
+        case JoinIssueType.DOWNLOAD_SPEED_LOW:
+        case JoinIssueType.UPLOAD_SPEED_LOW:
             return <Wifi className={iconClass} />;
         default:
             return <AlertTriangle className={iconClass} />;
@@ -124,11 +124,11 @@ function getIssueIcon(type: JoinIssueType) {
 
 function getActionButton(type: JoinIssueType, t: (key: string) => string): string | null {
     switch (type) {
-        case 'camera_required':
+        case JoinIssueType.CAMERA_REQUIRED:
             return t("joinIssues.allowCameraBtn");
-        case 'microphone_required':
+        case JoinIssueType.MICROPHONE_REQUIRED:
             return t("joinIssues.allowMicrophoneBtn");
-        case 'speed_test_required':
+        case JoinIssueType.SPEED_TEST_REQUIRED:
             return t("joinIssues.runTestBtn");
         default:
             return null;
@@ -140,15 +140,15 @@ function handleIssueAction(
     { preCallStore, meetingZone }: { preCallStore: ReturnType<typeof usePreCallStore>; meetingZone: ReturnType<typeof usePreCallStore>['meetingZone'] }
 ) {
     switch (type) {
-        case 'camera_required':
+        case JoinIssueType.CAMERA_REQUIRED:
             meetingZone.requestCameraPermission();
             break;
-        case 'microphone_required':
+        case JoinIssueType.MICROPHONE_REQUIRED:
             meetingZone.requestMicrophonePermission();
             break;
-        case 'speed_test_required':
+        case JoinIssueType.SPEED_TEST_REQUIRED:
             preCallStore.closeJoinIssuesModal();
-            preCallStore.startSpeedTest();
+            preCallStore.networkQualityStore.startSpeedTest();
             break;
     }
 }

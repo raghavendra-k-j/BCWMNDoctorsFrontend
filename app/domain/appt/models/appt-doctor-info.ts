@@ -6,6 +6,7 @@ import { z } from "zod";
 
 export const ApptDoctorInfoSchema = z.object({
     doctorId: z.coerce.string(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),

@@ -41,3 +41,16 @@ export const ConmpleteApptReqSchema = z.object({
 });
 export type ConmpleteApptReq = z.infer<typeof ConmpleteApptReqSchema>;
 //#endregion
+
+//#region Meeting Participants (Guest)
+// Add Guest Participant
+export const AddGuestParticipantReqSchema = z.object({
+    guestName: z.string(),
+});
+export type AddGuestParticipantReq = z.infer<typeof AddGuestParticipantReqSchema>;
+
+import { MeetingParticipantSchema } from "./appt-meeting-details";
+
+export const AddGuestParticipantResSchema = MeetingParticipantSchema;
+export type AddGuestParticipantRes = z.infer<typeof AddGuestParticipantResSchema>;
+//#endregion

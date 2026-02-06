@@ -6,7 +6,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES, MEETING_CONST, TIMER_URGENT_THRESHOLD } from "../constants";
 import type { MeetingClient } from "../core";
-import { getActiveMeetingId, getCameraPref, getMicPref, saveActiveMeetingId, saveCameraPref, saveMicPref } from "../core/local-prefs";
+import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
 import { MediaDeviceState, type LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
@@ -29,6 +29,10 @@ export const useCallRoomStore = () => {
 //#endregion
 
 
+/**
+ * CallRoomStore orchestrates the active meeting session, managing client interactions, participants, and real-time events.
+ * It handles core features like joining/leaving, media toggles, screen sharing, and health checks (e.g., connection status, timers).
+ */
 export class CallRoomStore {
 
     meetingToken: MeetingToken;
@@ -236,7 +240,7 @@ export class CallRoomStore {
             });
             await this.meetingClient.join({
                 sessionId: this.meetingToken.sessionId,
-                sesssionToken: this.meetingToken.token,
+                sesssionToken: this.meetingToken.videoProviderToken,
                 userName: this.localParticipant.name,
             });
             runInAction(() => {
@@ -321,9 +325,6 @@ export class CallRoomStore {
         this.updateMicStateOnJoin();
         this.updateVideoStateOnJoin();
         
-        // Generate unique browser session ID, store it, and start health check polling
-        const browserSessionId = this.meetingStore.generateBrowserMeetingSessionId();
-        saveActiveMeetingId(browserSessionId);
         this.startHealthCheckPolling();
         
         // Initialize alone detection (check if user joined alone)
@@ -626,48 +627,13 @@ export class CallRoomStore {
      */
     private runHealthChecks() {
         try {
-            this.checkActiveMeetingId();
             this.checkAloneStatus();
         } catch (error) {
             logger.error("Error running health checks", error);
         }
     }
 
-    /**
-     * Checks if the active session ID in localStorage matches this tab's session.
-     * If mismatch, it means user joined from another tab (localStorage was overwritten).
-     */
-    private checkActiveMeetingId() {
-        const storedSessionId = getActiveMeetingId();
-        const currentSessionId = this.meetingStore.browserMeetingSessionId;
 
-        if (storedSessionId !== currentSessionId) {
-            logger.info(`Session ID mismatch. Stored: ${storedSessionId}, Current: ${currentSessionId}. Ending meeting.`);
-            this.endMeetingDueToAnotherSession();
-        }
-    }
-
-    /**
-     * Ends this tab's session because user joined from another device/tab.
-     * Does NOT end the meeting for other participants - just leaves silently.
-     */
-    private async endMeetingDueToAnotherSession() {
-        // Stop polling to prevent multiple triggers
-        this.stopHealthCheckPolling();
-        
-        // Clear the browser session ID
-        saveActiveMeetingId(null);
-
-        // Leave the meeting silently (never end for others, regardless of role)
-        try {
-            await this.meetingClient.leave({ end: false });
-        } catch (error) {
-            logger.error("Error leaving meeting after another session detected", error);
-        }
-
-        // Navigate to post-call with the specific reason
-        this.meetingZone.enterPostCall("joined_another_session");
-    }
     //#endregion
 
     //#region Alone Detection
@@ -767,7 +733,6 @@ export class CallRoomStore {
         
         // Stop health check polling and clear meeting ID
         this.stopHealthCheckPolling();
-        saveActiveMeetingId(null);
         
         // Remove event listeners
         this.eventsManager.removeEventListeners();

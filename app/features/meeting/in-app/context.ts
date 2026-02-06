@@ -11,10 +11,6 @@ export function useInAppMeetingStore(): InAppMeetingStore {
     return store;
 }
 
-/**
- * Safe hook that returns null if not within InAppMeetingProvider.
- * Use this in components that need to optionally access the store.
- */
 export function useOptionalInAppMeetingStore(): InAppMeetingStore | null {
     return useContext(InAppMeetingContext);
 }

@@ -8,6 +8,11 @@ import { useMeetingStore } from "./context";
 import { ActivePermissionModal } from "./models";
 import { MeetingZoneContext, MeetingZoneStore, useMeetingZone } from "./zone-store";
 
+
+/**
+ * Initializes the meeting zone store and provides it to child components via context.
+ * Manages the loading and error states during the zone initialization process.
+ */
 export function MeetingZone({ children }: { children: React.ReactNode }) {
     const meetingStore = useMeetingStore();
     const zoneRef = useRef<MeetingZoneStore | null>(null);
@@ -53,6 +58,10 @@ export function MeetingZone({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Monitors the zone store for active permission requests and renders the corresponding modal.
+ * Handles specific cases like microphone denied, camera denied, or both.
+ */
 function PermissionModalsContainer() {
     const zone = useMeetingZone();
     return (

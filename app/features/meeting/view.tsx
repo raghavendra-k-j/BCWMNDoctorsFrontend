@@ -2,7 +2,7 @@ import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { baseNamespace, meetingNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CallRoomView } from "./call-room/view";
 import { MeetingErrorView } from "./components/error-view";
@@ -26,40 +26,21 @@ export type MeetingViewProps = {
     password: string;
 }
 
+/** Main entry component that sets up the meeting store and handles initial data loading. */
 export default function MeetingView({ meetingLink, autoJoin, viewMode, participantId, password }: MeetingViewProps) {
     const { t } = useTranslation([meetingNamespace, baseNamespace]);
-    const meetingStoreRef = useRef<MeetingStore | null>(null);
-    const depsRef = useRef({ meetingLink, autoJoin, viewMode, participantId, password });
-
-    const hasDepsChanged =
-        depsRef.current.meetingLink !== meetingLink ||
-        depsRef.current.autoJoin !== autoJoin ||
-        depsRef.current.viewMode !== viewMode ||
-        depsRef.current.participantId !== participantId ||
-        depsRef.current.password !== password;
-
-
-    if (hasDepsChanged && meetingStoreRef.current) {
-        meetingStoreRef.current = null;
-        depsRef.current = { meetingLink, autoJoin, viewMode, participantId, password };
-    }
-
-    if (!meetingStoreRef.current) {
-        meetingStoreRef.current = new MeetingStore({
-            t: t,
-            meetingLink: meetingLink,
-            autoJoin: autoJoin,
-            viewMode: viewMode,
-            participantId: participantId,
-            password: password
-        });
-    }
-    const meetingStore = meetingStoreRef.current;
+    const meetingStore = useMemo(() => new MeetingStore({
+        t: t,
+        meetingLink: meetingLink,
+        autoJoin: autoJoin,
+        viewMode: viewMode,
+        participantId: participantId,
+        password: password
+    }), [t, meetingLink, autoJoin, viewMode, participantId, password]);
 
     useEffect(() => {
-        if (meetingStore.initDataState.isInit) {
-            meetingStore.loadMeetingDetails();
-        }
+        meetingStore.mount();
+        return () => meetingStore.unmount();
     }, [meetingStore]);
 
     return (
@@ -91,6 +72,7 @@ export default function MeetingView({ meetingLink, autoJoin, viewMode, participa
 //#endregion
 
 //#region Unknown State
+/** Displays an error interface when the meeting is in an undefined or invalid state. */
 function MeetingUnknownStateView() {
     const meetingStore = useMeetingStore();
     const { t } = meetingStore;
@@ -105,6 +87,7 @@ function MeetingUnknownStateView() {
 
 
 //#region Cancelled
+/** Renders a dedicated view indicating that the meeting has been cancelled. */
 function MeetingCancelledView() {
     const meetingStore = useMeetingStore();
     const { t } = meetingStore;
@@ -121,6 +104,7 @@ function MeetingCancelledView() {
 
 
 //#region Meeting State Handler
+/** Determines which view to render based on the current status of the appointment. */
 function MeetingStateHandlerView() {
     const meetingStore = useMeetingStore();
     return (
@@ -150,6 +134,7 @@ function MeetingStateHandlerView() {
 
 
 //#region Confirmed View
+/** Orchestrates the flow of a confirmed meeting through its various phases (pre-call, call room, post-call). */
 function MeetingConfirmedView() {
     const meetingZone = useMeetingZone();
     return (

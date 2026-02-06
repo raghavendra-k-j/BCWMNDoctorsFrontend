@@ -1,21 +1,4 @@
-import { CAMERA_STATE_PREFERENCE_KEY, DEVICE_SETUP_COMPLETED_KEY, EARLY_SETUP_DISMISSED_KEY, MEETING_KEYS, MICROPHONE_STATE_PREFERENCE_KEY, SPEED_TEST_CACHE_KEY, SPEED_TEST_INTERVAL_MS } from "../constants";
-
-
-/** Save active meeting ID to local storage. Pass null to clear. */
-export function saveActiveMeetingId(meetingId: string | null) {
-    if (meetingId === null) {
-        localStorage.removeItem(MEETING_KEYS.ACTIVE_MEETING_ID);
-    } else {
-        localStorage.setItem(MEETING_KEYS.ACTIVE_MEETING_ID, meetingId);
-    }
-}
-
-/** Get active meeting ID from local storage */
-export function getActiveMeetingId(): string | null {
-    const meetingId = localStorage.getItem(MEETING_KEYS.ACTIVE_MEETING_ID);
-    if (!meetingId) return null;
-    return meetingId;
-}
+import { CAMERA_STATE_PREFERENCE_KEY, DEVICE_SETUP_COMPLETED_KEY, EARLY_SETUP_DISMISSED_KEY, MICROPHONE_STATE_PREFERENCE_KEY, SPEED_TEST_CACHE_KEY, SPEED_TEST_INTERVAL_MS } from "../constants";
 
 
 export function saveCameraPref(enabled: boolean) {

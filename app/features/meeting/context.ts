@@ -9,3 +9,4 @@ export const useMeetingStore = () => {
     }
     return store;
 };
+export const useOptMeetingStore = () => useContext(MeetingContext);
