@@ -8,10 +8,10 @@ export const MEETING_CONST = {
     CALL_ROOM_SYNC_INTERVAL: 5000, // 5 seconds
     
     /** Time alone before showing warning modal (in milliseconds) */
-    ALONE_WARNING_TIME: 0.2 * 60 * 1000, // 5 minutes
+    ALONE_WARNING_TIME: 5 * 60 * 1000, // 5 minutes
     
     /** Time alone before auto-leaving the meeting (in milliseconds) */
-    ALONE_AUTO_LEAVE_TIME: 0.5 * 60 * 1000, // 15 minutes
+    ALONE_AUTO_LEAVE_TIME: 10 * 60 * 1000, // 10 minutes
 };
 
 
