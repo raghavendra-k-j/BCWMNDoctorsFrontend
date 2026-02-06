@@ -54,33 +54,32 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
         const scansContent = scansRaw || '<span class="text-gray-500 italic">-</span>';
 
         return `
-        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'page-break mt-6' : ''}">
+        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}">
             <!-- Header -->
             <!-- Header -->
             <div class="mb-2">
-                <div class="flex justify-between items-start mb-2">
-                    <div class="flex items-center gap-4 -mt-2">
-                        <img src="${logoUrl}" alt="Logo" class="h-12 w-auto" />
-                        <div>
-                            <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight">Gynaecology Visit Summary</h1>
+                <!-- Top Header with Logo, Visit Info and Patient Info -->
+                <div class="relative flex justify-between items-start mb-2 pt-2">
+                    <div class="flex flex-col gap-2 relative z-10">
+                        <!-- Visit Information (Left Aligned) -->
+                        <div class="text-left flex flex-col gap-0.5">
+                             <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(header?.visitDate)}</div>
+                             <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${header?.consultationMode || '-'}</div>
+                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">Dr. ${seenBy}</span></div>
                         </div>
                     </div>
-                    <div class="text-right">
+                    
+                    <!-- Centered Heading with Logo -->
+                    <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none">
+                        <img src="${logoUrl}" alt="Logo" class="h-10 w-auto mb-1" />
+                        <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Gynaecology Visit Summary</h1>
+                    </div>
+
+                    <div class="text-right relative z-10 w-48">
                         <div class="text-[10px] font-bold text-black uppercase tracking-wider mb-0.5">Patient Information</div>
-                        <h2 class="text-lg font-bold text-black">${patientName}</h2>
+                        <h2 class="text-lg font-bold text-black leading-tight">${patientName}</h2>
                         <div class="text-xs text-black">${patientInfo}</div>
                         <div class="text-[10px] text-black mt-0.5">DOB: ${dob}</div>
-                    </div>
-                </div>
-                
-                <div class="bg-[#1e40af] text-white px-3 py-1 flex justify-between text-xs font-medium rounded-sm">
-                    <div class="flex gap-4">
-                         <div><span class="font-bold">#${header?.visitId || '-'}</span></div>
-                         <div class="border-l border-white/30 pl-4">VD:${formatDate(header?.visitDate)}</div>
-                         <div class="border-l border-white/30 pl-4">Mode:${header?.consultationMode || '-'}</div>
-                    </div>
-                    <div>
-                        <span class="font-light mr-1">Consulted by:</span> Dr. ${seenBy}
                     </div>
                 </div>
             </div>
@@ -206,7 +205,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                 <div class="text-[10px] text-black font-bold">
                    Report Generated: ${printDateTime}<br>
                    WMN HEALTHCARE <br>
-               
+                   Page ${index + 1} of ${visits.length}
                 </div>
                 <div class="text-right">
                     <div class="mb-1 flex justify-end">
