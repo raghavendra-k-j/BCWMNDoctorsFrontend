@@ -14,12 +14,7 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
     const { t } = useTranslation(familyHistoryNamespace);
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    const activeCount = store.conditions.filter(c => {
-        if (Array.isArray(c.selectedOption)) {
-            return c.selectedOption.length > 0;
-        }
-        return c.selectedOption !== "" && c.selectedOption !== "No";
-    }).length;
+    const activeCount = store.activeConditionCount;
 
     const handleClear = () => {
         store.clearForm();
@@ -116,36 +111,59 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                 ))}
             </div>
 
-            {/* Add Custom Condition */}
+            {/* ✅ NEW: Search Bar with Dropdown */}
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
-                <div className="flex gap-2 items-center max-w-2xl">
-                    <input
-                        type="text"
-                        placeholder={t('placeholders.addCondition')}
-                        value={store.newConditionName}
-                        onChange={(e) => store.setNewConditionName(e.target.value)}
-                        onKeyPress={(e) => {
-                            if (e.key === 'Enter' && store.newConditionName.trim()) {
-                                store.addCustomCondition();
-                            }
-                        }}
-                        className={`flex-1 px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
-                            store.duplicateError
-                                ? "border-red-300 focus:ring-red-500 bg-red-50"
-                                : "border-gray-300 focus:ring-purple-500 bg-white"
-                        }`}
-                    />
-                    <button
-                        onClick={() => store.addCustomCondition()}
-                        disabled={!store.newConditionName.trim()}
-                        className="p-2 rounded-md text-gray-400 hover:text-purple-600 hover:bg-purple-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                        title="Add"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                    </button>
+                <div className="flex gap-2 items-start max-w-2xl relative">
+                    <div className="flex-1 relative">
+                        <input
+                            type="text"
+                            placeholder="Search to add more conditions..."
+                            value={store.searchQuery}
+                            onChange={(e) => store.setSearchQuery(e.target.value)}
+                            className={`w-full px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
+                                store.duplicateError
+                                    ? "border-red-300 focus:ring-red-500 bg-red-50"
+                                    : "border-gray-300 focus:ring-purple-500 bg-white"
+                            }`}
+                        />
+                        
+                        {/* ✅ Search Results Dropdown */}
+                        {store.searchQuery.trim().length >= 2 && store.searchResults.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-64 overflow-y-auto z-20">
+                                {store.searchResults.map((item) => (
+                                    <button
+                                        key={item.medicalHistoryMasterId}
+                                        onClick={() => store.addConditionFromSearch(item)}
+                                        className="w-full text-left px-4 py-2 hover:bg-purple-50 transition-colors text-sm text-gray-700 border-b border-gray-100 last:border-b-0"
+                                    >
+                                        <div className="font-medium">{item.name}</div>
+                                        {item.options && (
+                                            <div className="text-xs text-gray-500 mt-0.5">
+                                                Options: {item.options}
+                                            </div>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        
+                        {/* ✅ No Results Message */}
+                        {store.searchQuery.trim().length >= 2 && store.searchResults.length === 0 && !store.isSearching && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-4 z-20">
+                                <p className="text-sm text-gray-500 text-center">
+                                    No conditions found matching "{store.searchQuery}"
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="text-xs text-gray-500 mt-2">
+                        {store.searchQuery.trim().length > 0 && store.searchQuery.trim().length < 2 && (
+                            <span>Type at least 2 characters to search</span>
+                        )}
+                    </div>
                 </div>
+                
                 {store.duplicateError && (
                     <p className="text-red-600 text-xs mt-2 ml-1">{store.duplicateError}</p>
                 )}

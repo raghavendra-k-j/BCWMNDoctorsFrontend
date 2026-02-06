@@ -1,4 +1,4 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
+import { makeObservable, observable, action, runInAction, computed } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
 import { 
@@ -39,6 +39,12 @@ export class FamilyHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
+    // ✅ NEW: Search functionality
+    searchQuery: string = "";
+    searchResults: MedicalHistoryMasterItem[] = [];
+    isSearching: boolean = false;
+    allMasterData: MedicalHistoryMasterItem[] = [];
+    
     patientId: string | number = "";
     facilityId: number = 1;
     branchId: number = 0;
@@ -64,6 +70,10 @@ export class FamilyHistoryStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
+            searchQuery: observable,
+            searchResults: observable,
+            isSearching: observable,
+            allMasterData: observable,
             patientId: observable,
             facilityId: observable,
             branchId: observable,
@@ -71,6 +81,7 @@ export class FamilyHistoryStore {
             isFirstVisit: observable,
             hasExistingData: observable,
             hasCheckedForData: observable,
+            activeConditionCount: computed,
             setHasFamilyHistory: action,
             updateConditionOption: action,
             updateConditionNotes: action,
@@ -84,6 +95,9 @@ export class FamilyHistoryStore {
             loadRecordForEditing: action,
             checkForExistingData: action,
             reset: action,
+            setSearchQuery: action,
+            searchConditions: action,
+            addConditionFromSearch: action,
         });
     }
 
@@ -97,6 +111,10 @@ export class FamilyHistoryStore {
         this.duplicateError = "";
         this.isLoading = false;
         this.loadError = null;
+        this.searchQuery = "";
+        this.searchResults = [];
+        this.isSearching = false;
+        this.allMasterData = [];
         this.editingRecordId = null;
         this.isFirstVisit = true;
         this.hasExistingData = false;
@@ -106,24 +124,114 @@ export class FamilyHistoryStore {
         logger.info("[FamilyHistoryStore] Store reset for new patient");
     }
 
+    // ✅ UPDATED: Load both default and all master data
     async loadMasterData() {
         runInAction(() => {
             this.isLoading = true;
             this.loadError = null;
         });
 
-        const result = await FamilyHistoryService.getMasterData();
+        // ✅ Load defaults for display (displayDefault = Yes)
+        const defaultResult = await FamilyHistoryService.getMasterData(false);
+        
+        // ✅ Load ALL items for search (including non-default)
+        const allResult = await FamilyHistoryService.getMasterData(true);
 
         runInAction(() => {
-            if (result.isData()) {
-                const masterData = result.getData();
+            if (defaultResult.isData()) {
+                const masterData = defaultResult.getData();
                 this.initializeConditionsFromAPI(masterData);
+                logger.info("[FamilyHistoryStore] Loaded default conditions:", masterData.length);
             } else {
-                this.loadError = result.getError().message;
+                this.loadError = defaultResult.getError().message;
                 logger.error("[FamilyHistoryStore] Failed to load master data:", this.loadError);
             }
+            
+            // ✅ Store ALL master data for search
+            if (allResult.isData()) {
+                this.allMasterData = allResult.getData();
+                logger.info("[FamilyHistoryStore] Loaded all master data for search:", this.allMasterData.length);
+            }
+            
             this.isLoading = false;
         });
+    }
+
+    // ✅ NEW: Search functionality
+    setSearchQuery(query: string) {
+        this.searchQuery = query;
+        
+        if (query.trim().length >= 2) {
+            this.searchConditions(query);
+        } else {
+            this.searchResults = [];
+        }
+    }
+
+    // ✅ NEW: Search conditions in master data
+    searchConditions(query: string) {
+        if (!query.trim()) {
+            this.searchResults = [];
+            return;
+        }
+
+        runInAction(() => {
+            this.isSearching = true;
+        });
+
+        const filtered = this.allMasterData.filter(item => 
+            item.name.toLowerCase().includes(query.toLowerCase()) &&
+            item.name.toLowerCase() !== "no family history" &&
+            !this.conditions.some(c => c.medicalHistoryMasterId === item.medicalHistoryMasterId)
+        );
+
+        runInAction(() => {
+            this.searchResults = filtered;
+            this.isSearching = false;
+            logger.debug("[FamilyHistoryStore] Search results for", query, ":", filtered.length);
+        });
+    }
+
+    // ✅ NEW: Add condition from search results
+    addConditionFromSearch(masterItem: MedicalHistoryMasterItem) {
+        const exists = this.conditions.some(
+            c => c.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
+        );
+
+        if (exists) {
+            logger.warn("[FamilyHistoryStore] Condition already exists:", masterItem.name);
+            this.duplicateError = `"${masterItem.name}" is already in the list`;
+            setTimeout(() => {
+                this.duplicateError = "";
+            }, 3000);
+            return false;
+        }
+
+        const options = masterItem.options ? masterItem.options.split(',').map(opt => opt.trim()) : [];
+        const isMultiSelect = masterItem.inputType?.toLowerCase() === "multi select";
+        const isFreeText = masterItem.inputType?.toLowerCase() === "free text";
+
+        const newCondition: FamilyConditionEntry = {
+            medicalHistoryMasterId: masterItem.medicalHistoryMasterId,
+            medicalHistoryDataId: undefined,
+            condition: masterItem.name,
+            inputType: masterItem.inputType,
+            options: options,
+            selectedOption: isFreeText ? "" : (isMultiSelect ? [] : ""),
+            notes: "",
+            isRisk: "No",
+            planOfManagement: "",
+            displayOrder: masterItem.displayOrder
+        };
+
+        this.conditions.push(newCondition);
+        this.conditions.sort((a, b) => a.displayOrder - b.displayOrder);
+        
+        this.searchQuery = "";
+        this.searchResults = [];
+        
+        logger.info("[FamilyHistoryStore] Added condition from search:", masterItem.name);
+        return true;
     }
 
     private initializeConditionsFromAPI(masterData: MedicalHistoryMasterItem[]) {
@@ -159,12 +267,7 @@ export class FamilyHistoryStore {
             };
         });
 
-        logger.debug("[FamilyHistoryStore] Initialized conditions from API:", {
-            total: this.conditions.length,
-            freeTextItems: this.conditions.filter(c => c.inputType.toLowerCase() === "free text").length,
-            multiSelectItems: this.conditions.filter(c => c.inputType.toLowerCase() === "multi select").length,
-            singleSelectItems: this.conditions.filter(c => c.inputType.toLowerCase() === "single select").length
-        });
+        logger.debug("[FamilyHistoryStore] Initialized conditions from API:", this.conditions.length);
     }
 
     async checkForExistingData() {
@@ -195,7 +298,7 @@ export class FamilyHistoryStore {
                 this.hasExistingData = patientData.length > 0;
                 this.isFirstVisit = !this.hasExistingData;
                 
-                logger.info(`[FamilyHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'} - ${this.isFirstVisit ? 'First visit' : 'Subsequent visit'}`);
+                logger.info(`[FamilyHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'}`);
             } else {
                 this.hasExistingData = false;
                 this.isFirstVisit = true;
@@ -274,8 +377,7 @@ export class FamilyHistoryStore {
                     
                     logger.info("[FamilyHistoryStore] Loaded patient data:", {
                         patientId: this.patientId,
-                        totalConditions: allConditions.length,
-                        conditions: allConditions.map(c => c.condition)
+                        totalConditions: allConditions.length
                     });
                 } else {
                     logger.info("[FamilyHistoryStore] No patient data found for patient", this.patientId);
@@ -320,15 +422,11 @@ export class FamilyHistoryStore {
                 this.conditions.push({ ...savedCondition });
             }
         });
-        
-        logger.debug("[FamilyHistoryStore] Loaded record for editing (internal):", record.id);
     }
 
     loadRecordForEditing(record: SavedFamilyHistory) {
         this.loadRecordForEditingInternal(record);
         this.activeTab = "ADD";
-        
-        logger.debug("[FamilyHistoryStore] Loaded record for editing and switched to ADD tab:", record.id);
     }
 
     setHasFamilyHistory(value: boolean) {
@@ -418,9 +516,7 @@ export class FamilyHistoryStore {
                 patientId: this.patientId,
                 totalActiveConditions: activeConditions.length,
                 existingConditions: existingConditions.length,
-                newConditions: newConditions.length,
-                existingList: existingConditions.map(c => c.condition),
-                newList: newConditions.map(c => c.condition)
+                newConditions: newConditions.length
             });
             
             const createPayloadFromConditions = (conditions: FamilyConditionEntry[]): MedicalHistoryDataPayload[] => {
@@ -468,7 +564,6 @@ export class FamilyHistoryStore {
                 }
 
                 const updateResponse = updateResult.getData();
-                logger.info("[FamilyHistoryStore] Update response type:", Array.isArray(updateResponse) ? 'array' : typeof updateResponse);
                 
                 if (Array.isArray(updateResponse)) {
                     allResponses.push(...updateResponse);
@@ -487,7 +582,6 @@ export class FamilyHistoryStore {
                 }
 
                 const createResponse = createResult.getData();
-                logger.info("[FamilyHistoryStore] Create response type:", Array.isArray(createResponse) ? 'array' : typeof createResponse);
                 
                 if (Array.isArray(createResponse)) {
                     allResponses.push(...createResponse);
@@ -528,8 +622,6 @@ export class FamilyHistoryStore {
                     allResponses.push(noHistoryResponse);
                 }
             }
-
-            logger.info("[FamilyHistoryStore] Total responses collected:", allResponses.length);
 
             runInAction(() => {
                 this.loadError = null;
@@ -579,8 +671,6 @@ export class FamilyHistoryStore {
                     runInAction(() => {
                         this.savedRecords = [savedRecord];
                         this.editingRecordId = null;
-                        
-                        logger.info("[FamilyHistoryStore] Updated record with", mappedConditions.length, "conditions");
                     });
                 }
             }
@@ -818,5 +908,15 @@ Only include conditions that are mentioned. Use empty strings for missing option
 
     unmount() {
         logger.info("[FamilyHistoryStore] Unmounting");
+    }
+
+    // ✅ Computed property for active condition count
+    get activeConditionCount(): number {
+        return this.conditions.filter(c => {
+            if (Array.isArray(c.selectedOption)) {
+                return c.selectedOption.length > 0;
+            }
+            return c.selectedOption !== "" && c.selectedOption !== "No";
+        }).length;
     }
 }

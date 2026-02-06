@@ -9,12 +9,11 @@ export interface MedicalHistoryMasterItem {
     name: string;
     inputType: string;
     options: string;
-    displayDefault: string;
+    displayDefault: string | boolean;  // ✅ Can be string or boolean
     displayOrder: number;
     isActive: boolean;
 }
 
-// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
@@ -22,10 +21,10 @@ export interface MedicalHistoryDataPayload {
     patientId: string | number;
     visitId: number;
     visitType: string;
-    pregnancyNumber: number;  // ✅ NEW FIELD
+    pregnancyNumber: number;
     medicalHistoryMasterId: number;
-    category: string;  // ✅ NEW FIELD - e.g., "FAMILYHISTORY"
-    name: string;      // ✅ NEW FIELD - Condition name
+    category: string;
+    name: string;
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -51,15 +50,28 @@ export interface MedicalHistoryDataItem {
 }
 
 export class FamilyHistoryService {
-    static async getMasterData(): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
+    // ✅ UPDATED: Get master data with optional filtering by displayDefault
+    static async getMasterData(includeNonDefault: boolean = false): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
         try {
             const url = '/dev/api/patient/medicalhistorymaster/Family%20History';
             logger.debug('[FamilyHistoryService] Fetching master data from:', url);
             
             const response = await api.client.get(url);
             
-            logger.debug('[FamilyHistoryService] Master data response:', response.data);
-            return ResEither.data(response.data);
+            let data = response.data;
+            
+            // ✅ Filter by displayDefault unless specifically requesting all
+            if (!includeNonDefault) {
+                data = data.filter((item: MedicalHistoryMasterItem) => {
+                    // Handle both string "Yes" and boolean true
+                    return item.displayDefault === "Yes" || item.displayDefault === true;
+                });
+                logger.debug('[FamilyHistoryService] Filtered to display default items:', data.length);
+            } else {
+                logger.debug('[FamilyHistoryService] Loading all items (including non-default):', data.length);
+            }
+            
+            return ResEither.data(data);
         } catch (e: any) {
             logger.error('[FamilyHistoryService] Failed to fetch master data:', {
                 message: e.message,
@@ -70,7 +82,6 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
@@ -108,7 +119,6 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -121,13 +131,7 @@ export class FamilyHistoryService {
             logger.info('[FamilyHistoryService] Creating new family history:', {
                 url,
                 method: 'POST',
-                payloadCount: payload.length,
-                conditions: payload.map(p => ({
-                    medicalHistoryDataId: p.medicalHistoryDataId,
-                    medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    name: p.name,
-                    category: p.category
-                }))
+                payloadCount: payload.length
             });
             
             const response = await api.client.post(url, payload);
@@ -156,7 +160,6 @@ export class FamilyHistoryService {
         }
     }
 
-    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
@@ -170,16 +173,7 @@ export class FamilyHistoryService {
             logger.info('[FamilyHistoryService] Updating family history:', {
                 url,
                 method: 'POST',
-                patientId,
-                visitId,
-                visitType,
-                category,
-                payloadCount: payload.length,
-                conditions: payload.map(p => ({
-                    medicalHistoryDataId: p.medicalHistoryDataId,
-                    medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    name: p.name
-                }))
+                payloadCount: payload.length
             });
             
             const response = await api.client.post(url, payload);

@@ -196,19 +196,22 @@ export class MedicalHistoryUpsertStore {
 
             const validatedData = MedicalHistoryMasterSchema.parse(dataToValidate);
 
-            // Dynamic Validation: Check display order range against total items
-            if (this.category.value) {
-                const maxAllowed = calculateMaxDisplayOrder(this.existingItems, this.category.value, this.id);
-
-                if (validatedData.displayOrder > maxAllowed) {
-                    const msg = `Display order cannot exceed ${maxAllowed} for this category`;
-                    runInAction(() => {
-                        this.displayOrder.error = msg;
-                    });
-                    toast.error(msg);
-                    return false;
-                }
-            }
+            // ❌ REMOVED: Dynamic validation that restricts display order based on existing items count
+            // This was preventing users from setting display orders like 5 when only 3 items exist
+            // The backend should handle reordering automatically
+            
+            // ❌ OLD CODE (REMOVED):
+            // if (this.category.value) {
+            //     const maxAllowed = calculateMaxDisplayOrder(this.existingItems, this.category.value, this.id);
+            //     if (validatedData.displayOrder > maxAllowed) {
+            //         const msg = `Display order cannot exceed ${maxAllowed} for this category`;
+            //         runInAction(() => {
+            //             this.displayOrder.error = msg;
+            //         });
+            //         toast.error(msg);
+            //         return false;
+            //     }
+            // }
 
             runInAction(() => {
                 this.isSaving = true;

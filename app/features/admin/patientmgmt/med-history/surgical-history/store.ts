@@ -1,4 +1,4 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
+import { makeObservable, observable, action, runInAction, computed } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
 import { 
@@ -40,11 +40,17 @@ export class SurgicalHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
+    // ✅ NEW: Search functionality
+    searchQuery: string = "";
+    searchResults: MedicalHistoryMasterItem[] = [];
+    isSearching: boolean = false;
+    allMasterData: MedicalHistoryMasterItem[] = [];
+    
     patientId: string | number = "";
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
-    visitType: string = 'ANC';  // ✅ CHANGED from 'Surg' to 'ANC'
+    visitType: string = 'ANC';
     
     editingRecordId: string | null = null;
     
@@ -65,6 +71,10 @@ export class SurgicalHistoryStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
+            searchQuery: observable,
+            searchResults: observable,
+            isSearching: observable,
+            allMasterData: observable,
             patientId: observable,
             facilityId: observable,
             branchId: observable,
@@ -72,6 +82,7 @@ export class SurgicalHistoryStore {
             isFirstVisit: observable,
             hasExistingData: observable,
             hasCheckedForData: observable,
+            activeSurgeryCount: computed,
             setHasSurgicalHistory: action,
             updateSurgeryOption: action,
             updateSurgeryNotes: action,
@@ -85,6 +96,9 @@ export class SurgicalHistoryStore {
             loadRecordForEditing: action,
             checkForExistingData: action,
             reset: action,
+            setSearchQuery: action,
+            searchSurgeries: action,
+            addSurgeryFromSearch: action,
         });
     }
 
@@ -98,6 +112,10 @@ export class SurgicalHistoryStore {
         this.duplicateError = "";
         this.isLoading = false;
         this.loadError = null;
+        this.searchQuery = "";
+        this.searchResults = [];
+        this.isSearching = false;
+        this.allMasterData = [];
         this.editingRecordId = null;
         this.isFirstVisit = true;
         this.hasExistingData = false;
@@ -107,24 +125,136 @@ export class SurgicalHistoryStore {
         logger.info("[SurgicalHistoryStore] Store reset for new patient");
     }
 
+    // ✅ UPDATED: Load both default and all master data
     async loadMasterData() {
         runInAction(() => {
             this.isLoading = true;
             this.loadError = null;
         });
 
-        const result = await SurgicalHistoryService.getMasterData();
+        // ✅ Load defaults for display (displayDefault = Yes)
+        const defaultResult = await SurgicalHistoryService.getMasterData(false);
+        
+        // ✅ Load ALL items for search (including non-default)
+        const allResult = await SurgicalHistoryService.getMasterData(true);
 
         runInAction(() => {
-            if (result.isData()) {
-                const masterData = result.getData();
+            if (defaultResult.isData()) {
+                const masterData = defaultResult.getData();
                 this.initializeSurgeriesFromAPI(masterData);
+                logger.info("[SurgicalHistoryStore] Loaded default surgeries:", masterData.length);
             } else {
-                this.loadError = result.getError().message;
+                this.loadError = defaultResult.getError().message;
                 logger.error("[SurgicalHistoryStore] Failed to load master data:", this.loadError);
             }
+            
+            // ✅ Store ALL master data for search
+            if (allResult.isData()) {
+                this.allMasterData = allResult.getData();
+                logger.info("[SurgicalHistoryStore] Loaded all master data for search:", this.allMasterData.length);
+            }
+            
             this.isLoading = false;
         });
+    }
+
+    // ✅ NEW: Search functionality
+    setSearchQuery(query: string) {
+        this.searchQuery = query;
+        
+        if (query.trim().length >= 2) {
+            this.searchSurgeries(query);
+        } else {
+            this.searchResults = [];
+        }
+    }
+
+    // ✅ NEW: Search surgeries in master data
+    searchSurgeries(query: string) {
+        if (!query.trim()) {
+            this.searchResults = [];
+            return;
+        }
+
+        runInAction(() => {
+            this.isSearching = true;
+        });
+
+        const filtered = this.allMasterData.filter(item => 
+            item.name.toLowerCase().includes(query.toLowerCase()) &&
+            item.name.toLowerCase() !== "no surgical history" &&
+            !this.surgeries.some(s => s.medicalHistoryMasterId === item.medicalHistoryMasterId)
+        );
+
+        runInAction(() => {
+            this.searchResults = filtered;
+            this.isSearching = false;
+            logger.debug("[SurgicalHistoryStore] Search results for", query, ":", filtered.length);
+        });
+    }
+
+    // ✅ FIXED: Add surgery from search results with proper default values
+    addSurgeryFromSearch(masterItem: MedicalHistoryMasterItem) {
+        const exists = this.surgeries.some(
+            s => s.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
+        );
+
+        if (exists) {
+            logger.warn("[SurgicalHistoryStore] Surgery already exists:", masterItem.name);
+            runInAction(() => {
+                this.duplicateError = `"${masterItem.name}" is already in the list`;
+                setTimeout(() => {
+                    runInAction(() => {
+                        this.duplicateError = "";
+                    });
+                }, 3000);
+            });
+            return false;
+        }
+
+        // ✅ Parse options safely
+        const options = masterItem.options ? masterItem.options.split(',').map(opt => opt.trim()) : [];
+        
+        // ✅ Check input type with proper string comparison
+        const inputTypeStr = (masterItem.inputType || "Single Select").trim();
+        const isMultiSelect = inputTypeStr.toLowerCase() === "multi select";
+        const isSingleSelect = inputTypeStr.toLowerCase() === "single select";
+        const isText = inputTypeStr.toLowerCase() === "text";
+
+        // ✅ Get default option - MUST be "No" to avoid yellow highlight
+        const defaultOption = options.includes("No") ? "No" : (options.length > 0 ? options[0] : "No");
+
+        const newSurgery: SurgeryEntry = {
+            medicalHistoryMasterId: masterItem.medicalHistoryMasterId,
+            medicalHistoryDataId: undefined,
+            surgery: masterItem.name,
+            type: isMultiSelect ? "multi" : (isSingleSelect ? "single" : "text"),
+            inputType: inputTypeStr as "Single Select" | "Multi Select" | "Text",
+            options: options,
+            selectedOption: isMultiSelect ? [] : (isText ? "" : defaultOption),
+            notes: "",
+            risk: "No",
+            planOfManagement: "",
+            displayOrder: masterItem.displayOrder || 999
+        };
+
+        runInAction(() => {
+            this.surgeries.push(newSurgery);
+            this.surgeries.sort((a, b) => a.displayOrder - b.displayOrder);
+            
+            this.searchQuery = "";
+            this.searchResults = [];
+            
+            logger.info("[SurgicalHistoryStore] Added surgery from search:", {
+                name: masterItem.name,
+                inputType: inputTypeStr,
+                type: newSurgery.type,
+                options: options,
+                selectedOption: newSurgery.selectedOption
+            });
+        });
+        
+        return true;
     }
 
     private initializeSurgeriesFromAPI(masterData: MedicalHistoryMasterItem[]) {
@@ -163,7 +293,6 @@ export class SurgicalHistoryStore {
         logger.debug("[SurgicalHistoryStore] Initialized surgeries from API:", this.surgeries.length);
     }
 
-    // ✅ UPDATED: Added category parameter
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -180,7 +309,7 @@ export class SurgicalHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "SURGICALHISTORY"  // ✅ NEW PARAMETER
+            "SURGICALHISTORY"
         );
 
         runInAction(() => {
@@ -192,7 +321,7 @@ export class SurgicalHistoryStore {
                 this.hasExistingData = patientData.length > 0;
                 this.isFirstVisit = !this.hasExistingData;
                 
-                logger.info(`[SurgicalHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'} - ${this.isFirstVisit ? 'First visit' : 'Subsequent visit'}`);
+                logger.info(`[SurgicalHistoryStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'}`);
             } else {
                 this.hasExistingData = false;
                 this.isFirstVisit = true;
@@ -201,7 +330,7 @@ export class SurgicalHistoryStore {
         });
     }
 
-    // ✅ UPDATED: Added category parameter
+    // ✅ FIXED: Load patient data with proper master data lookup
     async loadPatientData() {
         if (!this.patientId || this.patientId === "") {
             logger.warn("[SurgicalHistoryStore] Cannot load patient data: invalid patientId");
@@ -218,7 +347,7 @@ export class SurgicalHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "SURGICALHISTORY"  // ✅ NEW PARAMETER
+            "SURGICALHISTORY"
         );
 
         runInAction(() => {
@@ -235,19 +364,48 @@ export class SurgicalHistoryStore {
                     const allSurgeries: SurgeryEntry[] = patientData
                         .filter(item => item.medicalHistoryMasterId !== this.noSurgicalHistoryEntry?.medicalHistoryMasterId)
                         .map(item => {
-                            const masterItem = this.surgeries.find(
+                            // ✅ FIXED: Search in surgeries first, then in allMasterData
+                            let masterItem = this.surgeries.find(
                                 s => s.medicalHistoryMasterId === item.medicalHistoryMasterId
                             );
+                            
+                            // ✅ If not found in default surgeries, search in all master data
+                            if (!masterItem && this.allMasterData.length > 0) {
+                                const allMasterItem = this.allMasterData.find(
+                                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
+                                );
+                                
+                                if (allMasterItem) {
+                                    const options = allMasterItem.options ? allMasterItem.options.split(',').map(opt => opt.trim()) : [];
+                                    const inputTypeStr = (allMasterItem.inputType || "Single Select").trim();
+                                    const isMultiSelect = inputTypeStr.toLowerCase() === "multi select";
+                                    const isSingleSelect = inputTypeStr.toLowerCase() === "single select";
+                                    
+                                    masterItem = {
+                                        medicalHistoryMasterId: allMasterItem.medicalHistoryMasterId,
+                                        medicalHistoryDataId: undefined,
+                                        surgery: allMasterItem.name,
+                                        type: isMultiSelect ? "multi" : (isSingleSelect ? "single" : "text"),
+                                        inputType: inputTypeStr as "Single Select" | "Multi Select" | "Text",
+                                        options: options,
+                                        selectedOption: isMultiSelect ? [] : (options.includes("No") ? "No" : (options.length > 0 ? options[0] : "")),
+                                        notes: "",
+                                        risk: "No",
+                                        planOfManagement: "",
+                                        displayOrder: allMasterItem.displayOrder
+                                    };
+                                }
+                            }
 
                             const selectedOptions = item.meddSelectedOption.split(",").map((s: string) => s.trim());
-                            const isMultiSelect = masterItem?.inputType === "Multi Select";
+                            const isMultiSelect = masterItem?.inputType.toLowerCase() === "multi select";
 
                             return {
                                 medicalHistoryMasterId: item.medicalHistoryMasterId,
                                 medicalHistoryDataId: item.medicalHistoryDataId,
                                 surgery: masterItem?.surgery || "Unknown",
                                 type: masterItem?.type || "single",
-                                inputType: masterItem?.inputType || "Single Select",
+                                inputType: (masterItem?.inputType || "Single Select") as "Single Select" | "Multi Select" | "Text",
                                 options: masterItem?.options || [],
                                 selectedOption: isMultiSelect ? selectedOptions : item.meddSelectedOption,
                                 notes: item.meddNotes || "",
@@ -273,8 +431,7 @@ export class SurgicalHistoryStore {
                     
                     logger.info("[SurgicalHistoryStore] Loaded patient data:", {
                         patientId: this.patientId,
-                        totalSurgeries: allSurgeries.length,
-                        surgeries: allSurgeries.map(s => s.surgery)
+                        totalSurgeries: allSurgeries.length
                     });
                 } else {
                     logger.info("[SurgicalHistoryStore] No patient data found for patient", this.patientId);
@@ -314,15 +471,11 @@ export class SurgicalHistoryStore {
                 this.surgeries.push({ ...savedSurgery });
             }
         });
-        
-        logger.debug("[SurgicalHistoryStore] Loaded record for editing (internal):", record.id);
     }
 
     loadRecordForEditing(record: SavedSurgicalHistory) {
         this.loadRecordForEditingInternal(record);
         this.activeTab = "ADD";
-        
-        logger.debug("[SurgicalHistoryStore] Loaded record for editing and switched to ADD tab:", record.id);
     }
 
     setHasSurgicalHistory(value: boolean) {
@@ -382,7 +535,6 @@ export class SurgicalHistoryStore {
         this.activeTab = tab;
     }
 
-    // ✅ UPDATED: Added new fields to payload and category parameter to update call
     async saveSurgicalHistory() {
         this.isSaving = true;
 
@@ -410,12 +562,9 @@ export class SurgicalHistoryStore {
                 patientId: this.patientId,
                 totalActiveSurgeries: activeSurgeries.length,
                 existingSurgeries: existingSurgeries.length,
-                newSurgeries: newSurgeries.length,
-                existingList: existingSurgeries.map(s => s.surgery),
-                newList: newSurgeries.map(s => s.surgery)
+                newSurgeries: newSurgeries.length
             });
             
-            // ✅ UPDATED: Added category, name, and pregnancyNumber to payload
             const createPayloadFromSurgeries = (surgeries: SurgeryEntry[]): MedicalHistoryDataPayload[] => {
                 return surgeries.map(s => {
                     const selectedOptionStr = Array.isArray(s.selectedOption)
@@ -429,10 +578,10 @@ export class SurgicalHistoryStore {
                         patientId: this.patientId,
                         visitId: this.visitId,
                         visitType: this.visitType,
-                        pregnancyNumber: 0,  // ✅ NEW FIELD
+                        pregnancyNumber: 0,
                         medicalHistoryMasterId: s.medicalHistoryMasterId,
-                        category: "SURGICALHISTORY",  // ✅ NEW FIELD
-                        name: s.surgery,  // ✅ NEW FIELD
+                        category: "SURGICALHISTORY",
+                        name: s.surgery,
                         meddSelectedOption: selectedOptionStr,
                         meddSince: "",
                         meddIsRisk: s.risk === "Yes",
@@ -448,12 +597,11 @@ export class SurgicalHistoryStore {
             if (existingSurgeries.length > 0) {
                 logger.info("[SurgicalHistoryStore] Updating existing surgeries");
                 const updatePayload = createPayloadFromSurgeries(existingSurgeries);
-                // ✅ UPDATED: Added category parameter
                 const updateResult = await SurgicalHistoryService.update(
                     this.patientId,
                     this.visitId,
                     this.visitType,
-                    "SURGICALHISTORY",  // ✅ NEW PARAMETER
+                    "SURGICALHISTORY",
                     updatePayload
                 );
 
@@ -489,7 +637,6 @@ export class SurgicalHistoryStore {
             }
 
             if (this.noSurgicalHistoryEntry && this.hasSurgicalHistory === false) {
-                // ✅ UPDATED: Added category, name, and pregnancyNumber
                 const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
                     facilityId: this.facilityId,
@@ -497,10 +644,10 @@ export class SurgicalHistoryStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
-                    pregnancyNumber: 0,  // ✅ NEW FIELD
+                    pregnancyNumber: 0,
                     medicalHistoryMasterId: this.noSurgicalHistoryEntry.medicalHistoryMasterId,
-                    category: "SURGICALHISTORY",  // ✅ NEW FIELD
-                    name: "No Surgical History",  // ✅ NEW FIELD
+                    category: "SURGICALHISTORY",
+                    name: "No Surgical History",
                     meddSelectedOption: "Yes",
                     meddSince: "",
                     meddIsRisk: false,
@@ -521,8 +668,6 @@ export class SurgicalHistoryStore {
                     allResponses.push(noHistoryResponse);
                 }
             }
-
-            logger.info("[SurgicalHistoryStore] Total responses collected:", allResponses.length);
 
             runInAction(() => {
                 this.loadError = null;
@@ -573,8 +718,6 @@ export class SurgicalHistoryStore {
                     runInAction(() => {
                         this.savedRecords = [savedRecord];
                         this.editingRecordId = null;
-                        
-                        logger.info("[SurgicalHistoryStore] Updated record with", mappedSurgeries.length, "surgeries");
                     });
                 }
             }
@@ -641,7 +784,7 @@ export class SurgicalHistoryStore {
     }
 
     deleteSavedRecord(id: string) {
-        this.savedRecords = this.savedRecords.filter(r => r.id !== id);
+        this.surgeries = this.surgeries.filter(r => r.id !== id);
     }
 
     setNewSurgeryName(name: string) {
@@ -777,7 +920,7 @@ Return ONLY a valid JSON object with this structure:
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
-        visitType: string = 'ANC'  // ✅ CHANGED default from 'Surg' to 'ANC'
+        visitType: string = 'ANC'
     ) {
         this.patientId = patientId;
         this.facilityId = facilityId;
@@ -793,5 +936,16 @@ Return ONLY a valid JSON object with this structure:
 
     unmount() {
         logger.info("[SurgicalHistoryStore] Unmounting");
+    }
+
+    // ✅ Computed property for active surgery count
+    get activeSurgeryCount(): number {
+        return this.surgeries.filter(s => {
+            if (Array.isArray(s.selectedOption)) {
+                return s.selectedOption.length > 0;
+            }
+            const value = (s.selectedOption as string).toLowerCase();
+            return value !== "" && value !== "no";
+        }).length;
     }
 }
