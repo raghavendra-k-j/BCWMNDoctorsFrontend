@@ -136,7 +136,7 @@ function ConsultationMobileCard({
                     onClick={() => onViewDetail(record.visitId)}
                 >
                     <Eye className="w-4 h-4 mr-2" />
-                    {t("viewDetails")}
+                    View More
                 </Button>
             </div>
         </div>

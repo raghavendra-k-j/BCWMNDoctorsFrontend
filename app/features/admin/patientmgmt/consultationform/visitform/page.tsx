@@ -19,7 +19,9 @@ export default function VisitFormTab() {
     );
 }
 
-// Visit Information Section
+
+
+
 function VisitInformationSection() {
     const store = useConsultationFormStore();
 
@@ -29,8 +31,8 @@ function VisitInformationSection() {
                 <FormSectionTitle>Visit Information</FormSectionTitle>
             </FormSectionHeader>
 
-            <FormSectionContent className="p-4 lg:p-6 @container">
-                <div className="grid grid-cols-1 gap-4 @md:grid-cols-12 @2xl:gap-6">
+            <FormSectionContent className="@container/vi">
+                <div className="grid grid-cols-12 gap-4 p-4 @lg/vi:p-6">
                     <Observer>
                         {() => (
                             <>
@@ -41,7 +43,7 @@ function VisitInformationSection() {
                                     field={store.visitForm.visitNumber}
                                     required
                                     disabled
-                                    className="@md:col-span-6 @2xl:col-span-2"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
                                 <DateFormField
@@ -49,7 +51,7 @@ function VisitInformationSection() {
                                     label="Visit Date"
                                     placeholder="Select visit date"
                                     field={store.visitForm.visitDate}
-                                    className="@md:col-span-6 @2xl:col-span-3"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     disabled={true}
                                 />
 
@@ -59,10 +61,9 @@ function VisitInformationSection() {
                                     placeholder="HH:MM"
                                     field={store.visitForm.visitTime}
                                     type="text"
-                                    className="@md:col-span-6 @2xl:col-span-2"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     disabled
                                 />
-
                                 <TextFormField
                                     id="input-seen-by"
                                     label="Seen By (Doctor)"
@@ -70,7 +71,7 @@ function VisitInformationSection() {
                                     field={store.visitForm.seenBy}
                                     required
                                     disabled
-                                    className="@md:col-span-6 @2xl:col-span-5"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
                                 <SelectFormField
@@ -81,7 +82,7 @@ function VisitInformationSection() {
                                     options={VisitType.values.map(t => t.value)}
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
-                                    className="@md:col-span-6 @2xl:col-span-3"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
                                 <SelectFormField
@@ -92,7 +93,7 @@ function VisitInformationSection() {
                                     options={VisitCategory.values.map(t => t.value)}
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
-                                    className="@md:col-span-6 @2xl:col-span-3"
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
                                 {/* Pregnancy Outcome Information (if applicable) - in same row */}
