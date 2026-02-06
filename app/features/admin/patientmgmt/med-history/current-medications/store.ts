@@ -63,11 +63,28 @@ export class CurrentMedicationsStore {
         try {
             let result;
             
+            // ✅ CRITICAL DEBUG LOGGING
+            logger.info("[CurrentMedicationsStore] ========== SAVE START ==========");
+            logger.info("[CurrentMedicationsStore] editingIndex:", editingIndex);
+            logger.info("[CurrentMedicationsStore] prescriptionsList:", this.prescriptionStore.prescriptionsList.map(p => ({
+                id: p.id,
+                medName: p.medName
+            })));
+            
+            // ✅ FIXED: Proper ID checking
             if (editingIndex !== null && editingIndex >= 0) {
-                const id = this.prescriptionStore.prescriptionsList[editingIndex].id;
+                const medication = this.prescriptionStore.prescriptionsList[editingIndex];
+                const id = medication?.id;
                 
-                if (id) {
-                    logger.info("[CurrentMedicationsStore] Updating medication:", id);
+                logger.info("[CurrentMedicationsStore] Editing medication at index:", editingIndex);
+                logger.info("[CurrentMedicationsStore] Medication object:", medication);
+                logger.info("[CurrentMedicationsStore] Extracted ID:", id);
+                logger.info("[CurrentMedicationsStore] ID type:", typeof id);
+                logger.info("[CurrentMedicationsStore] ID > 0?", id && id > 0);
+                
+                // ✅ FIXED: Check for undefined/null, not falsy (0 is valid!)
+                if (id !== undefined && id !== null && id > 0) {
+                    logger.info("[CurrentMedicationsStore] ✅ UPDATE MODE - ID:", id);
                     result = await CurrentMedicationService.update(
                         this.patientId, 
                         id, 
@@ -76,7 +93,8 @@ export class CurrentMedicationsStore {
                         this.visitType
                     );
                 } else {
-                    logger.info("[CurrentMedicationsStore] Creating new medication (from edit without ID)");
+                    logger.warn("[CurrentMedicationsStore] ❌ CREATE MODE - No valid ID, creating new");
+                    logger.warn("[CurrentMedicationsStore] This means edit is broken!");
                     result = await CurrentMedicationService.create(
                         this.patientId, 
                         payload,
@@ -85,7 +103,7 @@ export class CurrentMedicationsStore {
                     );
                 }
             } else {
-                logger.info("[CurrentMedicationsStore] Creating new medication");
+                logger.info("[CurrentMedicationsStore] ✅ CREATE MODE - New medication");
                 result = await CurrentMedicationService.create(
                     this.patientId, 
                     payload,
@@ -93,6 +111,8 @@ export class CurrentMedicationsStore {
                     this.visitType
                 );
             }
+
+            logger.info("[CurrentMedicationsStore] ========== SAVE END ==========");
 
             if (result.isData()) {
                 runInAction(() => {
@@ -135,8 +155,17 @@ export class CurrentMedicationsStore {
         
         if (result.isData()) {
             const list = result.getData();
+            
+            // ✅ Log each medication for debugging
+            logger.info("[CurrentMedicationsStore] Medications from backend:", 
+                list.map(m => ({
+                    id: m.id,
+                    name: m.medicineName
+                }))
+            );
+            
             const data: PrescriptionData[] = list.map(m => ({
-                id: m.id,
+                id: m.id,  // ✅ Make sure ID is passed
                 medName: m.medicineName,
                 dose: m.dose,
                 medIntakeTiming: m.medIntakeTiming,
@@ -145,7 +174,7 @@ export class CurrentMedicationsStore {
                 instructions: m.instructions
             }));
             
-            logger.info("[CurrentMedicationsStore] Loaded medications:", data.length);
+            logger.info("[CurrentMedicationsStore] Loading into prescription store:", data.length);
             this.prescriptionStore.loadPrescriptions(data);
         } else {
             logger.error("[CurrentMedicationsStore] Failed to load medications:", result.getError().message);

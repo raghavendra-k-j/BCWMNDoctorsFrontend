@@ -14,8 +14,16 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
     const { t } = useTranslation(personalHistoryNamespace);
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    // ✅ Only count new active habits (not read-only)
-    const activeCount = store.habits.filter(h => h.status === "Yes" && !h.isReadOnly).length;
+    const activeCount = store.habits.filter(h => {
+    if (h.isReadOnly) return false; // Don't count read-only in "New" count
+    
+    if (h.type === "freetext") {
+        return h.status.trim() !== "";
+    }
+    
+    // For select types: count as active if NOT at default option
+    return h.status !== h.defaultOption;
+}).length;
 
     const handleClear = () => {
         store.clearForm();
@@ -88,7 +96,6 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                 </div>
             )}
 
-            {/* Column Headers */}
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
                 style={{ top: '125px' }}
@@ -104,46 +111,96 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                 </div>
             </div>
 
-            {/* Habit Rows */}
             <div className="bg-white">
                 {store.habits.map((entry, index) => (
-                    <HabitRow key={entry.habit} entry={entry} index={index} />
+                    <HabitRow key={`${entry.medicalHistoryMasterId}-${entry.habit}`} entry={entry} index={index} />
                 ))}
             </div>
 
-            {/* Add Custom Habit */}
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
-                <div className="flex gap-2 items-center max-w-2xl">
-                    <input
-                        type="text"
-                        placeholder={t('placeholders.addHabit')}
-                        value={store.newHabitName}
-                        onChange={(e) => store.setNewHabitName(e.target.value)}
-                        onKeyPress={(e) => {
-                            if (e.key === 'Enter' && store.newHabitName.trim()) {
-                                store.addCustomHabit();
-                            }
-                        }}
-                        className={`flex-1 px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
-                            store.duplicateError
-                                ? "border-red-300 focus:ring-red-500 bg-red-50"
-                                : "border-gray-300 focus:ring-pink-500 bg-white"
-                        }`}
-                    />
-                    <button
-                        onClick={() => store.addCustomHabit()}
-                        disabled={!store.newHabitName.trim()}
-                        className="p-2 rounded-md text-gray-400 hover:text-pink-600 hover:bg-pink-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                        title="Add"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                    </button>
+                <div className="flex flex-col gap-2">
+                    <div className="flex gap-2 items-center max-w-2xl relative">
+                        <div className="flex-1 relative">
+                            <input
+                                type="text"
+                                placeholder={t('placeholders.addHabit')}
+                                value={store.searchQuery}
+                                onChange={(e) => store.setSearchQuery(e.target.value)}
+                                className={`w-full px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
+                                    store.duplicateError
+                                        ? "border-red-300 focus:ring-red-500 bg-red-50"
+                                        : "border-gray-300 focus:ring-pink-500 bg-white"
+                                }`}
+                            />
+                            
+                            {store.isSearching && (
+                                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                    <div className="w-4 h-4 border-2 border-pink-200 border-t-pink-600 rounded-full animate-spin"></div>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <button
+                            onClick={() => {
+                                if (store.searchQuery.trim()) {
+                                    if (store.searchResults.length === 0) {
+                                        store.addCustomHabit();
+                                    }
+                                }
+                            }}
+                            disabled={!store.searchQuery.trim()}
+                            className="p-2 rounded-md text-gray-400 hover:text-pink-600 hover:bg-pink-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                            title="Add custom habit"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    {/* ✅ UPDATED: Search Results WITHOUT type badge */}
+                    {store.searchResults.length > 0 && (
+                        <div className="max-w-2xl border border-gray-200 rounded-md bg-white shadow-lg max-h-60 overflow-y-auto">
+                            {store.searchResults.map((item) => (
+                                <button
+                                    key={item.medicalHistoryMasterId}
+                                    onClick={() => store.addHabitFromSearch(item)}
+                                    className="w-full px-3 py-2 text-left hover:bg-pink-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center justify-between group"
+                                >
+                                    <div className="flex-1">
+                                        {/* ✅ REMOVED TYPE BADGE - Just show name */}
+                                        <span className="text-sm text-gray-700 font-medium block">{item.name}</span>
+                                        {/* ✅ Show options if available */}
+                                        {item.options && (
+                                            <span className="text-xs text-gray-500 block mt-0.5">Options: {item.options}</span>
+                                        )}
+                                    </div>
+                                    <svg className="w-4 h-4 text-gray-400 group-hover:text-pink-600 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {store.searchQuery.trim().length >= 2 && !store.isSearching && store.searchResults.length === 0 && (
+                        <div className="max-w-2xl px-3 py-2 text-sm bg-gray-50 rounded-md border border-gray-200 flex items-start gap-2">
+                            <svg className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div>
+                                <p className="text-gray-700 font-medium">No habit found: "{store.searchQuery}"</p>
+                                <p className="text-gray-500 text-xs mt-1">
+                                    This habit doesn't exist in the master data. Click + to add it as a custom habit.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {store.duplicateError && (
+                        <p className="text-red-600 text-xs mt-1 ml-1">{store.duplicateError}</p>
+                    )}
                 </div>
-                {store.duplicateError && (
-                    <p className="text-red-600 text-xs mt-2 ml-1">{store.duplicateError}</p>
-                )}
             </div>
         </div>
     );

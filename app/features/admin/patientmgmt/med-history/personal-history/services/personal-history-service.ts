@@ -9,12 +9,11 @@ export interface MedicalHistoryMasterItem {
     name: string;
     inputType: string;
     options: string;
-    displayDefault: string;
+    displayDefault: string | boolean;  // ✅ Can be string or boolean
     displayOrder: number;
     isActive: boolean;
 }
 
-// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
@@ -22,10 +21,10 @@ export interface MedicalHistoryDataPayload {
     patientId: string | number;
     visitId: number;
     visitType: string;
-    pregnancyNumber: number;  // ✅ NEW FIELD
+    pregnancyNumber: number;
     medicalHistoryMasterId: number;
-    category: string;  // ✅ NEW FIELD - e.g., "PERSONALHISTORY"
-    name: string;      // ✅ NEW FIELD - Habit name
+    category: string;
+    name: string;
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -51,15 +50,28 @@ export interface MedicalHistoryDataItem {
 }
 
 export class PersonalHistoryService {
-    static async getMasterData(): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
+    // ✅ UPDATED: Get master data with optional filtering by displayDefault
+    static async getMasterData(includeNonDefault: boolean = false): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
         try {
             const url = '/dev/api/patient/medicalhistorymaster/Personal%20History';
             logger.debug('[PersonalHistoryService] Fetching master data from:', url);
             
             const response = await api.client.get(url);
             
-            logger.debug('[PersonalHistoryService] Master data response:', response.data);
-            return ResEither.data(response.data);
+            let data = response.data;
+            
+            // ✅ Filter by displayDefault unless specifically requesting all
+            if (!includeNonDefault) {
+                data = data.filter((item: MedicalHistoryMasterItem) => {
+                    // Handle both string "Yes" and boolean true
+                    return item.displayDefault === "Yes" || item.displayDefault === true;
+                });
+                logger.debug('[PersonalHistoryService] Filtered to display default items:', data.length);
+            } else {
+                logger.debug('[PersonalHistoryService] Loading all items (including non-default):', data.length);
+            }
+            
+            return ResEither.data(data);
         } catch (e: any) {
             logger.error('[PersonalHistoryService] Failed to fetch master data:', {
                 message: e.message,
@@ -70,7 +82,6 @@ export class PersonalHistoryService {
         }
     }
 
-    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
@@ -108,8 +119,6 @@ export class PersonalHistoryService {
         }
     }
 
-    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
-    // Personal History only creates NEW entries, never updates
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
