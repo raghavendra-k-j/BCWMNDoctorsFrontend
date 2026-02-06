@@ -15,6 +15,8 @@ import {
 } from "./device-setup-components";
 import {
     JoinMeetingButton,
+    JoinErrorDisplay,
+    MeetingStartedBanner,
     SurfacePanel,
     SurfacePanelHeader,
     SurfacePanelTile,
@@ -133,14 +135,38 @@ export function DeviceSetupPanel({ className }: { className?: string }) {
 
             <div className="p-4 border-t border-(--meeting-border-default) hidden @5xl:block">
                 <Observer>
-                    {() => (
-                        <JoinMeetingButton
-                            label={t("actions.joinNow")}
-                            onClick={() => preCallStore.joinMeeting()}
-                            loading={preCallStore.prepareJoinState.isLoading}
-                            className="w-full"
-                        />
-                    )}
+                    {() => {
+                        const hasError = preCallStore.prepareJoinState.isError;
+                        const canJoin = preCallStore.canJoinMeeting;
+                        const liveParticipants = preCallStore.heartbeatStore.liveParticipants;
+                        const profilePictureMap = preCallStore.meetingStore.profilePictureMap;
+                        
+                        return (
+                            <>
+                                {/* Show error if present and meeting not ready */}
+                                {hasError && !canJoin && (
+                                    <JoinErrorDisplay error={preCallStore.prepareJoinState.error} />
+                                )}
+                                
+                                {/* Show meeting started banner when ready */}
+                                {canJoin && (
+                                    <MeetingStartedBanner
+                                        participants={liveParticipants}
+                                        message={t("status.meetingStarted")}
+                                        profilePictureMap={profilePictureMap}
+                                    />
+                                )}
+                                
+                                <JoinMeetingButton
+                                    label={t("actions.joinNow")}
+                                    onClick={() => preCallStore.joinMeeting()}
+                                    loading={preCallStore.prepareJoinState.isLoading}
+                                    glowing={canJoin}
+                                    className="w-full"
+                                />
+                            </>
+                        );
+                    }}
                 </Observer>
             </div>
         </SurfacePanel>

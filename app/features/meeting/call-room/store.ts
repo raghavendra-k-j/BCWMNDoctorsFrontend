@@ -1,19 +1,22 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { leaveMeeting } from "@/domain/appt/services/meeting-service";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, runInAction, computed } from "mobx";
 import { createContext, useContext } from "react";
-import { CALL_SOUND_FILES, MEETING_CONST, TIMER_URGENT_THRESHOLD } from "../constants";
+import { CALL_SOUND_FILES } from "../constants";
 import type { MeetingClient } from "../core";
-import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
-import { MediaDeviceState, type LocalParticipant } from "../models";
+import type { LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
 import { MeetingEventsManager } from "./events-manager";
+import { MediaStore } from "./media-store";
+import { MeetingHealthStore } from "./meeting-health-store";
+import { MeetingTimerStore } from "./meeting-timer-store";
 import { MiniPlayerStore } from "./mini-player-store";
-import { OpenedCallPanel, type TimerState } from "./models";
+import { OpenedCallPanel } from "./models";
 import { ParticipantManageStore } from "./participants-manage-store";
 import { SpotlightStore } from "./spotlight-store";
 
@@ -32,6 +35,15 @@ export const useCallRoomStore = () => {
 /**
  * CallRoomStore orchestrates the active meeting session, managing client interactions, participants, and real-time events.
  * It handles core features like joining/leaving, media toggles, screen sharing, and health checks (e.g., connection status, timers).
+ * 
+ * Child stores handle specialized functionality:
+ * - MediaStore: mic/video toggle, device switching
+ * - MeetingTimerStore: countdown timer, expiration
+ * - MeetingHealthStore: alone detection, health polling
+ * - SpotlightStore: pinning, screen sharing
+ * - MiniPlayerStore: picture-in-picture mode
+ * - ParticipantManageStore: remove participants
+ * - MeetingEventsManager: event subscriptions
  */
 export class CallRoomStore {
 
@@ -42,6 +54,10 @@ export class CallRoomStore {
     meetingStore: MeetingStore;
     meetingZone: MeetingZoneStore;
 
+    // Child Stores
+    mediaStore: MediaStore;
+    timerStore: MeetingTimerStore;
+    healthStore: MeetingHealthStore;
     miniPlayerStore: MiniPlayerStore;
     spotlightStore: SpotlightStore;
     participantManageStore: ParticipantManageStore;
@@ -57,35 +73,7 @@ export class CallRoomStore {
     messages: MeetingChatMessage[] = [];
     activeSpeakerIds: Set<number> = new Set();
 
-
-    micState: MediaDeviceState = MediaDeviceState.OFF;
-    videoState: MediaDeviceState = MediaDeviceState.OFF;
-    micToggleState: DataState<void> = DataState.init();
-    videoToggleState: DataState<void> = DataState.init();
     leaveState: DataState<void> = DataState.init();
-    isAudioStreamStarted: boolean = false;
-    isVideoStreamStarted: boolean = false;
-
-    //#region Meeting Timer
-    remainingSeconds: number = 0;
-    isTimeExpired: boolean = false;
-    isMeetingTimeEndedModalOpen: boolean = false;
-    private _timerInterval: ReturnType<typeof setInterval> | null = null;
-    private _hasShownTimeExpiredToast: boolean = false;
-    //#endregion
-
-    //#region Health Check Polling
-    private _healthCheckInterval: ReturnType<typeof setInterval> | null = null;
-    //#endregion
-
-    //#region Alone Detection
-    /** Timestamp when user became alone, null if not alone */
-    private _aloneStartTime: number | null = null;
-    /** Whether the warning modal has been shown for current alone period */
-    private _aloneWarningShown: boolean = false;
-    /** Whether the no participants warning modal is open */
-    isNoParticipantsWarningModalOpen: boolean = false;
-    //#endregion
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
@@ -99,6 +87,11 @@ export class CallRoomStore {
         this.meetingClient = meetingClient;
         this.meetingStore = meetingStore;
         this.meetingZone = meetingZone;
+
+        // Initialize child stores
+        this.mediaStore = new MediaStore({ callRoomStore: this });
+        this.timerStore = new MeetingTimerStore({ callRoomStore: this });
+        this.healthStore = new MeetingHealthStore({ callRoomStore: this });
         this.participantManageStore = new ParticipantManageStore({ callRoomStore: this });
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
@@ -115,17 +108,9 @@ export class CallRoomStore {
             messages: observable.shallow,
             activeSpeakerIds: observable.shallow,
 
-            micState: observable.ref,
-            videoState: observable.ref,
-            micToggleState: observable.ref,
-            videoToggleState: observable.ref,
             leaveState: observable.ref,
 
-            remainingSeconds: observable,
-            isTimeExpired: observable,
-            isMeetingTimeEndedModalOpen: observable,
-
-            isNoParticipantsWarningModalOpen: observable,
+            visibleParticipants: computed,
         });
     }
 
@@ -151,6 +136,10 @@ export class CallRoomStore {
         return this.currentParticipant.id;
     }
 
+    get visibleParticipants() {
+        return this.participants.filter(p => !p.isInFailover);
+    }
+
 
     get isCurrentParticipantHost() {
         return this.localParticipant.role === AttendeeRole.DOCTOR;
@@ -164,45 +153,25 @@ export class CallRoomStore {
     }
 
 
-    //#region Timer Computed Properties
-    get remainingHours(): number {
-        return Math.floor(Math.abs(this.remainingSeconds) / 3600);
-    }
+    //#region Delegated Getters (for backward compatibility)
+    // Timer getters
+    get remainingSeconds() { return this.timerStore.remainingSeconds; }
+    get remainingHours() { return this.timerStore.remainingHours; }
+    get remainingMinutes() { return this.timerStore.remainingMinutes; }
+    get remainingSecondsOnly() { return this.timerStore.remainingSecondsOnly; }
+    get isTimeExpired() { return this.timerStore.isTimeExpired; }
+    get isMeetingTimeEndedModalOpen() { return this.timerStore.isMeetingTimeEndedModalOpen; }
+    get timerState() { return this.timerStore.timerState; }
+    get formattedRemainingTime() { return this.timerStore.formattedRemainingTime; }
 
-    get remainingMinutes(): number {
-        return Math.floor((Math.abs(this.remainingSeconds) % 3600) / 60);
-    }
+    // Media getters
+    get micState() { return this.mediaStore.micState; }
+    get videoState() { return this.mediaStore.videoState; }
+    get micToggleState() { return this.mediaStore.micToggleState; }
+    get videoToggleState() { return this.mediaStore.videoToggleState; }
 
-    get remainingSecondsOnly(): number {
-        return Math.abs(this.remainingSeconds) % 60;
-    }
-
-    get timerState(): TimerState {
-        if (this.isTimeExpired) {
-            return 'expired';
-        }
-
-        const urgentThresholdSeconds = TIMER_URGENT_THRESHOLD / 1000;
-        if (this.remainingSeconds <= urgentThresholdSeconds && this.remainingSeconds > 0) {
-            return 'warning';
-        }
-
-        return 'normal';
-    }
-
-    get formattedRemainingTime(): string {
-        const isNegative = this.remainingSeconds < 0;
-        const absSeconds = Math.abs(this.remainingSeconds);
-        const hours = Math.floor(absSeconds / 3600);
-        const minutes = Math.floor((absSeconds % 3600) / 60);
-        const seconds = absSeconds % 60;
-        const pad = (n: number) => n.toString().padStart(2, '0');
-        const prefix = isNegative ? '+' : '';
-        if (hours > 0) {
-            return `${prefix}${hours}:${pad(minutes)}:${pad(seconds)}`;
-        }
-        return `${prefix}${minutes}:${pad(seconds)}`;
-    }
+    // Health getters
+    get isNoParticipantsWarningModalOpen() { return this.healthStore.isNoParticipantsWarningModalOpen; }
     //#endregion
 
     //#endregion
@@ -282,6 +251,14 @@ export class CallRoomStore {
                 ?? (this.localParticipant.role === AttendeeRole.DOCTOR);
             
             logger.debug(`Leaving meeting (shouldEndMeeting: ${shouldEndMeeting})`);
+            
+            // Notify backend about leaving
+            if (this.meetingToken.sessionToken) {
+                leaveMeeting(this.meetingToken.sessionToken).catch(err => {
+                    logger.error("Failed to notify backend about leaving meeting", err);
+                });
+            }
+
             await this.meetingClient.leave({ end: shouldEndMeeting });
             await new Promise(resolve => setTimeout(resolve, 500));
             logger.debug("Left meeting successfully");
@@ -321,14 +298,14 @@ export class CallRoomStore {
         await this.syncMessages();
         this.spotlightStore.syncExistingScreenShares();
         this.spotlightStore.tryAutoPin();
-        this.startMeetingTimer();
-        this.updateMicStateOnJoin();
-        this.updateVideoStateOnJoin();
+        this.timerStore.startMeetingTimer();
+        this.mediaStore.updateMicStateOnJoin();
+        this.mediaStore.updateVideoStateOnJoin();
         
-        this.startHealthCheckPolling();
+        this.healthStore.startHealthCheckPolling();
         
         // Initialize alone detection (check if user joined alone)
-        this.onParticipantCountChanged();
+        this.healthStore.onParticipantCountChanged();
     }
     //#endregion
 
@@ -382,343 +359,41 @@ export class CallRoomStore {
     //#endregion
 
 
-    //#region Toggle Microphone
-    async maybeStartAudioStream() {
-        logger.debug("Checking if audio stream needs to be started");
-        if (this.meetingZone.isMicrophonePermissionGranted) {
-            if (!this.isAudioStreamStarted) {
-                await this.meetingClient.startAudio();
-                this.isAudioStreamStarted = true;
-            }
-        }
+    //#region Delegated Methods (for backward compatibility)
+    // Media methods
+    toggleMic(options?: { targetState?: import("../models").MediaDeviceState }) {
+        return this.mediaStore.toggleMic(options);
+    }
+    toggleVideo(options?: { targetState?: import("../models").MediaDeviceState }) {
+        return this.mediaStore.toggleVideo(options);
+    }
+    switchCamera(deviceId: string) {
+        return this.mediaStore.switchCamera(deviceId);
+    }
+    switchMicrophone(deviceId: string) {
+        return this.mediaStore.switchMicrophone(deviceId);
+    }
+    switchSpeaker(deviceId: string) {
+        return this.mediaStore.switchSpeaker(deviceId);
     }
 
-    async updateMicStateOnJoin() {
-        logger.debug("Updating microphone state on join based on saved preferences");
-        const micPref = getMicPref();
-        if (micPref === true) {
-            await this.toggleMic({ targetState: MediaDeviceState.ON });
-        }
-        else {
-            await this.toggleMic({ targetState: MediaDeviceState.OFF });
-        }
-    }
-
-    async toggleMic({ targetState }: { targetState?: MediaDeviceState } = {}) {
-        if (!(await this.meetingZone.shouldContinueMicrophoneToggle())) {
-            return;
-        }
-        if (this.micToggleState.isLoading) {
-            logger.debug("Microphone toggle is already in progress, skipping duplicate request");
-            return;
-        }
-        try {
-            runInAction(() => {
-                this.micToggleState = DataState.loading();
-            });
-            const currentMicState = this.micState;
-            const targetMicState = targetState !== undefined ? targetState : (currentMicState === MediaDeviceState.ON ? MediaDeviceState.OFF : MediaDeviceState.ON);
-            await this.maybeStartAudioStream();
-            if (targetMicState === MediaDeviceState.ON) {
-                await this.meetingClient.unmuteAudio();
-            }
-            else {
-                await this.meetingClient.muteAudio();
-            }
-            runInAction(() => {
-                this.micState = targetMicState;
-                this.micToggleState = DataState.data(undefined);
-                saveMicPref(targetMicState === MediaDeviceState.ON);
-            });
-        }
-        catch (error) {
-            logger.error("Failed to toggle microphone", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.micToggleState = DataState.error(appError);
-            });
-        }
-    }
-    //#endregion
-
-
-    //#region Toggle Video
-    updateVideoStateOnJoin() {
-        logger.debug("Updating video state on join based on saved preferences");
-        const videoPref = getCameraPref();
-        if (videoPref === true) {
-            this.toggleVideo({ targetState: MediaDeviceState.ON });
-        }
-        else {
-            this.toggleVideo({ targetState: MediaDeviceState.OFF });
-        }
-    }
-
-    async toggleVideo({ targetState }: { targetState?: MediaDeviceState } = {}) {
-        if (!(await this.meetingZone.shouldContinueCameraToggle())) {
-            return;
-        }
-        if (this.videoToggleState.isLoading) {
-            logger.debug("Video toggle is already in progress, skipping duplicate request");
-            return;
-        }
-        try {
-            runInAction(() => {
-                this.videoToggleState = DataState.loading();
-            });
-            const currentVideoState = this.videoState;
-            const targetVideoState = targetState !== undefined ? targetState : (currentVideoState === MediaDeviceState.ON ? MediaDeviceState.OFF : MediaDeviceState.ON);
-            if (targetVideoState === MediaDeviceState.ON) {
-                await this.meetingClient.startVideo();
-            }
-            else {
-                await this.meetingClient.stopVideo();
-            }
-            runInAction(() => {
-                this.videoState = targetVideoState;
-                this.videoToggleState = DataState.data(undefined);
-                saveCameraPref(targetVideoState === MediaDeviceState.ON);
-            });
-        }
-        catch (error) {
-            logger.error("Failed to toggle video", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.videoToggleState = DataState.error(appError);
-            });
-        }
-    }
-    //#endregion
-
-
-    //#region Device Switching
-    async switchCamera(deviceId: string): Promise<void> {
-        try {
-            logger.debug(`Switching camera to device: ${deviceId}`);
-            await this.meetingClient.switchCamera(deviceId);
-            logger.debug("Camera switched successfully");
-        }
-        catch (error) {
-            logger.error("Failed to switch camera", error);
-            throw error;
-        }
-    }
-
-    async switchMicrophone(deviceId: string): Promise<void> {
-        try {
-            logger.debug(`Switching microphone to device: ${deviceId}`);
-            await this.meetingClient.switchMicrophone(deviceId);
-            logger.debug("Microphone switched successfully");
-        }
-        catch (error) {
-            logger.error("Failed to switch microphone", error);
-            throw error;
-        }
-    }
-
-    async switchSpeaker(deviceId: string): Promise<void> {
-        try {
-            logger.debug(`Switching speaker to device: ${deviceId}`);
-            await this.meetingClient.switchSpeaker(deviceId);
-            logger.debug("Speaker switched successfully");
-        }
-        catch (error) {
-            logger.error("Failed to switch speaker", error);
-            throw error;
-        }
-    }
-    //#endregion
-
-
-    //#region Meeting Timer
-    private calculateRemainingSeconds(): number {
-        const now = new Date();
-        const endsAt = this.meetingDetails.endsAt;
-        const diff = endsAt.getTime() - now.getTime();
-        // Allow negative values to show extended time
-        return Math.floor(diff / 1000);
-    }
-
-    startMeetingTimer() {
-        // Stop any existing timer
-        this.stopMeetingTimer();
-
-        // Initialize remaining seconds
-        runInAction(() => {
-            this.remainingSeconds = this.calculateRemainingSeconds();
-            this.isTimeExpired = this.remainingSeconds <= 0;
-        });
-
-        // If already expired on join, show toast immediately
-        if (this.isTimeExpired) {
-            this.onMeetingTimeExpired();
-        }
-
-        // Start interval to update every second
-        this._timerInterval = setInterval(() => {
-            runInAction(() => {
-                this.remainingSeconds = this.calculateRemainingSeconds();
-
-                if (this.remainingSeconds <= 0 && !this.isTimeExpired) {
-                    this.isTimeExpired = true;
-                    this.onMeetingTimeExpired();
-                }
-            });
-        }, 1000);
-    }
-
-    stopMeetingTimer() {
-        if (this._timerInterval) {
-            clearInterval(this._timerInterval);
-            this._timerInterval = null;
-        }
-    }
-
-    private onMeetingTimeExpired() {
-        // Only show toast for host
-        if (!this.isCurrentParticipantHost) return;
-        if (this._hasShownTimeExpiredToast) return;
-        this._hasShownTimeExpiredToast = true;
-
-        logger.info("Meeting time has expired");
-        this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
-
-        runInAction(() => {
-            this.isMeetingTimeEndedModalOpen = true;
-        });
-    }
-
+    // Timer methods
     continueMeeting() {
-        runInAction(() => {
-            this.isMeetingTimeEndedModalOpen = false;
-            // User chose to continue, reset the flag so they can be reminded again if needed (e.g. if extended)
-            // Note: If time remains expired, the loop won't trigger this again immediately.
-            this._hasShownTimeExpiredToast = false;
-        });
-    }
-    //#endregion
-
-    //#region Health Check Polling
-    /**
-     * Starts the health check polling interval.
-     * Runs checks every HEALTH_CHECK_INTERVAL_MS to detect issues like joining from another session.
-     */
-    private startHealthCheckPolling() {
-        this.stopHealthCheckPolling();
-        
-        logger.debug("Starting health check polling");
-        this._healthCheckInterval = setInterval(() => {
-            this.runHealthChecks();
-        }, MEETING_CONST.CALL_ROOM_SYNC_INTERVAL);
+        return this.timerStore.continueMeeting();
     }
 
-    /**
-     * Stops the health check polling interval.
-     */
-    private stopHealthCheckPolling() {
-        if (this._healthCheckInterval) {
-            clearInterval(this._healthCheckInterval);
-            this._healthCheckInterval = null;
-        }
-    }
-
-    /**
-     * Runs all health checks. Extensible pattern - add new checks here.
-     */
-    private runHealthChecks() {
-        try {
-            this.checkAloneStatus();
-        } catch (error) {
-            logger.error("Error running health checks", error);
-        }
-    }
-
-
-    //#endregion
-
-    //#region Alone Detection
-    /**
-     * Checks if user has been alone for too long.
-     * Shows warning at ALONE_WARNING_TIME, auto-leaves at ALONE_AUTO_LEAVE_TIME.
-     */
-    private checkAloneStatus() {
-        const participantCount = this.participants.length;
-        
-        // If not alone, nothing to check
-        if (participantCount > 1) {
-            return;
-        }
-        
-        // If alone but no start time, initialize it
-        if (this._aloneStartTime === null) {
-            this._aloneStartTime = Date.now();
-            return;
-        }
-        
-        const aloneTime = Date.now() - this._aloneStartTime;
-        
-        // Check for auto-leave
-        if (aloneTime >= MEETING_CONST.ALONE_AUTO_LEAVE_TIME) {
-            logger.info(`User alone for ${aloneTime}ms, auto-leaving meeting`);
-            this.leaveNoParticipants();
-            return;
-        }
-        
-        // Check for warning
-        if (aloneTime >= MEETING_CONST.ALONE_WARNING_TIME && !this._aloneWarningShown) {
-            logger.info(`User alone for ${aloneTime}ms, showing warning`);
-            runInAction(() => {
-                this.isNoParticipantsWarningModalOpen = true;
-                this._aloneWarningShown = true;
-            });
-        }
-    }
-
-    /**
-     * Called when participant count changes (join/leave events).
-     * Resets alone detection state if no longer alone.
-     */
+    // Health methods
     onParticipantCountChanged() {
-        const participantCount = this.participants.length;
-        
-        if (participantCount > 1) {
-            // No longer alone - reset state
-            this._aloneStartTime = null;
-            this._aloneWarningShown = false;
-            runInAction(() => {
-                this.isNoParticipantsWarningModalOpen = false;
-            });
-        } else if (participantCount === 1 && this._aloneStartTime === null) {
-            // Became alone - start tracking
-            this._aloneStartTime = Date.now();
-        }
+        return this.healthStore.onParticipantCountChanged();
     }
-
-    /**
-     * User clicked "Leave Meeting" in the no participants warning modal.
-     */
-    async leaveNoParticipants() {
-        runInAction(() => {
-            this.isNoParticipantsWarningModalOpen = false;
-        });
-        
-        // Use leave() which handles host vs non-host logic
-        await this.leave();
-        
-        // Navigate to post-call with the specific reason
-        this.meetingZone.enterPostCall("no_participants");
+    leaveNoParticipants() {
+        return this.healthStore.leaveNoParticipants();
     }
-
-    /**
-     * User clicked "Keep Waiting" in the no participants warning modal.
-     */
     dismissNoParticipantsWarning() {
-        runInAction(() => {
-            this.isNoParticipantsWarningModalOpen = false;
-        });
-        // Timer continues, but warning won't show again until next alone period
+        return this.healthStore.dismissNoParticipantsWarning();
     }
     //#endregion
+
 
     //#region Unmount / Cleanup
     /**
@@ -729,10 +404,10 @@ export class CallRoomStore {
         logger.debug("CallRoomStore unmounting - cleaning up resources");
         
         // Stop the meeting timer
-        this.stopMeetingTimer();
+        this.timerStore.stopMeetingTimer();
         
         // Stop health check polling and clear meeting ID
-        this.stopHealthCheckPolling();
+        this.healthStore.stopHealthCheckPolling();
         
         // Remove event listeners
         this.eventsManager.removeEventListeners();

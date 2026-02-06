@@ -1,6 +1,7 @@
-import { AttendeeRole } from "@/domain/appt/models/meeting-details";
+import { AttendeeRole, PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { meetingNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Calendar, Hash } from "lucide-react";
@@ -8,7 +9,7 @@ import { Observer } from "mobx-react-lite";
 import { MeetingPageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
 import { formatScheduleForHost, formatScheduleForParticipant } from "../ui-utils";
-import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
+import { JoinMeetingButton, MeetingStartedBanner, PresenceDot, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 //#region AppointmentDetailsPhase
@@ -86,13 +87,20 @@ export function AppointmentDetailsPhase() {
                                 }
 
                                 return (
-                                    <ParticipantTile
-                                        key={p.id}
-                                        label={label}
-                                        participant={p}
-                                        isYou={isYou}
-                                        youLabel={t("badges.you")}
-                                    />
+                                    <Observer key={p.id}>
+                                        {() => {
+                                            const presence = preCallStore.heartbeatStore.getParticipantPresence(p.id);
+                                            return (
+                                                <ParticipantTile
+                                                    label={label}
+                                                    participant={p}
+                                                    isYou={isYou}
+                                                    youLabel={t("badges.you")}
+                                                    presence={presence}
+                                                />
+                                            );
+                                        }}
+                                    </Observer>
                                 );
                             });
                         })()}
@@ -104,15 +112,30 @@ export function AppointmentDetailsPhase() {
                     <Observer>
                         {() => {
                             const { isPast } = preCallStore.countdown;
+                            const canJoin = preCallStore.canJoinMeeting;
+                            const liveParticipants = preCallStore.heartbeatStore.liveParticipants;
+                            const profilePictureMap = preCallStore.meetingStore.profilePictureMap;
+
                             const buttonLabel = isPast
                                 ? t("actions.joinMeeting")
                                 : t("actions.getReady");
                             return (
-                                <JoinMeetingButton
-                                    label={buttonLabel}
-                                    onClick={() => preCallStore.goToDeviceSetup()}
-                                    className="w-full"
-                                />
+                                <>
+                                    {/* Show meeting started banner when ready */}
+                                    {canJoin && (
+                                        <MeetingStartedBanner
+                                            participants={liveParticipants}
+                                            message={t("status.meetingStarted", { ns: meetingNamespace })}
+                                            profilePictureMap={profilePictureMap}
+                                        />
+                                    )}
+                                    <JoinMeetingButton
+                                        label={buttonLabel}
+                                        onClick={() => preCallStore.goToDeviceSetup()}
+                                        className="w-full"
+                                        glowing={canJoin}
+                                    />
+                                </>
                             );
                         }}
                     </Observer>
@@ -228,13 +251,14 @@ function buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t 
 //#region ParticipantTile
 /**
  * Renders a participant's details including their avatar, name, and role label.
- * Optionally displays a "You" badge if the participant corresponds to the current user.
+ * Optionally displays a "You" badge and presence indicator if the participant is online.
  */
-function ParticipantTile({ label, participant, isYou, youLabel }: {
+function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
     label: string;
     participant: LocalParticipant;
     isYou?: boolean;
     youLabel?: string;
+    presence?: PresenceLocation;
 }) {
     return (
         <SurfaceContainerTile>
@@ -253,6 +277,7 @@ function ParticipantTile({ label, participant, isYou, youLabel }: {
                     {isYou && youLabel && (
                         <Badge className="bg-primary-500/20 text-primary-400 border-primary-500/20">{youLabel}</Badge>
                     )}
+                    {presence && <PresenceDot presence={presence} />}
                 </div>
             </SurfaceTileContent>
         </SurfaceContainerTile>

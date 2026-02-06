@@ -1,5 +1,5 @@
 import { ApptStatus } from "@/domain/appt/models/appt-status";
-import type { PostCallReason } from "../models";
+import { PostCallReason } from "../models";
 
 export type PostCallState = {
     stateKey: string;
@@ -20,26 +20,30 @@ export function determinePostCallState(
     let isError = false;
     let preventRejoin = false;
 
-    if (apptStatus.isCompleted || postCallReason === "meeting_completed") {
+    if (apptStatus.isCompleted || postCallReason === PostCallReason.MEETING_COMPLETED) {
         stateKey = "completed";
         preventRejoin = true;
-    } else if (postCallReason === "ended_by_host") {
+    } else if (postCallReason === PostCallReason.ENDED_BY_HOST) {
         stateKey = "hostEnded";
         preventRejoin = true;
-    } else if (postCallReason === "kicked_by_host") {
+    } else if (postCallReason === PostCallReason.KICKED_BY_HOST) {
         stateKey = "kicked";
         preventRejoin = true;
         isError = true;
-    } else if (postCallReason === "joined_another_session") {
+    } else if (postCallReason === PostCallReason.JOINED_ANOTHER_SESSION) {
         stateKey = "joinedAnotherSession";
         preventRejoin = true;
         isError = true;
-    } else if (postCallReason === "no_participants") {
+    } else if (postCallReason === PostCallReason.NO_PARTICIPANTS) {
         stateKey = "noParticipants";
         preventRejoin = false; // Allow rejoin in case others join later
-    } else if (postCallReason === "connection_failed") {
+    } else if (postCallReason === PostCallReason.CONNECTION_FAILED) {
         stateKey = "connectionFailed";
         isError = true;
+    } else if (postCallReason === PostCallReason.SESSION_EXPIRED) {
+        stateKey = "connectionFailed";
+        isError = true;
+        preventRejoin = true;
     }
     // Default is "ended" (user left) which keeps defaults: stateKey="ended", isError=false, preventRejoin=false
 

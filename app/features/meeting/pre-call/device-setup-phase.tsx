@@ -4,7 +4,7 @@ import { MeetingPageContent } from "../components/page-components";
 import { CallPreview } from "./call-preview";
 import { DeviceSetupPanel } from "./device-setup-panel";
 import { JoinIssuesModal } from "./join-issues-modal";
-import { JoinMeetingButton } from "./shared-components";
+import { JoinErrorDisplay, JoinMeetingButton, MeetingStartedBanner } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 export function DeviceSetupPhase() {
@@ -38,14 +38,38 @@ export function DeviceSetupPhase() {
             {/* Footer - Visible only on smaller screens (hidden on @5xl+) */}
             <div className="flex-none p-4 border-t border-(--meeting-border-default) bg-(--meeting-surface) @5xl:hidden">
                 <Observer>
-                    {() => (
-                        <JoinMeetingButton
-                            label={t("actions.joinNow", {ns: meetingNamespace})}
-                            onClick={() => preCallStore.joinMeeting()}
-                            loading={preCallStore.prepareJoinState.isLoading}
-                            className="w-full"
-                        />
-                    )}
+                    {() => {
+                        const hasError = preCallStore.prepareJoinState.isError;
+                        const canJoin = preCallStore.canJoinMeeting;
+                        const liveParticipants = preCallStore.heartbeatStore.liveParticipants;
+                        const profilePictureMap = preCallStore.meetingStore.profilePictureMap;
+                        
+                        return (
+                            <>
+                                {/* Show error if present and meeting not ready */}
+                                {hasError && !canJoin && (
+                                    <JoinErrorDisplay error={preCallStore.prepareJoinState.error} />
+                                )}
+                                
+                                {/* Show meeting started banner when ready */}
+                                {canJoin && (
+                                    <MeetingStartedBanner
+                                        participants={liveParticipants}
+                                        message={t("status.meetingStarted", {ns: meetingNamespace})}
+                                        profilePictureMap={profilePictureMap}
+                                    />
+                                )}
+                                
+                                <JoinMeetingButton
+                                    label={t("actions.joinNow", {ns: meetingNamespace})}
+                                    onClick={() => preCallStore.joinMeeting()}
+                                    loading={preCallStore.prepareJoinState.isLoading}
+                                    glowing={canJoin}
+                                    className="w-full"
+                                />
+                            </>
+                        );
+                    }}
                 </Observer>
             </div>
 
@@ -54,4 +78,3 @@ export function DeviceSetupPhase() {
         </>
     );
 }
-

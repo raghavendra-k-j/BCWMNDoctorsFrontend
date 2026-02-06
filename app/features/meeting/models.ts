@@ -14,14 +14,16 @@ export enum MediaDeviceState {
     ON, OFF
 }
 
-export type PostCallReason =
-    | "ended_by_user"          // User clicked "End Call"
-    | "ended_by_host"          // Host ended the meeting
-    | "kicked_by_host"         // Host kicked the user
-    | "connection_failed"      // Connection failed with error
-    | "meeting_completed"      // Meeting is marked as completed in backend
-    | "joined_another_session" // User joined from another device/tab
-    | "no_participants";       // No other participants joined for too long
+export enum PostCallReason {
+    ENDED_BY_USER = "ended_by_user",          // User clicked "End Call"
+    ENDED_BY_HOST = "ended_by_host",          // Host ended the meeting
+    KICKED_BY_HOST = "kicked_by_host",         // Host kicked the user
+    CONNECTION_FAILED = "connection_failed",      // Connection failed with error
+    MEETING_COMPLETED = "meeting_completed",      // Meeting is marked as completed in backend
+    JOINED_ANOTHER_SESSION = "joined_another_session", // User joined from another device/tab
+    NO_PARTICIPANTS = "no_participants",       // No other participants joined for too long
+    SESSION_EXPIRED = "session_expired",       // Session expired code check
+}
 
 /* 
 A representation of the participant from the link type

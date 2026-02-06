@@ -53,7 +53,7 @@ export function SettingsPanel() {
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedCameraId}
+                                value={meetingZone.selectedCameraId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedCamera(deviceId)}
                                 options={meetingZone.cameras.map(d => ({
                                     value: d.deviceId,
@@ -77,7 +77,7 @@ export function SettingsPanel() {
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedMicrophoneId}
+                                value={meetingZone.selectedMicrophoneId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedMicrophone(deviceId)}
                                 options={meetingZone.microphones.map(d => ({
                                     value: d.deviceId,
@@ -120,7 +120,7 @@ export function SettingsPanel() {
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedSpeakerId}
+                                value={meetingZone.selectedSpeakerId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedSpeaker(deviceId)}
                                 options={meetingZone.speakers.map(d => ({
                                     value: d.deviceId,

@@ -37,28 +37,11 @@ export function InfoPanel() {
     const endTime = formatApptTime(meetingDetails.endsAt);
     const duration = formatDuration(meetingDetails.startsAt, meetingDetails.endsAt);
 
-    // Check if local participant is a host or co-host (can see end time and duration)
-    const isHostOrCoHost = localParticipant && (
-        localParticipant.role === AttendeeRole.DOCTOR || 
-        localParticipant.role === AttendeeRole.CO_HOST
-    );
+    // Check if local participant is a host (can see end time and duration)
+    const isHost = localParticipant && localParticipant.role === AttendeeRole.DOCTOR;
 
     // Check if local participant is a guest (neither doctor nor patient)
-    const isLocalAGuest = localParticipant && 
-        localParticipant.role !== AttendeeRole.DOCTOR && 
-        localParticipant.role !== AttendeeRole.PATIENT;
-
-    // Get the role label for local participant if they are a guest
-    const getGuestRoleLabel = (role: AttendeeRole) => {
-        switch (role) {
-            case AttendeeRole.CO_HOST:
-                return t("roles.coHost");
-            case AttendeeRole.CO_PARTICIPANT:
-                return t("roles.coParticipant");
-            default:
-                return "";
-        }
-    };
+    const isLocalAGuest = localParticipant && localParticipant.role === AttendeeRole.GUEST;
 
     return (
         <CallRoomPanel>
@@ -84,11 +67,11 @@ export function InfoPanel() {
                         label={t("labels.date")}
                         value={formattedDate}
                     />
-                    {/* Time tile: shows time range and duration for host/co-host, just start time for others */}
+                    {/* Time tile: shows time range and duration for host, just start time for others */}
                     <InfoTile
                         icon={Clock}
                         label={t("labels.time")}
-                        value={isHostOrCoHost 
+                        value={isHost 
                             ? `${formattedTime} - ${endTime} (${duration})`
                             : formattedTime
                         }
@@ -105,10 +88,10 @@ export function InfoPanel() {
                         isYou={localParticipant?.id === patientParticipant.id}
                         youLabel={t("badges.you")}
                     />
-                    {/* Show local participant separately if they are a guest (co-host/co-participant) */}
+                    {/* Show local participant separately if they are a guest */}
                     {isLocalAGuest && localParticipant && (
                         <ParticipantTile
-                            label={getGuestRoleLabel(localParticipant.role)}
+                            label={t("roles.guest")}
                             participant={localParticipant}
                             isYou={true}
                             youLabel={t("badges.you")}

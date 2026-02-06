@@ -147,6 +147,7 @@
         "joining": "Joining meeting...",
         "reconnecting": "Reconnecting",
         "unknownUser": "Someone",
+        "meetingStarted": "Meeting is ready! Click Join Now to enter.",
         "screenShare": {
             "youAreSharing": "You are sharing your screen",
             "userIsSharing": "{{name}} is sharing their screen"

@@ -108,8 +108,7 @@ export class SpotlightStore {
      * Uses ID-based matching (userIdentity contains doctorId or patientId from backend).
      * - Doctor → pin Patient (patientId)
      * - Patient → pin Doctor (doctorId)
-     * - Co-Host → pin Patient (patientId)
-     * - Co-Participant → pin Doctor (doctorId)
+     * - Guest → no auto-pin (returns null)
      */
     get autoPinTargetUserIdentity(): string | null {
         const role = this.localParticipant.role;
@@ -123,13 +122,9 @@ export class SpotlightStore {
             case AttendeeRole.PATIENT:
                 // Patient should pin the Doctor
                 return doctorId;
-            case AttendeeRole.CO_HOST:
-                // Co-host should pin the Patient
-                return patientId;
-            case AttendeeRole.CO_PARTICIPANT:
-                // Co-Participant should pin the Doctor
-                return doctorId;
+            case AttendeeRole.GUEST:
             default:
+                // Guests don't have auto-pin
                 return null;
         }
     }

@@ -1,9 +1,10 @@
+import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { joinMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { computed, makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { MeetingStartCountdown } from "../models";
 import type { MeetingStore } from "../store";
@@ -58,6 +59,7 @@ export class PreCallStore {
     countdownTimer: number | null = null;
 
     private isMounted: boolean = false;
+    private disposers: (() => void)[] = [];
     //#endregion
 
     //#region Constructor
@@ -79,6 +81,7 @@ export class PreCallStore {
             
             // Computed
             isMeetingTime: computed,
+            canJoinMeeting: computed,
         });
     }
     //#endregion
@@ -95,6 +98,25 @@ export class PreCallStore {
 
         this.networkQualityStore.mount();
         this.startCountdownTimerIfNeeded();
+        
+        // Start heartbeat with IN_LOBBY location
+        this.meetingZone.heartbeatStore.start(PresenceLocation.IN_LOBBY);
+        
+        // Set up reaction to clear error when meeting becomes joinable
+        this.disposers.push(
+            reaction(
+                () => this.meetingZone.heartbeatStore.canJoinMeeting,
+                (canJoin) => {
+                    if (canJoin && this.prepareJoinState.isError) {
+                        logger.debug("Meeting is now joinable, clearing error state");
+                        runInAction(() => {
+                            this.prepareJoinState = DataState.init();
+                        });
+                    }
+                }
+            )
+        );
+        
         if (this.meetingStore.autoJoin) {
             runInAction(() => {
                 this.currentPhase = PreCallPhase.DEVICE_SETUP;
@@ -114,6 +136,10 @@ export class PreCallStore {
         logger.debug("PreCallStore unmounting");
         this.isMounted = false;
 
+        // Dispose reactions
+        this.disposers.forEach(dispose => dispose());
+        this.disposers = [];
+
         // Unmount device setup store
         this.deviceSetupStore.unmount();
 
@@ -131,6 +157,16 @@ export class PreCallStore {
 
     get isMeetingTime(): boolean {
         return this.countdown.isPast && !this.countdown.isEnded;
+    }
+    
+    /** Whether the meeting can be joined (doctor is in call and meeting started) */
+    get canJoinMeeting(): boolean {
+        return this.meetingZone.heartbeatStore.canJoinMeeting;
+    }
+    
+    /** Get the heartbeat store for accessing participant presence */
+    get heartbeatStore() {
+        return this.meetingZone.heartbeatStore;
     }
     //#endregion
 

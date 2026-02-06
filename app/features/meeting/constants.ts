@@ -14,6 +14,12 @@ export const MEETING_CONST = {
 };
 
 
+export const MEETING_ERROR_CODES = {
+    /** Error Code: Session not found during heartbeat */
+    MEETING_UPDATE_LAST_ACTIVE_SESSION_NOT_FOUND: "MEETING_UPDATE_LAST_ACTIVE_SESSION_NOT_FOUND",
+};
+
+
 
 export const CAMERA_STATE_PREFERENCE_KEY = "meeting_camera_state_preference";
 export const MICROPHONE_STATE_PREFERENCE_KEY = "meeting_microphone_state_preference";
@@ -41,7 +47,7 @@ export const MINI_PLAYER_HEIGHT_THRESHOLD = 500;
 
 export const TIMER_URGENT_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
-export const CHAT_MESSAGE_MAX_LENGTH = 1000;
+export const CHAT_MESSAGE_MAX_LENGTH = 500;
 
 // In-App Floating Window Constants
 /** Default width when minimized (used for initial minimize position) */

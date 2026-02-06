@@ -3,7 +3,7 @@ import { showChatMessageToast, showSpeakingWhileMutedToast } from "../components
 import { CALL_SOUND_FILES } from "../constants";
 import { ConnectionState, type ConnectionChangePayload } from "../core/meeting-client";
 import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
-import type { DeviceChangePayload } from "../models";
+import { PostCallReason, type DeviceChangePayload } from "../models";
 import { OpenedCallPanel } from "./models";
 import type { CallRoomStore } from "./store";
 
@@ -193,12 +193,12 @@ export class MeetingEventsManager {
         logger.debug("Connection change event received:", payload);
         
         if (payload.state === ConnectionState.Closed) {
-            let reason: any = "ended_by_user";
+            let reason = PostCallReason.ENDED_BY_USER;
             
             if (payload.reason === "ended by host") {
-                reason = "ended_by_host";
+                reason = PostCallReason.ENDED_BY_HOST;
             } else if (payload.reason === "kicked by host" || payload.reason === "expeled by host") {
-                reason = "kicked_by_host";
+                reason = PostCallReason.KICKED_BY_HOST;
             }
             
             logger.info(`Session ended (${reason}), transitioning to post-call`);
@@ -210,7 +210,7 @@ export class MeetingEventsManager {
             
         } else if (payload.state === ConnectionState.Fail) {
             logger.error("Connection failed:", payload.reason, payload.errorCode);
-            this.meetingZone.enterPostCall("connection_failed", payload.errorCode);
+            this.meetingZone.enterPostCall(PostCallReason.CONNECTION_FAILED, payload.errorCode);
         }
     }
     //#endregion

@@ -1,4 +1,5 @@
 // zone-store.ts
+import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
@@ -21,9 +22,10 @@ import {
     type DeviceChangeCallback,
     type DeviceChangeEvent,
     type DeviceChangePayload,
-    type PostCallReason
+    PostCallReason
 } from "./models";
 import type { MeetingStore } from "./store";
+import { HeartbeatStore } from "./heartbeat-store";
 
 //#region Context and Hooks
 export const MeetingZoneContext = createContext<MeetingZoneStore | null>(null);
@@ -46,6 +48,7 @@ export class MeetingZoneStore {
 
     //#region Properties
     meetingStore: MeetingStore;
+    heartbeatStore: HeartbeatStore;
 
     callPhase: CallPhase = CallPhase.PRE_CALL;
 
@@ -87,6 +90,7 @@ export class MeetingZoneStore {
     //#region Constructor
     constructor({ meetingStore }: { meetingStore: MeetingStore }) {
         this.meetingStore = meetingStore;
+        this.heartbeatStore = new HeartbeatStore({ meetingStore });
         makeObservable<
             MeetingZoneStore,
             "_cameraPermissionState" | "_microphonePermissionState" |
@@ -150,6 +154,9 @@ export class MeetingZoneStore {
         // Remove Event Listeners
         navigator.mediaDevices.removeEventListener('devicechange', this.syncDevices);
         this._stopTestAudio();
+        
+        // Stop heartbeat
+        this.heartbeatStore.reset();
     }
     //#endregion
 
@@ -193,6 +200,18 @@ export class MeetingZoneStore {
 
     get selectedCamera(): MediaDeviceInfo | null {
         return this.cameras.find(cam => cam.deviceId === this._selectedCameraId) || null;
+    }
+
+    get selectedCameraId(): string | null {
+        return this._selectedCameraId;
+    }
+
+    get selectedMicrophoneId(): string | null {
+        return this._selectedMicrophoneId;
+    }
+
+    get selectedSpeakerId(): string | null {
+        return this._selectedSpeakerId;
     }
     //#endregion
 
@@ -384,9 +403,10 @@ export class MeetingZoneStore {
             this.callRoomParams = callRoomParams;
             this.callPhase = CallPhase.CALL_ROOM;
         });
+        this.heartbeatStore.updateLocation(PresenceLocation.IN_CALL);
     }
 
-    enterPostCall(reason: PostCallReason = "ended_by_user", errorCode?: number): void {
+    enterPostCall(reason: PostCallReason = PostCallReason.ENDED_BY_USER, errorCode?: number): void {
         runInAction(() => {
             this.callPhase = CallPhase.POST_CALL;
             this.postCallReason = reason;

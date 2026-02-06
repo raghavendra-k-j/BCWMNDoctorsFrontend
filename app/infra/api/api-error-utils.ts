@@ -30,6 +30,7 @@ export function parseApiError(error: any): AppError {
             message: title,
             description: detail,
             statusCode: response.status,
+            code: response.data.errorCode
         });
     }
 

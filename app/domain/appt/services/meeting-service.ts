@@ -2,11 +2,11 @@ import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { minutesToSeconds } from "@/core/utils/time-conversion";
-import { getActiveMeetingEndpoint, getMeetingDetailsByIdEndpoint, joinMeetingEndpoint, leaveMeetingEndpoint, updateLastActiveEndpoint, addGuestParticipantEndpoint, removeGuestParticipantEndpoint } from "@/features/shared/endpoints/meeting";
+import { getActiveMeetingEndpoint, getMeetingDetailsByIdEndpoint, joinMeetingEndpoint, leaveMeetingEndpoint, sendHeartbeatEndpoint, addGuestParticipantEndpoint, removeGuestParticipantEndpoint } from "@/features/shared/endpoints/meeting";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parseMeetingConfig, type MeetingConfig } from "../models/meeting-config";
-import { parseActiveMeetingInfo, parseMeetingDetails, parseMeetingToken, type ActiveMeetingInfo, type MeetingDetails, type MeetingToken } from "../models/meeting-details";
+import { parseActiveMeetingInfo, parseMeetingDetails, parseMeetingToken, parseHeartbeatResponse, type ActiveMeetingInfo, type MeetingDetails, type MeetingToken, type HeartbeatResponse, type HeartbeatRequest } from "../models/meeting-details";
 import { AddGuestParticipantReqSchema, AddGuestParticipantResSchema, type AddGuestParticipantReq, type AddGuestParticipantRes } from "@/domain/appt/models/appt-upsert-models";
 
 //#region Meeting Config
@@ -94,19 +94,6 @@ export async function removeGuestParticipant(meetingId: string, participantId: s
 }
 //#endregion
 
-//#region Update Last Active
-export async function updateLastActive(sessionToken: string): Promise<ResEither<AppError, void>> {
-    try {
-        const params = { sessionToken };
-        await api.client.put(updateLastActiveEndpoint(), null, { params });
-        return ResEither.data(undefined);
-    } catch (error) {
-        logger.error('Error updating last active:', error);
-        return ResEither.error(parseApiError(error));
-    }
-}
-//#endregion
-
 //#region Leave Meeting
 export async function leaveMeeting(sessionToken: string): Promise<ResEither<AppError, void>> {
     try {
@@ -120,3 +107,19 @@ export async function leaveMeeting(sessionToken: string): Promise<ResEither<AppE
 }
 //#endregion
 
+//#region Heartbeat
+/**
+ * Sends a heartbeat to the server to update presence and get meeting status.
+ * Used in both pre-call (IN_LOBBY) and in-call (IN_CALL) phases.
+ */
+export async function sendHeartbeat(meetingId: string, request: HeartbeatRequest): Promise<ResEither<AppError, HeartbeatResponse>> {
+    try {
+        const response = await api.client.post(sendHeartbeatEndpoint(meetingId), request);
+        return ResEither.data(parseHeartbeatResponse(response.data));
+    } catch (error) {
+        // Use debug-level logging for heartbeat to avoid log spam
+        logger.debug('Heartbeat failed:', error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+//#endregion

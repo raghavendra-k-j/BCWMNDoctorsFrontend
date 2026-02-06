@@ -11,6 +11,12 @@ export enum AttendeeRole {
     GUEST = "GUEST",
 }
 
+export enum PresenceLocation {
+    OFFLINE = "OFFLINE",
+    IN_LOBBY = "IN_LOBBY",
+    IN_CALL = "IN_CALL",
+}
+
 //#region Meeting Details
 export const MeetingDetailsSchema = z.object({
     apptId: z.coerce.string(),
@@ -58,5 +64,33 @@ export type ActiveMeetingInfo = z.infer<typeof ActiveMeetingInfoSchema>;
 
 export function parseActiveMeetingInfo(json: JsonObject) {
     return ActiveMeetingInfoSchema.parse(json);
+}
+//#endregion
+
+//#region Heartbeat / Meeting Status
+export const HeartbeatParticipantSchema = z.object({
+    participantId: z.string(),
+    role: z.enum(AttendeeRole).nullable(),
+    presenceLocation: z.enum(PresenceLocation),
+    lastActiveAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+});
+
+export const HeartbeatResponseSchema = z.object({
+    isStarted: z.boolean(),
+    startedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    participants: z.array(HeartbeatParticipantSchema),
+});
+
+export type HeartbeatParticipant = z.infer<typeof HeartbeatParticipantSchema>;
+export type HeartbeatResponse = z.infer<typeof HeartbeatResponseSchema>;
+
+export function parseHeartbeatResponse(json: JsonObject) {
+    return HeartbeatResponseSchema.parse(json);
+}
+
+export interface HeartbeatRequest {
+    participantId: string;
+    password: string;
+    location: PresenceLocation;
 }
 //#endregion
