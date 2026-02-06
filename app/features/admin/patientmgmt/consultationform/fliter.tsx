@@ -35,7 +35,6 @@ export function GenericFilterPopover({
     const apply = () => {
         store.setStatusFilters(selectedStatus);
         store.setDateFilters(fromDate, toDate);
-        store.loadConsultations();
         setOpen(false);
     };
 
@@ -45,7 +44,6 @@ export function GenericFilterPopover({
         setToDate("");
         store.setStatusFilters([]);
         store.setDateFilters("", "");
-        store.loadConsultations();
         setOpen(false);
     };
 

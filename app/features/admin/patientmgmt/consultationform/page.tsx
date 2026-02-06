@@ -459,10 +459,10 @@ function ConsultationTableContent({
       <Observer>
         {() => store.loadState.isLoaded ? (
           <DataTableFooter
-            currentPage={store.currentPage}
+            currentPage={store.currentPage - 1}
             pageSize={store.pageSize}
             totalItems={store.totalItems}
-            onPageChange={(page) => store.changePage(page)}
+            onPageChange={(page) => store.changePage(page + 1)}
             onPageSizeChange={(size) => store.changePageSize(size)}
           />
         ) : null}

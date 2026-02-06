@@ -39,15 +39,15 @@ export default function PatientSelfRegistrationPage() {
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
                     <AdminPageCrumb
-                    title= "Patient Self Registration"
-                     variant="active"
+                        title="Patient Self Registration"
+                        variant="active"
                     />
                 </AdminTitleGroup>
                 <div className="flex gap-2">
-                     <RecordButton
-                    prompt={() => store.getPrompt()}
-                    onResult={(result) => store.handleVoiceResult(result)}
-                />
+                    <RecordButton
+                        prompt={() => store.getPrompt()}
+                        onResult={(result) => store.handleVoiceResult(result)}
+                    />
                 </div>
             </AdminPageHeaderBar>
             <AdminScrollableContainer className="p-6 pb-24">

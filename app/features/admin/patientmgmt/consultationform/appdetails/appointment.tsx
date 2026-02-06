@@ -3,14 +3,12 @@ import { ChevronDown, ChevronUp, Calendar, Clock, FileText, CreditCard, Papercli
 import { cn } from "@/ui/utils/cn";
 import { fetchAppointmentDetails } from "./appservices";
 import type { AppointmentData } from "./appmodel";
+import { formatDate } from "@/core/utils/date-fmt";
 
 interface AppointmentDetailsProps {
   className?: string;
   patientId?: string;
 }
-
-// Dummy data for reason - not provided by API
-const dummyReasonForConsultation = "Patient presenting for comprehensive follow-up consultation regarding chronic migraine management and ongoing medication review. Previous treatment included prophylactic medications (Topiramate 100mg daily) and acute treatment protocols (Sumatriptan 50mg as needed). Patient reports moderate improvement in frequency but continues to experience severe episodes 2-3 times per week, particularly during high-stress periods at work. Associated symptoms include photophobia, phonophobia, nausea, and occasional visual auras. Patient also mentions sleep disturbances and requests evaluation for potential sleep-related triggers. Family history significant for migraines (mother and maternal grandmother). Current lifestyle factors include irregular sleep schedule, high caffeine intake (4-5 cups daily), and limited physical activity. Patient interested in discussing alternative treatment options including CGRP inhibitors, Botox therapy, and comprehensive lifestyle modification strategies. Also requesting referral to neurologist for specialized evaluation and consideration of advanced imaging studies.";
 
 export default function AppointmentDetails({ className, patientId }: AppointmentDetailsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -19,14 +17,9 @@ export default function AppointmentDetails({ className, patientId }: Appointment
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  console.log("AppointmentDetails rendered with patientId:", patientId);
-
   useEffect(() => {
-    console.log("useEffect triggered, patientId:", patientId);
     if (patientId) {
       loadAppointmentDetails(patientId);
-    } else {
-      console.warn("No patientId provided to AppointmentDetails");
     }
   }, [patientId]);
 
@@ -44,19 +37,14 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     }
 
     if (!result.data) {
-      setError("No appointment data received");
+      // If no data, just set null, so we don't show anything
+      setData(null);
       setIsLoading(false);
       return;
     }
 
-    // Add dummy reason for consultation since API doesn't provide it
-    const appointmentData = {
-      ...result.data,
-      reasonForConsultation: dummyReasonForConsultation
-    };
-
-    console.log("Appointment details loaded:", appointmentData);
-    setData(appointmentData);
+    // Set the legitimate data from API
+    setData(result.data);
     setIsLoading(false);
   };
 
@@ -75,64 +63,30 @@ export default function AppointmentDetails({ className, patientId }: Appointment
     }
   };
 
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className={className}>
-        <div className="px-3 py-2.5 bg-gradient-to-r from-blue-50 to-blue-100 border-l-4 border-blue-500 shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-blue-200 rounded shadow-sm">
-              <Calendar className="h-3.5 w-3.5 text-blue-700" />
-            </div>
-            <span className="font-semibold text-xs text-blue-900">Appointment Details</span>
-            <span className="text-xs text-blue-700">Loading...</span>
-          </div>
-        </div>
-      </div>
-    );
+  // Helper to format date consistent with user request
+  const getFormattedDate = (dateStr: string | null) => {
+    if (!dateStr) return '-';
+    try {
+      // Create date object - assuming YYYY-MM-DD string from API
+      const date = new Date(dateStr);
+      return formatDate(date);
+    } catch (e) {
+      return dateStr;
+    }
+  };
+
+  // If loading, error, or no data, we simply return NULL to hide the accordion completely
+  // per user request "if there is no data in appointment do not show the accordian"
+  if (isLoading || error || !data) {
+    return null;
   }
 
-  // Show error state
-  if (error) {
-    return (
-      <div className={className}>
-        <div className="px-3 py-2.5 bg-gradient-to-r from-red-50 to-red-100 border-l-4 border-red-500 shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-red-200 rounded shadow-sm">
-              <Calendar className="h-3.5 w-3.5 text-red-700" />
-            </div>
-            <span className="font-semibold text-xs text-red-900">Error loading appointment</span>
-            <span className="text-xs text-red-700">{error}</span>
-          </div>
-        </div>
-      </div>
-    );
+  // Double check critical fields - if absolutely no info, hide it
+  if (!data.appointmentId && !data.appointmentDate) {
+    return null;
   }
 
-  // No data state - check if data is null OR if all important fields are null
-  const hasNoAppointmentData = !data || (
-    !data.appointmentId &&
-    !data.appointmentDate &&
-    !data.appointmentTime &&
-    !data.consultationType &&
-    !data.paymentStatus
-  );
-
-  if (hasNoAppointmentData) {
-    return (
-      <div className={className}>
-        <div className="px-3 py-2.5 bg-gradient-to-r from-gray-50 to-gray-100 border-l-4 border-gray-400 shadow-sm">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-gray-200 rounded shadow-sm">
-              <Calendar className="h-3.5 w-3.5 text-gray-600" />
-            </div>
-            <span className="font-semibold text-xs text-gray-900">Appointment Details</span>
-            <span className="text-xs text-gray-600">No appointment details available</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const displayDate = getFormattedDate(data.appointmentDate);
 
   return (
     <div className={className}>
@@ -148,7 +102,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
           </div>
           <span className="font-semibold text-xs text-blue-900">Appointment Details</span>
           <span className="text-xs text-blue-700">
-            {data.appointmentDate || '-'} • {data.appointmentTime || '-'}
+            {displayDate} • {data.appointmentTime || '-'}
           </span>
         </div>
         {isExpanded ? (
@@ -171,7 +125,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Date</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate">{data.appointmentDate}</div>
+                  <div className="text-xs font-semibold text-gray-800 truncate">{displayDate}</div>
                 </div>
               </div>
 
@@ -182,7 +136,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Time</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate">{data.appointmentTime}</div>
+                  <div className="text-xs font-semibold text-gray-800 truncate">{data.appointmentTime || '-'}</div>
                 </div>
               </div>
 
@@ -193,7 +147,7 @@ export default function AppointmentDetails({ className, patientId }: Appointment
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[10px] font-medium text-blue-600 uppercase tracking-wide">Type</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate">{data.consultationType}</div>
+                  <div className="text-xs font-semibold text-gray-800 truncate">{data.consultationType || '-'}</div>
                 </div>
               </div>
 
@@ -211,43 +165,45 @@ export default function AppointmentDetails({ className, patientId }: Appointment
               </div>
             </div>
 
-            {/* Reason Section - Enhanced */}
-            <div className="border-t border-blue-100 pt-3">
-              <div className="flex items-center gap-2 mb-2 px-3">
-                <div className="p-1 bg-blue-100 rounded">
-                  <MessageSquare className="h-3.5 w-3.5 text-blue-600" />
+            {/* Reason Section - Show only if reason exists */}
+            {data.reasonForConsultation && (
+              <div className="border-t border-blue-100 pt-3">
+                <div className="flex items-center gap-2 mb-2 px-3">
+                  <div className="p-1 bg-blue-100 rounded">
+                    <MessageSquare className="h-3.5 w-3.5 text-blue-600" />
+                  </div>
+                  <label className="text-xs font-bold text-blue-700 uppercase tracking-wide">Reason for Consultation</label>
                 </div>
-                <label className="text-xs font-bold text-blue-700 uppercase tracking-wide">Reason for Consultation</label>
-              </div>
-              <div className="px-3">
-                <div className="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
-                  <div className="flex items-start gap-2">
-                    <p
-                      className={cn(
-                        "text-gray-700 text-xs leading-relaxed flex-1",
-                        !showFullReason && "line-clamp-3"
-                      )}
-                      title={data.reasonForConsultation}
-                    >
-                      {data.reasonForConsultation}
-                    </p>
-
-                    {(data.reasonForConsultation?.length ?? 0) > 150 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowFullReason(!showFullReason)}
-                        className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors flex-shrink-0"
-                        title={showFullReason ? "Show less" : "Show more"}
+                <div className="px-3">
+                  <div className="bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
+                    <div className="flex items-start gap-2">
+                      <p
+                        className={cn(
+                          "text-gray-700 text-xs leading-relaxed flex-1",
+                          !showFullReason && "line-clamp-3"
+                        )}
+                        title={data.reasonForConsultation}
                       >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </button>
-                    )}
+                        {data.reasonForConsultation}
+                      </p>
+
+                      {(data.reasonForConsultation.length) > 150 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowFullReason(!showFullReason)}
+                          className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors flex-shrink-0"
+                          title={showFullReason ? "Show less" : "Show more"}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* Reports Section - Enhanced */}
+            {/* Reports Section */}
             {data.attachedReports.length > 0 && (
               <div className="border-t border-blue-100 pt-3">
                 <div className="flex items-center gap-2 mb-2 px-3">

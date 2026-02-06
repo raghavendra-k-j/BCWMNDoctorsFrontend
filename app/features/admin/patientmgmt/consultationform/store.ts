@@ -87,7 +87,7 @@ export class ConsultationFormStore {
   prescriptionModalSaveState: DataState<void> = DataState.init();
 
   // Data
-  consultations: ConsultationRecord[] = [];
+  // consultations: ConsultationRecord[] = []; // Converted to computed
   allConsultations: ConsultationRecord[] = [];
   currentPatientId: string | null = null;
   currentAppointmentId: number | null = null;
@@ -96,7 +96,7 @@ export class ConsultationFormStore {
   // Pagination
   currentPage = 1;
   pageSize = 10;
-  totalItems = 0;
+  // totalItems = 0; // Converted to computed
 
   // UI State
   mode: FormMode = "view";
@@ -144,6 +144,75 @@ export class ConsultationFormStore {
   statusFilters: string[] = [];
   fromDate: string = "";
   toDate: string = "";
+
+  changeSearchQuery(query: string) {
+    this.searchQuery = query;
+    this.currentPage = 1;
+  }
+
+  setStatusFilters(status: string[]) {
+    this.statusFilters = status;
+    this.currentPage = 1;
+  }
+
+  setDateFilters(from: string, to: string) {
+    this.fromDate = from;
+    this.toDate = to;
+    this.currentPage = 1;
+  }
+
+  changePage(page: number) {
+    this.currentPage = page;
+  }
+
+  changePageSize(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
+
+  get filteredConsultations() {
+    let result = this.allConsultations;
+
+    // Search
+    if (this.searchQuery) {
+      const lower = this.searchQuery.toLowerCase();
+      result = result.filter(c =>
+        (c.visitCategory && c.visitCategory.toLowerCase().includes(lower)) ||
+        (c.complaints && c.complaints.toLowerCase().includes(lower)) ||
+        (String(c.visitId).includes(lower))
+      );
+    }
+
+    // Date Filter
+    if (this.fromDate || this.toDate) {
+      result = result.filter(c => {
+        if (!c.visitDate) return false;
+        const vDate = dayjs(c.visitDate);
+        if (this.fromDate && vDate.isBefore(dayjs(this.fromDate), 'day')) return false;
+        if (this.toDate && vDate.isAfter(dayjs(this.toDate), 'day')) return false;
+        return true;
+      });
+    }
+
+    // Status Filter
+    if (this.statusFilters.length > 0) {
+      result = result.filter(c =>
+        c.visitCategory && this.statusFilters.includes(c.visitCategory)
+      );
+    }
+
+    return result;
+  }
+
+  get consultations() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    return this.filteredConsultations.slice(start, end);
+  }
+
+  get totalItems() {
+    return this.filteredConsultations.length;
+  }
 
   constructor(sessionStore: SessionStore) {
     this.sessionStore = sessionStore;
@@ -353,8 +422,8 @@ export class ConsultationFormStore {
 
     runInAction(() => {
       this.allConsultations = result.data!;
-      this.consultations = [...this.allConsultations];
-      this.totalItems = this.consultations.length;
+      // this.consultations = [...this.allConsultations]; // Computed
+      // this.totalItems = this.consultations.length; // Computed
       this.loadState = DataState.data(undefined);
     });
     logger.info("Consultations loaded:", result.data.length, "records");
@@ -807,34 +876,7 @@ export class ConsultationFormStore {
   }
 
   // ============ SEARCH & FILTER ============
-
-  changeSearchQuery(query: string) {
-    this.searchQuery = query;
-    this.filterConsultations();
-  }
-
-  setStatusFilters(values: string[]) {
-    this.statusFilters = values;
-  }
-
-  setDateFilters(from: string, to: string) {
-    this.fromDate = from;
-    this.toDate = to;
-  }
-
-  private filterConsultations() {
-    if (!this.searchQuery.trim()) {
-      this.consultations = [...this.allConsultations];
-    } else {
-      const lowerQuery = this.searchQuery.toLowerCase();
-      this.consultations = this.allConsultations.filter(consultation =>
-        consultation.doctorId.toString().toLowerCase().includes(lowerQuery) ||
-        consultation.visitCategory.toLowerCase().includes(lowerQuery)
-      );
-    }
-    this.totalItems = this.consultations.length;
-    this.currentPage = 1;
-  }
+  // Methods moved to top and converted to computed properties
 
   // ============ DATA OPERATIONS ============
 
@@ -1032,8 +1074,8 @@ export class ConsultationFormStore {
     runInAction(() => {
       // Add to lists
       this.allConsultations.unshift(savedConsultation);
-      this.consultations.unshift(savedConsultation);
-      this.totalItems = this.consultations.length;
+      // this.consultations.unshift(savedConsultation); // Computed
+      // this.totalItems = this.consultations.length; // Computed
 
       this.submitState = DataState.data(undefined);
     });
@@ -1153,13 +1195,13 @@ export class ConsultationFormStore {
         this.allConsultations[allIndex] = updatedConsultation;
       }
 
-      // Update in filtered consultations array
-      const consultIndex = this.consultations.findIndex(
-        c => c.visitHistoryId === updatedConsultation.visitHistoryId
-      );
-      if (consultIndex !== -1) {
-        this.consultations[consultIndex] = updatedConsultation;
-      }
+      // Update in filtered consultations array - Validated: Computed property will handle this automatically
+      // const consultIndex = this.consultations.findIndex(
+      //   c => c.visitHistoryId === updatedConsultation.visitHistoryId
+      // );
+      // if (consultIndex !== -1) {
+      //   this.consultations[consultIndex] = updatedConsultation;
+      // }
 
       this.submitState = DataState.data(undefined);
 
@@ -1177,19 +1219,5 @@ export class ConsultationFormStore {
   }
 
   // ============ PAGINATION ============
-
-  changePage(page: number) {
-    this.currentPage = page;
-    if (this.currentPatientId) {
-      this.loadConsultations(this.currentPatientId);
-    }
-  }
-
-  changePageSize(size: number) {
-    this.pageSize = size;
-    this.currentPage = 1;
-    if (this.currentPatientId) {
-      this.loadConsultations(this.currentPatientId);
-    }
-  }
+  // Methods moved to top
 }

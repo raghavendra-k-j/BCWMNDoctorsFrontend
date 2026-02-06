@@ -45,6 +45,7 @@ export const AppointmentApiResponseSchema = z.object({
     consultationType: z.string().nullable(),
     amount: z.number().nullable(),
     paymentStatus: z.string().nullable(),
+    reason: z.string().nullable(),
 });
 
 export type AppointmentApiResponse = z.infer<typeof AppointmentApiResponseSchema>;
@@ -90,6 +91,7 @@ export function parseAppointmentResponse(
         consultationType: apiResponse.consultationType,
         status: apiResponse.status,
         paymentStatus: apiResponse.paymentStatus,
+        reasonForConsultation: apiResponse.reason || undefined,
         amount: apiResponse.amount,
         attachedReports: reports.map(report => ({
             id: report.id,
