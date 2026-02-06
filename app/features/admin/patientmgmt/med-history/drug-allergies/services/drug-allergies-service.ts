@@ -9,12 +9,11 @@ export interface MedicalHistoryMasterItem {
     name: string;
     inputType: string;
     options: string;
-    displayDefault: string;
+    displayDefault: string | boolean;  // ✅ Can be string or boolean
     displayOrder: number;
     isActive: boolean;
 }
 
-// ✅ UPDATED: New payload structure with category, name, and pregnancyNumber
 export interface MedicalHistoryDataPayload {
     medicalHistoryDataId?: number;
     facilityId: number;
@@ -22,10 +21,10 @@ export interface MedicalHistoryDataPayload {
     patientId: string | number;
     visitId: number;
     visitType: string;
-    pregnancyNumber: number;  // ✅ NEW
+    pregnancyNumber: number;
     medicalHistoryMasterId: number;
-    category: string;  // ✅ NEW: e.g., "DRUGALLERGIES"
-    name: string;      // ✅ NEW: Allergen name
+    category: string;
+    name: string;
     meddSelectedOption: string;
     meddSince: string;
     meddIsRisk: boolean;
@@ -51,15 +50,28 @@ export interface MedicalHistoryDataItem {
 }
 
 export class DrugAllergiesService {
-    static async getMasterData(): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
+    // ✅ FIXED: Match Personal History pattern - accept includeNonDefault parameter
+    static async getMasterData(includeNonDefault: boolean = false): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
         try {
-            const url = '/dev/api/patient/medicalhistorymaster/Drug%20Allergies';
+            const url = '/dev/api/patient/medicalhistorymaster/Drug%20Allergy%20History';
             logger.debug('[DrugAllergiesService] Fetching master data from:', url);
             
             const response = await api.client.get(url);
             
-            logger.debug('[DrugAllergiesService] Master data response:', response.data);
-            return ResEither.data(response.data);
+            let data = response.data;
+            
+            // ✅ Filter by displayDefault unless specifically requesting all
+            if (!includeNonDefault) {
+                data = data.filter((item: MedicalHistoryMasterItem) => {
+                    // Handle both string "Yes" and boolean true
+                    return item.displayDefault === "Yes" || item.displayDefault === true;
+                });
+                logger.debug('[DrugAllergiesService] Filtered to display default items:', data.length);
+            } else {
+                logger.debug('[DrugAllergiesService] Loading all items (including non-default):', data.length);
+            }
+            
+            return ResEither.data(data);
         } catch (e: any) {
             logger.error('[DrugAllergiesService] Failed to fetch master data:', {
                 message: e.message,
@@ -70,7 +82,6 @@ export class DrugAllergiesService {
         }
     }
 
-    // ✅ UPDATED: New GET endpoint with category parameter
     static async getPatientData(
         patientId: string | number,
         visitId: number = 1,
@@ -108,7 +119,6 @@ export class DrugAllergiesService {
         }
     }
 
-    // ✅ UPDATED: SAVE (CREATE) - Simple URL with no parameters
     static async save(payload: MedicalHistoryDataPayload[]): Promise<ResEither<AppError, any>> {
         try {
             const url = '/dev/api/patient/medicalhistorydata';
@@ -118,16 +128,10 @@ export class DrugAllergiesService {
                 return ResEither.error(new AppError('No data to save', 400));
             }
             
-            logger.info('[DrugAllergiesService] Creating new drug allergies:', {
+            logger.info('[DrugAllergiesService] Saving new drug allergies:', {
                 url,
                 method: 'POST',
-                payloadCount: payload.length,
-                allergies: payload.map(p => ({
-                    medicalHistoryDataId: p.medicalHistoryDataId,
-                    medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    name: p.name,
-                    category: p.category
-                }))
+                payloadCount: payload.length
             });
             
             const response = await api.client.post(url, payload);
@@ -156,7 +160,6 @@ export class DrugAllergiesService {
         }
     }
 
-    // ✅ UPDATED: UPDATE - Parameterized URL with category
     static async update(
         patientId: string | number,
         visitId: number,
@@ -170,16 +173,7 @@ export class DrugAllergiesService {
             logger.info('[DrugAllergiesService] Updating drug allergies:', {
                 url,
                 method: 'POST',
-                patientId,
-                visitId,
-                visitType,
-                category,
-                payloadCount: payload.length,
-                allergies: payload.map(p => ({
-                    medicalHistoryDataId: p.medicalHistoryDataId,
-                    medicalHistoryMasterId: p.medicalHistoryMasterId,
-                    name: p.name
-                }))
+                payloadCount: payload.length
             });
             
             const response = await api.client.post(url, payload);

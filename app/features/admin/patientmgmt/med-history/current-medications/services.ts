@@ -4,9 +4,9 @@ import { api } from "@/infra/api/api";
 import { logger } from '@/core/utils/logger';
 import type { CurrentMedication } from "./model";
 
-// ✅ CREATE Request
+// ✅ FIXED: CREATE Request - NO id field at all
 interface CreatePrescriptionRequest {
-    id: null;
+    // ❌ REMOVED: id: null;
     patientId: string;
     branchId: number;
     doctorId: number;
@@ -26,7 +26,7 @@ interface CreatePrescriptionRequest {
 
 // ✅ UPDATE Request - EXACT match to Swagger
 interface UpdatePrescriptionRequest {
-    presscriptionId: number;  // ✅ NOT "id"
+    presscriptionId: number;
     branchId: number;
     doctorId: number;
     patientId: string;
@@ -34,14 +34,14 @@ interface UpdatePrescriptionRequest {
     visitType: string;
     noteId: number;
     isCurrentMedication: boolean;
-    visitDate?: string;       // ✅ Optional
+    visitDate?: string;
     medName: string;
     dose: string;
     frequency: string;
     duration: string;
     instructions: string;
     url: string;
-    meanTime: string;         // ✅ NOT "medIntakeTiming"
+    meanTime: string;
 }
 
 // ✅ Response structure
@@ -119,8 +119,9 @@ export class CurrentMedicationService {
         try {
             const url = '/dev/api/patient/medicalhistorydata/currentmedication';
             
+            // ✅ FIXED: No id field at all
             const payload: CreatePrescriptionRequest[] = [{
-                id: null,
+                // ❌ REMOVED: id: null,
                 patientId: patientId,
                 branchId: 1,
                 doctorId: 2,
@@ -140,7 +141,8 @@ export class CurrentMedicationService {
 
             logger.info('[CurrentMedicationService] CREATE:', {
                 url,
-                medName: data.medicineName
+                medName: data.medicineName,
+                payload: payload[0]
             });
 
             const response = await api.client.post(url, payload);
@@ -151,7 +153,7 @@ export class CurrentMedicationService {
                 const item = responseList[0];
                 const createdId = item.presscriptionId || 0;
                 
-                logger.info('[CurrentMedicationService] Created, id:', createdId);
+                logger.info('[CurrentMedicationService] Created successfully, id:', createdId);
                 
                 return ResEither.data({
                     id: createdId,
@@ -183,7 +185,6 @@ export class CurrentMedicationService {
         }
     }
 
-    // ✅ COMPLETELY FIXED UPDATE
     static async update(
         patientId: string, 
         id: number, 
@@ -195,7 +196,7 @@ export class CurrentMedicationService {
             const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
             
             const payload: UpdatePrescriptionRequest[] = [{
-                presscriptionId: id,      // ✅ NOT "id"
+                presscriptionId: id,
                 branchId: 1,
                 doctorId: 2,
                 patientId: patientId,
@@ -210,7 +211,7 @@ export class CurrentMedicationService {
                 duration: data.duration || "",
                 instructions: data.instructions || "",
                 url: "",
-                meanTime: data.medIntakeTiming || "" 
+                meanTime: data.medIntakeTiming || ""
             }];
 
             logger.info('[CurrentMedicationService] UPDATE:', {
@@ -230,7 +231,7 @@ export class CurrentMedicationService {
                 const item = responseList[0];
                 const updatedId = item.presscriptionId || id;
                 
-                logger.info('[CurrentMedicationService] Updated successfully, returned id:', updatedId);
+                logger.info('[CurrentMedicationService] Updated successfully, id:', updatedId);
                 
                 return ResEither.data({
                     id: updatedId,
@@ -265,7 +266,6 @@ export class CurrentMedicationService {
         }
     }
 
-    // ✅ DELETE medication
     static async delete(
         patientId: string,
         id: number,

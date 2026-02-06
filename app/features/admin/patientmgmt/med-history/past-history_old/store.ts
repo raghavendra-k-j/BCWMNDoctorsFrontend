@@ -41,11 +41,17 @@ export class PastHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
+    // ✅ NEW: Search functionality
+    searchQuery: string = "";
+    searchResults: MedicalHistoryMasterItem[] = [];
+    isSearching: boolean = false;
+    allMasterData: MedicalHistoryMasterItem[] = [];
+    
     patientId: string | number = "";
     facilityId: number = 1;
     branchId: number = 0;
     visitId: number = 1;
-    visitType: string = 'ANC';  // ✅ CHANGED from 'Past' to 'ANC'
+    visitType: string = 'ANC';
     
     editingRecordId: string | null = null;
     
@@ -66,6 +72,10 @@ export class PastHistoryStore {
             duplicateError: observable,
             isLoading: observable,
             loadError: observable,
+            searchQuery: observable,
+            searchResults: observable,
+            isSearching: observable,
+            allMasterData: observable,
             patientId: observable,
             facilityId: observable,
             branchId: observable,
@@ -88,6 +98,9 @@ export class PastHistoryStore {
             loadRecordForEditing: action,
             checkForExistingData: action,
             reset: action,
+            setSearchQuery: action,
+            searchDiseases: action,
+            addDiseaseFromSearch: action,
         });
     }
 
@@ -101,6 +114,10 @@ export class PastHistoryStore {
         this.duplicateError = "";
         this.isLoading = false;
         this.loadError = null;
+        this.searchQuery = "";
+        this.searchResults = [];
+        this.isSearching = false;
+        this.allMasterData = [];
         this.editingRecordId = null;
         this.isFirstVisit = true;
         this.hasExistingData = false;
@@ -110,31 +127,123 @@ export class PastHistoryStore {
         logger.info("[PastHistoryStore] Store reset for new patient");
     }
 
+    // ✅ UPDATED: Load both default and all master data
     async loadMasterData() {
         runInAction(() => {
             this.isLoading = true;
             this.loadError = null;
         });
 
-        const result = await PastHistoryService.getMasterData();
+        // ✅ Load defaults for display (displayDefault = Yes)
+        const defaultResult = await PastHistoryService.getMasterData(false);
+        
+        // ✅ Load ALL items for search (including non-default)
+        const allResult = await PastHistoryService.getMasterData(true);
 
         runInAction(() => {
-            if (result.isData()) {
-                const masterData = result.getData();
+            if (defaultResult.isData()) {
+                const masterData = defaultResult.getData();
                 this.initializeDiseasesFromAPI(masterData);
+                logger.info("[PastHistoryStore] Loaded default diseases:", masterData.length);
             } else {
-                this.loadError = result.getError().message;
+                this.loadError = defaultResult.getError().message;
                 logger.error("[PastHistoryStore] Failed to load master data:", this.loadError);
             }
+            
+            // ✅ Store ALL master data for search
+            if (allResult.isData()) {
+                this.allMasterData = allResult.getData();
+                logger.info("[PastHistoryStore] Loaded all master data for search:", this.allMasterData.length);
+            }
+            
             this.isLoading = false;
         });
     }
 
-    // ✅ NEW: Smart default option selector
+    // ✅ NEW: Search functionality
+    setSearchQuery(query: string) {
+        this.searchQuery = query;
+        
+        if (query.trim().length >= 2) {
+            this.searchDiseases(query);
+        } else {
+            this.searchResults = [];
+        }
+    }
+
+    // ✅ NEW: Search diseases in master data
+    searchDiseases(query: string) {
+        if (!query.trim()) {
+            this.searchResults = [];
+            return;
+        }
+
+        runInAction(() => {
+            this.isSearching = true;
+        });
+
+        const filtered = this.allMasterData.filter(item => 
+            item.name.toLowerCase().includes(query.toLowerCase()) &&
+            item.name.toLowerCase() !== "no past history" &&
+            !this.diseases.some(d => d.medicalHistoryMasterId === item.medicalHistoryMasterId)
+        );
+
+        runInAction(() => {
+            this.searchResults = filtered;
+            this.isSearching = false;
+            logger.debug("[PastHistoryStore] Search results for", query, ":", filtered.length);
+        });
+    }
+
+    // ✅ NEW: Add disease from search results
+    addDiseaseFromSearch(masterItem: MedicalHistoryMasterItem) {
+        const exists = this.diseases.some(
+            d => d.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
+        );
+
+        if (exists) {
+            logger.warn("[PastHistoryStore] Disease already exists:", masterItem.name);
+            this.duplicateError = `"${masterItem.name}" is already in the list`;
+            setTimeout(() => {
+                this.duplicateError = "";
+            }, 3000);
+            return false;
+        }
+
+        const options = masterItem.options ? masterItem.options.split(',').map(opt => opt.trim()) : [];
+        const isMultiSelect = masterItem.inputType?.toLowerCase() === "multi select";
+        const isSingleSelect = masterItem.inputType?.toLowerCase() === "single select";
+
+        const defaultOption = this.getDefaultOption(options);
+
+        const newDisease: DiseaseEntry = {
+            medicalHistoryMasterId: masterItem.medicalHistoryMasterId,
+            medicalHistoryDataId: undefined,
+            disease: masterItem.name,
+            type: isMultiSelect ? "multi" : isSingleSelect ? "single" : "text",
+            inputType: masterItem.inputType || "Single Select",
+            options: options,
+            selectedOption: isMultiSelect ? [] : defaultOption,
+            since: "",
+            notes: "",
+            isRisk: "No",
+            planOfManagement: "",
+            displayOrder: masterItem.displayOrder
+        };
+
+        this.diseases.push(newDisease);
+        this.diseases.sort((a, b) => a.displayOrder - b.displayOrder);
+        
+        this.searchQuery = "";
+        this.searchResults = [];
+        
+        logger.info("[PastHistoryStore] Added disease from search:", masterItem.name);
+        return true;
+    }
+
     private getDefaultOption(options: string[]): string {
         if (options.length === 0) return "";
 
-        // ✅ Priority 1: Common negative/empty indicators (case-insensitive)
         const negativeIndicators = [
             "no", "nil", "select", "none", "neg", "negative", 
             "absent", "not applicable", "n/a", "never"
@@ -147,7 +256,6 @@ export class PastHistoryStore {
             }
         }
 
-        // ✅ Priority 2: If options contain both positive and negative words, choose negative
         const positiveWords = ["yes", "pos", "positive", "present"];
         const negativeWords = ["no", "neg", "negative", "absent"];
         
@@ -167,11 +275,9 @@ export class PastHistoryStore {
             }
         }
 
-        // ✅ Priority 3: Default to first option as last resort
         return options[0];
     }
 
-    // ✅ NEW: Check if option represents an empty/negative state
     private isEmptyOption(option: string | string[], options: string[]): boolean {
         if (Array.isArray(option)) {
             return option.length === 0;
@@ -197,7 +303,6 @@ export class PastHistoryStore {
         return false;
     }
 
-    // ✅ NEW: Check if disease is empty
     private isDiseaseEmpty(disease: DiseaseEntry): boolean {
         return this.isEmptyOption(disease.selectedOption, disease.options);
     }
@@ -262,7 +367,6 @@ export class PastHistoryStore {
         return since;
     }
 
-    // ✅ UPDATED: Added category parameter
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -279,7 +383,7 @@ export class PastHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "PASTHISTORY"  // ✅ NEW PARAMETER
+            "PASTHISTORY"
         );
 
         runInAction(() => {
@@ -300,7 +404,6 @@ export class PastHistoryStore {
         });
     }
 
-    // ✅ UPDATED: Added category parameter
     async loadPatientData() {
         if (!this.patientId || this.patientId === "") {
             logger.warn("[PastHistoryStore] Cannot load patient data: invalid patientId");
@@ -317,7 +420,7 @@ export class PastHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "PASTHISTORY"  // ✅ NEW PARAMETER
+            "PASTHISTORY"
         );
 
         runInAction(() => {
@@ -489,7 +592,6 @@ export class PastHistoryStore {
         }
     }
 
-    // ✅ UPDATED: Added new fields to payload and category parameter to update call
     async savePastHistory() {
         this.isSaving = true;
 
@@ -511,12 +613,9 @@ export class PastHistoryStore {
                 patientId: this.patientId,
                 totalActiveDiseases: activeDiseases.length,
                 existingDiseases: existingDiseases.length,
-                newDiseases: newDiseases.length,
-                existingList: existingDiseases.map(d => d.disease),
-                newList: newDiseases.map(d => d.disease)
+                newDiseases: newDiseases.length
             });
             
-            // ✅ UPDATED: Added category, name, and pregnancyNumber to payload
             const createPayloadFromDiseases = (diseases: DiseaseEntry[]): MedicalHistoryDataPayload[] => {
                 return diseases.map(d => {
                     const selectedOptionStr = Array.isArray(d.selectedOption)
@@ -530,10 +629,10 @@ export class PastHistoryStore {
                         patientId: this.patientId,
                         visitId: this.visitId,
                         visitType: this.visitType,
-                        pregnancyNumber: 0,  // ✅ NEW FIELD
+                        pregnancyNumber: 0,
                         medicalHistoryMasterId: d.medicalHistoryMasterId,
-                        category: "PASTHISTORY",  // ✅ NEW FIELD
-                        name: d.disease,  // ✅ NEW FIELD
+                        category: "PASTHISTORY",
+                        name: d.disease,
                         meddSelectedOption: selectedOptionStr,
                         meddSince: d.since || "",
                         meddIsRisk: d.isRisk === "Yes",
@@ -549,12 +648,11 @@ export class PastHistoryStore {
             if (existingDiseases.length > 0) {
                 logger.info("[PastHistoryStore] Updating existing diseases");
                 const updatePayload = createPayloadFromDiseases(existingDiseases);
-                // ✅ UPDATED: Added category parameter
                 const updateResult = await PastHistoryService.update(
                     this.patientId,
                     this.visitId,
                     this.visitType,
-                    "PASTHISTORY",  // ✅ NEW PARAMETER
+                    "PASTHISTORY",
                     updatePayload
                 );
 
@@ -590,7 +688,6 @@ export class PastHistoryStore {
             }
 
             if (this.noPastHistoryEntry && this.hasPastHistory === false) {
-                // ✅ UPDATED: Added category, name, and pregnancyNumber
                 const noHistoryPayload: MedicalHistoryDataPayload[] = [{
                     medicalHistoryDataId: 0,
                     facilityId: this.facilityId,
@@ -598,10 +695,10 @@ export class PastHistoryStore {
                     patientId: this.patientId,
                     visitId: this.visitId,
                     visitType: this.visitType,
-                    pregnancyNumber: 0,  // ✅ NEW FIELD
+                    pregnancyNumber: 0,
                     medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
-                    category: "PASTHISTORY",  // ✅ NEW FIELD
-                    name: "No Past History",  // ✅ NEW FIELD
+                    category: "PASTHISTORY",
+                    name: "No Past History",
                     meddSelectedOption: "Yes",
                     meddSince: "",
                     meddIsRisk: false,
@@ -675,8 +772,6 @@ export class PastHistoryStore {
                     runInAction(() => {
                         this.savedRecords = [savedRecord];
                         this.editingRecordId = null;
-                        
-                        logger.info("[PastHistoryStore] Updated record with", mappedDiseases.length, "diseases");
                     });
                 }
             }
@@ -887,7 +982,7 @@ Only include diseases that are mentioned. Use empty strings for missing optional
         facilityId: number = 1, 
         branchId: number = 0,
         visitId: number = 1,
-        visitType: string = 'ANC'  // ✅ CHANGED default from 'Past' to 'ANC'
+        visitType: string = 'ANC'
     ) {
         this.patientId = patientId;
         this.facilityId = facilityId;
@@ -904,8 +999,6 @@ Only include diseases that are mentioned. Use empty strings for missing optional
     unmount() {
         logger.info("[PastHistoryStore] Unmounting");
     }
-
-    // ✅ PUBLIC HELPER METHODS FOR UI
 
     isDiseaseInDefaultState(index: number): boolean {
         const disease = this.diseases[index];
