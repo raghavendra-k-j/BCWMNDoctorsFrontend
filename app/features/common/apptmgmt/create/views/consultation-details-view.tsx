@@ -2,7 +2,6 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
-import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { baseNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
@@ -21,29 +20,27 @@ export function ConsultationDetailsView() {
     const store = parentStore.consultationDetailsStore;
     const t = store.t;
     return (<ConsulationDetailsContext.Provider value={store}>
-        <AdminContainer scrollable={false}>
-            <AdminContainer className="p-6">
-                <PanelCard className="p-6 space-y-6 shrink-0">
+        {/* Scrollable content area */}
+        <div className="flex-1 overflow-y-auto h-full p-4 lg:p-6">
+            <PanelCard className="p-6 space-y-6 shrink-0">
 
-                    {/* Header */}
-                    <PanelHeader>
-                        <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
-                        <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
-                    </PanelHeader>
+                {/* Header */}
+                <PanelHeader>
+                    <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
+                    <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
+                </PanelHeader>
 
-                    {/* Main Form */}
-                    <MainForm />
+                {/* Main Form */}
+                <MainForm />
 
-                </PanelCard>
-            </AdminContainer>
+            </PanelCard>
+        </div>
 
-            {/* Next and Prev Buttons */}
-            <CreateApptFooter>
-                <Button variant="outline" onClick={() => store.gotoSlotSelection()}>{t('actions.back', { ns: baseNamespace })}</Button>
-                <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
-            </CreateApptFooter>
-
-        </AdminContainer>
+        {/* Next and Prev Buttons - Fixed at bottom */}
+        <CreateApptFooter>
+            <Button variant="outline" onClick={() => store.gotoSlotSelection()}>{t('actions.back', { ns: baseNamespace })}</Button>
+            <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
+        </CreateApptFooter>
 
         {/* Fallback Fee Confirmation Dialog */}
         {store.showConsultationFeeInfoModal && <FallbackFeeConfirmDialog />}

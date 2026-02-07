@@ -25,8 +25,6 @@ export default function StaffCreateAppointmentPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     const sessionRoleType = sessionStore.adminUser.sessionRole.type;
-
-    // Staff creates appointment - no patientUser provided, will use SlotSelectStore
     if (!storeRef.current) {
         storeRef.current = new CreateApptStore({
             navigate: navigate,
@@ -48,6 +46,7 @@ export default function StaffCreateAppointmentPage() {
     return (
         <CreateApptContext.Provider value={store}>
             <AdminMain scrollable={false}>
+
                 <AdminPageHeaderBar className="@container/create-appt-appbar">
                     <AdminTitleGroup>
                         <AdminPageCrumb
@@ -89,36 +88,50 @@ export default function StaffCreateAppointmentPage() {
                     </Observer>
                 </AdminPageHeaderBar>
 
-                <AdminContainer>
-                    <Observer>
-                        {() => {
-                            const state = store.initDataState;
-                            switch (state.state) {
-                                case DataStatus.INIT:
-                                case DataStatus.LOADING:
-                                    return (<AdminPageLoader />);
-                                case DataStatus.LOADED:
-                                    switch (store.currentStepId) {
-                                        case CreateApptStepId.SLOT_AND_PATIENT:
-                                            return <SlotSelectView />;
-                                        case CreateApptStepId.CONSULTATION_DETAILS:
-                                            return <ConsultationDetailsView />;
-                                        case CreateApptStepId.REVIEW_AND_CONFIRM:
-                                            return <ConfirmCreateApptView />;
-                                        default:
-                                            const _never: never = store.currentStepId;
-                                            throw new Error(`Unknown view: ${_never}`);
-                                    }
-                                case DataStatus.ERROR:
-                                    return (<AdminPageError
+                <Observer>
+                    {() => {
+                        const state = store.initDataState;
+                        switch (state.state) {
+                            case DataStatus.INIT:
+                            case DataStatus.LOADING:
+                                return (<AdminContainer>
+                                    <AdminPageLoader />
+                                </AdminContainer>);
+                            case DataStatus.LOADED:
+                                switch (store.currentStepId) {
+                                    case CreateApptStepId.SLOT_AND_PATIENT:
+                                        return <SlotSelectView />;
+                                    case CreateApptStepId.CONSULTATION_DETAILS:
+                                        return (<AdminViewContainer>
+                                            <ConsultationDetailsView />
+                                        </AdminViewContainer>);
+                                    case CreateApptStepId.REVIEW_AND_CONFIRM:
+                                        return (<AdminViewContainer>
+                                            <ConfirmCreateApptView />
+                                        </AdminViewContainer>);
+                                    default:
+                                        const _never: never = store.currentStepId;
+                                        throw new Error(`Unknown view: ${_never}`);
+                                }
+                            case DataStatus.ERROR:
+                                return (<AdminContainer>
+                                    <AdminPageError
                                         appError={state.error}
                                         onRetry={() => store.loadInitData()}
-                                    />);
-                            }
-                        }}
-                    </Observer>
-                </AdminContainer>
+                                    />
+                                </AdminContainer>);
+                        }
+                    }}
+                </Observer>
             </AdminMain>
         </CreateApptContext.Provider>
+    );
+}
+
+function AdminViewContainer({ children }: { children: React.ReactNode }) {
+    return (
+        <AdminContainer scrollable={false} className="p-0">
+            {children}
+        </AdminContainer>
     );
 }
