@@ -9,14 +9,17 @@ import type { CurrentPatientUser } from "@/domain/common/models/current-patient-
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import { getFallbackFee } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { ConsultationDetailsStore } from "./consulation-details/store";
-import { ConfirmCreateApptStore } from "./review/store";
-import { SlotSelectStore } from "./slot-select-store";
+import type { SelectedPatient } from "./models/selected-patient";
+import { ConsultationDetailsStore } from "./stores/consultation-details-store";
+import { PatientSlotSelectStore } from "./stores/patient-slot-select-store";
+import { ConfirmCreateApptStore } from "./stores/review-store";
+import { SlotSelectStore } from "./stores/staff-slot-select-store";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);
@@ -34,13 +37,14 @@ export function useCreateApptStore(): CreateApptStore {
 export type CreateApptStoreProps = {
     navigate: NavigateFunction;
     t: TFunction;
-    patientUser: CurrentPatientUser;
-    showConsultationModeField?: boolean;
-    showConsultationFeeInfoModal?: boolean;
+    patientUser: CurrentPatientUser | null;
+    showConsultationModeField: boolean;
+    showConsultationFeeInfoModal: boolean;
+    allowFeeEditing: boolean;
 }
 
 export enum CreateApptStepId {
-    SLOT_SELECT = "SLOT_SELECT",
+    SLOT_AND_PATIENT = "SLOT_AND_PATIENT",
     CONSULTATION_DETAILS = "CONSULTATION_DETAILS",
     REVIEW_AND_CONFIRM = "REVIEW_AND_CONFIRM",
 }
@@ -55,61 +59,82 @@ export interface CreateApptStep {
 //region Store
 export class CreateApptStore {
 
+    // Details Store and Current Step
     navigate: NavigateFunction;
     t: TFunction;
-    patientUser: CurrentPatientUser;
     showConsultationModeField: boolean;
     showConsultationFeeInfoModal: boolean;
+    allowFeeEditing: boolean;
 
     initDataState: DataState<void> = DataState.init();
-    _configurations: ApptConfigurations | null = null;
+    _shedulingPolicy: ApptSchedulingPolicy | null = null;
     _apptTypes: ApptType[] = [];
     _clinicalCategories: ClinicalCategory[] = [];
     _fallbackFee: DoctorConsultationFee | null = null;
 
-    currentStepId: CreateApptStepId = CreateApptStepId.SLOT_SELECT;
+    currentStepId: CreateApptStepId = CreateApptStepId.SLOT_AND_PATIENT;
 
     // Sub-stores
-    slotSelectionStore: SlotSelectStore;
+    slotSelectionStore: SlotSelectStore | PatientSlotSelectStore;
     consultationDetailsStore: ConsultationDetailsStore;
     confirmationStore: ConfirmCreateApptStore;
     consultationModes: ConsultationMode[] = ConsultationMode.list;
+
     // Initialize the steps
     steps: CreateApptStep[];
 
-    constructor({ navigate, t, patientUser, showConsultationModeField = false, showConsultationFeeInfoModal = false }: CreateApptStoreProps) {
+    constructor({ navigate, t, patientUser, showConsultationModeField = false, showConsultationFeeInfoModal = false, allowFeeEditing = true }: CreateApptStoreProps) {
         this.navigate = navigate;
         this.t = t;
-        this.patientUser = patientUser;
         this.showConsultationModeField = showConsultationModeField;
         this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
+        this.allowFeeEditing = allowFeeEditing;
 
         // Initialize the steps
         this.steps = [
-            { id: CreateApptStepId.SLOT_SELECT, label: this.t('create.steps.slot') },
+            { id: CreateApptStepId.SLOT_AND_PATIENT, label: this.t('create.steps.slot') },
             { id: CreateApptStepId.CONSULTATION_DETAILS, label: this.t('create.steps.consultation') },
             { id: CreateApptStepId.REVIEW_AND_CONFIRM, label: this.t('create.steps.review') },
         ];
 
-        // Initialize sub-stores
-        this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
+        // Conditionally create slot selection store based on whether patientUser is provided
+        if (patientUser) {
+            this.slotSelectionStore = new PatientSlotSelectStore({ parentStore: this, patientUser });
+        } else {
+            this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
+        }
         this.consultationDetailsStore = new ConsultationDetailsStore({
             parentStore: this,
             showConsultationModeField,
             showConsultationFeeInfoModal,
+            allowFeeEditing: this.allowFeeEditing,
         });
         this.confirmationStore = new ConfirmCreateApptStore({ parentStore: this });
 
         makeObservable(this, {
             currentStepId: observable.ref,
+            consultationModes: observable,
             changeStepView: action,
             initDataState: observable.ref,
-            consultationModes: observable,
         });
     }
 
-    get configurations(): ApptSchedulingPolicy {
-        return this._configurations!;
+    get selectedSlot(): SelectedSlot | null {
+        return this.slotSelectionStore.selectedSlot;
+    }
+
+    get selectedPatient(): SelectedPatient | null {
+        // Both stores should return SelectedPatient | null
+        // SlotSelectStore will need to be updated in a future step
+        return this.slotSelectionStore.selectedPatient as SelectedPatient | null;
+    }
+
+    get appointmentDate(): Date {
+        return this.slotSelectionStore.apptDate;
+    }
+
+    get shedulingPolicy(): ApptSchedulingPolicy {
+        return this._shedulingPolicy!;
     }
 
     get apptTypes(): ApptType[] {
@@ -150,35 +175,25 @@ export class CreateApptStore {
     async loadInitData() {
         try {
             runInAction(() => this.initDataState = DataState.loading());
-
-            // Execute all initial data fetches
-            const [configurationsRes, apptTypesRes, clinicalCategoriesRes, fallbackFeeRes] = await Promise.all([
+            const [shedulingPolicy, apptTypes, clinicalCategories, fallbackFee] = await Promise.all([
                 getApptSchedulingPolicy(),
                 getApptTypes(),
                 getClinicalCategories(),
                 getFallbackFee(),
             ]);
-
-            // Detailed checking for each result
-            if (configurationsRes.isError()) throw configurationsRes.error;
-            if (apptTypesRes.isError()) throw apptTypesRes.error;
-            if (clinicalCategoriesRes.isError()) throw clinicalCategoriesRes.error;
-            if (fallbackFeeRes.isError()) throw fallbackFeeRes.error;
-
-            // All successful
-            this._configurations = configurationsRes.data!;
-            this._apptTypes = apptTypesRes.data!;
-            this._clinicalCategories = clinicalCategoriesRes.data!;
-            this._fallbackFee = fallbackFeeRes.data!;
-
+            this._shedulingPolicy = shedulingPolicy.getOrThrow();
+            this._apptTypes = apptTypes.getOrThrow();
+            this._clinicalCategories = clinicalCategories.getOrThrow();
+            this._fallbackFee = fallbackFee.getOrThrow();
             runInAction(() => this.initDataState = DataState.data(undefined));
         }
         catch (error) {
-            logger.error("CreateApptStore.loadInitData failed:", error);
+            logger.error("CreateApptStore.loadInitData", error);
             const appError = toAppError(error);
             runInAction(() => this.initDataState = DataState.error(appError));
         }
     }
     //#endregion
+
 }
-//endregion
+//#endregion

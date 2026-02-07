@@ -11,6 +11,7 @@ import { ApiError } from "@/infra/api/api-error";
 import { errorToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
+import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
@@ -35,13 +36,13 @@ export class ConsultationDetailsStore {
     parentStore: CreateApptStore;
     showConsultationFeeInfoModal: boolean;
     showConsultationModeField: boolean;
+    allowFeeEditing: boolean;
 
     // Fee Loading State
     feeInfo: DoctorConsultationFee | null = null;
     isFeeLoading: boolean = false;
     isUsingFallbackFee: boolean = false;
-
-
+    fallbackFeeModalOpen: boolean = false;
 
     // Form Fields
     form = new FieldsController();
@@ -50,37 +51,49 @@ export class ConsultationDetailsStore {
     apptType!: FieldState<ApptType | null>;
     reason!: FieldState<string>;
     symptoms!: FieldState<string>;
-    hasMedicalReports!: FieldState<boolean | null>;
     fee!: FieldState<string>;
+    hasMedicalReports!: FieldState<boolean | null>;
     //#endregion
 
     //#region Constructor
-    constructor({ parentStore, showConsultationFeeInfoModal = false, showConsultationModeField = false }: {
+    constructor({ parentStore, showConsultationFeeInfoModal = false, showConsultationModeField = false, allowFeeEditing = true }: {
         parentStore: CreateApptStore;
         showConsultationFeeInfoModal?: boolean;
         showConsultationModeField?: boolean;
+        allowFeeEditing?: boolean;
     }) {
         this.parentStore = parentStore;
         this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
         this.showConsultationModeField = showConsultationModeField;
+        this.allowFeeEditing = allowFeeEditing;
         makeObservable(this, {
             feeInfo: observable,
             isFeeLoading: observable,
             isUsingFallbackFee: observable,
-
+            fallbackFeeModalOpen: observable,
+            setFallbackFeeModalOpen: action,
         });
 
         // Initialize form fields
-        this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", ConsultationMode.ONLINE, {
-            validator: buildNotNullValidator(this.t('validation.consultationMode.required')),
-        });
+         this.consultationMode = this.form.field<ConsultationMode | null>(
+            "consultationMode",
+            showConsultationModeField ? null : ConsultationMode.ONLINE,
+            {
+                validator: showConsultationModeField
+                    ? buildNotNullValidator(this.t('validation.consultationMode.required'))
+                    : undefined,
+            }
+        );
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
-            validator: buildNotNullValidator(this.t('validation.clinicalCategory.required')),
+            validator: buildNotNullValidator(this.t('labels.clinicalCategory')),
         });
         this.apptType = this.form.field<ApptType | null>("apptType", null, {
-            validator: buildNotNullValidator(this.t('validation.apptType.required')),
+            validator: buildNotNullValidator(this.t('labels.apptType')),
         });
         this.fee = this.form.field<string>("fee", '');
+        this.hasMedicalReports = this.form.field<boolean | null>("hasMedicalReports", null, {
+                    validator: buildNotNullValidator(this.t('validation.hasMedicalReports.required')),
+                });
         this.reason = this.form.field<string>("reason", '', {
             validator: buildStringValidatorFn({
                 label: this.t('labels.reason'),
@@ -94,9 +107,6 @@ export class ConsultationDetailsStore {
                 required: () => false,
                 maxLength: () => CONSULTATION_SYMPTOMS_MAX_LENGTH,
             }),
-        });
-        this.hasMedicalReports = this.form.field<boolean | null>("hasMedicalReports", null, {
-            validator: buildNotNullValidator(this.t('validation.hasMedicalReports.required')),
         });
     }
     //#endregion
@@ -113,11 +123,12 @@ export class ConsultationDetailsStore {
     get apptTypes(): ApptType[] {
         return this.parentStore.apptTypes;
     }
-    get consultationModes(): ConsultationMode[] {
-        return this.parentStore.consultationModes;
-    }
+
     get clinicalCategories(): ClinicalCategory[] {
         return this.parentStore.clinicalCategories;
+    }
+    get consultationModes(): ConsultationMode[] {
+        return this.parentStore.consultationModes;
     }
 
     get fallbackFee(): DoctorConsultationFee {
@@ -126,7 +137,9 @@ export class ConsultationDetailsStore {
     //#endregion
 
     //region Fee Management
-
+    setFallbackFeeModalOpen(open: boolean) {
+        this.fallbackFeeModalOpen = open;
+    }
 
     updateFeeValidator(feeInfo: DoctorConsultationFee) {
         this.fee.setValidator(buildFeeAmountValidator({
@@ -153,11 +166,18 @@ export class ConsultationDetailsStore {
             this.updateFeeValidator(this.fallbackFee);
             this.isFeeLoading = false;
             this.isUsingFallbackFee = true;
-
+            this.fallbackFeeModalOpen = false;
         });
     }
 
-
+    changeDoctorFromFallbackModal() {
+        runInAction(() => {
+            this.fallbackFeeModalOpen = false;
+            this.resetFeeState();
+            this.apptType.set(null);
+        });
+        this.gotoSlotSelection();
+    }
 
 
     //#region Fee Loading
@@ -180,7 +200,14 @@ export class ConsultationDetailsStore {
             logger.debug("loadFeeInfoForApptType: ", error);
             const appError = toAppError(error);
             if (error instanceof ApiError && error.statusCode === 404) {
-                this.applyFallbackFee();
+                if (this.showConsultationFeeInfoModal) {
+                    runInAction(() => {
+                        this.fallbackFeeModalOpen = true;
+                    });
+                } else {
+                    logger.debug("Fee not found for appointment type. Silently applying fallback fee.");
+                    this.applyFallbackFee();
+                }
             }
             else {
                 errorToast(appError.message, { description: appError.description });
@@ -194,7 +221,7 @@ export class ConsultationDetailsStore {
     }
     //#endregion
 
-
+    
     onApptTypeChange(apptType: ApptType | null) {
         this.resetFeeState();
         if (apptType) {
@@ -212,7 +239,7 @@ export class ConsultationDetailsStore {
     }
 
     gotoSlotSelection(): void {
-        this.parentStore.changeStepView(CreateApptStepId.SLOT_SELECT);
+        this.parentStore.changeStepView(CreateApptStepId.SLOT_AND_PATIENT);
     }
     //endregion
 

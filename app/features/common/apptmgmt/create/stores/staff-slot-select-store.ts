@@ -1,7 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { getApptTypes } from "@/domain/common/services/master-data-service";
-import type { ApptType } from "@/domain/common/models/appt-type";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
 import { queryAppointmentsAvailabilitySearch } from "@/domain/appt/services/apptmgmt-service";
@@ -14,8 +12,8 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "./store";
-import type { SelectedSlot } from "../../admin/apptmgmt/models/selected-slot";
+import { CreateApptStepId, type CreateApptStore } from "../store";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 
 //#region Context and Hooks
 export const SlotSelectContext = createContext<SlotSelectStore | null>(null);
@@ -34,13 +32,10 @@ export class SlotSelectStore {
 
     parentStore: CreateApptStore;
 
-    // Selection Values
+    // Selected Values
     apptDate: Date = new Date();
-    selectedApptType: ApptType | null = null;
-    selectedSlot: SelectedSlot | null = null;
-
-    // The patient is the logged in user
     selectedPatient: PatientListItem | null = null;
+    selectedSlot: SelectedSlot | null = null;
 
     // Search and Pagination
     searchQuery: string = '';
@@ -49,32 +44,15 @@ export class SlotSelectStore {
 
     // State
     doctorSlotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
-    apptTypesState: DataState<ApptType[]> = DataState.init();
+    isPatientSelectModalOpen: boolean = false;
 
     private debouncedLoadSlots: DebouncedFn | null = null;
 
     constructor({ parentStore }: { parentStore: CreateApptStore }) {
         this.parentStore = parentStore;
 
-        // Auto-select the patient from session
-        const patientUser = this.parentStore.patientUser;
-        this.selectedPatient = {
-            patientId: patientUser.patientId,
-            name: patientUser.fullName,
-            email: patientUser.email,
-            phone: patientUser.phone ?? '',
-            profilePictureUrl: patientUser.profilePictureUrl,
-            dob: new Date(),
-            age: 0,
-            facilityId: '',
-            branchId: '',
-            hospitalNo: '',
-            hasRisks: false,
-            isActive: true,
-            createdAt: new Date(),
-        };
-
         makeObservable(this, {
+
             // Search and pagination
             searchQuery: observable,
             currentPage: observable,
@@ -84,15 +62,16 @@ export class SlotSelectStore {
             changePage: action,
             hasSearchOrFilters: computed,
 
-            // Date, Type and Slot Selection
+            // Date, Patient and Slot Selection
             apptDate: observable.ref,
-            selectedApptType: observable.ref,
             doctorSlotsListState: observable.ref,
-            apptTypesState: observable.ref,
+            selectedPatient: observable.ref,
+            isPatientSelectModalOpen: observable,
             selectedSlot: observable.ref,
             selectSlot: action,
             setDate: action,
-            setApptType: action,
+            selectPatient: action,
+            setPatientSelectModalOpen: action,
 
             // Navigation
             canGoToConsulationDetails: computed,
@@ -104,9 +83,6 @@ export class SlotSelectStore {
         this.debouncedLoadSlots = debounce({ callback: () => this.loadDoctors() });
         if (this.doctorSlotsListState.isInit) {
             this.loadDoctors();
-        }
-        if (this.apptTypesState.isInit) {
-            this.loadApptTypes();
         }
     }
 
@@ -124,68 +100,27 @@ export class SlotSelectStore {
     }
     //#endregion
 
-    //#region Data Loading
-    async loadApptTypes() {
-        try {
-            runInAction(() => this.apptTypesState = DataState.loading());
-            const res = await getApptTypes();
-            const types = res.getOrThrow();
-            runInAction(() => {
-                this.apptTypesState = DataState.data(types);
-                if (types.length > 0) {
-                    this.selectedApptType = types[0];
-                }
-            });
-        } catch (error) {
-            runInAction(() => this.apptTypesState = DataState.error(toAppError(error)));
-        }
-    }
-
-    async loadDoctors() {
-        if (!this.apptDate) {
-            return;
-        }
-        try {
-            runInAction(() => {
-                this.doctorSlotsListState = DataState.loading();
-            });
-            const startsAt = startOfDay(this.apptDate);
-            const endsAt = addDays(startsAt, 1);
-            const req: QueryDoctorSlotsReq = {
-                searchQuery: this.searchQuery,
-                pageNumber: this.currentPage,
-                pageSize: this.pageSize,
-                startsAt: startsAt,
-                endsAt: endsAt,
-                isReschedule: false,
-            };
-            const res = (await queryAppointmentsAvailabilitySearch(req)).getOrThrow();
-            runInAction(() => {
-                this.doctorSlotsListState = DataState.data(res);
-            });
-        }
-        catch (error) {
-            logger.error("Error loading doctor slots:", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.doctorSlotsListState = DataState.error(appError);
-            });
-        }
-    }
-    //#endregion
-
-    //#region Selection Handling
+    //#region Date Handling
     setDate(date: Date | null) {
         const today = new Date();
         const picked = date ? date : today;
         this.apptDate = picked;
         this.loadDoctors();
     }
+    //#endregion
 
-    setApptType(type: ApptType | null) {
-        this.selectedApptType = type;
+    //#region Patient Selection
+    selectPatient(patient: PatientListItem | null) {
+        this.selectedPatient = patient;
     }
 
+    setPatientSelectModalOpen(open: boolean) {
+        this.isPatientSelectModalOpen = open;
+    }
+    //#endregion
+
+
+    //#region Slot Selection
     selectSlot(item: DoctorSlotListItem, slot: SlotInfo) {
         if (this.isSlotSelected(item, slot)) {
             this.selectedSlot = null;
@@ -230,25 +165,57 @@ export class SlotSelectStore {
     }
     //#endregion
 
-    //#region Getters
+    //#region Loading Slots
     get slotsQueryRes(): PagedRes<DoctorSlotListItem> {
         return this.doctorSlotsListState.value!;
     }
 
     get doctorList(): DoctorSlotListItem[] {
-        return this.slotsQueryRes?.content ?? [];
+        return this.slotsQueryRes.content;
     }
 
     get hasSearchOrFilters() {
         return this.searchQuery.trim().length > 0;
     }
 
-    get canGoToConsulationDetails(): boolean {
-        return this.selectedPatient !== null && this.selectedSlot !== null && this.selectedApptType !== null;
+    async loadDoctors() {
+        if (!this.apptDate) {
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.doctorSlotsListState = DataState.loading();
+            });
+            const startsAt = startOfDay(this.apptDate);
+            const endsAt = addDays(startsAt, 1);
+            const req: QueryDoctorSlotsReq = {
+                searchQuery: this.searchQuery,
+                pageNumber: this.currentPage,
+                pageSize: this.pageSize,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isReschedule: false,
+            };
+            const res = (await queryAppointmentsAvailabilitySearch(req)).getOrThrow();
+            runInAction(() => {
+                this.doctorSlotsListState = DataState.data(res);
+            });
+        }
+        catch (error) {
+            logger.error("Error loading doctor slots:", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.doctorSlotsListState = DataState.error(appError);
+            });
+        }
     }
     //#endregion
 
     //#region Navigation
+    get canGoToConsulationDetails(): boolean {
+        return this.selectedPatient !== null && this.selectedSlot !== null;
+    }
+
     gotoConsultationDetails(): void {
         if (!this.canGoToConsulationDetails) {
             return;

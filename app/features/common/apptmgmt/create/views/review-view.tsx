@@ -6,7 +6,7 @@ import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useCreateApptStore } from "../store";
-import { ConfirmCreateApptContext } from "./store";
+import { ConfirmCreateApptContext } from "../stores/review-store";
 
 export function ConfirmCreateApptView() {
     const parentStore = useCreateApptStore();
@@ -24,7 +24,7 @@ export function ConfirmCreateApptView() {
                     <div className="col-span-12 lg:col-span-6">
                         <CreateApptDetailsView
                             doctorId={doctor.doctorId}
-                            doctorSalutation={null}
+                            doctorSalutation={doctor.salutation}
                             doctorFirstName={doctor.firstName}
                             doctorLastName={doctor.lastName}
                             doctorSpeciality={doctor.speciality}
@@ -37,7 +37,6 @@ export function ConfirmCreateApptView() {
                             t={store.t}
                         />
                     </div>
-
                     <div className="col-span-12 lg:col-span-6">
                         <ConsultationDetails
                             clinicalCategory={consultationDetailsStore.clinicalCategory.value!}

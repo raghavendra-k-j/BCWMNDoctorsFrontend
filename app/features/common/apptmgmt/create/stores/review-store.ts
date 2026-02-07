@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
-import { patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
+import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -10,7 +10,6 @@ import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
-
 //#region Context and Hooks
 export const ConfirmCreateApptContext = createContext<ConfirmCreateApptStore | null>(null);
 export const useConfirmCreateApptStore = () => {
@@ -83,7 +82,7 @@ export class ConfirmCreateApptStore {
             successToast(this.t('messages.apptCreateSuccess'));
             await new Promise((resolve) => setTimeout(resolve, 500));
             this.parentStore.navigate(
-                buildRouteUrl(patientAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
+                buildRouteUrl(adminAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
                 { replace: true }
             );
             runInAction(() => {
