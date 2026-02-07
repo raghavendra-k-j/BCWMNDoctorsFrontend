@@ -4,9 +4,11 @@ import { type ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurati
 import { type ApptDetails } from "@/domain/appt/models/appt-details";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { getApptSchedulingPolicy, getApptDetails, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { getApptDetails, getApptSchedulingPolicy, queryAppointmentsAvailabilitySearch, rescheduleAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
+import { buildStringValidator } from "@/domain/validation/common-validations";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { humanReadableMinutes } from "@/features/shared/utils/time-format";
@@ -18,8 +20,6 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { buildStringValidator } from "@/domain/validation/common-validations";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 
 
 //#region Types and Enums

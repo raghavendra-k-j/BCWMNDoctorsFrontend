@@ -1,6 +1,6 @@
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
 import { useInAppMeetingStore } from "@/features/meeting/in-app";
-import { useApptId } from "@/features/patient/details/utils";
 import { useSessionStore } from "@/features/session/context";
 import { AdminBackButton } from "@/features/shared/components/admin-containers/admin-app-bar";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -11,7 +11,7 @@ import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { CalendarCheck } from "lucide-react";
-import { useMemo, useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "./store";

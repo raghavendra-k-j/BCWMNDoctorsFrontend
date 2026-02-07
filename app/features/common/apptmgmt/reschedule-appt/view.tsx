@@ -1,8 +1,11 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFullName } from "@/core/utils/name";
+import { ApptPersonInfoItem } from "@/features/admin/apptmgmt/components/appt-person-info-item";
+import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
+import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { Dialog, DialogContent, DialogFooter } from "@/ui/components/dialog";
@@ -13,11 +16,8 @@ import { AlertTriangle, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { DoctorSlotList } from "../components/doctor-slot-list";
 import { RescheduleApptContext, RescheduleApptStore, RescheduleStep, useRescheduleApptStore } from "./store";
-import { Badge } from "@/ui/components/badge";
-import { DoctorSlotList } from "@/features/patient/components/doctor-slot-list";
-import { ApptPersonInfoItem } from "@/features/admin/apptmgmt/components/appt-person-info-item";
-import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
 
 
 //#region Main Component
