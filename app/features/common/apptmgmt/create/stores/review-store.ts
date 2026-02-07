@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
 import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
+import { patientAppointmentDetailsRoute } from "@/features/shared/routes/patient-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -81,8 +82,12 @@ export class ConfirmCreateApptStore {
             const apptDetails = (await createAppointment(req)).getOrThrow();
             successToast(this.t('messages.apptCreateSuccess'));
             await new Promise((resolve) => setTimeout(resolve, 500));
+            // Use patient route if patientUser exists, otherwise use admin route
+            const detailsRoute = this.parentStore.patientUser
+                ? patientAppointmentDetailsRoute
+                : adminAppointmentDetailsRoute;
             this.parentStore.navigate(
-                buildRouteUrl(adminAppointmentDetailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
+                buildRouteUrl(detailsRoute, { pathParams: { apptId: apptDetails.apptId } }),
                 { replace: true }
             );
             runInAction(() => {

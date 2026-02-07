@@ -62,6 +62,7 @@ export class CreateApptStore {
     // Details Store and Current Step
     navigate: NavigateFunction;
     t: TFunction;
+    patientUser: CurrentPatientUser | null;
     showConsultationModeField: boolean;
     showConsultationFeeInfoModal: boolean;
     allowFeeEditing: boolean;
@@ -86,6 +87,7 @@ export class CreateApptStore {
     constructor({ navigate, t, patientUser, showConsultationModeField = false, showConsultationFeeInfoModal = false, allowFeeEditing = true }: CreateApptStoreProps) {
         this.navigate = navigate;
         this.t = t;
+        this.patientUser = patientUser;
         this.showConsultationModeField = showConsultationModeField;
         this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
         this.allowFeeEditing = allowFeeEditing;
@@ -124,8 +126,6 @@ export class CreateApptStore {
     }
 
     get selectedPatient(): SelectedPatient | null {
-        // Both stores should return SelectedPatient | null
-        // SlotSelectStore will need to be updated in a future step
         return this.slotSelectionStore.selectedPatient as SelectedPatient | null;
     }
 
