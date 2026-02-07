@@ -287,8 +287,8 @@ export class VisitCategory extends GynacOption {
 }
 
 export class FilterConsultationMode extends GynacOption {
-    static ONLINE = new FilterConsultationMode({ value: "online", label: "Online" });
-    static IN_PERSON = new FilterConsultationMode({ value: "in_person", label: "In-person" });
+    static ONLINE = new FilterConsultationMode({ value: "Online", label: "Online" });
+    static IN_PERSON = new FilterConsultationMode({ value: "In-Person", label: "In-person" });
 
     static readonly values = [FilterConsultationMode.ONLINE, FilterConsultationMode.IN_PERSON];
     private static readonly _optionsMap = new Map<string, FilterConsultationMode>(

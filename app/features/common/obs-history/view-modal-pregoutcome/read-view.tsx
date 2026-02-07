@@ -1,6 +1,4 @@
-import { Observer } from "mobx-react-lite";
-import { type ObstetricHistoryRow } from "./store";
-import { useObstetricHistoryStore } from "./context";
+import { useObstetricHistoryStore } from "../context";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import {
@@ -24,11 +22,11 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/ui/components/accordion/accordion";
-import { Baby, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { ReadViewTable, type ReadViewTableColumn } from "@/features/shared/components/datatable";
 
-import { BabyImg } from "./addeditmodal";
+import { BabyImg } from "../pregnancyoutcome/addeditmodal";
 
 interface ObstetricHistoryReadViewProps {
     open: boolean;
@@ -53,39 +51,63 @@ export function ObstetricHistoryReadView({
     const row = store.ObstetricHistory[rowIndex];
     if (!row) return null;
 
-    const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim());
-    const deliveryModes = (row.modeOfDelivery.value || "").split(",").map(s => s.trim());
-    const genders = (row.babyGender.value || "").split(",").map(s => s.trim());
-    const weights = (row.babyWeight.value || "").split(",").map(s => s.trim());
+    const apiData = row.originalApiData || {};
 
-    const fetusCount = Math.max(outcomes.length, deliveryModes.length, genders.length, weights.length);
-    const hasFetusData = fetusCount > 0 && (outcomes[0] || deliveryModes[0] || genders[0] || weights[0]);
+    // Map data directly from response as requested
+    const fetusDetails = apiData.fetusDetails || [];
+    // Use fetusCount from API if available, otherwise length of details
+    const fetusCount = apiData.fetusCount ?? fetusDetails.length ?? 0;
+    const hasFetusData = fetusCount > 0;
 
     const fetusColumns: ReadViewTableColumn<any>[] = [
         { id: "index", header: "#", width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
-        { id: "outcome", header: "Outcome*", cellRender: (_, i) => outcomes[i] || "-" },
-        { id: "deliveryMode", header: "Delivery Mode*", cellRender: (_, i) => deliveryModes[i] || "-" },
-        { id: "gender", header: "Gender*", cellRender: (_, i) => <span className="capitalize">{genders[i] || "-"}</span> },
-        { id: "weight", header: "Birth Weight (g)*", cellRender: (_, i) => weights[i] || "-" },
+        {
+            id: "outcome",
+            header: "Outcome",
+            cellRender: (item) => item.outCome || item.outcome || "-"
+        },
+        {
+            id: "deliveryMode",
+            header: "Delivery Mode",
+            cellRender: (item) => item.deliveryMode || "-"
+        },
+        {
+            id: "gender",
+            header: "Gender",
+            cellRender: (item) => <span className="capitalize">{item.gender || "-"}</span>
+        },
+        {
+            id: "weight",
+            header: "Birth Weight (g)",
+            cellRender: (item) => item.weight || "-"
+        },
     ];
 
     const processedComplications = getProcessedComplications(row.risks.value, row.remarks.value, row.originalApiData);
     const complicationColumns: ReadViewTableColumn<any>[] = [
         { id: "name", header: "Complication", cellRender: (comp) => <span className="text-destructive font-semibold">{comp.name}</span> },
         {
-            id: "isRisk", header: "Mark as Risk?", align: "center", width: "w-32", cellRender: (comp) => (
+            id: "isRisk",
+            header: "Mark as Risk?",
+            align: "center",
+            cellRender: (comp) => (
                 <span className={cn(
-                    "px-2 py-0.5 text-[9px] font-bold border",
+                    "px-2 py-0.5 text-[10px] font-bold border rounded-none uppercase",
                     comp.isRisk
-                        ? "bg-red-100 text-red-700 border-red-300"
+                        ? "bg-green-100 text-green-700 border-green-300"
                         : "bg-gray-100 text-gray-500 border-gray-200"
                 )}>
                     {comp.isRisk ? "YES" : "NO"}
                 </span>
             )
         },
-        { id: "management", header: "Plan of Management", cellRender: (comp) => comp.management },
+        {
+            id: "management", header: "Plan of Management", cellRender: (comp) => comp.management
+        },
     ];
+
+    // Actually, let's keep the complication logic as is for now, just updated the fetus logic which was the specific request.
+
 
     return (
         <Drawer direction="right" open={open} onOpenChange={(val: boolean) => !val && onClose()}>
@@ -98,13 +120,13 @@ export function ObstetricHistoryReadView({
                         <DetailPanelHeader>
                             <DetailPanelTitle>General Information</DetailPanelTitle>
                         </DetailPanelHeader>
-                        <div className="px-4 pt-4 grid grid-cols-12 gap-4">
+                        <div className="px-4 pt-4 flex flex-wrap gap-4 md:gap-6">
                             <DetailPanelItem label="Pregnancy No" value={row.pregnancyNo.value} className="col-span-4" />
                             <DetailPanelItem label="Year" value={row.pregnancyYear.value} className="col-span-4" />
                             <DetailPanelItem label="Conception" value={row.conceptionMethod.value} className="col-span-4" />
 
-                            <DetailPanelItem label="Gestational Age" value={row.gestationalAge.value} className="col-span-4" />
-                            <DetailPanelItem label="# of Fetus" value={String(fetusCount)} className="col-span-4" />
+                            <DetailPanelItem label="GA" value={row.gestationalAge.value} className="col-span-4" />
+                            {/* <DetailPanelItem label="# of Fetus" value={String(fetusCount)} className="col-span-4" /> */}
                         </div>
                     </div>
 
@@ -121,7 +143,7 @@ export function ObstetricHistoryReadView({
                                 <AccordionContent className="p-0 border border-strong border-t-0">
                                     <ReadViewTable
                                         columns={fetusColumns}
-                                        data={hasFetusData ? Array.from({ length: fetusCount }) : []}
+                                        data={fetusDetails}
                                     />
                                 </AccordionContent>
                             </AccordionItem>
@@ -180,7 +202,7 @@ function getProcessedComplications(risks: string | null, remarks: string | null,
     if (originalApiData?.risks && Array.isArray(originalApiData.risks) && originalApiData.risks.length > 0) {
         return originalApiData.risks.map((r: any) => ({
             name: r.complication,
-            isRisk: true, // Assuming if it's in the list, it's a risk. Or verify r.isRisk?
+            isRisk: r.isRisk !== undefined ? r.isRisk : true,
             management: r.planOfmanagement || "-"
         }));
     }

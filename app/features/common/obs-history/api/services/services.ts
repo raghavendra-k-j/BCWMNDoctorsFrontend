@@ -12,13 +12,13 @@ import {
     updateObstetricSummaryEndpoint,
 
 
-} from "./endpoints";
+} from "../endpoints/endpoints";
 import {
     ObstetricSummaryResponse,
     ObstetricHistoryItem,
     type ObstetricSummaryCreateReq,
     type ObstetricHistoryCreateReq
-} from "./model";
+} from "../model/model";
 
 /**
  * GET - Fetch obstetric summary for a patient
@@ -50,14 +50,14 @@ export async function createObstetricSummary(
             pageNumber: 0,
             pageSize: 10,
             patientId: patientId,
-            gravida: req.gravida ?? null,
-            para: req.para ?? null,
-            totalTermBirths: req.totalTermBirths ?? null,
-            totalPretermBirths: req.totalPretermBirths ?? null,
-            totalAbortions: req.totalAbortions ?? null,
-            totalLivingChildren: req.totalLivingChildren ?? null,
-            totalMiscarriages: req.totalMiscarriages ?? null,
-            ectopic: req.ectopic ?? null,
+            gravida: req.gravida,
+            para: req.para,
+            totalTermBirths: req.totalTermBirths,
+            totalPretermBirths: req.totalPretermBirths,
+            totalAbortions: req.totalAbortions,
+            totalLivingChildren: req.totalLivingChildren,
+            totalMiscarriages: req.totalMiscarriages,
+            ectopic: req.ectopic,
         };
         logger.info("Creating obstetric summary:", payload);
         const response = await api.client.post(
@@ -85,14 +85,14 @@ export async function updateObstetricSummary(
             pageNumber: 0,
             pageSize: 10,
             patientId: patientId,
-            gravida: req.gravida ?? null,
-            para: req.para ?? null,
-            totalTermBirths: req.totalTermBirths ?? null,
-            totalPretermBirths: req.totalPretermBirths ?? null,
-            totalAbortions: req.totalAbortions ?? null,
-            totalLivingChildren: req.totalLivingChildren ?? null,
-            totalMiscarriages: req.totalMiscarriages ?? null,
-            ectopic: req.ectopic ?? null,
+            gravida: req.gravida,
+            para: req.para,
+            totalTermBirths: req.totalTermBirths,
+            totalPretermBirths: req.totalPretermBirths,
+            totalAbortions: req.totalAbortions,
+            totalLivingChildren: req.totalLivingChildren,
+            totalMiscarriages: req.totalMiscarriages,
+            ectopic: req.ectopic,
         };
         logger.info("Updating obstetric summary:", payload);
         const response = await api.client.post(
@@ -178,7 +178,7 @@ export async function createObstetricHistory(
             gestationalAge: req.gestationalAge?.trim() || "",
             risks: risksArray,
             remarks: req.remarks?.trim() || "",
-            conceptionMode: (req as any).conceptionMethod || "Natural",
+            conceptionMode: (req as any).conceptionMethod || "",
             fetusCount: fetusDetailsArray.length,
             fetusDetails: fetusDetailsArray
         };
@@ -248,7 +248,7 @@ export async function updateObstetricHistory(
             gestationalAge: req.gestationalAge?.trim() || "",
             risks: risksArray,
             remarks: req.remarks?.trim() || "",
-            conceptionMode: (req as any).conceptionMethod || "Natural",
+            conceptionMode: (req as any).conceptionMethod || "",
             fetusCount: fetusDetailsArray.length,
             fetusDetails: fetusDetailsArray
         };

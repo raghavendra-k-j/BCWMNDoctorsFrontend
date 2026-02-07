@@ -19,10 +19,20 @@ import {
 import { PatientConsultationStore } from "./store";
 import { useSessionStore } from "@/features/session/context";
 
+import {
+  AdminPageHeaderBar,
+  AdminTitleGroup,
+  AdminActionsGroup
+} from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { SearchInput } from "@/ui/components/search-input";
+import { GenericFilterPopover } from "@/features/admin/patientmgmt/consultationform/fliter";
+import { FileText, Printer } from "lucide-react";
+
 // Import refactored components
 import { ConsultationTableContent } from "./components/table-view";
 import { ConsultationDetailContent } from "./components/detail-view";
-import { VisitHistoryListHeader, VisitHistoryDetailHeader } from "./components/header";
+import { VisitHistoryDetailHeader } from "./components/header";
 
 export default function PatientConsultationPage() {
   const { visitId } = useParams();
@@ -93,7 +103,41 @@ export default function PatientConsultationPage() {
           <>
             {store.isListMode && (
               <>
-                <VisitHistoryListHeader store={store} t={t} />
+                <AdminPageHeaderBar>
+                  <AdminTitleGroup>
+                    <AdminPageCrumb
+                      title={t("pageTitle")}
+                      variant="active"
+                      icon={FileText}
+                    />
+                  </AdminTitleGroup>
+
+                  <AdminActionsGroup className="flex-1 justify-end flex-col sm:flex-row gap-2 sm:gap-4">
+                    <SearchInput
+                      className="w-full sm:max-w-sm"
+                      placeholder={t("searchPlaceholder")}
+                      onTextChanged={(text) => store.changeSearchQuery(text)}
+                    />
+                    <GenericFilterPopover
+                      store={store}
+                      filterConfig={{ enableDate: true }}
+                    />
+                    <Observer>
+                      {() => (
+                        store.selectedItems.size > 0 ? (
+                          <Button
+                            variant="outline"
+                            onClick={() => store.printSelectedConsultations(sessionStore.patientUser.fullName)}
+                            className="mr-2 mb-2 sm:mb-0 w-full sm:w-auto"
+                          >
+                            <Printer className="w-4 h-4 mr-2" />
+                            Print Selected ({store.selectedItems.size})
+                          </Button>
+                        ) : null
+                      )}
+                    </Observer>
+                  </AdminActionsGroup>
+                </AdminPageHeaderBar>
 
                 <AdminScrollableContainer>
                   <Observer>

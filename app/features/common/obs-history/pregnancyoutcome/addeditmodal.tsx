@@ -19,15 +19,14 @@ import { useEffect, useRef } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
-import { useObstetricHistoryStore } from "./context";
+import { useObstetricHistoryStore } from "../context";
 import { AlertTriangle, Trash, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
-import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "./config";
+import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "../const/config";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
-import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
 import { cn } from "@/ui/utils/cn";
 
 
@@ -428,9 +427,9 @@ export function AddObstetricHistoryDrawer({
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="col-span-1 text-xs font-semibold">#</div>
                                   <div className="col-span-3 text-xs font-semibold">Outcome*</div>
-                                  <div className="col-span-3 text-xs font-semibold">Delivery Mode*</div>
-                                  <div className="col-span-2 text-xs font-semibold">Gender*</div>
-                                  <div className="col-span-3 text-xs font-semibold">Birth Weight (g)*</div>
+                                  <div className="col-span-3 text-xs font-semibold">Delivery Mode</div>
+                                  <div className="col-span-2 text-xs font-semibold">Gender</div>
+                                  <div className="col-span-3 text-xs font-semibold">Birth Weight (g)</div>
                                 </div>
 
                                 <div
@@ -509,7 +508,7 @@ export function AddObstetricHistoryDrawer({
                   <div className="w-full">
                     <Accordion type="single" collapsible defaultValue="complications" className="w-full">
                       <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
-                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[var(--appbar-bg)]  hover:bg-[var(--accordion-bg-hover)] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
+                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-red-50 hover:bg-red-100 text-red-700 border border-gray-200 transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
                           <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                             <div className=" flex items-center justify-center">
                               <AlertTriangle className="w-4 h-4 " />
@@ -527,32 +526,7 @@ export function AddObstetricHistoryDrawer({
                                   value={isRiskSummaryOpen ? "risk-summary" : ""}
                                   onValueChange={(value) => setIsRiskSummaryOpen(value === "risk-summary")}
                                 >
-                                  {/* <AccordionItem value="risk-summary" className="border border-destructive/20 bg-destructive/5 rounded-none overflow-hidden">
-                                    <AccordionTrigger className="px-3 py-2 hover:no-underline text-destructive">
-                                      <div className="flex items-center justify-between w-full">
-                                        <div className="flex items-center gap-2">
-                                          <AlertTriangle className="w-4 h-4" />
-                                          <span className="text-sm font-medium">Risk Summary</span>
-                                        </div>
-                                        <span className="bg-destructive text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full mr-2">
-                                          {store.selectedRisks.filter((risk) => store.riskFields.get(risk)?.marked.value === "Yes").length}
-                                        </span>
-                                      </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="px-3 pb-3 pt-0">
-                                      <div className="flex flex-wrap gap-2">
-                                        {store.selectedRisks.map((risk) => {
-                                          if (store.riskFields.get(risk)?.marked.value !== "Yes") return null;
-                                          return (
-                                            <div key={risk} className="inline-flex items-center gap-1.5 bg-destructive/10 text-destructive px-3 py-1 rounded-none text-sm">
-                                              <span>{risk}</span>
-                                              <button onClick={() => store.removeRisk(risk)} className="hover:text-destructive/70 transition-colors font-bold">(x)</button>
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                    </AccordionContent>
-                                  </AccordionItem> */}
+
                                 </Accordion>
                               </div>
                             )}

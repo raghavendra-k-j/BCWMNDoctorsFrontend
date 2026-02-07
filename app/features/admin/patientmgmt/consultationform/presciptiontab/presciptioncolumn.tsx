@@ -1,6 +1,6 @@
 // prescription-columns.tsx (Fixed)
 import { useMemo } from "react";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { useConsultationFormStore } from "../context";

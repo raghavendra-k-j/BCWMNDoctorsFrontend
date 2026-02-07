@@ -16,7 +16,7 @@ import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
-import { useObstetricHistoryStore } from "./context";
+import { useObstetricHistoryStore } from "../context";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 
@@ -40,28 +40,29 @@ IMPORTANT: Return ONLY the JSON object.`;
 export function ObstetricSummarySection({ readonly = false }: { readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
+  const summaryStore = store.obsSummaryStore;
   const [showCancelWarning, setShowCancelWarning] = useState(false);
 
   const handleSaveSummary = async () => {
-    const ok = await store.submitForm();
+    const ok = await summaryStore.submitSummary();
     if (ok !== false) {
-      store.isEditingSummary = false;
+      summaryStore.isEditingSummary = false;
     }
   };
 
   const handleCancelEdit = () => {
-    if (store.hasUnsavedChanges) {
+    if (summaryStore.hasUnsavedChanges) {
       setShowCancelWarning(true);
     } else {
-      store.revertToInitialValues();
-      store.isEditingSummary = false;
+      summaryStore.revertToInitialValues();
+      summaryStore.isEditingSummary = false;
     }
   };
 
   const handleDiscardChanges = () => {
     setShowCancelWarning(false);
-    store.revertToInitialValues();
-    store.isEditingSummary = false;
+    summaryStore.revertToInitialValues();
+    summaryStore.isEditingSummary = false;
   };
 
   const handleStayEditing = () => {
@@ -69,10 +70,10 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
   };
 
   const handleSaveChanges = async () => {
-    if (!store.validateSummaryFields()) return;
-    const ok = await store.submitForm();
+    if (!summaryStore.validateSummaryFields()) return;
+    const ok = await summaryStore.submitSummary();
     if (ok !== false) {
-      store.isEditingSummary = false;
+      summaryStore.isEditingSummary = false;
     }
   };
 
@@ -91,33 +92,33 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
       console.log("Obstetric Summary Transcription Data:", data);
 
       // Set gravida
-      if (data.gravida && store.gravida) {
-        store.gravida.set(data.gravida);
+      if (data.gravida && summaryStore.gravida) {
+        summaryStore.gravida.set(data.gravida);
       }
 
       // Set para
-      if (data.para && store.para) {
-        store.para.set(data.para);
+      if (data.para && summaryStore.para) {
+        summaryStore.para.set(data.para);
       }
 
       // Set ectopic
-      if (data.ectopic !== undefined && store.totalEctopic) {
-        store.totalEctopic.set(data.ectopic);
+      if (data.ectopic !== undefined && summaryStore.totalEctopic) {
+        summaryStore.totalEctopic.set(data.ectopic);
       }
 
       // Set miscarriages
-      if (data.miscarriages !== undefined && store.totalMiscarriages) {
-        store.totalMiscarriages.set(data.miscarriages);
+      if (data.miscarriages !== undefined && summaryStore.totalMiscarriages) {
+        summaryStore.totalMiscarriages.set(data.miscarriages);
       }
 
       // Set abortions
-      if (data.abortions !== undefined && store.totalAbortions) {
-        store.totalAbortions.set(data.abortions);
+      if (data.abortions !== undefined && summaryStore.totalAbortions) {
+        summaryStore.totalAbortions.set(data.abortions);
       }
 
       // Set living children
-      if (data.livingChildren !== undefined && store.totalLivingChildren) {
-        store.totalLivingChildren.set(data.livingChildren);
+      if (data.livingChildren !== undefined && summaryStore.totalLivingChildren) {
+        summaryStore.totalLivingChildren.set(data.livingChildren);
       }
     } catch (e) {
       console.error('Failed to parse obstetric summary transcription:', e);
@@ -135,7 +136,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                 {() => {
                   if (readonly) return null;
                   // Show RecordButton only when editing or creating (not in read-only mode)
-                  if (store.isEditingSummary || !store.hasSummaryData) {
+                  if (summaryStore.isEditingSummary || !summaryStore.hasSummaryData) {
                     return (
                       <RecordButton
                         prompt={generateObstetricSummaryPrompt()}
@@ -149,57 +150,57 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
               <Observer>
                 {() => {
                   if (readonly) return null;
-                  if (store.hasSummaryData && !store.isEditingSummary) {
+                  if (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) {
                     return (
                       <Button
                         variant="outline"
                         type="button"
-                        onClick={() => (store.isEditingSummary = true)}
-                        disabled={store.submitState.isLoading}
+                        onClick={() => (summaryStore.isEditingSummary = true)}
+                        disabled={summaryStore.submitState.isLoading}
                       >
                         {t("actions.edit")}
                       </Button>
                     );
                   }
 
-                  if (store.isEditingSummary && store.hasSummaryData) {
+                  if (summaryStore.isEditingSummary && summaryStore.hasSummaryData) {
                     return (
                       <div className="flex gap-2">
                         <Button
                           variant="outline"
                           type="button"
                           onClick={handleCancelEdit}
-                          disabled={store.submitState.isLoading}
+                          disabled={summaryStore.submitState.isLoading}
                         >
                           {t("actions.cancel")}
                         </Button>
                         <SaveButton
                           text={
-                            store.submitState.isLoading
+                            summaryStore.submitState.isLoading
                               ? t("actions.saving")
                               : t("actions.save_changes")
                           }
                           type="button"
                           onClick={handleSaveChanges}
-                          loading={store.submitState.isLoading}
-                          disabled={store.submitState.isLoading}
+                          loading={summaryStore.submitState.isLoading}
+                          disabled={summaryStore.submitState.isLoading}
                         />
                       </div>
                     );
                   }
 
-                  if (!store.hasSummaryData) {
+                  if (!summaryStore.hasSummaryData) {
                     return (
                       <SaveButton
                         text={
-                          store.submitState.isLoading
+                          summaryStore.submitState.isLoading
                             ? t("actions.saving")
                             : t("actions.save")
                         }
                         type="button"
                         onClick={handleSaveSummary}
-                        loading={store.submitState.isLoading}
-                        disabled={store.submitState.isLoading}
+                        loading={summaryStore.submitState.isLoading}
+                        disabled={summaryStore.submitState.isLoading}
                       />
                     );
                   }
@@ -213,7 +214,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
         <DetailPanelContent className="p-4">
           <Observer>
             {() => {
-              if (readonly && !store.hasSummaryData) {
+              if (readonly && !summaryStore.hasSummaryData) {
                 return (
                   <div className="py-8 text-center bg-muted/30 rounded-lg border border-dashed border-strong/50">
                     <p className="text-sm text-tertiary">Obstetric summary not added yet</p>
@@ -224,7 +225,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                 <div className="flex gap-6">
                   <TextFormField
                     label={t("fields.gravida.label")}
-                    field={store.gravida}
+                    field={summaryStore.gravida}
                     placeholder={t("fields.gravida.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -232,14 +233,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
 
                   <TextFormField
                     label={t("fields.para.label")}
-                    field={store.para}
+                    field={summaryStore.para}
                     placeholder={t("fields.para.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -247,14 +248,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
 
                   <TextFormField
                     label="Ectopic"
-                    field={store.totalEctopic}
+                    field={summaryStore.totalEctopic}
                     placeholder={t("fields.para.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -262,14 +263,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
 
                   <TextFormField
                     label={t("fields.miscarriages.label")}
-                    field={store.totalMiscarriages}
+                    field={summaryStore.totalMiscarriages}
                     placeholder={t("fields.miscarriages.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -277,14 +278,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
 
                   <TextFormField
                     label={t("fields.abortions.label")}
-                    field={store.totalAbortions}
+                    field={summaryStore.totalAbortions}
                     placeholder={t("fields.abortions.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -292,14 +293,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
 
                   <TextFormField
                     label={t("fields.living_children.label")}
-                    field={store.totalLivingChildren}
+                    field={summaryStore.totalLivingChildren}
                     placeholder={t("fields.living_children.placeholder")}
                     className="col-span-1"
                     inputFormatters={[
@@ -307,8 +308,8 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       lengthLimitingFormatter(3)
                     ]}
                     disabled={
-                      (store.hasSummaryData && !store.isEditingSummary) ||
-                      store.submitState.isLoading
+                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
+                      summaryStore.submitState.isLoading
                     }
                   />
                 </div>

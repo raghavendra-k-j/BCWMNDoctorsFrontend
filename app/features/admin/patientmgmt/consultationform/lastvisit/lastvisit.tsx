@@ -122,7 +122,7 @@ export default function LastVisitStatus({
 
   // Fallback text if API returns null
   const safe = (val: string | null | undefined) =>
-    val && val.trim() !== "" ? val : "No data available";
+    val && val.trim() !== "" ? val : "-";
 
   return (
     <div className={className}>
@@ -311,7 +311,7 @@ function VisitItem({
             <Button
               type="button"
               onClick={() => toggleSection(sectionKey)}
-              className="text-purple-600 hover:text-purple-800 flex-shrink-0"
+              className="bg-blue-500 hover:bg-blue-600 text-white h-6 w-8 p-0"
             >
               <MoreHorizontal className="h-4 w-4" />
             </Button>

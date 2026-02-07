@@ -3,6 +3,7 @@ import { FieldState } from "@/ui/forms/field-state";
 import { makeAutoObservable } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import { composeRules } from "@/core/validation/validator";
+import dayjs from "dayjs";
 import {
     buildVisitNumberValidator,
     buildVisitTypeValidator,
@@ -44,7 +45,7 @@ export class VisitFormStore {
 
         // Initialize with current date and time
         const now = new Date();
-        const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+        const currentTime = dayjs(now).format("hh:mm A"); // HH:MM AM/PM format
 
         this.visitDate = this.form.field<Date | null>("visitDate", now, {
             // Optional field, no validator needed
@@ -115,6 +116,14 @@ export class VisitFormStore {
 
     populate(consultation: ConsultationRecord) {
         this.visitNumber.set(consultation.visitId?.toString() || "");
+
+        // Populate Date and Time from consultation record
+        if (consultation.visitDate) {
+            const vDate = new Date(consultation.visitDate);
+            this.visitDate.set(vDate);
+            this.visitTime.set(dayjs(vDate).format("hh:mm A"));
+        }
+
         this.visitType.set(consultation.visitCategory || "");
         this.seenBy.set(consultation.doctorName || "");
         this.chiefComplaints.set(consultation.complaints || "");
@@ -132,6 +141,12 @@ export class VisitFormStore {
 
     reset() {
         this.visitNumber.set("");
+
+        // Reset to current time
+        const now = new Date();
+        this.visitDate.set(now);
+        this.visitTime.set(dayjs(now).format("hh:mm A"));
+
         this.visitType.set("");
         this.seenBy.set(this.sessionStore.adminUser.fullName);
         this.chiefComplaints.set("");

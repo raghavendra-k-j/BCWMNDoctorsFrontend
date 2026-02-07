@@ -106,7 +106,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                         </div>
 
                         {/* Footer - Pagination */}
-                        <div className="border-t border-gray-200 px-3 py-2 flex items-center justify-between bg-gray-50">
+                        {/* <div className="border-t border-gray-200 px-3 py-2 flex items-center justify-between bg-gray-50">
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -117,8 +117,8 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                             >
                                 <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                                 Previous
-                            </Button>
-                            {/* <div className="text-xs text-gray-700 font-medium">
+                            </Button> */}
+                        {/* <div className="text-xs text-gray-700 font-medium">
                                 {diagnosesGroupedByVisit.length > 0 ? (
                                     <>
                                         Visit {diagnosesGroupedByVisit[currentVisitIndex]?.visitNum || 1} of {diagnosesGroupedByVisit.length}
@@ -127,7 +127,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                     'No visits'
                                 )}
                             </div> */}
-                            <Button
+                        {/* <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
@@ -137,11 +137,11 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                             >
                                 Next
                                 <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                            </Button>
-                        </div>
+                            </Button> */}
+                        {/* </div> */}
                     </>
                 )}
-            </div>
+            </div >
         </>
     );
 }

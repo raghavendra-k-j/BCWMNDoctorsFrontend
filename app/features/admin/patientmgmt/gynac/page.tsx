@@ -6,13 +6,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { VisitListContext, useVisitListStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
+import { useAppStore } from "@/features/app-shell/context";
 import { Header } from "./header";
 import { VisitListStore, type VisitItem } from "./store";
 import { VisitTable } from "./visit-table";
 import GynacAdd from "./gynaecological-visit-form/components/add-gynac";
 import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
-import { facilityConfig } from "@/core/config/facility-config";
-import dayjs from "dayjs";
 import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
@@ -21,10 +20,11 @@ export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
   const navigate = useNavigate();
   const sessionStore = useSessionStore();
+  const appStore = useAppStore();
 
 
   if (!storeRef.current) {
-    storeRef.current = new VisitListStore({ navigate, sessionStore });
+    storeRef.current = new VisitListStore({ navigate, sessionStore, appStore });
   }
 
   return (

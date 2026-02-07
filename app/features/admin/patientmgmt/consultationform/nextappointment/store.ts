@@ -1,11 +1,10 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { FieldState } from "@/ui/forms/field-state";
-import { makeAutoObservable, reaction } from "mobx";
+import { makeAutoObservable, reaction, runInAction } from "mobx";
 import { composeRules } from "@/core/validation/validator";
-import {
-    buildFollowUpDateValidator,
-} from "@/domain/validation/consultform-validation";
+import * as GynacValidators from "@/domain/validation/gynac-validations";
 import type { ConsultationRecord } from "../model";
+import dayjs from "dayjs";
 
 export class NextAppointmentStore {
     followUpDate!: FieldState<Date | null>;
@@ -14,38 +13,41 @@ export class NextAppointmentStore {
     nextVisitMode!: FieldState<string>;
     instructionsForNextVisit!: FieldState<string>;
 
-    constructor(private form: FieldsController) {
+    constructor(
+        private form: FieldsController,
+        private getVisitDate: () => Date | null
+    ) {
         makeAutoObservable(this);
         this.initFields();
         this.setupReactions();
     }
 
     private initFields() {
-        this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
-            validator: buildFollowUpDateValidator({ label: "Follow-up Date", mode: "add" })
-        });
-
         this.followUpType = this.form.field<string>("followUpType", "", {
             validator: composeRules<string>([])
         });
 
-        this.followUpValue = this.form.field<string>("followUpValue", "", {
-            validator: composeRules<string>([
-                (value) => {
-                    if (this.followUpType.value !== "date" && this.followUpType.value !== "no_followup" && value && isNaN(Number(value))) {
-                        return "Must be a number";
-                    }
-                    return null;
-                }
-            ])
+        this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
+            validator: GynacValidators.buildFollowUpDateValidator({
+                label: "Follow-up Date",
+                getVisitDate: this.getVisitDate,
+                isRequired: () => this.followUpType.value === "date"
+            })
         });
 
-        this.nextVisitMode = this.form.field<string>("nextVisitMode", "in_person", {
+        this.followUpValue = this.form.field<string>("followUpValue", "", {
+            validator: GynacValidators.buildNumberOfDaysValidator({
+                label: "Number of Days/Weeks",
+                isRequired: () => this.followUpType.value === "days" || this.followUpType.value === "weeks"
+            })
+        });
+
+        this.nextVisitMode = this.form.field<string>("nextVisitMode", "", {
             validator: composeRules<string>([])
         });
 
         this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "", {
-            validator: composeRules<string>([])
+            validator: GynacValidators.buildInstructionsValidator({ label: "Instructions for Next Visit" })
         });
     }
 
@@ -60,9 +62,10 @@ export class NextAppointmentStore {
 
     public updateValidators(mode: "view" | "add" | "edit") {
         this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
-            validator: buildFollowUpDateValidator({
+            validator: GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
-                mode: mode
+                getVisitDate: this.getVisitDate,
+                isRequired: () => this.followUpType.value === "date"
             })
         });
     }
@@ -70,6 +73,7 @@ export class NextAppointmentStore {
     private calculateFollowUpDate() {
         const type = this.followUpType.value;
         const valueStr = this.followUpValue.value;
+        const visitDate = this.getVisitDate();
 
         if (type === "date") {
             // Manual mode, do nothing
@@ -77,27 +81,43 @@ export class NextAppointmentStore {
         }
 
         if (type === "no_followup") {
-            this.followUpDate.set(null);
-            this.followUpValue.set("");
+            runInAction(() => {
+                this.followUpDate.set(null);
+                this.followUpValue.set("");
+            });
             return;
         }
 
+        if (!visitDate) return;
+
         if (!valueStr || isNaN(Number(valueStr))) {
             // Invalid input, clear date
-            this.followUpDate.set(null);
+            runInAction(() => {
+                this.followUpDate.set(null);
+            });
             return;
         }
 
         const value = parseInt(valueStr, 10);
-        const date = new Date();
 
-        if (type === "days") {
-            date.setDate(date.getDate() + value);
-        } else if (type === "weeks") {
-            date.setDate(date.getDate() + (value * 7));
+        if (value > 0) {
+            let date: dayjs.Dayjs;
+            if (type === "days") {
+                date = dayjs(visitDate).add(value, 'day');
+            } else if (type === "weeks") {
+                date = dayjs(visitDate).add(value, 'week');
+            } else {
+                return;
+            }
+
+            runInAction(() => {
+                this.followUpDate.set(date.toDate());
+            });
+        } else {
+            runInAction(() => {
+                this.followUpDate.set(null);
+            });
         }
-
-        this.followUpDate.set(date);
     }
 
     populate(consultation: ConsultationRecord) {
@@ -116,7 +136,7 @@ export class NextAppointmentStore {
         }
 
         this.followUpValue.set("");
-        this.nextVisitMode.set("in_person");
+        this.nextVisitMode.set("");
         this.instructionsForNextVisit.set("");
     }
 
@@ -124,7 +144,7 @@ export class NextAppointmentStore {
         this.followUpDate.set(null);
         this.followUpType.set("");
         this.followUpValue.set("");
-        this.nextVisitMode.set("in_person");
+        this.nextVisitMode.set("");
         this.instructionsForNextVisit.set("");
     }
 }

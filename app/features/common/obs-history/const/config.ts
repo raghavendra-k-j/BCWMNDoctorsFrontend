@@ -55,7 +55,7 @@ export const PREGNANCY_COMPLICATIONS = [
   "Preterm Labor",
   "Postpartum Hemorrhage",
   "Eclampsia",
- "anemia",
+  "anemia",
   "Molar Pregnancy",
   "Multiple Pregnancy Complications",
 

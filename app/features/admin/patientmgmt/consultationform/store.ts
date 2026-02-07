@@ -87,7 +87,7 @@ export class ConsultationFormStore {
   prescriptionModalSaveState: DataState<void> = DataState.init();
 
   // Data
-  consultations: ConsultationRecord[] = [];
+  // consultations: ConsultationRecord[] = []; // Converted to computed
   allConsultations: ConsultationRecord[] = [];
   currentPatientId: string | null = null;
   currentAppointmentId: number | null = null;
@@ -96,7 +96,7 @@ export class ConsultationFormStore {
   // Pagination
   currentPage = 1;
   pageSize = 10;
-  totalItems = 0;
+  // totalItems = 0; // Converted to computed
 
   // UI State
   mode: FormMode = "view";
@@ -145,6 +145,75 @@ export class ConsultationFormStore {
   fromDate: string = "";
   toDate: string = "";
 
+  changeSearchQuery(query: string) {
+    this.searchQuery = query;
+    this.currentPage = 1;
+  }
+
+  setStatusFilters(status: string[]) {
+    this.statusFilters = status;
+    this.currentPage = 1;
+  }
+
+  setDateFilters(from: string, to: string) {
+    this.fromDate = from;
+    this.toDate = to;
+    this.currentPage = 1;
+  }
+
+  changePage(page: number) {
+    this.currentPage = page;
+  }
+
+  changePageSize(size: number) {
+    this.pageSize = size;
+    this.currentPage = 1;
+  }
+
+  get filteredConsultations() {
+    let result = this.allConsultations;
+
+    // Search
+    if (this.searchQuery) {
+      const lower = this.searchQuery.toLowerCase();
+      result = result.filter(c =>
+        (c.visitCategory && c.visitCategory.toLowerCase().includes(lower)) ||
+        (c.complaints && c.complaints.toLowerCase().includes(lower)) ||
+        (String(c.visitId).includes(lower))
+      );
+    }
+
+    // Date Filter
+    if (this.fromDate || this.toDate) {
+      result = result.filter(c => {
+        if (!c.visitDate) return false;
+        const vDate = dayjs(c.visitDate);
+        if (this.fromDate && vDate.isBefore(dayjs(this.fromDate), 'day')) return false;
+        if (this.toDate && vDate.isAfter(dayjs(this.toDate), 'day')) return false;
+        return true;
+      });
+    }
+
+    // Status Filter
+    if (this.statusFilters.length > 0) {
+      result = result.filter(c =>
+        c.visitCategory && this.statusFilters.includes(c.visitCategory)
+      );
+    }
+
+    return result;
+  }
+
+  get consultations() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    return this.filteredConsultations.slice(start, end);
+  }
+
+  get totalItems() {
+    return this.filteredConsultations.length;
+  }
+
   constructor(sessionStore: SessionStore) {
     this.sessionStore = sessionStore;
     makeAutoObservable(this, {
@@ -161,7 +230,7 @@ export class ConsultationFormStore {
     });
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
-    this.nextAppointment = new NextAppointmentStore(this.form);
+    this.nextAppointment = new NextAppointmentStore(this.form, () => this.visitForm.visitDate.value);
 
     this.initFields();
     this.initializePrescriptionModalFields();
@@ -353,8 +422,8 @@ export class ConsultationFormStore {
 
     runInAction(() => {
       this.allConsultations = result.data!;
-      this.consultations = [...this.allConsultations];
-      this.totalItems = this.consultations.length;
+      // this.consultations = [...this.allConsultations]; // Computed
+      // this.totalItems = this.consultations.length; // Computed
       this.loadState = DataState.data(undefined);
     });
     logger.info("Consultations loaded:", result.data.length, "records");
@@ -496,8 +565,21 @@ export class ConsultationFormStore {
   validatePrescriptionModalForm(): boolean {
     const isFormValid = this.prescriptionForm.validateForm();
     if (!isFormValid) {
-      logger.error("Prescription form validation failed");
-      toast.error("Please fix validation errors before saving");
+      const errors = this.prescriptionForm.getErrors();
+      const errorMessages = Object.values(errors);
+
+      logger.error("Prescription form validation failed", errors);
+
+      if (errorMessages.length > 0) {
+        // Display the first few errors to avoid flooding the toast
+        const displayMsg = errorMessages.length > 1
+          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
+          : errorMessages[0];
+
+        toast.error(`Validation Failed: ${displayMsg}`);
+      } else {
+        toast.error("Please fix validation errors before saving");
+      }
       return false;
     }
     return true;
@@ -799,42 +881,29 @@ export class ConsultationFormStore {
   validateForm(): boolean {
     const isFormValid = this.form.validateForm();
     if (!isFormValid) {
-      logger.error("Form validation failed");
-      toast.error("Please fix validation errors before saving");
+      const errors = this.form.getErrors();
+      const errorMessages = Object.values(errors);
+
+      logger.error("Form validation failed", errors);
+
+      if (errorMessages.length > 0) {
+        // Display the first few errors to avoid flooding the toast
+        const displayMsg = errorMessages.length > 1
+          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
+          : errorMessages[0];
+
+        toast.error(`Validation Failed: ${displayMsg}`);
+      } else {
+        toast.error("Please fix validation errors before saving");
+      }
+
       return false;
     }
     return true;
   }
 
   // ============ SEARCH & FILTER ============
-
-  changeSearchQuery(query: string) {
-    this.searchQuery = query;
-    this.filterConsultations();
-  }
-
-  setStatusFilters(values: string[]) {
-    this.statusFilters = values;
-  }
-
-  setDateFilters(from: string, to: string) {
-    this.fromDate = from;
-    this.toDate = to;
-  }
-
-  private filterConsultations() {
-    if (!this.searchQuery.trim()) {
-      this.consultations = [...this.allConsultations];
-    } else {
-      const lowerQuery = this.searchQuery.toLowerCase();
-      this.consultations = this.allConsultations.filter(consultation =>
-        consultation.doctorId.toString().toLowerCase().includes(lowerQuery) ||
-        consultation.visitCategory.toLowerCase().includes(lowerQuery)
-      );
-    }
-    this.totalItems = this.consultations.length;
-    this.currentPage = 1;
-  }
+  // Methods moved to top and converted to computed properties
 
   // ============ DATA OPERATIONS ============
 
@@ -963,7 +1032,15 @@ export class ConsultationFormStore {
         medIntakeTiming: p.medIntakeTiming.value.trim(),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim()
+        instructions: p.instructions.value.trim(),
+        visitType: "Anc",
+
+        //     medName: p.medicineName.value,
+        // dose: p.dose.value,
+        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
+        // frequency: p.frequency.value,
+        // duration: p.duration.value,
+        // instructions: p.instructions.value,
       }));
 
     // Only include investigations if there's actual content
@@ -1031,8 +1108,8 @@ export class ConsultationFormStore {
     runInAction(() => {
       // Add to lists
       this.allConsultations.unshift(savedConsultation);
-      this.consultations.unshift(savedConsultation);
-      this.totalItems = this.consultations.length;
+      // this.consultations.unshift(savedConsultation); // Computed
+      // this.totalItems = this.consultations.length; // Computed
 
       this.submitState = DataState.data(undefined);
     });
@@ -1073,7 +1150,15 @@ export class ConsultationFormStore {
         medIntakeTiming: p.medIntakeTiming.value.trim(),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim()
+        instructions: p.instructions.value.trim(),
+        visitType: "Anc",
+
+        //       medName: p.medicineName.value,
+        // dose: p.dose.value,
+        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
+        // frequency: p.frequency.value,
+        // duration: p.duration.value,
+        // instructions: p.instructions.value,
       }));
 
     // Only include investigations if there's actual content
@@ -1151,13 +1236,13 @@ export class ConsultationFormStore {
         this.allConsultations[allIndex] = updatedConsultation;
       }
 
-      // Update in filtered consultations array
-      const consultIndex = this.consultations.findIndex(
-        c => c.visitHistoryId === updatedConsultation.visitHistoryId
-      );
-      if (consultIndex !== -1) {
-        this.consultations[consultIndex] = updatedConsultation;
-      }
+      // Update in filtered consultations array - Validated: Computed property will handle this automatically
+      // const consultIndex = this.consultations.findIndex(
+      //   c => c.visitHistoryId === updatedConsultation.visitHistoryId
+      // );
+      // if (consultIndex !== -1) {
+      //   this.consultations[consultIndex] = updatedConsultation;
+      // }
 
       this.submitState = DataState.data(undefined);
 
@@ -1175,19 +1260,5 @@ export class ConsultationFormStore {
   }
 
   // ============ PAGINATION ============
-
-  changePage(page: number) {
-    this.currentPage = page;
-    if (this.currentPatientId) {
-      this.loadConsultations(this.currentPatientId);
-    }
-  }
-
-  changePageSize(size: number) {
-    this.pageSize = size;
-    this.currentPage = 1;
-    if (this.currentPatientId) {
-      this.loadConsultations(this.currentPatientId);
-    }
-  }
+  // Methods moved to top
 }

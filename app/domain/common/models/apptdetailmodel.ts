@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const AppointmentDetailsSchema = z.object({
-  appointmentId: z.number().nullable().optional(),
-  patientId: z.number().nullable().optional(),
+  appointmentId: z.union([z.string(), z.number()]).nullable().optional(),
+  patientId: z.string().nullable().optional(),
   aptDate: z.string().nullable().optional(),
   startTime: z.string().nullable().optional(),
   consultationType: z.string().nullable().optional(),

@@ -4,7 +4,7 @@ import { Edit, Trash2, Eye } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
-import { useObstetricHistoryStore } from "./context";
+import { useObstetricHistoryStore } from "../context";
 import type { ObstetricHistoryRow } from "./store";
 
 interface UseObstetricHistoryColumnsProps {
@@ -229,26 +229,56 @@ export function useObstetricHistoryColumns({
               {
                 label: t("table.actions.view"),
                 icon: Eye,
-                onClick: () => {
-                  const idx = store.ObstetricHistory.findIndex(
-                    (r) =>
-                      (r.pregnancyNo?.value ?? "") ===
-                      (row.pregnancyNo?.value ?? "")
-                  );
-                  onView(idx >= 0 ? idx : -1, row);
+                onClick: async () => {
+                  try {
+                    // Refresh data from API as requested
+                    if (store.patientId) {
+                      await store.loadObstetricHistory(store.patientId);
+                    }
+
+                    const idx = store.ObstetricHistory.findIndex(
+                      (r) =>
+                        (r.pregnancyNo?.value ?? "") ===
+                        (row.pregnancyNo?.value ?? "")
+                    );
+                    onView(idx >= 0 ? idx : -1, row);
+                  } catch (error) {
+                    // Fallback to existing view if fetch fails
+                    const idx = store.ObstetricHistory.findIndex(
+                      (r) =>
+                        (r.pregnancyNo?.value ?? "") ===
+                        (row.pregnancyNo?.value ?? "")
+                    );
+                    onView(idx >= 0 ? idx : -1, row);
+                  }
                 }
               },
               ...(!readonly ? [
                 {
                   label: t("table.actions.edit"),
                   icon: Edit,
-                  onClick: () => {
-                    const idx = store.ObstetricHistory.findIndex(
-                      (r) =>
-                        (r.pregnancyNo?.value ?? "") ===
-                        (row.pregnancyNo?.value ?? "")
-                    );
-                    onEdit(idx >= 0 ? idx : -1, row);
+                  onClick: async () => {
+                    try {
+                      // Refresh data from API as requested
+                      if (store.patientId) {
+                        await store.loadObstetricHistory(store.patientId);
+                      }
+
+                      const idx = store.ObstetricHistory.findIndex(
+                        (r) =>
+                          (r.pregnancyNo?.value ?? "") ===
+                          (row.pregnancyNo?.value ?? "")
+                      );
+                      onEdit(idx >= 0 ? idx : -1, row);
+                    } catch (error) {
+                      // Fallback
+                      const idx = store.ObstetricHistory.findIndex(
+                        (r) =>
+                          (r.pregnancyNo?.value ?? "") ===
+                          (row.pregnancyNo?.value ?? "")
+                      );
+                      onEdit(idx >= 0 ? idx : -1, row);
+                    }
                   }
                 },
               ] : [])

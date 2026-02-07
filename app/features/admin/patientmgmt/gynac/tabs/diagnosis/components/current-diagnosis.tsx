@@ -1,7 +1,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { Plus, Eraser, Trash2, Eye } from "lucide-react";
+import { Plus, Eraser, Trash2, Eye, Stethoscope } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -11,8 +11,6 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
-import { SearchInput } from "@/ui/components/search-input/search-input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import { DiagnosisService } from "../../../api/services/diagnosis-service";
 import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
@@ -165,25 +163,38 @@ export function CurrentDiagnosis() {
 
                 return (
                     <>
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="w-1 h-6 bg-primary rounded-full" />
-                                <Plus className="w-3.5 h-3.5 text-blue-700 stroke-[3px]" />
-                                <h3 className="text-sm font-bold text-gray-700 uppercase">
-                                    {t("management.diagnosis.new_capture", "New Diagnoses Capture")}
-                                    <span className="ml-2 text-gray-500">({store.diagnosisRows.length})</span>
-                                </h3>
+                        <div className="flex items-center justify-between py-2">
+                            <div className="flex items-center gap-3">
+                                <div className="w-1.5 h-8 bg-blue-600 rounded-full shadow-[0px_0px_8px_rgba(37,99,235,0.4)]" />
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-2">
+                                        <div className="p-1 bg-blue-100 rounded-lg">
+                                            <Stethoscope className="w-3.5 h-3.5 text-blue-600" />
+                                        </div>
+                                        <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
+                                            {t("management.diagnosis.new_capture", "New Diagnoses Capture")}
+                                        </h3>
+                                        <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-full border border-blue-100">
+                                            {store.diagnosisRows.length}
+                                        </span>
+                                    </div>
+                                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">
+                                        Entry Panel for Current Diagnosis
+                                    </span>
+                                </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="sm"
-                                    onClick={() => store.clearAllDiagnoses()}
-                                >
-                                    <Eraser className="w-4 h-4 mr-1" />
-                                    {t("common.clear_all", "Clear All")}
-                                </Button>
+                                {store.diagnosisRows.length > 0 && (
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        onClick={() => store.clearAllDiagnoses()}
+                                    >
+                                        <Eraser className="w-4 h-4 mr-1" />
+                                        {t("common.clear_all", "Clear All")}
+                                    </Button>
+                                )}
                                 <CreateButton
                                     type="button"
                                     size="sm"
