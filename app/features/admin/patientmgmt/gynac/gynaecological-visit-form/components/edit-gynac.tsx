@@ -24,6 +24,7 @@ import {
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
 import { ExaminationSection } from '../../tabs/examination-section'
+import { useActiveMeetingStore } from '../../../active-meeting/context'
 interface AncEditPageProps {
   onBack: () => void
   editData: VisitItem
@@ -39,7 +40,7 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   // Re-initialize store if visitId changes (handle route change without unmount)
   // Or if it's the first render
   if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
-    storeRef.current = new GynacAddStore(sessionStore)
+    storeRef.current = new GynacAddStore(sessionStore, useActiveMeetingStore())
     lastVisitIdRef.current = visitId;
   }
 

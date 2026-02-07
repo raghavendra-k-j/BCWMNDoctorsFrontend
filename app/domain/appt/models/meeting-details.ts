@@ -62,6 +62,7 @@ export function parseMeetingToken(json: JsonObject) {
 export const ActiveMeetingInfoSchema = z.object({
     apptId: z.coerce.string(),
     apptMeetingId: z.string(),
+    patientId: z.coerce.string(),
 });
 
 export type ActiveMeetingInfo = z.infer<typeof ActiveMeetingInfoSchema>;

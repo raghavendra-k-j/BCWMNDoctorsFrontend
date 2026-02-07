@@ -41,6 +41,8 @@ import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
+import { ActiveMeetingView } from "../active-meeting/view";
+import { useActiveMeetingStore } from "../active-meeting/context";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -116,6 +118,7 @@ export function AddEditHeader({
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
   const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
+  const activeMeetingStore = useActiveMeetingStore();
 
   // Handler to save Past History data to gynac store
   const handleSavePastHistory = (data: MedicalHistoryDataPayload[]) => {
@@ -152,6 +155,8 @@ export function AddEditHeader({
           {/* Reusing the VisitDetailsDisplay component defined above for consistent styling */}
           <AdminPageCrumbSeparator />
           <VisitDetailsDisplay />
+          <div className="w-2"></div>
+          <ActiveMeetingView />
         </AdminTitleGroup>
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
@@ -187,10 +192,20 @@ export function AddEditHeader({
               <Activity className="w-4 h-4 text-rose-500" />
               {t("tabs.medical.history")}
             </SquareTabTrigger>
-            <SquareTabTrigger value="examination">
-              <Stethoscope className="w-4 h-4 text-teal-500" />
-              {t("tabs.examination")}
-            </SquareTabTrigger>
+            <Observer>
+              {() => {
+                const isOnline = activeMeetingStore.optApptDetails?.consultationMode.isOnline;
+                if (activeMeetingStore.optApptDetails && isOnline) {
+                  return null;
+                }
+                return (
+                  <SquareTabTrigger value="examination">
+                    <Stethoscope className="w-4 h-4 text-teal-500" />
+                    {t("tabs.examination")}
+                  </SquareTabTrigger>
+                );
+              }}
+            </Observer>
 
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />

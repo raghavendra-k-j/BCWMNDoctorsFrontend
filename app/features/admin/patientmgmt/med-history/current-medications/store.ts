@@ -273,7 +273,7 @@ export class CurrentMedicationsStore {
             // ✅ Verify what actually got loaded
             logger.info("[CurrentMedicationsStore] After loadPrescriptions, store contains:");
             this.prescriptionStore.prescriptionsList.forEach((p, idx) => {
-                logger.info(`  [${idx}] id: ${p.id}, medName: ${p.medName}`);
+                // logger.info(`  [${idx}] id: ${p.id}, medName: ${p.medName}`);
             });
             
             logger.info("[CurrentMedicationsStore] LOADING COMPLETE");

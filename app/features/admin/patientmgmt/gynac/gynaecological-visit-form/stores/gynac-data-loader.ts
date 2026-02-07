@@ -4,6 +4,8 @@ import { DataState } from "@/ui/utils/data-state";
 import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
+import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
+import { logger } from "@/core/utils/logger";
 export class GynacDataLoader {
     constructor(private store: GynacAddStore) { }
     async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {

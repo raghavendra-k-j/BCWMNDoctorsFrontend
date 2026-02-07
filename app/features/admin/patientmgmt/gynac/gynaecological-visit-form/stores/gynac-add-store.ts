@@ -1,30 +1,35 @@
 
-import { makeObservable, observable, runInAction, computed, action, reaction } from "mobx";
-import type { VisitItem } from "../../store";
-import { GynacService } from "../../api/services/services";
-import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
-import { toast } from "sonner";
 import type { SessionStore } from "@/features/session/store";
-import { PrescriptionStore } from "../../presciption/prescription-store";
-import { AppointmentDetailsStore } from "../../apptdetails/store";
-import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
-import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
-import { GynacDataLoader } from "./gynac-data-loader";
-import { GynacBranchStore } from "./gynac-branch-store";
-import { GynacFormStore } from "./gynac-form-store";
-import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
+import { DataState } from "@/ui/utils/data-state";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
+import { toast } from "sonner";
+import type { ActiveMeetingStore } from "../../../active-meeting/store";
+import type { ConfirmedActiveAppointment } from "../../../active-meeting/types";
+import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
+import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
 import type { GynaecologyReq } from "../../api/models/gynaecology-req";
-import type { PrescriptionReq } from "../../api/models/prescription-req";
 import type { InvestigationReq } from "../../api/models/investigation-req";
-import type { DiagnosisReq } from "../../api/models/diagnosis-req";
-import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { MedicalHistoryData } from "../../api/models/medical-history-data";
+import type { PrescriptionReq } from "../../api/models/prescription-req";
+import { GynacService } from "../../api/services/services";
+import { AppointmentDetailsStore } from "../../apptdetails/store";
+import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
+import { PrescriptionStore } from "../../presciption/prescription-store";
+import type { VisitItem } from "../../store";
+import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
+import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
+import { GynacBranchStore } from "./gynac-branch-store";
+import { GynacDataLoader } from "./gynac-data-loader";
+import { GynacFormStore } from "./gynac-form-store";
+import { logger } from "@/core/utils/logger";
 
 export type { DiagnosisRow };
 
 export class GynacAddStore {
+
+  activeMeetingStore: ActiveMeetingStore;
   sessionStore: SessionStore;
 
   //region Sub-stores
@@ -51,10 +56,14 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+
+  // Confirmed active appointment (set by wrapper component)
+  confirmedActiveAppointment: ConfirmedActiveAppointment | null = null;
   //endregion
 
-  constructor(sessionStore: SessionStore) {
+  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore) {
     this.sessionStore = sessionStore;
+    this.activeMeetingStore = activeMeetingStore;
     this.prescriptionStore = new PrescriptionStore();
     this.appointmentDetailsStore = new AppointmentDetailsStore();
     this.branchStore = new GynacBranchStore();
@@ -78,7 +87,11 @@ export class GynacAddStore {
       isSubmitting: observable,
       submit: action,
       resetForm: action,
-      loadBranchOptions: action
+      loadBranchOptions: action,
+      // Active appointment
+      confirmedActiveAppointment: observable.ref,
+      setConfirmedActiveAppointment: action,
+      confirmedApptId: computed,
     });
 
     this.setupChangeTracking();
@@ -242,6 +255,19 @@ export class GynacAddStore {
     this.currentMedicationsList = [];
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
+
+  //region Active Appointment
+  setConfirmedActiveAppointment(data: ConfirmedActiveAppointment | null) {
+    debugger;
+    logger.debug("Updating confirmed appoinment", data);
+    this.confirmedActiveAppointment = data;
+  }
+
+  get confirmedApptId(): string | null {
+    logger.debug("Confirmed appoinment id", this.confirmedActiveAppointment?.activeMeetingInfo.apptId);
+    return this.confirmedActiveAppointment?.activeMeetingInfo.apptId ?? null;
+  }
+  //endregion
   //endregion
 
   //region Payload Proxies (for sub-stores or logic)

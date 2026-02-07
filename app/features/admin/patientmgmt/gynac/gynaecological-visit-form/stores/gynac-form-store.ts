@@ -383,7 +383,7 @@ export class GynacFormStore {
 
     //region Payload Builders
     getUpsertPayload() {
-        return {
+        const payload = {
             visitHeaderReq: this.getVisitHeaderPayload(),
             gynaecologyReq: this.getGynaecologyPayload(),
             examinationReq: this.getExaminationPayload(),
@@ -393,6 +393,16 @@ export class GynacFormStore {
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
             medicalHistoryDataList: this.parentStore.medicalHistoryDataListPayload
         };
+
+        // Add apptId if a confirmed active appointment exists
+        if (this.parentStore.confirmedActiveAppointment) {
+            return {
+                ...payload,
+                apptId: this.parentStore.confirmedActiveAppointment.activeMeetingInfo.apptId
+            };
+        }
+
+        return payload;
     }
 
     private getVisitHeaderPayload() {
@@ -422,6 +432,7 @@ export class GynacFormStore {
             visitHeaderId: this.parentStore.visitHeaderId || null,
             branchId: branchId,
             patientId: this.parentStore.currentPatientId,
+            appointmentId: this.parentStore.confirmedActiveAppointment?.activeMeetingInfo.apptId || null,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
             visitType: "Gyane",

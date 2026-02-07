@@ -15,6 +15,8 @@ import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
 import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { ActiveMeetingProvider } from "../active-meeting/context";
+import { ActiveMeetingLayout } from "../active-meeting/layout";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -29,7 +31,7 @@ export default function DoctorAncListPage() {
 
   return (
     <VisitListContext.Provider value={storeRef.current}>
-      <PageInner />
+        <PageInner />
     </VisitListContext.Provider>
   );
 }

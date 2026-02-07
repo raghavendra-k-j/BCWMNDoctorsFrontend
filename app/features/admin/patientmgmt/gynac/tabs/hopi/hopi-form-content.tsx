@@ -1,45 +1,55 @@
-import React from "react";
-import { Observer } from "mobx-react-lite";
-import { usegyaneStore } from "../../gynaecological-visit-form/context";
+import {
+    BowelsStatus,
+    CervicalScreeningResult,
+    CervicalScreeningType,
+    ConsultationMode,
+    Contraception,
+    MenstrualFlow,
+    MenstrualPattern,
+    MenstrualStatus,
+    MicturitionStatus,
+    PainDuration,
+    RecentWeightChange,
+    VisitCategory,
+    YesNo
+} from "@/domain/common/models/gyanerecord";
 import {
     FormCard,
     FormCardSection,
-    FormSectionHeader,
-    FormSectionTitle,
     FormSectionContent,
-    FormSectionSeparator
+    FormSectionHeader,
+    FormSectionSeparator,
+    FormSectionTitle
 } from "@/features/shared/components/card/form-card";
+import { gynecologyNamespace } from "@/i18n/namespaces";
+import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
+import { DateFormField } from "@/ui/components/date-field/date-form-field";
+import { RadioField } from "@/ui/components/radio-field";
+import { RadioGroup } from "@/ui/components/radio/radio-group";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { RadioGroup } from "@/ui/components/radio/radio-group";
-import { RadioField } from "@/ui/components/radio-field";
-import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
-import {
-    YesNo,
-    ConsultationMode,
-    Contraception,
-    MenstrualStatus,
-    MenstrualPattern,
-    MenstrualFlow,
-    MicturitionStatus,
-    BowelsStatus,
-    RecentWeightChange,
-    CervicalScreeningType,
-    CervicalScreeningResult,
-    PainDuration,
-    VisitCategory
-} from "@/domain/common/models/gyanerecord";
-import { LMPFormField } from "./lmp-field";
 import { alphanumericFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
+import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { gynecologyNamespace } from "@/i18n/namespaces";
+import { usegyaneStore } from "../../gynaecological-visit-form/context";
+import { LMPFormField } from "./lmp-field";
+import { useEffect } from "react";
+import { logger } from "@/core/utils/logger";
 // Inner form component without scroll containers
 export function HOPiFormContent() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
     // Transcription logic moved to useGynacTranscription hook logic
+
+    useEffect(() => {
+        const apptDetails = store.activeMeetingStore.optApptDetails;
+        logger.debug("HOPiFormContent", apptDetails);
+        if(apptDetails) {
+            store.formStore.consultationMode.set(apptDetails.consultationMode.value);
+        }
+    }, []);
+
 
 
     return (
@@ -79,16 +89,21 @@ export function HOPiFormContent() {
                             disabled
                         />
 
-                        <SelectFormField
-                            id="input-consultation-mode"
-                            label={t("visit.details.consultation.mode")}
-                            required
-                            className="flex-1 min-w-[200px]"
-                            field={store.formStore.consultationMode}
-                            options={ConsultationMode.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => ConsultationMode.getLabel(value)}
-                        />
+                        <Observer>
+                            {() => (
+                                <SelectFormField
+                                    id="input-consultation-mode"
+                                    label={t("visit.details.consultation.mode")}
+                                    required
+                                    className="flex-1 min-w-[200px]"
+                                    field={store.formStore.consultationMode}
+                                    options={ConsultationMode.getValues()}
+                                    optionValue={(value: string) => value}
+                                    optionLabel={(value: string) => ConsultationMode.getLabel(value)}
+                                    disabled={!!store.activeMeetingStore.optApptDetails}
+                                />
+                            )}
+                        </Observer>
 
                         <TextFormField
                             id="input-seen-by"
