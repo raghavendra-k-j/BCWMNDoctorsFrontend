@@ -1,17 +1,3 @@
-import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
-import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
-import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
-import { ApptBasicInfo } from "@/features/common/apptmgmt/components/appt-basic-info";
-import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
-import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
-import {
-    ApptCancellationSection,
-    ApptSlotExpiredView,
-    ApptTentativeView
-} from "@/features/common/apptmgmt/components/appt-state-views";
-import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
-import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
-import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
@@ -21,24 +7,28 @@ import {
     PatientAppBarTitle,
     PatientPageAppBar
 } from "@/features/shared/components/patient-containers/page-appbar";
-import { PatientCenteredMain, PatientPageContainer, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
+import { PatientPageContainer, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
 import { PatientPageError } from "@/features/shared/components/states/patient-page-error";
 import { PatientPageLoader } from "@/features/shared/components/states/patient-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
-import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "./store";
+import { DataStatus } from "@/ui/utils/data-state";
+import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
+import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
+import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
+import { ApptOverviewCard } from "../components/appt-overview-card";
+import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "../store";
 
-
-//#region Main View
-// Code Review: COMPLETED
-export default function AppointmentDetailsView() {
+//#region Main Page Component
+// This is the patient page component linked to the router
+export function PatientAppointmentDetailsPage() {
     const apptId = useApptId();
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
@@ -51,7 +41,7 @@ export default function AppointmentDetailsView() {
         sessionStore: sessionStore,
         inAppMeetingStore: inAppMeetingStore,
         t: t
-    }), [apptId, navigate, sessionStore, inAppMeetingStore]);
+    }), [apptId, navigate, sessionStore, inAppMeetingStore, t]);
 
     useEffect(() => {
         store.mount();
@@ -68,21 +58,15 @@ export default function AppointmentDetailsView() {
                         switch (state.state) {
                             case DataStatus.INIT:
                             case DataStatus.LOADING:
-                                return (
-                                    <PatientCenteredMain>
-                                        <PatientPageLoader />
-                                    </PatientCenteredMain>
-                                );
+                                return <PatientPageLoader />;
                             case DataStatus.LOADED:
                                 return <MainContentBody />;
                             case DataStatus.ERROR:
                                 return (
-                                    <PatientCenteredMain>
-                                        <PatientPageError
-                                            appError={state.error}
-                                            onRetry={() => store.loadAppointmentDetails()}
-                                        />
-                                    </PatientCenteredMain>
+                                    <PatientPageError
+                                        appError={state.error}
+                                        onRetry={() => store.loadAppointmentDetails()}
+                                    />
                                 );
                             default:
                                 return null;
@@ -95,9 +79,7 @@ export default function AppointmentDetailsView() {
 }
 //#endregion
 
-
 //#region MainContentBody
-// Code Review: COMPLETED
 function MainContentBody() {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
@@ -140,7 +122,7 @@ function MainContentBody() {
                                 reason={apptDetails.reason}
                                 symptoms={apptDetails.symptoms}
                                 t={store.t}
-                                totalAmount={null}
+                                totalAmount={apptDetails.paymentInfo?.totalAmount ?? null}
                             />
                         </div>
 
@@ -163,9 +145,7 @@ function MainContentBody() {
 }
 //#endregion
 
-
 //#region Appointment Details Page Header
-// Code Review: COMPLETED
 function ApptDetailsPageHeader() {
     const store = useApptDetailsStore();
     const navigate = useNavigate();
@@ -188,80 +168,5 @@ function ApptDetailsPageHeader() {
 }
 //#endregion
 
-
-//#region Appt Overview Card
-// Code Review: COMPLETED
-function ApptOverviewCard({ className }: { className?: string }) {
-    const store = useApptDetailsStore();
-    const apptDetails = store.apptDetails;
-    const computedApptStatus = store.computedApptStatus;
-
-    return (
-        <ApptCard className={className}>
-            {/* Status Header */}
-            <ApptStatusHeader
-                status={computedApptStatus}
-                t={store.t}
-            />
-
-            {/* Reservation Expired */}
-            {computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED && (
-                <ApptSlotExpiredView
-                    actor={store.actor}
-                    patientId={apptDetails.patientInfo.patientId}
-                    t={store.t}
-                />
-            )}
-
-            {/* Awaiting Confirmation */}
-            {computedApptStatus === ApptComputedStatus.AWAITING_CONFIRMATION && (
-                <ApptTentativeView
-                    actor={store.actor}
-                    patientId={apptDetails.patientInfo.patientId}
-                    appointmentId={store.apptId}
-                    holdExpiresAt={apptDetails.slotInfo.holdExpiresAt!}
-                    totalAmount={apptDetails.paymentInfo?.totalAmount!}
-                    t={store.t}
-                />
-            )}
-
-            {/* Cancelled */}
-            {computedApptStatus === ApptComputedStatus.CANCELLED && (
-                <ApptCancellationSection
-                    cancellationInfo={apptDetails.cancellationInfo!}
-                    t={store.t}
-                    actor={store.actor}
-                />
-            )}
-
-            {/* Basic Info: Date, Doctor, Patient */}
-            <ApptBasicInfo
-                slotInfo={apptDetails.slotInfo}
-                patientInfo={apptDetails.patientInfo}
-                doctorInfo={apptDetails.doctorInfo}
-                lastRescheduleInfo={apptDetails.lastRescheduleInfo}
-                onViewRescheduleDetails={() => store.setRescheduleDetailsDialogOpen(true)}
-                actor={store.actor}
-            />
-
-            {/* Actions Section */}
-            <div className="border-t border-default">
-                <ApptActionsView
-                    status={apptDetails.status}
-                    actor={store.actor}
-                    doctorId={apptDetails.doctorInfo.doctorId}
-                    patientId={apptDetails.patientInfo.patientId}
-                    meetingDetails={apptDetails.meetingDetails}
-                    consultationMode={apptDetails.consultationMode}
-                    visitId={apptDetails.visitId}
-                    onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
-                    onViewVisit={() => store.viewVisit()}
-                    onReschedule={() => store.setRescheduleDialogOpen(true)}
-                    onCancel={() => store.setCancelDialogOpen(true)}
-                    t={store.t}
-                />
-            </div>
-        </ApptCard>
-    );
-}
-//#endregion
+// Default export for React Router
+export default PatientAppointmentDetailsPage;

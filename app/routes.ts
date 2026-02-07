@@ -35,7 +35,7 @@ const patientApptRoutes = [
   route("appointments", "./features/patient/appointments/page.tsx"),
   route(
     "appointments/:apptId",
-    "./features/patient/appointments/details/view.tsx",
+    "./features/common/apptmgmt/details/pages/patient-details-page.tsx",
   ),
 ];
 

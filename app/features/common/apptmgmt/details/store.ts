@@ -3,7 +3,7 @@ import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory, ApptCompu
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
-import { computeApptComputedPaymentStatus, computeApptComputedStatus } from "@/domain/appt/utils/appt-common-utils";
+import { computeApptComputedPaymentStatus, computeApptComputedStatus, getPaymentStatusCategory } from "@/domain/appt/utils/appt-common-utils";
 import type { InAppMeetingStore } from "@/features/meeting/in-app";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
@@ -11,9 +11,9 @@ import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
+import type { ApptDetailsStoreProps } from "./types";
 
 //#region Context and Hooks
-// Code Review: COMPLETED
 export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
 export function useApptDetailsStore(): ApptDetailsStore {
     const store = useContext(ApptDetailsContext);
@@ -24,29 +24,14 @@ export function useApptDetailsStore(): ApptDetailsStore {
 }
 //#endregion
 
-
-
-//#region Types and Interfaces
-// Code Review: COMPLETED
-type ApptDetailsStoreProps = {
-    navigate: NavigateFunction;
-    apptId: string;
-    sessionStore: SessionStore;
-    inAppMeetingStore: InAppMeetingStore;
-    t: TFunction;
-};
-//#endregion
-
-
 //#region Store
-// Code Review: COMPLETED
 export class ApptDetailsStore {
 
     // Props
     navigate: NavigateFunction;
     apptId: string;
     sessionStore: SessionStore;
-    inAppMeetingStore: InAppMeetingStore;
+    inAppMeetingStore: InAppMeetingStore | null;
     t: TFunction;
 
     // States
@@ -54,7 +39,7 @@ export class ApptDetailsStore {
     private _apptDetails: ApptDetails | null = null;
     private _computedApptStatus: ApptComputedStatus | null = null;
     private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
-    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null; 
+    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null;
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
     isCancellationDetailsDialogOpen: boolean = false;
@@ -80,7 +65,6 @@ export class ApptDetailsStore {
     }
     //#endregion
 
-
     //#region Layout Lifecycle
     mount() {
         if (this.initDataState.isInit) {
@@ -92,9 +76,6 @@ export class ApptDetailsStore {
         // Cleanup if needed
     }
     //#endregion
-
-
-
 
     //#region Cancel and Reschedule Dialogs
     setCancelDialogOpen(isOpen: boolean) {
@@ -138,7 +119,6 @@ export class ApptDetailsStore {
     }
     //#endregion
 
-
     //#region Common Getters and Setters
     get actor() {
         return this.sessionStore.currentUser;
@@ -165,8 +145,7 @@ export class ApptDetailsStore {
     }
     //#endregion
 
-
-    //#region Load Appointmetn Details
+    //#region Load Appointment Details
     async loadAppointmentDetails() {
         try {
             runInAction(() => {
@@ -189,6 +168,7 @@ export class ApptDetailsStore {
                     isHoldExpired: details.slotInfo.isHoldExpired,
                     apptStatus: details.status
                 });
+                computedApptPaymentStatusCategory = getPaymentStatusCategory(computedApptPaymentStatus);
             }
             runInAction(() => {
                 this._apptDetails = details;
@@ -210,10 +190,10 @@ export class ApptDetailsStore {
 
     //#region Actions
     joinMeetingInApp() {
+        if (!this.inAppMeetingStore) return;
         const meetingDetails = this.apptDetails.meetingDetails;
-        if (!meetingDetails) return;
-        const participant = meetingDetails.participants.find(p => p.userType?.isStaff);
-        if (!participant) return;
+        const participant = meetingDetails?.participants?.[0];
+        if (!meetingDetails || !participant) return;
         this.inAppMeetingStore.joinMeeting({
             meetingLink: meetingDetails.apptMeetingId,
             participantId: participant.meetingParticipantId,
