@@ -12,6 +12,7 @@ import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
 import { useUploadFileStore } from "./context";
+import { patientNamespace } from "@/i18n/namespaces";
 
 /* ========================================================================
    #region Main Component
@@ -24,6 +25,7 @@ interface UploadReportViewProps {
 
 export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id, patientId }) => {
     const store = useUploadFileStore();
+
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
@@ -188,8 +190,7 @@ function ReportMobileList({ onDelete }: { onDelete: (id: number) => void }) {
     const store = useUploadFileStore();
 
     const handleEditReport = (row: typeof store.rows[0]) => {
-        store.setEditingReport(row);
-        store.setIsModalOpen(true);
+        store.loadReportDetailsAndEdit(row.id);
     };
 
     return (
@@ -229,7 +230,7 @@ function ReportMobileCard({
             {/* Header */}
             <div className="flex items-center justify-between h-10 border-b border-default mb-3">
                 <div className="font-semibold text-base">
-                    #{index + 1} - {row.reportTypeLabel}
+                    #{index + 1} - {row.reportType}
                 </div>
             </div>
 
@@ -240,9 +241,14 @@ function ReportMobileCard({
                     {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                 </div>
                 <div>
-                    <span className="font-medium text-default">Facility</span> :{" "}
-                    {row.facilityName || "-"}
+                    <span className="font-medium text-default shrink-0">
+                        Facility
+                    </span>
+                    <span className="text-secondary max-w-full whitespace-normal break-words overflow-wrap-anywhere">
+                        : {row.facilityName || "-"}
+                    </span>
                 </div>
+
 
                 {/* File Link */}
                 {fileName && row.id && (
@@ -296,8 +302,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
     const store = useUploadFileStore();
 
     const handleEditReport = (row: typeof store.rows[0]) => {
-        store.setEditingReport(row);
-        store.setIsModalOpen(true);
+        store.loadReportDetailsAndEdit(row.id);
     };
 
     return useMemo<ColumnDef<typeof store.rows[0]>[]>(
@@ -305,25 +310,25 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
             {
                 id: "reportType",
                 headerRenderFn: () => "Report Type",
-                cellRenderFn: (r) => <TwoColCell primaryText={r.reportTypeLabel} />,
+                cellRenderFn: (r) => <TwoColCell primaryText={r.reportType} />,
                 width: { kind: "flex", weight: 1, min: 150 },
             },
             {
                 id: "dateOfTest",
-                headerRenderFn: () => "TestDate",
+                headerRenderFn: () => "Performed Date",
                 cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "reportName",
-                headerRenderFn: () => "Report",
+                headerRenderFn: () => "Reports",
                 cellRenderFn: (r) =>
                     r.id ? (
                         <Button
                             variant="link"
                             size="sm"
                             onClick={() => store.openReport(r.id)}
-                            className="p-0 h-auto flex items-center justify-start text-left w-full gap-1 text-primary hover:underline"
+                            className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
                         >
 
                             {r.reportOriginalName || r.fileName || "Report"}
@@ -333,13 +338,20 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                     ),
                 width: { kind: "flex", weight: 1, min: 180 },
             },
-
             {
                 id: "facility",
-                headerRenderFn: () => "Facility",
-                cellRenderFn: (r) => r.facilityName || "-",
-                width: { kind: "flex", weight: 1, min: 160 },
+                headerRenderFn: () => "Hospital/Facility Name",
+                cellRenderFn: (r) => (
+                    <div
+                        className="max-w-[200px] whitespace-normal break-all"
+                    >
+                        {r.facilityName || "-"}
+                    </div>
+                ),
+                width: { kind: "flex", weight: 1, min: 160, max: 200 },
             },
+
+
             {
                 id: "actions",
                 headerRenderFn: () => "Actions",

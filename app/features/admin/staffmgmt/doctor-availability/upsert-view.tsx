@@ -257,6 +257,29 @@ function Main() {
                 )}
             </Observer>
 
+            <Observer>
+                {() => (
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor="input-buffer-time" className="text-sm font-medium">
+                            Buffer Time (minutes)
+                        </Label>
+                        <Input
+                            id="input-buffer-time"
+                            type="number"
+                            value={store.bufferTime.value ?? ''}
+                            onChange={(e) => {
+                                store.bufferTime.value = e.target.value ? parseInt(e.target.value) : null;
+                                store.bufferTime.validate();
+                            }}
+                            placeholder="e.g., 5"
+                        />
+                        {store.bufferTime.error && (
+                            <p className="text-sm text-destructive">{store.bufferTime.error}</p>
+                        )}
+                    </div>
+                )}
+            </Observer>
+
             <Separator />
 
             {/* Break Slots Section */}
@@ -264,7 +287,7 @@ function Main() {
 
             <Separator />
 
-           
+
 
             <Observer>
                 {() => (

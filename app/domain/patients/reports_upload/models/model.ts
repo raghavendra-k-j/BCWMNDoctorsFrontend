@@ -15,7 +15,7 @@ export const PatientUploadedReportResponseSchema = z.object({
   patientUploadedReportId: z.number(),
   appointmentId: z.number(),
   branchId: z.number(),
-  patientId: z.number().nullable(),
+  patientId: z.union([z.string(), z.number()]).nullable().transform(val => val?.toString() || null),
   visitId: z.number().nullable(),
   doctorId: z.number().nullable(),
   visitType: z.string().nullable(),
@@ -25,15 +25,16 @@ export const PatientUploadedReportResponseSchema = z.object({
   reportDoneAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),
-  reportDoneLocation: z.string(),
-  facilityName: z.string(),
+  reportDoneLocation: z.string().nullable(),
+  facilityName: z.string().nullable(),
+  reportDoneFacilityName: z.string().nullable(),
   reviewedAt: z.string()
     .nullable()
     .transform((val) => (val ? new Date(val) : null)),
   description: z.string().nullable(),
   doctorComments: z.string().nullable(),
   reportOriginalName: z.string().nullable(), // ✅ ADDED
-  tableName: z.string(),
+  tableName: z.string().optional(),
 });
 
 export const PatientUploadedReportsArraySchema = z.array(
@@ -70,7 +71,7 @@ export const PatientUploadedReportDTOSchema = z.object({
   reportDoneFacilityName: z.string(),
   reviewedAt: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
- 
+
   patientId: z.string().optional(),
 });
 

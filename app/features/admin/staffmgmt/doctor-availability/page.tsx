@@ -140,6 +140,14 @@ function DoctorAvailabilityTable() {
             width: { kind: "fixed", value: 120, min: 100 },
         },
         {
+            id: "bufferTime",
+            headerRenderFn: () => "Buffer Time",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center text-sm">{item.bufferTime} min</div>
+            ),
+            width: { kind: "fixed", value: 120, min: 100 },
+        },
+        {
             id: "breaks",
             headerRenderFn: () => "Breaks",
             cellRenderFn: (item: DoctorAvailability) => {

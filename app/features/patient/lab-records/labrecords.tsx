@@ -139,14 +139,9 @@ function useLabRecordsColumns() {
         id: "reportDoneAt",
         headerRenderFn: () => t("done_at", { ns: patientNamespace }),
         cellRenderFn: (record) => formatDate(record.reportDoneAt),
-        width: { kind: "flex", weight: 1, min: 120 },
+        width: { kind: "flex", weight: 1, min: 150 },
       },
-      {
-        id: "updatedAt",
-        headerRenderFn: () => t("updated_at", { ns: patientNamespace }),
-        cellRenderFn: (record) => formatDate(record.updatedAt),
-        width: { kind: "flex", weight: 1, min: 120 },
-      },
+
       {
         id: "reportName",
         headerRenderFn: () => t("report_name", { ns: patientNamespace }),
@@ -156,7 +151,7 @@ function useLabRecordsColumns() {
               onClick={() => openReport(record.id)}
               className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
             >
-              {record.reportName}
+              {record.reportOriginalName}
             </button>
           ) : (
             <span className="text-secondary flex items-center gap-1">
@@ -165,20 +160,29 @@ function useLabRecordsColumns() {
           ),
         width: { kind: "flex", weight: 1, min: 180 },
       },
-      {
-        id: "reportDoneLocation",
-        headerRenderFn: () => t("location_table", { ns: patientNamespace }),
 
-        cellRenderFn: (record) => record.reportDoneLocation,
-
-
-        width: { kind: "flex", weight: 1, min: 100 },
-      },
       {
         id: "reportDoneFacilityName",
         headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
-        cellRenderFn: (record) => record.reportDoneFacilityName,
-        width: { kind: "flex", weight: 1, min: 160 },
+        cellRenderFn: (record) => (
+          <div className="max-w-[200px] whitespace-normal break-words overflow-wrap-anywhere">
+            {record.reportDoneFacilityName || "-"}
+          </div>
+        ),
+        width: { kind: "flex", weight: 1, min: 160, max: 200 },
+      },
+
+      {
+        id: "updatedAt",
+        headerRenderFn: () => t("updated_at", { ns: patientNamespace }),
+        cellRenderFn: (record) => formatDate(record.updatedAt),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "updatedBy",
+        headerRenderFn: () => t("updated_by", { ns: patientNamespace }),
+        cellRenderFn: (record) => record.updatedBy,
+        width: { kind: "flex", weight: 1, min: 120 },
       },
     ],
     [t]
@@ -268,63 +272,65 @@ function LabRecordMobileCard({ record }: { record: LabRecord }) {
 
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border-default">
-      <p className="font-semibold text-lg">{record.reportType}</p>
+      {/* Header */}
+      <div className="flex items-center justify-between h-10 border-b border-default mb-3">
+        <div className="font-semibold text-base">{record.reportType}</div>
+      </div>
 
-      <p className="text-secondary mt-3">
-        <strong>
-          {t("report_name", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        <button
-          onClick={() => openReport(record.id)}
-          className="flex items-center justify-start text-left gap-1 text-primary hover:underline"
-        >
-          {record.reportName}
-        </button>
-      </p>
-
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("done_at", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {formatDate(record.reportDoneAt)}
-      </p>
-
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("updated_at", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {formatDate(record.updatedAt)}
-      </p>
-
-      <p className="text-secondary mt-2">
-        <strong>
-          {t("facility_name", {
-            ns: patientNamespace,
-          })}
-          :
-        </strong>{" "}
-        {record.reportDoneFacilityName}
-      </p>
-
-      <div className="mt-3">
-        <Badge variant="outline">
-          {record.reportDoneLocation === "Internal"
-            ? t("internal", {
-              ns: patientNamespace,
-            })
-            : t("external", {
+      {/* Details */}
+      <div className="text-sm text-secondary space-y-2">
+        <div>
+          <span className="font-medium text-default">
+            {t("report_name", {
               ns: patientNamespace,
             })}
-        </Badge>
+          </span>
+          :{" "}
+          <button
+            onClick={() => openReport(record.id)}
+            className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
+          >
+            {record.reportOriginalName}
+          </button>
+        </div>
+
+        <div>
+          <span className="font-medium text-default">
+            {t("done_at", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {formatDate(record.reportDoneAt)}
+        </div>
+
+        <div>
+          <span className="font-medium text-default">
+            {t("updated_at", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {formatDate(record.updatedAt)}
+        </div>
+
+        <div>
+          <span className="font-medium text-default">
+            {t("facility_name", {
+              ns: patientNamespace,
+            })}
+          </span>
+          <span className="text-secondary max-w-full whitespace-normal break-words overflow-wrap-anywhere">
+            : {record.reportDoneFacilityName || "-"}
+          </span>
+        </div>
+
+        <div>
+          <span className="font-medium text-default">
+            {t("updated_by", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {record.updatedBy}
+        </div>
       </div>
     </div>
   );
@@ -342,7 +348,7 @@ function LabRecordsMobileFooter() {
               currentPage={store.currentPage + 1} // UI is 1-based
               pageSize={store.pageSize}
               totalItems={store.labRecordsListStateValue.totalElements}
-              onPageChange={(page) => store.changePageNumber(page - 1)} // 🔥 convert to 0-based
+              onPageChange={(page) => store.changePageNumber(page - 1)}
               onPageSizeChange={(size) => {
                 store.changePageSize(size);
               }}

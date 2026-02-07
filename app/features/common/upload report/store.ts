@@ -1,9 +1,9 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
-import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
-import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
-import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
+import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete, fetchPatientReportDetails } from "@/domain/patients/reports_upload/services/services";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { toast } from "@/ui/components/toast";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -32,7 +32,7 @@ export interface UploadedReport {
     fileName?: string;
     reportName?: string;
     branchId?: number;
-    patientId?: number;
+    patientId?: string;
     visitId?: number;
     doctorId?: number;
     reportOriginalName?: string;
@@ -60,7 +60,7 @@ export class UploadFileStore {
     modalDateOfTest: string = "";
     modalFacilityName: string = "";
     modalDescription: string = "";
-    modalTestSource: string="";
+    modalTestSource: string = "";
     isExistingFileRemoved: boolean = false;
     showCancelWarning: boolean = false;
     isSaving: boolean = false;
@@ -91,9 +91,13 @@ export class UploadFileStore {
             isSaving: observable,
             isEditMode: observable,
             errors: observable,
+            patientId: observable,
+            appointmentId: observable,
             touchedFields: observable,
 
             setAppointment: action,
+            init: action,
+            loadData: action,
             addReport: action,
             removeRow: action,
             setGlobalError: action,
@@ -101,6 +105,7 @@ export class UploadFileStore {
             loadReportsFromAPI: action,
             setEditingReport: action,
             clearEditingReport: action,
+            loadReportDetailsAndEdit: action,
 
             // New Actions
             setIsModalOpen: action,
@@ -120,6 +125,10 @@ export class UploadFileStore {
 
     setAppointment(appt: ApptListItem | null) {
         this.appointment = appt;
+        if (appt?.patientId && !this.patientId) {
+            this.patientId = appt.patientId;
+            console.log("Store: Set patientId from appointment", this.patientId);
+        }
     }
 
     setGlobalError(msg: string) {
@@ -249,19 +258,72 @@ export class UploadFileStore {
         }
     }
 
+    async loadReportDetailsAndEdit(reportId: number) {
+        if (!this.patientId) {
+            toast.error("Patient ID is missing");
+            return;
+        }
+
+        this.setLoading(true);
+        try {
+            const res = await fetchPatientReportDetails(this.patientId, reportId);
+            if (res.isData()) {
+                const report = res.getData();
+
+                // Map API response to UploadedReport format
+                const mappedReport: UploadedReport = {
+                    id: report.patientUploadedReportId,
+                    appointmentId: String(report.appointmentId),
+                    reportType: report.reportType || "other",
+                    reportTypeLabel: TestType.fromValue(report.reportType || "other")?.label ?? report.reportType ?? "Unknown",
+                    files: [],
+                    dateOfTest: report.reportDoneAt ? new Date(report.reportDoneAt) : new Date(),
+                    facilityName: report.reportDoneFacilityName || report.facilityName || "-",
+                    description: report.description || "",
+                    testSource: report.reportDoneLocation || "",
+                    reportUrl: report.reportUrl || undefined,
+                    fileName: report.reportOriginalName || report.reportName || "Report",
+                    reportName: report.reportName || undefined,
+                    branchId: report.branchId,
+                    patientId: report.patientId ? String(report.patientId) : undefined,
+                    visitId: report.visitId || undefined,
+                    doctorId: report.doctorId || undefined,
+                    reportOriginalName: report.reportOriginalName || undefined,
+                };
+
+                runInAction(() => {
+                    this.setEditingReport(mappedReport);
+                    this.setIsModalOpen(true);
+                });
+            } else {
+                toast.error(res.getError()?.message || "Failed to fetch report details");
+            }
+        } catch (error) {
+            console.error("Error loading report details:", error);
+            toast.error("Failed to load report details");
+        } finally {
+            this.setLoading(false);
+        }
+    }
+
     clearEditingReport() {
         this.editingReport = null;
         this.isEditMode = false;
     }
 
     async init(appointmentId: string, patientId: string) {
-        this.appointmentId = appointmentId;
-        this.patientId = patientId;
+        runInAction(() => {
+            this.appointmentId = appointmentId;
+            // Only set patientId if we have a non-empty value
+            if (patientId) {
+                this.patientId = String(patientId);
+            }
+        });
 
         if (!this.patientId) {
             console.warn("UploadFileStore initialized without patientId", { appointmentId });
         } else {
-            console.log("UploadFileStore initialized with", { appointmentId, patientId });
+            console.log("UploadFileStore initialized with", { appointmentId, patientId: this.patientId });
         }
 
         await this.loadData();
@@ -272,23 +334,32 @@ export class UploadFileStore {
         this.setLoading(true);
         try {
             const [apptRes, reportsRes] = await Promise.all([
-                getAppointmentById({
-                    apptId: this.appointmentId,
-                    pageNumber: 0,
-                    pageSize: 1,
-                }),
+                getApptDetails(this.appointmentId),
                 fetchPatientReportsByAppointment(this.appointmentId)
             ]);
 
             runInAction(() => {
                 if (apptRes.isData()) {
-                    const appt = apptRes.getData().content[0] ?? null;
+                    const details = apptRes.getData();
+                    const appt: ApptListItem = {
+                        apptId: details.apptId,
+                        patientId: details.patientInfo.patientId,
+                        patientName: details.patientInfo.name,
+                        doctorFirstName: details.doctorInfo.firstName,
+                        doctorLastName: details.doctorInfo.lastName,
+                        slotStartsAt: details.slotInfo.startsAt,
+                        slotEndsAt: details.slotInfo.endsAt,
+                        status: details.status,
+                        paymentStatus: details.paymentInfo?.status ?? null,
+                        isFreeAppointment: details.isFreeAppointment,
+                        createdAt: new Date(), // Fallback as details don't have createdAt
+                    };
                     this.setAppointment(appt);
 
                     // Fallback: If patientId was missing in init, try to get it from appointment
-                    if (!this.patientId && appt?.patientId) {
+                    if (!this.patientId && appt.patientId) {
                         console.log("Recovered patientId from appointment details:", appt.patientId);
-                        this.patientId = appt.patientId;
+                        this.patientId = String(appt.patientId);
                     }
                 }
                 if (reportsRes.isData()) {
@@ -309,8 +380,8 @@ export class UploadFileStore {
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
         });
-        logger.debug("Patient Id: ", this.patientId);
-        
+        logger.debug("Final submit Patient Id:", this.patientId, "Appt Id:", this.appointmentId);
+
 
         const fieldErrors = validateReportForm({
             reportType: this.modalReportType,
@@ -330,12 +401,19 @@ export class UploadFileStore {
         }
 
         // Final check for patientId
-        if (!this.patientId) {
-            console.error("Attempting to save report without patientId");
-            if (this.appointment?.patientId) {
-                this.patientId = this.appointment.patientId;
-                console.log("Used patientId from appointment store fallback");
+        if (!this.patientId || this.patientId === "undefined" || this.patientId === "null") {
+            const recoveredId = this.appointment?.patientId;
+            if (recoveredId) {
+                runInAction(() => {
+                    this.patientId = String(recoveredId);
+                });
+                console.log("Used patientId from appointment store fallback during save:", this.patientId);
             } else {
+                console.error("Critical: Missing Patient ID during save", {
+                    patientId: this.patientId,
+                    appointmentId: this.appointmentId,
+                    hasAppt: !!this.appointment
+                });
                 toast.error("Missing Patient ID. Cannot save report.");
                 return;
             }
@@ -425,7 +503,7 @@ export class UploadFileStore {
             const dateOfTest = rawDate instanceof Date ? rawDate : (rawDate ? new Date(rawDate) : new Date());
 
             const reportType = report.reportType ?? "other";
-            const reportTypeLabel = REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+            const reportTypeLabel = TestType.fromValue(reportType)?.label ?? reportType ?? "Unknown";
 
             return {
                 id,

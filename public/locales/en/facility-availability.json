@@ -11,6 +11,10 @@
       "description": "Are you sure you want to delete this facility holiday? This action cannot be undone.",
       "success": "Facility holiday deleted successfully"
     }
+    ,
+    "edit": {
+      "notAllowedPast": "This holiday has already ended and cannot be edited."
+    }
   },
   "facilityHolidayListTable": {
     "period": "Holiday Period",

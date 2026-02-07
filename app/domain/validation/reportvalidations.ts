@@ -27,6 +27,10 @@ export interface ReportFormErrors {
 /** Validate individual file */
 export function validateReportFile(file: File | null): string | null {
   if (!file) return "Please select a file.";
+    if (file.name.length > 100) {
+    return "File name too long.";
+  }
+
 
   if (
     !ALLOWED_REPORT_FILE_TYPES.includes(file.type) &&

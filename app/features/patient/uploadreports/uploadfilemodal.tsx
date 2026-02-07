@@ -25,7 +25,8 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-di
 import { Check, Upload, AlertCircle } from "lucide-react";
 import { toast } from "@/ui/components/toast";
 import { uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
-import { REPORT_TYPE_OPTIONS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
+import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
 import {
   validateReportForm,
   validateReportFile,
@@ -66,37 +67,37 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
     // In UploadFileModal.tsx, replace the date initialization in useEffect:
 
-useEffect(() => {
-  if (isOpen && store.editingReport) {
-    const r = store.editingReport;
-    setIsEditMode(true);
-    setModalReportType(r.reportType);
-    setModalFile(null);
-    
-    // ✅ FIX: Use local date formatting to prevent timezone shift
-    setModalDateOfTest(
-      r.dateOfTest ? formatDateForInput(r.dateOfTest) : ""
-    );
-    
-    setModalFacilityName(r.facilityName);
-    setModalDescription(r.description || "");
-    setModalTestSource(r.testSource as "internal" | "external");
-  } else if (isOpen) {
-    resetModal();
-  }
-}, [isOpen, store.editingReport]);
+    useEffect(() => {
+      if (isOpen && store.editingReport) {
+        const r = store.editingReport;
+        setIsEditMode(true);
+        setModalReportType(r.reportType);
+        setModalFile(null);
 
-// Add this helper function at the top of the file (outside component)
-function formatDateForInput(date: Date | string): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  
-  // Get local date components to avoid timezone shift
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  
-  return `${year}-${month}-${day}`;
-}
+        // ✅ FIX: Use local date formatting to prevent timezone shift
+        setModalDateOfTest(
+          r.dateOfTest ? formatDateForInput(r.dateOfTest) : ""
+        );
+
+        setModalFacilityName(r.facilityName);
+        setModalDescription(r.description || "");
+        setModalTestSource(r.testSource as "internal" | "external");
+      } else if (isOpen) {
+        resetModal();
+      }
+    }, [isOpen, store.editingReport]);
+
+    // Add this helper function at the top of the file (outside component)
+    function formatDateForInput(date: Date | string): string {
+      const d = typeof date === 'string' ? new Date(date) : date;
+
+      // Get local date components to avoid timezone shift
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
+    }
 
     const resetModal = () => {
       setModalReportType("");
@@ -136,7 +137,7 @@ function formatDateForInput(date: Date | string): string {
     const handleReportTypeChange = (value: string) => {
       setModalReportType(value);
       markTouched("reportType");
-      
+
       const error = validateReportType(value);
       setErrors((prev) => ({
         ...prev,
@@ -320,7 +321,7 @@ function formatDateForInput(date: Date | string): string {
                       <SelectValue placeholder="Select report type" />
                     </SelectTrigger>
                     <SelectContent>
-                      {REPORT_TYPE_OPTIONS.map((opt) => (
+                      {TestType.list.map((opt) => (
                         <SelectItem key={opt.value} value={opt.value}>
                           {opt.label}
                         </SelectItem>
@@ -373,12 +374,11 @@ function formatDateForInput(date: Date | string): string {
                         <SelectValue placeholder="Select source" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="internal">
-                          At this hospital
-                        </SelectItem>
-                        <SelectItem value="external">
-                          Another lab / hospital
-                        </SelectItem>
+                        {TestLocation.list.map((loc) => (
+                          <SelectItem key={loc.value} value={loc.value}>
+                            {loc.label}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     {showError("testSource") && (
@@ -418,11 +418,10 @@ function formatDateForInput(date: Date | string): string {
                     {!isEditMode && <span className="text-red-500">*</span>}
                   </Label>
                   <div
-                    className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
-                      showError("file")
-                        ? "border-red-500 bg-red-50"
-                        : "hover:border-gray-400"
-                    }`}
+                    className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${showError("file")
+                      ? "border-red-500 bg-red-50"
+                      : "hover:border-gray-400"
+                      }`}
                   >
                     <input
                       type="file"
@@ -489,8 +488,8 @@ function formatDateForInput(date: Date | string): string {
                 {isSaving
                   ? "Saving..."
                   : isEditMode
-                  ? "Update Report"
-                  : "Upload Report"}
+                    ? "Update Report"
+                    : "Upload Report"}
               </Button>
             </ActionDialogFooter>
           </ActionDialogContent>

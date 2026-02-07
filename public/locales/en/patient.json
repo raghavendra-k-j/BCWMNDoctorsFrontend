@@ -1,6 +1,6 @@
 {
   "rootLayout": {
-    "pageTitle": "{{facilityName}} | Patient Portal"
+    "pageTitle": " Patient Portal"
   },
   "navMenu": {
     "title": "Menu",
@@ -40,7 +40,8 @@
   "visit_details_title": "Visit Details",
   "test_name_label": "Test Name",
   "test_date_label": "Test Date",
-  "updated_at":"Updated At",
+  "updated_at": "Updated At",
+  "updated_by": "Updated By",
   "conducted_by_label": "Conducted By",
   "suggested_by_label": "Suggested By",
   "report_label": "Report",
@@ -56,11 +57,10 @@
   "appointments_no_data_description": "No appointments have been created yet.",
   "report_type": "Report Type",
   "upload_date": "Upload Date",
-  "done_at": "Test Date",
-  "facility_name": "Facility Name",
-  "report_name": "Report Name",
-  "location_table": "Location",
-
+  "done_at": "Performed Date",
+  "facility_name": "Hospital/Facility Name",
+  "report_name": "Reports",
+  "location_table": "Test Location",
   "list": {
     "columns": {
       "medical": {

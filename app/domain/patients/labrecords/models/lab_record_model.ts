@@ -17,6 +17,7 @@ export const PatientUploadedReportSchema = z.object({
   // Added fields based on API response
   reportType: z.string().nullable().optional(),
   createdDate: z.string().nullable().optional(),
+  updatedBy: z.string().nullable().optional(),
 });
 
 export type PatientUploadedReport = z.infer<
@@ -30,11 +31,13 @@ export const LabRecordSchema = z.object({
   id: z.number(),
   reportType: z.string(),
   reportName: z.string(),
+  reportOriginalName: z.string(),
   reportUrl: z.string(),
   reportDoneAt: z.date(),
   updatedAt: z.date(),
   reportDoneFacilityName: z.string(),
   reportDoneLocation: z.string(),
+  updatedBy: z.string(),
 });
 
 /**
@@ -54,6 +57,7 @@ export const LabRecordListResponseSchema = z
       id: item.id,
       reportType: item.reportType || item.fileType || "Unknown",
       reportName: item.fileName || "Unknown",
+      reportOriginalName: item.reportOriginalName || "-",
       reportUrl: item.fileUrl || "",
       reportDoneAt: item.uploadDate
         ? new Date(item.uploadDate)
@@ -63,6 +67,7 @@ export const LabRecordListResponseSchema = z
       updatedAt: item.updatedDate ? new Date(item.updatedDate) : new Date(),
       reportDoneFacilityName: item.facilityName || "Unknown",
       reportDoneLocation: item.reportDoneLocation || "Unknown",
+      updatedBy: item.updatedBy || "-",
     })),
     totalElements: data.totalElements,
     pageNumber: data.page,

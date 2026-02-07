@@ -64,6 +64,17 @@ export function validateSlotDuration(value: number | null): string | null {
     return null;
 }
 
+export function validateBufferTime(value: number | null): string | null {
+    if (value === null || value === undefined) return null;
+    if (value < 0) {
+        return "Buffer time cannot be negative.";
+    }
+    if (value > 60) {
+        return "Buffer time must be at most 60 minutes.";
+    }
+    return null;
+}
+
 export function validateEffectiveFrom(value: Date | null): string | null {
     if (!value) {
         return "Effective from date is required.";

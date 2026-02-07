@@ -2,7 +2,7 @@ import { makeObservable, observable, action } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 
-import { REPORT_TYPE_LABELS } from "@/domain/patients/reports_upload/constants/reportconstants";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { deletePatientUploadedReport } from "@/domain/patients/reports_upload/services/services";
 
 export interface UploadedReport {
@@ -108,8 +108,7 @@ export class UploadFileStore {
         rawDate instanceof Date ? rawDate : rawDate ? new Date(rawDate) : new Date();
 
       const reportType = report.reportType ?? "other";
-      const reportTypeLabel =
-        REPORT_TYPE_LABELS[reportType] ?? reportType ?? "Unknown";
+      const reportTypeLabel = TestType.fromValue(reportType)?.label ?? reportType ?? "Unknown";
 
       return {
         id,

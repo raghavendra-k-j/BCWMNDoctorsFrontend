@@ -3,6 +3,8 @@ import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
 import { Menu } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { patientNamespace } from "@/i18n/namespaces";
 import { usePatientLayoutStore } from "./context";
 import styles from "./styles.module.css";
 
@@ -10,10 +12,11 @@ import styles from "./styles.module.css";
  * Patient AppBar - Top navigation bar for patient portal
  */
 export function PatientAppBar() {
+    const { t } = useTranslation(patientNamespace);
     const layoutStore = usePatientLayoutStore();
 
     return (
-        <div className={cn("shadow-xs z-50 flex items-center justify-between px-4", styles.appbar)}>
+        <div className={cn("shadow-xs z-50 flex items-center justify-between px-4 relative", styles.appbar)}>
             <div className="flex items-center gap-2">
                 <Button
                     className="flex lg:hidden shadow-none text-on-primary hover:text-on-primary hover:bg-white/10"
@@ -30,6 +33,13 @@ export function PatientAppBar() {
                     imageClassName="h-7 w-auto"
                 />
             </div>
+
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span className="text-on-primary font-semibold text-lg md:text-xl tracking-tight">
+                    {t("rootLayout.pageTitle")}
+                </span>
+            </div>
+
             <AppBarUserProfile isDarkBg={true} />
         </div>
     );

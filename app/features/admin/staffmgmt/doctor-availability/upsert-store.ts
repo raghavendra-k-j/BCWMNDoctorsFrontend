@@ -11,6 +11,7 @@ import {
     validateStartTime,
     validateEndTime,
     validateSlotDuration,
+    validateBufferTime,
     validateEffectiveFrom,
     validateEffectiveTo
 } from "@/domain/validation/doctor-availability-validations";
@@ -49,6 +50,7 @@ export class UpsertDoctorAvailabilityStore {
 
     /** ⭐ NEW FIELD */
     generateSlotsOnHolidays = new InputValue<boolean>(false);
+    bufferTime = new InputValue<number | null>(null);
 
     initialLoadState: DataState<undefined> = DataState.init();
     submissionState: DataState<number> = DataState.init();
@@ -97,6 +99,10 @@ export class UpsertDoctorAvailabilityStore {
 
         /** ⭐ NEW FIELD — Registered */
         this.form.register("generateSlotsOnHolidays", this.generateSlotsOnHolidays);
+
+        /** ⭐ BUFFER TIME FIELD — Registered */
+        this.form.register("bufferTime", this.bufferTime);
+        this.bufferTime.validator = validateBufferTime;
     }
 
     setupFormReactions() {
@@ -166,6 +172,9 @@ export class UpsertDoctorAvailabilityStore {
             this.generateSlotsOnHolidays.set(
                 this.availability.generateSlotsOnHolidays ?? false
             );
+
+            /** ⭐ BUFFER TIME FIELD — Default 0 if undefined */
+            this.bufferTime.set(this.availability.bufferTime ?? 0);
         }
     }
 
@@ -193,6 +202,9 @@ export class UpsertDoctorAvailabilityStore {
 
                 /** ⭐ NEW FIELD */
                 generateSlotsOnHolidays: this.generateSlotsOnHolidays.value,
+
+                /** ⭐ BUFFER TIME FIELD */
+                bufferTime: this.bufferTime.value ?? 0,
             });
 
             const savedId = (await upsertDoctorAvailability(req)).getOrThrow();

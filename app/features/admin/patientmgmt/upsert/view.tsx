@@ -168,16 +168,19 @@ function BasicInformation() {
 
 
                             {/* Registration Mode */}
-                            <SelectFormField
-                                id="input-reg-mode"
-                                label="Registration Mode"
-                                placeholder="Select Mode"
-                                field={store.formStore.regMode}
-                                options={store.registrationModeOptions}
-                                optionValue={(option: string) => option}
-                                optionLabel={(option: string) => option}
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                            />
+                            {!store.isSelfRegistration && (
+                                <SelectFormField
+                                    id="input-reg-mode"
+                                    label="Registration Mode"
+                                    placeholder="Select Mode"
+                                    field={store.formStore.regMode}
+                                    options={store.registrationModeOptions}
+                                    optionValue={(option: string) => option}
+                                    optionLabel={(option: string) => option}
+                                    disabled={store.isUpdate && store.sessionStore.isPatientLoggedIn}
+                                    className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                                />
+                            )}
 
 
                             {/* Account Created By */}
@@ -379,7 +382,7 @@ function BasicInformation() {
                         />
 
                         {/* Menstrual Cycle */}
-                        <SelectFormField
+                        {!store.isSelfRegistration && (<SelectFormField
                             id="input-menstrual-cycle"
                             label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
                             placeholder={t('field_menstrual_cycle_placeholder', { ns: patientManagementNamespace })}
@@ -389,6 +392,7 @@ function BasicInformation() {
                             optionLabel={(option: MenstrualCycle) => option.label}
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-4 "
                         />
+                        )}
 
                     </div>
                 </div>

@@ -166,6 +166,7 @@ export class PatientLabRecordsStore {
         reportType: "",
         reportName: "",
         reportDoneFacilityName: "",
+        reportOriginalName:"",
         reportDoneLocation: "",
         fromDate: "",
         toDate: "",
@@ -177,7 +178,7 @@ export class PatientLabRecordsStore {
       if (this.searchQuery) {
         // You can search across multiple fields
         body.reportType = this.searchQuery;
-        body.reportName = this.searchQuery;
+        body.reportOriginalName = this.searchQuery;
         body.reportDoneFacilityName = this.searchQuery;
       }
 
