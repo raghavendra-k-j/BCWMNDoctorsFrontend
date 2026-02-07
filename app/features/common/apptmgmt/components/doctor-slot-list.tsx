@@ -27,7 +27,8 @@ export interface DoctorSlotListProps {
     getError: () => AppError;
     getItems: () => DoctorSlotListItem[];
 
-    hasSearchOrFilters: () => boolean;
+    /** Whether there are active search or filters - affects empty state message */
+    hasSearchOrFilters?: () => boolean;
 
     onSlotSelect: (item: DoctorSlotListItem, slot: SlotInfo) => void;
     isSlotSelected: (item: DoctorSlotListItem, slot: SlotInfo) => boolean;
@@ -59,7 +60,7 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
                             const items = props.getItems();
 
                             if (items.length === 0) {
-                                const message = props.hasSearchOrFilters()
+                                const message = props.hasSearchOrFilters?.()
                                     ? t('slotSelection.empty.withSearch')
                                     : t('slotSelection.empty.default');
 

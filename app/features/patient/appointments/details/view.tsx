@@ -3,6 +3,7 @@ import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/
 import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
 import { ApptBasicInfo } from "@/features/common/apptmgmt/components/appt-basic-info";
 import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import {
     ApptCancellationSection,
     ApptSlotExpiredView,
@@ -10,7 +11,6 @@ import {
 } from "@/features/common/apptmgmt/components/appt-state-views";
 import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
-import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
@@ -140,6 +140,7 @@ function MainContentBody() {
                                 reason={apptDetails.reason}
                                 symptoms={apptDetails.symptoms}
                                 t={store.t}
+                                totalAmount={null}
                             />
                         </div>
 
