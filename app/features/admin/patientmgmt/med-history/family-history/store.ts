@@ -19,6 +19,7 @@ export interface FamilyConditionEntry {
     isRisk: "Yes" | "No";
     planOfManagement: string;
     displayOrder: number;
+    filledAt?: number; // ✅ ADDED
 }
 
 export interface SavedFamilyHistory {
@@ -39,7 +40,6 @@ export class FamilyHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Search functionality
     searchQuery: string = "";
     searchResults: MedicalHistoryMasterItem[] = [];
     isSearching: boolean = false;
@@ -82,6 +82,7 @@ export class FamilyHistoryStore {
             hasExistingData: observable,
             hasCheckedForData: observable,
             activeConditionCount: computed,
+            sortedConditions: computed, // ✅ ADDED
             setHasFamilyHistory: action,
             updateConditionOption: action,
             updateConditionNotes: action,
@@ -124,17 +125,47 @@ export class FamilyHistoryStore {
         logger.info("[FamilyHistoryStore] Store reset for new patient");
     }
 
-    // ✅ UPDATED: Load both default and all master data
+    // ✅ ADDED: Move to top ONLY after save, not during editing
+    get sortedConditions(): FamilyConditionEntry[] {
+        const isViewingSavedData = !this.isFirstVisit && this.hasExistingData;
+        
+        if (isViewingSavedData) {
+            const filled = this.conditions.filter(c => !this.isConditionEmpty(c));
+            const empty = this.conditions.filter(c => this.isConditionEmpty(c));
+            
+            filled.sort((a, b) => {
+                if (a.filledAt && b.filledAt) {
+                    return a.filledAt - b.filledAt;
+                }
+                if (a.filledAt) return -1;
+                if (b.filledAt) return 1;
+                return a.displayOrder - b.displayOrder;
+            });
+            
+            empty.sort((a, b) => a.displayOrder - b.displayOrder);
+            
+            return [...filled, ...empty];
+        }
+        
+        // ✅ During initial data entry, maintain displayOrder - NO JUMPING!
+        return [...this.conditions].sort((a, b) => a.displayOrder - b.displayOrder);
+    }
+
+    // ✅ ADDED: Helper to check if condition is empty
+    private isConditionEmpty(condition: FamilyConditionEntry): boolean {
+        if (Array.isArray(condition.selectedOption)) {
+            return condition.selectedOption.length === 0;
+        }
+        return condition.selectedOption === "" || condition.selectedOption === "No";
+    }
+
     async loadMasterData() {
         runInAction(() => {
             this.isLoading = true;
             this.loadError = null;
         });
 
-        // ✅ Load defaults for display (displayDefault = Yes)
         const defaultResult = await FamilyHistoryService.getMasterData(false);
-        
-        // ✅ Load ALL items for search (including non-default)
         const allResult = await FamilyHistoryService.getMasterData(true);
 
         runInAction(() => {
@@ -147,7 +178,6 @@ export class FamilyHistoryStore {
                 logger.error("[FamilyHistoryStore] Failed to load master data:", this.loadError);
             }
             
-            // ✅ Store ALL master data for search
             if (allResult.isData()) {
                 this.allMasterData = allResult.getData();
                 logger.info("[FamilyHistoryStore] Loaded all master data for search:", this.allMasterData.length);
@@ -155,83 +185,6 @@ export class FamilyHistoryStore {
             
             this.isLoading = false;
         });
-    }
-
-    // ✅ NEW: Search functionality
-    setSearchQuery(query: string) {
-        this.searchQuery = query;
-        
-        if (query.trim().length >= 2) {
-            this.searchConditions(query);
-        } else {
-            this.searchResults = [];
-        }
-    }
-
-    // ✅ NEW: Search conditions in master data
-    searchConditions(query: string) {
-        if (!query.trim()) {
-            this.searchResults = [];
-            return;
-        }
-
-        runInAction(() => {
-            this.isSearching = true;
-        });
-
-        const filtered = this.allMasterData.filter(item => 
-            item.name.toLowerCase().includes(query.toLowerCase()) &&
-            item.name.toLowerCase() !== "no family history" &&
-            !this.conditions.some(c => c.medicalHistoryMasterId === item.medicalHistoryMasterId)
-        );
-
-        runInAction(() => {
-            this.searchResults = filtered;
-            this.isSearching = false;
-            logger.debug("[FamilyHistoryStore] Search results for", query, ":", filtered.length);
-        });
-    }
-
-    // ✅ NEW: Add condition from search results
-    addConditionFromSearch(masterItem: MedicalHistoryMasterItem) {
-        const exists = this.conditions.some(
-            c => c.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
-        );
-
-        if (exists) {
-            logger.warn("[FamilyHistoryStore] Condition already exists:", masterItem.name);
-            this.duplicateError = `"${masterItem.name}" is already in the list`;
-            setTimeout(() => {
-                this.duplicateError = "";
-            }, 3000);
-            return false;
-        }
-
-        const options = masterItem.options ? masterItem.options.split(',').map(opt => opt.trim()) : [];
-        const isMultiSelect = masterItem.inputType?.toLowerCase() === "multi select";
-        const isFreeText = masterItem.inputType?.toLowerCase() === "free text";
-
-        const newCondition: FamilyConditionEntry = {
-            medicalHistoryMasterId: masterItem.medicalHistoryMasterId,
-            medicalHistoryDataId: undefined,
-            condition: masterItem.name,
-            inputType: masterItem.inputType,
-            options: options,
-            selectedOption: isFreeText ? "" : (isMultiSelect ? [] : ""),
-            notes: "",
-            isRisk: "No",
-            planOfManagement: "",
-            displayOrder: masterItem.displayOrder
-        };
-
-        this.conditions.push(newCondition);
-        this.conditions.sort((a, b) => a.displayOrder - b.displayOrder);
-        
-        this.searchQuery = "";
-        this.searchResults = [];
-        
-        logger.info("[FamilyHistoryStore] Added condition from search:", masterItem.name);
-        return true;
     }
 
     private initializeConditionsFromAPI(masterData: MedicalHistoryMasterItem[]) {
@@ -263,11 +216,87 @@ export class FamilyHistoryStore {
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
-                displayOrder: item.displayOrder
+                displayOrder: item.displayOrder,
+                filledAt: undefined // ✅ ADDED
             };
         });
 
         logger.debug("[FamilyHistoryStore] Initialized conditions from API:", this.conditions.length);
+    }
+
+    setSearchQuery(query: string) {
+        this.searchQuery = query;
+        
+        if (query.trim().length >= 2) {
+            this.searchConditions(query);
+        } else {
+            this.searchResults = [];
+        }
+    }
+
+    searchConditions(query: string) {
+        if (!query.trim()) {
+            this.searchResults = [];
+            return;
+        }
+
+        runInAction(() => {
+            this.isSearching = true;
+        });
+
+        const filtered = this.allMasterData.filter(item => 
+            item.name.toLowerCase().includes(query.toLowerCase()) &&
+            item.name.toLowerCase() !== "no family history" &&
+            !this.conditions.some(c => c.medicalHistoryMasterId === item.medicalHistoryMasterId)
+        );
+
+        runInAction(() => {
+            this.searchResults = filtered;
+            this.isSearching = false;
+            logger.debug("[FamilyHistoryStore] Search results for", query, ":", filtered.length);
+        });
+    }
+
+    addConditionFromSearch(masterItem: MedicalHistoryMasterItem) {
+        const exists = this.conditions.some(
+            c => c.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
+        );
+
+        if (exists) {
+            logger.warn("[FamilyHistoryStore] Condition already exists:", masterItem.name);
+            this.duplicateError = `"${masterItem.name}" is already in the list`;
+            setTimeout(() => {
+                this.duplicateError = "";
+            }, 3000);
+            return false;
+        }
+
+        const options = masterItem.options ? masterItem.options.split(',').map(opt => opt.trim()) : [];
+        const isMultiSelect = masterItem.inputType?.toLowerCase() === "multi select";
+        const isFreeText = masterItem.inputType?.toLowerCase() === "free text";
+
+        const newCondition: FamilyConditionEntry = {
+            medicalHistoryMasterId: masterItem.medicalHistoryMasterId,
+            medicalHistoryDataId: undefined,
+            condition: masterItem.name,
+            inputType: masterItem.inputType,
+            options: options,
+            selectedOption: isFreeText ? "" : (isMultiSelect ? [] : ""),
+            notes: "",
+            isRisk: "No",
+            planOfManagement: "",
+            displayOrder: masterItem.displayOrder,
+            filledAt: undefined // ✅ ADDED
+        };
+
+        this.conditions.push(newCondition);
+        this.conditions.sort((a, b) => a.displayOrder - b.displayOrder);
+        
+        this.searchQuery = "";
+        this.searchResults = [];
+        
+        logger.info("[FamilyHistoryStore] Added condition from search:", masterItem.name);
+        return true;
     }
 
     async checkForExistingData() {
@@ -357,7 +386,8 @@ export class FamilyHistoryStore {
                                 notes: item.meddNotes || "",
                                 isRisk: item.meddIsRisk ? "Yes" : "No",
                                 planOfManagement: item.meddPlanOfManagement || "",
-                                displayOrder: masterItem?.displayOrder || 999
+                                displayOrder: masterItem?.displayOrder || 999,
+                                filledAt: undefined // ✅ ADDED
                             };
                         });
                     
@@ -389,6 +419,7 @@ export class FamilyHistoryStore {
         });
     }
 
+    // ✅ UPDATED: Add filledAt timestamps when loading
     private loadRecordForEditingInternal(record: SavedFamilyHistory) {
         this.editingRecordId = record.id;
         this.hasFamilyHistory = record.hasFamilyHistory;
@@ -409,19 +440,30 @@ export class FamilyHistoryStore {
             condition.isRisk = "No";
             condition.planOfManagement = "";
             condition.medicalHistoryDataId = undefined;
+            condition.filledAt = undefined; // ✅ ADDED
         });
 
+        // ✅ UPDATED: Add timestamps when loading saved data
+        let fillTimestamp = Date.now();
         record.conditions.forEach(savedCondition => {
             const conditionIndex = this.conditions.findIndex(
                 c => c.medicalHistoryMasterId === savedCondition.medicalHistoryMasterId
             );
             
             if (conditionIndex !== -1) {
-                this.conditions[conditionIndex] = { ...savedCondition };
+                this.conditions[conditionIndex] = { 
+                    ...savedCondition,
+                    filledAt: fillTimestamp++ // ✅ ADDED
+                };
             } else {
-                this.conditions.push({ ...savedCondition });
+                this.conditions.push({ 
+                    ...savedCondition,
+                    filledAt: fillTimestamp++ // ✅ ADDED
+                });
             }
         });
+        
+        logger.info("[FamilyHistoryStore] Loaded record with fill timestamps");
     }
 
     loadRecordForEditing(record: SavedFamilyHistory) {
@@ -449,6 +491,7 @@ export class FamilyHistoryStore {
                 condition.isRisk = "No";
                 condition.planOfManagement = "";
                 condition.medicalHistoryDataId = undefined;
+                condition.filledAt = undefined; // ✅ ADDED
             });
             
             this.newConditionName = "";
@@ -456,10 +499,29 @@ export class FamilyHistoryStore {
         }
     }
 
+    // ✅ UPDATED: Track filledAt timestamps
     updateConditionOption(index: number, option: string | string[]) {
         const condition = this.conditions[index];
-        condition.selectedOption = option;
         
+        const wasEmpty = this.isConditionEmpty(condition);
+        condition.selectedOption = option;
+        const isNowEmpty = this.isConditionEmpty(condition);
+        
+        // ✅ ADDED: Track when filled
+        if (wasEmpty && !isNowEmpty && !condition.filledAt) {
+            condition.filledAt = Date.now();
+            logger.debug("[FamilyHistoryStore] Marked condition as filled:", condition.condition);
+        }
+        
+        // ✅ ADDED: Clear when emptied
+        if (!wasEmpty && isNowEmpty) {
+            condition.filledAt = undefined;
+            condition.notes = "";
+            condition.isRisk = "No";
+            condition.planOfManagement = "";
+        }
+        
+        // Original clearing logic
         const isFreeText = condition.inputType.toLowerCase() === "free text";
         const isEmpty = isFreeText 
             ? (typeof option === "string" && option.trim() === "")
@@ -651,7 +713,8 @@ export class FamilyHistoryStore {
                             notes: responseItem.meddNotes || originalCondition.notes || "",
                             isRisk: responseItem.meddIsRisk ? "Yes" : "No",
                             planOfManagement: responseItem.meddPlanOfManagement || originalCondition.planOfManagement || "",
-                            displayOrder: originalCondition.displayOrder
+                            displayOrder: originalCondition.displayOrder,
+                            filledAt: originalCondition.filledAt // ✅ ADDED
                         };
                     })
                     .filter((item): item is FamilyConditionEntry => item !== null);
@@ -675,6 +738,7 @@ export class FamilyHistoryStore {
                 }
             }
             
+            // ✅ UPDATED: Clear filledAt when resetting
             runInAction(() => {
                 this.conditions.forEach(condition => {
                     const isMultiSelect = condition.inputType.toLowerCase() === "multi select";
@@ -692,6 +756,7 @@ export class FamilyHistoryStore {
                     condition.isRisk = "No";
                     condition.planOfManagement = "";
                     condition.medicalHistoryDataId = undefined;
+                    condition.filledAt = undefined; // ✅ ADDED
                 });
                 
                 this.newConditionName = "";
@@ -715,6 +780,7 @@ export class FamilyHistoryStore {
         }
     }
 
+    // ✅ UPDATED: Clear filledAt
     async resetForm() {
         runInAction(() => {
             this.conditions.forEach(condition => {
@@ -733,6 +799,7 @@ export class FamilyHistoryStore {
                 condition.isRisk = "No";
                 condition.planOfManagement = "";
                 condition.medicalHistoryDataId = undefined;
+                condition.filledAt = undefined; // ✅ ADDED
             });
             
             this.newConditionName = "";
@@ -781,7 +848,8 @@ export class FamilyHistoryStore {
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
-                displayOrder: 999
+                displayOrder: 999,
+                filledAt: undefined // ✅ ADDED
             };
             this.conditions.push(newCondition);
             this.newConditionName = "";
@@ -866,6 +934,11 @@ Only include conditions that are mentioned. Use empty strings for missing option
                     } else if (typeof cond.selectedOption === 'string') {
                         condition.selectedOption = cond.selectedOption;
                     }
+                    
+                    // ✅ ADDED: Track filledAt from transcription
+                    if (!this.isConditionEmpty(condition) && !condition.filledAt) {
+                        condition.filledAt = Date.now();
+                    }
                 }
 
                 const hasSelection = Array.isArray(condition.selectedOption)
@@ -910,7 +983,6 @@ Only include conditions that are mentioned. Use empty strings for missing option
         logger.info("[FamilyHistoryStore] Unmounting");
     }
 
-    // ✅ Computed property for active condition count
     get activeConditionCount(): number {
         return this.conditions.filter(c => {
             if (Array.isArray(c.selectedOption)) {

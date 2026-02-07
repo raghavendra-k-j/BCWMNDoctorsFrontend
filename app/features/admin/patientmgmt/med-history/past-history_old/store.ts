@@ -21,6 +21,7 @@ export interface DiseaseEntry {
     isRisk: "Yes" | "No";
     planOfManagement: string;
     displayOrder: number;
+    filledAt?: number; // Timestamp when item was filled/saved
 }
 
 export interface SavedPastHistory {
@@ -41,7 +42,6 @@ export class PastHistoryStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Search functionality
     searchQuery: string = "";
     searchResults: MedicalHistoryMasterItem[] = [];
     isSearching: boolean = false;
@@ -84,6 +84,7 @@ export class PastHistoryStore {
             hasExistingData: observable,
             hasCheckedForData: observable,
             activeDiseaseCount: computed,
+            sortedDiseases: computed,
             setHasPastHistory: action,
             updateDiseaseOption: action,
             updateDiseaseSince: action,
@@ -127,17 +128,44 @@ export class PastHistoryStore {
         logger.info("[PastHistoryStore] Store reset for new patient");
     }
 
-    // ✅ UPDATED: Load both default and all master data
+    // ✅ UPDATED: Move to top ONLY after save, not during editing
+    get sortedDiseases(): DiseaseEntry[] {
+        // Check if we're viewing saved data (after a successful save)
+        const isViewingSavedData = !this.isFirstVisit && this.hasExistingData;
+        
+        if (isViewingSavedData) {
+            // ✅ When viewing saved data, show filled items first
+            const filled = this.diseases.filter(d => !this.isDiseaseEmpty(d));
+            const empty = this.diseases.filter(d => this.isDiseaseEmpty(d));
+            
+            // Sort filled items by filledAt (order they were saved)
+            filled.sort((a, b) => {
+                if (a.filledAt && b.filledAt) {
+                    return a.filledAt - b.filledAt;
+                }
+                if (a.filledAt) return -1;
+                if (b.filledAt) return 1;
+                return a.displayOrder - b.displayOrder;
+            });
+            
+            // Sort empty items by displayOrder
+            empty.sort((a, b) => a.displayOrder - b.displayOrder);
+            
+            return [...filled, ...empty];
+        }
+        
+        // ✅ During initial data entry, maintain original displayOrder
+        // Items will NOT jump to top until AFTER save
+        return [...this.diseases].sort((a, b) => a.displayOrder - b.displayOrder);
+    }
+
     async loadMasterData() {
         runInAction(() => {
             this.isLoading = true;
             this.loadError = null;
         });
 
-        // ✅ Load defaults for display (displayDefault = Yes)
         const defaultResult = await PastHistoryService.getMasterData(false);
-        
-        // ✅ Load ALL items for search (including non-default)
         const allResult = await PastHistoryService.getMasterData(true);
 
         runInAction(() => {
@@ -150,7 +178,6 @@ export class PastHistoryStore {
                 logger.error("[PastHistoryStore] Failed to load master data:", this.loadError);
             }
             
-            // ✅ Store ALL master data for search
             if (allResult.isData()) {
                 this.allMasterData = allResult.getData();
                 logger.info("[PastHistoryStore] Loaded all master data for search:", this.allMasterData.length);
@@ -160,7 +187,6 @@ export class PastHistoryStore {
         });
     }
 
-    // ✅ NEW: Search functionality
     setSearchQuery(query: string) {
         this.searchQuery = query;
         
@@ -171,7 +197,6 @@ export class PastHistoryStore {
         }
     }
 
-    // ✅ NEW: Search diseases in master data
     searchDiseases(query: string) {
         if (!query.trim()) {
             this.searchResults = [];
@@ -195,7 +220,6 @@ export class PastHistoryStore {
         });
     }
 
-    // ✅ NEW: Add disease from search results
     addDiseaseFromSearch(masterItem: MedicalHistoryMasterItem) {
         const exists = this.diseases.some(
             d => d.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
@@ -228,11 +252,11 @@ export class PastHistoryStore {
             notes: "",
             isRisk: "No",
             planOfManagement: "",
-            displayOrder: masterItem.displayOrder
+            displayOrder: masterItem.displayOrder,
+            filledAt: undefined
         };
 
         this.diseases.push(newDisease);
-        this.diseases.sort((a, b) => a.displayOrder - b.displayOrder);
         
         this.searchQuery = "";
         this.searchResults = [];
@@ -343,7 +367,8 @@ export class PastHistoryStore {
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
-                displayOrder: item.displayOrder
+                displayOrder: item.displayOrder,
+                filledAt: undefined
             });
         });
 
@@ -456,7 +481,8 @@ export class PastHistoryStore {
                                 notes: item.meddNotes || "",
                                 isRisk: item.meddIsRisk ? "Yes" : "No",
                                 planOfManagement: item.meddPlanOfManagement || "",
-                                displayOrder: masterItem?.displayOrder || 999
+                                displayOrder: masterItem?.displayOrder || 999,
+                                filledAt: undefined
                             };
                         });
                     
@@ -502,21 +528,29 @@ export class PastHistoryStore {
             disease.isRisk = "No";
             disease.planOfManagement = "";
             disease.medicalHistoryDataId = undefined;
+            disease.filledAt = undefined;
         });
 
+        let fillTimestamp = Date.now();
         record.diseases.forEach(savedDisease => {
             const diseaseIndex = this.diseases.findIndex(
                 d => d.medicalHistoryMasterId === savedDisease.medicalHistoryMasterId
             );
             
             if (diseaseIndex !== -1) {
-                this.diseases[diseaseIndex] = { ...savedDisease };
+                this.diseases[diseaseIndex] = { 
+                    ...savedDisease,
+                    filledAt: fillTimestamp++
+                };
             } else {
-                this.diseases.push({ ...savedDisease });
+                this.diseases.push({ 
+                    ...savedDisease,
+                    filledAt: fillTimestamp++
+                });
             }
         });
         
-        logger.info("[PastHistoryStore] Finished loading record - diseases with data:", 
+        logger.info("[PastHistoryStore] Loaded record with fill timestamps - diseases with data:", 
             this.diseases.filter(d => !this.isDiseaseEmpty(d)).length
         );
     }
@@ -539,6 +573,7 @@ export class PastHistoryStore {
                 disease.isRisk = "No";
                 disease.planOfManagement = "";
                 disease.medicalHistoryDataId = undefined;
+                disease.filledAt = undefined;
             });
             
             this.newDiseaseName = "";
@@ -550,9 +585,17 @@ export class PastHistoryStore {
         const disease = this.diseases[index];
         if (!disease) return;
         
+        const wasEmpty = this.isDiseaseEmpty(disease);
         disease.selectedOption = option;
+        const isNowEmpty = this.isDiseaseEmpty(disease);
         
-        if (this.isDiseaseEmpty(disease)) {
+        if (wasEmpty && !isNowEmpty && !disease.filledAt) {
+            disease.filledAt = Date.now();
+            logger.debug("[PastHistoryStore] Marked disease as filled:", disease.disease);
+        }
+        
+        if (!wasEmpty && isNowEmpty) {
+            disease.filledAt = undefined;
             disease.since = "";
             disease.notes = "";
             disease.isRisk = "No";
@@ -752,7 +795,8 @@ export class PastHistoryStore {
                             notes: responseItem.meddNotes || originalDisease.notes || "",
                             isRisk: responseItem.meddIsRisk ? "Yes" : "No",
                             planOfManagement: responseItem.meddPlanOfManagement || originalDisease.planOfManagement || "",
-                            displayOrder: originalDisease.displayOrder
+                            displayOrder: originalDisease.displayOrder,
+                            filledAt: originalDisease.filledAt
                         };
                     })
                     .filter((item): item is DiseaseEntry => item !== null);
@@ -786,6 +830,7 @@ export class PastHistoryStore {
                     disease.isRisk = "No";
                     disease.planOfManagement = "";
                     disease.medicalHistoryDataId = undefined;
+                    disease.filledAt = undefined;
                 });
                 
                 this.newDiseaseName = "";
@@ -820,6 +865,7 @@ export class PastHistoryStore {
                 disease.isRisk = "No";
                 disease.planOfManagement = "";
                 disease.medicalHistoryDataId = undefined;
+                disease.filledAt = undefined;
             });
             
             this.newDiseaseName = "";
@@ -870,7 +916,8 @@ export class PastHistoryStore {
                 notes: "",
                 isRisk: "No",
                 planOfManagement: "",
-                displayOrder: 999
+                displayOrder: 999,
+                filledAt: undefined
             };
             this.diseases.push(newDisease);
             this.newDiseaseName = "";
@@ -954,6 +1001,10 @@ Only include diseases that are mentioned. Use empty strings for missing optional
                         disease.selectedOption = dis.selectedOption;
                     } else if (typeof dis.selectedOption === 'string') {
                         disease.selectedOption = dis.selectedOption;
+                    }
+                    
+                    if (!disease.filledAt) {
+                        disease.filledAt = Date.now();
                     }
                 }
 

@@ -15,15 +15,15 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
     const [showClearConfirm, setShowClearConfirm] = useState(false);
     
     const activeCount = store.habits.filter(h => {
-    if (h.isReadOnly) return false; // Don't count read-only in "New" count
-    
-    if (h.type === "freetext") {
-        return h.status.trim() !== "";
-    }
-    
-    // For select types: count as active if NOT at default option
-    return h.status !== h.defaultOption;
-}).length;
+        if (h.isReadOnly) return false; // Don't count read-only in "New" count
+        
+        if (h.type === "freetext") {
+            return h.status.trim() !== "";
+        }
+        
+        // For select types: count as active if NOT at default option
+        return h.status !== h.defaultOption;
+    }).length;
 
     const handleClear = () => {
         store.clearForm();
@@ -111,10 +111,21 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                 </div>
             </div>
 
+            {/* ✅ UPDATED: Use sortedHabits instead of habits */}
             <div className="bg-white">
-                {store.habits.map((entry, index) => (
-                    <HabitRow key={`${entry.medicalHistoryMasterId}-${entry.habit}`} entry={entry} index={index} />
-                ))}
+                {store.sortedHabits.map((entry) => {
+                    // ✅ Find original index in the habits array (not sortedHabits)
+                    const originalIndex = store.habits.findIndex(
+                        h => h.medicalHistoryMasterId === entry.medicalHistoryMasterId
+                    );
+                    return (
+                        <HabitRow 
+                            key={`${entry.medicalHistoryMasterId}-${entry.habit}`} 
+                            entry={entry} 
+                            index={originalIndex} 
+                        />
+                    );
+                })}
             </div>
 
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
@@ -158,7 +169,6 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                         </button>
                     </div>
 
-                    {/* ✅ UPDATED: Search Results WITHOUT type badge */}
                     {store.searchResults.length > 0 && (
                         <div className="max-w-2xl border border-gray-200 rounded-md bg-white shadow-lg max-h-60 overflow-y-auto">
                             {store.searchResults.map((item) => (
@@ -168,9 +178,7 @@ export const HabitTable = observer(({ onSave }: HabitTableProps) => {
                                     className="w-full px-3 py-2 text-left hover:bg-pink-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center justify-between group"
                                 >
                                     <div className="flex-1">
-                                        {/* ✅ REMOVED TYPE BADGE - Just show name */}
                                         <span className="text-sm text-gray-700 font-medium block">{item.name}</span>
-                                        {/* ✅ Show options if available */}
                                         {item.options && (
                                             <span className="text-xs text-gray-500 block mt-0.5">Options: {item.options}</span>
                                         )}

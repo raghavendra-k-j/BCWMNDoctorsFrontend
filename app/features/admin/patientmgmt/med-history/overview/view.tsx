@@ -5,7 +5,7 @@ import { OverviewContext, useOverviewStore } from "./context";
 import { OverviewStore } from "./store";
 import { SummaryCard } from "./components/summary";
 
-// ✅ Enhanced Modal Component with table layout matching Past History Record design
+// ✅ Modal Component (unchanged)
 interface DetailModalProps {
     title: string;
     type: 'past' | 'surgical' | 'family' | 'personal' | 'medications' | 'allergies';
@@ -16,7 +16,6 @@ interface DetailModalProps {
         notes?: string;
         hasRisk: boolean;
         pom?: string;
-        // For medications
         dose?: string;
         timing?: string;
         frequency?: string;
@@ -38,7 +37,6 @@ const DetailModal = ({ title, type, items, onClose }: DetailModalProps) => {
         };
     }, [onClose]);
 
-    // Define columns based on type
     const getColumns = () => {
         switch (type) {
             case 'past':
@@ -69,7 +67,6 @@ const DetailModal = ({ title, type, items, onClose }: DetailModalProps) => {
                 className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[85vh] overflow-hidden flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header - matching the Past History Record style */}
                 <div className="bg-gray-50 px-6 py-3 border-b border-gray-300 flex items-center justify-between">
                     <h3 className="text-gray-900 font-semibold text-base">{title}</h3>
                     <button 
@@ -83,7 +80,6 @@ const DetailModal = ({ title, type, items, onClose }: DetailModalProps) => {
                     </button>
                 </div>
 
-                {/* Table Content */}
                 <div className="flex-1 overflow-auto">
                     {items.length === 0 ? (
                         <div className="text-center py-12 text-gray-500">No records</div>
@@ -206,7 +202,6 @@ const OverviewContent = observer(() => {
         items: []
     });
 
-    // ✅ Format last visit date
     const formatLastVisit = (date: Date | null) => {
         if (!date) return "No visits recorded";
         return date.toLocaleDateString('en-GB', {
@@ -216,164 +211,67 @@ const OverviewContent = observer(() => {
         });
     };
 
-    // ✅ Check if there's any data
-    const hasAnyData = 
-        store.pastHistoryData.length > 0 ||
-        store.surgicalHistoryData.length > 0 ||
-        store.familyHistoryData.length > 0 ||
-        store.personalHistoryData.length > 0 ||
-        store.currentMedications.length > 0 ||
-        store.allergyData.length > 0;
+    const hasAnyData = store.overviewData !== null && (
+        store.overviewData.pastHistory.count > 0 ||
+        store.overviewData.surgicalHistory.count > 0 ||
+        store.overviewData.familyHistory.count > 0 ||
+        store.overviewData.personalHistory.count > 0 ||
+        store.overviewData.currentMedications.count > 0 ||
+        store.overviewData.drugAllergies.count > 0
+    );
 
-    // ✅ Updated Modal handlers with structured data
+    // ✅ Simplified modal handlers using store methods
     const handleShowPastHistory = () => {
-        const items = store.pastHistoryData
-            .filter(item => {
-                const option = item.meddSelectedOption?.toLowerCase();
-                return option && option !== "" && option !== "no";
-            })
-            .map(item => {
-                const masterItem = store.pastHistoryMasterData.find(
-                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
-                );
-                
-                return {
-                    name: masterItem?.name || "Unknown",
-                    option: item.meddSelectedOption || "",
-                    since: item.meddSince || "",
-                    notes: item.meddNotes || "",
-                    hasRisk: item.meddIsRisk || false,
-                    pom: item.meddPlanOfManagement || ""
-                };
-            });
-
         setModalState({
             isOpen: true,
             title: "Past History - All Records",
             type: 'past',
-            items
+            items: store.getPastHistoryItems()
         });
     };
 
     const handleShowSurgicalHistory = () => {
-        const items = store.surgicalHistoryData
-            .filter(item => {
-                const option = item.meddSelectedOption?.toLowerCase();
-                return option && option !== "" && option !== "no";
-            })
-            .map(item => {
-                const masterItem = store.surgicalHistoryMasterData.find(
-                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
-                );
-                
-                return {
-                    name: masterItem?.name || "Unknown",
-                    option: item.meddSelectedOption || "",
-                    since: item.meddSince || "",
-                    notes: item.meddNotes || "",
-                    hasRisk: item.meddIsRisk || false,
-                    pom: item.meddPlanOfManagement || ""
-                };
-            });
-
         setModalState({
             isOpen: true,
             title: "Surgical History - All Records",
             type: 'surgical',
-            items
+            items: store.getSurgicalHistoryItems()
         });
     };
 
     const handleShowFamilyHistory = () => {
-        const items = store.familyHistoryData
-            .filter(item => {
-                const option = item.meddSelectedOption?.toLowerCase();
-                return option && option !== "" && option !== "no";
-            })
-            .map(item => {
-                const masterItem = store.familyHistoryMasterData.find(
-                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
-                );
-                
-                return {
-                    name: masterItem?.name || "Unknown",
-                    option: item.meddSelectedOption || "", // Family members
-                    notes: item.meddNotes || "",
-                    hasRisk: item.meddIsRisk || false
-                };
-            });
-
         setModalState({
             isOpen: true,
             title: "Family History - All Records",
             type: 'family',
-            items
+            items: store.getFamilyHistoryItems()
         });
     };
 
     const handleShowPersonalHistory = () => {
-        const items = store.personalHistoryData
-            .filter(item => item.meddSelectedOption?.toLowerCase() === "yes")
-            .map(item => {
-                const masterItem = store.personalHistoryMasterData.find(
-                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
-                );
-                
-                return {
-                    name: masterItem?.name || "Unknown",
-                    since: item.meddSince || "",
-                    notes: item.meddNotes || "",
-                    hasRisk: false
-                };
-            });
-
         setModalState({
             isOpen: true,
             title: "Personal History - All Records",
             type: 'personal',
-            items
+            items: store.getPersonalHistoryItems()
         });
     };
 
     const handleShowMedications = () => {
-        const items = store.currentMedications.map(med => ({
-            name: med.medicineName,
-            dose: med.dose || "",
-            timing: med.medIntakeTiming || "",
-            frequency: med.frequency || "",
-            duration: med.duration || "",
-            hasRisk: false
-        }));
-
         setModalState({
             isOpen: true,
             title: "Current Medications - All Records",
             type: 'medications',
-            items
+            items: store.getMedicationItems()
         });
     };
 
     const handleShowAllergies = () => {
-        const items = store.allergyData
-            .filter(item => item.meddSelectedOption?.toLowerCase() === "yes")
-            .map(item => {
-                const masterItem = store.allergyMasterData.find(
-                    m => m.medicalHistoryMasterId === item.medicalHistoryMasterId
-                );
-                
-                return {
-                    name: masterItem?.name || "Unknown",
-                    notes: item.meddNotes || "",
-                    pom: item.meddPlanOfManagement || "",
-                    hasRisk: item.meddIsRisk || false
-                };
-            });
-
         setModalState({
             isOpen: true,
             title: "Drug Allergies - All Records",
             type: 'allergies',
-            items
+            items: store.getAllergyItems()
         });
     };
 
@@ -388,7 +286,6 @@ const OverviewContent = observer(() => {
 
     return (
         <div className="flex flex-col h-full bg-white">
-            {/* Header with Last Visit */}
             <div className="border-b border-gray-200 px-6 py-4">
                 <div className="flex items-center justify-between">
                     <div>
@@ -407,6 +304,14 @@ const OverviewContent = observer(() => {
                     <div className="text-center py-12">
                         <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
                         <p className="text-gray-500 mt-2">Loading medical history...</p>
+                    </div>
+                ) : store.loadError ? (
+                    <div className="text-center py-12">
+                        <svg className="w-16 h-16 mx-auto text-red-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">Failed to Load Data</h3>
+                        <p className="text-gray-500">{store.loadError}</p>
                     </div>
                 ) : (
                     <>
@@ -432,7 +337,6 @@ const OverviewContent = observer(() => {
                 )}
             </div>
 
-            {/* ✅ Enhanced Modal */}
             {modalState.isOpen && (
                 <DetailModal
                     title={modalState.title}

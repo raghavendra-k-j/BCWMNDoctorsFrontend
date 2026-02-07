@@ -104,14 +104,24 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                 </div>
             </div>
 
-            {/* Condition Rows */}
+            {/* ✅ UPDATED: Condition Rows - Use sortedConditions */}
             <div className="bg-white">
-                {store.conditions.map((entry, index) => (
-                    <ConditionRow key={entry.condition} entry={entry} index={index} />
-                ))}
+                {store.sortedConditions.map((entry) => {
+                    // ✅ Find original index in the conditions array (not sortedConditions)
+                    const originalIndex = store.conditions.findIndex(
+                        c => c.medicalHistoryMasterId === entry.medicalHistoryMasterId
+                    );
+                    return (
+                        <ConditionRow 
+                            key={entry.medicalHistoryMasterId} 
+                            entry={entry} 
+                            index={originalIndex} 
+                        />
+                    );
+                })}
             </div>
 
-            {/* ✅ NEW: Search Bar with Dropdown */}
+            {/* Search Bar with Dropdown */}
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
                 <div className="flex gap-2 items-start max-w-2xl relative">
                     <div className="flex-1 relative">
@@ -127,7 +137,7 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                             }`}
                         />
                         
-                        {/* ✅ Search Results Dropdown */}
+                        {/* Search Results Dropdown */}
                         {store.searchQuery.trim().length >= 2 && store.searchResults.length > 0 && (
                             <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-64 overflow-y-auto z-20">
                                 {store.searchResults.map((item) => (
@@ -147,7 +157,7 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                             </div>
                         )}
                         
-                        {/* ✅ No Results Message */}
+                        {/* No Results Message */}
                         {store.searchQuery.trim().length >= 2 && store.searchResults.length === 0 && !store.isSearching && (
                             <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-4 z-20">
                                 <p className="text-sm text-gray-500 text-center">

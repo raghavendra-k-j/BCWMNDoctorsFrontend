@@ -1,4 +1,4 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
+import { makeObservable, observable, action, runInAction, computed } from "mobx";
 import type { JsonObject } from '@/core/types/json';
 import { logger } from '@/core/utils/logger';
 import { 
@@ -20,6 +20,7 @@ export interface HabitEntry {
     notes: string;
     displayOrder: number;
     isReadOnly?: boolean;
+    filledAt?: number; // ✅ ADDED
 }
 
 export interface SavedPersonalHistory {
@@ -80,6 +81,7 @@ export class PersonalHistoryStore {
             isFirstVisit: observable,
             hasExistingData: observable,
             hasCheckedForData: observable,
+            sortedHabits: computed, // ✅ ADDED
             setHasPersonalHistory: action,
             updateHabitStatus: action,
             updateHabitDuration: action,
@@ -98,17 +100,32 @@ export class PersonalHistoryStore {
         });
     }
 
-    // ✅ NEW: Helper to check if status is negative
+    // ✅ ADDED: Move to top ONLY after save
+   get sortedHabits(): HabitEntry[] {
+    const editableHabits = this.habits.filter(h => !h.isReadOnly);
+    const readOnlyHabits = this.habits.filter(h => h.isReadOnly);
+    
+    editableHabits.sort((a, b) => a.displayOrder - b.displayOrder);
+    readOnlyHabits.sort((a, b) => a.displayOrder - b.displayOrder);
+    
+    return [...readOnlyHabits, ...editableHabits];
+}
+    // ✅ ADDED: Helper to check if habit is empty
+    private isHabitEmpty(habit: HabitEntry): boolean {
+        if (habit.type === "freetext") {
+            return habit.status.trim() === "";
+        }
+        return this.isNegativeStatus(habit.status);
+    }
+
     private isNegativeStatus(status: string): boolean {
         const normalized = status.toLowerCase().trim();
         return normalized === "" || normalized === "no" || normalized === "nil" || normalized === "none" || normalized === "n/a" || normalized === "na";
     }
 
-    // ✅ NEW: Smart default - always find negative option in array
     private findNegativeOption(options: string[]): string {
         if (options.length === 0) return "No";
         
-        // Look for common negative indicators (case-insensitive)
         const negativeKeywords = ["no", "nil", "none", "n/a", "na", "not applicable"];
         
         for (const keyword of negativeKeywords) {
@@ -119,7 +136,6 @@ export class PersonalHistoryStore {
             }
         }
         
-        // If no negative keyword found, return first option as fallback
         logger.debug("[PersonalHistoryStore] No negative option found, using first:", options[0], "from", options);
         return options[0];
     }
@@ -133,6 +149,7 @@ export class PersonalHistoryStore {
                     habit.status = habit.defaultOption;
                     habit.duration = "";
                     habit.notes = "";
+                    habit.filledAt = undefined; // ✅ ADDED
                 }
             });
         }
@@ -225,7 +242,6 @@ export class PersonalHistoryStore {
                 ? item.options.split(",").map(o => o.trim()).filter(Boolean)
                 : [];
 
-            // ✅ FIXED: Smart default - always pick negative option
             let defaultOption = "";
             if (inputType === "freetext") {
                 defaultOption = "";
@@ -244,7 +260,8 @@ export class PersonalHistoryStore {
                 duration: "",
                 notes: "",
                 displayOrder: item.displayOrder,
-                isReadOnly: false
+                isReadOnly: false,
+                filledAt: undefined // ✅ ADDED
             });
         });
 
@@ -306,7 +323,6 @@ export class PersonalHistoryStore {
             ? masterItem.options.split(",").map(o => o.trim()).filter(Boolean)
             : [];
 
-        // ✅ FIXED: Smart default - always pick negative option
         let defaultOption = "";
         if (inputType === "freetext") {
             defaultOption = "";
@@ -325,7 +341,8 @@ export class PersonalHistoryStore {
             duration: "",
             notes: "",
             displayOrder: masterItem.displayOrder,
-            isReadOnly: false
+            isReadOnly: false,
+            filledAt: undefined // ✅ ADDED
         };
 
         this.habits.push(newHabit);
@@ -403,6 +420,9 @@ export class PersonalHistoryStore {
                 this.hasCheckedForData = true;
                 
                 if (patientData.length > 0) {
+                    // ✅ UPDATED: Add filledAt timestamps
+                    let fillTimestamp = Date.now();
+                    
                     patientData.forEach(item => {
                         const habitIndex = this.habits.findIndex(
                             h => h.medicalHistoryMasterId === item.medicalHistoryMasterId
@@ -427,6 +447,7 @@ export class PersonalHistoryStore {
                             this.habits[habitIndex].duration = duration;
                             this.habits[habitIndex].notes = item.meddNotes || "";
                             this.habits[habitIndex].isReadOnly = true;
+                            this.habits[habitIndex].filledAt = fillTimestamp++; // ✅ ADDED
                         }
                     });
                     
@@ -444,6 +465,7 @@ export class PersonalHistoryStore {
         logger.warn("[PersonalHistoryStore] Editing is not supported for Personal History");
     }
 
+    // ✅ UPDATED: Track filledAt
     updateHabitStatus(index: number, status: string) {
         const habit = this.habits[index];
         
@@ -452,9 +474,23 @@ export class PersonalHistoryStore {
             return;
         }
         
+        const wasEmpty = this.isHabitEmpty(habit);
         this.habits[index].status = status;
+        const isNowEmpty = this.isHabitEmpty(habit);
         
-        // ✅ FIXED: Clear fields when status is negative
+        // ✅ ADDED: Track when filled
+        if (wasEmpty && !isNowEmpty && !habit.filledAt) {
+            habit.filledAt = Date.now();
+            logger.debug("[PersonalHistoryStore] Marked habit as filled:", habit.habit);
+        }
+        
+        // ✅ ADDED: Clear when emptied
+        if (!wasEmpty && isNowEmpty) {
+            habit.filledAt = undefined;
+            this.habits[index].duration = "";
+            this.habits[index].notes = "";
+        }
+        
         if (habit.type !== "freetext" && this.isNegativeStatus(status)) {
             this.habits[index].duration = "";
             this.habits[index].notes = "";
@@ -491,7 +527,6 @@ export class PersonalHistoryStore {
         this.isSaving = true;
 
         try {
-            // ✅ FIXED: Filter habits with positive status (not "no", "nil", etc.)
             const newActiveHabits = this.habits.filter(h => {
                 if (h.isReadOnly) return false;
                 
@@ -499,7 +534,6 @@ export class PersonalHistoryStore {
                     return h.status.trim() !== "";
                 }
                 
-                // For select types: save if NOT negative status
                 return !this.isNegativeStatus(h.status);
             });
 
@@ -574,6 +608,7 @@ export class PersonalHistoryStore {
                 this.hasCheckedForData = true;
             });
             
+            // ✅ UPDATED: Preserve filledAt when marking as readonly
             if (Array.isArray(saveResponse) && saveResponse.length > 0) {
                 runInAction(() => {
                     newActiveHabits.forEach((habit, index) => {
@@ -586,6 +621,7 @@ export class PersonalHistoryStore {
                             if (habitIndex !== -1) {
                                 this.habits[habitIndex].medicalHistoryDataId = responseItem.medicalHistoryDataId;
                                 this.habits[habitIndex].isReadOnly = true;
+                                // ✅ filledAt is preserved automatically
                             }
                         }
                     });
@@ -594,6 +630,7 @@ export class PersonalHistoryStore {
                 logger.info("[PersonalHistoryStore] Marked", newActiveHabits.length, "habits as read-only");
             }
             
+            // ✅ UPDATED: Clear filledAt when resetting
             runInAction(() => {
                 this.habits.forEach(habit => {
                     if (!habit.isReadOnly) {
@@ -601,6 +638,7 @@ export class PersonalHistoryStore {
                         habit.duration = "";
                         habit.notes = "";
                         habit.medicalHistoryDataId = undefined;
+                        habit.filledAt = undefined; // ✅ ADDED
                     }
                 });
                 
@@ -634,6 +672,7 @@ export class PersonalHistoryStore {
                     habit.duration = "";
                     habit.notes = "";
                     habit.medicalHistoryDataId = undefined;
+                    habit.filledAt = undefined; // ✅ ADDED
                 }
             });
             
@@ -684,7 +723,8 @@ export class PersonalHistoryStore {
                 duration: "",
                 notes: "",
                 displayOrder: 999,
-                isReadOnly: false
+                isReadOnly: false,
+                filledAt: undefined // ✅ ADDED
             };
             this.habits.push(newHabit);
             this.newHabitName = "";
@@ -764,6 +804,11 @@ Return ONLY a valid JSON object with this structure:
 
                 if (hab.status && typeof hab.status === 'string') {
                     habit.status = hab.status;
+                    
+                    // ✅ ADDED: Track filledAt from transcription
+                    if (!this.isHabitEmpty(habit) && !habit.filledAt) {
+                        habit.filledAt = Date.now();
+                    }
                 }
 
                 if (hab.duration && typeof hab.duration === 'string') {

@@ -105,10 +105,20 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
             </div>
 
             <div className="bg-white">
-                {store.diseases.map((entry, index) => (
-                    <DiseaseRow key={entry.disease} entry={entry} index={index} />
-                ))}
-            </div>
+    {store.sortedDiseases.map((entry) => {
+        // ✅ Find original index in the diseases array (not sortedDiseases)
+        const originalIndex = store.diseases.findIndex(
+            d => d.medicalHistoryMasterId === entry.medicalHistoryMasterId
+        );
+        return (
+            <DiseaseRow 
+                key={entry.medicalHistoryMasterId} 
+                entry={entry} 
+                index={originalIndex} 
+            />
+        );
+    })}
+</div>
 
             {/* ✅ NEW: Search Bar with Dropdown */}
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
