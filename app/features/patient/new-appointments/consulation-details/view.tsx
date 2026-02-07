@@ -13,7 +13,7 @@ import {
   FormSectionTitle,
 } from "@/features/shared/components/card/form-card";
 import { baseNamespace } from "@/i18n/namespaces";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+
 import { Button } from "@/ui/components/button";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -65,7 +65,7 @@ export function ConsultationDetailsView() {
         </CreateApptFooter>
       </AdminFixedContainer>
 
-      <FallbackFeeConfirmDialog />
+
     </ConsulationDetailsContext.Provider>
   );
 }
@@ -79,15 +79,7 @@ function MainForm() {
 
       {/* Top Section */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <SelectFormField<ConsultationMode>
-          label={t("labels.consultationMode")}
-          placeholder={t("fields.consultationMode.placeholder")}
-          field={store.consultationMode}
-          options={store.consultationModes}
-          optionValue={(o) => o.value}
-          optionLabel={(o) => o.label}
-          required
-        />
+
         <SelectFormField<ClinicalCategory>
           label={t("labels.clinicalCategory")}
           placeholder={t("fields.clinicalCategory.placeholder")}
@@ -166,7 +158,7 @@ function FeeInputField() {
             label={t("labels.fee")}
             placeholder={t("fields.fee.placeholder")}
             field={store.fee}
-            disabled={!feeInfo}
+            disabled={true}
             tooltip={tooltip}
             inputFormatters={[digitsOnlyFormatter()]}
           />
@@ -176,34 +168,4 @@ function FeeInputField() {
   );
 }
 
-function FallbackFeeConfirmDialog() {
-  const store = useConsultationDetailsStore();
-  const t = store.t;
 
-  return (
-    <Observer>
-      {() => (
-        <ConfirmationDialog
-          open={store.fallbackFeeModalOpen}
-          title={t("consultationDetails.fallbackFeeModal.title")}
-          description={t(
-            "consultationDetails.fallbackFeeModal.description",
-            {
-              amount: store.fallbackFee.feeAmount,
-              min: store.fallbackFee.minAmount,
-              max: store.fallbackFee.maxAmount,
-            }
-          )}
-          confirmLabel={t(
-            "consultationDetails.fallbackFeeModal.actionUseDefault"
-          )}
-          cancelLabel={t(
-            "consultationDetails.fallbackFeeModal.actionChangeDoctor"
-          )}
-          onConfirm={() => store.applyFallbackFee()}
-          onCancel={() => store.changeDoctorFromFallbackModal()}
-        />
-      )}
-    </Observer>
-  );
-}

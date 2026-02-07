@@ -334,20 +334,3 @@ export function MeetingStartedBanner({
 /**
  * Renders a badge indicating the participant's current status (Joined or In Lobby).
  */
-export function ParticipantStatusBadge({ presence }: { presence: PresenceLocation }) {
-    if (presence === PresenceLocation.OFFLINE) return null;
-
-    const isLive = presence === PresenceLocation.IN_CALL;
-    const label = isLive ? "JOINED" : "IN MEETING PAGE";
-    
-    // Green for Joined, Yellow (Warning) for In Lobby
-    const badgeClass = isLive 
-        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
-        : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-
-    return (
-        <Badge className={cn("text-[10px] px-1.5 py-0.5 h-auto font-bold border", badgeClass)}>
-            {label}
-        </Badge>
-    );
-}

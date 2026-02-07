@@ -13,8 +13,6 @@ import { PreCallPhase, type JoinIssue } from "./models";
 import { NetworkQualityStore } from "./network-quality-store";
 import { getPreCallJoinIssues } from "./utils";
 
-
-//#region Context and Hook
 export const PreCallContext = createContext<PreCallStore | null>(null);
 export const usePreCallStore = () => {
     const store = useContext(PreCallContext);
@@ -23,34 +21,26 @@ export const usePreCallStore = () => {
     }
     return store;
 }
-//#endregion
-
 
 /**
  * PreCallStore manages the preparation phase before joining a meeting.
- * It handles device setup (preview), internet speed testing, guest identity validation, and the meeting start countdown.
+ * Handles device setup, network quality testing, and meeting join flow.
  */
 export class PreCallStore {
 
-    //#region Properties
     meetingStore: MeetingStore;
     meetingZone: MeetingZoneStore;
-
-    // Sub-stores
     deviceSetupStore: DeviceSetupStore;
     networkQualityStore: NetworkQualityStore;
 
-    // State
     currentPhase: PreCallPhase = PreCallPhase.APPOINTMENT_DETAILS;
-    prepareJoinState: DataState<void> = DataState.init();
+    joinState: DataState<void> = DataState.init();
     showJoinIssuesModal: boolean = false;
 
     private isMounted: boolean = false;
     private disposers: (() => void)[] = [];
-    //#endregion
 
-    //#region Constructor
-    constructor({ meetingStore, meetingZone }: { meetingStore: MeetingStore; meetingZone: MeetingZoneStore; }) {
+    constructor({ meetingStore, meetingZone }: { meetingStore: MeetingStore; meetingZone: MeetingZoneStore }) {
         this.meetingStore = meetingStore;
         this.meetingZone = meetingZone;
         this.deviceSetupStore = new DeviceSetupStore({ preCallStore: this });
@@ -58,37 +48,39 @@ export class PreCallStore {
 
         makeObservable(this, {
             currentPhase: observable.ref,
-            prepareJoinState: observable.ref,
+            joinState: observable.ref,
             showJoinIssuesModal: observable.ref,
             canJoinMeeting: computed,
         });
     }
-    //#endregion
 
+    get t(): TFunction {
+        return this.meetingStore.t;
+    }
 
-    //#region Lifecycle
+    get canJoinMeeting(): boolean {
+        return this.meetingZone.heartbeatStore.isLiveNow;
+    }
+    
+    get heartbeatStore() {
+        return this.meetingZone.heartbeatStore;
+    }
+
     mount(): void {
-        if (this.isMounted) {
-            logger.warn("PreCallStore is already mounted");
-            return;
-        }
-        logger.debug("PreCallStore mounting");
+        if (this.isMounted) return;
         this.isMounted = true;
 
         this.networkQualityStore.mount();
-        
-        // Start heartbeat with IN_LOBBY location
+        this.deviceSetupStore.mount();
         this.meetingZone.heartbeatStore.start(PresenceLocation.IN_LOBBY);
         
-        // Set up reaction to clear error when meeting becomes joinable
         this.disposers.push(
             reaction(
-                () => this.meetingZone.heartbeatStore.canJoinMeeting,
+                () => this.meetingZone.heartbeatStore.isLiveNow,
                 (canJoin) => {
-                    if (canJoin && this.prepareJoinState.isError) {
-                        logger.debug("Meeting is now joinable, clearing error state");
+                    if (canJoin && this.joinState.isError) {
                         runInAction(() => {
-                            this.prepareJoinState = DataState.init();
+                            this.joinState = DataState.init();
                         });
                     }
                 }
@@ -100,53 +92,18 @@ export class PreCallStore {
                 this.currentPhase = PreCallPhase.DEVICE_SETUP;
             });
         }
-
-        // Mount device setup store
-        this.deviceSetupStore.mount();
-        logger.debug("PreCallStore mounted");
     }
 
     unmount(): void {
-        if (!this.isMounted) {
-            logger.warn("PreCallStore is not mounted");
-            return;
-        }
-        logger.debug("PreCallStore unmounting");
+        if (!this.isMounted) return;
         this.isMounted = false;
 
-        // Dispose reactions
         this.disposers.forEach(dispose => dispose());
         this.disposers = [];
-
-        // Unmount device setup store
         this.deviceSetupStore.unmount();
-
         this.networkQualityStore.unmount();
-        logger.debug("PreCallStore unmounted");
-    }
-    //#endregion
-
-
-    //#region Computed / Getters
-    get t(): TFunction {
-        return this.meetingStore.t;
     }
 
-
-    
-    /** Whether the meeting can be joined (doctor is in call and meeting started) */
-    get canJoinMeeting(): boolean {
-        return this.meetingZone.heartbeatStore.canJoinMeeting;
-    }
-    
-    /** Get the heartbeat store for accessing participant presence */
-    get heartbeatStore() {
-        return this.meetingZone.heartbeatStore;
-    }
-    //#endregion
-
-
-    //#region Actions: Phase Navigation
     goToDeviceSetup(): void {
         runInAction(() => {
             this.currentPhase = PreCallPhase.DEVICE_SETUP;
@@ -158,10 +115,7 @@ export class PreCallStore {
             this.currentPhase = PreCallPhase.APPOINTMENT_DETAILS;
         });
     }
-    //#endregion
 
-
-    //#region Actions: Join Issues
     getJoinIssues(): JoinIssue[] {
         return getPreCallJoinIssues(
             this.meetingStore.meetingDetails,
@@ -182,10 +136,7 @@ export class PreCallStore {
             this.showJoinIssuesModal = false;
         });
     }
-    //#endregion
 
-
-    //#region Actions: Join Meeting
     async joinMeeting(): Promise<void> {
         const issues = this.getJoinIssues();
         if (issues.length > 0) {
@@ -193,30 +144,9 @@ export class PreCallStore {
             return;
         }
 
-        logger.debug("Joining meeting...");
-
-        // Generate meeting token
-        const meetingToken = await this.generateMeetingToken();
-        if (!meetingToken) {
-            return;
-        }
-
-        const localParticipant = this.meetingStore.localParticipant;
-
-        runInAction(() => {
-            this.prepareJoinState = DataState.data(undefined);
-            this.meetingZone.enterCallRoom({
-                localParticipant: localParticipant,
-                meetingToken: meetingToken,
-            });
-        });
-    }
-
-    private async generateMeetingToken() {
         try {
-            logger.debug("Generating meeting token...");
             runInAction(() => {
-                this.prepareJoinState = DataState.loading();
+                this.joinState = DataState.loading();
             });
 
             const meetingToken = (await joinMeeting(
@@ -224,22 +154,20 @@ export class PreCallStore {
                 this.meetingStore.participantId,
                 this.meetingStore.password
             )).getOrThrow();
-            
+
             runInAction(() => {
-                this.prepareJoinState = DataState.data(undefined);
+                this.joinState = DataState.data(undefined);
+                this.meetingZone.enterCallRoom({
+                    localParticipant: this.meetingStore.localParticipant,
+                    meetingToken: meetingToken,
+                });
             });
-            logger.debug("Meeting token generated successfully.");
-            return meetingToken;
         }
         catch (error) {
-            logger.error("Failed to generate meeting token:", error);
-            const appError = toAppError(error);
+            logger.error("Failed to join meeting:", error);
             runInAction(() => {
-                this.prepareJoinState = DataState.error(appError);
+                this.joinState = DataState.error(toAppError(error));
             });
         }
     }
-    //#endregion
-
-
 }

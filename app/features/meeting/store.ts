@@ -111,7 +111,9 @@ export class MeetingStore {
         };
 
         // Populate profile picture map for avatar display
+        this.profilePictureMap.set(doctorParticipantId, doctorInfo.profilePictureUrl);
         this.profilePictureMap.set(doctorInfo.doctorId, doctorInfo.profilePictureUrl);
+        this.profilePictureMap.set(patientParticipantId, patientInfo.profilePictureUrl);
         this.profilePictureMap.set(patientInfo.patientId, patientInfo.profilePictureUrl);
 
         switch (attendeeRole) {

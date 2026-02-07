@@ -1,5 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory, ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
@@ -211,8 +211,9 @@ export class ApptDetailsStore {
     //#region Actions
     joinMeetingInApp() {
         const meetingDetails = this.apptDetails.meetingDetails;
-        const participant = meetingDetails?.participants?.[0];
-        if (!meetingDetails || !participant) return;
+        if (!meetingDetails) return;
+        const participant = meetingDetails.participants.find(p => p.userType?.isStaff);
+        if (!participant) return;
         this.inAppMeetingStore.joinMeeting({
             meetingLink: meetingDetails.apptMeetingId,
             participantId: participant.meetingParticipantId,

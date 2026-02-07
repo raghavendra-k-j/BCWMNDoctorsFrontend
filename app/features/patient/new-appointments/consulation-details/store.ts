@@ -38,7 +38,7 @@ export class ConsultationDetailsStore {
     feeInfo: DoctorConsultationFee | null = null;
     isFeeLoading: boolean = false;
     isUsingFallbackFee: boolean = false;
-    fallbackFeeModalOpen: boolean = false;
+
 
 
     // Form Fields
@@ -59,12 +59,11 @@ export class ConsultationDetailsStore {
             feeInfo: observable,
             isFeeLoading: observable,
             isUsingFallbackFee: observable,
-            fallbackFeeModalOpen: observable,
-            setFallbackFeeModalOpen: action,
+
         });
 
         // Initialize form fields
-        this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", null, {
+        this.consultationMode = this.form.field<ConsultationMode | null>("consultationMode", ConsultationMode.ONLINE, {
             validator: buildNotNullValidator(this.t('validation.consultationMode.required')),
         });
         this.clinicalCategory = this.form.field<ClinicalCategory | null>("clinicalCategory", null, {
@@ -119,9 +118,7 @@ export class ConsultationDetailsStore {
     //#endregion
 
     //region Fee Management
-    setFallbackFeeModalOpen(open: boolean) {
-        this.fallbackFeeModalOpen = open;
-    }
+
 
     updateFeeValidator(feeInfo: DoctorConsultationFee) {
         this.fee.setValidator(buildFeeAmountValidator({
@@ -148,18 +145,11 @@ export class ConsultationDetailsStore {
             this.updateFeeValidator(this.fallbackFee);
             this.isFeeLoading = false;
             this.isUsingFallbackFee = true;
-            this.fallbackFeeModalOpen = false;
+
         });
     }
 
-    changeDoctorFromFallbackModal() {
-        runInAction(() => {
-            this.fallbackFeeModalOpen = false;
-            this.resetFeeState();
-            this.apptType.set(null);
-        });
-        this.gotoSlotSelection();
-    }
+
 
 
     //#region Fee Loading
@@ -182,9 +172,7 @@ export class ConsultationDetailsStore {
             logger.debug("loadFeeInfoForApptType: ", error);
             const appError = toAppError(error);
             if (error instanceof ApiError && error.statusCode === 404) {
-                runInAction(() => {
-                    this.fallbackFeeModalOpen = true;
-                });
+                this.applyFallbackFee();
             }
             else {
                 errorToast(appError.message, { description: appError.description });

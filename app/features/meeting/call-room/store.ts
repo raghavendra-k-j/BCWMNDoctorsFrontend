@@ -1,7 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { leaveMeeting } from "@/domain/appt/services/meeting-service";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
+import { leaveMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -15,7 +15,6 @@ import { ChatStore } from "./chat-store";
 import { MeetingEventsManager } from "./events-manager";
 import { MediaStore } from "./media-store";
 import { MeetingHealthStore } from "./meeting-health-store";
-import { MeetingTimerStore } from "./meeting-timer-store";
 import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantStore } from "./participant-store";
@@ -44,7 +43,6 @@ export const useCallRoomStore = () => {
  * - ChatStore: chat messages
  * - CallLayoutStore: UI panel state (which panel is open)
  * - MediaStore: mic/video toggle, device switching
- * - MeetingTimerStore: countdown timer, expiration
  * - MeetingHealthStore: alone detection, health polling
  * - SpotlightStore: pinning, screen sharing
  * - MiniPlayerStore: picture-in-picture mode
@@ -64,7 +62,6 @@ export class CallRoomStore {
     chatStore: ChatStore;
     layoutStore: CallLayoutStore;
     mediaStore: MediaStore;
-    timerStore: MeetingTimerStore;
     healthStore: MeetingHealthStore;
     miniPlayerStore: MiniPlayerStore;
     spotlightStore: SpotlightStore;
@@ -93,7 +90,6 @@ export class CallRoomStore {
         this.chatStore = new ChatStore({ callRoomStore: this });
         this.layoutStore = new CallLayoutStore();
         this.mediaStore = new MediaStore({ callRoomStore: this });
-        this.timerStore = new MeetingTimerStore({ callRoomStore: this });
         this.healthStore = new MeetingHealthStore({ callRoomStore: this });
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
@@ -191,16 +187,7 @@ export class CallRoomStore {
     //#endregion
 
 
-    //#region Delegated Getters - Timer Store (for backward compatibility)
-    get remainingSeconds() { return this.timerStore.remainingSeconds; }
-    get remainingHours() { return this.timerStore.remainingHours; }
-    get remainingMinutes() { return this.timerStore.remainingMinutes; }
-    get remainingSecondsOnly() { return this.timerStore.remainingSecondsOnly; }
-    get isTimeExpired() { return this.timerStore.isTimeExpired; }
-    get isMeetingTimeEndedModalOpen() { return this.timerStore.isMeetingTimeEndedModalOpen; }
-    get timerState() { return this.timerStore.timerState; }
-    get formattedRemainingTime() { return this.timerStore.formattedRemainingTime; }
-    //#endregion
+
 
 
     //#region Delegated Getters - Media Store (for backward compatibility)
@@ -344,8 +331,7 @@ export class CallRoomStore {
         this.mediaStore.updateMicStateOnJoin();
         this.mediaStore.updateVideoStateOnJoin();
         
-        // Start timers and health checks
-        this.timerStore.startMeetingTimer();
+        // Start health checks
         this.healthStore.startHealthCheckPolling();
         
         // Initialize alone detection (check if user joined alone)
@@ -372,14 +358,6 @@ export class CallRoomStore {
     }
     //#endregion
 
-
-    //#region Delegated Methods - Timer (for backward compatibility)
-    continueMeeting() {
-        return this.timerStore.continueMeeting();
-    }
-    //#endregion
-
-
     //#region Delegated Methods - Health (for backward compatibility)
     onParticipantCountChanged() {
         return this.healthStore.onParticipantCountChanged();
@@ -400,9 +378,6 @@ export class CallRoomStore {
      */
     unmount() {
         logger.debug("CallRoomStore unmounting - cleaning up resources");
-        
-        // Stop the meeting timer
-        this.timerStore.stopMeetingTimer();
         
         // Stop health check polling and clear meeting ID
         this.healthStore.stopHealthCheckPolling();

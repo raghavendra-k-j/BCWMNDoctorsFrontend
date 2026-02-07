@@ -76,12 +76,12 @@ export const HeartbeatParticipantSchema = z.object({
     participantId: z.string(),
     role: z.enum(AttendeeRole).nullable(),
     presenceLocation: z.enum(PresenceLocation),
-    lastActiveAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    lastActiveAt: z.coerce.date().nullable(),
 });
 
 export const HeartbeatResponseSchema = z.object({
     isStarted: z.boolean(),
-    startedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
+    startedAt: z.coerce.date().nullable(),
     participants: z.array(HeartbeatParticipantSchema),
     isLiveNow: z.boolean(),
 });

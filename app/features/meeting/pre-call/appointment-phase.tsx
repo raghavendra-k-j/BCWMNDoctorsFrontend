@@ -5,12 +5,13 @@ import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
+import { cn } from "@/ui/utils/cn";
 import { Calendar, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingPageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
 import { formatScheduleForHost, formatScheduleForParticipant } from "../ui-utils";
-import { JoinMeetingButton, ParticipantStatusBadge, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
+import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 //#region AppointmentDetailsPhase
@@ -76,8 +77,6 @@ function AppointmentScheduleTile() {
         <Observer>
             {() => {
                 const isLiveNow = preCallStore.heartbeatStore.isLiveNow;
-                
-                // Two states: Live Now (green) or Default
                 const containerClass = isLiveNow 
                     ? "bg-emerald-500/20 border border-emerald-500/40 animate-pulse"
                     : "";
@@ -235,3 +234,18 @@ function MeetingActions() {
     );
 }
 //#endregion
+
+
+export function ParticipantStatusBadge({ presence }: { presence: PresenceLocation }) {
+    if (presence === PresenceLocation.OFFLINE) return null;
+    const isLive = presence === PresenceLocation.IN_CALL;
+    const label = isLive ? "JOINED" : "IN MEETING PAGE";
+    const badgeClass = isLive 
+        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
+        : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+    return (
+        <Badge className={cn("text-[10px] px-1.5 py-0.5 h-auto font-bold border", badgeClass)}>
+            {label}
+        </Badge>
+    );
+}
