@@ -21,14 +21,15 @@ import { PatientSelector } from "../../../patient-selector/view";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { DoctorSlotList } from "../../../../common/apptmgmt/components/doctor-slot-list";
 import { useCreateApptStore } from "../store";
-import { SlotSelectContext, useSlotSelectStore } from "./store";
+import { SlotSelectContext, useSlotSelectStore, type SlotSelectStore } from "./store";
 
 
 //#region Component
 export function SlotSelectView() {
     const { t } = useTranslation([apptMgmtNamespace]);
     const parentStore = useCreateApptStore();
-    const store = parentStore.slotSelectionStore;
+    // This view is only used in staff context, so we can safely cast to SlotSelectStore
+    const store = parentStore.slotSelectionStore as SlotSelectStore;
 
     useEffect(() => {
         store.mount();

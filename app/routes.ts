@@ -51,6 +51,7 @@ const patientRecordsRoutes = [
   route("lab-records", "./features/patient/lab-records/page.tsx"),
   route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
   route("new-appointment", "./features/patient/new-appointments/page.tsx"),
+  route("create-new-appointment", "./features/admin/apptmgmt/create/patient-create/page.tsx", { id: "patient-create-appointment" }),
   // This is the line we grabbed from the incoming changes:
   route("visit-history", "./features/patient/visitHistory/page.tsx", { id: "visit-history-list" }),
   route("visit-history/:visitId", "./features/patient/visitHistory/page.tsx", { id: "visit-history-detail" }),
