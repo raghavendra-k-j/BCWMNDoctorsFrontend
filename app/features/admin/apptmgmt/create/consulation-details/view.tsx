@@ -1,9 +1,9 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
-import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { baseNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
@@ -13,7 +13,7 @@ import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-texta
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
-import { useCreateApptStore } from "../create/store";
+import { useCreateApptStore } from "../store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
 
 export function ConsultationDetailsView() {

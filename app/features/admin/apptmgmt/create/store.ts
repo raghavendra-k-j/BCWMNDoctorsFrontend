@@ -1,8 +1,10 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import type { ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
 import { getApptSchedulingPolicy } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
@@ -12,12 +14,10 @@ import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { ConsultationDetailsStore } from "../consulation-details/store";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { SelectedSlot } from "../models/selected-slot";
-import { ConfirmCreateApptStore } from "../review/store";
-import { SlotSelectStore } from "../slot-select/store";
-import type { ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
+import { ConsultationDetailsStore } from "./consulation-details/store";
+import { ConfirmCreateApptStore } from "./review/store";
+import { SlotSelectStore } from "./staff-slot-select/store";
 
 //region Context and Hooks
 export const CreateApptContext = createContext<CreateApptStore | null>(null);

@@ -2,7 +2,6 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { CreateApptReq } from "@/domain/appt/models/appt-upsert-models";
 import { createAppointment } from "@/domain/appt/services/apptmgmt-service";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { adminAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { errorToast, successToast } from "@/ui/components/toast";
@@ -10,8 +9,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "../create/store";
-
+import { CreateApptStepId, type CreateApptStore } from "../store";
 //#region Context and Hooks
 export const ConfirmCreateApptContext = createContext<ConfirmCreateApptStore | null>(null);
 export const useConfirmCreateApptStore = () => {

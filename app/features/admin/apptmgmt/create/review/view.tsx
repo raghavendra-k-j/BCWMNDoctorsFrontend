@@ -5,7 +5,7 @@ import { AdminContainer } from "@/features/shared/components/admin-containers/ad
 import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
-import { useCreateApptStore } from "../create/store";
+import { useCreateApptStore } from "../store";
 import { ConfirmCreateApptContext } from "./store";
 
 export function ConfirmCreateApptView() {

@@ -17,10 +17,10 @@ import { Plus, Search, User } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { PatientSelector } from "../../patient-selector/view";
+import { PatientSelector } from "../../../patient-selector/view";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
-import { DoctorSlotList } from "../../../common/apptmgmt/components/doctor-slot-list";
-import { useCreateApptStore } from "../create/store";
+import { DoctorSlotList } from "../../../../common/apptmgmt/components/doctor-slot-list";
+import { useCreateApptStore } from "../store";
 import { SlotSelectContext, useSlotSelectStore } from "./store";
 
 
@@ -188,14 +188,14 @@ function PatientEmptyState({
     const store = useSlotSelectStore();
     const t = store.t;
     return (
-        <div className="border border-dashed border-(--input-border-color) rounded-(--input-radius) shadow-(--input-shadow) p-6 flex flex-col items-center justify-center gap-4">
+        <div className="@container/patient-selector-empty border border-dashed border-(--input-border-color) rounded-(--input-radius) shadow-(--input-shadow) p-6 flex flex-col items-center justify-center gap-4">
             <div className="size-12 rounded-full bg-neutral-100 flex items-center justify-center">
                 <User className="size-6 text-secondary" />
             </div>
             <p className="text-sm text-secondary text-center">
                 {t('patientSelect.empty')}
             </p>
-            <div className="flex flex-col xl:flex-row gap-2 w-full">
+            <div className="flex flex-col @xs/patient-selector-empty:flex-row gap-2 w-full">
                 <Button
                     variant="outline"
                     className="flex-1 gap-2"

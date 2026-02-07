@@ -12,8 +12,8 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "../create/store";
-import type { SelectedSlot } from "../models/selected-slot";
+import { CreateApptStepId, type CreateApptStore } from "../store";
+import type { SelectedSlot } from "../../models/selected-slot";
 
 //#region Context and Hooks
 export const SlotSelectContext = createContext<SlotSelectStore | null>(null);

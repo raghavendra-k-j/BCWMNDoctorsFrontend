@@ -14,7 +14,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "../create/store";
+import { CreateApptStepId, type CreateApptStore } from "../store";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 
 //region Context and Hooks

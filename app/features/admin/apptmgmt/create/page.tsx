@@ -14,9 +14,9 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ConsultationDetailsView } from "../consulation-details/view";
-import { ConfirmCreateApptView } from "../review/view";
-import { SlotSelectView } from "../slot-select/view";
+import { ConsultationDetailsView } from "./consulation-details/view";
+import { ConfirmCreateApptView } from "./review/view";
+import { SlotSelectView } from "./staff-slot-select/view";
 import { CreateApptContext, CreateApptStepId, CreateApptStore } from "./store";
 
 export default function CreateAppointmentPage() {
@@ -43,7 +43,7 @@ export default function CreateAppointmentPage() {
     return (
         <CreateApptContext.Provider value={store}>
             <AdminMain scrollable={false}>
-                <AdminPageHeaderBar>
+                <AdminPageHeaderBar className="@container/create-appt-appbar">
                     <AdminTitleGroup>
                         <AdminPageCrumb
                             title={sessionRoleType.isDoctor ? t('myApptsList.pageTitle') : t('apptsList.pageTitle')}
@@ -70,11 +70,13 @@ export default function CreateAppointmentPage() {
                                 const currentStepIndex = store.steps.findIndex(s => s.id === store.currentStepId);
 
                                 return (
-                                    <CreateApptStepper
-                                        steps={store.steps}
-                                        currentStepIndex={currentStepIndex}
-                                        completedStepIndices={completedStepIndices}
-                                    />
+                                    <div className="hidden @2xl/create-appt-appbar:block">
+                                        <CreateApptStepper
+                                            steps={store.steps}
+                                            currentStepIndex={currentStepIndex}
+                                            completedStepIndices={completedStepIndices}
+                                        />
+                                    </div>
                                 );
                             }
                             return null;
