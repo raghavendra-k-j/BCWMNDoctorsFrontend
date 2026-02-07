@@ -11,7 +11,6 @@ import {
   AdminPageCrumbSeparator,
 } from "@/features/shared/components/patient-containers/patient-page-title";
 import { cn } from "@/ui/utils/cn";
-import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
@@ -55,6 +54,7 @@ const UploadFilePageInner: React.FC = observer(() => {
   /* const sessionStore = useSessionStore(); */
   /* const sessionStore = useSessionStore(); */
   const patientId = store.appointment?.patientId;
+  console.log("Admin Upload Page: current patientId from store:", patientId);
 
   useEffect(() => {
     if (!id) return;
@@ -62,14 +62,24 @@ const UploadFilePageInner: React.FC = observer(() => {
     const loadData = async () => {
       store.setLoading(true);
       try {
-        const apptRes = await getAppointmentById({
-          apptId: id,
-          pageNumber: 0,
-          pageSize: 1,
-        });
+        const apptRes = await getApptDetails(id);
 
         if (apptRes.isData()) {
-          store.setAppointment(apptRes.getData().content[0] ?? null);
+          const details = apptRes.getData();
+          // Map ApptDetails to ApptListItem format
+          store.setAppointment({
+            apptId: details.apptId,
+            patientId: details.patientInfo.patientId,
+            patientName: details.patientInfo.name,
+            doctorFirstName: details.doctorInfo.firstName,
+            doctorLastName: details.doctorInfo.lastName,
+            slotStartsAt: details.slotInfo.startsAt,
+            slotEndsAt: details.slotInfo.endsAt,
+            status: details.status,
+            paymentStatus: details.paymentInfo?.status ?? null,
+            isFreeAppointment: details.isFreeAppointment,
+            createdAt: new Date(), // Fallback
+          });
         }
       } catch {
         // Error handling
@@ -182,7 +192,6 @@ const UploadFilePage: React.FC = () => {
 
   useEffect(() => {
     if (!id) return;
-    getApptDetails(id).catch(() => { });
   }, [id]);
 
   return (

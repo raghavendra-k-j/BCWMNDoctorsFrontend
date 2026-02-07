@@ -177,6 +177,7 @@ function BasicInformation() {
                                     options={store.registrationModeOptions}
                                     optionValue={(option: string) => option}
                                     optionLabel={(option: string) => option}
+                                    disabled={store.isUpdate && store.sessionStore.isPatientLoggedIn}
                                     className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                                 />
                             )}

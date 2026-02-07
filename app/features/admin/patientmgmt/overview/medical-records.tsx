@@ -43,8 +43,8 @@ export const LabTestScanReport: React.FC = () => {
       this.state = DataState.loading();
       const res = await getLabRecords({
         patientId,
-        pageNumber: 0,
-        pageSize: 5,
+        page: 0,
+        size: 5,
         sortBy: "createdAt",
         sortDirection: "descending",
       });
@@ -168,7 +168,7 @@ export const LabTestScanReport: React.FC = () => {
                               "
                             >
                               <span className="inline">
-                                {record.reportName}
+                                {record.reportOriginalName}
                               </span>
                             </Button>
                           </TableCell>

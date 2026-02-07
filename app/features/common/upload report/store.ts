@@ -3,7 +3,7 @@ import type { ApptListItem } from "@/domain/patients/appointments/models/appoint
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete, fetchPatientReportDetails } from "@/domain/patients/reports_upload/services/services";
-import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { toast } from "@/ui/components/toast";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -32,7 +32,7 @@ export interface UploadedReport {
     fileName?: string;
     reportName?: string;
     branchId?: number;
-    patientId?: string | number;
+    patientId?: string;
     visitId?: number;
     doctorId?: number;
     reportOriginalName?: string;
@@ -91,9 +91,13 @@ export class UploadFileStore {
             isSaving: observable,
             isEditMode: observable,
             errors: observable,
+            patientId: observable,
+            appointmentId: observable,
             touchedFields: observable,
 
             setAppointment: action,
+            init: action,
+            loadData: action,
             addReport: action,
             removeRow: action,
             setGlobalError: action,
@@ -121,6 +125,10 @@ export class UploadFileStore {
 
     setAppointment(appt: ApptListItem | null) {
         this.appointment = appt;
+        if (appt?.patientId && !this.patientId) {
+            this.patientId = appt.patientId;
+            console.log("Store: Set patientId from appointment", this.patientId);
+        }
     }
 
     setGlobalError(msg: string) {
@@ -304,13 +312,18 @@ export class UploadFileStore {
     }
 
     async init(appointmentId: string, patientId: string) {
-        this.appointmentId = appointmentId;
-        this.patientId = patientId;
+        runInAction(() => {
+            this.appointmentId = appointmentId;
+            // Only set patientId if we have a non-empty value
+            if (patientId) {
+                this.patientId = String(patientId);
+            }
+        });
 
         if (!this.patientId) {
             console.warn("UploadFileStore initialized without patientId", { appointmentId });
         } else {
-            console.log("UploadFileStore initialized with", { appointmentId, patientId });
+            console.log("UploadFileStore initialized with", { appointmentId, patientId: this.patientId });
         }
 
         await this.loadData();
@@ -321,23 +334,32 @@ export class UploadFileStore {
         this.setLoading(true);
         try {
             const [apptRes, reportsRes] = await Promise.all([
-                getAppointmentById({
-                    apptId: this.appointmentId,
-                    pageNumber: 0,
-                    pageSize: 1,
-                }),
+                getApptDetails(this.appointmentId),
                 fetchPatientReportsByAppointment(this.appointmentId)
             ]);
 
             runInAction(() => {
                 if (apptRes.isData()) {
-                    const appt = apptRes.getData().content[0] ?? null;
+                    const details = apptRes.getData();
+                    const appt: ApptListItem = {
+                        apptId: details.apptId,
+                        patientId: details.patientInfo.patientId,
+                        patientName: details.patientInfo.name,
+                        doctorFirstName: details.doctorInfo.firstName,
+                        doctorLastName: details.doctorInfo.lastName,
+                        slotStartsAt: details.slotInfo.startsAt,
+                        slotEndsAt: details.slotInfo.endsAt,
+                        status: details.status,
+                        paymentStatus: details.paymentInfo?.status ?? null,
+                        isFreeAppointment: details.isFreeAppointment,
+                        createdAt: new Date(), // Fallback as details don't have createdAt
+                    };
                     this.setAppointment(appt);
 
                     // Fallback: If patientId was missing in init, try to get it from appointment
-                    if (!this.patientId && appt?.patientId) {
+                    if (!this.patientId && appt.patientId) {
                         console.log("Recovered patientId from appointment details:", appt.patientId);
-                        this.patientId = appt.patientId;
+                        this.patientId = String(appt.patientId);
                     }
                 }
                 if (reportsRes.isData()) {
@@ -358,7 +380,7 @@ export class UploadFileStore {
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
         });
-        logger.debug("Patient Id: ", this.patientId);
+        logger.debug("Final submit Patient Id:", this.patientId, "Appt Id:", this.appointmentId);
 
 
         const fieldErrors = validateReportForm({
@@ -379,12 +401,19 @@ export class UploadFileStore {
         }
 
         // Final check for patientId
-        if (!this.patientId) {
-            console.error("Attempting to save report without patientId");
-            if (this.appointment?.patientId) {
-                this.patientId = this.appointment.patientId;
-                console.log("Used patientId from appointment store fallback");
+        if (!this.patientId || this.patientId === "undefined" || this.patientId === "null") {
+            const recoveredId = this.appointment?.patientId;
+            if (recoveredId) {
+                runInAction(() => {
+                    this.patientId = String(recoveredId);
+                });
+                console.log("Used patientId from appointment store fallback during save:", this.patientId);
             } else {
+                console.error("Critical: Missing Patient ID during save", {
+                    patientId: this.patientId,
+                    appointmentId: this.appointmentId,
+                    hasAppt: !!this.appointment
+                });
                 toast.error("Missing Patient ID. Cannot save report.");
                 return;
             }
