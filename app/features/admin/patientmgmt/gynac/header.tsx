@@ -109,9 +109,7 @@ export function AddEditHeader({
   isLoading = false,
   headerActions,
   hopiContent,
-  medicalHistoryContent,
   examinationContent,
-  diagnosisContent,
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
@@ -314,11 +312,7 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
 
   const isAdminMode = mode === 'admin';
 
-  // Helper to get view data for breadcrumbs
-  const visitNumber = store.viewData?.visitHeaderEntity?.visitId;
-  const visitDate = store.viewData?.visitHeaderEntity?.visitDate
-    ? dayjs(store.viewData.visitHeaderEntity.visitDate).format(facilityConfig.dateFormat)
-    : null;
+
 
   // Handle Patient View Mode
   if (mode === 'patient' && store.showViewPage) {

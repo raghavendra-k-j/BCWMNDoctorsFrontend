@@ -160,7 +160,7 @@ export function PreviousHistoryView({
                                 items.map((row, idx) => (
                                     <tr key={row.id} className="border-b border-gray-100 even:bg-gray-50 hover:bg-gray-100 transition-colors">
                                         <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200 align-top">
-                                            {idx === 0 ? visitNum : ""}
+                                            {visitNum}
                                         </td>
                                         <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200">
                                             {row.diagnosis}

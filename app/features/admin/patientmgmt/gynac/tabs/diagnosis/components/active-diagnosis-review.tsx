@@ -1,7 +1,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { RotateCw, ChevronDown } from "lucide-react";
+import { RotateCw, ChevronDown, Activity } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/doubleheaderwithexpand-collpase";
@@ -75,11 +75,25 @@ export function ReviewActiveDiagnosis() {
 
                 return (
                     <>
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="w-1 h-6 bg-yellow-400 rounded-full" />
-                                <RotateCw className="w-4 h-4 text-yellow-500" />
-                                <h3 className="text-sm font-bold text-gray-700 uppercase">Review Active Diagnoses ({allDiagnosesForReview.length})</h3>
+                        <div className="flex items-center justify-between py-2 mt-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-1.5 h-8 bg-amber-400 rounded-full shadow-[0px_0px_8px_rgba(251,191,36,0.4)]" />
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-2">
+                                        <div className="p-1 bg-amber-100 rounded-lg">
+                                            <Activity className="w-3.5 h-3.5 text-amber-600" />
+                                        </div>
+                                        <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
+                                            Review Active Diagnoses
+                                        </h3>
+                                        <span className="px-2 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-full border border-amber-100">
+                                            {allDiagnosesForReview.length}
+                                        </span>
+                                    </div>
+                                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">
+                                        Summary of Patient's Ongoing Conditions
+                                    </span>
+                                </div>
                             </div>
                             <Button
                                 type="button"

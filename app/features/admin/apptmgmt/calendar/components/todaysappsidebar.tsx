@@ -1,11 +1,13 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
 import { CalendarViewContext } from "../store";
-import { Calendar, Search, AlertCircle, Play } from "lucide-react";
+import { Calendar, Search } from "lucide-react";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import type { CalendarAppointment } from "../api/model";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
+import { CollapseButton } from "@/ui/components/collpase-button/collapsebutton";
+
 
 // --- Sub-components ---
 
@@ -240,15 +242,10 @@ export function TodaysAppointmentsSidebar() {
           <div
             className={`${isCollapsed ? "w-14" : "w-80 xl:w-96"} relative flex flex-col h-full bg-(--color-surface) border-l border-r border-(--color-border-default) transition-all duration-300 ease-in-out`}
           >
-            <button
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              className="absolute -left-3 top-6 z-50 p-1.5 bg-white rounded-full shadow-md border border-(--color-border-default) hover:bg-gray-50 transition-colors flex items-center justify-center"
-              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              <Play
-                className={`w-2.5 h-2.5 text-blue-900 fill-blue-900 ${isCollapsed ? "rotate-180" : ""}`}
-              />
-            </button>
+            <CollapseButton
+              collapsed={isCollapsed}
+              onToggle={() => setIsCollapsed(!isCollapsed)}
+            />
 
             <div className="flex flex-col h-full overflow-hidden">
               <SidebarHeader
