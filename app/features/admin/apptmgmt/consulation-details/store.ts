@@ -28,15 +28,14 @@ export const useConsultationDetailsStore = () => {
 };
 //endregion
 
-export const SHOW_CONSULATION_FEE_INFO_MODAL = false;
-export const SHOW_CONSULTATION_MODE_FIELD = false;
-
 
 //region Store
 export class ConsultationDetailsStore {
 
     //#region Properties
     parentStore: CreateApptStore;
+    showConsultationFeeInfoModal: boolean;
+    showConsultationModeField: boolean;
 
     // Fee Loading State
     feeInfo: DoctorConsultationFee | null = null;
@@ -56,8 +55,14 @@ export class ConsultationDetailsStore {
     //#endregion
 
     //#region Constructor
-    constructor({ parentStore }: { parentStore: CreateApptStore }) {
+    constructor({ parentStore, showConsultationFeeInfoModal = false, showConsultationModeField = false }: {
+        parentStore: CreateApptStore;
+        showConsultationFeeInfoModal?: boolean;
+        showConsultationModeField?: boolean;
+    }) {
         this.parentStore = parentStore;
+        this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
+        this.showConsultationModeField = showConsultationModeField;
         makeObservable(this, {
             feeInfo: observable,
             isFeeLoading: observable,
@@ -68,10 +73,10 @@ export class ConsultationDetailsStore {
 
         // Initialize form fields
          this.consultationMode = this.form.field<ConsultationMode | null>(
-            "consultationMode", 
-            SHOW_CONSULTATION_MODE_FIELD ? null : ConsultationMode.ONLINE, 
+            "consultationMode",
+            showConsultationModeField ? null : ConsultationMode.ONLINE,
             {
-                validator: SHOW_CONSULTATION_MODE_FIELD 
+                validator: showConsultationModeField
                     ? buildNotNullValidator(this.t('validation.consultationMode.required'))
                     : undefined,
             }
@@ -192,7 +197,7 @@ export class ConsultationDetailsStore {
             logger.debug("loadFeeInfoForApptType: ", error);
             const appError = toAppError(error);
             if (error instanceof ApiError && error.statusCode === 404) {
-                if (SHOW_CONSULATION_FEE_INFO_MODAL) {
+                if (this.showConsultationFeeInfoModal) {
                     runInAction(() => {
                         this.fallbackFeeModalOpen = true;
                     });

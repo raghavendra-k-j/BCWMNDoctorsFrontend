@@ -1,8 +1,9 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
-import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { baseNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
@@ -12,17 +13,16 @@ import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-texta
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
-import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../create/store";
-import { ConsulationDetailsContext, useConsultationDetailsStore, SHOW_CONSULATION_FEE_INFO_MODAL, SHOW_CONSULTATION_MODE_FIELD } from "./store";
+import { ConsulationDetailsContext, useConsultationDetailsStore } from "./store";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
     const store = parentStore.consultationDetailsStore;
     const t = store.t;
     return (<ConsulationDetailsContext.Provider value={store}>
-        <AdminFixedContainer>
-            <AdminScrollableContainer className="p-6">
+        <AdminContainer scrollable={false}>
+            <AdminContainer className="p-6">
                 <PanelCard className="p-6 space-y-6 shrink-0">
 
                     {/* Header */}
@@ -35,7 +35,7 @@ export function ConsultationDetailsView() {
                     <MainForm />
 
                 </PanelCard>
-            </AdminScrollableContainer>
+            </AdminContainer>
 
             {/* Next and Prev Buttons */}
             <CreateApptFooter>
@@ -43,10 +43,10 @@ export function ConsultationDetailsView() {
                 <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
             </CreateApptFooter>
 
-        </AdminFixedContainer>
+        </AdminContainer>
 
         {/* Fallback Fee Confirmation Dialog */}
-        {SHOW_CONSULATION_FEE_INFO_MODAL && <FallbackFeeConfirmDialog />}
+        {store.showConsultationFeeInfoModal && <FallbackFeeConfirmDialog />}
 
     </ConsulationDetailsContext.Provider>);
 }
@@ -60,7 +60,7 @@ function MainForm() {
         {/* Clinical Category, Appt Type and Fee */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 
-            {SHOW_CONSULTATION_MODE_FIELD && (
+            {store.showConsultationModeField && (
                 <SelectFormField<ConsultationMode>
                     label={t("labels.consultationMode")}
                     placeholder={t("fields.consultationMode.placeholder")}

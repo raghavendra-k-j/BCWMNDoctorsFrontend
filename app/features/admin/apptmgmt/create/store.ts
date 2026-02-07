@@ -35,6 +35,8 @@ export function useCreateApptStore(): CreateApptStore {
 export type CreateApptStoreProps = {
     navigate: NavigateFunction;
     t: TFunction;
+    showConsultationModeField?: boolean;
+    showConsultationFeeInfoModal?: boolean;
 }
 
 export enum CreateApptStepId {
@@ -56,6 +58,8 @@ export class CreateApptStore {
     // Details Store and Current Step
     navigate: NavigateFunction;
     t: TFunction;
+    showConsultationModeField: boolean;
+    showConsultationFeeInfoModal: boolean;
 
     initDataState: DataState<void> = DataState.init();
     _shedulingPolicy: ApptSchedulingPolicy | null = null;
@@ -74,9 +78,11 @@ export class CreateApptStore {
     // Initialize the steps
     steps: CreateApptStep[];
 
-    constructor({ navigate, t }: CreateApptStoreProps) {
+    constructor({ navigate, t, showConsultationModeField = false, showConsultationFeeInfoModal = false }: CreateApptStoreProps) {
         this.navigate = navigate;
         this.t = t;
+        this.showConsultationModeField = showConsultationModeField;
+        this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
 
         // Initialize the steps
         this.steps = [
@@ -87,7 +93,11 @@ export class CreateApptStore {
 
         // Initialize sub-stores
         this.slotSelectionStore = new SlotSelectStore({ parentStore: this });
-        this.consultationDetailsStore = new ConsultationDetailsStore({ parentStore: this });
+        this.consultationDetailsStore = new ConsultationDetailsStore({
+            parentStore: this,
+            showConsultationModeField,
+            showConsultationFeeInfoModal,
+        });
         this.confirmationStore = new ConfirmCreateApptStore({ parentStore: this });
 
         makeObservable(this, {

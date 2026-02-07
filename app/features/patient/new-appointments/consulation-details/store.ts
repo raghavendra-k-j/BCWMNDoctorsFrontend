@@ -33,6 +33,8 @@ export class ConsultationDetailsStore {
 
     //#region Properties
     parentStore: CreateApptStore;
+    showConsultationFeeInfoModal: boolean;
+    showConsultationModeField: boolean;
 
     // Fee Loading State
     feeInfo: DoctorConsultationFee | null = null;
@@ -53,8 +55,14 @@ export class ConsultationDetailsStore {
     //#endregion
 
     //#region Constructor
-    constructor({ parentStore }: { parentStore: CreateApptStore }) {
+    constructor({ parentStore, showConsultationFeeInfoModal = false, showConsultationModeField = false }: {
+        parentStore: CreateApptStore;
+        showConsultationFeeInfoModal?: boolean;
+        showConsultationModeField?: boolean;
+    }) {
         this.parentStore = parentStore;
+        this.showConsultationFeeInfoModal = showConsultationFeeInfoModal;
+        this.showConsultationModeField = showConsultationModeField;
         makeObservable(this, {
             feeInfo: observable,
             isFeeLoading: observable,

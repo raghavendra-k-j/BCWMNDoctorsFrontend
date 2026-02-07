@@ -9,9 +9,9 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateApptStore } from "./store";
 import { SlotSelectContext, useSlotSelectStore } from "./slot-select-store";
-import { DoctorSlotList } from "../../admin/apptmgmt/components/doctor-slot-list";
+import { DoctorSlotList } from "../../common/apptmgmt/components/doctor-slot-list";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
-import { CreateApptFooter } from "../../admin/apptmgmt/components/create-appt-components";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 
 export function SlotSelectView() {

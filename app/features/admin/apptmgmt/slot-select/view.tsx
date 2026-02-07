@@ -18,8 +18,8 @@ import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { PatientSelector } from "../../patient-selector/view";
-import { CreateApptFooter } from "../components/create-appt-components";
-import { DoctorSlotList } from "../components/doctor-slot-list";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
+import { DoctorSlotList } from "../../../common/apptmgmt/components/doctor-slot-list";
 import { useCreateApptStore } from "../create/store";
 import { SlotSelectContext, useSlotSelectStore } from "./store";
 

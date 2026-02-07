@@ -1,10 +1,7 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
-import {
-  AdminFixedContainer,
-  AdminScrollableContainer,
-} from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import {
   FormCard,
   FormCardSection,
@@ -12,6 +9,7 @@ import {
   FormSectionHeader,
   FormSectionTitle,
 } from "@/features/shared/components/card/form-card";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { baseNamespace } from "@/i18n/namespaces";
 
 import { Button } from "@/ui/components/button";
@@ -21,7 +19,6 @@ import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-texta
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
-import { CreateApptFooter } from "../components/create-appt-components";
 import { useCreateApptStore } from "../store";
 import {
   ConsulationDetailsContext,
@@ -35,8 +32,8 @@ export function ConsultationDetailsView() {
 
   return (
     <ConsulationDetailsContext.Provider value={store}>
-      <AdminFixedContainer>
-        <AdminScrollableContainer className="p-6">
+      <AdminContainer scrollable={false}>
+        <AdminContainer className="p-6">
           <FormCard className="divide-y divide-default">
             <FormCardSection>
               <FormSectionHeader>
@@ -50,7 +47,7 @@ export function ConsultationDetailsView() {
               </FormSectionContent>
             </FormCardSection>
           </FormCard>
-        </AdminScrollableContainer>
+        </AdminContainer>
 
         <CreateApptFooter>
           <Button
@@ -63,7 +60,7 @@ export function ConsultationDetailsView() {
             {t("actions.next", { ns: baseNamespace })}
           </Button>
         </CreateApptFooter>
-      </AdminFixedContainer>
+      </AdminContainer>
 
 
     </ConsulationDetailsContext.Provider>

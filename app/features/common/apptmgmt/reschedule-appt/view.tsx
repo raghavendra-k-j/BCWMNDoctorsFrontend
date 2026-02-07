@@ -17,7 +17,7 @@ import { RescheduleApptContext, RescheduleApptStore, RescheduleStep, useReschedu
 import { Badge } from "@/ui/components/badge";
 import { DoctorSlotList } from "@/features/patient/components/doctor-slot-list";
 import { ApptPersonInfoItem } from "@/features/admin/apptmgmt/components/appt-person-info-item";
-import { ApptDateInfo } from "@/features/admin/apptmgmt/components/appt-date-info";
+import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
 
 
 //#region Main Component
@@ -312,7 +312,7 @@ function RescheduleConfirmView() {
                     />
 
                     {/* New Date & Time */}
-                    <ApptDateInfo
+                    <CreateApptDateInfoView
                         startsAt={slot.startsAt}
                         endsAt={slot.endsAt}
                         label={t('labels.datetime')}

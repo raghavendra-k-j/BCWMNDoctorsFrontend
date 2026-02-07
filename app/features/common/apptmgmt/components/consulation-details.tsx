@@ -1,5 +1,6 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { ReadMore } from "@/ui/components/readmore";
 import { cn } from "@/ui/utils/cn";
@@ -12,6 +13,7 @@ export interface ConsultationDetailsProps {
     apptType: ApptType;
     reason: string | null;
     symptoms: string | null;
+    totalAmount: number | null;
     t: TFunction;
     className?: string;
 }
@@ -26,6 +28,7 @@ export function ConsultationDetails({
     apptType,
     reason,
     symptoms,
+    totalAmount,
     t,
     className
 }: ConsultationDetailsProps) {
@@ -61,6 +64,13 @@ export function ConsultationDetails({
                         label={t("labels.symptoms", { ns: apptBaseNamespace })}
                         value={<ReadMore>{symptoms || "-"}</ReadMore>}
                     />
+
+                    {totalAmount != null && (
+                        <ApptDetailItem
+                            label={t("labels.totalAmount", { ns: apptBaseNamespace })}
+                            value={formatAmtWithSymbol(totalAmount)}
+                        />
+                    )}
                 </div>
             </div>
         </ApptCard>

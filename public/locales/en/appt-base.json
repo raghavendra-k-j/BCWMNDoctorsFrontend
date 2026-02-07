@@ -1,6 +1,8 @@
 {
     "labels": {
+        "apptDetails": "Appointment Details",
         "apptTime": "Appointment Time",
+        "apptDateTime": "Appointment Date and Time",
         "apptClinicalCategory": "Clinical Category",
         "apptType": "Appointment Type",
         "reason": "Reason",
