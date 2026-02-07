@@ -1,6 +1,6 @@
 import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, runInAction } from "mobx";
-import { CALL_SOUND_FILES, TIMER_URGENT_THRESHOLD } from "../constants";
+import { CALL_SOUND_FILES, MEETING_CONST } from "../constants";
 import type { TimerState } from "./models";
 import type { CallRoomStore } from "./store";
 
@@ -67,7 +67,7 @@ export class MeetingTimerStore {
             return 'expired';
         }
 
-        const urgentThresholdSeconds = TIMER_URGENT_THRESHOLD / 1000;
+        const urgentThresholdSeconds = MEETING_CONST.TIMER_URGENT_THRESHOLD / 1000;
         if (this.remainingSeconds <= urgentThresholdSeconds && this.remainingSeconds > 0) {
             return 'warning';
         }

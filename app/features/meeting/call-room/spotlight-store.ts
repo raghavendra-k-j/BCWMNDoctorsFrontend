@@ -92,7 +92,11 @@ export class SpotlightStore {
     }
 
     get shouldShowSpotlight(): boolean {
-        return this.spotlightContent.mode !== SpotlightMode.NONE;
+        const content = this.spotlightContent;
+        if(content.mode === SpotlightMode.NONE) {
+            return false;
+        }
+        return this.callRoomStore.visibleParticipants.some(p => p.id === content.userId);
     }
 
     private get localParticipant() {

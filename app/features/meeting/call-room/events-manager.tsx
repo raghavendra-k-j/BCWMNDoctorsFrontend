@@ -112,21 +112,21 @@ export class MeetingEventsManager {
     //#region User Event Handlers
     private async onUsersJoined(users: MeetingParticipant[]) {
         logger.debug("Users joined:", users.length);
-        await this.callRoomStore.syncParticipants();
-        this.callRoomStore.onParticipantCountChanged();
+        await this.callRoomStore.participantStore.syncParticipants();
+        this.callRoomStore.healthStore.onParticipantCountChanged();
         // Try auto-pin in case the target participant just joined
         this.screenShareStore.tryAutoPin();
     }
 
     private async onUsersLeft(users: MeetingParticipant[]) {
         logger.debug("Users left:", users.length);
-        await this.callRoomStore.syncParticipants();
-        this.callRoomStore.onParticipantCountChanged();
+        await this.callRoomStore.participantStore.syncParticipants();
+        this.callRoomStore.healthStore.onParticipantCountChanged();
     }
 
     private async onUsersUpdated(users: MeetingParticipantPayload[]) {
         logger.debug("Users updated:", users.length);
-        await this.callRoomStore.syncParticipants();
+        await this.callRoomStore.participantStore.syncParticipants();
     }
     //#endregion
 
@@ -150,7 +150,7 @@ export class MeetingEventsManager {
     //#region Audio Event Handlers
     private onActiveSpeaker(payload: ActiveSpeaker[]) {
         const speakerIds = payload.map(speaker => speaker.userId);
-        this.callRoomStore.updateActiveSpeakers(speakerIds);
+        this.callRoomStore.participantStore.updateActiveSpeakers(speakerIds);
     }
     //#endregion
 
@@ -174,15 +174,15 @@ export class MeetingEventsManager {
     //#region Chat Event Handler
     private onChatMessage(payload: MeetingChatMessage) {
         logger.debug("Chat message received:", payload);
-        this.callRoomStore.syncMessages();
-        const isChatPanelOpen = this.callRoomStore.openedPanel === OpenedCallPanel.CHAT;
-        const isFromCurrentUser = payload.sender.userId === this.callRoomStore.currentParticipantId;
+        this.callRoomStore.chatStore.syncMessages();
+        const isChatPanelOpen = this.callRoomStore.layoutStore.openedPanel === OpenedCallPanel.CHAT;
+        const isFromCurrentUser = payload.sender.userId === this.callRoomStore.participantStore.currentParticipantId;
         if (!isFromCurrentUser) {
             this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
         }
         if (!isChatPanelOpen && !isFromCurrentUser) {
             showChatMessageToast(payload, () => {
-                this.callRoomStore.togglePanel(OpenedCallPanel.CHAT);
+                this.callRoomStore.layoutStore.togglePanel(OpenedCallPanel.CHAT);
             });
         }
     }

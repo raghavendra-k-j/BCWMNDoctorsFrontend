@@ -46,8 +46,8 @@ export class MeetingStore {
     constructor(params: MeetingStoreParams) {
         this.t = params.t;
         this.meetingLink = params.meetingLink;
-        this.viewMode = params.viewMode ?? MeetingViewMode.PAGE;
-        this.autoJoin = params.autoJoin ?? false;
+        this.viewMode = params.viewMode;
+        this.autoJoin = params.autoJoin;
         this.participantId = params.participantId;
         this.password = params.password;
         makeObservable(this, {
@@ -62,13 +62,7 @@ export class MeetingStore {
     }
 
     unmount() {
-        this.initDataState = DataState.init();
-        this._meetingDetails = null;
-        this._meetingConfig = null;
-        this._localParticipant = null;
-        this._doctorParticipant = null;
-        this._patientParticipant = null;
-        this.profilePictureMap.clear();
+
     }
     //#endregion
 
@@ -94,10 +88,6 @@ export class MeetingStore {
         return this._patientParticipant!;
     }
 
-    get localParticipantId(): string {
-        return this.localParticipant.id;
-    }
-
     getProfilePictureUrl(userIdentity: string): string | null | undefined {
         return this.profilePictureMap.get(userIdentity);
     }
@@ -105,16 +95,16 @@ export class MeetingStore {
 
     //#region Participant Update
     private setParticipants(meetingDetails: MeetingDetails) {
-        const { attendeeRole, doctorInfo, patientInfo } = meetingDetails;
+        const { attendeeRole, doctorInfo, patientInfo, doctorParticipantId, patientParticipantId } = meetingDetails;
         this._doctorParticipant = {
-            id: doctorInfo.doctorId,
+            id: doctorParticipantId,
             name: formatFullName(doctorInfo.firstName, doctorInfo.lastName, doctorInfo.salutation),
             profilePictureUrl: doctorInfo.profilePictureUrl,
             role: AttendeeRole.DOCTOR,
         };
 
         this._patientParticipant = {
-            id: patientInfo.patientId,
+            id: patientParticipantId,
             name: formatFullName(patientInfo.name, null, patientInfo.salutation),
             profilePictureUrl: patientInfo.profilePictureUrl,
             role: AttendeeRole.PATIENT,
@@ -132,7 +122,7 @@ export class MeetingStore {
                 this._localParticipant = this._patientParticipant;
                 break;
             case AttendeeRole.GUEST:
-                 const guestInfo = meetingDetails.guests?.find(g => g.meetingParticipantId === meetingDetails.meetingParticipantId);
+                 const guestInfo = meetingDetails.guests.find(g => g.meetingParticipantId === meetingDetails.meetingParticipantId);
                  if (!guestInfo) {
                      throw new Error(`Guest info not found for participant ID: ${meetingDetails.meetingParticipantId}`);
                  }

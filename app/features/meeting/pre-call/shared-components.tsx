@@ -1,11 +1,12 @@
+import type { HeartbeatParticipant } from "@/domain/appt/models/meeting-details";
 import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
+import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
 import { Video, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { MeetingButton } from "../components/button";
-import type { HeartbeatParticipant } from "@/domain/appt/models/meeting-details";
 
 
 /**
@@ -303,17 +304,19 @@ export function MeetingStartedBanner({
             <div className="flex items-center gap-3">
                 {/* Stacked Avatars */}
                 <div className="flex -space-x-2">
-                    {participants.slice(0, 3).map((p) => (
-                        <Avatar
-                            key={p.participantId}
-                            id={p.participantId}
-                            name={p.role ?? "Guest"}
-                            imageUrl={serverFileUrlSafe(profilePictureMap?.get(p.participantId))}
-                            sizeClass="size-8"
-                            className="ring-2 ring-(--meeting-surface) rounded-full"
-                            textSizeClass="text-xs"
-                        />
-                    ))}
+                    {participants.slice(0, 3).map((p) => {
+                        const imageUrl = profilePictureMap?.get(p.participantId);
+                        return (
+                            <Avatar
+                                key={p.participantId}
+                                id={p.participantId}
+                                name={p.role ?? "Guest"}
+                                imageUrl={serverFileUrlSafe(imageUrl)}
+                                sizeClass="size-8"
+                                className="ring-2 ring-(--meeting-surface) rounded-full"
+                                textSizeClass="text-xs" />
+                        );
+                    })}
                 </div>
                 
                 {/* Message */}
@@ -325,5 +328,26 @@ export function MeetingStartedBanner({
                 <span className="presence-dot presence-dot-live" />
             </div>
         </div>
+    );
+}
+
+/**
+ * Renders a badge indicating the participant's current status (Joined or In Lobby).
+ */
+export function ParticipantStatusBadge({ presence }: { presence: PresenceLocation }) {
+    if (presence === PresenceLocation.OFFLINE) return null;
+
+    const isLive = presence === PresenceLocation.IN_CALL;
+    const label = isLive ? "JOINED" : "IN MEETING PAGE";
+    
+    // Green for Joined, Yellow (Warning) for In Lobby
+    const badgeClass = isLive 
+        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
+        : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+
+    return (
+        <Badge className={cn("text-[10px] px-1.5 py-0.5 h-auto font-bold border", badgeClass)}>
+            {label}
+        </Badge>
     );
 }

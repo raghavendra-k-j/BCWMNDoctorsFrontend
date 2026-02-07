@@ -1,5 +1,7 @@
+//Code Review: COMPLETED
 import { createContext, useContext } from "react";
 import type { InAppMeetingStore } from "./store";
+
 
 export const InAppMeetingContext = createContext<InAppMeetingStore | null>(null);
 
@@ -11,6 +13,6 @@ export function useInAppMeetingStore(): InAppMeetingStore {
     return store;
 }
 
-export function useOptionalInAppMeetingStore(): InAppMeetingStore | null {
+export function useOptInAppMeetingStore(): InAppMeetingStore | null {
     return useContext(InAppMeetingContext);
 }

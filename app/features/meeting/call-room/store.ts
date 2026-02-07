@@ -3,21 +3,22 @@ import { logger } from "@/core/utils/logger";
 import { leaveMeeting } from "@/domain/appt/services/meeting-service";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction, computed } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES } from "../constants";
 import type { MeetingClient } from "../core";
-import { type MeetingChatMessage, type MeetingParticipant } from "../core/modals";
 import type { LocalParticipant } from "../models";
 import { MeetingStore } from "../store";
 import { MeetingZoneStore } from "../zone-store";
+import { CallLayoutStore } from "./call-layout-store";
+import { ChatStore } from "./chat-store";
 import { MeetingEventsManager } from "./events-manager";
 import { MediaStore } from "./media-store";
 import { MeetingHealthStore } from "./meeting-health-store";
 import { MeetingTimerStore } from "./meeting-timer-store";
 import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
-import { ParticipantManageStore } from "./participants-manage-store";
+import { ParticipantStore } from "./participant-store";
 import { SpotlightStore } from "./spotlight-store";
 
 //#region Context and Hook
@@ -33,16 +34,20 @@ export const useCallRoomStore = () => {
 
 
 /**
- * CallRoomStore orchestrates the active meeting session, managing client interactions, participants, and real-time events.
- * It handles core features like joining/leaving, media toggles, screen sharing, and health checks (e.g., connection status, timers).
+ * CallRoomStore is the orchestrator for the active meeting session.
  * 
- * Child stores handle specialized functionality:
+ * It manages the lifecycle of the meeting (joining/leaving) and coordinates
+ * between specialized child stores that handle specific functionality areas.
+ * 
+ * Child stores:
+ * - ParticipantStore: participants list, current participant, active speakers, remove actions
+ * - ChatStore: chat messages
+ * - CallLayoutStore: UI panel state (which panel is open)
  * - MediaStore: mic/video toggle, device switching
  * - MeetingTimerStore: countdown timer, expiration
  * - MeetingHealthStore: alone detection, health polling
  * - SpotlightStore: pinning, screen sharing
  * - MiniPlayerStore: picture-in-picture mode
- * - ParticipantManageStore: remove participants
  * - MeetingEventsManager: event subscriptions
  */
 export class CallRoomStore {
@@ -55,24 +60,19 @@ export class CallRoomStore {
     meetingZone: MeetingZoneStore;
 
     // Child Stores
+    participantStore: ParticipantStore;
+    chatStore: ChatStore;
+    layoutStore: CallLayoutStore;
     mediaStore: MediaStore;
     timerStore: MeetingTimerStore;
     healthStore: MeetingHealthStore;
     miniPlayerStore: MiniPlayerStore;
     spotlightStore: SpotlightStore;
-    participantManageStore: ParticipantManageStore;
     eventsManager: MeetingEventsManager;
 
+    // Lifecycle state
     clientSetupState: DataState<void> = DataState.init();
     joinStatus: DataState<void> = DataState.init();
-
-    openedPanel: OpenedCallPanel = OpenedCallPanel.NONE;
-
-    _currentParticipant: MeetingParticipant | null = null;
-    participants: MeetingParticipant[] = [];
-    messages: MeetingChatMessage[] = [];
-    activeSpeakerIds: Set<number> = new Set();
-
     leaveState: DataState<void> = DataState.init();
 
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
@@ -89,28 +89,21 @@ export class CallRoomStore {
         this.meetingZone = meetingZone;
 
         // Initialize child stores
+        this.participantStore = new ParticipantStore({ callRoomStore: this });
+        this.chatStore = new ChatStore({ callRoomStore: this });
+        this.layoutStore = new CallLayoutStore();
         this.mediaStore = new MediaStore({ callRoomStore: this });
         this.timerStore = new MeetingTimerStore({ callRoomStore: this });
         this.healthStore = new MeetingHealthStore({ callRoomStore: this });
-        this.participantManageStore = new ParticipantManageStore({ callRoomStore: this });
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
         this.eventsManager = new MeetingEventsManager({ callRoomStore: this });
 
+        // Only observe high-level lifecycle state
         makeObservable(this, {
             clientSetupState: observable.ref,
             joinStatus: observable.ref,
-
-            openedPanel: observable.ref,
-
-            _currentParticipant: observable.ref,
-            participants: observable.shallow,
-            messages: observable.shallow,
-            activeSpeakerIds: observable.shallow,
-
             leaveState: observable.ref,
-
-            visibleParticipants: computed,
         });
     }
 
@@ -128,19 +121,6 @@ export class CallRoomStore {
         return this.meetingStore.meetingDetails;
     }
 
-    get currentParticipant() {
-        return this._currentParticipant!;
-    }
-
-    get currentParticipantId() {
-        return this.currentParticipant.id;
-    }
-
-    get visibleParticipants() {
-        return this.participants.filter(p => !p.isInFailover);
-    }
-
-
     get isCurrentParticipantHost() {
         return this.localParticipant.role === AttendeeRole.DOCTOR;
     }
@@ -151,10 +131,67 @@ export class CallRoomStore {
     getProfilePictureUrl(userIdentity: string): string | null | undefined {
         return this.meetingStore.getProfilePictureUrl(userIdentity);
     }
+    //#endregion
 
 
-    //#region Delegated Getters (for backward compatibility)
-    // Timer getters
+    //#region Delegated Getters - Participant Store (for backward compatibility)
+    get currentParticipant() {
+        return this.participantStore.currentParticipant!;
+    }
+
+    get currentParticipantId() {
+        return this.participantStore.currentParticipantId;
+    }
+
+    get participants() {
+        return this.participantStore.participants;
+    }
+
+    get visibleParticipants() {
+        return this.participantStore.visibleParticipants;
+    }
+
+    get activeSpeakerIds() {
+        return this.participantStore.activeSpeakerIds;
+    }
+
+    isActiveSpeaker(userId: number): boolean {
+        return this.participantStore.isActiveSpeaker(userId);
+    }
+
+    updateActiveSpeakers(speakerIds: number[]) {
+        return this.participantStore.updateActiveSpeakers(speakerIds);
+    }
+
+    syncParticipants() {
+        return this.participantStore.syncParticipants();
+    }
+    //#endregion
+
+
+    //#region Delegated Getters - Chat Store (for backward compatibility)
+    get messages() {
+        return this.chatStore.messages;
+    }
+
+    syncMessages() {
+        return this.chatStore.syncMessages();
+    }
+    //#endregion
+
+
+    //#region Delegated Getters - Layout Store (for backward compatibility)
+    get openedPanel() {
+        return this.layoutStore.openedPanel;
+    }
+
+    togglePanel(panel: OpenedCallPanel) {
+        return this.layoutStore.togglePanel(panel);
+    }
+    //#endregion
+
+
+    //#region Delegated Getters - Timer Store (for backward compatibility)
     get remainingSeconds() { return this.timerStore.remainingSeconds; }
     get remainingHours() { return this.timerStore.remainingHours; }
     get remainingMinutes() { return this.timerStore.remainingMinutes; }
@@ -163,18 +200,30 @@ export class CallRoomStore {
     get isMeetingTimeEndedModalOpen() { return this.timerStore.isMeetingTimeEndedModalOpen; }
     get timerState() { return this.timerStore.timerState; }
     get formattedRemainingTime() { return this.timerStore.formattedRemainingTime; }
+    //#endregion
 
-    // Media getters
+
+    //#region Delegated Getters - Media Store (for backward compatibility)
     get micState() { return this.mediaStore.micState; }
     get videoState() { return this.mediaStore.videoState; }
     get micToggleState() { return this.mediaStore.micToggleState; }
     get videoToggleState() { return this.mediaStore.videoToggleState; }
+    //#endregion
 
-    // Health getters
+
+    //#region Delegated Getters - Health Store (for backward compatibility)
     get isNoParticipantsWarningModalOpen() { return this.healthStore.isNoParticipantsWarningModalOpen; }
     //#endregion
 
+
+    //#region Delegated Getters - Participant Manage (for backward compatibility)
+    get participantManageStore() {
+        // Delegate to participantStore for backward compatibility
+        // Components using participantManageStore will continue to work
+        return this.participantStore;
+    }
     //#endregion
+
 
     //#region Initialize Meeting Client
     async initMeetingClient() {
@@ -212,8 +261,9 @@ export class CallRoomStore {
                 sesssionToken: this.meetingToken.videoProviderToken,
                 userName: this.localParticipant.name,
             });
+            // Set current participant in the participant store
+            this.participantStore.setCurrentParticipant(this.meetingClient.requireCurrentParticipant);
             runInAction(() => {
-                this._currentParticipant = this.meetingClient.requireCurrentParticipant;
                 this.joinStatus = DataState.data(undefined);
             });
             logger.debug("Joined meeting successfully");
@@ -277,31 +327,25 @@ export class CallRoomStore {
     //#endregion
 
 
-    //#region Toggle Panel
-    togglePanel(panel: OpenedCallPanel) {
-        runInAction(() => {
-            if (this.openedPanel === panel) {
-                this.openedPanel = OpenedCallPanel.NONE;
-            }
-            else {
-                this.openedPanel = panel;
-            }
-        });
-    }
-    //#endregion
-
-
     //#region On Join Successful
     async onJoinSuccessful() {
+        // Add event listeners first
         this.eventsManager.addEventListeners();
-        await this.syncParticipants();
-        await this.syncMessages();
+        
+        // Orchestrate the sub-stores to sync initial data
+        await Promise.all([
+            this.participantStore.syncParticipants(),
+            this.chatStore.syncMessages(),
+        ]);
+        
+        // Initialize spotlight and media state
         this.spotlightStore.syncExistingScreenShares();
         this.spotlightStore.tryAutoPin();
-        this.timerStore.startMeetingTimer();
         this.mediaStore.updateMicStateOnJoin();
         this.mediaStore.updateVideoStateOnJoin();
         
+        // Start timers and health checks
+        this.timerStore.startMeetingTimer();
         this.healthStore.startHealthCheckPolling();
         
         // Initialize alone detection (check if user joined alone)
@@ -310,57 +354,7 @@ export class CallRoomStore {
     //#endregion
 
 
-    //#region Load Participants
-    async syncParticipants() {
-        try {
-            logger.debug("Loading meeting participants...");
-            const participants = await this.meetingClient.getAllParticipants();
-            runInAction(() => {
-                this.participants = participants;
-            });
-            logger.debug("Meeting participants loaded: " + participants.length);
-        }
-        catch (error) {
-            logger.error("Failed to load meeting participants:", error);
-            throw error;
-        }
-    }
-    //#endregion
-
-    //#region Sync Messages
-    async syncMessages() {
-        try {
-            logger.debug("Loading meeting messages...");
-            const messages = await this.meetingClient.getMessageHistory();
-            runInAction(() => {
-                this.messages = messages;
-            });
-            logger.debug("Meeting messages loaded: " + messages.length);
-        }
-        catch (error) {
-            logger.error("Failed to load meeting messages:", error);
-            throw error;
-        }
-    }
-    //#endregion
-
-
-    //#region Active Speaker
-    updateActiveSpeakers(speakerIds: number[]) {
-        runInAction(() => {
-            this.activeSpeakerIds.clear();
-            speakerIds.forEach(id => this.activeSpeakerIds.add(id));
-        });
-    }
-
-    isActiveSpeaker(userId: number): boolean {
-        return this.activeSpeakerIds.has(userId);
-    }
-    //#endregion
-
-
-    //#region Delegated Methods (for backward compatibility)
-    // Media methods
+    //#region Delegated Methods - Media (for backward compatibility)
     toggleMic(options?: { targetState?: import("../models").MediaDeviceState }) {
         return this.mediaStore.toggleMic(options);
     }
@@ -376,13 +370,17 @@ export class CallRoomStore {
     switchSpeaker(deviceId: string) {
         return this.mediaStore.switchSpeaker(deviceId);
     }
+    //#endregion
 
-    // Timer methods
+
+    //#region Delegated Methods - Timer (for backward compatibility)
     continueMeeting() {
         return this.timerStore.continueMeeting();
     }
+    //#endregion
 
-    // Health methods
+
+    //#region Delegated Methods - Health (for backward compatibility)
     onParticipantCountChanged() {
         return this.healthStore.onParticipantCountChanged();
     }

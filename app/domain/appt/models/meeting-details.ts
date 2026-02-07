@@ -25,11 +25,15 @@ export const MeetingDetailsSchema = z.object({
     sessionId: z.string(),
     meetingParticipantId: z.coerce.string(),
     doctorInfo: ApptDoctorInfoSchema,
+    doctorParticipantId: z.coerce.string(),
     patientInfo: ApptPatientInfoSchema,
+    patientParticipantId: z.coerce.string(),
     guests: z.array(MeetingParticipantSchema).default([]),
-    startsAt: z.string().transform((val) => new Date(val)),
-    endsAt: z.string().transform((val) => new Date(val)),
+    startsAt: z.coerce.date(),
+    endsAt: z.coerce.date(),
     durationInMinutes: z.number().optional(),
+    startedAt: z.coerce.date().nullable(),
+    endedAt: z.coerce.date().nullable(),
 });
 
 export type MeetingDetails = z.infer<typeof MeetingDetailsSchema>;
@@ -79,6 +83,7 @@ export const HeartbeatResponseSchema = z.object({
     isStarted: z.boolean(),
     startedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     participants: z.array(HeartbeatParticipantSchema),
+    isLiveNow: z.boolean(),
 });
 
 export type HeartbeatParticipant = z.infer<typeof HeartbeatParticipantSchema>;

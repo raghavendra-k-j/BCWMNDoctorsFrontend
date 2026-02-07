@@ -34,7 +34,7 @@ export function CallPreview({ className }: { className?: string }) {
                             )}
                         >
                             <VideoTileBg
-                                participantId={meetingStore.localParticipantId}
+                                participantId={meetingStore.localParticipant.id}
                                 className="w-full h-full"
                             >
                                 <Observer>

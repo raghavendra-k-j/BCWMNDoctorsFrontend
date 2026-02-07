@@ -5,7 +5,7 @@ import { apiUrl } from "@/infra/api/api";
 import { DataState } from "@/ui/utils/data-state";
 import { InternetSpeedTester, type SpeedTestResult, type SpeedTestUpdate } from 'internet-speed-tester';
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import { SPEED_TEST_CACHE_KEY } from "../constants";
+import { PREF_KEYS } from "../constants";
 import type { CachedSpeedTestResult } from "./models";
 import type { MeetingStore } from "../store";
 
@@ -179,7 +179,7 @@ export class NetworkQualityStore {
     //#region Caching Utils
     private getCachedSpeedTestResult(): CachedSpeedTestResult | null {
         try {
-            const cached = localStorage.getItem(SPEED_TEST_CACHE_KEY);
+            const cached = localStorage.getItem(PREF_KEYS.SPEED_TEST_CACHE);
             if (!cached) return null;
             return JSON.parse(cached) as CachedSpeedTestResult;
         } catch {
@@ -188,7 +188,7 @@ export class NetworkQualityStore {
     }
 
     private setCachedSpeedTestResult(result: CachedSpeedTestResult): void {
-        localStorage.setItem(SPEED_TEST_CACHE_KEY, JSON.stringify(result));
+        localStorage.setItem(PREF_KEYS.SPEED_TEST_CACHE, JSON.stringify(result));
     }
 
     private isCacheValid(cached: CachedSpeedTestResult | null, durationMs: number): boolean {

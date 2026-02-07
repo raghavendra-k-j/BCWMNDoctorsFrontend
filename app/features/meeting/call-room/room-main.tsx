@@ -14,6 +14,9 @@ import { CallRoomStreamArea } from "./room-stream-area";
 import { useCallRoomStore, type CallRoomStore } from "./store";
 import { ParticipantTile } from "./stream-area/participant-tile";
 
+/*
+ * Displays the main call room UI including the app bar, stream area, footer, and mobile mini-player.
+ */
 export function CallRoomMain() {
     const callRoomStore = useCallRoomStore();
     
@@ -68,6 +71,9 @@ export function CallRoomMain() {
     );
 }
 
+/*
+ * Shows the participant view used in the small mobile player, choosing who to display.
+ */
 function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     return (
         <Observer>
@@ -106,7 +112,9 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
         </Observer>
     );
 }
-
+/*
+ * Displays the meeting countdown timer for the mini player.
+ */
 function MiniTimer({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     return (
         <Observer>
@@ -123,6 +131,9 @@ function MiniTimer({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     );
 }
 
+/*
+ * Renders mic/video toggle and end-call controls for the mini player.
+ */
 function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     const t = callRoomStore.t;
 

@@ -9,6 +9,9 @@ import { MiniPlayerNotSupportedModal } from "../components/not-supported-feature
 import { MeetingCenteredFallback, MeetingScrollablePageContent } from "../components/page-components";
 import { useCallRoomStore } from "./store";
 
+/*
+ * Shows a modal when PiP (mini player) is not supported, letting users dismiss it.
+ */
 export function MiniPlayerNotSupportedModalContainer() {
     const callRoomStore = useCallRoomStore();
     return (
@@ -27,6 +30,9 @@ export function MiniPlayerNotSupportedModalContainer() {
     );
 }
 
+/*
+ * Displays a centered loading indicator while the call is initializing or joining.
+ */
 export function CallRoomLoadingView() {
     const { t } = useTranslation([meetingNamespace]);
     return (
@@ -37,6 +43,9 @@ export function CallRoomLoadingView() {
     );
 }
 
+/*
+ * Shows an error message with a retry action when setup or joining fails.
+ */
 export function CallRoomErrorView({ appError, onRetry }: { appError: AppError, onRetry: () => void }) {
     const { t } = useCallRoomStore();
     return (

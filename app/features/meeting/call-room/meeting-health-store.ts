@@ -63,7 +63,7 @@ export class MeetingHealthStore {
         logger.debug("Starting health check polling");
         this._healthCheckInterval = setInterval(() => {
             this.runHealthChecks();
-        }, MEETING_CONST.CALL_ROOM_SYNC_INTERVAL);
+        }, MEETING_CONST.HEARTBEAT_INTERVAL);
     }
 
     /**

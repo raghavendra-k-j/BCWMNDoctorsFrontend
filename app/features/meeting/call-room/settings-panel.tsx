@@ -49,7 +49,7 @@ export function SettingsPanel() {
                         <DeviceSection
                             title={t("settings.camera.label")}
                             permissionState={meetingZone.cameraPermissionState}
-                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("camera_denied")}
+                            onPermissionBadgeClick={() => meetingZone.setShowPermissionModel("camera_denied")}
                             t={t}
                         >
                             <MeetingSelect
@@ -73,7 +73,7 @@ export function SettingsPanel() {
                         <DeviceSection
                             title={t("settings.microphone.label")}
                             permissionState={meetingZone.microphonePermissionState}
-                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("microphone_denied")}
+                            onPermissionBadgeClick={() => meetingZone.setShowPermissionModel("microphone_denied")}
                             t={t}
                         >
                             <MeetingSelect

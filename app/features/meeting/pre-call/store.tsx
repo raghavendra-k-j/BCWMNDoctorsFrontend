@@ -1,18 +1,17 @@
-import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { joinMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MeetingStartCountdown } from "../models";
 import type { MeetingStore } from "../store";
 import type { MeetingZoneStore } from "../zone-store";
 import { DeviceSetupStore } from "./device-setup-store";
 import { PreCallPhase, type JoinIssue } from "./models";
 import { NetworkQualityStore } from "./network-quality-store";
-import { calculateMeetingCountdown, getPreCallJoinIssues } from "./utils";
+import { getPreCallJoinIssues } from "./utils";
 
 
 //#region Context and Hook
@@ -46,18 +45,6 @@ export class PreCallStore {
     prepareJoinState: DataState<void> = DataState.init();
     showJoinIssuesModal: boolean = false;
 
-    // Countdown Timer
-    countdown: MeetingStartCountdown = {
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-        totalSeconds: 0,
-        isPast: false,
-        isEnded: false,
-    };
-    countdownTimer: number | null = null;
-
     private isMounted: boolean = false;
     private disposers: (() => void)[] = [];
     //#endregion
@@ -70,17 +57,9 @@ export class PreCallStore {
         this.networkQualityStore = new NetworkQualityStore({ meetingStore: this.meetingStore });
 
         makeObservable(this, {
-            // State
             currentPhase: observable.ref,
             prepareJoinState: observable.ref,
             showJoinIssuesModal: observable.ref,
-
-            // Countdown
-            countdown: observable.ref,
-            countdownTimer: observable.ref,
-            
-            // Computed
-            isMeetingTime: computed,
             canJoinMeeting: computed,
         });
     }
@@ -97,7 +76,6 @@ export class PreCallStore {
         this.isMounted = true;
 
         this.networkQualityStore.mount();
-        this.startCountdownTimerIfNeeded();
         
         // Start heartbeat with IN_LOBBY location
         this.meetingZone.heartbeatStore.start(PresenceLocation.IN_LOBBY);
@@ -144,7 +122,6 @@ export class PreCallStore {
         this.deviceSetupStore.unmount();
 
         this.networkQualityStore.unmount();
-        this.stopCountdownTimerIfNeeded(); // Ensure timer is stopped
         logger.debug("PreCallStore unmounted");
     }
     //#endregion
@@ -155,9 +132,7 @@ export class PreCallStore {
         return this.meetingStore.t;
     }
 
-    get isMeetingTime(): boolean {
-        return this.countdown.isPast && !this.countdown.isEnded;
-    }
+
     
     /** Whether the meeting can be joined (doctor is in call and meeting started) */
     get canJoinMeeting(): boolean {
@@ -266,30 +241,5 @@ export class PreCallStore {
     }
     //#endregion
 
-
-    //#region Actions: Countdown Timer
-    async startCountdownTimerIfNeeded(): Promise<void> {
-        if (this.countdownTimer !== null) return;
-        this.updateCountdown();
-        // Use window.setInterval to ensure correct return type in browser environment, though standard setInterval usually works
-        this.countdownTimer = window.setInterval(() => this.updateCountdown(), 1000);
-    }
-
-    updateCountdown(): void {
-        const { startsAt, endsAt } = this.meetingStore.meetingDetails;
-        const newCountdown = calculateMeetingCountdown(startsAt, endsAt);
-        
-        runInAction(() => {
-            this.countdown = newCountdown;
-        });
-    }
-
-    stopCountdownTimerIfNeeded(): void {
-        if (this.countdownTimer !== null) {
-            clearInterval(this.countdownTimer);
-            this.countdownTimer = null;
-        }
-    }
-    //#endregion
 
 }

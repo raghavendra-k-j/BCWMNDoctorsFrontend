@@ -14,12 +14,8 @@ import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 
 //#region Call Room View
 
-/**
- * Main entry point for the Call Room feature.
- * Handles:
- * 1. Initialization of CallRoomStore.
- * 2. PiP (Picture-in-Picture) mode logic using Portals.
- * 3. Rendering based on client setup and join status.
+/*
+ * Initializes the call room store and renders the call room, including PiP handling.
  */
 export function CallRoomView(callRoomParams: CallRoomParams) {
     const meetingStore = useMeetingStore();
@@ -85,8 +81,8 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
 }
 //#endregion
 
-/**
- * Handles the initial client setup state (Connecting to server, Authenticating, etc.)
+/*
+ * Shows setup loading/error states and proceeds to load the meeting client.
  */
 function CallRoomInner() {
     const callRoomStore = useCallRoomStore();
@@ -114,8 +110,8 @@ function CallRoomInner() {
     );
 };
 
-/**
- * Handles the meeting join state (Joining the specific room).
+/*
+ * Manages the join process and displays loading, error, or main call UI.
  */
 function JoinInner() {
     const callRoomStore = useCallRoomStore();

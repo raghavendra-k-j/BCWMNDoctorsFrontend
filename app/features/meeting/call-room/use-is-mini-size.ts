@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MINI_PLAYER_HEIGHT_THRESHOLD, MINI_PLAYER_WIDTH_THRESHOLD } from "../constants";
+import { MEETING_CONST } from "../constants";
 
 /**
  * Hook to detect if the current window/container is small enough to show the mini view.
@@ -18,7 +18,7 @@ export function useIsMiniSize(): { isMiniSize: boolean; containerRef: React.RefO
             const currentWindow = containerRef.current?.ownerDocument?.defaultView ?? window;
             const width = currentWindow.innerWidth;
             const height = currentWindow.innerHeight;
-            setIsMiniSize(width < MINI_PLAYER_WIDTH_THRESHOLD || height < MINI_PLAYER_HEIGHT_THRESHOLD);
+            setIsMiniSize(width < MEETING_CONST.MINI_PLAYER.WIDTH || height < MEETING_CONST.MINI_PLAYER.HEIGHT);
         };
 
         // Check initial size
@@ -40,7 +40,7 @@ export function useIsMiniSize(): { isMiniSize: boolean; containerRef: React.RefO
             const currentWindow = containerRef.current?.ownerDocument?.defaultView ?? window;
             const width = currentWindow.innerWidth;
             const height = currentWindow.innerHeight;
-            setIsMiniSize(width < MINI_PLAYER_WIDTH_THRESHOLD || height < MINI_PLAYER_HEIGHT_THRESHOLD);
+            setIsMiniSize(width < MEETING_CONST.MINI_PLAYER.WIDTH || height < MEETING_CONST.MINI_PLAYER.HEIGHT);
         };
 
         // Check size immediately when mounted/moved

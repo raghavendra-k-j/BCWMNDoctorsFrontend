@@ -1,98 +1,20 @@
-import { CAMERA_STATE_PREFERENCE_KEY, DEVICE_SETUP_COMPLETED_KEY, EARLY_SETUP_DISMISSED_KEY, MICROPHONE_STATE_PREFERENCE_KEY, SPEED_TEST_CACHE_KEY, SPEED_TEST_INTERVAL_MS } from "../constants";
-
+import { PREF_KEYS } from "../constants";
 
 export function saveCameraPref(enabled: boolean) {
-    saveBooleanPref(CAMERA_STATE_PREFERENCE_KEY, enabled);
+    saveBooleanPref(PREF_KEYS.CAMERA_STATE, enabled);
 }
 
 export function getCameraPref(): boolean {
-    return getBooleanPref(CAMERA_STATE_PREFERENCE_KEY, true);
+    return getBooleanPref(PREF_KEYS.CAMERA_STATE, true);
 }
 
 export function getMicPref(): boolean {
-    return getBooleanPref(MICROPHONE_STATE_PREFERENCE_KEY, true);
+    return getBooleanPref(PREF_KEYS.MICROPHONE_STATE, true);
 }
 
 export function saveMicPref(enabled: boolean) {
-    saveBooleanPref(MICROPHONE_STATE_PREFERENCE_KEY, enabled);
+    saveBooleanPref(PREF_KEYS.MICROPHONE_STATE, enabled);
 }
-
-export function getDeviceSetupCompleted(): boolean {
-    return getBooleanPref(DEVICE_SETUP_COMPLETED_KEY, false);
-}
-
-export function saveDeviceSetupCompleted(completed: boolean) {
-    saveBooleanPref(DEVICE_SETUP_COMPLETED_KEY, completed);
-}
-
-export function getEarlySetupDismissed(): boolean {
-    return getBooleanPref(EARLY_SETUP_DISMISSED_KEY, false);
-}
-
-export function saveEarlySetupDismissed(dismissed: boolean) {
-    saveBooleanPref(EARLY_SETUP_DISMISSED_KEY, dismissed);
-}
-
-//#region Speed Test Cache
-
-export interface SpeedTestCache {
-    downloadSpeedMbps: number;
-    uploadSpeedMbps: number;
-    timestamp: number; // Unix timestamp in ms
-}
-
-/**
- * Get cached speed test result
- * Returns null if no cache exists
- */
-export function getSpeedTestCache(): SpeedTestCache | null {
-    const raw = localStorage.getItem(SPEED_TEST_CACHE_KEY);
-    if (!raw) return null;
-    try {
-        return JSON.parse(raw) as SpeedTestCache;
-    } catch {
-        return null;
-    }
-}
-
-/**
- * Save speed test result to cache
- */
-export function saveSpeedTestCache(downloadSpeedMbps: number, uploadSpeedMbps: number): void {
-    const cache: SpeedTestCache = {
-        downloadSpeedMbps,
-        uploadSpeedMbps,
-        timestamp: Date.now(),
-    };
-    localStorage.setItem(SPEED_TEST_CACHE_KEY, JSON.stringify(cache));
-}
-
-/**
- * Check if speed test should run based on interval
- * Returns true if no cache exists or cache is older than SPEED_TEST_INTERVAL_MS
- */
-export function shouldRunSpeedTest(): boolean {
-    const cache = getSpeedTestCache();
-    if (!cache) return true;
-
-    const elapsed = Date.now() - cache.timestamp;
-    return elapsed >= SPEED_TEST_INTERVAL_MS;
-}
-
-/**
- * Get time until next speed test is needed (in milliseconds)
- * Returns 0 if test should run now
- */
-export function getTimeUntilNextSpeedTest(): number {
-    const cache = getSpeedTestCache();
-    if (!cache) return 0;
-
-    const elapsed = Date.now() - cache.timestamp;
-    const remaining = SPEED_TEST_INTERVAL_MS - elapsed;
-    return Math.max(0, remaining);
-}
-
-//#endregion
 
 //#region Private Helpers
 function getBooleanPref(key: string, defaultValue: boolean): boolean {

@@ -5,7 +5,7 @@ import { Observer } from "mobx-react-lite";
 import React, { useEffect, useRef, useState } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { MeetingButton } from "../components/button";
-import { CHAT_MESSAGE_MAX_LENGTH } from "../constants";
+import { MEETING_CONST } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 import { OpenedCallPanel } from "./models";
 import {
@@ -148,7 +148,7 @@ function ChatInput({ onMessageSent }: { onMessageSent: () => void }) {
 
     const handleSendMessage = async () => {
         const trimmedMessage = messageInput.trim();
-        if (!trimmedMessage || isSending || trimmedMessage.length > CHAT_MESSAGE_MAX_LENGTH) return;
+        if (!trimmedMessage || isSending || trimmedMessage.length > MEETING_CONST.CHAT_MESSAGE_MAX_LENGTH) return;
 
         try {
             setIsSending(true);
@@ -178,7 +178,7 @@ function ChatInput({ onMessageSent }: { onMessageSent: () => void }) {
                     <TextareaAutosize
                         value={messageInput}
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-                            if (e.target.value.length <= CHAT_MESSAGE_MAX_LENGTH) {
+                            if (e.target.value.length <= MEETING_CONST.CHAT_MESSAGE_MAX_LENGTH) {
                                 setMessageInput(e.target.value);
                             }
                         }}
@@ -204,7 +204,7 @@ function ChatInput({ onMessageSent }: { onMessageSent: () => void }) {
                     />
                     <button
                         onClick={handleSendMessage}
-                        disabled={!messageInput.trim() || isSending || messageInput.length > CHAT_MESSAGE_MAX_LENGTH}
+                        disabled={!messageInput.trim() || isSending || messageInput.length > MEETING_CONST.CHAT_MESSAGE_MAX_LENGTH}
                         className={cn(
                             `size-8 flex items-center justify-center rounded-lg shrink-0
                             bg-primary-500 hover:bg-primary-600
@@ -221,9 +221,9 @@ function ChatInput({ onMessageSent }: { onMessageSent: () => void }) {
             {messageInput.length > 0 && (
                 <div className={cn(
                     `text-[10px] text-right mt-1.5 px-1`,
-                    messageInput.length >= CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--meeting-panel-text-secondary)"
+                    messageInput.length >= MEETING_CONST.CHAT_MESSAGE_MAX_LENGTH ? "text-red-400" : "text-(--meeting-panel-text-secondary)"
                 )}>
-                    {messageInput.length} / {CHAT_MESSAGE_MAX_LENGTH}
+                    {messageInput.length} / {MEETING_CONST.CHAT_MESSAGE_MAX_LENGTH}
                 </div>
             )}
         </div>

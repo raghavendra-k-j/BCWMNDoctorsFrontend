@@ -9,8 +9,8 @@ import { useCallRoomStore, type CallRoomStore } from "./store";
 import { GridLayout } from "./stream-area/grid-layout";
 import { SpotlightLayout } from "./stream-area/spotlight-layout";
 
-/**
- * Main stream area content - displays grid or spotlight layout
+/*
+ * Shows the main stream area and switches between grid and spotlight layouts.
  */
 function StreamContent({ callRoomStore, isPanelOpen }: {
     callRoomStore: CallRoomStore;
@@ -48,8 +48,8 @@ function StreamContent({ callRoomStore, isPanelOpen }: {
     );
 }
 
-/**
- * Side panel content - displays settings, participants, chat, or info
+/*
+ * Displays the side panel for settings, participants, chat, or meeting info.
  */
 function StreamPanel({ openedPanel }: {
     openedPanel: OpenedCallPanel;
@@ -73,8 +73,8 @@ function StreamPanel({ openedPanel }: {
     );
 }
 
-/**
- * Call room stream area - combines stream content and side panel
+/*
+ * Wraps the stream content and optional side panel for the call room layout.
  */
 export function CallRoomStreamArea() {
     const callRoomStore = useCallRoomStore();

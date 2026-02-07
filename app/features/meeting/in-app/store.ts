@@ -1,7 +1,8 @@
 import { logger } from "@/core/utils/logger";
-import { makeObservable, observable, action, computed, runInAction } from "mobx";
-import { IN_APP_MINIMIZED_WIDTH, IN_APP_MINIMIZED_HEIGHT } from "../constants";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
+//#region Type Definitions
+//Code Review: COMPLETED
 export enum DisplayMode {
     MINIMIZED = "minimized",
     MAXIMIZED = "maximized",
@@ -12,18 +13,17 @@ export type JoinMeetingParams = {
     participantId: string;
     password: string;
 };
+//#endregion
 
+//#region Class
+//Code Review: COMPLETED
 export class InAppMeetingStore {
-    meetingLink: string | null = null;
-    participantId: string | null = null;
-    password: string | null = null;
+    joinParams: JoinMeetingParams | null = null;
     displayMode: DisplayMode = DisplayMode.MAXIMIZED;
 
     constructor() {
         makeObservable(this, {
-            meetingLink: observable,
-            participantId: observable,
-            password: observable,
+            joinParams: observable,
             displayMode: observable,
             isMinimized: computed,
             isMaximized: computed,
@@ -36,6 +36,16 @@ export class InAppMeetingStore {
         });
     }
 
+    mount() {
+        logger.debug("Mounting InApp Meeting Store");
+    }
+
+    unmount() {
+        logger.debug("Unmounting InApp Meeting Store");
+    }
+
+
+    //#region Computed Properties
     get isMinimized() {
         return this.displayMode === DisplayMode.MINIMIZED;
     }
@@ -45,30 +55,39 @@ export class InAppMeetingStore {
     }
 
     get isOpen() {
-        return this.meetingLink !== null;
+        return !!this.joinParams;
     }
+    //#endregion
 
+    //#region Meeting Lifecycle
     joinMeeting({ meetingLink, participantId, password }: JoinMeetingParams) {
-        logger.debug("joinMeeting", meetingLink, participantId);
+        logger.debug("Joining InApp Meeting");
         runInAction(() => {
-            this.meetingLink = meetingLink;
-            this.participantId = participantId;
-            this.password = password;
+            this.joinParams = { meetingLink, participantId, password };
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
 
+    close() {
+        logger.debug("Closing InApp Meeting");
+        runInAction(() => {
+            this.joinParams = null;
+            this.displayMode = DisplayMode.MAXIMIZED;
+        });
+    }
+    //#endregion
+
+    //#region Display Actions
     minimize() {
-        logger.debug(`minimize to ${IN_APP_MINIMIZED_WIDTH}×${IN_APP_MINIMIZED_HEIGHT}`);
+        logger.debug("Minimizing InApp Meeting");
         this.displayMode = DisplayMode.MINIMIZED;
     }
 
     maximize() {
-        logger.debug("maximize to full screen");
+        logger.debug("Maximizing InApp Meeting");
         this.displayMode = DisplayMode.MAXIMIZED;
     }
 
-    /** Toggle between MAXIMIZED and MINIMIZED */
     toggleMaximize() {
         if (this.isMaximized) {
             this.minimize();
@@ -76,14 +95,5 @@ export class InAppMeetingStore {
             this.maximize();
         }
     }
-
-    close() {
-        logger.debug("close meeting");
-        runInAction(() => {
-            this.meetingLink = null;
-            this.participantId = null;
-            this.password = null;
-            this.displayMode = DisplayMode.MAXIMIZED;
-        });
-    }
+    //#endregion
 }

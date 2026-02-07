@@ -69,7 +69,7 @@ function PermissionModalsContainer() {
             {() => {
                 const modal = zone.activePermissionModal;
                 if (modal === null) return null;
-                const onClose = () => zone.closePermissionModal();
+                const onClose = () => zone.setShowPermissionModel(null);
                 switch (modal) {
                     case ActivePermissionModal.MICROPHONE_DENIED: {
                         return (

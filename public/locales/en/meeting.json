@@ -5,12 +5,13 @@
             "title": "Something Went Wrong",
             "description": "Having trouble loading this meeting. Please refresh the page or try again later."
         },
+        "invalidMeetingLink": {
+            "title": "Invalid Meeting Link",
+            "description": "The meeting link is invalid or expired. Please check the URL and try again."
+        },
         "cancelledState": {
             "title": "Meeting Cancelled",
             "description": "This meeting has been cancelled. If this is a mistake, please contact support."
-        },
-        "messages": {
-            "invalidMeetingLink": "The meeting link is invalid or expired. Please check the URL and try again."
         }
     },
     "labels": {
@@ -34,17 +35,7 @@
         "you": "You"
     },
     "countdown": {
-        "startsIn": "Starts in",
-        "inProgress": "● Live Now",
-        "ended": "Session Ended",
-        "days_one": "{{count}}d",
-        "days_other": "{{count}}d",
-        "hours_one": "{{count}}h",
-        "hours_other": "{{count}}h",
-        "minutes_one": "{{count}}m",
-        "minutes_other": "{{count}}m",
-        "seconds_one": "{{count}}s",
-        "seconds_other": "{{count}}s"
+        "inProgress": "● Live Now"
     },
     "actions": {
         "getReady": "Get Ready for Meeting",

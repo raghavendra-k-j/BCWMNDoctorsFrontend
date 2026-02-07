@@ -1,4 +1,3 @@
-import type ZoomVideo from "@zoom/videosdk";
 
 export type JoinCallParams = {
     sessionId: string;
@@ -75,4 +74,12 @@ export type MeetingChatMessage = {
         name: string;
     };
     timestamp: number;
+}
+
+
+// Data Model for Holding the Internet Speed Test Results
+export type SpeedTestCache = {
+    downloadSpeedMbps: number;
+    uploadSpeedMbps: number;
+    timestamp: number; // Unix timestamp in milliseconds
 }

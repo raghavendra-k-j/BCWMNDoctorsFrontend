@@ -1,3 +1,4 @@
+//Code Review: COMPLETED
 export { InAppMeetingLayout } from "./layout";
-export { useInAppMeetingStore, useOptionalInAppMeetingStore, InAppMeetingContext } from "./context";
+export { useInAppMeetingStore, useOptInAppMeetingStore as useOptionalInAppMeetingStore, InAppMeetingContext } from "./context";
 export { InAppMeetingStore, DisplayMode } from "./store";

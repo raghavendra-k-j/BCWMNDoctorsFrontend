@@ -1,7 +1,8 @@
+//Code Review: Partially Completed
 import { AttendeeRole, PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+
 import { serverFileUrlSafe } from "@/infra/api/server-file";
-import { meetingNamespace } from "@/i18n/namespaces";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { Calendar, Hash } from "lucide-react";
@@ -9,148 +10,52 @@ import { Observer } from "mobx-react-lite";
 import { MeetingPageContent } from "../components/page-components";
 import type { LocalParticipant } from "../models";
 import { formatScheduleForHost, formatScheduleForParticipant } from "../ui-utils";
-import { JoinMeetingButton, MeetingStartedBanner, PresenceDot, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
+import { JoinMeetingButton, ParticipantStatusBadge, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 //#region AppointmentDetailsPhase
-/**
- * Renders the detailed view of the appointment including ID, schedule, and participants.
- * serves as the landing page before the user proceeds to the device setup phase.
- */
 export function AppointmentDetailsPhase() {
-    const preCallStore = usePreCallStore();
-    const meetingStore = preCallStore.meetingStore;
-    const { t } = preCallStore;
-    const { meetingDetails, doctorParticipant, patientParticipant, localParticipant } = meetingStore;
+    const { t } = usePreCallStore();
     return (
         <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
             <SurfacePanel className="mx-auto w-full max-w-lg">
-
-                {/* Header */}
                 <SurfacePanelHeader>
                     <SurfacePanelTile>
                         {t("labels.meetingDetails")}
                     </SurfacePanelTile>
                 </SurfacePanelHeader>
-
-                {/* Content */}
                 <div className="p-4 flex flex-col gap-3">
-
-                    {/* Appointment ID */}
-                    <SurfaceContainerTile>
-                        <SufaceContainerTileIcon icon={Hash} />
-                        <SurfaceTileContent>
-                            <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
-                            <SurfaceTileValue className="font-mono">
-                                {formatHashedId(meetingDetails.apptId)}
-                            </SurfaceTileValue>
-                        </SurfaceTileContent>
-                    </SurfaceContainerTile>
-
-                    {/* Date & Time with Countdown */}
+                    <ApptIdTile />
                     <AppointmentScheduleTile />
-
-                    {/* Doctor */}
-                    {/* Participants List */}
-                    <div className="flex flex-col gap-3">
-                        {(() => {
-                            // 1. Collect all participants
-                            const allParticipants: LocalParticipant[] = [
-                                doctorParticipant,
-                                patientParticipant,
-                                ...(meetingDetails.guests || []).map(g => ({
-                                    id: g.meetingParticipantId,
-                                    name: g.name,
-                                    profilePictureUrl: null,
-                                    role: AttendeeRole.GUEST
-                                }))
-                            ];
-
-                            // 2. Sort: "You" (localParticipant) first, then others
-                            const sortedParticipants = allParticipants.sort((a, b) => {
-                                const isAYou = a.id === localParticipant.id;
-                                const isBYou = b.id === localParticipant.id;
-                                if (isAYou && !isBYou) return -1;
-                                if (!isAYou && isBYou) return 1;
-                                return 0;
-                            });
-
-                            // 3. Render
-                            return sortedParticipants.map(p => {
-                                const isYou = p.id === localParticipant.id;
-                                let label = "";
-                                switch (p.role) {
-                                    case AttendeeRole.DOCTOR: label = t("roles.doctor"); break;
-                                    case AttendeeRole.PATIENT: label = t("roles.patient"); break;
-                                    case AttendeeRole.GUEST: label = t("roles.guest"); break;
-                                    default: label = p.role;
-                                }
-
-                                return (
-                                    <Observer key={p.id}>
-                                        {() => {
-                                            const presence = preCallStore.heartbeatStore.getParticipantPresence(p.id);
-                                            return (
-                                                <ParticipantTile
-                                                    label={label}
-                                                    participant={p}
-                                                    isYou={isYou}
-                                                    youLabel={t("badges.you")}
-                                                    presence={presence}
-                                                />
-                                            );
-                                        }}
-                                    </Observer>
-                                );
-                            });
-                        })()}
-                    </div>
+                    <ParticipantList />
                 </div>
-
-                {/* Action Button */}
-                <div className="p-4 border-t border-(--meeting-border-default)">
-                    <Observer>
-                        {() => {
-                            const { isPast } = preCallStore.countdown;
-                            const canJoin = preCallStore.canJoinMeeting;
-                            const liveParticipants = preCallStore.heartbeatStore.liveParticipants;
-                            const profilePictureMap = preCallStore.meetingStore.profilePictureMap;
-
-                            const buttonLabel = isPast
-                                ? t("actions.joinMeeting")
-                                : t("actions.getReady");
-                            return (
-                                <>
-                                    {/* Show meeting started banner when ready */}
-                                    {canJoin && (
-                                        <MeetingStartedBanner
-                                            participants={liveParticipants}
-                                            message={t("status.meetingStarted", { ns: meetingNamespace })}
-                                            profilePictureMap={profilePictureMap}
-                                        />
-                                    )}
-                                    <JoinMeetingButton
-                                        label={buttonLabel}
-                                        onClick={() => preCallStore.goToDeviceSetup()}
-                                        className="w-full"
-                                        glowing={canJoin}
-                                    />
-                                </>
-                            );
-                        }}
-                    </Observer>
-                </div>
+                <MeetingActions />
             </SurfacePanel>
         </MeetingPageContent>
     );
 }
-//#endregion
 
+//#region Sub Components: Info Tiles
+function ApptIdTile() {
+    const preCallStore = usePreCallStore();
+    const { t } = preCallStore;
+    const { meetingDetails } = preCallStore.meetingStore;
+    return (
+        <SurfaceContainerTile>
+            <SufaceContainerTileIcon icon={Hash} />
+            <SurfaceTileContent>
+                <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
+                <SurfaceTileValue className="font-mono">
+                    {formatHashedId(meetingDetails.apptId)}
+                </SurfaceTileValue>
+            </SurfaceTileContent>
+        </SurfaceContainerTile>
+    );
+}
 
-//#region AppointmentScheduleTile
 /**
- * Displays the meeting schedule (date/time) and a dynamic countdown timer.
- * Updates visual styling based on meeting state (upcoming, live, ended).
+ * Displays the meeting schedule (date/time) with live status indicator.
+ * Two states: Default (show date/time) or Live Now (green styling with "Live Now" text).
  */
 function AppointmentScheduleTile() {
     const preCallStore = usePreCallStore();
@@ -158,53 +63,26 @@ function AppointmentScheduleTile() {
     const { t } = preCallStore;
     const { startsAt, endsAt } = meetingStore.meetingDetails;
 
-    // Check if local participant is host or co-host
+    // Check if local participant is host
     const localParticipant = meetingStore.localParticipant;
-    const isHostOrCoHost = localParticipant && (
-        localParticipant.role === AttendeeRole.DOCTOR
-    );
+    const isHost = localParticipant.role === AttendeeRole.DOCTOR;
 
     // Get formatted schedule based on role
-    const { dateText, timeText } = isHostOrCoHost
+    const { dateText, timeText } = isHost
         ? formatScheduleForHost(startsAt, endsAt)
         : formatScheduleForParticipant(startsAt);
 
     return (
         <Observer>
             {() => {
-                const { days, hours, minutes, seconds, totalSeconds, isPast, isEnded } = preCallStore.countdown;
-                const showStartingSoon = !isPast && totalSeconds <= meetingStore.meetingConfig.startWarningSeconds;
-                const countdownText = buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t });
-                let containerClass, iconBgClass, iconColorClass, countdownColorClass: string;
-
-                if (isEnded) {
-                    // Session Ended - muted/gray styling
-                    containerClass = "bg-neutral-500/15 border border-neutral-500/30";
-                    iconBgClass = "bg-neutral-500/25";
-                    iconColorClass = "text-neutral-400";
-                    countdownColorClass = "text-neutral-400";
-                }
-                else if (isPast) {
-                    // Live Now - green pulse
-                    containerClass = "bg-emerald-500/20 border border-emerald-500/40 animate-pulse";
-                    iconBgClass = "bg-emerald-500/30";
-                    iconColorClass = "text-emerald-400";
-                    countdownColorClass = "text-emerald-400";
-                }
-                else if (showStartingSoon) {
-                    // Starting Soon
-                    containerClass = "bg-emerald-500/15 border border-emerald-500/25";
-                    iconBgClass = "bg-emerald-500/25";
-                    iconColorClass = "text-emerald-400";
-                    countdownColorClass = "text-emerald-400";
-                }
-                else {
-                    // Default
-                    containerClass = "";
-                    iconBgClass = undefined;
-                    iconColorClass = undefined;
-                    countdownColorClass = "text-[var(--meeting-text-secondary)]";
-                }
+                const isLiveNow = preCallStore.heartbeatStore.isLiveNow;
+                
+                // Two states: Live Now (green) or Default
+                const containerClass = isLiveNow 
+                    ? "bg-emerald-500/20 border border-emerald-500/40 animate-pulse"
+                    : "";
+                const iconBgClass = isLiveNow ? "bg-emerald-500/30" : undefined;
+                const iconColorClass = isLiveNow ? "text-emerald-400" : undefined;
 
                 return (
                     <SurfaceContainerTile className={containerClass}>
@@ -217,9 +95,11 @@ function AppointmentScheduleTile() {
                             <SurfaceTileLabel>{t("labels.schedule")}</SurfaceTileLabel>
                             <SurfaceTileValue>{dateText}</SurfaceTileValue>
                             <SurfaceTileValue>{timeText}</SurfaceTileValue>
-                            <span className={`text-sm font-medium ${countdownColorClass}`}>
-                                {countdownText}
-                            </span>
+                            {isLiveNow && (
+                                <span className="text-sm font-medium text-emerald-400">
+                                    {t("countdown.inProgress")}
+                                </span>
+                            )}
                         </SurfaceTileContent>
                     </SurfaceContainerTile>
                 );
@@ -227,28 +107,66 @@ function AppointmentScheduleTile() {
         </Observer>
     );
 }
-
-function buildCountdownText({ days, hours, minutes, seconds, isPast, isEnded, t }: {
-    days: number;
-    hours: number;
-    minutes: number;
-    seconds: number;
-    isPast: boolean;
-    isEnded: boolean;
-    t: (key: string, options?: Record<string, unknown>) => string;
-}): string {
-    if (isEnded) return t("countdown.ended");
-    if (isPast) return t("countdown.inProgress");
-    const parts: string[] = [];
-    if (days > 0) parts.push(t("countdown.days", { count: days }));
-    if (hours > 0) parts.push(t("countdown.hours", { count: hours }));
-    if (minutes > 0) parts.push(t("countdown.minutes", { count: minutes }));
-    parts.push(t("countdown.seconds", { count: seconds }));
-    return `${t("countdown.startsIn")} ${parts.join(" ")}`;
-}
 //#endregion
 
-//#region ParticipantTile
+
+//#region Sub Components: Participants
+function ParticipantList() {
+    const preCallStore = usePreCallStore();
+    const { t } = preCallStore;
+    const { meetingDetails, doctorParticipant, patientParticipant, localParticipant } = preCallStore.meetingStore;
+    
+    // Collect guests and sort so that if "You" are a guest, you come first among guests
+    const guests = (meetingDetails.guests).map(g => ({
+        id: g.meetingParticipantId,
+        name: g.name,
+        profilePictureUrl: null,
+        role: AttendeeRole.GUEST
+    })).sort((a, b) => {
+        if (a.id === localParticipant.id) return -1;
+        if (b.id === localParticipant.id) return 1;
+        return 0;
+    });
+
+    // Final display order: Doctor -> Patient -> Sorted Guests
+    const participants: LocalParticipant[] = [
+        doctorParticipant,
+        patientParticipant,
+        ...guests
+    ];
+
+    return (
+        <div className="flex flex-col gap-3">
+            {participants.map(p => {
+                const isYou = p.id === localParticipant.id;
+                let label = "";
+                switch (p.role) {
+                    case AttendeeRole.DOCTOR: label = t("roles.doctor"); break;
+                    case AttendeeRole.PATIENT: label = t("roles.patient"); break;
+                    case AttendeeRole.GUEST: label = t("roles.guest"); break;
+                    default: label = p.role;
+                }
+                return (
+                    <Observer key={p.id}>
+                        {() => {
+                            const presence = preCallStore.heartbeatStore.getParticipantPresence(p.id);
+                            return (
+                                <ParticipantTile
+                                    label={label}
+                                    participant={p}
+                                    isYou={isYou}
+                                    youLabel={t("badges.you")}
+                                    presence={presence}
+                                />
+                            );
+                        }}
+                    </Observer>
+                );
+            })}
+        </div>
+    );
+}
+
 /**
  * Renders a participant's details including their avatar, name, and role label.
  * Optionally displays a "You" badge and presence indicator if the participant is online.
@@ -271,16 +189,49 @@ function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
                 textSizeClass="text-base"
             />
             <SurfaceTileContent>
-                <SurfaceTileLabel>{label}</SurfaceTileLabel>
+                <div className="flex items-center gap-2">
+                    <SurfaceTileLabel>{label}</SurfaceTileLabel>
+                    {!isYou && presence && <ParticipantStatusBadge presence={presence} />}
+                </div>
                 <div className="flex items-center gap-2">
                     <SurfaceTileValue>{participant.name}</SurfaceTileValue>
                     {isYou && youLabel && (
                         <Badge className="bg-primary-500/20 text-primary-400 border-primary-500/20">{youLabel}</Badge>
                     )}
-                    {presence && <PresenceDot presence={presence} />}
                 </div>
             </SurfaceTileContent>
         </SurfaceContainerTile>
+    );
+}
+//#endregion
+
+
+//#region Sub Components: Actions
+function MeetingActions() {
+    const preCallStore = usePreCallStore();
+    const { t } = preCallStore;
+    return (
+        <div className="p-4 border-t border-(--meeting-border-default)">
+            <Observer>
+                {() => {
+                    const isLiveNow = preCallStore.heartbeatStore.isLiveNow;
+                    const canJoin = preCallStore.canJoinMeeting;
+                    const buttonLabel = isLiveNow
+                        ? t("actions.joinMeeting")
+                        : t("actions.getReady");
+                    return (
+                        <>
+                            <JoinMeetingButton
+                                label={buttonLabel}
+                                onClick={() => preCallStore.goToDeviceSetup()}
+                                className="w-full"
+                                glowing={canJoin}
+                            />
+                        </>
+                    );
+                }}
+            </Observer>
+        </div>
     );
 }
 //#endregion

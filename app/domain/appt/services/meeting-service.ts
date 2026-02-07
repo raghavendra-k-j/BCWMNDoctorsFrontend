@@ -2,19 +2,18 @@ import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { minutesToSeconds } from "@/core/utils/time-conversion";
-import { getActiveMeetingEndpoint, getMeetingDetailsByIdEndpoint, joinMeetingEndpoint, leaveMeetingEndpoint, sendHeartbeatEndpoint, addGuestParticipantEndpoint, removeGuestParticipantEndpoint } from "@/features/shared/endpoints/meeting";
+import { AddGuestParticipantReqSchema, AddGuestParticipantResSchema, type AddGuestParticipantReq, type AddGuestParticipantRes } from "@/domain/appt/models/appt-upsert-models";
+import { addGuestParticipantEndpoint, getActiveMeetingEndpoint, getMeetingDetailsByIdEndpoint, joinMeetingEndpoint, leaveMeetingEndpoint, removeGuestParticipantEndpoint, sendHeartbeatEndpoint } from "@/features/shared/endpoints/meeting";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { parseMeetingConfig, type MeetingConfig } from "../models/meeting-config";
-import { parseActiveMeetingInfo, parseMeetingDetails, parseMeetingToken, parseHeartbeatResponse, type ActiveMeetingInfo, type MeetingDetails, type MeetingToken, type HeartbeatResponse, type HeartbeatRequest } from "../models/meeting-details";
-import { AddGuestParticipantReqSchema, AddGuestParticipantResSchema, type AddGuestParticipantReq, type AddGuestParticipantRes } from "@/domain/appt/models/appt-upsert-models";
+import { MeetingConfigSchema, type MeetingConfig } from "../models/meeting-config";
+import { parseActiveMeetingInfo, parseHeartbeatResponse, parseMeetingDetails, parseMeetingToken, type ActiveMeetingInfo, type HeartbeatRequest, type HeartbeatResponse, type MeetingDetails, type MeetingToken } from "../models/meeting-details";
 
 //#region Meeting Config
 export async function getMeetingConfig(link: string): Promise<ResEither<AppError, MeetingConfig>> {
     try {
-        return ResEither.data(parseMeetingConfig({
+        return ResEither.data(MeetingConfigSchema.parse({
             startWarningSeconds: minutesToSeconds(1),
-            endWarningSeconds: minutesToSeconds(1),
             minDownloadBandwidthMbps: 1,
             minUploadBandwidthMbps: 1,
             blockJoinOnLowBandwidth: true,

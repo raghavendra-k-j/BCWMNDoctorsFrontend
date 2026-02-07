@@ -53,6 +53,7 @@ export class HeartbeatStore {
             
             // Computed
             isStarted: computed,
+            isLiveNow: computed,
             isDoctorLive: computed,
             isPatientLive: computed,
             liveParticipants: computed,
@@ -66,6 +67,11 @@ export class HeartbeatStore {
     /** Whether the meeting has been started by the host */
     get isStarted(): boolean {
         return this.meetingStatus?.isStarted ?? false;
+    }
+    
+    /** Whether the meeting is currently live (at least one participant is in-call) */
+    get isLiveNow(): boolean {
+        return this.meetingStatus?.isLiveNow ?? false;
     }
     
     /** Whether the doctor is currently live (IN_CALL or IN_LOBBY) */
@@ -137,7 +143,7 @@ export class HeartbeatStore {
         // Start interval
         this.intervalId = setInterval(() => {
             this.sendHeartbeatRequest();
-        }, MEETING_CONST.CALL_ROOM_SYNC_INTERVAL);
+        }, MEETING_CONST.HEARTBEAT_INTERVAL);
     }
     
     /**

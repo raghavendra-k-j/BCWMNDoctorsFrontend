@@ -28,8 +28,8 @@ export default function MeetingPage() {
         return (
             <MeetingCenteredFallback showAppBar>
                 <MeetingErrorView 
-                    message={t('meetingDetails.unknownState.title', { ns: meetingNamespace })}
-                    description={t('meetingDetails.messages.invalidMeetingLink', { ns: meetingNamespace })}
+                    message={t('meetingDetails.invalidMeetingLink.title', { ns: meetingNamespace })}
+                    description={t('meetingDetails.invalidMeetingLink.description', { ns: meetingNamespace })}
                 />
             </MeetingCenteredFallback>
         );
