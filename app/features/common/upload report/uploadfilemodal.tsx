@@ -96,7 +96,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* Date of Test */}
                                 <div className="space-y-2">
                                     <Label>
-                                        Date of Test <span className="text-destructive">*</span>
+                                        Performed Date<span className="text-destructive">*</span>
                                     </Label>
                                     <Input
                                         type="date"

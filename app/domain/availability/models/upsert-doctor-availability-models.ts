@@ -20,6 +20,9 @@ export type UpsertDoctorAvailabilityReqProps = {
 
     /** ⭐ NEW FIELD */
     generateSlotsOnHolidays: boolean;
+
+    /** ⭐ BUFFER TIME FIELD */
+    bufferTime: number;
 };
 
 export class UpsertDoctorAvailabilityReq {
@@ -38,6 +41,9 @@ export class UpsertDoctorAvailabilityReq {
     /** ⭐ NEW FIELD */
     public readonly generateSlotsOnHolidays: boolean;
 
+    /** ⭐ BUFFER TIME FIELD */
+    public readonly bufferTime: number;
+
     constructor({
         id,
         userId,
@@ -50,7 +56,8 @@ export class UpsertDoctorAvailabilityReq {
         effectiveFrom,
         effectiveTo,
         isActive,
-        generateSlotsOnHolidays
+        generateSlotsOnHolidays,
+        bufferTime
     }: UpsertDoctorAvailabilityReqProps) {
         this.id = id;
         this.userId = userId;
@@ -66,10 +73,13 @@ export class UpsertDoctorAvailabilityReq {
 
         /** ⭐ ASSIGN NEW FIELD */
         this.generateSlotsOnHolidays = generateSlotsOnHolidays;
+
+        /** ⭐ ASSIGN BUFFER TIME FIELD */
+        this.bufferTime = bufferTime;
     }
 
     toJson(): JsonObject {
-    
+
 
         return {
             doctorAvailabilityId: this.id,
@@ -77,7 +87,7 @@ export class UpsertDoctorAvailabilityReq {
             consultationType: "ONLINE",
             dayOfWeek: this.daysOfWeek.map(d => d.value.toUpperCase()),
             startTime: formatTimeIso(this.startTime),
-            endTime:   formatTimeIso(this.endTime),
+            endTime: formatTimeIso(this.endTime),
             slotDuration: this.slotDuration,
             breakSlots: this.breakSlots.flatMap(b =>
                 b.slots.map(s => ({
@@ -86,7 +96,7 @@ export class UpsertDoctorAvailabilityReq {
                     end: formatTimeIso(s.endTime)
                 }))
             ),
-            bufferTime: 0,
+            bufferTime: this.bufferTime,
             isRecurring: this.isRecurring,
             effectiveFrom: formatLocalDateIso(this.effectiveFrom),
             effectiveTo: formatLocalDateIso(this.effectiveTo),

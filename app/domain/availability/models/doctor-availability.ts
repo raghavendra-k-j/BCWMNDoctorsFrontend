@@ -20,6 +20,9 @@ export type DoctorAvailabilityProps = {
     /** ⭐ NEW FIELD */
     generateSlotsOnHolidays: boolean;
 
+    /** ⭐ BUFFER TIME FIELD */
+    bufferTime: number;
+
     createdAt: Date;
     creator: StaffActor;
     updatedAt: Date;
@@ -40,6 +43,9 @@ export class DoctorAvailability {
 
     /** ⭐ NEW FIELD */
     public readonly generateSlotsOnHolidays: boolean;
+
+    /** ⭐ BUFFER TIME FIELD */
+    public readonly bufferTime: number;
 
     public readonly createdAt: Date;
     public readonly creator: StaffActor;
@@ -65,6 +71,9 @@ export class DoctorAvailability {
         /** ⭐ NEW FIELD */
         this.generateSlotsOnHolidays = props.generateSlotsOnHolidays;
 
+        /** ⭐ BUFFER TIME FIELD */
+        this.bufferTime = props.bufferTime;
+
         this.createdAt = props.createdAt;
         this.creator = props.creator;
         this.updatedAt = props.updatedAt;
@@ -72,37 +81,40 @@ export class DoctorAvailability {
     }
 
     static fromJson(json: JsonObject): DoctorAvailability {
-    return new DoctorAvailability({
-        id: json.id,
-        doctorId: json.doctorId,
+        return new DoctorAvailability({
+            id: json.id,
+            doctorId: json.doctorId,
 
-        // SAFE ARRAY HANDLING
-        daysOfWeek: (json.dayOfWeek as string[]).map(day => 
-            DayOfWeek.fromValue(day.toLowerCase())
-        ),
+            // SAFE ARRAY HANDLING
+            daysOfWeek: (json.dayOfWeek as string[]).map(day =>
+                DayOfWeek.fromValue(day.toLowerCase())
+            ),
 
-        startTime: TimeValue.from24Format(json.startTime),
-        endTime: TimeValue.from24Format(json.endTime),
-        slotDuration: json.slotDuration,
+            startTime: TimeValue.from24Format(json.startTime),
+            endTime: TimeValue.from24Format(json.endTime),
+            slotDuration: json.slotDuration,
 
-        // SAFE ARRAY HANDLING
-        breakSlots: (json.breakSlots ?? []).map((b: JsonObject) =>
-            BreakSlot.fromJson(b)
-        ),
+            // SAFE ARRAY HANDLING
+            breakSlots: (json.breakSlots ?? []).map((b: JsonObject) =>
+                BreakSlot.fromJson(b)
+            ),
 
-        isRecurring: json.isRecurring,
-        effectiveFrom: new Date(json.effectiveFrom),
-        effectiveTo: new Date(json.effectiveTo),
-        isActive: json.isActive,
+            isRecurring: json.isRecurring,
+            effectiveFrom: new Date(json.effectiveFrom),
+            effectiveTo: new Date(json.effectiveTo),
+            isActive: json.isActive,
 
-        // NEW FIELD
-        generateSlotsOnHolidays: json.generateSlotsOnHolidays ?? false,
+            // NEW FIELD
+            generateSlotsOnHolidays: json.generateSlotsOnHolidays ?? false,
 
-        createdAt: new Date(json.createdAt),
-        creator: StaffActor.fromJson(json.creator),
-        updatedAt: new Date(json.updatedAt),
-        updater: StaffActor.fromJson(json.updater),
-    });
-}
+            // BUFFER TIME FIELD
+            bufferTime: json.bufferTime ?? 0,
+
+            createdAt: new Date(json.createdAt),
+            creator: StaffActor.fromJson(json.creator),
+            updatedAt: new Date(json.updatedAt),
+            updater: StaffActor.fromJson(json.updater),
+        });
+    }
 
 }

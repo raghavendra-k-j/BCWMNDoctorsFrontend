@@ -56,7 +56,7 @@
   "appointments_no_data_description": "No appointments have been created yet.",
   "report_type": "Report Type",
   "upload_date": "Upload Date",
-  "done_at": "Test Date",
+  "done_at": "Performed Date",
   "facility_name": "Hospital/Facility Name",
   "report_name": "Reports",
   "location_table": "Test Location",

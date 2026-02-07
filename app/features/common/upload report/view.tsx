@@ -312,7 +312,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
             },
             {
                 id: "dateOfTest",
-                headerRenderFn: () => "Test Date",
+                headerRenderFn: () => "Performed Date",
                 cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
                 width: { kind: "flex", weight: 1, min: 120 },
             },

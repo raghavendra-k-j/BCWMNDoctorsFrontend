@@ -139,7 +139,7 @@ function useLabRecordsColumns() {
         id: "reportDoneAt",
         headerRenderFn: () => t("done_at", { ns: patientNamespace }),
         cellRenderFn: (record) => formatDate(record.reportDoneAt),
-        width: { kind: "flex", weight: 1, min: 120 },
+        width: { kind: "flex", weight: 1, min: 150 },
       },
 
       {
