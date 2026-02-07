@@ -19,10 +19,10 @@ import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
 import { AddObstetricHistoryDrawer } from "./addeditmodal";
-import { ObstetricHistoryReadView } from "./read-view";
-import { useObstetricHistoryStore } from "./context";
-import type { ObstetricHistoryRow } from "./store";
 import { useObstetricHistoryColumns } from "./table-column";
+import { useObstetricHistoryStore } from "../context";
+import type { ObstetricHistoryRow } from "./store";
+import { ObstetricHistoryReadView } from "../view-modal-pregoutcome/read-view";
 
 export function ObstetricHistorySection({ readonly = false }: { readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace]);

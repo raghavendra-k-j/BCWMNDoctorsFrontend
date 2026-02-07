@@ -1,6 +1,6 @@
 
 import { createContext, useContext } from "react";
-import { ObstetricHistoryStore } from "./store";
+import { ObstetricHistoryStore } from "./pregnancyoutcome/store";
 
 export const ObstetricHistoryContext = createContext<ObstetricHistoryStore | null>(null);
 

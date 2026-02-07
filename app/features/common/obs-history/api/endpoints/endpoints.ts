@@ -12,6 +12,7 @@ export const createObstetricSummaryEndpoint = () =>
 export const updateObstetricSummaryEndpoint = (patientId: string) =>
     `/dev/api/patients/obstetricsummary/${patientId}/update`;
 
+//7feb
 // GET - Fetch obstetric history by patientId
 export const getObstetricHistoryEndpoint = (patientId: string) =>
     `/dev/api/patients/obstetrichistory/${patientId}`;
