@@ -96,7 +96,7 @@ export function ReviewActiveDiagnosis() {
                                 columns={activeColumns}
                                 topHeaderGroups={[
                                     { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
-                                    { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200/50", maximizable: true }
+                                    { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
                                 ]}
                                 data={allDiagnosesForReview}
                                 compact

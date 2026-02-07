@@ -1,5 +1,3 @@
-import { Observer } from "mobx-react-lite";
-import { type ObstetricHistoryRow } from "../pregnancyoutcome/store";
 import { useObstetricHistoryStore } from "../context";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -24,7 +22,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/ui/components/accordion/accordion";
-import { Baby, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { ReadViewTable, type ReadViewTableColumn } from "@/features/shared/components/datatable";
 
