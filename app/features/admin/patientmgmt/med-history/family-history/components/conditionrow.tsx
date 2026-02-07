@@ -21,6 +21,8 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
         ? entry.selectedOption.length === 0
         : (entry.selectedOption === "" || entry.selectedOption === "No");
 
+    const isActive = !isDisabled;
+
     const handleSingleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         store.updateConditionOption(index, e.target.value);
     };
@@ -45,9 +47,11 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
     };
 
     return (
-        <div className="px-6 py-2 hover:bg-gray-50 transition-colors border-b border-gray-200">
+        <div className={`px-6 py-3 hover:bg-gray-50 transition-colors border-b border-gray-200 ${
+            isActive ? 'bg-yellow-50' : ''
+        }`}>
             <div 
-                className="grid gap-3 items-center" 
+                className="grid gap-4 items-center" 
                 style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
             >
                 {/* Condition Name */}
@@ -62,7 +66,7 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                             <button
                                 type="button"
                                 onClick={() => setIsMultiSelectOpen(!isMultiSelectOpen)}
-                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] bg-white text-left flex items-center justify-between focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                className="w-full px-3 py-2 border border-gray-300 rounded text-[13px] bg-white text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-purple-500"
                             >
                                 <span className={Array.isArray(entry.selectedOption) && entry.selectedOption.length === 0 ? "text-gray-400" : "text-gray-900"}>
                                     {getMultiSelectDisplay()}
@@ -109,7 +113,7 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                         <select
                             value={Array.isArray(entry.selectedOption) ? "" : entry.selectedOption}
                             onChange={handleSingleSelectChange}
-                            className={`w-full px-2 py-1.5 border border-gray-200 rounded text-[13px] focus:outline-none focus:ring-1 focus:ring-purple-500 bg-white ${
+                            className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white ${
                                 entry.selectedOption === "" ? "text-gray-400" : "text-gray-900"
                             }`}
                         >
@@ -129,10 +133,10 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                         onChange={(e) => store.updateConditionNotes(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
                                 ? "text-gray-400 cursor-not-allowed"
-                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         }`}
                     />
                 </div>
@@ -142,7 +146,7 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                     <button
                         onClick={() => store.updateConditionIsRisk(index, entry.isRisk === "Yes" ? "No" : "Yes")}
                         disabled={isDisabled}
-                        className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                        className={`px-4 py-2 rounded text-xs font-medium transition-colors ${
                             isDisabled
                                 ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                                 : entry.isRisk === "Yes"
@@ -162,10 +166,10 @@ export const ConditionRow = observer(({ entry, index }: ConditionRowProps) => {
                         onChange={(e) => store.updateConditionPlanOfManagement(index, e.target.value)}
                         disabled={isDisabled}
                         rows={2}
-                        className={`w-full px-2 py-1 border border-gray-200 rounded text-[13px] transition-colors resize-none bg-white ${
+                        className={`w-full px-3 py-2 border border-gray-300 rounded text-[13px] transition-colors resize-none bg-white ${
                             isDisabled
                                 ? "text-gray-400 cursor-not-allowed"
-                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                : "text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         }`}
                     />
                 </div>

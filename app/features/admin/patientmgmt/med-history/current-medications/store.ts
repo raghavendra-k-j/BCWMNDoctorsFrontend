@@ -5,10 +5,16 @@ import { CurrentMedicationService } from "./services";
 import { toast } from "sonner";
 import { DataState } from "@/ui/utils/data-state";
 import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from '@/core/utils/logger';
 
 export class CurrentMedicationsStore {
     prescriptionStore: PrescriptionStore;
     patientId: string = "";
+    visitId: number = 1;
+    visitType: string = 'ANC';
+    
+    // ✅ CRITICAL: Store IDs separately - PrescriptionStore might not preserve them
+    private medicationIdsMap: Map<number, number> = new Map(); // index -> presscriptionId
     isGynacVisit: boolean = false;
     onGynacSync?: (data: PrescriptionData[]) => void;
 
@@ -16,23 +22,31 @@ export class CurrentMedicationsStore {
         this.prescriptionStore = new PrescriptionStore();
         makeAutoObservable(this);
 
-        // Override methods on the instance to use our backend logic
         this.prescriptionStore.savePrescriptionModalData = this.savePrescriptionModalDataOverride.bind(this);
         this.prescriptionStore.removePrescription = this.removePrescriptionOverride.bind(this);
     }
 
-    mount(patientId: string) {
+    mount(patientId: string, visitId: number = 1, visitType: string = 'ANC') {
         this.patientId = patientId;
+        this.visitId = visitId;
+        this.visitType = visitType;
+        
+        logger.info("[CurrentMedicationsStore] Mounting for patient:", {
+            patientId,
+            visitId,
+            visitType
+        });
+        
         this.loadFromBackend();
     }
 
     unmount() {
+        logger.info("[CurrentMedicationsStore] Unmounting");
         this.prescriptionStore.clearPrescriptions();
+        this.medicationIdsMap.clear();
     }
 
-    // Custom Save Implementation
     async savePrescriptionModalDataOverride(editingIndex: number | null = null): Promise<boolean> {
-        // Use the store's validation logic
         if (!this.prescriptionStore.validatePrescriptionModalForm(editingIndex)) return false;
 
         runInAction(() => {
@@ -91,25 +105,78 @@ export class CurrentMedicationsStore {
 
         try {
             let result;
+            
+            logger.info("[CurrentMedicationsStore] ========================================");
+            logger.info("[CurrentMedicationsStore] SAVE OPERATION START");
+            logger.info("[CurrentMedicationsStore] editingIndex:", editingIndex);
+            logger.info("[CurrentMedicationsStore] ID Map contents:", Object.fromEntries(this.medicationIdsMap));
+            
+            // ✅ CRITICAL FIX: Always check our backup ID map first
             if (editingIndex !== null && editingIndex >= 0) {
-                const id = this.prescriptionStore.prescriptionsList[editingIndex].id;
-                if (id) {
-                    result = await CurrentMedicationService.update(this.patientId, id, payload);
+                // ✅ Get ID from our reliable backup map
+                const medicationId = this.medicationIdsMap.get(editingIndex);
+                
+                logger.info("[CurrentMedicationsStore] Looking up ID for index", editingIndex);
+                logger.info("[CurrentMedicationsStore] Found ID in map:", medicationId);
+                
+                // Also check prescription object (might work sometimes)
+                const prescription = this.prescriptionStore.prescriptionsList[editingIndex];
+                const prescriptionId = prescription?.id;
+                
+                logger.info("[CurrentMedicationsStore] Prescription object ID:", prescriptionId);
+                logger.info("[CurrentMedicationsStore] Prescription object:", prescription);
+                
+                // ✅ Use whichever ID is valid, prefer map
+                const finalId = medicationId || prescriptionId;
+                
+                if (finalId && finalId > 0) {
+                    logger.info("[CurrentMedicationsStore] ✅ UPDATE MODE");
+                    logger.info("[CurrentMedicationsStore] Using ID:", finalId);
+                    logger.info("[CurrentMedicationsStore] Payload:", payload);
+                    
+                    result = await CurrentMedicationService.update(
+                        this.patientId, 
+                        finalId, 
+                        payload,
+                        this.visitId,
+                        this.visitType
+                    );
                 } else {
-                    result = await CurrentMedicationService.create(this.patientId, payload);
+                    logger.error("[CurrentMedicationsStore] ❌ CRITICAL: ID NOT FOUND!");
+                    logger.error("[CurrentMedicationsStore] editingIndex:", editingIndex);
+                    logger.error("[CurrentMedicationsStore] medicationId from map:", medicationId);
+                    logger.error("[CurrentMedicationsStore] prescriptionId from object:", prescriptionId);
+                    logger.error("[CurrentMedicationsStore] Full map:", Object.fromEntries(this.medicationIdsMap));
+                    logger.error("[CurrentMedicationsStore] Falling back to CREATE (this will create duplicate!)");
+                    
+                    result = await CurrentMedicationService.create(
+                        this.patientId, 
+                        payload,
+                        this.visitId,
+                        this.visitType
+                    );
                 }
             } else {
-                result = await CurrentMedicationService.create(this.patientId, payload);
+                logger.info("[CurrentMedicationsStore] ✅ CREATE MODE - New medication");
+                result = await CurrentMedicationService.create(
+                    this.patientId, 
+                    payload,
+                    this.visitId,
+                    this.visitType
+                );
             }
+
+            logger.info("[CurrentMedicationsStore] SAVE OPERATION END");
+            logger.info("[CurrentMedicationsStore] ========================================");
 
             if (result.isData()) {
                 runInAction(() => {
-                    toast.success("Saved successfully");
+                    toast.success("Medication saved successfully");
                     this.prescriptionStore.prescriptionModalSaveState = DataState.data(undefined);
                 });
-                // Reload list 
+                
+                // ✅ Reload to refresh the ID map
                 await this.loadFromBackend();
-
                 this.prescriptionStore.resetPrescriptionModalFields();
                 return true;
             } else {
@@ -118,10 +185,12 @@ export class CurrentMedicationsStore {
 
         } catch (e) {
             const appError = toAppError(e);
+            logger.error("[CurrentMedicationsStore] Save failed:", appError.message);
+            
             runInAction(() => {
                 this.prescriptionStore.prescriptionModalSaveState = DataState.error(appError);
             });
-            toast.error("Failed to save");
+            toast.error("Failed to save medication");
             return false;
         }
     }
@@ -144,26 +213,73 @@ export class CurrentMedicationsStore {
     }
 
     async loadFromBackend() {
-        if (!this.patientId) return;
-        const result = await CurrentMedicationService.getAll(this.patientId);
+        if (!this.patientId) {
+            logger.warn("[CurrentMedicationsStore] Cannot load: invalid patientId");
+            return;
+        }
+        
+        logger.info("[CurrentMedicationsStore] ========================================");
+        logger.info("[CurrentMedicationsStore] LOADING FROM BACKEND");
+        logger.info("[CurrentMedicationsStore] Patient ID:", this.patientId);
+        
+        const result = await CurrentMedicationService.getAll(
+            this.patientId,
+            this.visitId,
+            this.visitType
+        );
+        
         if (result.isData()) {
-            const list = result.getData();
-            const data: PrescriptionData[] = list.map(m => ({
-                id: m.id,
-                medName: m.medicineName,
-                dose: m.dose,
-                medIntakeTiming: m.medIntakeTiming,
-                frequency: m.frequency,
-                duration: m.duration,
-                instructions: m.instructions,
+            const medications = result.getData();
+            
+            logger.info("[CurrentMedicationsStore] Received", medications.length, "medications from backend");
+            
+            // ✅ CRITICAL: Clear and rebuild ID map
+            this.medicationIdsMap.clear();
+            
+            // ✅ Log each medication and build ID map
+            medications.forEach((med, index) => {
+                logger.info(`[CurrentMedicationsStore] [${index}] presscriptionId: ${med.id}, name: ${med.medicineName}`);
+                
+                // ✅ Store in our reliable ID map
+                if (med.id && med.id > 0) {
+                    this.medicationIdsMap.set(index, med.id);
+                } else {
+                    logger.error(`[CurrentMedicationsStore] ⚠️ Medication at index ${index} has invalid ID:`, med.id);
+                }
+            });
+            
+            logger.info("[CurrentMedicationsStore] Built ID map:", Object.fromEntries(this.medicationIdsMap));
+            
+            // ✅ Map to PrescriptionData format
+            const prescriptionData: PrescriptionData[] = medications.map(med => ({
+                id: med.id,  // Try to pass it through (might work)
+                medName: med.medicineName,
+                dose: med.dose,
+                medIntakeTiming: med.medIntakeTiming,
+                frequency: med.frequency,
+                duration: med.duration,
+                instructions: med.instructions,
                 isCurrentMedication: true
             }));
-            this.prescriptionStore.loadPrescriptions(data);
-
-            if (this.isGynacVisit && this.onGynacSync) {
-                this.onGynacSync(this.prescriptionStore.getPrescriptionsForAPI(this.patientId));
-            }
+            
+            logger.info("[CurrentMedicationsStore] Mapped prescription data:");
+            prescriptionData.forEach((data, idx) => {
+                logger.info(`  [${idx}] id: ${data.id}, medName: ${data.medName}`);
+            });
+            
+            // ✅ Load into PrescriptionStore
+            this.prescriptionStore.loadPrescriptions(prescriptionData);
+            
+            // ✅ Verify what actually got loaded
+            logger.info("[CurrentMedicationsStore] After loadPrescriptions, store contains:");
+            this.prescriptionStore.prescriptionsList.forEach((p, idx) => {
+                logger.info(`  [${idx}] id: ${p.id}, medName: ${p.medName}`);
+            });
+            
+            logger.info("[CurrentMedicationsStore] LOADING COMPLETE");
+            logger.info("[CurrentMedicationsStore] ========================================");
+        } else {
+            logger.error("[CurrentMedicationsStore] Failed to load medications:", result.getError().message);
         }
     }
 }
-

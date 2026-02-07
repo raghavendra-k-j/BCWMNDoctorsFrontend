@@ -1,6 +1,6 @@
 export const LAYOUT_HEIGHTS = {
-    QUESTION_HEADER: 73,
-    TABLE_HEADER: 48,
+    QUESTION_HEADER: 57,
+    TABLE_HEADER: 68,
     COLUMN_HEADER: 48,
 } as const;
 
