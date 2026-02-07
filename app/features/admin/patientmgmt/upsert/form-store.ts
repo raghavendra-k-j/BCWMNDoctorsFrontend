@@ -280,7 +280,7 @@ export class PatientFormStore {
 
         this.accountCreatedBy = this.form.field<string | null>("accountCreatedBy", this.parentStore.isSelfRegistration ? "Self" : null);
         this.salutation = this.form.field<string | null>("salutation", "Ms");
-        this.regMode = this.form.field<string | null>("regMode", null);
+        this.regMode = this.form.field<string | null>("regMode", this.parentStore.isSelfRegistration ? "Online" : null);
 
         this.authorize = this.form.field<boolean>("authorize", false);
         this.agree = this.form.field<boolean>("agree", false);
@@ -479,7 +479,7 @@ export class PatientFormStore {
 
         const selectedBranch = this.parentStore.branchOptions.find(b =>
             (patientDetails.branchId && b.branchId === patientDetails.branchId) ||
-            (patientDetails.branch && b.name === patientDetails.branch)
+            (patientDetails.branchName && b.name === patientDetails.branchName)
         );
         this.branch.set(selectedBranch || null);
         if (patientDetails.createdAt) {
