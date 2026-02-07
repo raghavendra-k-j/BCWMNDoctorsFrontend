@@ -2,7 +2,7 @@ import { makeObservable, observable, action, runInAction } from "mobx";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
-import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
+import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete, fetchPatientReportDetails } from "@/domain/patients/reports_upload/services/services";
 import { getAppointmentById } from "@/domain/patients/appointments/services/appointment_service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { toast } from "@/ui/components/toast";
@@ -32,7 +32,7 @@ export interface UploadedReport {
     fileName?: string;
     reportName?: string;
     branchId?: number;
-    patientId?: number;
+    patientId?: string | number;
     visitId?: number;
     doctorId?: number;
     reportOriginalName?: string;
@@ -101,6 +101,7 @@ export class UploadFileStore {
             loadReportsFromAPI: action,
             setEditingReport: action,
             clearEditingReport: action,
+            loadReportDetailsAndEdit: action,
 
             // New Actions
             setIsModalOpen: action,
@@ -246,6 +247,54 @@ export class UploadFileStore {
             this.modalFacilityName = report.facilityName;
             this.modalDescription = report.description || "";
             this.modalTestSource = report.testSource;
+        }
+    }
+
+    async loadReportDetailsAndEdit(reportId: number) {
+        if (!this.patientId) {
+            toast.error("Patient ID is missing");
+            return;
+        }
+
+        this.setLoading(true);
+        try {
+            const res = await fetchPatientReportDetails(this.patientId, reportId);
+            if (res.isData()) {
+                const report = res.getData();
+
+                // Map API response to UploadedReport format
+                const mappedReport: UploadedReport = {
+                    id: report.patientUploadedReportId,
+                    appointmentId: String(report.appointmentId),
+                    reportType: report.reportType || "other",
+                    reportTypeLabel: TestType.fromValue(report.reportType || "other")?.label ?? report.reportType ?? "Unknown",
+                    files: [],
+                    dateOfTest: report.reportDoneAt ? new Date(report.reportDoneAt) : new Date(),
+                    facilityName: report.reportDoneFacilityName || report.facilityName || "-",
+                    description: report.description || "",
+                    testSource: report.reportDoneLocation || "",
+                    reportUrl: report.reportUrl || undefined,
+                    fileName: report.reportOriginalName || report.reportName || "Report",
+                    reportName: report.reportName || undefined,
+                    branchId: report.branchId,
+                    patientId: report.patientId ? String(report.patientId) : undefined,
+                    visitId: report.visitId || undefined,
+                    doctorId: report.doctorId || undefined,
+                    reportOriginalName: report.reportOriginalName || undefined,
+                };
+
+                runInAction(() => {
+                    this.setEditingReport(mappedReport);
+                    this.setIsModalOpen(true);
+                });
+            } else {
+                toast.error(res.getError()?.message || "Failed to fetch report details");
+            }
+        } catch (error) {
+            console.error("Error loading report details:", error);
+            toast.error("Failed to load report details");
+        } finally {
+            this.setLoading(false);
         }
     }
 

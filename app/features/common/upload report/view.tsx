@@ -25,7 +25,7 @@ interface UploadReportViewProps {
 
 export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id, patientId }) => {
     const store = useUploadFileStore();
-    
+
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [reportToDelete, setReportToDelete] = useState<number | null>(null);
 
@@ -190,8 +190,7 @@ function ReportMobileList({ onDelete }: { onDelete: (id: number) => void }) {
     const store = useUploadFileStore();
 
     const handleEditReport = (row: typeof store.rows[0]) => {
-        store.setEditingReport(row);
-        store.setIsModalOpen(true);
+        store.loadReportDetailsAndEdit(row.id);
     };
 
     return (
@@ -242,9 +241,14 @@ function ReportMobileCard({
                     {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                 </div>
                 <div>
-                    <span className="font-medium text-default">Facility</span> :{" "}
-                    {row.facilityName || "-"}
+                    <span className="font-medium text-default shrink-0">
+                        Facility
+                    </span>
+                    <span className="text-secondary max-w-full whitespace-normal break-words overflow-wrap-anywhere">
+                        : {row.facilityName || "-"}
+                    </span>
                 </div>
+
 
                 {/* File Link */}
                 {fileName && row.id && (
@@ -298,8 +302,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
     const store = useUploadFileStore();
 
     const handleEditReport = (row: typeof store.rows[0]) => {
-        store.setEditingReport(row);
-        store.setIsModalOpen(true);
+        store.loadReportDetailsAndEdit(row.id);
     };
 
     return useMemo<ColumnDef<typeof store.rows[0]>[]>(
@@ -335,13 +338,20 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                     ),
                 width: { kind: "flex", weight: 1, min: 180 },
             },
-
             {
                 id: "facility",
-                headerRenderFn: () =>"Hospital/Facility Name",
-                cellRenderFn: (r) => r.facilityName || "-",
-                width: { kind: "flex", weight: 1, min: 160, max:200 },
+                headerRenderFn: () => "Hospital/Facility Name",
+                cellRenderFn: (r) => (
+                    <div
+                        className="max-w-[200px] whitespace-normal break-all"
+                    >
+                        {r.facilityName || "-"}
+                    </div>
+                ),
+                width: { kind: "flex", weight: 1, min: 160, max: 200 },
             },
+
+
             {
                 id: "actions",
                 headerRenderFn: () => "Actions",

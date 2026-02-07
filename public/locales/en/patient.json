@@ -41,6 +41,7 @@
   "test_name_label": "Test Name",
   "test_date_label": "Test Date",
   "updated_at": "Updated At",
+  "updated_by": "Updated By",
   "conducted_by_label": "Conducted By",
   "suggested_by_label": "Suggested By",
   "report_label": "Report",

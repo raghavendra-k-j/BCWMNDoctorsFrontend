@@ -11,6 +11,7 @@ import {
   editPatientUploadedReportEndpoint,
   deletePatientUploadedReportEndpoint,
   downloadPatientReportEndpoint,
+  getPatientUploadedReportDetailsEndpoint,
 } from "@/features/shared/endpoints/patient";
 import type {
   FileUploadResponse,
@@ -23,6 +24,7 @@ import {
   FileUploadResponseSchema,
   ReportUploadResponseSchema,
   PatientUploadedReportsArraySchema,
+  PatientUploadedReportResponseSchema,
 } from "../models/model";
 
 /* ====================================================== 
@@ -37,6 +39,28 @@ export async function fetchPatientReportsByAppointment(
 
     try {
       const parsed = PatientUploadedReportsArraySchema.parse(raw);
+      return ResEither.data(parsed);
+    } catch {
+      return ResEither.data(raw as any);
+    }
+  } catch (error) {
+    return ResEither.error(error as AppError);
+  }
+}
+
+/* ====================================================== 
+   Fetch report details by ID 
+====================================================== */
+export async function fetchPatientReportDetails(
+  patientId: string,
+  reportId: number
+): Promise<ResEither<AppError, PatientUploadedReportResponse>> {
+  try {
+    const response = await api.client.get(getPatientUploadedReportDetailsEndpoint(patientId, reportId));
+    const raw = response.data;
+
+    try {
+      const parsed = PatientUploadedReportResponseSchema.parse(raw);
       return ResEither.data(parsed);
     } catch {
       return ResEither.data(raw as any);
@@ -86,7 +110,7 @@ export async function createPatientReports(
     const branchId = facilityConfig.branchId;
     const response = await api.client.post(
       createPatientUploadedReportEndpoint,
-      reports.map((r) => ({ ...r})),
+      reports.map((r) => ({ ...r })),
       {
         headers: {
           "Content-Type": "application/json",
@@ -157,7 +181,7 @@ export async function uploadReportComplete(
     facilityName: string;
     testSource: string;
     description?: string;
-    
+
     patientId: string;
     visitId?: number;
     doctorId?: number;
@@ -192,7 +216,7 @@ export async function uploadReportComplete(
       const updateDTO: PatientUploadedReportUpdateDTO = {
         patientUploadedReportId: reportData.reportId,
         appointmentId: Number(reportData.appointmentId),
-        
+
         patientId,
         visitId: reportData.visitId,
         doctorId: reportData.doctorId,
@@ -213,7 +237,7 @@ export async function uploadReportComplete(
 
     /* ---------- CREATE ---------- */
     const createDTO: PatientUploadedReportDTO = {
-      
+
       appointmentId: reportData.appointmentId,
       reportType: reportData.reportType,
       reportName,

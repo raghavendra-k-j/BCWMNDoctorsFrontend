@@ -164,13 +164,24 @@ function useLabRecordsColumns() {
       {
         id: "reportDoneFacilityName",
         headerRenderFn: () => t("facility_name", { ns: patientNamespace }),
-        cellRenderFn: (record) => record.reportDoneFacilityName,
-        width: { kind: "flex", weight: 1, min: 160 },
+        cellRenderFn: (record) => (
+          <div className="max-w-[200px] whitespace-normal break-words overflow-wrap-anywhere">
+            {record.reportDoneFacilityName || "-"}
+          </div>
+        ),
+        width: { kind: "flex", weight: 1, min: 160, max: 200 },
       },
+
       {
         id: "updatedAt",
         headerRenderFn: () => t("updated_at", { ns: patientNamespace }),
         cellRenderFn: (record) => formatDate(record.updatedAt),
+        width: { kind: "flex", weight: 1, min: 120 },
+      },
+      {
+        id: "updatedBy",
+        headerRenderFn: () => t("updated_by", { ns: patientNamespace }),
+        cellRenderFn: (record) => record.updatedBy,
         width: { kind: "flex", weight: 1, min: 120 },
       },
     ],
@@ -307,7 +318,18 @@ function LabRecordMobileCard({ record }: { record: LabRecord }) {
               ns: patientNamespace,
             })}
           </span>
-          : {record.reportDoneFacilityName}
+          <span className="text-secondary max-w-full whitespace-normal break-words overflow-wrap-anywhere">
+            : {record.reportDoneFacilityName || "-"}
+          </span>
+        </div>
+
+        <div>
+          <span className="font-medium text-default">
+            {t("updated_by", {
+              ns: patientNamespace,
+            })}
+          </span>
+          : {record.updatedBy}
         </div>
       </div>
     </div>
