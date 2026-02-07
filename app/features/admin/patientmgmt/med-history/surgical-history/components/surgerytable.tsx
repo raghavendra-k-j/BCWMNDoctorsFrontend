@@ -41,14 +41,7 @@ export const SurgeryTable = observer(({ onSave }: SurgeryTableProps) => {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                    {activeCount > 0 && (
-                        <button
-                            onClick={() => setShowClearConfirm(true)}
-                            className="px-4 py-2 rounded font-medium transition-colors text-sm border border-gray-300 text-gray-700 hover:bg-gray-50"
-                        >
-                            Clear
-                        </button>
-                    )}
+                   
                     
                     <button
                         onClick={onSave}

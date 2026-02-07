@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePastHistoryStore } from "../context";
 import { pastHistoryNamespace } from "../../../../../../i18n/namespaces";
@@ -13,14 +12,8 @@ interface DiseaseTableProps {
 export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
-    const [showClearConfirm, setShowClearConfirm] = useState(false);
     
     const activeCount = store.activeDiseaseCount;
-
-    const handleClear = () => {
-        store.clearForm();
-        setShowClearConfirm(false);
-    };
 
     return (
         <div>
@@ -41,15 +34,6 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                    {activeCount > 0 && (
-                        <button
-                            onClick={() => setShowClearConfirm(true)}
-                            className="px-4 py-2 rounded font-medium transition-colors text-sm border border-gray-300 text-gray-700 hover:bg-gray-50"
-                        >
-                            Clear
-                        </button>
-                    )}
-                    
                     <button
                         onClick={onSave}
                         disabled={store.isSaving || activeCount === 0}
@@ -63,29 +47,6 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                     </button>
                 </div>
             </div>
-
-            {showClearConfirm && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear All Entries?</h3>
-                        <p className="text-sm text-gray-600 mb-6">This will reset all your unsaved entries. This action cannot be undone.</p>
-                        <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={() => setShowClearConfirm(false)}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleClear}
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-                            >
-                                Clear All
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             <div 
                 className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3 "
@@ -105,22 +66,22 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
             </div>
 
             <div className="bg-white">
-    {store.sortedDiseases.map((entry) => {
-        // ✅ Find original index in the diseases array (not sortedDiseases)
-        const originalIndex = store.diseases.findIndex(
-            d => d.medicalHistoryMasterId === entry.medicalHistoryMasterId
-        );
-        return (
-            <DiseaseRow 
-                key={entry.medicalHistoryMasterId} 
-                entry={entry} 
-                index={originalIndex} 
-            />
-        );
-    })}
-</div>
+                {store.sortedDiseases.map((entry) => {
+                    // ✅ Find original index in the diseases array (not sortedDiseases)
+                    const originalIndex = store.diseases.findIndex(
+                        d => d.medicalHistoryMasterId === entry.medicalHistoryMasterId
+                    );
+                    return (
+                        <DiseaseRow 
+                            key={entry.medicalHistoryMasterId} 
+                            entry={entry} 
+                            index={originalIndex} 
+                        />
+                    );
+                })}
+            </div>
 
-            {/* ✅ NEW: Search Bar with Dropdown */}
+            {/* ✅ Search Bar with Dropdown */}
             <div className="border-t border-gray-200 px-6 py-4 bg-white">
                 <div className="flex gap-2 items-start max-w-2xl relative">
                     <div className="flex-1 relative">

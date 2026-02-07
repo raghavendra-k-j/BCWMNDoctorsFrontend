@@ -854,31 +854,41 @@ export class PastHistoryStore {
         }
     }
 
-    async resetForm() {
-        runInAction(() => {
-            this.diseases.forEach(disease => {
-                const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
-                const defaultOption = this.getDefaultOption(disease.options);
-                disease.selectedOption = isMultiSelect ? [] : defaultOption;
-                disease.since = "";
-                disease.notes = "";
-                disease.isRisk = "No";
-                disease.planOfManagement = "";
-                disease.medicalHistoryDataId = undefined;
-                disease.filledAt = undefined;
-            });
-            
-            this.newDiseaseName = "";
-            this.duplicateError = "";
-            this.editingRecordId = null;
-            this.hasPastHistory = null;
+   async resetForm() {
+    runInAction(() => {
+        // ✅ FIX: Remove items that were loaded from saved data
+        // Keep only the default master data items
+        this.diseases = this.diseases.filter(disease => {
+            // Keep items that don't have a medicalHistoryDataId (not saved yet)
+            // OR items from master data (medicalHistoryMasterId > 0)
+            return !disease.medicalHistoryDataId;
         });
-    }
+        
+        // Reset all remaining items to default state
+        this.diseases.forEach(disease => {
+            const isMultiSelect = disease.inputType?.toLowerCase() === "multi select";
+            const defaultOption = this.getDefaultOption(disease.options);
+            disease.selectedOption = isMultiSelect ? [] : defaultOption;
+            disease.since = "";
+            disease.notes = "";
+            disease.isRisk = "No";
+            disease.planOfManagement = "";
+            disease.medicalHistoryDataId = undefined;
+            disease.filledAt = undefined;
+        });
+        
+        this.newDiseaseName = "";
+        this.duplicateError = "";
+        this.editingRecordId = null;
+        this.hasPastHistory = null;
+        
+        logger.info("[PastHistoryStore] Form cleared - removed saved items, reset to defaults");
+    });
+}
 
-    async clearForm() {
-        await this.resetForm();
-    }
-
+async clearForm() {
+    await this.resetForm();
+}
     deleteSavedRecord(id: string) {
         this.savedRecords = this.savedRecords.filter(r => r.id !== id);
     }
