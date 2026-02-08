@@ -22,7 +22,8 @@ import {
     SectionList,
     ExpandAllButton
 } from "@/features/shared/components/admin-containers/visit-info-sidebar-components";
-import { AppointmentDetailsView } from "../apptdetails/page";
+import { ApptVisitInfoView } from "../../components/appt-visit-info";
+import { useActiveMeetingStore } from "../../components/active-meeting/store";
 import { formatTime } from "@/core/utils/date-fmt";
 import dayjs from "dayjs";
 
@@ -54,6 +55,7 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
     // Independent states for each block's accordion items (internal expansion)
     const [apptOpenItems, setApptOpenItems] = useState<string[]>([]);
     const [summaryOpenItems, setSummaryOpenItems] = useState<string[]>([]);
+    const activeMeetingStore = useActiveMeetingStore();
 
     return (
         <Observer>
@@ -74,34 +76,36 @@ export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
                 return (
                     <div className="flex flex-col gap-3 h-full">
                         {/* Block 1: Appointment Status */}
-                        <CustomSidebar
-                            title="Appointment Status"
-                            height="h-auto"
-                            isCollapsed={isSidebarsCollapsed}
-                            onToggle={setIsSidebarsCollapsed}
-                            action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleAppt} isExpanded={isApptAllExpanded} />}
-                            collapsedContent={<CustomSidebarCollapsedIcons icons={[filteredIcons[0]]} />}
-                            className="flex-shrink-0"
-                        >
-                            <Accordion
-                                type="multiple"
-                                value={apptOpenItems}
-                                onValueChange={setApptOpenItems}
-                                className="w-full"
+                        {activeMeetingStore.optApptDetails && (
+                            <CustomSidebar
+                                title="Appointment Status"
+                                height="h-auto"
+                                isCollapsed={isSidebarsCollapsed}
+                                onToggle={setIsSidebarsCollapsed}
+                                action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleAppt} isExpanded={isApptAllExpanded} />}
+                                collapsedContent={<CustomSidebarCollapsedIcons icons={[filteredIcons[0]]} />}
+                                className="flex-shrink-0"
                             >
-                                <SidebarSection
-                                    value="appt-status"
-                                    title="Appointment Status"
-                                    icon={<Clock className="h-4 w-4" />}
-                                    colorClass="text-indigo-500"
-                                    bgClass="bg-indigo-100/50"
+                                <Accordion
+                                    type="multiple"
+                                    value={apptOpenItems}
+                                    onValueChange={setApptOpenItems}
+                                    className="w-full"
                                 >
-                                    <div className="px-1 py-1">
-                                        <AppointmentDetailsView store={store.appointmentDetailsStore} />
-                                    </div>
-                                </SidebarSection>
-                            </Accordion>
-                        </CustomSidebar>
+                                    <SidebarSection
+                                        value="appt-status"
+                                        title="Appointment Status"
+                                        icon={<Clock className="h-4 w-4" />}
+                                        colorClass="text-indigo-500"
+                                        bgClass="bg-indigo-100/50"
+                                    >
+                                        <div className="px-1 py-1">
+                                            <ApptVisitInfoView appt={activeMeetingStore.optApptDetails} />
+                                        </div>
+                                    </SidebarSection>
+                                </Accordion>
+                            </CustomSidebar>
+                        )}
 
                         {/* Block 2: Last Visit Summary (Only if NOT first visit) */}
                         {!isFirstVisit ? (

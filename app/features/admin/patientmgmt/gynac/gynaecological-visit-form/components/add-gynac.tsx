@@ -15,8 +15,6 @@ import { GynacAddStore } from "../stores/gynac-add-store";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
-import { useActiveMeetingStore } from "../../../active-meeting/context";
-import type { ActiveAppointmentResult } from "../../../active-meeting/active-appointment-store";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
@@ -26,6 +24,7 @@ import {
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
 import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
+import { useActiveMeetingStore } from "../../../components/active-meeting/store";
 
 interface AncAddPageProps {
   onBack?: () => void;

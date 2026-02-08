@@ -24,7 +24,7 @@ import {
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
 import { ExaminationSection } from '../../tabs/examination-section'
-import { useActiveMeetingStore } from '../../../active-meeting/context'
+import { useActiveMeetingStore } from '../../../components/active-meeting/store'
 interface AncEditPageProps {
   onBack: () => void
   editData: VisitItem
