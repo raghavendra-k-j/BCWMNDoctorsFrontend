@@ -8,6 +8,7 @@ import { UserType } from "./user-type";
 // Zod schema for CurrentStaffUser JSON
 export const CurrentStaffUserJsonSchema = z.object({
     staffId: z.coerce.string(),
+    salutation: z.string().nullable().default(null),
     email: z.string().nullable(),
     phone: z.string().nullable(),
     firstName: z.string(),
@@ -25,6 +26,7 @@ export const CurrentStaffUserJsonSchema = z.object({
 
 type CurrentStaffUserProps = CurrentUserProps & {
     staffId: string;
+    salutation: string | null;
     firstName: string;
     lastName: string | null;
     profilePictureUrl: string | null;
@@ -34,15 +36,17 @@ type CurrentStaffUserProps = CurrentUserProps & {
 
 export class CurrentStaffUser extends CurrentUser {
     private readonly _staffId: string;
+    public readonly salutation: string | null;
     public readonly firstName: string;
     public readonly lastName: string | null;
     public readonly profilePictureUrl: string | null;
     public readonly sessionRole: StaffSessionRole;
     public readonly doctorProfileCompleted: boolean | null;
 
-    constructor({ staffId, firstName, lastName, profilePictureUrl, sessionRole, doctorProfileCompleted, ...parentProps }: CurrentStaffUserProps) {
+    constructor({ staffId, salutation, firstName, lastName, profilePictureUrl, sessionRole, doctorProfileCompleted, ...parentProps }: CurrentStaffUserProps) {
         super(parentProps);
         this._staffId = staffId;
+        this.salutation = salutation;
         this.firstName = firstName;
         this.lastName = lastName;
         this.profilePictureUrl = profilePictureUrl;
@@ -55,6 +59,7 @@ export class CurrentStaffUser extends CurrentUser {
         return new CurrentStaffUser({
             staffId: parsed.staffId,
             userType: UserType.STAFF,
+            salutation: parsed.salutation,
             email: parsed.email ?? null,
             phone: parsed.phone ?? null,
             firstName: parsed.firstName,

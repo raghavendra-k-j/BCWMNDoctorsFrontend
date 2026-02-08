@@ -102,7 +102,7 @@ const adminHomeRoutes = [
 
 // Admin Dashboard Routes
 const adminDashboardRoutes = [
-  route("dashboard", "./features/admin/dashboard/page.tsx"),
+  route("dashboard", "./features/admin/homepage/page.tsx"),
 ];
 
 const adminAppConfig = [
