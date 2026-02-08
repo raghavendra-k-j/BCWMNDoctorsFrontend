@@ -12,7 +12,7 @@ import {
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useActiveMeetingStore } from "../../components/active-meeting/store";
-import { ApptVisitInfoView } from "../../components/appt-visit-info";
+import { ApptVisitInfoView } from "../../components/appointment-visit-info";
 import {
     VISAccordion,
     VISBlock,

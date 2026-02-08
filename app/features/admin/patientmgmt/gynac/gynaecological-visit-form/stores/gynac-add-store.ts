@@ -4,8 +4,6 @@ import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
-import type { ActiveMeetingStore } from "../../../active-meeting/store";
-import type { ConfirmedActiveAppointment } from "../../../active-meeting/types";
 import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
@@ -24,6 +22,7 @@ import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
 import { logger } from "@/core/utils/logger";
+import type { ActiveMeetingStore } from "../../../components/active-meeting/store";
 
 export type { DiagnosisRow };
 
@@ -57,10 +56,6 @@ export class GynacAddStore {
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
 
-  // Confirmed active appointment (set by wrapper component)
-  confirmedActiveAppointment: ConfirmedActiveAppointment | null = null;
-  //endregion
-
   constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore) {
     this.sessionStore = sessionStore;
     this.activeMeetingStore = activeMeetingStore;
@@ -88,10 +83,6 @@ export class GynacAddStore {
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
-      // Active appointment
-      confirmedActiveAppointment: observable.ref,
-      setConfirmedActiveAppointment: action,
-      confirmedApptId: computed,
     });
 
     this.setupChangeTracking();
@@ -192,10 +183,12 @@ export class GynacAddStore {
         this.isSubmitting = true;
       });
       const payload = this.formStore.getUpsertPayload();
-      const result = this.isEdit
-        ? await GynacService.updateVisit(this.currentPatientId, this.currentVisitId.toString(), payload)
-        : await GynacService.createVisit(payload);
-
+      let result;
+      if (this.isEdit) {
+        result = await GynacService.updateVisit(this.currentPatientId, this.currentVisitId.toString(), payload);
+      } else {
+        result = await GynacService.createVisit(payload);
+      }
       if (result.isError()) throw result.getError();
 
       runInAction(() => this.submitState = DataState.data(undefined));
@@ -255,20 +248,6 @@ export class GynacAddStore {
     this.currentMedicationsList = [];
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
-
-  //region Active Appointment
-  setConfirmedActiveAppointment(data: ConfirmedActiveAppointment | null) {
-    debugger;
-    logger.debug("Updating confirmed appoinment", data);
-    this.confirmedActiveAppointment = data;
-  }
-
-  get confirmedApptId(): string | null {
-    logger.debug("Confirmed appoinment id", this.confirmedActiveAppointment?.activeMeetingInfo.apptId);
-    return this.confirmedActiveAppointment?.activeMeetingInfo.apptId ?? null;
-  }
-  //endregion
-  //endregion
 
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {

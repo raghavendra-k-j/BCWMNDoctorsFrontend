@@ -96,4 +96,15 @@ export class ActiveMeetingStore {
         }
         return this._apptDetails;
     }
+
+    get hasNoVisitAppt(): boolean {
+        if (this._apptDetails == null) return false;
+        return this._apptDetails.visitInfo == null;
+    }
+
+    get optNoVisitAppt(): ApptDetails | null {
+        if (this._apptDetails == null) return null;
+        return this._apptDetails.visitInfo == null ? this._apptDetails : null;
+    }
+
 }

@@ -393,15 +393,6 @@ export class GynacFormStore {
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
             medicalHistoryDataList: this.parentStore.medicalHistoryDataListPayload
         };
-
-        // Add apptId if a confirmed active appointment exists
-        if (this.parentStore.confirmedActiveAppointment) {
-            return {
-                ...payload,
-                apptId: this.parentStore.confirmedActiveAppointment.activeMeetingInfo.apptId
-            };
-        }
-
         return payload;
     }
 
@@ -428,11 +419,16 @@ export class GynacFormStore {
             }
         }
 
+        let apptId: string | null = null;
+        if (!this.parentStore.isEdit) {
+            apptId = this.parentStore.activeMeetingStore.optNoVisitAppt?.apptId || null;
+        }
+
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,
             branchId: branchId,
             patientId: this.parentStore.currentPatientId,
-            appointmentId: this.parentStore.confirmedActiveAppointment?.activeMeetingInfo.apptId || null,
+            apptId: apptId,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
             visitType: "Gyane",

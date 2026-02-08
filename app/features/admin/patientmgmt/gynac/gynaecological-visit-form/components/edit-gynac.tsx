@@ -14,6 +14,7 @@ import { AddEditHeader } from "../../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
 
 // Restructured Imports
 import {
@@ -30,9 +31,19 @@ interface AncEditPageProps {
   editData: VisitItem
 }
 
+
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
+  return (
+    <ActiveMeetingLayout>
+      <EditPageInner onBack={onBack} editData={editData} />
+    </ActiveMeetingLayout>
+  );
+}
+
+function EditPageInner({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
+  const activeMeetingStore = useActiveMeetingStore()  
   const { visitId } = useParams()
   // ref to track previous visitId to detect changes
   const lastVisitIdRef = useRef<string | undefined>(visitId);
@@ -40,7 +51,7 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   // Re-initialize store if visitId changes (handle route change without unmount)
   // Or if it's the first render
   if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
-    storeRef.current = new GynacAddStore(sessionStore, useActiveMeetingStore())
+    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore)
     lastVisitIdRef.current = visitId;
   }
 
