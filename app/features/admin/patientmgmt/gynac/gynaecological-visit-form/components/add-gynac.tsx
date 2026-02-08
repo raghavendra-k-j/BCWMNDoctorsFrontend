@@ -16,9 +16,6 @@ import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
 import { useActiveMeetingStore } from "../../../active-meeting/context";
-import { ActiveMeetingLayout } from "../../../active-meeting/layout";
-import { ActiveAppointmentWrapper } from "../../../active-meeting/active-appointment-wrapper";
-import { ActiveAppointmentBadge } from "../../../active-meeting/active-appt-badge";
 import type { ActiveAppointmentResult } from "../../../active-meeting/active-appointment-store";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
@@ -28,6 +25,7 @@ import {
 } from "../../tabs/form-logic/transcription";
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
+import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -53,44 +51,11 @@ function AddPageInner({ onBack }: AncAddPageProps) {
 
   return (
     <GynacAddContext.Provider value={store}>
-      <AddPageInnerWithWrapper onBack={onBack} />
+      <PageInner onBack={onBack} />
     </GynacAddContext.Provider>
   );
 }
 
-
-function AddPageInnerWithWrapper({ onBack }: AncAddPageProps) {
-  const { patientId } = useParams();
-
-  return (
-    <ActiveAppointmentWrapper patientId={patientId || ""}>
-      {(result) => <PageInnerWithAppointment onBack={onBack} result={result} />}
-    </ActiveAppointmentWrapper>
-  );
-}
-
-function PageInnerWithAppointment({ onBack, result }: AncAddPageProps & { result: ActiveAppointmentResult }) {
-  const store = usegyaneStore();
-  const resultRef = useRef<string | null>(null);
-
-  // Set confirmed appointment when result changes - using useEffect ensures it runs after render
-  useEffect(() => {
-    const resultKey = result.status === 'confirmed' ? result.data.activeMeetingInfo.apptId : 'independent';
-
-    // Only update if the result key has changed
-    if (resultRef.current !== resultKey) {
-      console.log("Active appointment result changed:", result);
-      resultRef.current = resultKey;
-
-      if (result.status === 'confirmed') {
-        console.log("Setting confirmed appointment in store", result.data);
-        store.setConfirmedActiveAppointment(result.data);
-      }
-    }
-  }, [store, result]);
-
-  return <PageInner onBack={onBack} />;
-}
 
 
 
@@ -163,21 +128,6 @@ function PageInner({ onBack }: AncAddPageProps) {
 
           return (
             <>
-              {/* Active Appointment Badge */}
-              <Observer>
-                {() => {
-                  const confirmedApptId = store.confirmedApptId;
-                  if (confirmedApptId) {
-                    return (
-                      <div className="px-6 py-3">
-                        <ActiveAppointmentBadge apptId={confirmedApptId} />
-                      </div>
-                    );
-                  }
-                  return null;
-                }}
-              </Observer>
-
               <AddEditHeader
                 mode="add"
                 patientId={patientId || ""}
