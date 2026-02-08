@@ -1,4 +1,4 @@
-import { formatDateTime, formatDate, formatTime } from "@/core/utils/date-fmt";
+import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { apptBaseNamespace, commonNamespace } from "@/i18n/namespaces";
@@ -23,8 +23,8 @@ function ApptInfoView({ appt }: { appt: ApptDetails }) {
             <ApptInfoItem label={t("labels.apptId", { ns: apptBaseNamespace })} value={formatHashedId(appt.apptId)} />
             <ApptInfoItem label={t("labels.apptClinicalCategory", { ns: apptBaseNamespace })} value={appt.clinicalCategory.name} />
 
-            <ApptInfoItem label={t("labels.date", { ns: commonNamespace })} value={formatDate(appt.slotInfo.startsAt)} />
-            <ApptInfoItem label={t("labels.time", { ns: commonNamespace })} value={formatTime(appt.slotInfo.startsAt)} />
+            <ApptInfoItem label={t("labels.date", { ns: apptBaseNamespace })} value={formatDate(appt.slotInfo.startsAt)} />
+            <ApptInfoItem label={t("labels.time", { ns: apptBaseNamespace })} value={formatTime(appt.slotInfo.startsAt)} />
 
             <ApptInfoItem label={t("labels.apptType", { ns: apptBaseNamespace })} value={appt.apptType.name} />
             <ApptInfoItem label={t("labels.consultationMode", { ns: apptBaseNamespace })} value={appt.consultationMode.label} />
