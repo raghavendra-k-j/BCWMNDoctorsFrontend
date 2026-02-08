@@ -2,6 +2,8 @@
     "labels": {
         "newAppt": "New Appointment",
         "apptDetails": "Appointment Details",
+        "apptId": "Appointment ID",
+        "medicalRecords": "Medical Records",
         "apptTime": "Appointment Time",
         "apptDateTime": "Appointment Date and Time",
         "apptClinicalCategory": "Clinical Category",
