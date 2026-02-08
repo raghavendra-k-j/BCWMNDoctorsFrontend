@@ -4,7 +4,6 @@ import { DataState } from "@/ui/utils/data-state";
 import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
-import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { logger } from "@/core/utils/logger";
 export class GynacDataLoader {
     constructor(private store: GynacAddStore) { }
@@ -291,7 +290,53 @@ export class GynacDataLoader {
 
             // Load Previous Visit Data (currentVisitId - 1)
             this.loadPreviousVisitData(patientId, this.store.editData.id);
+
+            // Load linked appointment from visit header if exists
+            const linkedApptId = data.visitHeaderEntity?.appointmentId;
+            if (linkedApptId) {
+                this.loadLinkedAppointmentDetails(linkedApptId.toString());
+            }
         });
+    }
+
+    /**
+     * Load linked appointment details for edit mode
+     * Uses the activeMeetingStore to get full appointment details if available
+     */
+    async loadLinkedAppointmentDetails(apptId: string): Promise<void> {
+        try {
+            runInAction(() => {
+                this.store.linkedApptLoadState = DataState.loading();
+            });
+
+            // Wait for active meeting store data if not yet loaded
+            if (this.store.activeMeetingStore.dataState.isPending) {
+                await this.store.activeMeetingStore.loadActiveMeeting();
+            }
+
+            // Check if the active meeting matches our linked appointment
+            const activeMeetingAppt = this.store.activeMeetingStore.optApptDetails;
+            if (activeMeetingAppt && activeMeetingAppt.apptId === apptId) {
+                runInAction(() => {
+                    // fromVisit: true means this appointment was already saved with the visit
+                    this.store.setLinkedAppointment(activeMeetingAppt, true);
+                });
+                logger.debug("Loaded linked appointment from active meeting", apptId);
+                return;
+            }
+
+            // If not found in active meeting, just mark as loaded but without details
+            // The visit is already linked (saved to DB), we just can't show rich details
+            logger.debug("Linked appointment not found in active meeting, apptId:", apptId);
+            runInAction(() => {
+                this.store.linkedApptLoadState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Failed to load linked appointment details", error);
+            runInAction(() => {
+                this.store.linkedApptLoadState = DataState.data(undefined);
+            });
+        }
     }
 
     async loadPreviousVisitData(patientId: string, currentVisitId: number) {

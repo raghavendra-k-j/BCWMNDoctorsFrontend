@@ -7,12 +7,16 @@ import {
     ClipboardList,
     Clock,
     FileText,
+    Loader2,
+    RefreshCw,
     ShieldCheck,
+    X,
 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
-import { useActiveMeetingStore } from "../../components/active-meeting/store";
 import { ApptVisitInfoView } from "../../components/appointment-visit-info";
+import { Button } from "@/ui/components/button";
+import { TooltipView } from "@/ui/components/tooltip";
 import {
     VISAccordion,
     VISBlock,
@@ -47,13 +51,12 @@ export function GynacVisitInfoSidebar({ store }: GynacVisitInfoSidebarProps) {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [openBlocks, setOpenBlocks] = useState<string[]>(BLOCK_KEYS);
     const [openSubsections, setOpenSubsections] = useState<string[]>([]);
-    const activeMeetingStore = useActiveMeetingStore();
 
     return (
         <Observer>
             {() => {
                 const isFirstVisit = store.visitNumber.value === "1";
-                const hasApptDetails = !!activeMeetingStore.optApptDetails;
+                const hasLinkedAppt = store.hasLinkedAppointment;
 
                 const isAllExpanded = openSubsections.length > 0;
                 const toggleAll = () => {
@@ -68,11 +71,11 @@ export function GynacVisitInfoSidebar({ store }: GynacVisitInfoSidebarProps) {
                 };
 
                 const filteredIcons = isFirstVisit
-                    ? (hasApptDetails ? [COLLAPSED_ICONS[0]] : [])
+                    ? (hasLinkedAppt ? [COLLAPSED_ICONS[0]] : [])
                     : COLLAPSED_ICONS;
 
-                if (isFirstVisit && !hasApptDetails) {
-                    return <EmptyVisitPlaceholder />;
+                if (isFirstVisit && !hasLinkedAppt) {
+                    return <LinkedAppointmentEmptyState store={store} />;
                 }
 
                 return (
@@ -82,13 +85,7 @@ export function GynacVisitInfoSidebar({ store }: GynacVisitInfoSidebarProps) {
                         collapsedContent={<VISCollapsedIcons icons={filteredIcons} />}
                     >
                         <VISBlockAccordion value={openBlocks} onValueChange={setOpenBlocks}>
-                            {hasApptDetails && (
-                                <VISBlock value="appt-details" title="Appointment Details">
-                                    <div className="px-4 py-3">
-                                        <ApptVisitInfoView appt={activeMeetingStore.optApptDetails!} />
-                                    </div>
-                                </VISBlock>
-                            )}
+                            <LinkedAppointmentBlock store={store} isEditMode={!isFirstVisit || store.isEdit} />
 
                             {!isFirstVisit && (
                                 <VISBlock
@@ -300,5 +297,131 @@ function EmptyVisitPlaceholder() {
     );
 }
 
-export { GynacVisitInfoSidebar as VisitInfoSidebar };
+/** Block showing linked appointment details with actions */
+function LinkedAppointmentBlock({ store, isEditMode }: { store: GynacAddStore; isEditMode: boolean }) {
+    return (
+        <Observer>
+            {() => {
+                const isLoading = store.linkedApptLoadState?.isLoading;
+                const hasError = store.linkedApptLoadState?.isError;
+                const errorMessage = store.linkedApptLoadState?.error?.message;
+                const linkedAppt = store.linkedApptDetails;
 
+                // Show loading state
+                if (isLoading) {
+                    return (
+                        <VISBlock value="appt-details" title="Linked Appointment">
+                            <div className="px-4 py-6 flex items-center justify-center gap-2 text-secondary">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span className="text-sm">Loading appointment...</span>
+                            </div>
+                        </VISBlock>
+                    );
+                }
+
+                // Show linked appointment details
+                if (linkedAppt) {
+                    const canUnlink = store.canUnlinkAppointment;
+                    return (
+                        <VISBlock 
+                            value="appt-details" 
+                            title="Linked Appointment"
+                            headerAction={
+                                canUnlink ? (
+                                    <TooltipView
+                                        trigger={
+                                            <Button 
+                                                variant="ghost" 
+                                                size="icon" 
+                                                className="h-6 w-6" 
+                                                onClick={() => store.clearLinkedAppointment()}
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </Button>
+                                        }
+                                        content="Unlink this appointment from the visit"
+                                    />
+                                ) : null
+                            }
+                        >
+                            <div className="px-4 py-3">
+                                <ApptVisitInfoView appt={linkedAppt} />
+                            </div>
+                        </VISBlock>
+                    );
+                }
+
+                // Show empty state with error or fetch button
+                return (
+                    <VISBlock value="appt-details" title="Linked Appointment">
+                        <div className="px-4 py-4 space-y-3">
+                            {hasError && (
+                                <div className="text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-md">
+                                    {errorMessage || "No active appointment found"}
+                                </div>
+                            )}
+                            <div className="text-sm text-secondary text-center">
+                                No appointment linked to this visit
+                            </div>
+                            <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="w-full gap-2"
+                                onClick={() => store.fetchCurrentMeetingAppt()}
+                            >
+                                <RefreshCw className="h-3.5 w-3.5" />
+                                Get Current Meeting
+                            </Button>
+                        </div>
+                    </VISBlock>
+                );
+            }}
+        </Observer>
+    );
+}
+
+/** Empty state when first visit has no linked appointment */
+function LinkedAppointmentEmptyState({ store }: { store: GynacAddStore }) {
+    return (
+        <Observer>
+            {() => {
+                const isLoading = store.linkedApptLoadState?.isLoading;
+                const hasError = store.linkedApptLoadState?.isError;
+                const errorMessage = store.linkedApptLoadState?.error?.message;
+
+                return (
+                    <div className="bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center p-6 h-full gap-4">
+                        {isLoading ? (
+                            <div className="flex items-center gap-2 text-secondary">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span className="text-sm">Loading appointment...</span>
+                            </div>
+                        ) : (
+                            <>
+                                {hasError && (
+                                    <div className="text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-md">
+                                        {errorMessage || "No active appointment found"}
+                                    </div>
+                                )}
+                                <div className="text-sm text-secondary">
+                                    No appointment linked to this visit
+                                </div>
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="gap-2"
+                                    onClick={() => store.fetchCurrentMeetingAppt()}
+                                >
+                                    <RefreshCw className="h-3.5 w-3.5" />
+                                    Get Current Meeting
+                                </Button>
+                            </>
+                        )}
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+export { GynacVisitInfoSidebar as VisitInfoSidebar };

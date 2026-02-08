@@ -419,10 +419,8 @@ export class GynacFormStore {
             }
         }
 
-        let apptId: string | null = null;
-        if (!this.parentStore.isEdit) {
-            apptId = this.parentStore.activeMeetingStore.optNoVisitAppt?.apptId || null;
-        }
+        // Use linked appointment ID (available in both create and edit modes)
+        const apptId: string | null = this.parentStore.linkedApptId;
 
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,

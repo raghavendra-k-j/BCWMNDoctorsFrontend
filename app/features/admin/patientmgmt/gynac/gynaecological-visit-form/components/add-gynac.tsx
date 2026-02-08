@@ -42,9 +42,10 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
 function AddPageInner({ onBack }: AncAddPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
+  const activeMeetingStore = useActiveMeetingStore();
   //  Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new GynacAddStore(sessionStore, useActiveMeetingStore());
+    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore);
   }
   const store = storeRef.current;
 
@@ -67,7 +68,7 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   useGynacTranscription(store);
 
-  // INITIALIZATION: Reset form on mount
+  // INITIALIZATION: Reset form on mount and auto-fetch current meeting appointment
   useEffect(() => {
     store.resetForm();
 
@@ -80,6 +81,9 @@ function PageInner({ onBack }: AncAddPageProps) {
     if (patientId) {
       store.loadAppointmentDetails(patientId);
     }
+
+    // Auto-fetch current meeting appointment for create mode
+    store.fetchCurrentMeetingAppt();
   }, [store, patientId, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

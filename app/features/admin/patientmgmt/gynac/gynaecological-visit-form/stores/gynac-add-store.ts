@@ -1,5 +1,7 @@
 
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
@@ -56,6 +58,11 @@ export class GynacAddStore {
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
 
+  // Linked Appointment State
+  linkedApptDetails: ApptDetails | null = null;
+  linkedApptLoadState: DataState<void> = DataState.init();
+  isLinkedApptFromVisit: boolean = false; // True if appointment was already saved with visit (cannot unlink)
+
   constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore) {
     this.sessionStore = sessionStore;
     this.activeMeetingStore = activeMeetingStore;
@@ -83,6 +90,16 @@ export class GynacAddStore {
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
+      // Linked appointment
+      linkedApptDetails: observable.ref,
+      linkedApptLoadState: observable.ref,
+      isLinkedApptFromVisit: observable,
+      linkedApptId: computed,
+      hasLinkedAppointment: computed,
+      canUnlinkAppointment: computed,
+      fetchCurrentMeetingAppt: action,
+      clearLinkedAppointment: action,
+      setLinkedAppointment: action,
     });
 
     this.setupChangeTracking();
@@ -228,6 +245,92 @@ export class GynacAddStore {
   async loadAppointmentDetails(patientId: string, isEdit: boolean = false) { await this.dataLoader.loadAppointmentDetails(patientId, isEdit); }
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
+  //endregion
+
+  //region Linked Appointment Management
+  get linkedApptId(): string | null {
+    return this.linkedApptDetails?.apptId ?? null;
+  }
+
+  get hasLinkedAppointment(): boolean {
+    return this.linkedApptDetails !== null;
+  }
+
+  /**
+   * Whether the linked appointment can be unlinked.
+   * Appointments already saved with the visit cannot be unlinked (only newly linked ones).
+   */
+  get canUnlinkAppointment(): boolean {
+    return this.hasLinkedAppointment && !this.isLinkedApptFromVisit;
+  }
+
+  /**
+   * Fetch current active meeting's appointment and link it to this visit.
+   * Used in both create (auto-fetch) and edit (manual link) modes.
+   */
+  async fetchCurrentMeetingAppt(): Promise<void> {
+    try {
+      runInAction(() => {
+        this.linkedApptLoadState = DataState.loading();
+      });
+
+      // Wait for active meeting store to be loaded
+      if (this.activeMeetingStore.dataState.isPending) {
+        await this.activeMeetingStore.loadActiveMeeting();
+      }
+
+      const apptDetails = this.activeMeetingStore.optNoVisitAppt;
+
+      if (apptDetails) {
+        runInAction(() => {
+          this.linkedApptDetails = apptDetails;
+          this.isLinkedApptFromVisit = false; // Newly linked, can be unlinked
+          this.linkedApptLoadState = DataState.data(undefined);
+        });
+        logger.debug("Linked appointment fetched", apptDetails.apptId);
+      } else {
+        runInAction(() => {
+          this.linkedApptLoadState = DataState.error(
+            new AppError({ 
+              message: "No active appointment found for this patient, or appointment already has a linked visit.",
+              description: null 
+            })
+          );
+        });
+      }
+    } catch (e) {
+      logger.error("Failed to fetch current meeting appointment", e);
+      runInAction(() => {
+        this.linkedApptLoadState = DataState.error(toAppError(e));
+      });
+    }
+  }
+
+  /**
+   * Clear the linked appointment (allows user to unlink if it was a mistake)
+   * Only works for newly linked appointments, not ones saved with the visit.
+   */
+  clearLinkedAppointment(): void {
+    if (!this.canUnlinkAppointment) {
+      logger.warn("Cannot unlink appointment that was saved with visit");
+      return;
+    }
+    this.linkedApptDetails = null;
+    this.linkedApptLoadState = DataState.init();
+    logger.debug("Linked appointment cleared");
+  }
+
+  /**
+   * Set linked appointment directly (used when loading edit data that already has an appointment)
+   * @param appt - The appointment details
+   * @param fromVisit - If true, this appointment was loaded from existing visit data and cannot be unlinked
+   */
+  setLinkedAppointment(appt: ApptDetails, fromVisit: boolean = false): void {
+    this.linkedApptDetails = appt;
+    this.isLinkedApptFromVisit = fromVisit;
+    this.linkedApptLoadState = DataState.data(undefined);
+    logger.debug("Linked appointment set", appt.apptId, "fromVisit:", fromVisit);
+  }
   //endregion
 
   //region Sub-store delegates (Additions)
