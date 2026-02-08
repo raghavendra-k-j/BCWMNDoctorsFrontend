@@ -1,5 +1,5 @@
-import { AdminHomepageView } from "./view";
+import { AdminHomePageView } from "./view";
 
-export default function AdminHomepagePage() {
-    return <AdminHomepageView />;
+export default function AdminHomePage() {
+    return <AdminHomePageView />;
 }

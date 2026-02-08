@@ -44,6 +44,7 @@ export class ApptDetailsStore {
     resheduleDialogOpen: boolean = false;
     isCancellationDetailsDialogOpen: boolean = false;
     isRescheduleDetailsDialogOpen: boolean = false;
+    isCompleteDialogOpen: boolean = false;
 
     //#region Constructor
     constructor(props: ApptDetailsStoreProps) {
@@ -60,7 +61,8 @@ export class ApptDetailsStore {
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
             isCancellationDetailsDialogOpen: observable,
-            isRescheduleDetailsDialogOpen: observable,
+            isRescheduleDetailsDialogOpen: observable, 
+            isCompleteDialogOpen: observable,
         });
     }
     //#endregion
@@ -115,6 +117,17 @@ export class ApptDetailsStore {
 
     onAppointmentRescheduled() {
         this.setRescheduleDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
+    setCompleteDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCompleteDialogOpen = isOpen;
+        });
+    }
+
+    onAppointmentCompleted() {
+        this.setCompleteDialogOpen(false);
         this.loadAppointmentDetails();
     }
     //#endregion

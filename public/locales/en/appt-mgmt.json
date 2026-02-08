@@ -308,6 +308,15 @@
     "actionReschedule": "Reschedule",
     "actionUploadReports": "View/Upload Reports"
   },
+  "completeAppt": {
+    "title": "Complete Appointment",
+    "visitCategory": "Visit Category",
+    "complaints": "Complaints",
+    "createdAt": "Created At",
+    "noComplaints": "No complaints recorded",
+    "confirmBtn": "Confirm Completion",
+    "successMessage": "Appointment completed successfully."
+  },
   "refundPolicyPoints": {
     "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",
     "point2": "Late cancellations: {{latePercent}}% refund.",

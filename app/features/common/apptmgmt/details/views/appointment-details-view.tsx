@@ -1,5 +1,6 @@
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
 import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
+import { CompleteAppointmentDialog } from "@/features/admin/apptmgmt/complete";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -83,6 +84,18 @@ function MainContentBody({
                         apptId={apptDetails.apptId}
                         onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
+            {/* Complete Modal */}
+            <Observer>
+                {() => (store.isCompleteDialogOpen) ? (
+                    <CompleteAppointmentDialog
+                        appointmentId={apptDetails.apptId}
+                        visitInfo={apptDetails.visitInfo!}
+                        onAppointmentCompleted={() => store.onAppointmentCompleted()}
+                        onClose={() => store.setCompleteDialogOpen(false)}
                     />
                 ) : null}
             </Observer>

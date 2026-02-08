@@ -78,6 +78,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 onViewVisit={() => store.viewVisit()}
                 onReschedule={() => store.setRescheduleDialogOpen(true)}
                 onCancel={() => store.setCancelDialogOpen(true)}
+                onComplete={apptDetails.visitInfo ? () => store.setCompleteDialogOpen(true) : undefined}
                 t={store.t}
             />
         </ApptCard>
