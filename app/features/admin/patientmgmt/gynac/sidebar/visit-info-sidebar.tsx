@@ -13,6 +13,7 @@ function LastVisitInformation() {
             icon={History}
             expandCollapseAll={true}
             headerBg="bg-purple-50/50"
+            headerIconBg="bg-purple-100"
             headerFg="text-purple-700"
             borderLeft="border-purple-300"
         >

@@ -107,6 +107,7 @@ export function VISPrimarySection({
     icon: Icon,
     headerBg = "bg-neutral-50",
     headerFg = "text-default",
+    headerIconBg,
     borderLeft = "border-primary-300",
     secondaryAction,
     expandCollapseAll = false
@@ -119,6 +120,7 @@ export function VISPrimarySection({
     icon?: React.ComponentType<{ className?: string }>;
     headerBg?: string;
     headerFg?: string;
+    headerIconBg?: string;
     borderLeft?: string;
     secondaryAction?: React.ReactNode;
     expandCollapseAll?: boolean;
@@ -165,7 +167,7 @@ export function VISPrimarySection({
             <VISSecondaryExpandContext.Provider value={expandCollapseAll ? contextValue : null}>
                 <div
                     className={cn(
-                        "w-full flex items-center justify-between pr-3 pl-3 py-3 group transition-colors select-none cursor-pointer",
+                        "w-full flex items-center justify-between pr-3 pl-3 py-2 group transition-colors select-none cursor-pointer",
                         headerBg,
                         "hover:opacity-90",
                         "shadow-sm",
@@ -177,7 +179,11 @@ export function VISPrimarySection({
                     onClick={() => setIsOpen(!isOpen)}
                 >
                     <span className="text-xs font-bold tracking-wide flex-1 mr-2 flex items-center gap-2">
-                        {Icon && <Icon className="size-4" />}
+                        {Icon && (
+                            <span className={cn("rounded-md p-1", headerIconBg)}>
+                                <Icon className="size-4" />
+                            </span>
+                        )}
                         {title}
                     </span>
 
@@ -195,9 +201,9 @@ export function VISPrimarySection({
                                         toggleAll();
                                     }} className="cursor-pointer">
                                         {isAllExpanded ? (
-                                            <ChevronsUpDown className="size-4 opacity-60" strokeWidth={2.5} />
+                                            <ChevronsUpDown className="size-4 opacity-60" />
                                         ) : (
-                                            <ChevronsUpDown className="size-4 opacity-100" strokeWidth={2.5} />
+                                            <ChevronsUpDown className="size-4 opacity-100" />
                                         )}
                                     </div>
                                 }
@@ -210,7 +216,7 @@ export function VISPrimarySection({
                             </div>
                         )}
                         <TooltipView
-                            trigger={<ChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} strokeWidth={2} />}
+                            trigger={<ChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} />}
                             content={isOpen ? "Collapse section" : "Expand section"}
                         />
                     </div>

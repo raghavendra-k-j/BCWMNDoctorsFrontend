@@ -343,6 +343,7 @@ export function ApptDetails() {
                         icon={Calendar}
                         headerBg="bg-blue-50/50"
                         headerFg="text-blue-700"
+                        headerIconBg="bg-blue-100"
                         headerAction={hasApptDetails && isUnlinkable ? <UnlinkButton /> : undefined}
                     >
                         {getContent()}
