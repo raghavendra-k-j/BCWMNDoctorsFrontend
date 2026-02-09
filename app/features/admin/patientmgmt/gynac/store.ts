@@ -354,7 +354,7 @@ export class VisitListStore {
     // Use a small timeout to ensure styles load (especially tailwind cdn)
     setTimeout(() => {
       printWindow.print();
-    }, 1000);
+    });
   }
 
   //  Load from API

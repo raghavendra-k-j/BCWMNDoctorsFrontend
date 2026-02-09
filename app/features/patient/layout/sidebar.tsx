@@ -55,6 +55,11 @@ export const PatientMenuList = observer(() => {
                 {isAncPncOpen && (
                     <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
                         <NavLinkItem
+                            to="/patient/current-pregnancy"
+                            label="Current Pregnancy"
+                            icon={Baby}
+                        />
+                        <NavLinkItem
                             to="/patient/patient-obstetric-history"
                             label="Obstetric History"
                             icon={History}
