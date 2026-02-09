@@ -1,7 +1,8 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
-import { makeAutoObservable, reaction, observable, action } from "mobx";
+import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
+import type { AppStore } from "@/features/app-shell/store";
 import { composeRules } from "@/core/validation/validator";
 import { toast } from "sonner";
 import {
@@ -68,6 +69,7 @@ export type { ConsultationRecord, PrescriptionData, AppointmentDetails, Investig
 export class ConsultationFormStore {
   form = new FieldsController();
   sessionStore: SessionStore;
+  appStore: AppStore;
 
   // Form Fields
   // Sub-stores
@@ -214,8 +216,9 @@ export class ConsultationFormStore {
     return this.filteredConsultations.length;
   }
 
-  constructor(sessionStore: SessionStore) {
+  constructor(sessionStore: SessionStore, appStore: AppStore) {
     this.sessionStore = sessionStore;
+    this.appStore = appStore;
     makeAutoObservable(this, {
       loadState: observable.ref,
       visitNumberLoadState: observable.ref,
@@ -727,7 +730,8 @@ export class ConsultationFormStore {
         patientDetails,
         printDateTime,
         printDateFull,
-        currentUserFullName
+        currentUserFullName,
+        this.appStore.logoPath
       );
 
       // Print
@@ -737,7 +741,7 @@ export class ConsultationFormStore {
         printWindow.document.close();
         setTimeout(() => {
           printWindow.print();
-        }, 1000);
+        },);
       }
     } catch (error) {
       console.error("Batch print error", error);
@@ -980,7 +984,8 @@ export class ConsultationFormStore {
         patientDetails,
         printDateTime,
         printDateFull,
-        currentUserFullName
+        currentUserFullName,
+        this.appStore.logoPath
       );
 
       // 4. Print

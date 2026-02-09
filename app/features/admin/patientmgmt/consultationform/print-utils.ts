@@ -1,6 +1,7 @@
 
 import dayjs from "dayjs";
 import type { ConsultationRecord } from "./model";
+import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -16,12 +17,14 @@ export interface PatientDetails {
     salutation?: string | null;
 }
 
+
 export function generateConsultationPrintHTML(
     visits: ConsultationRecord[],
     patientDetails: PatientDetails | null,
     printDateTime: string,
     printDateFull: string,
-    currentUserFullName: string
+    currentUserFullName: string,
+    logoUrl: string = ""
 ) {
     const formatDate = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
@@ -36,134 +39,136 @@ export function generateConsultationPrintHTML(
     // Format patient details
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
-    // Gender might not be in patientDetails, usually Female for Gynac but this is General Consultation?
-    // Let's assume generic or skip gender if unknown.
-    const gender = "";
+    const gender = ""; // Patient details might not have gender in this context
     const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
-    const patientInfo = `${age} ${bloodGroup}`;
+    const patientInfo = `${age} ${bloodGroup}`.trim();
     const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
-
-    // We can iterate if we want to print multiple (bulk print), though user asked for "Add a print option" (singular implied or bulk?)
-    // This function handles array of visits.
 
     const visitsHTML = visits.map((visit, index) => {
         const recordId = `#VISIT-${visit.visitId || '000'}`;
         const seenBy = visit.doctorName || currentUserFullName || '-';
 
-        // Complaints
-        const complaintsList = visit.complaints
-            ? visit.complaints.split('\n').filter(c => c.trim()).map(c => `<li>${c}</li>`).join('')
-            : '<li>-</li>';
+        // Complaints processing
+        const complaintsContent = visit.complaints
+            ? visit.complaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
+            : '<span class="text-gray-500 italic">-</span>';
 
-        // Investigations
-        const labTests = visit.investigations?.filter(i => i.test).map(i => i.test).join(', ') || "-";
-        const scans = visit.investigations?.filter(i => i.scans).map(i => i.scans).join(', ') || "-";
+        // Investigations split
+        const labTestsRaw = visit.investigations?.filter(i => i.test).map(i => i.test).join(', ');
+        const labTestsContent = labTestsRaw || '<span class="text-gray-500 italic">-</span>';
+
+        const scansRaw = visit.investigations?.filter(i => i.scans).map(i => i.scans).join(', ');
+        const scansContent = scansRaw || '<span class="text-gray-500 italic">-</span>';
 
         return `
-        <div class="max-w-4xl mx-auto bg-white p-8 ${index > 0 ? 'page-break mt-10' : ''}">
+        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}">
             <!-- Header -->
-            <div class="flex justify-between items-start mb-8">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 uppercase tracking-tight">Visits Summary</h1>
-                    <div class="text-xs text-gray-500 mt-1">Record ID: ${recordId}</div>
-                    <div class="text-xs text-gray-500">Report Generated: ${printDateTime}</div>
-                </div>
-                <div class="text-right">
-                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Patient Information</div>
-                    <h2 class="text-xl font-bold text-gray-900">${patientName}</h2>
-                    <div class="text-sm text-gray-600">${patientInfo}</div>
-                    <div class="text-xs text-gray-500 mt-1">DOB: ${dob}</div>
-                </div>
-            </div>
-
-            <hr class="border-gray-200 mb-8">
-
-            <!-- Visit Details Grid -->
-            <div class="mb-8">
-                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Visit Details</div>
-                <div class="border border-gray-200 rounded-lg overflow-hidden">
-                    <div class="grid grid-cols-4 divide-x divide-gray-200 bg-gray-50 border-b border-gray-200">
-                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Visit Number</div>
-                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Visit Date</div>
-                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Category</div>
-                        <div class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Seen By</div>
-                    </div>
-                    <div class="grid grid-cols-4 divide-x divide-gray-200 bg-white">
-                        <div class="px-4 py-3 text-sm font-medium text-gray-900">#${visit.visitId || '-'}</div>
-                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${formatDate(visit.visitDate)}</div>
-                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${visit.visitCategory || '-'}</div>
-                        <div class="px-4 py-3 text-sm font-medium text-gray-900">${seenBy}</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Complaints & Diagnosis -->
-            <div class="grid grid-cols-2 gap-8 mb-8">
-                <div>
-                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Complaints</div>
-                    <ul class="list-disc list-inside text-sm text-gray-700 space-y-1">
-                        ${complaintsList}
-                    </ul>
-                </div>
-                <div>
-                     <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Diagnosis</div>
-                    <div class="text-sm text-gray-600 leading-relaxed">
-                        ${visit.diagnosis || '-'}
+            <div class="mb-2">
+                <div class="relative flex justify-between items-start mb-2 pt-2">
+                    <div class="flex flex-col gap-2 relative z-10">
+                        <!-- Visit Information (Left Aligned) -->
+                        <div class="text-left flex flex-col gap-0.5">
+                            <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
+                            <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(visit.visitDate)}</div>
+                            <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${visit.visitCategory || '-'}</div>
+                        </div>
                     </div>
                     
-                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3 mt-4">Plan of Management</div>
-                    <div class="text-sm text-gray-600 leading-relaxed">
-                        ${visit.planOfManagement || '-'}
+                    <!-- Centered Heading with Logo -->
+                    <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none">
+                        ${getPrintLogoHTML(logoUrl)}
+                        <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Consultation Visits</h1>
+                    </div>
+
+                    <div class="text-right relative z-10 w-48">
+                        <div class="text-[10px] font-bold text-black uppercase tracking-wider mb-0.5">Patient Information</div>
+                        <h2 class="text-lg font-bold text-black leading-tight">${patientName}</h2>
+                        <div class="text-xs text-black">${patientInfo}</div>
+                        <div class="text-[10px] text-black mt-0.5">DOB: ${dob}</div>
                     </div>
                 </div>
             </div>
 
-            <hr class="border-gray-200 mb-8">
+            <hr class="border-gray-200 mb-4">
 
-            <!-- Investigations -->
-            <div class="grid grid-cols-2 gap-8 mb-8">
-                <div>
-                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Lab Tests</div>
-                    <div class="text-sm text-gray-900 font-medium">${labTests}</div>
-                </div>
-                <div>
-                    <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Scans</div>
-                    <div class="text-sm text-gray-900 font-medium">${scans}</div>
+            <!-- Clinical Information -->
+            <div class="mb-4">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Clinical Information</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <tr class="border-b border-gray-200">
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Chief Complaints</td>
+                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
+                                ${complaintsContent}
+                            </td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Diagnosis</td>
+                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
+                                ${visit.diagnosis || '<span class="text-gray-500 italic">-</span>'}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase border-r border-gray-200 align-top">Plan of Management</td>
+                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
+                                ${visit.planOfManagement || '<span class="text-gray-500 italic">-</span>'}
+                            </td>
+                        </tr>
+                    </table>
                 </div>
             </div>
 
-            <hr class="border-gray-200 mb-8">
+            <!-- Investigations -->
+             <div class="mb-4">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Investigations</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <tr class="border-b border-gray-200">
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Laboratory Tests</td>
+                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
+                                ${labTestsContent}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase border-r border-gray-200 align-top">Scans/Imaging</td>
+                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
+                                ${scansContent}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
 
             <!-- Prescriptions -->
-            <div class="mb-8">
-                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">Prescriptions</div>
-                <div class="border border-gray-200 rounded-lg overflow-hidden">
+            <div class="mb-4">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Prescriptions</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden">
                     <table class="w-full text-left">
                         <thead>
                             <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-1/4">Medicine Name</th>
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-20">Dose</th>
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-24">Timing</th>
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-24">Frequency</th>
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase w-20">Duration</th>
-                                <th class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase">Instructions</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Medicine Name</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-16 border-r border-gray-200">Dose</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-20 border-r border-gray-200">Timing</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-20 border-r border-gray-200">Frequency</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-16 border-r border-gray-200">Duration</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase">Instructions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
                             ${visit.prescriptions && visit.prescriptions.length > 0 ? visit.prescriptions.map(p => `
                                 <tr>
-                                    <td class="px-4 py-3">
-                                        <div class="text-sm font-bold text-gray-900">${p.medName || '-'}</div>
+                                    <td class="px-3 py-1.5 text-xs font-bold text-gray-900 border-r border-gray-200 uppercase">
+                                        ${p.medName || '-'}
                                     </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">${p.dose || '-'}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">${formatTiming(p.medIntakeTiming)}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700 font-mono text-xs">${p.frequency || '-'}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">${p.duration || '-'}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-500">${p.instructions || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${p.dose || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${formatTiming(p.medIntakeTiming)}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900 font-mono border-r border-gray-200">${p.frequency || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${p.duration || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900">${p.instructions || '-'}</td>
                                 </tr>
                             `).join('') : `
                                 <tr>
-                                    <td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No prescriptions recorded for this visit.</td>
+                                    <td colspan="6" class="px-3 py-4 text-center text-xs text-gray-500">No prescriptions recorded for this visit.</td>
                                 </tr>
                             `}
                         </tbody>
@@ -171,24 +176,32 @@ export function generateConsultationPrintHTML(
                 </div>
             </div>
 
-            <hr class="border-gray-200 mb-8">
-
             <!-- Follow-up -->
-            <div class="mb-12">
-                <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up</div>        
-                <div class="text-sm font-bold text-gray-900">Recommended Date: ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}</div>
+            <div class="mb-6">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up Plan</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <tr class="border-b border-gray-200">
+                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
+                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900">
+                                ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
+                             </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
 
-            <hr class="border-gray-800 mb-6">
+            <hr class="border-gray-800 mb-4">
 
             <!-- Footer -->
             <div class="flex justify-between items-end">
-                 <div class="text-[10px] text-gray-400">
-               
+                <div class="text-[10px] text-black font-bold">
+                   Report Generated: ${printDateTime}<br>
+                   WMN HEALTHCARE <br>
+                   Page ${index + 1} of ${visits.length}
                 </div>
                 <div class="text-right">
-                    <div class="text-sm font-bold text-gray-900">${seenBy}</div>
-                   
+                    <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
                 </div>
             </div>
         </div>
@@ -200,7 +213,7 @@ export function generateConsultationPrintHTML(
         <html>
             <head>
                 <meta charset="UTF-8">
-                <title>Consultation Summary - ${printDateFull}</title>
+                <title>Consultation Visits - ${printDateFull}</title>
                 <script src="https://cdn.tailwindcss.com"></script>
                 <style>
                     @page { margin: 0; size: A4; }
@@ -208,11 +221,11 @@ export function generateConsultationPrintHTML(
                     @media print { 
                         body { background-color: white; }
                         .page-break { page-break-before: always; } 
-                        .max-w-4xl { max-width: none; width: 100%; box-shadow: none; border: none; padding: 4rem 3rem !important; }
+                        .max-w-4xl { max-width: none; width: 100%; box-shadow: none; border: none; padding: 1cm !important; }
                     }
                 </style>
             </head>
-            <body class="py-10">
+            <body class="py-2">
                 ${visitsHTML}
             </body>
         </html>

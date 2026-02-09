@@ -41,6 +41,7 @@ import FollowUpSection from "./nextappointment/page";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import { ConsultationRightPanel } from "./visitrightsidebar";
 import { PregnancyDataInline } from "./pregnancy-data-inline";
+import { useAppStore } from "@/features/app-shell/context";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -56,9 +57,10 @@ export default function ConsultationFormPage() {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
+  const appStore = useAppStore();
 
   if (!storeRef.current) {
-    storeRef.current = new ConsultationFormStore(sessionStore);
+    storeRef.current = new ConsultationFormStore(sessionStore, appStore);
   }
 
   useEffect(() => {

@@ -188,10 +188,17 @@ export function AddEditHeader({
               <Activity className="w-4 h-4 text-rose-500" />
               {t("tabs.medical.history")}
             </SquareTabTrigger>
-            <SquareTabTrigger value="examination">
-              <Stethoscope className="w-4 h-4 text-teal-500" />
-              {t("tabs.examination")}
-            </SquareTabTrigger>
+            <Observer>
+              {() => {
+                const isOnline = store.consultationMode.value === "Online";
+                return !isOnline ? (
+                  <SquareTabTrigger value="examination">
+                    <Stethoscope className="w-4 h-4 text-teal-500" />
+                    {t("tabs.examination")}
+                  </SquareTabTrigger>
+                ) : null;
+              }}
+            </Observer>
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />
               {t("tabs.management")}
