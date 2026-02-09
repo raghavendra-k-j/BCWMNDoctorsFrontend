@@ -1,6 +1,4 @@
 import { toAppError } from '@/core/error/app-error-factory';
-import i18n from '@/i18n/i18n';
-import { baseNamespace } from '@/i18n/namespaces';
 import { AxiosError } from 'axios';
 import { AppError } from '../../core/error/app-error';
 import { ApiError } from './api-error';
@@ -8,24 +6,24 @@ import { ApiError } from './api-error';
 export function parseApiError(error: any): AppError {
     if (error instanceof AxiosError) {
         if (error.code === 'ERR_NETWORK' || !error.response) {
-            return new AppError({
-                message: i18n.t("errors.connectionError.title", { ns: baseNamespace }),
-                description: i18n.t("errors.connectionError.description", { ns: baseNamespace }),
+            return new ApiError({
+                message: "Unable to Connect",
+                description: "Please check your internet connection and try again. If the issue persists, our server may be temporarily down.",
+                statusCode: 0,
             });
         }
         const response = error.response;
         const data = response.data as any;
         let title: string;
         let detail: string | null = null;
-
         if (data) {
-            title = data.title || `HTTP ${response.status}`;
-            detail = data.detail || null;
-        } else {
-            title = i18n.t("errors.unexpected.title", { ns: baseNamespace });
-            detail = i18n.t("errors.unexpected.description", { ns: baseNamespace });
+            title = data.title;
+            detail = data.detail;
         }
-
+        else {
+            title = "Something Went Wrong";
+            detail = "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.";
+        }
         return new ApiError({
             message: title,
             description: detail,
@@ -33,6 +31,5 @@ export function parseApiError(error: any): AppError {
             code: response.data.errorCode
         });
     }
-
     return toAppError(error);
 }
