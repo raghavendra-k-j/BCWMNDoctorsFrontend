@@ -408,7 +408,7 @@ export class PastHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "PASTHISTORY"
+            "Past Medical History"
         );
 
         runInAction(() => {
@@ -445,7 +445,7 @@ export class PastHistoryStore {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "PASTHISTORY"
+            "Past Medical History"
         );
 
         runInAction(() => {
@@ -674,7 +674,7 @@ export class PastHistoryStore {
                         visitType: this.visitType,
                         pregnancyNumber: 0,
                         medicalHistoryMasterId: d.medicalHistoryMasterId,
-                        category: "PASTHISTORY",
+                        category: "Past Medical History",
                         name: d.disease,
                         meddSelectedOption: selectedOptionStr,
                         meddSince: d.since || "",
@@ -695,7 +695,7 @@ export class PastHistoryStore {
                     this.patientId,
                     this.visitId,
                     this.visitType,
-                    "PASTHISTORY",
+                    "Past Medical History", 
                     updatePayload
                 );
 
@@ -740,7 +740,7 @@ export class PastHistoryStore {
                     visitType: this.visitType,
                     pregnancyNumber: 0,
                     medicalHistoryMasterId: this.noPastHistoryEntry.medicalHistoryMasterId,
-                    category: "PASTHISTORY",
+                     category: "Past Medical History",
                     name: "No Past History",
                     meddSelectedOption: "Yes",
                     meddSince: "",
