@@ -12,7 +12,6 @@ export class GynacDataLoader {
         // Load static data
         this.store.loadBranchOptions();
 
-        await this.store.appointmentDetailsStore.loadAppointmentDetails(patientId);
 
         // Fetch active diagnoses for review (Always fetch for the patient)
         await this.loadActiveDiagnoses(patientId);

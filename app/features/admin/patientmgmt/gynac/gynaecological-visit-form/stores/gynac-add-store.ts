@@ -14,7 +14,6 @@ import type { InvestigationReq } from "../../api/models/investigation-req";
 import type { MedicalHistoryData } from "../../api/models/medical-history-data";
 import type { PrescriptionReq } from "../../api/models/prescription-req";
 import { GynacService } from "../../api/services/services";
-import { AppointmentDetailsStore } from "../../apptdetails/store";
 import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
 import { PrescriptionStore } from "../../presciption/prescription-store";
 import type { VisitItem } from "../../store";
@@ -39,7 +38,6 @@ export class GynacAddStore {
   followUpStore: GynacFollowUpStore;
   dataLoader: GynacDataLoader;
   prescriptionStore: PrescriptionStore;
-  appointmentDetailsStore: AppointmentDetailsStore;
   branchStore: GynacBranchStore;
   //endregion
 
@@ -67,7 +65,6 @@ export class GynacAddStore {
     this.sessionStore = sessionStore;
     this.activeMeetingStore = activeMeetingStore;
     this.prescriptionStore = new PrescriptionStore();
-    this.appointmentDetailsStore = new AppointmentDetailsStore();
     this.branchStore = new GynacBranchStore();
     this.diagnosisStore = new GynacDiagnosisStore();
     this.dataLoader = new GynacDataLoader(this);

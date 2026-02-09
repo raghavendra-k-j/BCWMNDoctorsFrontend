@@ -7,7 +7,7 @@ export default function PopoverDemoPage() {
     return (<div>
         <h1>Popover Demo</h1>
         <div className="max-w-lg mx-auto">
-            <IcdCodeSelector enableSearchModeChange={false} />
+            <IcdCodeSelector />
         </div>
     </div>);
 }

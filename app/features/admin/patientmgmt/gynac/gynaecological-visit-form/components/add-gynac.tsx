@@ -15,6 +15,10 @@ import { GynacAddStore } from "../stores/gynac-add-store";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
+import { useActiveMeetingStore } from "../../../components/active-meeting/store";
+import VisitApptContextProvider from "../../../components/visit-appt/view";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
@@ -23,18 +27,26 @@ import {
 } from "../../tabs/form-logic/transcription";
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
-import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
-import { useActiveMeetingStore } from "../../../components/active-meeting/store";
 
 interface AncAddPageProps {
   onBack?: () => void;
 }
 
 export default function AncAddPage({ onBack }: AncAddPageProps) {
+  const {patientId} = useParams<{patientId: string}>();
+  if(!patientId) {
+    throw new Error("Patient ID is required");
+  }
   return (
+      <VisitApptContextProvider
+        patientId={patientId}
+        visitInternalCategory={VisitInternalCategory.GYNAE}
+        visitId={null}
+      >
       <ActiveMeetingLayout>
         <AddPageInner onBack={onBack} />
       </ActiveMeetingLayout>
+      </VisitApptContextProvider>
   );
 }
 

@@ -26,24 +26,36 @@ import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
 import { ExaminationSection } from '../../tabs/examination-section'
 import { useActiveMeetingStore } from '../../../components/active-meeting/store'
+import VisitApptContextProvider from '../../../components/visit-appt/view'
+import { VisitInternalCategory } from '@/domain/appt/models/visit-internal-category'
+
 interface AncEditPageProps {
   onBack: () => void
   editData: VisitItem
 }
 
-
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
+  const {patientId, visitId} = useParams<{patientId: string, visitId: string}>()
+  if(!patientId || !visitId) {
+    throw new Error("Patient ID and Visit ID are required");
+  }
   return (
-    <ActiveMeetingLayout>
-      <EditPageInner onBack={onBack} editData={editData} />
-    </ActiveMeetingLayout>
+    <VisitApptContextProvider
+      patientId={patientId}
+      visitInternalCategory={VisitInternalCategory.GYNAE}
+      visitId={visitId}
+      >
+      <ActiveMeetingLayout>
+        <EditPageInner onBack={onBack} editData={editData} />
+      </ActiveMeetingLayout>
+    </VisitApptContextProvider>
   );
 }
 
 function EditPageInner({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
-  const activeMeetingStore = useActiveMeetingStore()  
+  const activeMeetingStore = useActiveMeetingStore()
   const { visitId } = useParams()
   // ref to track previous visitId to detect changes
   const lastVisitIdRef = useRef<string | undefined>(visitId);
