@@ -13,7 +13,6 @@ export type ApptDetailsStoreProps = {
 };
 
 export type AppointmentDetailsViewProps = {
-    // Container component props can be added here if needed
     ContainerComponent?: React.ComponentType<{ children: React.ReactNode }>;
     LoaderComponent?: React.ComponentType;
     ErrorComponent?: React.ComponentType<{ appError: any; onRetry: () => void }>;

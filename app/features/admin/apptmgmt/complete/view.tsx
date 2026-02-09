@@ -1,5 +1,5 @@
-import { formatDateTime } from "@/core/utils/date-fmt";
 import type { ApptVisitInfo } from "@/domain/appt/models/appt-visit-info";
+import { VisitDetails } from "@/features/common/apptmgmt/components/visit-details";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
@@ -8,61 +8,53 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CompleteApptStore } from "./store";
 
-interface CompleteAppointmentDialogProps {
-    appointmentId: string;
-    visitInfo: ApptVisitInfo;
-    onAppointmentCompleted: () => void;
+export function CompleteAppointmentDialog(props: {
+    apptId: string;
+    visitInfo: ApptVisitInfo | null;
+    onApptCompleted: () => void;
     onClose: () => void;
-}
-
-export function CompleteAppointmentDialog(props: CompleteAppointmentDialogProps) {
+}) {
     const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
+
+    if (!props.visitInfo) {
+        return null;
+    }
 
     const store = useMemo(() => new CompleteApptStore({
         t,
-        apptId: props.appointmentId,
+        apptId: props.apptId,
         visitInfo: props.visitInfo,
         onClose: props.onClose,
-        onAppointmentCompleted: props.onAppointmentCompleted,
-    }), [props.appointmentId, props.visitInfo]);
+        onApptCompleted: props.onApptCompleted,
+    }), [props.apptId, props.visitInfo, t]);
+
+    const visitInfo = props.visitInfo;
 
     return (
-        <ActionDialog open={true} onOpenChange={(open) => !open && props.onClose()}>
+        <ActionDialog open={true} onOpenChange={(open) => !open && store.onClose()}>
             <ActionDialogContent className="max-w-md">
                 <ActionDialogHeader>
-                    <ActionDialogTitle>{t("completeAppt.title")}</ActionDialogTitle>
-                    <ActionDialogCloseButton onClose={props.onClose} />
+                    <ActionDialogTitle>{t("completeAppt.confirmation.title")}</ActionDialogTitle>
+                    <ActionDialogCloseButton onClose={store.onClose} />
                 </ActionDialogHeader>
 
-                <ActionDialogBody className="space-y-4">
-                    <div className="grid gap-2 text-sm">
-                        <div className="grid grid-cols-3 items-center">
-                            <span className="font-medium text-secondary">{t("completeAppt.visitCategory")}:</span>
-                            <span className="col-span-2 font-semibold">
-                                {typeof store.visitInfo.visitInternalCategory === 'string' 
-                                    ? store.visitInfo.visitInternalCategory 
-                                    : (store.visitInfo.visitInternalCategory as any).label ?? store.visitInfo.visitInternalCategory}
-                            </span>
-                        </div>
-                        <div className="grid grid-cols-3 items-start">
-                            <span className="font-medium text-secondary">{t("completeAppt.complaints")}:</span>
-                            <span className="col-span-2">{store.visitInfo.complaints || t("completeAppt.noComplaints")}</span>
-                        </div>
-                        <div className="grid grid-cols-3 items-center">
-                            <span className="font-medium text-secondary">{t("completeAppt.createdAt")}:</span>
-                            <span className="col-span-2">{formatDateTime(store.visitInfo.createdAt)}</span>
-                        </div>
+                <ActionDialogBody className="space-y-4 p-6">
+                    <p className="text-sm text-secondary">{t("completeAppt.confirmation.description")}</p>
+
+                    <div className="mt-4 p-4 bg-neutral-50 rounded border border-default">
+                        <div className="font-semibold text-sm mb-3">{t("completeAppt.confirmation.detailsLabel")}</div>
+                        <VisitDetails visitInfo={visitInfo} />
                     </div>
                 </ActionDialogBody>
 
                 <ActionDialogFooter>
-                    <Button variant="outline" onClick={props.onClose}>
-                        {t("completeAppt.closeBtn")}
+                    <Button variant="outline" onClick={() => store.onClose()}>
+                        {t("actions.cancel", { ns: baseNamespace })}
                     </Button>
                     <Observer>
                         {() => (
-                            <Button 
-                                onClick={() => store.submitComplete()} 
+                            <Button
+                                onClick={() => store.submitCompleteAppt()}
                                 loading={store.completeState.isLoading}
                             >
                                 {t("completeAppt.confirmBtn")}
@@ -70,6 +62,7 @@ export function CompleteAppointmentDialog(props: CompleteAppointmentDialogProps)
                         )}
                     </Observer>
                 </ActionDialogFooter>
+
             </ActionDialogContent>
         </ActionDialog>
     );

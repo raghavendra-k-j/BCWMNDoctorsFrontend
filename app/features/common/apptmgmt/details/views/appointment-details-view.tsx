@@ -3,6 +3,7 @@ import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-
 import { CompleteAppointmentDialog } from "@/features/admin/apptmgmt/complete";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
+import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -92,16 +93,26 @@ function MainContentBody({
             <Observer>
                 {() => (store.isCompleteDialogOpen) ? (
                     <CompleteAppointmentDialog
-                        appointmentId={apptDetails.apptId}
-                        visitInfo={apptDetails.visitInfo!}
-                        onAppointmentCompleted={() => store.onAppointmentCompleted()}
+                        apptId={apptDetails.apptId}
+                        visitInfo={apptDetails.visitInfo}
+                        onApptCompleted={() => store.onAppointmentCompleted()}
                         onClose={() => store.setCompleteDialogOpen(false)}
                     />
                 ) : null}
             </Observer>
 
+            {/* Visit Details Modal */}
+            <Observer>
+                {() => (store.isVisitDetailsDialogOpen && apptDetails.visitInfo) ? (
+                    <VisitDetailsDialog
+                        visitInfo={apptDetails.visitInfo}
+                        onClose={() => store.setVisitDetailsDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
             {/* Main Content */}
-            <ContainerComponent className={cn("p-6 @container/appt-details", className)} scrollable={false}>
+            <ContainerComponent className={cn("p-6 @container/appt-details overflow-y-auto", className)} scrollable={false}>
                 <div className="grid grid-cols-1 @4xl/appt-details:grid-cols-12 gap-6">
 
                     {/* Overview and Consultation Details */}

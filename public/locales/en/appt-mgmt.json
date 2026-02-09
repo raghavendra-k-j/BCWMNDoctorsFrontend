@@ -310,12 +310,18 @@
   },
   "completeAppt": {
     "title": "Complete Appointment",
-    "visitCategory": "Visit Category",
-    "complaints": "Complaints",
-    "createdAt": "Created At",
-    "noComplaints": "No complaints recorded",
     "confirmBtn": "Confirm Completion",
-    "successMessage": "Appointment completed successfully."
+    "successMessage": "Appointment completed successfully.",
+    "confirmation": {
+      "title": "Complete Appointment?",
+      "description": "This appointment is currently linked to the visit below. Marking it as \"Completed\" will close this appointment.",
+      "detailsLabel": "Details",
+      "date": "Date"
+    }
+  },
+  "visitDetails": {
+    "title": "Visit Details",
+    "closeBtn": "Close"
   },
   "refundPolicyPoints": {
     "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",

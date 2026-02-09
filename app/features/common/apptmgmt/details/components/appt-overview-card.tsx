@@ -60,7 +60,6 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 patientInfo={apptDetails.patientInfo}
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
-                onViewRescheduleDetails={() => store.setRescheduleDetailsDialogOpen(true)}
                 actor={store.actor}
             />
 
@@ -72,13 +71,13 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 patientId={apptDetails.patientInfo.patientId}
                 meetingDetails={apptDetails.meetingDetails}
                 consultationMode={apptDetails.consultationMode}
-                visitId={apptDetails.visitId}
+                hasVisitInfo={!!apptDetails.visitInfo}
                 isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
                 onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
                 onViewVisit={() => store.viewVisit()}
                 onReschedule={() => store.setRescheduleDialogOpen(true)}
                 onCancel={() => store.setCancelDialogOpen(true)}
-                onComplete={apptDetails.visitInfo ? () => store.setCompleteDialogOpen(true) : undefined}
+                onComplete={() => store.setCompleteDialogOpen(true)}
                 t={store.t}
             />
         </ApptCard>

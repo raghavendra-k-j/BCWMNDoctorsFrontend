@@ -43,8 +43,8 @@ export class ApptDetailsStore {
     isCancelDialogOpen: boolean = false;
     resheduleDialogOpen: boolean = false;
     isCancellationDetailsDialogOpen: boolean = false;
-    isRescheduleDetailsDialogOpen: boolean = false;
     isCompleteDialogOpen: boolean = false;
+    isVisitDetailsDialogOpen: boolean = false;
 
     //#region Constructor
     constructor(props: ApptDetailsStoreProps) {
@@ -61,8 +61,8 @@ export class ApptDetailsStore {
             isCancelDialogOpen: observable,
             resheduleDialogOpen: observable,
             isCancellationDetailsDialogOpen: observable,
-            isRescheduleDetailsDialogOpen: observable, 
             isCompleteDialogOpen: observable,
+            isVisitDetailsDialogOpen: observable,
         });
     }
     //#endregion
@@ -101,15 +101,6 @@ export class ApptDetailsStore {
         }
     }
 
-    setRescheduleDetailsDialogOpen(isOpen: boolean) {
-        runInAction(() => {
-            this.isRescheduleDetailsDialogOpen = isOpen;
-        });
-        if (isOpen) {
-            console.log("Open Reschedule Details Dialog");
-        }
-    }
-
     onAppointmentCancelled() {
         this.setCancelDialogOpen(false);
         this.loadAppointmentDetails();
@@ -129,6 +120,12 @@ export class ApptDetailsStore {
     onAppointmentCompleted() {
         this.setCompleteDialogOpen(false);
         this.loadAppointmentDetails();
+    }
+
+    setVisitDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isVisitDetailsDialogOpen = isOpen;
+        });
     }
     //#endregion
 
@@ -215,7 +212,9 @@ export class ApptDetailsStore {
     }
 
     viewVisit() {
-        console.log("View Visit", this.apptDetails.visitId);
+        if (this.apptDetails.visitInfo) {
+            this.setVisitDetailsDialogOpen(true);
+        }
     }
     //#endregion
 }

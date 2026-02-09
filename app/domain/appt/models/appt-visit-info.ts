@@ -5,6 +5,7 @@ export const ApptVisitInfoSchema = z.object({
     apptVisitId: z.coerce.string(),
     apptId: z.coerce.string(),
     visitInternalCategory: VisitInternalCategorySchema,
+    visitId: z.coerce.string(),
     complaints: z.string().nullable(),
     createdAt: z.coerce.date(),
 });
