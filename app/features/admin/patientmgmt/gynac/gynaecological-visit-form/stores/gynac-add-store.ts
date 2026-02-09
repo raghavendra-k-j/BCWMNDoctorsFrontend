@@ -24,6 +24,7 @@ import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
 import { logger } from "@/core/utils/logger";
 import type { ActiveMeetingStore } from "../../../components/active-meeting/store";
+import type { VisitApptStore } from "../../../components/visit-appt/store";
 
 export type { DiagnosisRow };
 
@@ -56,13 +57,16 @@ export class GynacAddStore {
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
 
+  visitApptStore: VisitApptStore;
+
   // Linked Appointment State
   linkedApptDetails: ApptDetails | null = null;
   linkedApptLoadState: DataState<void> = DataState.init();
   isLinkedApptFromVisit: boolean = false; // True if appointment was already saved with visit (cannot unlink)
 
-  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore) {
+  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore, visitApptStore: VisitApptStore) {
     this.sessionStore = sessionStore;
+    this.visitApptStore = visitApptStore;
     this.activeMeetingStore = activeMeetingStore;
     this.prescriptionStore = new PrescriptionStore();
     this.branchStore = new GynacBranchStore();

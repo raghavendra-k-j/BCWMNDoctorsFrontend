@@ -1,11 +1,15 @@
+import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { ResEither } from "@/core/utils/res-either";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { VisitApptViewState } from "./models";
 
 export const VisitApptContext = createContext<VisitApptStore | null>(null);
 export const useVisitApptStore = () => {
@@ -23,27 +27,32 @@ export class VisitApptStore {
     readonly visitId: string | null;
     readonly isCreate: boolean;
 
-    apptDetailsLoadState: DataState<void> = DataState.init();
-    private _apptDetails: ApptDetails | null = null;
+    viewState: VisitApptViewState = VisitApptViewState.INIT;
+    autoFetcherState: DataState<void> = DataState.init();
+    lastVisitApptLoadState: DataState<void> = DataState.init();
+    manualApptLoadState: DataState<void> = DataState.init();
+
+    _apptDetails: ApptDetails | null = null;
+    _isUnlinkable: boolean = false;
 
 
-    constructor({patientId, visitInternalCategory, visitId}: {patientId: string, visitInternalCategory: VisitInternalCategory, visitId: string | null}) {
+    constructor({ patientId, visitInternalCategory, visitId }: { patientId: string, visitInternalCategory: VisitInternalCategory, visitId: string | null }) {
         this.patientId = patientId;
         this.visitInternalCategory = visitInternalCategory;
         this.visitId = visitId;
         this.isCreate = visitId === null;
-        makeObservable<VisitApptStore, "_apptDetails">(this, {
-            _apptDetails: observable,
-            apptDetailsLoadState: observable.ref,
+        makeObservable<VisitApptStore, "_apptDetails" | "_isUnlinkable">(this, {
+            viewState: observable.ref,
+            autoFetcherState: observable.ref,
+            lastVisitApptLoadState: observable.ref,
+            _apptDetails: observable.ref,
+            _isUnlinkable: observable,
         });
     }
 
     mount() {
-        if(this.isCreate) {
+        if (this.isCreate) {
             this.tryAutoFetchCurrentMeetingAppt();
-        }
-        else {
-            
         }
     }
 
@@ -67,33 +76,154 @@ export class VisitApptStore {
         return this._apptDetails;
     }
 
-    private async loadApptDetails(apptId: string) {
-        try {
-            this.apptDetailsLoadState = DataState.loading();
-            const apptDetails = (await getApptDetails(apptId)).getOrThrow();
-            runInAction(() => {
-                this._apptDetails = apptDetails;
-                this.apptDetailsLoadState = DataState.data(undefined);
-            });
-        }
-        catch (error) {
-            logger.error("Failed to load appoinment details", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.apptDetailsLoadState = DataState.error(appError);
-            });
-        }
+    get isUnlinkable(): boolean {
+        return this._isUnlinkable;
     }
 
-    private async setApptDetails(apptDetails: ApptDetails) {
+    // Set the appoinment details and update the view state
+    // If not unlinkable, then it can not be unlinked from the current visit
+    private setApptDetails(apptDetails: ApptDetails, isUnlinkable: boolean) {
         runInAction(() => {
             this._apptDetails = apptDetails;
-            this.apptDetailsLoadState = DataState.data(undefined);
+            this._isUnlinkable = isUnlinkable;
+            this.viewState = VisitApptViewState.APPT_DETAILS_VIEW;
         });
     }
 
-    private async tryAutoFetchCurrentMeetingAppt() {
-        
+
+    // Set the view state to no linked appoinment found
+    public setNoLinkedApptFound() {
+        runInAction(() => {
+            this.viewState = VisitApptViewState.NO_LINKED_APPT_FOUND;
+            this._apptDetails = null;
+            this._isUnlinkable = false;
+        });
     }
 
+
+    // Try to auto fetch the appoinment details from ongoing meeting
+    public async tryAutoFetchCurrentMeetingAppt() {
+        try {
+            runInAction(() => {
+                this.viewState = VisitApptViewState.AUTO_FETCH_VIEW;
+                this.autoFetcherState = DataState.loading();
+                this._apptDetails = null;
+            });
+            const apptDetails = (await this.getNotLinkedApptFromActiveMeeting()).getOrThrow();
+            if (apptDetails) {
+                this.setApptDetails(apptDetails, true);
+            }
+            else {
+                this.setNoLinkedApptFound();
+                runInAction(() => {
+                    this.autoFetcherState = DataState.data(undefined);
+                });
+            }
+        }
+        catch (e) {
+            logger.error("Failed to load linked appoinment details", e);
+            const appError = toAppError(e);
+            runInAction(() => {
+                this.autoFetcherState = DataState.error(appError);
+            });
+        }
+    }
+
+
+
+    // Get the not linked appoinment from the active meeting
+    // Used for getting the appoinemtn details from the ongoing meeting for online appoinments
+    private async getNotLinkedApptFromActiveMeeting(): Promise<ResEither<AppError, ApptDetails | null>> {
+        try {
+            const activeMeeting = (await getActiveMeeting()).getOrThrow();
+            if (activeMeeting == null) {
+                // No Active Meeting, No Appointment
+                return ResEither.data(null);
+            }
+            const apptDetails = (await getApptDetails(activeMeeting.apptId)).getOrThrow();
+            if (apptDetails.patientInfo.patientId === this.patientId && apptDetails.visitInfo === null) {
+                // Found and it is for this patient and not linked to any visits yet
+                return ResEither.data(apptDetails);
+            }
+            // Found but it is not for this patient or it is already linked to a visit
+            return ResEither.data(null);
+        }
+        catch (e) {
+            logger.debug("Failed to load linked appoinment details", e);
+            const appError = toAppError(e);
+            return ResEither.error(appError);
+        }
+    }
+
+
+    // Handles loading of the appoinment details when visit loaded
+    public async onVisitDetailsLoaded(apptId: string | null) {
+        if (apptId === null) {
+            // No appId, No Linked Appt
+            this.setNoLinkedApptFound();
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.viewState = VisitApptViewState.LOADING_LAST_VISIT_APPT;
+                this.lastVisitApptLoadState = DataState.loading();
+            });
+            const apptDetails = (await getApptDetails(apptId)).getOrThrow();
+            runInAction(() => {
+                this.lastVisitApptLoadState = DataState.data(undefined);
+                this.setApptDetails(apptDetails, false);
+            });
+        }
+        catch (e) {
+            logger.error("Failed to load last visit appoinment details", e);
+            const appError = toAppError(e);
+            runInAction(() => {
+                this.lastVisitApptLoadState = DataState.error(appError);
+            });
+        }
+    }
+
+
+    public async handleLoadApptDetailsManually(apptId: string) {
+        try {
+            runInAction(() => {
+                this.viewState = VisitApptViewState.LOADING_LAST_VISIT_APPT;
+                this.manualApptLoadState = DataState.loading();
+            });
+            const apptDetails = (await getApptDetails(apptId)).getOrThrow();
+            runInAction(() => {
+                this.manualApptLoadState = DataState.data(undefined);
+                this.setApptDetails(apptDetails, true);
+            });
+        }
+        catch (e) {
+            logger.error("Failed to load last visit appoinment details", e);
+            const appError = toAppError(e);
+            runInAction(() => {
+                this.manualApptLoadState = DataState.error(appError);
+            });
+        }
+    }
+
+    //#region Public Methods for UI Actions
+
+    public setSelectApptManually() {
+        runInAction(() => {
+            this.viewState = VisitApptViewState.SELECT_APPT_MANUALLY;
+        });
+    }
+
+    public async handleUnlinkAppointment(): Promise<void> {
+        if (!this.isUnlinkable) {
+            throw new Error("Cannot unlink: appointment is not unlinkable");
+        }
+        runInAction(() => {
+            this._apptDetails = null;
+            this._isUnlinkable = false;
+            this.viewState = VisitApptViewState.NO_LINKED_APPT_FOUND;
+        });
+        logger.debug("Appointment unlinked successfully");
+    }
+
+    //#endregion
 }

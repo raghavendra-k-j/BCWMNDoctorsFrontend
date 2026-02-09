@@ -28,6 +28,7 @@ import { ExaminationSection } from '../../tabs/examination-section'
 import { useActiveMeetingStore } from '../../../components/active-meeting/store'
 import VisitApptContextProvider from '../../../components/visit-appt/view'
 import { VisitInternalCategory } from '@/domain/appt/models/visit-internal-category'
+import { useVisitApptStore } from '../../../components/visit-appt/store'
 
 interface AncEditPageProps {
   onBack: () => void
@@ -59,11 +60,12 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
   const { visitId } = useParams()
   // ref to track previous visitId to detect changes
   const lastVisitIdRef = useRef<string | undefined>(visitId);
+  const visitApptStore = useVisitApptStore();
 
   // Re-initialize store if visitId changes (handle route change without unmount)
   // Or if it's the first render
   if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
-    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore)
+    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore, visitApptStore)
     lastVisitIdRef.current = visitId;
   }
 
@@ -81,6 +83,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const navigate = useNavigate()
 
   useGynacTranscription(store)
+
 
   useEffect(() => {
     // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)

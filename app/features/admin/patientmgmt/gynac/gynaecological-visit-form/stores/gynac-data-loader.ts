@@ -90,6 +90,7 @@ export class GynacDataLoader {
         runInAction(() => {
             // Visit Details
             if (data.visitHeaderEntity) {
+                this.store.visitApptStore.onVisitDetailsLoaded(data.visitHeaderEntity.appointmentId);
                 this.store.visitHeaderId = data.visitHeaderEntity.visitHeaderId || 0; // Store for update
                 this.store.formStore.visitType.set(data.visitHeaderEntity.visitType || "");
                 this.store.formStore.visitNumber.set(data.visitHeaderEntity.visitId?.toString() || "");
