@@ -63,9 +63,10 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                     <div class="flex flex-col gap-2 relative z-10">
                         <!-- Visit Information (Left Aligned) -->
                         <div class="text-left flex flex-col gap-0.5">
+                        <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium"> ${seenBy}</span></div>
+
                              <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(header?.visitDate)}</div>
                              <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${header?.consultationMode || '-'}</div>
-                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">Dr. ${seenBy}</span></div>
                         </div>
                     </div>
                     

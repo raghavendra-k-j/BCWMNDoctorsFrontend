@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { Calendar, Eye } from "lucide-react";
+import { Calendar, Eye, Printer } from "lucide-react";
 import dayjs from "dayjs";
 import { facilityConfig } from "@/core/config/facility-config";
 import {
@@ -8,6 +8,7 @@ import {
     AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { Button } from "@/ui/components/button";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { VisitListStore } from "@/features/admin/patientmgmt/gynac/store";
 
@@ -56,6 +57,23 @@ export const PatientViewHeader = observer(({ store }: PatientViewHeaderProps) =>
                     </div>
                 </div>
             </AdminTitleGroup>
+
+            <div className="flex items-center gap-2">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        const visitId = store.viewData?.visitHeaderEntity?.visitId;
+                        if (visitId) {
+                            store.printSingleVisit(Number(visitId));
+                        }
+                    }}
+                    className="flex items-center gap-2"
+                >
+                    <Printer className="w-4 h-4" />
+                    <span>Print</span>
+                </Button>
+            </div>
         </AdminPageHeaderBar>
     );
 });
