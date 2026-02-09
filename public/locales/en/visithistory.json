@@ -41,5 +41,6 @@
     "clear": "Clear",
     "apply": "Apply",
     "errorLoading": "Error loading details",
-    "unknownError": "Unknown error"
+    "unknownError": "Unknown error",
+    "print": "Print"
 }

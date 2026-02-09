@@ -1,13 +1,16 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
-import { FileText, Eye } from "lucide-react";
+import { FileText, Eye, Printer } from "lucide-react";
 import {
     AdminPageHeaderBar,
     AdminTitleGroup,
+    AdminActionsGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { PatientConsultationStore } from "../store";
 import { formatDate } from "@/core/utils/date-fmt";
+import { useSessionStore } from "@/features/session/context";
+import { Button } from "@/ui/components/button";
 
 export function VisitHistoryDetailHeader({
     store,
@@ -18,6 +21,7 @@ export function VisitHistoryDetailHeader({
     t: any;
     onBack: () => void;
 }) {
+    const sessionStore = useSessionStore();
     return (
         <Observer>
             {() => (
@@ -50,6 +54,25 @@ export function VisitHistoryDetailHeader({
                             </div>
                         )}
                     </AdminTitleGroup>
+
+                    <AdminActionsGroup className="flex-1 justify-end">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                                if (store.currentVisitId) {
+                                    store.printConsultation(
+                                        store.currentVisitId,
+                                        sessionStore.patientUser.fullName
+                                    );
+                                }
+                            }}
+                            className="flex items-center gap-2"
+                        >
+                            <Printer className="w-4 h-4" />
+                            <span>{t("print")}</span>
+                        </Button>
+                    </AdminActionsGroup>
                 </AdminPageHeaderBar>
             )}
         </Observer>
