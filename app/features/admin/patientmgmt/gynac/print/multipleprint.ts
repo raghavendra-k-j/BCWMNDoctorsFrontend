@@ -84,7 +84,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
                     <!-- Center: Title & Contact -->
                     <div class="col-span-4 text-center">
-                        <h1 class="text-base font-bold text-gray-900 uppercase tracking-tight">Gynecology Visits</h1>
+                        <h1 class="text-base font-bold text-gray-900 uppercase tracking-tight">Gynaecological Visits</h1>
                         <div class="text-[9px] text-black mt-1">
                             <div>${HOSPITAL_CONTACT}</div>
                             <div>${HOSPITAL_EMAIL}</div>
@@ -98,7 +98,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                         <div class="text-[9px] text-black space-y-0.5">
                             <div>${patientInfo}</div>
                             <div>DOB: ${dob}</div>
-                            <div>UHID: ${patientId}</div>
+                            <div>WNID: ${patientId}</div>
                             <div>Contact: +91 98765 43210</div>
                         </div>
                     </div>

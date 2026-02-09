@@ -32,9 +32,9 @@ interface AncAddPageProps {
 
 export default function AncAddPage({ onBack }: AncAddPageProps) {
   return (
-      <ActiveMeetingLayout>
-        <AddPageInner onBack={onBack} />
-      </ActiveMeetingLayout>
+    <ActiveMeetingLayout>
+      <AddPageInner onBack={onBack} />
+    </ActiveMeetingLayout>
   );
 }
 
@@ -85,6 +85,18 @@ function PageInner({ onBack }: AncAddPageProps) {
     // Auto-fetch current meeting appointment for create mode
     store.fetchCurrentMeetingAppt();
   }, [store, patientId, searchParams]);
+
+  // LOAD MENARCHE AND HEIGHT: Fetch when visit number becomes available
+  useEffect(() => {
+    const visitId = store.currentVisitId;
+
+    // Only load if we have both patientId and visitId, and visitId is valid
+    if (patientId && visitId && visitId > 0) {
+      console.log("[AddGynac] Loading menarche and height data for:", { patientId, visitId });
+      // Load menarche and height data from backend
+      store.loadMenarcheHeight(patientId, visitId);
+    }
+  }, [patientId, store.currentVisitId]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

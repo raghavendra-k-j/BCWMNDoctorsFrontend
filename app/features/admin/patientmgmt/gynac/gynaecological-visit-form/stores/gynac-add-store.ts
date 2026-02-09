@@ -245,6 +245,7 @@ export class GynacAddStore {
   async loadAppointmentDetails(patientId: string, isEdit: boolean = false) { await this.dataLoader.loadAppointmentDetails(patientId, isEdit); }
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
+  async loadMenarcheHeight(patientId: string, visitId: number | string) { await this.dataLoader.loadMenarcheHeight(patientId, visitId); }
   //endregion
 
   //region Linked Appointment Management
@@ -291,9 +292,9 @@ export class GynacAddStore {
       } else {
         runInAction(() => {
           this.linkedApptLoadState = DataState.error(
-            new AppError({ 
+            new AppError({
               message: "No active appointment found for this patient, or appointment already has a linked visit.",
-              description: null 
+              description: null
             })
           );
         });

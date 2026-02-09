@@ -410,4 +410,45 @@ export class GynacDataLoader {
             }
         });
     }
+
+    /**
+     * Load menarche and height data for the current visit
+     * This fetches historical menarche age and height data from backend
+     */
+    async loadMenarcheHeight(patientId: string, visitId: number | string) {
+        try {
+            // Validate inputs
+            if (!patientId || !visitId) {
+                logger.warn("Cannot load menarche and height data: missing patientId or visitId", { patientId, visitId });
+                return;
+            }
+
+            logger.debug("Loading menarche and height data", { patientId, visitId });
+            const result = await GynacService.getMenarcheHeight(patientId, visitId);
+
+            if (result.isData()) {
+                const data = result.getData();
+                logger.debug("Menarche and height data received:", data);
+
+                runInAction(() => {
+                    // Populate menarche age if available
+                    if (data.menarche !== null && data.menarche !== undefined) {
+                        this.store.formStore.menarcheAge.set(data.menarche.toString());
+                        logger.debug("Loaded menarche age:", data.menarche);
+                    }
+
+                    // Populate height if available
+                    if (data.height !== null && data.height !== undefined) {
+                        this.store.formStore.height.set(data.height.toString());
+                        logger.debug("Loaded height:", data.height);
+                    }
+                });
+            } else {
+                const error = result.getError();
+                logger.warn("Failed to load menarche and height data", error);
+            }
+        } catch (error) {
+            logger.error("Error loading menarche and height data:", error);
+        }
+    }
 }

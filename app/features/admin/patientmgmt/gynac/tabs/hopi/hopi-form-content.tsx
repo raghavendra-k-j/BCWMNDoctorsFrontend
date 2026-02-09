@@ -45,7 +45,7 @@ export function HOPiFormContent() {
     useEffect(() => {
         const apptDetails = store.activeMeetingStore.optApptDetails;
         logger.debug("HOPiFormContent", apptDetails);
-        if(apptDetails) {
+        if (apptDetails) {
             store.formStore.consultationMode.set(apptDetails.consultationMode.value);
         }
     }, []);

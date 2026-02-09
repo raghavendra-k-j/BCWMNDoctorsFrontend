@@ -14,5 +14,6 @@ export * from "./models/patient-details";
 export * from "./models/previous-diagnosis-item";
 export * from "./models/diagnosis-flow-item";
 export * from "./models/create-gynac-visit-req";
+export * from "./models/menarche-height-response";
 import { type DiagnosisFollowUpReq } from "./models/diagnosis-followup-schema";
 export type { DiagnosisFollowUpReq };
