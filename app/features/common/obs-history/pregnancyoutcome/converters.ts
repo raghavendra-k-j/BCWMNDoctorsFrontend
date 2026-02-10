@@ -19,6 +19,7 @@ export interface ParsedFormValues {
     risks: string;
     selectedRisks: string[];
     riskPlans: Map<string, string>;
+    riskMarkedStatus: Map<string, boolean>; // Track isRisk status for each complication
     remarks: string;
     conceptionMethod: string;
     fetusDetails: { outcome: string; deliveryMode: string; gender: Gender | null; weight: string }[];
@@ -165,12 +166,16 @@ export const parseRowToFormValues = (row: ObstetricHistoryRow): ParsedFormValues
     const risks = row.risks.value ?? "";
     const selectedRisks = risks.split(',').map(s => s.trim()).filter(s => s.length > 0);
     const riskPlans = new Map<string, string>();
+    const riskMarkedStatus = new Map<string, boolean>();
 
-    // If we have original API data, use it to populate risk details with plan of management
+    // If we have original API data, use it to populate risk details with plan of management and isRisk status
     if (row.originalApiData?.risks && Array.isArray(row.originalApiData.risks)) {
         row.originalApiData.risks.forEach((r: any) => {
             const riskName = r.complication;
             if (riskName) {
+                // Store the isRisk status (defaults to true if not specified)
+                riskMarkedStatus.set(riskName, r.isRisk !== undefined ? r.isRisk : true);
+
                 if (r.planOfmanagement) {
                     riskPlans.set(riskName, r.planOfmanagement);
                 } else if (row.originalApiData?.remarks) {
@@ -271,6 +276,7 @@ export const parseRowToFormValues = (row: ObstetricHistoryRow): ParsedFormValues
         risks,
         selectedRisks,
         riskPlans,
+        riskMarkedStatus,
         remarks,
         conceptionMethod,
         fetusDetails,
