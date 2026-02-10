@@ -281,10 +281,15 @@ export class ObstetricHistoryFormStore {
             if (this.modalFields.risksField) this.modalFields.risksField.value = values.risks;
             this.selectedRisks = values.selectedRisks;
 
-            // Populate Risk details
+            // Populate Risk details with correct isRisk status
             this.selectedRisks.forEach(risk => {
                 const field = this.getRiskField(risk);
-                field.marked.set("Yes");
+                // Use the isRisk status from API data if available, otherwise default to Yes
+                const isMarkedAsRisk = values.riskMarkedStatus.has(risk)
+                    ? values.riskMarkedStatus.get(risk)!
+                    : true;
+                field.marked.set(isMarkedAsRisk ? "Yes" : "No");
+
                 if (values.riskPlans.has(risk)) {
                     field.management.set(values.riskPlans.get(risk)!);
                 }
