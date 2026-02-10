@@ -8,7 +8,7 @@ import z from "zod";
  */
 export const PatientSignupResSchema = z.object({
     patientDetails: z.any().transform(val => parsePatientDetails(val)),
-    token: z.string(),
+    tokenLoginUrl: z.string(),
 });
 
 export type PatientSignupRes = z.infer<typeof PatientSignupResSchema>;

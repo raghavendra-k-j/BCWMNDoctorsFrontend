@@ -22,11 +22,11 @@ export default function PatientSelfRegistrationPage() {
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
             onSave: (result) => {
-                // For self-registration, the result contains token which is a self-contained URL
-                if ('token' in result) {
+                // For self-registration, the result contains tokenLoginUrl which is a self-contained URL
+                if ('tokenLoginUrl' in result) {
                     const signupRes = result as PatientSignupRes;
                     // Redirect to the token URL (contains full account setup URL)
-                    window.location.href = signupRes.token;
+                    window.location.href = signupRes.tokenLoginUrl;
                 } else {
                     // Fallback: Navigate to patient home page (dashboard)
                     navigate(patientHomePageRoute);
