@@ -5,6 +5,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
+import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
@@ -16,10 +17,10 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 
 export default function ApptListPage() {
@@ -50,36 +51,62 @@ export default function ApptListPage() {
                 <ApptPageHeader />
                 <DataTableContainer>
                     <ApptFiltersBar />
-                    <ApptListTable
-                        t={t}
-                        showPatientColumn={true}
-                        showDoctorColumn={!sessionRole.type.isDoctor}
-                        showViewAppt={canViewAppt(sessionRole)}
-                        showCancelAppt={canCancelAppt(sessionRole)}
-                        showRescheduleAppt={canRescheduleAppt(sessionRole)}
-                        showViewReports={canViewPatientReport(sessionRole)}
+                    <Observer>
+                        {() => {
+                            return (
+                                <ApptListTable
+                                    t={t}
+                                    showPatientColumn={true}
+                                    showDoctorColumn={!sessionRole.type.isDoctor}
+                                    showViewAppt={canViewAppt(sessionRole)}
+                                    showCancelAppt={canCancelAppt(sessionRole)}
+                                    showRescheduleAppt={canRescheduleAppt(sessionRole)}
+                                    showViewReports={canViewPatientReport(sessionRole)}
 
-                        isInit={() => store.apptsListState.isInit}
-                        isLoading={() => store.apptsListState.isLoading}
-                        isError={() => store.apptsListState.isError}
-                        isLoaded={() => store.apptsListState.isLoaded}
-                        getError={() => store.apptsListState.error}
-                        getData={() => store.apptsListState.value.content}
+                                    isInit={() => store.apptsListState.isInit}
+                                    isLoading={() => store.apptsListState.isLoading}
+                                    isError={() => store.apptsListState.isError}
+                                    isLoaded={() => store.apptsListState.isLoaded}
+                                    getError={() => store.apptsListState.error}
+                                    getData={() => store.apptsListState.value.content}
 
-                        hasSearchOrFilters={() => store.hasSearchOrFilters}
+                                    hasSearchOrFilters={() => store.hasSearchOrFilters}
 
-                        onRetry={() => store.loadAppts()}
-                        onViewAppt={(id) => store.navigateToAppointmentDetails(id)}
-                        onCancelAppt={(id) => store.setApptCancelDialogOpen(id)}
-                        onRescheduleAppt={(id) => store.setApptRescheduleDialogOpen(id)}
-                        onUploadReports={(id) => store.navigateToUploadReport(id)}
+                                    onRetry={() => store.loadAppts()}
+                                    onViewAppt={(id) => store.navigateToAppointmentDetails(id)}
+                                    onCancelAppt={(id) => store.setApptCancelDialogOpen(id)}
+                                    onRescheduleAppt={(id) => store.setApptRescheduleDialogOpen(id)}
+                                    onUploadReports={(id) => store.navigateToUploadReport(id)}
 
-                        currentPage={() => store.currentPage}
-                        pageSize={() => store.pageSize}
-                        totalItems={() => store.apptListStateValue.totalElements}
-                        onPageChange={(page: number) => store.changePageNumber(page)}
-                        onPageSizeChange={(size: number) => store.changePageSize(size)}
-                    />
+                                    currentPage={() => store.currentPage}
+                                    pageSize={() => store.pageSize}
+                                    totalItems={() => store.apptListStateValue.totalElements}
+                                    onPageChange={(page: number) => store.changePageNumber(page)}
+                                    onPageSizeChange={(size: number) => store.changePageSize(size)}
+
+                                    patientNameSort={store.patientNameSort}
+                                    doctorNameSort={store.doctorNameSort}
+                                    onSortChange={(field, direction) => store.changeSort(field, direction)}
+
+                                    apptDateRange={store.apptDateRange !== null || store.apptDateSort !== DateRangeSortValue.NONE
+                                        ? { dateRange: store.apptDateRange, sort: store.apptDateSort }
+                                        : null}
+                                    onApptDateFilterChange={(result) => store.changeDateFilter('apptDate', result)}
+
+                                    createdDateRange={store.createdDateRange !== null || store.createdDateSort !== DateRangeSortValue.NONE
+                                        ? { dateRange: store.createdDateRange, sort: store.createdDateSort }
+                                        : null}
+                                    onCreatedDateFilterChange={(result) => store.changeDateFilter('created', result)}
+
+                                    paymentStatusFilter={store.apptDerivedPaymentStatuses.length > 0 ? store.apptDerivedPaymentStatuses : undefined}
+                                    onPaymentStatusFilterChange={(statuses) => store.changePaymentStatusFilter(statuses)}
+
+                                    medicalRecordsStatusFilter={store.medicalRecordsStatuses.length > 0 ? store.medicalRecordsStatuses : undefined}
+                                    onMedicalRecordsStatusFilterChange={(statuses) => store.changeMedicalRecordsStatusFilter(statuses)}
+                                />
+                            );
+                        }}
+                    </Observer>
                 </DataTableContainer>
 
                 {/* Cancel Dialog */}
@@ -156,11 +183,11 @@ function ApptFiltersBar() {
     };
 
     const getTabStyle = (status: ApptStaffListTabStatus) => {
-         const baseActive = "bg-white shadow-sm ring-1 ring-black/5 font-bold";
-         let activeText = "";
-         let activeBadge = "";
+        const baseActive = "bg-white shadow-sm ring-1 ring-black/5 font-bold";
+        let activeText = "";
+        let activeBadge = "";
 
-         switch (status) {
+        switch (status) {
             case ApptStaffListTabStatus.TENTATIVE:
                 activeText = "text-amber-700";
                 activeBadge = "bg-amber-100 text-amber-800";

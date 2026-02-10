@@ -37,7 +37,5 @@ export enum DateRangeSortValue {
     NONE = "NONE",
 }
 
-export interface MultiSelectFilterOption {
-    key: string;
-    label: string;
-}
+// Note: MultiSelectFilterOption is now defined in multi-select-filter.tsx
+// to avoid circular dependencies and keep the type co-located with its usage
