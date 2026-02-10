@@ -9,8 +9,8 @@ import { ApptPatientInfoSchema } from "./appt-patient-info";
 import { ApptPaymentInfoSchema } from "./appt-payment-info";
 import { ApptSlotInfoSchema } from "./appt-slot-info";
 import { ApptStatus } from "./appt-status";
-import { LastRescheduleInfoSchema } from "./last-reschedule-info";
 import { ApptVisitInfoSchema } from "./appt-visit-info";
+import { LastRescheduleInfoSchema } from "./last-reschedule-info";
 
 export const ApptDetailsSchema = z.object({
     apptId: z.coerce.string(),

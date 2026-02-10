@@ -80,20 +80,6 @@ export function ObstetricSummary({ data }: { data: ObstetricSummary }) {
                 borderColor="border-blue-200"
             />
             <CountPill
-                countLabel="E"
-                countValue={data.ectopic}
-                bgColor="bg-yellow-50"
-                fgColor="text-yellow-700"
-                borderColor="border-yellow-200"
-            />
-            <CountPill
-                countLabel="M"
-                countValue={data.miscarriage}
-                bgColor="bg-yellow-50"
-                fgColor="text-yellow-700"
-                borderColor="border-yellow-200"
-            />
-            <CountPill
                 countLabel="A"
                 countValue={data.abortion}
                 bgColor="bg-red-50"
@@ -107,7 +93,6 @@ export function ObstetricSummary({ data }: { data: ObstetricSummary }) {
                 fgColor="text-yellow-700"
                 borderColor="border-yellow-200"
             />
-
         </div>
     );
 }

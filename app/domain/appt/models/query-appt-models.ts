@@ -6,18 +6,33 @@ import { z } from 'zod';
 
 
 export const QueryApptListReqSchema = PagedReqSchema.extend({
-    sort: z.array(SortCriteriaSchema).nullable(),
-    doctorId: z.number().nullable(),
-    patientId: z.string().nullable(),
+    // Status filters
     derivedStatuses: z.array(z.string()).nullable(),
     derivedPaymentStatuses: z.array(z.string()).nullable(),
-    filterStatus: z.string().nullable(),
-    startsAt: z.date().nullable(),
-    endsAt: z.date().nullable(),
-    createdById: z.number().nullable(),
+
+    // Search query
+    query: z.string().nullable(),
+
+    // Entity ID filters
+    patientIds: z.array(z.string()).nullable(),
+    doctorIds: z.array(z.number()).nullable(),
+    createdByIds: z.array(z.number()).nullable(),
+    clinicalCategoryIds: z.array(z.number()).nullable(),
+    apptTypeIds: z.array(z.number()).nullable(),
+
+    // Medical records status filter
+    medicalRecordsStatuses: z.array(z.string()).nullable(),
+
+    // Date filters
+    apptDateFrom: z.date().nullable(),
+    apptDateTo: z.date().nullable(),
+    apptDateTimeFrom: z.date().nullable(),
+    apptDateTimeTo: z.date().nullable(),
     createdFrom: z.date().nullable(),
     createdTo: z.date().nullable(),
-    query: z.string().nullable(),
+
+    // Sort parameters
+    sortCriteria: z.array(SortCriteriaSchema).nullable(),
 });
 
 export type QueryApptListReq = z.infer<typeof QueryApptListReqSchema>;
