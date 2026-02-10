@@ -59,11 +59,6 @@ export class GynacAddStore {
 
   visitApptStore: VisitApptStore;
 
-  // Linked Appointment State
-  linkedApptDetails: ApptDetails | null = null;
-  linkedApptLoadState: DataState<void> = DataState.init();
-  isLinkedApptFromVisit: boolean = false; // True if appointment was already saved with visit (cannot unlink)
-
   constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore, visitApptStore: VisitApptStore) {
     this.sessionStore = sessionStore;
     this.visitApptStore = visitApptStore;

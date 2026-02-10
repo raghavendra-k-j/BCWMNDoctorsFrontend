@@ -1,54 +1,48 @@
+import { AppError } from '@/core/error/app-error';
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-import { useVisitApptStore } from "../visit-appt/store";
-import { VisitApptViewState } from "../visit-appt/models";
-import { Observer } from "mobx-react-lite";
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { VISPrimarySection } from "./sidebar";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
+import { AlertCircle, Calendar, Clock, Link2, RotateCcw, Search, Unlink2 } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import React, { useState } from "react";
 import { toast } from "sonner";
-import { Unlink2, Clock, Calendar, Stethoscope, Search, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { NoLinkedApptContext, VisitApptViewState } from "../visit-appt/models";
+import { useVisitApptStore } from "../visit-appt/store";
+import { VISDataItem, VISPrimarySection } from "./sidebar";
+import { errorToast, successToast } from '@/ui/components/toast';
 
 //#region Helper Functions
 
+// Checks if the current view state represents a loading condition
 function isLoadingState(viewState: VisitApptViewState): boolean {
     return [
         VisitApptViewState.INIT,
         VisitApptViewState.AUTO_FETCH_VIEW,
-        VisitApptViewState.LOADING_LAST_VISIT_APPT
+        VisitApptViewState.LOADING_LAST_VISIT_APPT,
+        VisitApptViewState.LOADING_MANUAL_APPT,
     ].includes(viewState);
 }
 
+// Returns the appropriate loading message based on the view state
 function getLoadingMessage(viewState: VisitApptViewState): string {
     if (viewState === VisitApptViewState.INIT) {
         return "Initializing...";
     }
-    return "Loading appointment...";
+    if (viewState === VisitApptViewState.LOADING_MANUAL_APPT) {
+        return "Loading appointment details...";
+    }
+    return "Loading linked appointment...";
 }
 
 //#endregion
 
 //#region Sub-Components
 
-function ApptInfoItem({ label, value, icon: Icon }: {
-    label: string;
-    value: React.ReactNode;
-    icon?: React.ComponentType<{ className?: string }>;
-}) {
-    return (
-        <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-secondary flex items-center gap-1">
-                {Icon && <Icon className="size-3 opacity-60" />}
-                {label}
-            </span>
-            <span className="text-sm font-medium text-default">
-                {value ?? "-"}
-            </span>
-        </div>
-    );
-}
 
+
+// Displays a loading spinner with a message
 function LoadingState({ message }: { message: string }) {
     return (
         <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
@@ -60,8 +54,70 @@ function LoadingState({ message }: { message: string }) {
     );
 }
 
+// Renders the state when no linked appointment is found, offering retry or manual selection
 function NoLinkedApptState() {
     const visitApptStore = useVisitApptStore();
+    const context = visitApptStore.noLinkedApptContext;
+
+    const getMessageConfig = () => {
+        switch (context) {
+            case NoLinkedApptContext.NO_ACTIVE_MEETING:
+                return {
+                    icon: Calendar,
+                    title: "No active online meeting",
+                    subtitle: "No appointment could be auto-fetched as there is no ongoing online meeting",
+                    showRetry: true,
+                    showManual: true,
+                };
+
+            case NoLinkedApptContext.MEETING_PATIENT_MISMATCH:
+                return {
+                    icon: AlertCircle,
+                    title: "Meeting appointment mismatch",
+                    subtitle: "The ongoing meeting's appointment belongs to a different patient",
+                    showRetry: true,
+                    showManual: true,
+                };
+
+            case NoLinkedApptContext.MEETING_ALREADY_LINKED:
+                return {
+                    icon: Link2,
+                    title: "Appointment already linked",
+                    subtitle: "The ongoing meeting's appointment is already linked to another visit",
+                    showRetry: true,
+                    showManual: true,
+                };
+
+            case NoLinkedApptContext.VISIT_HAS_NO_APPT:
+                return {
+                    icon: Calendar,
+                    title: "No appointment linked",
+                    subtitle: "This visit does not have an associated appointment",
+                    showRetry: true,
+                    showManual: true,
+                };
+
+            case NoLinkedApptContext.MANUALLY_UNLINKED:
+                return {
+                    icon: Unlink2,
+                    title: "Appointment unlinked",
+                    subtitle: "The appointment has been successfully unlinked from this visit",
+                    showRetry: true,
+                    showManual: true,
+                };
+
+            default:
+                return {
+                    icon: Calendar,
+                    title: "No appointment linked",
+                    subtitle: "No appointment is currently linked to this visit",
+                    showRetry: true,
+                    showManual: true,
+                };
+        }
+    };
+
+    const config = getMessageConfig();
 
     const handleRetry = async () => {
         try {
@@ -77,34 +133,44 @@ function NoLinkedApptState() {
 
     return (
         <div className="flex flex-col items-center justify-center py-8 px-4 text-center gap-4">
-            <Calendar className="size-8 text-secondary opacity-40" />
-            <p className="text-sm text-secondary">
-                No appointment linked to this visit
-            </p>
-            <div className="flex gap-2">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleRetry}
-                    className="gap-1.5"
-                >
-                    <RotateCcw className="size-3.5" />
-                    Retry
-                </Button>
-                <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleSelectManually}
-                    className="gap-1.5"
-                >
-                    <Search className="size-3.5" />
-                    Select Manually
-                </Button>
+            <config.icon className="size-8 text-secondary opacity-40" />
+            <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-default">
+                    {config.title}
+                </p>
+                <p className="text-xs text-secondary">
+                    {config.subtitle}
+                </p>
+            </div>
+            <div className="flex flex-col w-full gap-2">
+                {config.showManual && (
+                    <Button
+                        variant="primary-soft"
+                        size="sm"
+                        onClick={handleSelectManually}
+                        className="gap-1.5 w-full"
+                    >
+                        <Search className="size-3.5" />
+                        Search Manually
+                    </Button>
+                )}
+                {config.showRetry && (
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleRetry}
+                        className="gap-1.5 w-full"
+                    >
+                        <RotateCcw className="size-3.5" />
+                        Retrieve from Ongoing online meeting
+                    </Button>
+                )}
             </div>
         </div>
     );
 }
 
+// Renders the input form for manually selecting an appointment by ID
 function SelectApptManuallyState() {
     const visitApptStore = useVisitApptStore();
     const [apptId, setApptId] = useState("");
@@ -128,7 +194,7 @@ function SelectApptManuallyState() {
 
     const handleCancel = () => {
         setApptId("");
-        visitApptStore.setNoLinkedApptFound();
+        visitApptStore.setNoLinkedApptFound(NoLinkedApptContext.MANUALLY_UNLINKED);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -138,44 +204,68 @@ function SelectApptManuallyState() {
     };
 
     return (
-        <div className="flex flex-col py-6 px-4 gap-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-default">
-                <Search className="size-4 text-primary" />
-                <span>Select Appointment</span>
-            </div>
-            <div className="flex flex-col gap-2">
-                <label className="text-xs text-secondary">Enter appointment ID</label>
-                <Input
-                    placeholder="Enter appointment ID"
-                    value={apptId}
-                    onChange={(e) => setApptId(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    disabled={isLoading}
-                    autoFocus
-                />
-            </div>
-            <div className="flex gap-2 justify-end">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCancel}
-                    disabled={isLoading}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleLoad}
-                    disabled={isLoading || !apptId.trim()}
-                >
-                    {isLoading ? "Loading..." : "Load Appointment"}
-                </Button>
-            </div>
-        </div>
+        <Observer>
+            {() => {
+                const manualError = visitApptStore.manualApptLoadState.isError
+                    ? visitApptStore.manualApptLoadState.error
+                    : null;
+
+                return (
+                    <div className="flex flex-col py-6 px-4 gap-4">
+                        <div className="text-sm font-medium text-default">
+                            Select Appointment
+                        </div>
+
+                        {manualError && (
+                            <ErrorStateMessage
+                                message={manualError.message}
+                                description={(manualError as AppError)?.description}
+                                actionIcon={Search}
+                                actionLabel="Try Again"
+                                onAction={() => {
+                                    setApptId("");
+                                    visitApptStore.setSelectApptManually();
+                                }}
+                            />
+                        )}
+
+                        <div className="flex flex-col gap-2">
+                            <label className="text-xs text-secondary">Enter appointment ID</label>
+                            <Input
+                                placeholder="Enter appointment ID"
+                                value={apptId}
+                                onChange={(e) => setApptId(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                disabled={isLoading}
+                                autoFocus
+                            />
+                        </div>
+                        <div className="flex gap-2 justify-end">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleCancel}
+                                disabled={isLoading}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="default"
+                                size="sm"
+                                onClick={handleLoad}
+                                disabled={isLoading || !apptId.trim()}
+                            >
+                                {isLoading ? "Loading..." : "Load Appointment"}
+                            </Button>
+                        </div>
+                    </div>
+                );
+            }}
+        </Observer>
     );
 }
 
+// A button to unlink the current appointment, only visible if unlinkable
 function UnlinkButton() {
     const visitApptStore = useVisitApptStore();
     const [isUnlinking, setIsUnlinking] = useState(false);
@@ -184,110 +274,153 @@ function UnlinkButton() {
         setIsUnlinking(true);
         try {
             await visitApptStore.handleUnlinkAppointment();
-            toast.success("Appointment unlinked successfully");
+            successToast("Appointment unlinked successfully");
         } catch (error) {
-            toast.error("Failed to unlink appointment");
+            errorToast("Failed to unlink appointment");
         } finally {
             setIsUnlinking(false);
         }
     };
 
     return (
-        <Button
-            variant="destructive-soft"
-            size="sm"
-            onClick={handleUnlink}
-            disabled={isUnlinking}
-            className="gap-1.5"
-        >
-            <Unlink2 className="size-3.5" />
-            {isUnlinking ? "Unlinking..." : "Unlink"}
-        </Button>
+        <TooltipView
+            trigger={
+                <Button
+                    variant="destructive-soft"
+                    size="icon-sm"
+                    onClick={handleUnlink}
+                    disabled={isUnlinking}
+                >
+                    <Unlink2 className="size-3.5" />
+                </Button>
+                
+            }
+            content={isUnlinking ? "Unlinking..." : "Unlink appointment"}
+        />
     );
 }
 
+// Displays an error message with an optional action button
+function ErrorStateMessage({ message, description, actionIcon: ActionIcon, actionLabel, onAction }: {
+    message?: string;
+    description?: string | null;
+    actionIcon?: React.ComponentType<{ className?: string }>;
+    actionLabel?: string;
+    onAction?: () => void;
+}) {
+    return (
+        <div className="flex items-start gap-3 p-3 bg-destructive/10 rounded-md">
+            <AlertCircle className="size-5 text-destructive shrink-0 mt-0.5" />
+            <div className="flex flex-col gap-1 flex-1">
+                {message && <p className="text-sm font-medium text-destructive">{message}</p>}
+                {description && <p className="text-xs text-secondary/80">{description}</p>}
+                {onAction && actionLabel && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onAction}
+                        className="gap-1.5 mt-2 w-fit"
+                    >
+                        {ActionIcon && <ActionIcon className="size-3.5" />}
+                        {actionLabel}
+                    </Button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// Displays error messages from auto-fetch and last-visit loading
+// Note: Manual search errors are shown inline in SelectApptManuallyState
 function ErrorStateDisplay() {
     const visitApptStore = useVisitApptStore();
 
     return (
         <Observer>
             {() => {
-                const errorStates = [
-                    { state: visitApptStore.autoFetcherState, label: "auto-fetch" },
-                    { state: visitApptStore.lastVisitApptLoadState, label: "last visit" },
-                    { state: visitApptStore.manualApptLoadState, label: "manual" }
-                ];
+                // Auto-fetch errors
+                if (visitApptStore.autoFetcherState.isError) {
+                    return (
+                        <ErrorStateMessage
+                            message={visitApptStore.autoFetcherState.error?.message || "Failed to auto-fetch from ongoing meeting"}
+                            description={(visitApptStore.autoFetcherState.error as AppError)?.description}
+                            actionIcon={RotateCcw}
+                            actionLabel="Retry"
+                            onAction={() => visitApptStore.tryAutoFetchCurrentMeetingAppt()}
+                        />
+                    );
+                }
 
-                const hasError = errorStates.some(es => es.state.isError);
+                // Last visit appointment errors
+                if (visitApptStore.lastVisitApptLoadState.isError) {
+                    return (
+                        <ErrorStateMessage
+                            message={visitApptStore.lastVisitApptLoadState.error?.message || "Failed to load linked appointment"}
+                            description={(visitApptStore.lastVisitApptLoadState.error as AppError)?.description}
+                            actionIcon={Search}
+                            actionLabel="Search Manually"
+                            onAction={() => visitApptStore.setSelectApptManually()}
+                        />
+                    );
+                }
 
-                if (!hasError) return null;
-
-                return (
-                    <div className="mt-3 p-3 bg-destructive/5 border border-destructive/20 rounded-md">
-                        {errorStates.map(({ state, label }) =>
-                            state.isError ? (
-                                <div key={label} className="text-xs text-destructive">
-                                    {state.error?.message || `Failed to load ${label} appointment`}
-                                </div>
-                            ) : null
-                        )}
-                    </div>
-                );
+                return null;
             }}
         </Observer>
     );
 }
 
+// Renders the details of the linked appointment including ID, time, and clinical info
 function ApptDetailsView() {
     const visitApptStore = useVisitApptStore();
 
     return (
-        <div className="flex flex-col gap-4">
-            {/* Details Grid */}
+        <div className="flex flex-col gap-4 p-4">
             <Observer>
                 {() => {
                     const appt = visitApptStore.apptDetails;
                     return (
-                        <div className="grid grid-cols-1 gap-3">
-                            {/* Row 1: Appointment ID (full width) */}
-                            <ApptInfoItem
-                                label="Appointment ID"
+                        <div className="flex flex-col gap-3">
+                            <VISDataItem
+                                label="Appointment Id"
                                 value={formatHashedId(appt.apptId)}
                             />
 
-                            {/* Row 2: Date & Time (combined, full width) */}
-                            <ApptInfoItem
-                                label="Date & Time"
-                                value={
-                                    <span className="flex items-center gap-2">
-                                        <Calendar className="size-3 opacity-60" />
-                                        <span>{formatDate(appt.slotInfo.startsAt)}</span>
-                                        <span className="text-secondary opacity-60">•</span>
-                                        <Clock className="size-3 opacity-60" />
-                                        <span>{formatTime(appt.slotInfo.startsAt)} - {formatTime(appt.slotInfo.endsAt)}</span>
-                                    </span>
-                                }
-                            />
-
-                            {/* Row 3: Clinical Category | Appointment Type (2 columns) */}
                             <div className="grid grid-cols-2 gap-3">
-                                <ApptInfoItem
+                                <VISDataItem
+                                    label="Date"
+                                    value={formatDate(appt.slotInfo.startsAt)}
+                                />
+                                <VISDataItem
+                                    label="Time"
+                                    value={formatTime(appt.slotInfo.startsAt)}
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <VISDataItem
                                     label="Clinical Category"
                                     value={appt.clinicalCategory.name}
-                                    icon={Stethoscope}
                                 />
-                                <ApptInfoItem
-                                    label="Appointment Type"
+                                <VISDataItem
+                                    label="Visit Type"
                                     value={appt.apptType.name}
                                 />
                             </div>
+
+                            <VISDataItem
+                                label="Reason"
+                                value={appt.reason}
+                            />
+
+                            <VISDataItem
+                                label="Symptoms"
+                                value={appt.symptoms}
+                            />
                         </div>
                     );
                 }}
             </Observer>
-
-            {/* Error State Display */}
-            <ErrorStateDisplay />
         </div>
     );
 }
@@ -296,6 +429,7 @@ function ApptDetailsView() {
 
 //#region Main Component
 
+// Main component managing the display of appointment details or related states (loading, error, etc.)
 export function ApptDetails() {
     const visitApptStore = useVisitApptStore();
 
@@ -306,29 +440,30 @@ export function ApptDetails() {
                 const isUnlinkable = visitApptStore.isUnlinkable;
                 const hasApptDetails = viewState === VisitApptViewState.APPT_DETAILS_VIEW;
 
-                // Determine content based on state
                 const getContent = () => {
-                    // Loading states
+                    // Only show ErrorStateDisplay for auto-fetch and last-visit errors
+                    // Manual search errors are shown inline in SelectApptManuallyState
+                    if (visitApptStore.autoFetcherState.isError ||
+                        visitApptStore.lastVisitApptLoadState.isError) {
+                        return <ErrorStateDisplay />;
+                    }
+
                     if (isLoadingState(viewState)) {
                         return <LoadingState message={getLoadingMessage(viewState)} />;
                     }
 
-                    // No linked appointment
                     if (viewState === VisitApptViewState.NO_LINKED_APPT_FOUND) {
                         return <NoLinkedApptState />;
                     }
 
-                    // Manual selection
                     if (viewState === VisitApptViewState.SELECT_APPT_MANUALLY) {
                         return <SelectApptManuallyState />;
                     }
 
-                    // Appointment details view
                     if (viewState === VisitApptViewState.APPT_DETAILS_VIEW) {
                         return <ApptDetailsView />;
                     }
 
-                    // Fallback (shouldn't happen)
                     return (
                         <div className="flex items-center justify-center py-8 text-sm text-secondary">
                             Unknown state
