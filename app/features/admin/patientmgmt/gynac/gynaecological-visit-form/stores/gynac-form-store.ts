@@ -420,7 +420,7 @@ export class GynacFormStore {
         }
 
         // Use linked appointment ID from VisitApptStore (available in both create and edit modes)
-        const apptId: string | null = this.parentStore.visitApptStore.apptDetails?.apptId || null;
+        const apptId: string | null = this.parentStore.visitApptStore.optApptDetails?.apptId || null;
 
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,
