@@ -43,6 +43,7 @@ export class GynacAddStore {
   //region State & Tracking
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
+  previousVisitLoadState: DataState<any> = DataState.init();
   editData: VisitItem | null = null;
   medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
   currentMedicationsList: PrescriptionReq[] = [];
@@ -71,6 +72,7 @@ export class GynacAddStore {
     makeObservable(this, {
       submitState: observable.ref,
       initDataLoadState: observable.ref,
+      previousVisitLoadState: observable.ref,
       editData: observable,
       medicalHistoryDataList: observable,
       currentVisitId: observable,

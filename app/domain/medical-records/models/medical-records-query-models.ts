@@ -9,6 +9,7 @@ export const MedicalRecordListItemSchema = z.object({
   reportDoneFacilityName: z.string().nullable(),
   reportType: z.string(),
   reportOriginalName: z.string(),
+  relativeUrl: z.string(),
   createdAt: z.coerce.date(),
 });
 

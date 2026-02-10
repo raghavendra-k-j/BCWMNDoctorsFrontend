@@ -274,9 +274,14 @@ export class GynacDataLoader {
         if (currentVisitId <= 1) {
             runInAction(() => {
                 this.store.previousVisitData = null;
+                this.store.previousVisitLoadState = DataState.init();
             });
             return;
         }
+
+        runInAction(() => {
+            this.store.previousVisitLoadState = DataState.loading();
+        });
 
         const prevId = currentVisitId - 1;
         const result = await GynacService.getVisitDetails(patientId, prevId.toString());
@@ -284,6 +289,7 @@ export class GynacDataLoader {
         runInAction(() => {
             if (result.isData()) {
                 this.store.previousVisitData = result.getData();
+                this.store.previousVisitLoadState = DataState.data(undefined);
 
                 // Populate Active Diagnoses for Review in Add Mode
                 // If we are adding a new visit, the "active" list comes from:
@@ -338,6 +344,7 @@ export class GynacDataLoader {
 
             } else {
                 this.store.previousVisitData = null;
+                this.store.previousVisitLoadState = DataState.init();
             }
         });
     }

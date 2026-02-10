@@ -1,17 +1,21 @@
 import { AppError } from '@/core/error/app-error';
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
+import { getFileTypeFromUrl, type FileType } from '@/core/utils/file-utils';
+import { Badge } from '@/ui/components/badge/badge';
 import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
-import { AlertCircle, Calendar, Clock, Link2, RotateCcw, Search, Unlink2 } from "lucide-react";
+import { AlertCircle, Calendar, Clock, FileText, Image, Link2, RotateCcw, Search, Unlink2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { NoLinkedApptContext, VisitApptViewState } from "../visit-appt/models";
 import { useVisitApptStore } from "../visit-appt/store";
 import { VISDataItem, VISPrimarySection } from "./sidebar";
 import { errorToast, successToast } from '@/ui/components/toast';
+import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
+import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
 
 //#region Helper Functions
 
@@ -370,6 +374,135 @@ function ErrorStateDisplay() {
     );
 }
 
+// Helper component to render the appropriate file icon based on file type
+function FileIcon({ fileType, className }: { fileType: FileType; className?: string }) {
+    const iconClassName = className || "size-5";
+
+    switch (fileType) {
+        case "pdf":
+            return <FileText className={iconClassName} style={{ color: "#ef4444" }} />;
+        case "image":
+            return <Image className={iconClassName} style={{ color: "#3b82f6" }} />;
+        default:
+            return <FileText className={iconClassName} style={{ color: "#6b7280" }} />;
+    }
+}
+
+// Displays medical records associated with the appointment
+function MedicalRecordsListView({ apptId }: { apptId: string }) {
+    const [records, setRecords] = useState<MedicalRecordListItem[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [viewingReportId, setViewingReportId] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!apptId) return;
+
+        const fetchRecords = async () => {
+            setLoading(true);
+            try {
+                const result = await queryMedicalRecords({ apptId: apptId, pageNumber: 0, pageSize: 100 });
+                if (result.isData()) {
+                    setRecords(result.data.content);
+                }
+            } catch (error) {
+                console.error("Failed to fetch medical records:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchRecords();
+    }, [apptId]);
+
+    if (loading) {
+        return (
+            <div className="flex items-center gap-2 py-2 text-xs text-secondary">
+                <Clock className="size-3 animate-pulse" />
+                <span>Loading medical records...</span>
+            </div>
+        );
+    }
+
+    if (records.length === 0) {
+        return null;
+    }
+
+    const handleViewReport = async (medicalRecordId: string) => {
+        setViewingReportId(medicalRecordId);
+        try {
+            const response = await fetch(`/dev/api/patient/patientuploadedreport/viewreport/${medicalRecordId}`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch report');
+            }
+            const blob = await response.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, '_blank');
+        } catch (error) {
+            console.error('Failed to view report:', error);
+            toast.error('Failed to open report');
+        } finally {
+            setViewingReportId(null);
+        }
+    };
+
+    return (
+        <div className="flex flex-col gap-2 pt-2 border-t border-default">
+            <div className="text-xs font-semibold text-secondary">Medical Reports</div>
+            <div className="flex flex-col gap-2">
+                {records.map(record => {
+                    const fileType = getFileTypeFromUrl(record.relativeUrl);
+                    return (
+                        <div
+                            key={record.medicalRecordId}
+                            className="flex items-start gap-3 p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 hover:bg-gray-100/80 transition-colors"
+                        >
+                            {/* File Icon */}
+                            <div className="flex items-center justify-center shrink-0 mt-0.5">
+                                <FileIcon fileType={fileType} />
+                            </div>
+
+                            {/* File Info */}
+                            <div className="flex flex-col gap-1 flex-1 min-w-0">
+                                {/* File Name */}
+                                <span className="text-sm font-medium text-default truncate">
+                                    {record.reportOriginalName}
+                                </span>
+
+                                {/* Tested Date */}
+                                <span className="text-xs text-secondary">
+                                    <span className="font-medium">Tested Date:</span> {formatDate(record.reportDoneAt)}
+                                </span>
+
+                                {/* Report Type Badge */}
+                                <Badge variant="secondary" className="w-fit text-xs">
+                                    Report Type: {record.reportType}
+                                </Badge>
+                            </div>
+
+                            {/* View Button */}
+                            <TooltipView
+                                trigger={
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleViewReport(record.medicalRecordId)}
+                                        disabled={viewingReportId === record.medicalRecordId}
+                                        className="shrink-0 h-8 px-2 text-xs"
+                                    >
+                                        {viewingReportId === record.medicalRecordId ? 'Loading...' : 'View'}
+                                    </Button>
+                                }
+                                content="Open report in new tab"
+                            />
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 // Renders the details of the linked appointment including ID, time, and clinical info
 function ApptDetailsView() {
     const visitApptStore = useVisitApptStore();
@@ -380,44 +513,48 @@ function ApptDetailsView() {
                 {() => {
                     const appt = visitApptStore.apptDetails;
                     return (
-                        <div className="flex flex-col gap-3">
-                            <VISDataItem
-                                label="Appointment Id"
-                                value={formatHashedId(appt.apptId)}
-                            />
-
-                            <div className="grid grid-cols-2 gap-3">
+                        <>
+                            <div className="flex flex-col gap-3">
                                 <VISDataItem
-                                    label="Date"
-                                    value={formatDate(appt.slotInfo.startsAt)}
+                                    label="Appointment Id"
+                                    value={formatHashedId(appt.apptId)}
                                 />
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <VISDataItem
+                                        label="Date"
+                                        value={formatDate(appt.slotInfo.startsAt)}
+                                    />
+                                    <VISDataItem
+                                        label="Time"
+                                        value={formatTime(appt.slotInfo.startsAt)}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <VISDataItem
+                                        label="Clinical Category"
+                                        value={appt.clinicalCategory.name}
+                                    />
+                                    <VISDataItem
+                                        label="Visit Type"
+                                        value={appt.apptType.name}
+                                    />
+                                </div>
+
                                 <VISDataItem
-                                    label="Time"
-                                    value={formatTime(appt.slotInfo.startsAt)}
+                                    label="Reason"
+                                    value={appt.reason}
+                                />
+
+                                <VISDataItem
+                                    label="Symptoms"
+                                    value={appt.symptoms}
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <VISDataItem
-                                    label="Clinical Category"
-                                    value={appt.clinicalCategory.name}
-                                />
-                                <VISDataItem
-                                    label="Visit Type"
-                                    value={appt.apptType.name}
-                                />
-                            </div>
-
-                            <VISDataItem
-                                label="Reason"
-                                value={appt.reason}
-                            />
-
-                            <VISDataItem
-                                label="Symptoms"
-                                value={appt.symptoms}
-                            />
-                        </div>
+                            <MedicalRecordsListView apptId={appt.apptId} />
+                        </>
                     );
                 }}
             </Observer>
