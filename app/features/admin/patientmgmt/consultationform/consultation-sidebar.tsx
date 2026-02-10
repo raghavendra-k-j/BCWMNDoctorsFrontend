@@ -1,11 +1,10 @@
-import { Clock } from "lucide-react";
+import { formatDate, formatTime } from '@/core/utils/date-fmt';
+import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
+import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ApptDetails } from "../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../components/visit-info-sidebar/sidebar";
 import { useConsultationFormStore } from "./context";
-import { CalendarDays, FileText, Stethoscope } from "lucide-react";
-import { formatDate, formatTime } from '@/core/utils/date-fmt';
-import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 
 //#region Helper Components
 
@@ -41,25 +40,20 @@ function VisitDetailsSection({ data }: { data: any }) {
                 />
                 <VISDataItem
                     label="Time"
-                    value={data.visitTime || "-"}
+                    value={data.visitDate ? formatTime(data.visitDate) : "-"}
                 />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
                     label="Seen By"
-                    value={data.seenBy || "-"}
+                    value={data.doctorName || "-"}
                 />
                 <VISDataItem
                     label="Visit Category"
                     value={data.visitCategory || "-"}
                 />
             </div>
-
-            <VISDataItem
-                label="Visit Type"
-                value={data.consultationMode || "-"}
-            />
         </div>
     );
 }
@@ -69,13 +63,71 @@ function ComplaintsSymptomsSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Chief Complaints"
+                label="Complaints"
                 value={data.complaints || "-"}
             />
-
             <VISDataItem
                 label="Symptoms"
                 value={data.symptoms || "-"}
+            />
+        </div>
+    );
+}
+
+// Clinical Assessment Section
+function ClinicalAssessmentSection({ data }: { data: any }) {
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Diagnosis"
+                value={data.diagnosis || "-"}
+            />
+
+            <VISDataItem
+                label="Risks"
+                value={data.risks || "-"}
+            />
+
+            <div className="flex flex-col gap-1">
+                <span className="text-xs text-secondary">Plan of Management</span>
+                <VISComment
+                    text={data.planOfManagement || ""}
+                />
+            </div>
+
+            <div className="flex flex-col gap-1">
+                <span className="text-xs text-secondary">Doctor Private Notes</span>
+                <VISComment
+                    text={data.doctorPrivateNotes || ""}
+                />
+            </div>
+        </div>
+    );
+}
+
+// Labs and Scans Section
+function LabsScansSection({ data }: { data: any }) {
+    // Extract labs and scans from investigations array
+    const labs = data.investigations
+        ?.filter((inv: any) => inv.test)
+        .map((inv: any) => inv.test)
+        .join(', ') || '-';
+
+    const scans = data.investigations
+        ?.filter((inv: any) => inv.scans)
+        .map((inv: any) => inv.scans)
+        .join(', ') || '-';
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Labs"
+                value={labs}
+            />
+
+            <VISDataItem
+                label="Scans"
+                value={scans}
             />
         </div>
     );
@@ -91,19 +143,16 @@ function PreviousVisitInformation() {
     return (
         <Observer>
             {() => {
-                // Get previous visit data from the consultations list
-                const lastVisitId = store.lastVisitId;
-                const previousVisit = lastVisitId
-                    ? store.allConsultations.find(c => c.visitId === lastVisitId)
-                    : null;
+                const loadState = store.previousVisitLoadState;
+                const prevData = store.previousVisitData;
 
                 // Hide entire section if no previous visit
-                if (!lastVisitId || !previousVisit) {
+                if (!loadState.isLoading && !prevData) {
                     return null;
                 }
 
-                // Show loading state if data is not loaded yet
-                if (store.loadState.isLoading) {
+                // Show loading state
+                if (loadState.isLoading) {
                     return (
                         <VISPrimarySection
                             title="Last Visit Information"
@@ -140,18 +189,40 @@ function PreviousVisitInformation() {
                             headerFg="text-sky-700"
                             borderLeft="border-sky-300"
                         >
-                            <VisitDetailsSection data={previousVisit} />
+                            <VisitDetailsSection data={prevData} />
                         </VISSecondarySection>
 
                         <VISSecondarySection
                             title="Complaints and Symptoms"
                             defaultOpen={true}
                             icon={Stethoscope}
+                            headerBg="bg-orange-50/50"
+                            headerFg="text-orange-700"
+                            borderLeft="border-orange-300"
+                        >
+                            <ComplaintsSymptomsSection data={prevData} />
+                        </VISSecondarySection>
+
+                        <VISSecondarySection
+                            title="Clinical Assessment"
+                            defaultOpen={true}
+                            icon={Activity}
+                            headerBg="bg-teal-50/50"
+                            headerFg="text-teal-700"
+                            borderLeft="border-teal-300"
+                        >
+                            <ClinicalAssessmentSection data={prevData} />
+                        </VISSecondarySection>
+
+                        <VISSecondarySection
+                            title="Labs and Scans"
+                            defaultOpen={true}
+                            icon={TestTube}
                             headerBg="bg-indigo-50/50"
                             headerFg="text-indigo-700"
                             borderLeft="border-indigo-300"
                         >
-                            <ComplaintsSymptomsSection data={previousVisit} />
+                            <LabsScansSection data={prevData} />
                         </VISSecondarySection>
                     </VISPrimarySection>
                 );

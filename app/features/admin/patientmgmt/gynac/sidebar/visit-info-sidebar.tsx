@@ -70,12 +70,14 @@ function VisitDetailsSection({ data }: { data: any }) {
                 value={header.branchName || "-"}
             />
 
-            <VISComment
-                text={gynae?.presentComplaints || ""}
+            <VISDataItem
+                label="Comments"
+                value={gynae?.presentComplaints || ""}
             />
 
-            <VISComment
-                text={header.doctorPrivateNotes || ""}
+            <VISDataItem
+                label="Doctor Private Notes"
+                value={header.doctorPrivateNotes || ""}
             />
         </div>
     );

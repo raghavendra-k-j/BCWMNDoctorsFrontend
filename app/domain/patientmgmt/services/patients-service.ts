@@ -2,7 +2,7 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { PagedRes } from "@/domain/common/models/paged-res";
-import { createPatientEndpoint, deactivatePatientEndpoint, getPatientDetailByIdEndpoint, queryPatientsEndpoint, updatePatientEndpoint, updatePatientProfilePictureEndpoint } from "@/features/shared/endpoints/patient-mgmt";
+import { createPatientEndpoint, deactivatePatientEndpoint, getPatientDetailByIdEndpoint, patientSignupEndpoint, queryPatientsEndpoint, updatePatientEndpoint, updatePatientProfilePictureEndpoint } from "@/features/shared/endpoints/patient-mgmt";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { parsePatientDetails, type PatientDetails } from "../models/patient-details";
@@ -14,6 +14,7 @@ import type { DeactivateEntityReq } from "@/domain/common/models/deactivate-enti
 import { facilityConfig } from "@/core/config/facility-config";
 import { BranchListItemSchema, type BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { queryBranchesEndpoint } from "@/features/shared/endpoints/facility-mgmt";
+import { parsePatientSignupRes, type PatientSignupRes } from "../models/patient-signup-models";
 
 export async function queryPatients(req: QueryPatientsReq): Promise<ResEither<AppError, PagedRes<PatientListItem>>> {
     try {
@@ -42,7 +43,17 @@ export async function createPatient(req: PatientUpsertReq): Promise<ResEither<Ap
     }
 }
 
-
+export async function patientSignup(req: PatientUpsertReq): Promise<ResEither<AppError, PatientSignupRes>> {
+    try {
+        const response = await api.client.post(patientSignupEndpoint, req);
+        return ResEither.data(parsePatientSignupRes(response.data));
+    }
+    catch (error) {
+        logger.error("Error creating patient signup:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
 
 export async function updatePatient(patientId: string, req: PatientUpsertReq): Promise<ResEither<AppError, PatientDetails>> {
     try {
