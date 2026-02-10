@@ -28,6 +28,9 @@ export class GynacDataLoader {
 
                     // Load Previous Visit Data (currentVisitId - 1)
                     this.loadPreviousVisitData(patientId, num);
+
+                    // Load Menarche and Height data for auto-fill
+                    this.loadMenarcheHeight(patientId, num);
                 });
             }
         }

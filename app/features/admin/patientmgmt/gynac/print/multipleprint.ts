@@ -7,8 +7,8 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
     // Hardcoded fallback data for hospital/clinic information
     const HOSPITAL_NAME = "WMN HEALTHCARE";
     const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
-    const HOSPITAL_CONTACT = "Tel: +91 80 2698 3333 / 22 / 00";
-    const HOSPITAL_EMAIL = "info@wmhospital.in";
+    // const HOSPITAL_CONTACT = "Tel: +91 80 2698 3333 / 22 / 00";
+    // const HOSPITAL_EMAIL = "info@wmhospital.in";
     const DEFAULT_DOCTOR_NAME = "Dr. Consultant";
 
     const formatDate = (dateString: string | null | undefined): string => {
@@ -36,7 +36,6 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
         ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}`
         : '';
     const patientInfo = `${age} / ${gender} ${bloodGroup}`;
-    const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
     const patientId = patientDetails?.patientId || 'N/A';
 
     const visitsHTML = visits.map((visit, index) => {
@@ -86,8 +85,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                     <div class="col-span-4 text-center">
                         <h1 class="text-base font-bold text-gray-900 uppercase tracking-tight">Gynaecological Visits</h1>
                         <div class="text-[9px] text-black mt-1">
-                            <div>${HOSPITAL_CONTACT}</div>
-                            <div>${HOSPITAL_EMAIL}</div>
+                          
                         </div>
                     </div>
 
@@ -97,7 +95,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                         <h2 class="text-sm font-bold text-black leading-tight mb-0.5">${patientName}</h2>
                         <div class="text-[9px] text-black space-y-0.5">
                             <div>${patientInfo}</div>
-                            <div>DOB: ${dob}</div>
+                          
                             <div>WNID: ${patientId}</div>
                             <div>Contact: +91 98765 43210</div>
                         </div>
@@ -229,12 +227,18 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
             <!-- Footer -->
             <div class="flex justify-between items-end">
-                <div class="text-[10px] text-black font-bold">
+                <div class="text-[10px] text-black text-center font-bold">
                    Report Generated: ${printDateTime}<br>
                    ${HOSPITAL_NAME}<br>
                    ${HOSPITAL_ADDRESS}<br>
-                   Page ${index + 1} of ${visits.length}
+                
                 </div>
+                   <div class="col-span-4 text-center">
+
+                        <div class="text-[9px] text-black mt-1">
+                             Page ${index + 1} of ${visits.length}
+                        </div>
+                    </div>
                 <div class="text-right">
               
                     <div class="mb-1 flex justify-end">
@@ -245,6 +249,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                     </div>
                     <div class="text-right">
                         <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                          <div class="text-[12px]  mt-0.5">MBBS, MD (OBG)</div>
                         <div class="text-[12px]  mt-0.5">Reg. No: KMC-12345</div>
                     </div>
                 </div>
