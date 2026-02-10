@@ -115,6 +115,7 @@ const UploadFilePageInner: React.FC = observer(() => {
                   label="Doctor Name"
                   value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
                 />
+                
 
                 <span className="text-secondary">|</span>
 

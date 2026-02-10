@@ -265,15 +265,13 @@ function ReportMobileCard({
                         <span className="font-medium text-default">
                             {store.t("file_label", { ns: patientNamespace })}
                         </span> :{" "}
-                        <Button
-                            variant="link"
-                            size="sm"
+                        <button
                             onClick={onOpenFile}
                             className="p-0 h-auto flex items-center gap-1.5 text-primary hover:underline font-normal text-sm"
                         >
                             <FileText className="h-4 w-4" />
                             <span className="truncate max-w-[200px]">{fileName}</span>
-                        </Button>
+                        </button>
                     </div>
                 )}
             </div>
@@ -335,15 +333,13 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                 headerRenderFn: () => store.t("report_name", { ns: patientNamespace }),
                 cellRenderFn: (r) =>
                     r.id ? (
-                        <Button
-                            variant="link"
-                            size="sm"
+                        <button
                             onClick={() => store.openReport(r.id)}
                             className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
                         >
 
                             {r.reportOriginalName || r.fileName || store.t("report_label", { ns: patientNamespace })}
-                        </Button>
+                        </button>
                     ) : (
                         <span className="text-secondary">
                             {store.t("report_not_uploaded", { ns: patientNamespace })}

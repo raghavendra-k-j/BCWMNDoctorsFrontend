@@ -116,7 +116,7 @@ export class FacilityFormStore {
         this.abbrevation = this.form.field<string>("abbrevation", "", {
             validator: buildStringValidator({
                 label: this.t("facilityFields.abbrevation.label", { ns: facilityMgmtNamespace }),
-                required: () => false,
+                required: () => true,
                 minLength: 1,
                 maxLength: this.parentStore.upsertPolicy.abbrevationMaxLength,
             }),
@@ -124,7 +124,7 @@ export class FacilityFormStore {
         this.printableName = this.form.field<string>("printableName", "", {
             validator: buildStringValidator({
                 label: this.t("facilityFields.printableName.label", { ns: facilityMgmtNamespace }),
-                required: () => false,
+                required: () => true,
                 minLength: 1,
                 maxLength: this.parentStore.upsertPolicy.printableNameMaxLength,
             }),

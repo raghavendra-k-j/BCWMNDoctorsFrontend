@@ -97,6 +97,7 @@ function GeneralSection() {
                         label={t("facilityFields.abbrevation.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityFields.abbrevation.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.abbrevation}
+                        required
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                         inputFormatters={[lengthLimitingFormatter(policy.abbrevationMaxLength)]}
                     />
@@ -106,6 +107,7 @@ function GeneralSection() {
                         label={t("facilityFields.printableName.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityFields.printableName.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.printableName}
+                        required
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                         inputFormatters={[lengthLimitingFormatter(policy.printableNameMaxLength)]}
                     />
