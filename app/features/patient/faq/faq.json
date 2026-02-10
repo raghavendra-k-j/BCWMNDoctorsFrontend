@@ -2,18 +2,19 @@
   {
     "id": "1",
     "question": "What is tele-consultation?",
-    "answer": "The clinical video modality of tele-health platform using interactive live video technology allows a health care provider who is not located in the same location as a patient to view, diagnose, monitor, and treat medical conditions of the patient in real time."
+    "answer": "The clinical video modality of a telehealth platform uses interactive, real-time video technology to enable healthcare providers to view, diagnose, monitor, and treat patients remotely, even when they are not in the same physical location."
   },
 {
   "id": "2",
   "question": "How do I register an appointment?",
-  "answer": "You can call the hospital listed numbers to book an appointment.\n To book an appointment Call us at: 8069207101"
+  "answer": "To book an appointment call us at : <strong>8069207101</strong> Or <a href='http://localhost:5173/patient/appointments' class='text-primary underline'>click here to book an appointment online</a>."
 },
-  {
-    "id": "3",
-    "question": "Can I choose my doctor for consultation?",
-    "answer": "A list of selected doctors are providing online consultation across varied specialities at this time. You will be able to select among these doctors to consult online. If you don't see your doctor in the list and you are an existing patient and have a follow up appointment, please get in touch with one of our staff members to explain your condition."
-  },
+
+{
+  "id":"3",
+  "question":"Is recording permitted in Video-consultation?",
+  "answer":"Any recording whether audio or video during the video consultation, in whole or in part, by any of the administrator, the patient or the doctor is strictly prohibited."
+}  ,
   {
     "id": "4",
     "question": "How do I make a payment?",
@@ -22,27 +23,19 @@
   {
     "id": "5",
     "question": "What device do I need to use?",
-    "answer": "You can use any device with a camera and microphone - smartphone, tablet, laptop, or desktop computer. Ensure you have a stable internet connection for uninterrupted video consultation. We recommend using Chrome or Safari browsers for the best experience."
+    "answer": "You can use any device with a camera and microphone - smartphone, tablet, laptop, or desktop computer. Ensure you have a stable internet connection for uninterrupted video consultation. We recommend using Chrome browsers for the best experience."
   },
-  {
-    "id": "6",
-    "question": "What happens if my device is not working or there is a problem logging in to the application?",
-    "answer": "If you face any technical difficulties, please contact our technical support team. You can also try refreshing the page, clearing browser cache, or switching to a different browser. Our support team is available 24/7 to assist you."
-  },
+
+
   {
     "id": "7",
     "question": "How do I access my medical records?",
-    "answer": "You can access all your medical records, prescriptions, lab reports, and visit history through the Medical Records section in this portal. All documents are securely stored and can be downloaded or shared with other healthcare providers as needed."
+    "answer": "You can access all your medical records, visit history ,Gynaecology records in this patient portal."
   },
   {
     "id": "8",
     "question": "Can I reschedule or cancel my appointment?",
-    "answer": "Yes, you can reschedule or cancel your appointment through the Appointments section. Please note that cancellations made less than 24 hours before the scheduled time may be subject to cancellation charges as per our policy."
-  },
-  {
-    "id": "9",
-    "question": "Is my data secure?",
-    "answer": "Yes, we take data security very seriously. All your personal and medical information is encrypted and stored securely in compliance with healthcare data protection regulations. We never share your data with third parties without your explicit consent."
+    "answer": "Yes, you can reschedule or cancel your appointment through the Appointments section. Please note that cancellations made less than 24 hours before the scheduled time."
   },
   {
     "id": "10",

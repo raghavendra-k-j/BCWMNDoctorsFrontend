@@ -80,8 +80,8 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
             <DeleteConfirmationDialog
                 open={deleteDialogOpen}
                 onOpenChange={setDeleteDialogOpen}
-                title="Delete Report"
-                description="Are you sure you want to delete this report?"
+                title={store.t("delete_report_title", { ns: patientNamespace })}
+                description={store.t("delete_report_description", { ns: patientNamespace })}
                 onConfirm={confirmDeleteReport}
             />
         </>
@@ -97,12 +97,15 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
 ======================================================================== */
 
 function ReportSectionHeader({ onAdd }: { onAdd: () => void }) {
+    const store = useUploadFileStore();
     return (
         <div className="flex justify-between items-center p-2 mb-2 sm:mb-0 border-b border-default sm:border-none">
-            <h3 className="text-base font-bold flex items-center gap-1">Uploaded Reports</h3>
+            <h3 className="text-base font-bold flex items-center gap-1">
+                {store.t("uploaded_reports_header", { ns: patientNamespace })}
+            </h3>
             <Button onClick={onAdd} size="sm" className="sm:size-default">
                 <Plus className="h-4 w-4 mr-1 sm:mr-2" />
-                Add Report
+                {store.t("add_report_button", { ns: patientNamespace })}
             </Button>
         </div>
     );
@@ -117,17 +120,20 @@ function ReportLoadingState() {
 }
 
 function ReportEmptyState({ onAdd }: { onAdd: () => void }) {
+    const store = useUploadFileStore();
     return (
         <div className="flex flex-col items-center py-12 px-4">
             <div className="w-16 h-16 mb-4 rounded-full  flex items-center justify-center">
                 <FileText className="h-8 w-8 text-secondary" />
             </div>
-            <h4 className="text-lg font-medium text-secondary mb-2">No reports uploaded</h4>
+            <h4 className="text-lg font-medium text-secondary mb-2">
+                {store.t("no_reports_uploaded", { ns: patientNamespace })}
+            </h4>
             <p className="text-sm text-secondary text-center mb-6">
-                Upload medical reports, test results, or scans for this appointment
+                {store.t("upload_reports_description", { ns: patientNamespace })}
             </p>
             <Button onClick={onAdd} className="flex items-center gap-2">
-                <Plus className="h-4 w-4" /> Add Your First Report
+                <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
             </Button>
         </div>
     );
@@ -160,16 +166,16 @@ function ReportDesktopTable({ onDelete }: { onDelete: (id: number) => void }) {
                         isLoading={() => store.isLoading}
                         isError={() => !!store.globalError}
                         isLoaded={() => !store.isLoading && !store.globalError}
-                        getError={() => new Error(store.globalError || "Failed to load")}
+                        getError={() => new Error(store.globalError || store.t("data_error", { ns: patientNamespace }))}
                         getData={() => store.rows}
                         errorRenderFn={() => (
                             <DataTableError
-                                message={store.globalError || "Error"}
+                                message={store.globalError || store.t("data_error", { ns: patientNamespace })}
                                 retryOptions={{ onRetry: () => handleReportSaved() }}
                             />
                         )}
-                        loadingRenderFn={() => <div className="p-4">Loading...</div>}
-                        emptyRenderFn={() => <DataTableEmpty description={"No reports uploaded"} />}
+                        loadingRenderFn={() => <div className="p-4">{store.t("loading", { ns: patientNamespace })}</div>}
+                        emptyRenderFn={() => <DataTableEmpty description={store.t("no_reports_uploaded", { ns: patientNamespace })} />}
                     />
 
                 )}
@@ -222,6 +228,7 @@ function ReportMobileCard({
     onDelete: () => void;
     onOpenFile: () => void;
 }) {
+    const store = useUploadFileStore();
     const fileName =
         row.reportOriginalName || row.fileName || (row.files?.length > 0 ? row.files[0].name : null);
 
@@ -237,12 +244,14 @@ function ReportMobileCard({
             {/* Details */}
             <div className="text-sm text-secondary space-y-2">
                 <div>
-                    <span className="font-medium text-default">Test Done Date</span> :{" "}
+                    <span className="font-medium text-default">
+                        {store.t("test_done_date", { ns: patientNamespace })}
+                    </span> :{" "}
                     {row.dateOfTest ? formatDate(row.dateOfTest) : "-"}
                 </div>
                 <div>
                     <span className="font-medium text-default shrink-0">
-                        Facility
+                        {store.t("facility_label", { ns: patientNamespace })}
                     </span>
                     <span className="text-secondary max-w-full whitespace-normal break-words overflow-wrap-anywhere">
                         : {row.facilityName || "-"}
@@ -253,7 +262,9 @@ function ReportMobileCard({
                 {/* File Link */}
                 {fileName && row.id && (
                     <div className="flex items-center gap-1">
-                        <span className="font-medium text-default">File</span> :{" "}
+                        <span className="font-medium text-default">
+                            {store.t("file_label", { ns: patientNamespace })}
+                        </span> :{" "}
                         <Button
                             variant="link"
                             size="sm"
@@ -275,7 +286,7 @@ function ReportMobileCard({
                     onClick={onEdit}
                 >
                     <Edit className="h-4 w-4 mr-2" />
-                    Edit
+                    {store.t("edit_label", { ns: patientNamespace })}
                 </Button>
                 <Button
                     variant="destructive-soft"
@@ -283,7 +294,7 @@ function ReportMobileCard({
                     onClick={onDelete}
                 >
                     <Trash2 className="h-4 w-4 mr-2" />
-                    Delete
+                    {store.t("delete_label", { ns: patientNamespace })}
                 </Button>
             </div>
         </div>
@@ -309,19 +320,19 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
         () => [
             {
                 id: "reportType",
-                headerRenderFn: () => "Report Type",
+                headerRenderFn: () => store.t("report_type", { ns: patientNamespace }),
                 cellRenderFn: (r) => <TwoColCell primaryText={r.reportType} />,
                 width: { kind: "flex", weight: 1, min: 150 },
             },
             {
                 id: "dateOfTest",
-                headerRenderFn: () => "Performed Date",
+                headerRenderFn: () => store.t("done_at", { ns: patientNamespace }),
                 cellRenderFn: (r) => (r.dateOfTest ? formatDate(r.dateOfTest) : "-"),
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "reportName",
-                headerRenderFn: () => "Reports",
+                headerRenderFn: () => store.t("report_name", { ns: patientNamespace }),
                 cellRenderFn: (r) =>
                     r.id ? (
                         <Button
@@ -331,16 +342,18 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                             className="block w-full max-w-[260px] text-start text-primary hover:underline truncate"
                         >
 
-                            {r.reportOriginalName || r.fileName || "Report"}
+                            {r.reportOriginalName || r.fileName || store.t("report_label", { ns: patientNamespace })}
                         </Button>
                     ) : (
-                        <span className="text-secondary">Not uploaded</span>
+                        <span className="text-secondary">
+                            {store.t("report_not_uploaded", { ns: patientNamespace })}
+                        </span>
                     ),
                 width: { kind: "flex", weight: 1, min: 180 },
             },
             {
                 id: "facility",
-                headerRenderFn: () => "Hospital/Facility Name",
+                headerRenderFn: () => store.t("facility_name", { ns: patientNamespace }),
                 cellRenderFn: (r) => (
                     <div
                         className="max-w-[200px] whitespace-normal break-all"
@@ -354,12 +367,12 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
 
             {
                 id: "actions",
-                headerRenderFn: () => "Actions",
+                headerRenderFn: () => store.t("actions_label", { ns: patientNamespace }),
                 cellRenderFn: (r) => (
                     <ActionCell
                         actions={[
-                            { label: "Edit", icon: Edit, onClick: () => handleEditReport(r) },
-                            { label: "Delete", icon: Trash2, variant: "destructive", onClick: () => onDelete(r.id) },
+                            { label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) },
+                            { label: store.t("delete_label", { ns: patientNamespace }), icon: Trash2, variant: "destructive", onClick: () => onDelete(r.id) },
                         ]}
                     />
                 ),

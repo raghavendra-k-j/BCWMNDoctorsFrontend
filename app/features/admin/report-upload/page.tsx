@@ -182,11 +182,21 @@ const UploadFilePageInner: React.FC = observer(() => {
   );
 });
 
+import { useTranslation } from "react-i18next";
+import { patientNamespace } from "@/i18n/namespaces";
+
 /* ------------------------------------------------------------------ */
 
 const UploadFilePage: React.FC = () => {
+  const { t } = useTranslation([patientNamespace]);
   const storeRef = React.useRef<UploadFileStore | null>(null);
-  if (!storeRef.current) storeRef.current = new UploadFileStore();
+  if (!storeRef.current) storeRef.current = new UploadFileStore(t);
+
+  useEffect(() => {
+    if (storeRef.current) {
+      storeRef.current.setT(t);
+    }
+  }, [t]);
 
   const { id } = useParams<{ id: string }>();
 

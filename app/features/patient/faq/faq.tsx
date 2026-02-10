@@ -70,14 +70,14 @@ const FAQ = () => {
                   </span>
                 </AccordionTrigger>
 
-                <AccordionContent className="px-6 pb-4 text-muted-foreground leading-relaxed">
-                  {faq.answer.split("\n").map((line, i) => (
-                    <span key={i}>
-                      {line}
-                      <br />
-                    </span>
-                  ))}
-                </AccordionContent>
+                <AccordionContent
+  className="px-6 pb-4 text-muted-foreground leading-relaxed"
+>
+  <div
+    dangerouslySetInnerHTML={{ __html: faq.answer }}
+  />
+</AccordionContent>
+
               </AccordionItem>
             ))}
           </Accordion>

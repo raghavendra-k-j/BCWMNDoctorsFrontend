@@ -1,4 +1,5 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
+import type { TFunction } from "i18next";
 import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
@@ -47,6 +48,7 @@ function formatDateForInput(date: Date | string): string {
 }
 
 export class UploadFileStore {
+    t: TFunction;
     appointment: ApptListItem | null = null;
     rows: UploadedReport[] = [];
     globalError: string = "";
@@ -71,8 +73,11 @@ export class UploadFileStore {
     patientId: string = "";
     appointmentId: string = "";
 
-    constructor() {
+    constructor(t: TFunction) {
+        this.t = t;
         makeObservable(this, {
+            t: observable,
+            setT: action,
             appointment: observable,
             rows: observable,
             globalError: observable,
@@ -121,6 +126,10 @@ export class UploadFileStore {
             markTouched: action,
             setErrors: action,
         });
+    }
+
+    setT(t: TFunction) {
+        this.t = t;
     }
 
     setAppointment(appt: ApptListItem | null) {
