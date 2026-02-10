@@ -10,6 +10,8 @@ import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
 import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
 import { ProfileViewMode } from "../../../common/profile-view/types";
+import { getObstetricSummary } from "../../../common/obs-history/api/services/services";
+import type { ObstetricSummaryResponse } from "../../../common/obs-history/api/model/obs-summary-response";
 
 export class PatientDetailsStore {
 
@@ -20,6 +22,7 @@ export class PatientDetailsStore {
     initDataState: DataState<void> = DataState.init();
     _patientDetails: PatientDetails | null = null;
     _currentPregnancy: PregnancyDetailsDto | null = null;
+    _obsSummary: ObstetricSummaryResponse | null = null;
 
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
@@ -31,6 +34,7 @@ export class PatientDetailsStore {
             initDataState: observable.ref,
             _patientDetails: observable.ref,
             _currentPregnancy: observable.ref,
+            _obsSummary: observable.ref,
             profileViewMode: observable.ref,
         });
     }
@@ -46,6 +50,7 @@ export class PatientDetailsStore {
         this.initDataState = DataState.init();
         this._patientDetails = null;
         this._currentPregnancy = null;
+        this._obsSummary = null;
     }
     //#endregion
 
@@ -59,7 +64,7 @@ export class PatientDetailsStore {
     }
 
     get canEdit() {
-            return canEditPatient(this.sessionStore.adminUser.sessionRole);
+        return canEditPatient(this.sessionStore.adminUser.sessionRole);
     }
 
     get patientDetails(): PatientDetails {
@@ -78,8 +83,15 @@ export class PatientDetailsStore {
 
     //#region Summary Getters
     getObstetricSummary(): ObstetricSummary | null {
-        if (!this._patientDetails) return null;
-        return { gravida: 3, para: 2, living: 2, abortion: 1 };
+        if (!this._obsSummary) return null;
+        return {
+            gravida: this._obsSummary.gravida ?? 0,
+            para: this._obsSummary.para ?? 0,
+            living: this._obsSummary.totalLivingChildren ?? 0,
+            abortion: this._obsSummary.totalAbortions ?? 0,
+            ectopic: this._obsSummary.ectopic ?? 0,
+            miscarriage: this._obsSummary.totalMiscarriages ?? 0,
+        };
     }
 
     getDrugAllergiesSummary(): string[] | null {
@@ -100,17 +112,20 @@ export class PatientDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const [patientResult, pregnancyResult] = await Promise.all([
+            const [patientResult, pregnancyResult, obsSummaryResult] = await Promise.all([
                 getPatientDetailsById(this.patientId),
                 getPregnancyByPatientId(this.patientId),
+                getObstetricSummary(this.patientId),
             ]);
 
             const patientDetails = patientResult.getOrThrow();
             const currentPregnancy = pregnancyResult.isData() ? pregnancyResult.data : null;
+            const obsSummary = obsSummaryResult.isData() ? obsSummaryResult.data : null;
 
             runInAction(() => {
                 this._patientDetails = patientDetails;
                 this._currentPregnancy = currentPregnancy;
+                this._obsSummary = obsSummary;
                 this.initDataState = DataState.data(undefined);
             });
 
