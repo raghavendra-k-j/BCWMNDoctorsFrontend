@@ -305,7 +305,7 @@ export class ApptListStore {
             let mappedStatusFilters: ApptDerivedStatus[] | null = null;
             if (this.activeTabStatus !== ApptStaffListTabStatus.ALL) {
                 switch (this.activeTabStatus) {
-                    case ApptStaffListTabStatus.TENTATIVE:
+                    case ApptStaffListTabStatus.PENDING_PAYMENT:
                         mappedStatusFilters = [ApptDerivedStatus.PAYMENT_PENDING];
                         break;
                     case ApptStaffListTabStatus.CONFIRMED:

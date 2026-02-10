@@ -169,7 +169,7 @@ function ApptFiltersBar() {
         switch (status) {
             case ApptStaffListTabStatus.ALL:
                 return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired;
-            case ApptStaffListTabStatus.TENTATIVE:
+            case ApptStaffListTabStatus.PENDING_PAYMENT:
                 return counts.paymentPending;
             case ApptStaffListTabStatus.CONFIRMED:
                 return counts.confirmed;
@@ -188,7 +188,7 @@ function ApptFiltersBar() {
         let activeBadge = "";
 
         switch (status) {
-            case ApptStaffListTabStatus.TENTATIVE:
+            case ApptStaffListTabStatus.PENDING_PAYMENT:
                 activeText = "text-amber-700";
                 activeBadge = "bg-amber-100 text-amber-800";
                 break;
@@ -221,7 +221,7 @@ function ApptFiltersBar() {
             {() => {
                 const tabs: StatusTabOption<ApptStaffListTabStatus>[] = [
                     { label: "All", value: ApptStaffListTabStatus.ALL },
-                    { label: "Tentative", value: ApptStaffListTabStatus.TENTATIVE },
+                    { label: "Pending Payment", value: ApptStaffListTabStatus.PENDING_PAYMENT },
                     { label: "Confirmed", value: ApptStaffListTabStatus.CONFIRMED },
                     { label: "Completed", value: ApptStaffListTabStatus.COMPLETED },
                     { label: "Cancelled", value: ApptStaffListTabStatus.CANCELLED },
@@ -236,12 +236,14 @@ function ApptFiltersBar() {
                 });
 
                 return (
-                    <div className="flex flex-wrap items-center gap-3 px-3 py-2 border-b border-default">
-                        <ApptStatusTabs
-                            tabs={tabs}
-                            activeTab={store.activeTabStatus}
-                            onTabChange={(status) => store.changeActiveTabStatus(status)}
-                        />
+                    <div className="overflow-x-auto snap-x scrollbar-hide">
+                        <div className="flex items-center gap-3 px-3 py-2 border-b border-default min-w-max sm:min-w-0">
+                            <ApptStatusTabs
+                                tabs={tabs}
+                                activeTab={store.activeTabStatus}
+                                onTabChange={(status) => store.changeActiveTabStatus(status)}
+                            />
+                        </div>
                     </div>
                 );
             }}

@@ -32,7 +32,7 @@ const patientHomeRoutes = [
 
 // Patient appointment routes
 const patientApptRoutes = [
-  route("appointments", "./features/patient/appointments/page.tsx"),
+  route("appointments", "./features/patient/appointments/list/page.tsx"),
   route(
     "appointments/:apptId",
     "./features/common/apptmgmt/details/pages/patient-details-page.tsx",

@@ -48,7 +48,7 @@ export const ApptStatusCountsSchema = z.object({
 
 export enum ApptStaffListTabStatus {
     ALL = "All",
-    TENTATIVE = "Pending Payment",
+    PENDING_PAYMENT = "Pending Payment",
     CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
     CANCELLED = "Cancelled"
@@ -56,7 +56,7 @@ export enum ApptStaffListTabStatus {
 
 export enum ApptPatientListTabStatus {
     ALL = "All",
-    TENTATIVE = "Pending Payment",
+    PENDING_PAYMENT = "Pending Payment",
     CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
     CANCELLED = "Cancelled"

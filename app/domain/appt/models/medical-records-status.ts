@@ -1,13 +1,13 @@
 import type { MultiSelectFilterOption } from '@/features/shared/components/datatable';
 
 export enum MedicalRecordsStatus {
-    NOT_REQUIRED = "NOT_REQUIRED",
+    NO = "NO",
     UPLOADED = "UPLOADED",
     PENDING = "PENDING",
 }
 
 export const medicalRecordsStatusLabels: Record<MedicalRecordsStatus, string> = {
-    [MedicalRecordsStatus.NOT_REQUIRED]: "Not Required",
+    [MedicalRecordsStatus.NO]: "No",
     [MedicalRecordsStatus.UPLOADED]: "Uploaded",
     [MedicalRecordsStatus.PENDING]: "Pending",
 };
@@ -18,7 +18,7 @@ export const medicalRecordsStatusLabels: Record<MedicalRecordsStatus, string> = 
 export const medicalRecordsStatusFilterOptions: MultiSelectFilterOption[] = [
     { key: "UPLOADED", label: "Uploaded" },
     { key: "PENDING", label: "Pending" },
-    { key: "NOT_REQUIRED", label: "Not Required" },
+    { key: "NO", label: "No" },
 ];
 
 /**
@@ -32,7 +32,7 @@ export function computeMedicalRecordsStatus(
     isMedicalRecordsUploaded: boolean
 ): MedicalRecordsStatus {
     if (!hasMedicalRecordsToUpload) {
-        return MedicalRecordsStatus.NOT_REQUIRED;
+        return MedicalRecordsStatus.NO;
     }
     if (isMedicalRecordsUploaded) {
         return MedicalRecordsStatus.UPLOADED;
