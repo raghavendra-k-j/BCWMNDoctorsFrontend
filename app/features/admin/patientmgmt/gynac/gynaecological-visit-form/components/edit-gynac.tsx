@@ -97,8 +97,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     }
 
     if (patientId) {
-      // Pass isEditMode=true if we have a visitId or editData
-      store.loadAppointmentDetails(patientId, !!visitId || !!editData)
+      store.currentPatientId = patientId;
+      store.loadBranchOptions();
+      store.dataLoader.loadActiveDiagnoses(patientId);
     }
   }, [editData, visitId, store, patientId])
 

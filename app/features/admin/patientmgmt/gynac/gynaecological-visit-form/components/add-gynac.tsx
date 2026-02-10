@@ -13,12 +13,14 @@ import { AddEditHeader } from "../../header";
 import { GynacAddContext, usegyaneStore } from "../context";
 import { GynacAddStore } from "../stores/gynac-add-store";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
+import { GynacService } from "../../api/services/services";
 
 // Restructured Imports
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
 import { useActiveMeetingStore } from "../../../components/active-meeting/store";
 import VisitApptContextProvider from "../../../components/visit-appt/view";
+import { useVisitApptStore } from "../../../components/visit-appt/store";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
@@ -55,9 +57,10 @@ function AddPageInner({ onBack }: AncAddPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
   const activeMeetingStore = useActiveMeetingStore();
+  const visitApptStore = useVisitApptStore();
   //  Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore);
+    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore, visitApptStore);
   }
   const store = storeRef.current;
 
@@ -80,7 +83,7 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   useGynacTranscription(store);
 
-  // INITIALIZATION: Reset form on mount and auto-fetch current meeting appointment
+  // INITIALIZATION: Reset form on mount
   useEffect(() => {
     store.resetForm();
 
@@ -91,11 +94,19 @@ function PageInner({ onBack }: AncAddPageProps) {
     }
 
     if (patientId) {
-      store.loadAppointmentDetails(patientId);
+      store.currentPatientId = patientId;
+      store.loadBranchOptions();
+      store.dataLoader.loadActiveDiagnoses(patientId);
+      // Fetch visit number for add mode
+      GynacService.getVisitNumber(patientId).then(result => {
+        if (result.isData()) {
+          const num = result.getData();
+          store.formStore.visitNumber.set(num.toString());
+          store.currentVisitId = num;
+          store.loadPreviousVisitData(patientId, num);
+        }
+      });
     }
-
-    // Auto-fetch current meeting appointment for create mode
-    store.fetchCurrentMeetingAppt();
   }, [store, patientId, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
