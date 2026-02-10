@@ -213,8 +213,9 @@ export function AddEditHeader({
             </div>
           </SquareTabContent>
 
-          <SquareTabContent value="medical-history" className="mt-0 border-t border-strong">
-            <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden">
+          {/* Medical History Tab Content */}
+          <div className={activeTab === "medical-history" ? "block" : "hidden"}>
+            <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden mt-0 border-t border-strong">
               {/* Medical History Sidebar */}
               <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
                 <div
@@ -271,18 +272,32 @@ export function AddEditHeader({
               }}>
                 <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
                   <main className="flex-1 overflow-y-auto bg-white">
-                    {activeMedHistorySection === "overview" && <OverviewView />}
-                    {activeMedHistorySection === "past-history" && <PastHistoryView />}
-                    {activeMedHistorySection === "surgical-history" && <SurgicalHistoryView />}
-                    {activeMedHistorySection === "family-history" && <FamilyHistoryView />}
-                    {activeMedHistorySection === "personal-history" && <PersonalHistoryView />}
-                    {activeMedHistorySection === "current-medications" && <CurrentMedicationsView />}
-                    {activeMedHistorySection === "drug-allergies" && <DrugAllergiesView />}
+                    <div className={activeMedHistorySection === "overview" ? "block h-full" : "hidden"}>
+                      <OverviewView />
+                    </div>
+                    <div className={activeMedHistorySection === "past-history" ? "block h-full" : "hidden"}>
+                      <PastHistoryView />
+                    </div>
+                    <div className={activeMedHistorySection === "surgical-history" ? "block h-full" : "hidden"}>
+                      <SurgicalHistoryView />
+                    </div>
+                    <div className={activeMedHistorySection === "family-history" ? "block h-full" : "hidden"}>
+                      <FamilyHistoryView />
+                    </div>
+                    <div className={activeMedHistorySection === "personal-history" ? "block h-full" : "hidden"}>
+                      <PersonalHistoryView />
+                    </div>
+                    <div className={activeMedHistorySection === "current-medications" ? "block h-full" : "hidden"}>
+                      <CurrentMedicationsView />
+                    </div>
+                    <div className={activeMedHistorySection === "drug-allergies" ? "block h-full" : "hidden"}>
+                      <DrugAllergiesView />
+                    </div>
                   </main>
                 </PatientVisitContext.Provider>
               </GynacMedicalHistorySaveContext.Provider>
             </div>
-          </SquareTabContent>
+          </div>
 
           <SquareTabContent value="examination" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">

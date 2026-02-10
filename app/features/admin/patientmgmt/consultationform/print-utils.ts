@@ -71,6 +71,9 @@ export function generateConsultationPrintHTML(
                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
                             <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(visit.visitDate)}</div>
                             <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${visit.visitCategory || '-'}</div>
+                               <div class="text-xs text-black"><span class="font-bold">LMP:</span> </div>
+                               <div class="text-xs text-black"><span class="font-bold">SCAN EDD:</span> </div>
+                               <div class="text-xs text-black"><span class="font-bold">GA:</span> </div>
                         </div>
                     </div>
                     
