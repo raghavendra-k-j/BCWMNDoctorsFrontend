@@ -80,6 +80,7 @@
   "performed_date_label": "Performed Date",
   "where_test_done_label": "Where the test was done?",
   "select_source_placeholder": "Select source",
+  "select_branch_placeholder": "Select branch",
   "facility_name_label": "Hospital/Facility Name",
   "enter_facility_placeholder": "Enter facility name",
   "click_to_select_file": "Click to select a file or drag and drop",

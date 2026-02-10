@@ -366,7 +366,7 @@ function BasicInformation() {
                             optionValue={(option: string) => option}
                             optionLabel={(option: string) => option}
                             clearable
-                            className="@md/bic2:col-span-6 @3xl/bic2:col-span-2"
+                            className="@md/bic2:col-span-6 @3xl/bic2:col-span-4"
                         />
 
                         {/* Blood Group */}
@@ -378,11 +378,11 @@ function BasicInformation() {
                             options={BloodType.values}
                             optionValue={(option: BloodType) => option.value}
                             optionLabel={(option: BloodType) => option.label}
-                            className="@md/bic2:col-span-6 @3xl/bic2:col-span-2 "
+                            className="@md/bic2:col-span-6 @3xl/bic2:col-span-4 "
                         />
 
                         {/* Menstrual Cycle */}
-                        {!store.isSelfRegistration && (<SelectFormField
+                        {store.isUpdate && (<SelectFormField
                             id="input-menstrual-cycle"
                             label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
                             placeholder={t('field_menstrual_cycle_placeholder', { ns: patientManagementNamespace })}

@@ -5,6 +5,8 @@ import type { PatientUploadedReportResponse } from "@/domain/patients/reports_up
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete, fetchPatientReportDetails } from "@/domain/patients/reports_upload/services/services";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { toast } from "@/ui/components/toast";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -69,6 +71,8 @@ export class UploadFileStore {
     isEditMode: boolean = false;
     errors: ReportFormErrors = {};
     touchedFields: Set<string> = new Set();
+    branchOptions: BranchListItem[] = [];
+    isBranchesLoading: boolean = false;
 
     patientId: string = "";
     appointmentId: string = "";
@@ -99,6 +103,8 @@ export class UploadFileStore {
             patientId: observable,
             appointmentId: observable,
             touchedFields: observable,
+            branchOptions: observable,
+            isBranchesLoading: observable,
 
             setAppointment: action,
             init: action,
@@ -125,6 +131,7 @@ export class UploadFileStore {
             resetModal: action,
             markTouched: action,
             setErrors: action,
+            loadBranchOptions: action,
         });
     }
 
@@ -160,9 +167,13 @@ export class UploadFileStore {
     }
 
     setModalFile(file: File | null) {
+        logger.debug("filename",file?.name)
         if (file) {
+            debugger
             const error = validateReportFile(file);
+            debugger
             if (error) {
+                debugger
                 toast.error("please upload a valid file");
                 this.modalFile = null;
                 this.markTouched("file");
@@ -204,10 +215,35 @@ export class UploadFileStore {
     }
 
     setModalTestSource(source: string) {
+        if (this.modalTestSource !== source) {
+            this.modalFacilityName = "";
+        }
         this.modalTestSource = source;
         this.markTouched("testSource");
         const error = validateTestSource(source);
         this.setErrors({ ...this.errors, testSource: error || undefined });
+
+        if (source === "At this hospital" && this.branchOptions.length === 0) {
+            this.loadBranchOptions();
+        }
+    }
+
+    async loadBranchOptions() {
+        this.isBranchesLoading = true;
+        try {
+            const res = await getBranchOptions();
+            if (res.isData()) {
+                runInAction(() => {
+                    this.branchOptions = res.getData();
+                });
+            }
+        } catch (error) {
+            console.error("Error loading branches:", error);
+        } finally {
+            runInAction(() => {
+                this.isBranchesLoading = false;
+            });
+        }
     }
 
     setExistingFileRemoved(removed: boolean) {

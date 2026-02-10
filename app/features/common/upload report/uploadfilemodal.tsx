@@ -151,17 +151,45 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                                     <div className="space-y-2">
                                         <Label>
-                                            {store.t("facility_name_label", { ns: patientNamespace })}{" "}
-                                            <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            value={store.modalFacilityName}
-                                            onChange={(e) => store.setModalFacilityName(e.target.value)}
-                                            onBlur={() => store.markTouched("facilityName")}
-                                            placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
-                                            maxLength={100}
-                                            className={showError("facilityName") ? "border-destructive" : ""}
-                                        />
+    {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value
+      ? store.t("select_branch_placeholder", {
+          ns: patientNamespace,
+          
+        })
+      : store.t("facility_name_label", {
+          ns: patientNamespace,
+        })}{" "}
+    <span className="text-destructive">*</span>
+  </Label>
+                                        {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value ? (
+                                            <Select
+                                                value={store.modalFacilityName}
+                                                onValueChange={(v) => store.setModalFacilityName(v)}
+                                            >
+                                                <SelectTrigger
+                                                    className={showError("facilityName") ? "border-destructive" : ""}
+                                                >
+                                                    <SelectValue placeholder={store.t("select_branch_placeholder", { ns: patientNamespace, defaultValue: "Select branch" })} />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {store.branchOptions.map((branch) => (
+                                                        <SelectItem key={branch.branchId} value={branch.name}>
+                                                            {branch.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        ) : (
+                                            
+                                            <Input
+                                                value={store.modalFacilityName}
+                                                onChange={(e) => store.setModalFacilityName(e.target.value)}
+                                                onBlur={() => store.markTouched("facilityName")}
+                                                placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
+                                                maxLength={100}
+                                                className={showError("facilityName") ? "border-destructive" : ""}
+                                            />
+                                        )}
                                         {showError("facilityName") && (
                                             <div className="flex items-center gap-1 text-destructive text-sm">
                                                 <AlertCircle className="h-4 w-4" />
