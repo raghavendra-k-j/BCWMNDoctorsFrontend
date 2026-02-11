@@ -120,18 +120,21 @@ function BasicInformation() {
                         @container/bic">
                         <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @md/bic:grid-cols-12">
 
-                            {/* Branch */}
-                            <SelectFormField
-                                id="input-branch"
-                                label="Branch"
-                                placeholder="Select Branch"
-                                field={store.formStore.branch}
-                                options={store.branchOptions}
-                                optionValue={(option: BranchListItem) => option.branchId}
-                                optionLabel={(option: BranchListItem) => option.name}
-                                required
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                            />
+                            {/* Branch - Hidden for self-registration */}
+                            {!store.isSelfRegistration && (
+                                <SelectFormField
+                                    id="input-branch"
+                                    label="Branch"
+                                    placeholder="Select Branch"
+                                    field={store.formStore.branch}
+                                    options={store.branchOptions}
+                                    optionValue={(option: BranchListItem) => option.branchId}
+                                    optionLabel={(option: BranchListItem) => option.name}
+                                    required
+                                    disabled={store.isUpdate && store.sessionStore.isPatientLoggedIn}
+                                    className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                                />
+                            )}
 
                             {/* Hospital No */}
                             <TextFormField

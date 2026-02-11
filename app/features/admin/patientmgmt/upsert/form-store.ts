@@ -114,7 +114,11 @@ export class PatientFormStore {
             },
         });
         this.branch = this.form.field<BranchListItem | null>("branch", null, {
-            validator: (val) => !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null
+            validator: (val) => {
+                // Skip validation for self-registration as branch is auto-set to "Online"
+                if (this.parentStore.isSelfRegistration) return null;
+                return !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null;
+            }
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
             validator: (val) => !val ? this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" }) : null
