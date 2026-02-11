@@ -118,19 +118,44 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                                 ${complaintsContent}
                             </td>
                         </tr>
-                        <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Diagnosis</td>
-                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${diagnoses}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase border-r border-gray-200 align-top">Clinical Remarks</td>
-                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${header?.advice || '<span class="text-gray-500 italic">-</span>'}
-                            </td>
-                        </tr>
+                      
                     </table>
+                </div>
+            </div>
+
+            <!-- Diagnosis (New Table) -->
+            <div class="mb-4">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Diagnosis</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50 border-b border-gray-200">
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Diagnosis</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Origin</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Treatment / Plan</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4">Advice</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <!-- Empty for now as backend is not ready -->
+                            <tr class="h-8">
+                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
+                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
+                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
+                                <td class="px-3 py-1.5"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Clinical Remarks -->
+            <div class="mb-4">
+                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Clinical Remarks</div>
+                <div class="border border-gray-200 rounded-md overflow-hidden p-3 bg-white">
+                    <p class="text-xs text-gray-900">
+                        ${header?.advice || '<span class="text-gray-500 italic">-</span>'}
+                    </p>
                 </div>
             </div>
 
@@ -248,7 +273,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
             }
                     </div>
                     <div class="text-right">
-                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]"> ${seenBy}</div>
                           <div class="text-[12px]  mt-0.5">MBBS, MD (OBG)</div>
                         <div class="text-[12px]  mt-0.5">Reg. No: KMC-12345</div>
                     </div>

@@ -8,17 +8,18 @@
  * Calculate gestational age from LMP date (short format)
  * 
  * @param lmpDateStr - Last Menstrual Period date as ISO string
+ * @param referenceDate - Optional date to calculate GA relative to (defaults to today)
  * @returns Formatted gestational age as "Xw Yd" or "-" if invalid
  * 
  * @example
  * calculateGestationalAge("2024-01-01") // "8w 3d"
  */
-export function calculateGestationalAge(lmpDateStr: string | null | undefined): string {
+export function calculateGestationalAge(lmpDateStr: string | null | undefined, referenceDate?: Date | string): string {
     if (!lmpDateStr) return "-";
 
     try {
         const lmpDate = new Date(lmpDateStr);
-        const today = new Date();
+        const today = referenceDate ? new Date(referenceDate) : new Date();
 
         const diffTime = today.getTime() - lmpDate.getTime();
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
@@ -40,17 +41,18 @@ export function calculateGestationalAge(lmpDateStr: string | null | undefined): 
  * Format gestational age for long display
  * 
  * @param lmpDateStr - Last Menstrual Period date as ISO string
+ * @param referenceDate - Optional date to calculate GA relative to (defaults to today)
  * @returns Formatted gestational age as "X Weeks Y Days" or empty string
  * 
  * @example
  * formatGestationalAgeLong("2024-01-01") // "8 Weeks 3 Days"
  */
-export function formatGestationalAgeLong(lmpDateStr: string | null | undefined): string {
+export function formatGestationalAgeLong(lmpDateStr: string | null | undefined, referenceDate?: Date | string): string {
     if (!lmpDateStr) return "";
 
     try {
         const lmpDate = new Date(lmpDateStr);
-        const today = new Date();
+        const today = referenceDate ? new Date(referenceDate) : new Date();
 
         const diffTime = today.getTime() - lmpDate.getTime();
         const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));

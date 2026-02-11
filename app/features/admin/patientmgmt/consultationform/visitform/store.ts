@@ -23,6 +23,7 @@ export class VisitFormStore {
     visitTime!: FieldState<string>;
     visitType!: FieldState<string>;
     visitCategory!: FieldState<string>; // ANC / PNC / Others
+    status!: FieldState<string>;
     seenBy!: FieldState<string>;
     chiefComplaints!: FieldState<string>;
     symptoms!: FieldState<string>;
@@ -60,6 +61,10 @@ export class VisitFormStore {
         });
 
         this.visitCategory = this.form.field<string>("visitCategory", "", {
+            // Optional field, no validator needed
+        });
+
+        this.status = this.form.field<string>("status", "", {
             // Optional field, no validator needed
         });
 
@@ -125,6 +130,7 @@ export class VisitFormStore {
         }
 
         this.visitType.set(consultation.visitCategory || "");
+        this.status.set(consultation.status || "");
         this.seenBy.set(consultation.doctorName || "");
         this.chiefComplaints.set(consultation.complaints || "");
         this.symptoms.set(consultation.symptoms || "");
@@ -148,6 +154,7 @@ export class VisitFormStore {
         this.visitTime.set(dayjs(now).format("hh:mm A"));
 
         this.visitType.set("");
+        this.status.set("");
         this.seenBy.set(this.sessionStore.adminUser.fullName);
         this.chiefComplaints.set("");
         this.symptoms.set("");

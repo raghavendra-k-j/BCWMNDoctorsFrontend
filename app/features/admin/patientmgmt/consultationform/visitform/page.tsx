@@ -74,6 +74,14 @@ function VisitInformationSection() {
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
+                                <TextFormField
+                                    id="input-status"
+                                    label="Status"
+                                    placeholder="Enter status"
+                                    field={store.visitForm.status}
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                />
+
                                 <SelectFormField
                                     id="input-visit-category"
                                     label="Visit Category"

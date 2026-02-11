@@ -71,9 +71,10 @@ export function generateConsultationPrintHTML(
                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
                             <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(visit.visitDate)}</div>
                             <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${visit.visitCategory || '-'}</div>
-                               <div class="text-xs text-black"><span class="font-bold">LMP:</span> </div>
-                               <div class="text-xs text-black"><span class="font-bold">SCAN EDD:</span> </div>
-                               <div class="text-xs text-black"><span class="font-bold">GA:</span> </div>
+                            
+                               <div class="text-xs text-black"><span >LMP:</span> </div>
+                               <div class="text-xs text-black"><span >SCAN EDD:</span> </div>
+                               <div class="text-xs text-black"><span >GA:</span> </div>
                         </div>
                     </div>
                     
@@ -81,6 +82,7 @@ export function generateConsultationPrintHTML(
                     <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none">
                         ${getPrintLogoHTML(logoUrl)}
                         <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Consultation Visits</h1>
+                        
                     </div>
 
                     <div class="text-right relative z-10 w-48">

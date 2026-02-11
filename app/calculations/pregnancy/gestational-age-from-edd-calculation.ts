@@ -12,17 +12,18 @@
  * So GA = 40 weeks - (weeks remaining until EDD)
  * 
  * @param eddDateStr - Estimated Due Date as ISO string
+ * @param referenceDate - Optional date to calculate GA relative to (defaults to today)
  * @returns Formatted gestational age as "Xw Yd" or "-" if invalid
  * 
  * @example
  * calculateGestationalAgeFromEDD("2024-10-01") // "32w 5d"
  */
-export function calculateGestationalAgeFromEDD(eddDateStr: string | null | undefined): string {
+export function calculateGestationalAgeFromEDD(eddDateStr: string | null | undefined, referenceDate?: Date | string): string {
     if (!eddDateStr) return "-";
 
     try {
         const eddDate = new Date(eddDateStr);
-        const today = new Date();
+        const today = referenceDate ? new Date(referenceDate) : new Date();
 
         // Calculate days until EDD
         const diffTime = eddDate.getTime() - today.getTime();
@@ -58,17 +59,18 @@ export function calculateGestationalAgeFromEDD(eddDateStr: string | null | undef
  * Format gestational age from EDD for long display
  * 
  * @param eddDateStr - Estimated Due Date as ISO string
+ * @param referenceDate - Optional date to calculate GA relative to (defaults to today)
  * @returns Formatted gestational age as "X Weeks Y Days" or empty string
  * 
  * @example
  * formatGestationalAgeFromEDDLong("2024-10-01") // "32 Weeks 5 Days"
  */
-export function formatGestationalAgeFromEDDLong(eddDateStr: string | null | undefined): string {
+export function formatGestationalAgeFromEDDLong(eddDateStr: string | null | undefined, referenceDate?: Date | string): string {
     if (!eddDateStr) return "";
 
     try {
         const eddDate = new Date(eddDateStr);
-        const today = new Date();
+        const today = referenceDate ? new Date(referenceDate) : new Date();
 
         // Calculate days until EDD
         const diffTime = eddDate.getTime() - today.getTime();

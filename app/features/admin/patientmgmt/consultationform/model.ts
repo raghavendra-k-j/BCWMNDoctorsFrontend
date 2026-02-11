@@ -123,6 +123,7 @@ export const ConsultationRecordSchema = z.object({
     planOfManagement: z.string().default("").nullable().transform(val => val ?? ""),
     doctorPrivateNotes: z.string().default("").nullable().transform(val => val ?? ""),
     followUpDate: z.string().default("").nullable().transform(val => val ?? ""),
+    status: z.string().optional().nullable().transform(val => val ?? ""), // Mapped from visitPatientStatus
     prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
 });
@@ -209,6 +210,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         doctorPrivateNotes: entity.doctorPrivateNotes,
         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
         followUpDate: entity.followUpDate || entity.followupDate || "",
+        status: entity.visitPatientStatus || "",
         prescriptions: apiResponse.prescriptions,
         investigations: apiResponse.investigations,
     };
@@ -256,6 +258,7 @@ export interface CreateConsultationRequest {
     planOfManagement: string;
     doctorPrivateNotes: string;
     followUpDate: string;
+    visitPatientStatus?: string;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];
 }

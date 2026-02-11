@@ -45,6 +45,10 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
 import { GynacService } from "../gynac/api/services/services";
+import {
+  calculateGestationalAge,
+  calculateGestationalAgeFromEDD
+} from "@/calculations/pregnancy";
 
 // ============ INTERFACES ============
 
@@ -464,6 +468,10 @@ export class ConsultationFormStore {
             scanEDD: data.scanEDD || null,
           };
           this.pregnancyLoadState = DataState.data(undefined);
+
+          if (this.isAddMode) {
+            this.prefillGestationalAgeInStatus();
+          }
         } else {
           this.pregnancyData = null;
           this.pregnancyLoadState = DataState.data(undefined);
@@ -772,7 +780,9 @@ export class ConsultationFormStore {
     this.mode = "add";
     this.editingConsultationId = null;
     this.resetForm();
+    this.resetForm();
     this.updateFollowUpDateValidator();
+    this.prefillGestationalAgeInStatus();
 
 
     if (this.currentPatientId) {
@@ -1005,6 +1015,31 @@ export class ConsultationFormStore {
   }
 
 
+
+  prefillGestationalAgeInStatus() {
+    if (!this.pregnancyData) return;
+
+    // Only if status is empty to avoid overwriting user edits
+    if (this.visitForm.status.value.trim() !== "") return;
+
+    const visitDate = this.visitForm.visitDate.value || new Date();
+    let ga = "";
+
+    const { scanEDD, eddDate, lmpDate } = this.pregnancyData;
+
+    if (scanEDD) {
+      ga = calculateGestationalAgeFromEDD(scanEDD, visitDate);
+    } else if (eddDate) {
+      ga = calculateGestationalAgeFromEDD(eddDate, visitDate);
+    } else if (lmpDate) {
+      ga = calculateGestationalAge(lmpDate, visitDate);
+    }
+
+    if (ga && ga !== "-" && ga !== "") {
+      this.visitForm.status.set(ga);
+    }
+  }
+
   // ============ API: ADD CONSULTATION (API 1) - FIXED ============
 
   private async addConsultationRecord(): Promise<boolean> {
@@ -1080,6 +1115,7 @@ export class ConsultationFormStore {
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
+      visitPatientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };
@@ -1199,6 +1235,7 @@ export class ConsultationFormStore {
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
+      visitPatientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };
