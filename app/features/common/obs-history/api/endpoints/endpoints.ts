@@ -25,3 +25,7 @@ export const createObstetricHistoryEndpoint = () =>
 // Update obstetric history
 export const updateObstetricHistoryEndpoint = (patientId: string, pregnancyNo: number) =>
     `/dev/api/patients/obstetrichistory/${patientId}/${pregnancyNo}/update`;
+
+// GET - Fetch conditions
+export const getConditionsEndpoint = (applicable: string, type: string) =>
+    `/dev/api/conditions/${applicable}/${type}`;

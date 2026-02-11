@@ -153,32 +153,98 @@ export class ObsSummaryStore {
     // Validate all summary fields
     validateSummaryFields(): boolean {
         let isValid = true;
+
         // Validate individual fields
         const fields = [
-            this.gravida,
-            this.para,
-            this.totalTermBirths,
-            this.totalPretermBirths,
-            this.totalAbortions,
-            this.totalLivingChildren,
-            this.totalMiscarriages,
-            this.totalEctopic,
+            { field: this.gravida, name: 'Gravida' },
+            { field: this.para, name: 'Para' },
+            { field: this.totalTermBirths, name: 'Term Births' },
+            { field: this.totalPretermBirths, name: 'Preterm Births' },
+            { field: this.totalAbortions, name: 'Abortions' },
+            { field: this.totalLivingChildren, name: 'Living Children' },
+            { field: this.totalMiscarriages, name: 'Miscarriages' },
+            { field: this.totalEctopic, name: 'Ectopic' },
         ];
-        for (const field of fields) {
+
+        for (const { field } of fields) {
             field.validate();
             if (field.error) {
                 isValid = false;
             }
         }
-        // Validate GTPAL consistency
-        // const consistencyError = this.validateGTPAL();
-        // if (consistencyError) {
-        //     toast.warning(this.t("validation.gtpal_warning", {
-        //         ns: obstetricHistoryNamespace,
-        //         message: consistencyError
-        //     }));
-        //     // Don't block save, just warn
-        // }
+
+        // Comprehensive validation: No individual field can exceed Gravida
+        if (isValid) {
+            const g = Number(this.gravida.value) || 0;
+
+            // Define fields to clear against Gravida
+            const obsFields = [
+                { value: Number(this.para.value) || 0, name: 'Para' },
+                { value: Number(this.totalTermBirths.value) || 0, name: 'Term Births' },
+                { value: Number(this.totalPretermBirths.value) || 0, name: 'Preterm Births' },
+                { value: Number(this.totalAbortions.value) || 0, name: 'Abortions' },
+                { value: Number(this.totalMiscarriages.value) || 0, name: 'Miscarriages' },
+                { value: Number(this.totalEctopic.value) || 0, name: 'Ectopic' }
+            ];
+
+            if (g > 0) {
+                const exceededFields = obsFields.filter(f => f.value > g);
+                if (exceededFields.length > 0) {
+                    isValid = false;
+                    const errorDetails = exceededFields
+                        .map(f => `${f.name} (${f.value})`)
+                        .join(', ');
+                    toast.error(
+                        `Invalid values: ${errorDetails} cannot exceed Gravida (${g})`,
+                        { duration: 5000 }
+                    );
+                }
+            }
+        }
+
+        // Critical validation: Living Children cannot exceed Gravida (Separate check)
+        if (isValid) {
+            const g = Number(this.gravida.value) || 0;
+            const l = Number(this.totalLivingChildren.value) || 0;
+            if (g > 0 && l > g) {
+                isValid = false;
+                toast.error(
+                    `Living Children (${l}) cannot exceed Gravida (${g})`,
+                    { duration: 5000 }
+                );
+            }
+        }
+
+        // Critical validation: Total outcomes cannot exceed Gravida
+        if (isValid) {
+            const g = Number(this.gravida.value) || 0;
+            const p = Number(this.para.value) || 0;
+            const a = Number(this.totalAbortions.value) || 0;
+            const m = Number(this.totalMiscarriages.value) || 0;
+            const e = Number(this.totalEctopic.value) || 0;
+
+            const totalOutcomes = p + a + m + e;
+
+            if (g > 0 && totalOutcomes > g) {
+                isValid = false;
+                toast.error(
+                    `Total outcomes (${totalOutcomes}) exceed Gravida (${g})`,
+                    { duration: 5000 }
+                );
+            }
+        }
+
+        // Validate GTPAL consistency (as warning, not blocking)
+        if (isValid) {
+            const consistencyError = this.validateGTPAL();
+            if (consistencyError) {
+                toast.warning(`GTPAL Warning: ${consistencyError}`, {
+                    duration: 6000,
+                });
+                // Don't block save, just warn
+            }
+        }
+
         return isValid;
     }
 
@@ -273,7 +339,7 @@ export class ObsSummaryStore {
         }
 
         if (!this.validateSummaryFields()) {
-            toast.error(this.t("validation.fix_errors", { ns: obstetricHistoryNamespace }));
+            // Validation errors are already shown in validateSummaryFields()
             return false;
         }
 
@@ -298,7 +364,8 @@ export class ObsSummaryStore {
             }
 
             if (!summaryResult.isData()) {
-                throw summaryResult.getError();
+                const error = summaryResult.getError();
+                throw error;
             }
 
             runInAction(() => {
@@ -309,12 +376,17 @@ export class ObsSummaryStore {
 
             toast.success(this.t("success.summary_saved", { ns: obstetricHistoryNamespace }));
             return true;
-        } catch (error) {
+        } catch (error: any) {
             logger.error(" Failed:", error);
             runInAction(() => {
                 this.submitState = DataState.error(toAppError(error));
             });
-            toast.error(this.t("errors.save_failed", { ns: obstetricHistoryNamespace }));
+
+            // Show detailed error message
+            const errorMessage = error?.message || error?.description || this.t("errors.save_failed", { ns: obstetricHistoryNamespace });
+            toast.error(`Failed to save: ${errorMessage}`, {
+                duration: 5000,
+            });
             return false;
         }
     }
