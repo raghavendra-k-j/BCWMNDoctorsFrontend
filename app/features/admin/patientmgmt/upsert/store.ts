@@ -6,7 +6,8 @@ import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
-import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelationships, getMaritalStatusOptions, getPatientDetailsById, getRegistrationModeOptions, getSalutationOptions, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
+import type { PatientSignupRes } from "@/domain/patientmgmt/models/patient-signup-models";
+import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelationships, getMaritalStatusOptions, getPatientDetailsById, getRegistrationModeOptions, getSalutationOptions, patientSignup, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
 import type { TranscribeResult } from "@/features/transcribe";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
@@ -31,7 +32,7 @@ export const usePatientUpsertStore = () => {
 export type PatientUpsertStoreProps = {
     patientId?: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
-    onSave?: (patientDetails: PatientDetails) => void;
+    onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void;
     sessionStore: SessionStore;
     t: TFunction;
     formAction?: "create" | "update" | "self-registration";
@@ -43,7 +44,7 @@ export class PatientUpsertStore {
     // Input Properties
     patientId: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
-    onSave?: (patientDetails: PatientDetails) => void
+    onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void
     formAction: "create" | "update" | "self-registration" = "create";
     sessionStore: SessionStore;
     t: TFunction;
@@ -277,9 +278,22 @@ export class PatientUpsertStore {
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
+
+            // Use different endpoint for self-registration
+            if (this.isSelfRegistration) {
+                const signupResponse = (await patientSignup(this.formStore.getUpsertRequest())).getOrThrow();
+                runInAction(() => {
+                    this.saveState = DataState.data(undefined);
+                });
+                // For self-registration, pass the entire signup response (includes token)
+                this.onSave?.(signupResponse);
+                toast.success(successMessage, { id: toastId! });
+                return signupResponse;
+            }
+
             const patientDetails = (await upsertPatient(this.formStore.getUpsertRequest(), this.patientId)).getOrThrow();
 
-            // If this is a new patient (create or self-registration) and we have a profile picture, upload it now
+            // If this is a new patient (create) and we have a profile picture, upload it now
             if (!this.isUpdate && this.profilePictureFile) {
                 try {
                     const updatedPatientDetails = (await uploadPatientProfilePicture({

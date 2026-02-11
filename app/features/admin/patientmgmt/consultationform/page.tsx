@@ -39,9 +39,11 @@ import VisitFormTab from "./visitform/page";
 import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
 import { TwoColumnScrollableLayout } from "./twocolumn";
-import { ConsultationRightPanel } from "./visitrightsidebar";
+import { ConsultationSidebar } from "./consultation-sidebar";
 import { PregnancyDataInline } from "./pregnancy-data-inline";
 import { useAppStore } from "@/features/app-shell/context";
+import VisitApptContextProvider from "../components/visit-appt/view";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -348,7 +350,13 @@ function PageInner() {
                 </div>
               ) : store.isFormOpen ? (
                 <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-                  <ConsultationFormContent />
+                  <VisitApptContextProvider
+                    patientId={store.currentPatientId || ""}
+                    visitInternalCategory={VisitInternalCategory.ANC_PNC}
+                    visitId={store.editingConsultationId || null}
+                  >
+                    <ConsultationFormContent />
+                  </VisitApptContextProvider>
                 </UnsavedChangesGuard>
               ) : (
                 <ConsultationTableContent
@@ -512,28 +520,28 @@ export const ConsultationFormContent = observer(function ConsultationFormContent
         {activeTab === "form" && (
           <TwoColumnScrollableLayout
             left={<VisitFormTab />}
-            right={<ConsultationRightPanel />}
+            right={<ConsultationSidebar />}
           />
         )}
 
         {activeTab === "TestsScansSection" && (
           <TwoColumnScrollableLayout
             left={<TestsScansSection />}
-            right={<ConsultationRightPanel />}
+            right={<ConsultationSidebar />}
           />
         )}
 
         {activeTab === "prescriptions" && (
           <TwoColumnScrollableLayout
             left={<PrescriptionSection />}
-            right={<ConsultationRightPanel />}
+            right={<ConsultationSidebar />}
           />
         )}
 
         {activeTab === "Nextappointment" && (
           <TwoColumnScrollableLayout
             left={<FollowUpSection />}
-            right={<ConsultationRightPanel />}
+            right={<ConsultationSidebar />}
           />
         )}
       </div>

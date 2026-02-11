@@ -1,5 +1,3 @@
-import i18n from "@/i18n/i18n";
-import { baseNamespace } from "@/i18n/namespaces";
 import { AppError } from "./app-error";
 
 export function toAppError(error: unknown): AppError {
@@ -9,8 +7,8 @@ export function toAppError(error: unknown): AppError {
 
 function createUnexpectedAppError(error: unknown): AppError {
     return new AppError({
-        message: i18n.t("errors.unexpected.title", { ns: baseNamespace }),
-        description: i18n.t("errors.unexpected.description", { ns: baseNamespace }),
+        message: "Something Went Wrong",
+        description: "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.",
         debugMessage: error instanceof Error ? error.message : String(error),
     });
 }

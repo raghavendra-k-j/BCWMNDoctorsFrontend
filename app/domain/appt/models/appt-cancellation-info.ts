@@ -6,7 +6,7 @@ import { ActorInfoSchema } from "@/domain/common/models/actor-info";
 import { z } from "zod";
 
 export const ApptCancellationInfoSchema = z.object({
-    cancellationReason: z.string(),
+    cancellationReason: z.string().nullable(),
     canceledAt: z.coerce.date(),
     isSystemInitiated: z.boolean(),
     cancelledBy: ActorInfoSchema.extend({

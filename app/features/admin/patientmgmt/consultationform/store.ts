@@ -118,6 +118,10 @@ export class ConsultationFormStore {
   } | null = null;
   pregnancyLoadState: DataState<void> = DataState.init();
 
+  // Previous Visit Data (for sidebar display)
+  previousVisitData: ConsultationRecord | null = null;
+  previousVisitLoadState: DataState<ConsultationRecord> = DataState.init();
+
 
   // Load States
   // Load States
@@ -298,6 +302,12 @@ export class ConsultationFormStore {
       this.visitNumberLoadState = DataState.data(undefined);
     });
     logger.info("Visit number loaded:", result.data);
+
+    // Load previous visit data for sidebar display
+    const currentVisitNumber = parseInt(result.data!);
+    if (currentVisitNumber > 1 && this.currentPatientId) {
+      this.loadPreviousVisitData(this.currentPatientId, currentVisitNumber);
+    }
   }
 
   // ============ API: FETCH APPOINTMENT ID (API 6) ============
@@ -396,6 +406,11 @@ export class ConsultationFormStore {
       this.populateForm(consultationData);
       this.loadState = DataState.data(undefined);
     });
+
+    // Load previous visit data for sidebar display
+    if (consultationData.visitId > 1) {
+      this.loadPreviousVisitData(patientId, consultationData.visitId);
+    }
   }
 
   // ============ API: LOAD ALL CONSULTATIONS (API 5) ============
@@ -484,6 +499,63 @@ export class ConsultationFormStore {
         this.pregnancyData = null;
       });
       logger.error("Error loading pregnancy data:", error);
+    }
+  }
+
+  /**
+   * Load previous visit data for sidebar display
+   * Uses the simpler endpoint: /dev/api/api/visit-history/{patientId}/{visitId}
+   */
+  async loadPreviousVisitData(patientId: string, currentVisitId: number): Promise<void> {
+    // Calculate previous visit number
+    const previousVisitNumber = currentVisitId - 1;
+
+    // Don't load if it's the first visit
+    if (previousVisitNumber < 1) {
+      runInAction(() => {
+        this.previousVisitData = null;
+        this.previousVisitLoadState = DataState.init();
+      });
+      return;
+    }
+
+    runInAction(() => {
+      this.previousVisitLoadState = DataState.loading();
+    });
+
+    try {
+      const result = await fetchConsultationByVisitId(patientId, previousVisitNumber);
+
+      if (result.isError()) {
+        runInAction(() => {
+          this.previousVisitLoadState = DataState.error(result.error);
+          this.previousVisitData = null;
+        });
+        logger.warn("Failed to load previous visit data:", result.error);
+        return;
+      }
+
+      if (!result.data) {
+        runInAction(() => {
+          this.previousVisitData = null;
+          this.previousVisitLoadState = DataState.init();
+        });
+        logger.warn("No previous visit data received");
+        return;
+      }
+
+      const visitData = result.data;
+      runInAction(() => {
+        this.previousVisitData = visitData;
+        this.previousVisitLoadState = DataState.data(visitData);
+      });
+      logger.info("Previous visit data loaded successfully", { visitId: visitData.visitId });
+    } catch (error) {
+      runInAction(() => {
+        this.previousVisitLoadState = DataState.error(toAppError(error));
+        this.previousVisitData = null;
+      });
+      logger.error("Error loading previous visit data:", error);
     }
   }
 

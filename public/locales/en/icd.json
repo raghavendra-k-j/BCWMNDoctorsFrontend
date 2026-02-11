@@ -1,0 +1,29 @@
+{
+    "selector": {
+        "placeholder": "Select a diagnosis...",
+        "searchPlaceholder": "Specify ICD code or diagnosis...",
+        "noResults": "No matching records found.",
+        "loading": "Searching database...",
+        "pageInfo": "Page {{current}} of {{total}}",
+        "rangeInfo": "{{start}} – {{end}} of {{total}}",
+        "emptyState": {
+            "title": "No diagnoses found",
+            "description": "We couldn't find any matching ICD codes.",
+            "tryAdvanced": "Try Partial Match Search",
+            "tryAdvancedDesc": "Search for codes containing your keywords anywhere",
+            "searchGoogle": "Search on Google",
+            "searchGoogleDesc": "Find the ICD-{{version}} code on Google"
+        }
+    },
+    "settings": {
+        "title": "Search Settings",
+        "back": "Back to results",
+        "searchMode": {
+            "label": "Search Mode",
+            "standard": "Standard Search",
+            "standardDesc": "Fast. Best for exact matches at the start of words.",
+            "advanced": "Advanced Search",
+            "advancedDesc": "Slower but finds partial matches anywhere in the text."
+        }
+    }
+}

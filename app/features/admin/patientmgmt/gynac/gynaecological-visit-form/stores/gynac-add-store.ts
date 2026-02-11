@@ -1,7 +1,5 @@
 
 import { AppError } from "@/core/error/app-error";
-import { toAppError } from "@/core/error/app-error-factory";
-import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
@@ -14,7 +12,6 @@ import type { InvestigationReq } from "../../api/models/investigation-req";
 import type { MedicalHistoryData } from "../../api/models/medical-history-data";
 import type { PrescriptionReq } from "../../api/models/prescription-req";
 import { GynacService } from "../../api/services/services";
-import { AppointmentDetailsStore } from "../../apptdetails/store";
 import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
 import { PrescriptionStore } from "../../presciption/prescription-store";
 import type { VisitItem } from "../../store";
@@ -25,6 +22,7 @@ import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
 import { logger } from "@/core/utils/logger";
 import type { ActiveMeetingStore } from "../../../components/active-meeting/store";
+import type { VisitApptStore } from "../../../components/visit-appt/store";
 
 export type { DiagnosisRow };
 
@@ -39,13 +37,13 @@ export class GynacAddStore {
   followUpStore: GynacFollowUpStore;
   dataLoader: GynacDataLoader;
   prescriptionStore: PrescriptionStore;
-  appointmentDetailsStore: AppointmentDetailsStore;
   branchStore: GynacBranchStore;
   //endregion
 
   //region State & Tracking
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
+  previousVisitLoadState: DataState<any> = DataState.init();
   editData: VisitItem | null = null;
   medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
   currentMedicationsList: PrescriptionReq[] = [];
@@ -58,16 +56,13 @@ export class GynacAddStore {
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
 
-  // Linked Appointment State
-  linkedApptDetails: ApptDetails | null = null;
-  linkedApptLoadState: DataState<void> = DataState.init();
-  isLinkedApptFromVisit: boolean = false; // True if appointment was already saved with visit (cannot unlink)
+  visitApptStore: VisitApptStore;
 
-  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore) {
+  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore, visitApptStore: VisitApptStore) {
     this.sessionStore = sessionStore;
+    this.visitApptStore = visitApptStore;
     this.activeMeetingStore = activeMeetingStore;
     this.prescriptionStore = new PrescriptionStore();
-    this.appointmentDetailsStore = new AppointmentDetailsStore();
     this.branchStore = new GynacBranchStore();
     this.diagnosisStore = new GynacDiagnosisStore();
     this.dataLoader = new GynacDataLoader(this);
@@ -77,6 +72,7 @@ export class GynacAddStore {
     makeObservable(this, {
       submitState: observable.ref,
       initDataLoadState: observable.ref,
+      previousVisitLoadState: observable.ref,
       editData: observable,
       medicalHistoryDataList: observable,
       currentVisitId: observable,
@@ -90,16 +86,6 @@ export class GynacAddStore {
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
-      // Linked appointment
-      linkedApptDetails: observable.ref,
-      linkedApptLoadState: observable.ref,
-      isLinkedApptFromVisit: observable,
-      linkedApptId: computed,
-      hasLinkedAppointment: computed,
-      canUnlinkAppointment: computed,
-      fetchCurrentMeetingAppt: action,
-      clearLinkedAppointment: action,
-      setLinkedAppointment: action,
     });
 
     this.setupChangeTracking();
@@ -242,96 +228,9 @@ export class GynacAddStore {
   //endregion
 
   //region Data Loading
-  async loadAppointmentDetails(patientId: string, isEdit: boolean = false) { await this.dataLoader.loadAppointmentDetails(patientId, isEdit); }
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
   async loadMenarcheHeight(patientId: string, visitId: number | string) { await this.dataLoader.loadMenarcheHeight(patientId, visitId); }
-  //endregion
-
-  //region Linked Appointment Management
-  get linkedApptId(): string | null {
-    return this.linkedApptDetails?.apptId ?? null;
-  }
-
-  get hasLinkedAppointment(): boolean {
-    return this.linkedApptDetails !== null;
-  }
-
-  /**
-   * Whether the linked appointment can be unlinked.
-   * Appointments already saved with the visit cannot be unlinked (only newly linked ones).
-   */
-  get canUnlinkAppointment(): boolean {
-    return this.hasLinkedAppointment && !this.isLinkedApptFromVisit;
-  }
-
-  /**
-   * Fetch current active meeting's appointment and link it to this visit.
-   * Used in both create (auto-fetch) and edit (manual link) modes.
-   */
-  async fetchCurrentMeetingAppt(): Promise<void> {
-    try {
-      runInAction(() => {
-        this.linkedApptLoadState = DataState.loading();
-      });
-
-      // Wait for active meeting store to be loaded
-      if (this.activeMeetingStore.dataState.isPending) {
-        await this.activeMeetingStore.loadActiveMeeting();
-      }
-
-      const apptDetails = this.activeMeetingStore.optNoVisitAppt;
-
-      if (apptDetails) {
-        runInAction(() => {
-          this.linkedApptDetails = apptDetails;
-          this.isLinkedApptFromVisit = false; // Newly linked, can be unlinked
-          this.linkedApptLoadState = DataState.data(undefined);
-        });
-        logger.debug("Linked appointment fetched", apptDetails.apptId);
-      } else {
-        runInAction(() => {
-          this.linkedApptLoadState = DataState.error(
-            new AppError({
-              message: "No active appointment found for this patient, or appointment already has a linked visit.",
-              description: null
-            })
-          );
-        });
-      }
-    } catch (e) {
-      logger.error("Failed to fetch current meeting appointment", e);
-      runInAction(() => {
-        this.linkedApptLoadState = DataState.error(toAppError(e));
-      });
-    }
-  }
-
-  /**
-   * Clear the linked appointment (allows user to unlink if it was a mistake)
-   * Only works for newly linked appointments, not ones saved with the visit.
-   */
-  clearLinkedAppointment(): void {
-    if (!this.canUnlinkAppointment) {
-      logger.warn("Cannot unlink appointment that was saved with visit");
-      return;
-    }
-    this.linkedApptDetails = null;
-    this.linkedApptLoadState = DataState.init();
-    logger.debug("Linked appointment cleared");
-  }
-
-  /**
-   * Set linked appointment directly (used when loading edit data that already has an appointment)
-   * @param appt - The appointment details
-   * @param fromVisit - If true, this appointment was loaded from existing visit data and cannot be unlinked
-   */
-  setLinkedAppointment(appt: ApptDetails, fromVisit: boolean = false): void {
-    this.linkedApptDetails = appt;
-    this.isLinkedApptFromVisit = fromVisit;
-    this.linkedApptLoadState = DataState.data(undefined);
-    logger.debug("Linked appointment set", appt.apptId, "fromVisit:", fromVisit);
-  }
   //endregion
 
   //region Sub-store delegates (Additions)

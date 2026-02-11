@@ -30,6 +30,7 @@ import { emailFormatter, personNameFormatter } from "@/ui/input-formatters/ident
 import { getCookieValue, parseCookies } from "@/core/utils/cookies";
 import { Input } from "@/ui/components/input/input";
 import { KeyRound, Check, X } from "lucide-react";
+import { IcdCodeSelector } from "@/features/common/icd-codes-selector";
 
 //region Cookie Name
 const API_KEY_COOKIE = "gemini_api_key";
@@ -201,7 +202,6 @@ function ApiKeySettingsSection() {
 //region Contact Form Section
 function ContactFormSection() {
     const store = useDemoFormStore();
-
     return (
         <FormCardSection>
             <FormSectionHeader>
@@ -209,6 +209,9 @@ function ContactFormSection() {
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+                    <IcdCodeSelector
+                        
+                    />
                     <TextFormField
                         id="input-name"
                         label="Name"

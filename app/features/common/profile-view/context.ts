@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { DataState } from "@/ui/utils/data-state";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
+import type { TFunction } from "i18next";
 
 import { ProfileViewMode } from "./types";
 
@@ -13,6 +14,8 @@ export interface IPatientDetailsStore {
     canEdit: boolean;
     canView: boolean;
     profileViewMode: ProfileViewMode;
+    t: TFunction;
+    hasActivePregnancy: boolean;
     enterEditMode: () => void;
     enterViewMode: () => void;
     updatePatientDetails: (details: PatientDetails) => void;

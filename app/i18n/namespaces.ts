@@ -35,3 +35,4 @@ export const personalHistoryNamespace = "personal-history";
 export const drugAllergiesNamespace = "drug-allergies";
 export const visitHistoryNamespace = "visithistory";
 export const facilityAvailabilityNamespace = "facility-availability";
+export const icdNamespace = "icd";

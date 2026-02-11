@@ -1,8 +1,6 @@
-import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { AlertCircle, ChevronDown, Copy } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { isRouteErrorResponse, Link } from "react-router";
 
 interface ErrorBoundaryProps {
@@ -206,12 +204,15 @@ export function ErrorBoundary({
  * The main entry point for catching route errors, integrating translation logic with the ErrorBoundary.
  * It interprets the error type (404, 403, 500) and supplies the appropriate localized strings.
  */
+/* 
+"unexpected": {
+            "title": "Something Went Wrong",
+            "description": "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists."
+        },
+*/
 export function AppErrorBoundary({ error }: { error: unknown }) {
-    const { t } = useTranslation(baseNamespace);
-
-    // Parse or interpret error here
-    let title = t("errors.unexpected.title");
-    let userMessage = t("errors.unexpected.description");
+    let title = "Something Went Wrong";
+    let userMessage = "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.";
     let technicalMessage = "";
     let statusCode: number | null = null;
     let stack: string | undefined;
@@ -222,23 +223,23 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
             case 404:
                 // Check for facility not configured based on the response data text
                 if (typeof error.data === "string" && error.data.includes("Facility not configured")) {
-                    title = t("errors.facilityNotFound.title");
-                    userMessage = t("errors.facilityNotFound.description");
+                    title = "Facility not configured";
+                    userMessage = "Facility not configured";
                     technicalMessage = "404 - Facility Not Configured";
                 } else {
-                    title = t("errors.pageNotFound.title");
-                    userMessage = t("errors.pageNotFound.description");
+                    title = "Page not found";
+                    userMessage = "Page not found";
                     technicalMessage = "404 - Page Not Found";
                 }
                 break;
             case 403:
-                title = t("errors.forbidden.title");
-                userMessage = t("errors.forbidden.description");
+                title = "Forbidden";
+                userMessage = "Forbidden";
                 technicalMessage = "403 - Forbidden";
                 break;
             case 500:
-                title = t("errors.serverError.title");
-                userMessage = t("errors.serverError.description");
+                title = "Server problem";
+                userMessage = "Server problem";
                 technicalMessage = "500 - Internal Server Error";
                 break;
             default:

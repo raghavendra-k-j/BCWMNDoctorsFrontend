@@ -205,6 +205,28 @@
   --dropdown-item-focus-bg: var(--color-neutral-100);
   --dropdown-separator-margin: 4px;
 
-  /* Skeleton */
-  --skeleton-bg: var(--color-neutral-200);
+  --popover-border-radius: 8px;
+  --popover-border-color: var(--color-gray-300);
+  --popover-shadow: var(--shadow-lg);
+
+
+  --table-footer-bg: var(--color-neutral-50);
+  --table-border-color: var(--color-gray-200);
+  --table-row-hover-bg: var(--color-neutral-50);
+  --table-row-selected-bg: var(--color-primary-50);
+  --table-header-bg: var(--color-neutral-100);
+  --table-header-text-default: var(--color-text-default);
+
+  /* Data Table specific */
+  --data-table-max-height: calc(100vh - 300px);
+  --data-table-header-sticky-bg: var(--color-neutral-200);
+
+
+  --panel-card-radius: 8px;
+  
+  /* Sheet */
+  --sheet-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+  --sheet-radius: 1rem;
+
+
 }

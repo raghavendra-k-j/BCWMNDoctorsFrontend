@@ -1,195 +1,368 @@
-import React from "react";
-import { cn } from "@/ui/utils/cn";
-import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { PanelLeftClose, PanelLeftOpen, ChevronsUpDown, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/components/button";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
+import { cn } from "@/ui/utils/cn";
 import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger
-} from "@/ui/components/accordion/accordion";
+    ChevronDown,
+    ChevronsUpDown,
+    PanelLeftClose,
+    PanelLeftOpen
+} from "lucide-react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
-interface VISSidebarProps {
-    children: React.ReactNode;
-    className?: string;
-    height?: string;
-    isCollapsed?: boolean;
-    onToggle?: (collapsed: boolean) => void;
-    collapsedContent?: React.ReactNode;
-}
+//#region Expand Collapse Context
 
+type ExpandCollapseSetter = (expanded: boolean) => void;
+
+type VISSecondaryExpandContextType = {
+    registerSection: (setter: ExpandCollapseSetter) => void;
+    unregisterSection: (setter: ExpandCollapseSetter) => void;
+    expandAll: () => void;
+    collapseAll: () => void;
+};
+
+const VISSecondaryExpandContext = createContext<VISSecondaryExpandContextType | null>(null);
+
+export const useVISSecondaryExpand = () => {
+    const context = useContext(VISSecondaryExpandContext);
+    if (!context) {
+        return null;
+    }
+    return context;
+};
+
+//#endregion
+
+/**
+ * A collapsable sidebar component for patient visit information.
+ * Supports expanded and collapsed states.
+ */
 export function VISSidebar({
     children,
     className,
-    height = "h-full",
-    isCollapsed = false,
-    onToggle,
-    collapsedContent
-}: VISSidebarProps) {
-    const handleToggle = () => {
-        onToggle?.(!isCollapsed);
-    };
+    defaultCollapsed = false
+}: {
+    children: React.ReactNode;
+    className?: string;
+    defaultCollapsed?: boolean;
+}) {
+    const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
 
     return (
-        <div
-            className={cn(
-                "flex flex-col border border-gray-200 bg-surface rounded-lg overflow-hidden transition-all duration-300 shadow-sm",
-                isCollapsed ? "w-12" : "w-80",
-                height,
-                className
-            )}
-        >
+        <div className={cn(
+            "flex flex-col border border-default bg-surface rounded-(--card-radius) overflow-hidden transition-all duration-300 shadow-sm h-full",
+            isCollapsed ? "w-12" : "w-80",
+            className
+        )}>
             <div className={cn(
-                "flex items-center border-b border-gray-200 bg-gray-50/70 shrink-0",
-                isCollapsed ? "justify-center py-3" : "justify-end px-4 py-3"
+                "flex items-center border-b border-default shrink-0 py-1.5",
+                isCollapsed ? "justify-center" : "justify-end px-4"
             )}>
                 <TooltipView
-                    content={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                    contentProps={{ side: "right" }}
                     trigger={
                         <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={handleToggle}
-                            className="p-1 h-auto hover:bg-gray-100"
+                            className="text-tertiary"
+                            onClick={() => setIsCollapsed(!isCollapsed)}
                         >
-                            {isCollapsed ? (
-                                <PanelLeftOpen className="h-4 w-4 text-gray-600" />
-                            ) : (
-                                <PanelLeftClose className="h-4 w-4 text-gray-600" />
-                            )}
+                            {isCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
                         </Button>
                     }
+                    content={isCollapsed ? "Open sidebar" : "Close sidebar"}
                 />
             </div>
 
-            <AdminContainer className="flex-1">
-                {isCollapsed ? collapsedContent : children}
-            </AdminContainer>
+            <div className="flex-1 overflow-hidden relative">
+                <div className={cn(
+                    "absolute inset-0 flex flex-col items-center pt-10 transition-opacity duration-300",
+                    isCollapsed ? "opacity-100 delay-100" : "opacity-0 pointer-events-none"
+                )}>
+                    <span className="[writing-mode:vertical-rl] rotate-180 font-bold tracking-[0.25em] text-[10px] uppercase text-tertiary select-none whitespace-nowrap">
+                        Visit Summary & Linked Appointment
+                    </span>
+                </div>
+
+                <div className={cn(
+                    "absolute top-0 bottom-0 left-0 w-80 overflow-y-auto overflow-x-hidden transition-opacity duration-300",
+                    isCollapsed ? "opacity-0 pointer-events-none" : "opacity-100"
+                )}>
+                    {children}
+                </div>
+            </div>
         </div>
     );
 }
 
-interface VISBlockProps {
-    value: string;
+/**
+ * A primary section within the sidebar using a simplified toggle mechanism.
+ * Features a bold uppercase title and an optional header action button.
+ */
+export function VISPrimarySection({
+    title,
+    children,
+    className,
+    defaultOpen = false,
+    headerAction,
+    icon: Icon,
+    headerBg = "bg-neutral-50",
+    headerFg = "text-default",
+    headerIconBg,
+    borderLeft = "border-primary-300",
+    secondaryAction,
+    expandCollapseAll = false
+}: {
     title: string;
     children: React.ReactNode;
-    headerAction?: React.ReactNode;
     className?: string;
     defaultOpen?: boolean;
+    headerAction?: React.ReactNode;
+    icon?: React.ComponentType<{ className?: string }>;
+    headerBg?: string;
+    headerFg?: string;
+    headerIconBg?: string;
+    borderLeft?: string;
+    secondaryAction?: React.ReactNode;
+    expandCollapseAll?: boolean;
+}) {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+    const [isAllExpanded, setIsAllExpanded] = useState(true);
+    const sectionSettersRef = useRef<Set<ExpandCollapseSetter>>(new Set());
+
+    const registerSection = useCallback((setter: ExpandCollapseSetter) => {
+        sectionSettersRef.current.add(setter);
+    }, []);
+
+    const unregisterSection = useCallback((setter: ExpandCollapseSetter) => {
+        sectionSettersRef.current.delete(setter);
+    }, []);
+
+    const expandAll = useCallback(() => {
+        setIsAllExpanded(true);
+        sectionSettersRef.current.forEach(setter => setter(true));
+    }, []);
+
+    const collapseAll = useCallback(() => {
+        setIsAllExpanded(false);
+        sectionSettersRef.current.forEach(setter => setter(false));
+    }, []);
+
+    const toggleAll = () => {
+        if (isAllExpanded) {
+            collapseAll();
+        } else {
+            expandAll();
+        }
+    };
+
+    const contextValue: VISSecondaryExpandContextType = {
+        registerSection,
+        unregisterSection,
+        expandAll,
+        collapseAll
+    };
+
+    return (
+        <div className="border-b border-primary-50/50 last:border-0">
+            <VISSecondaryExpandContext.Provider value={expandCollapseAll ? contextValue : null}>
+                <div
+                    className={cn(
+                        "w-full flex items-center justify-between pr-3 pl-3 py-2 group transition-colors select-none cursor-pointer",
+                        headerBg,
+                        "hover:opacity-90",
+                        "shadow-sm",
+                        "border-l-5",
+                        headerFg,
+                        borderLeft,
+                        className
+                    )}
+                    onClick={() => setIsOpen(!isOpen)}
+                >
+                    <span className="text-xs font-bold tracking-wide flex-1 mr-2 flex items-center gap-2">
+                        {Icon && (
+                            <span className={cn("rounded-md p-1", headerIconBg)}>
+                                <Icon className="size-4" />
+                            </span>
+                        )}
+                        {title}
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                        {headerAction && isOpen && (
+                            <div onClick={(e) => e.stopPropagation()}>
+                                {headerAction}
+                            </div>
+                        )}
+                        {expandCollapseAll && isOpen && (
+                            <TooltipView
+                                trigger={
+                                    <div onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleAll();
+                                    }} className="cursor-pointer">
+                                        {isAllExpanded ? (
+                                            <ChevronsUpDown className="size-4 opacity-60" />
+                                        ) : (
+                                            <ChevronsUpDown className="size-4 opacity-100" />
+                                        )}
+                                    </div>
+                                }
+                                content={isAllExpanded ? "Collapse all sections" : "Expand all sections"}
+                            />
+                        )}
+                        {secondaryAction && (
+                            <div onClick={(e) => e.stopPropagation()}>
+                                {secondaryAction}
+                            </div>
+                        )}
+                        <TooltipView
+                            trigger={<ChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} />}
+                            content={isOpen ? "Collapse section" : "Expand section"}
+                        />
+                    </div>
+                </div>
+
+                <div className={cn(
+                    "grid transition-all duration-300 ease-in-out",
+                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                )}>
+                    <div className="overflow-hidden">
+                        {children}
+                    </div>
+                </div>
+            </VISSecondaryExpandContext.Provider>
+        </div>
+    );
 }
 
-export function VISBlock({ value, title, children, headerAction, className, defaultOpen = true }: VISBlockProps) {
+/**
+ * A secondary subsection tailored for displaying specific data categories.
+ * Features a streamlined header and a subtle hover effect.
+ */
+export function VISSecondarySection({
+    title,
+    children,
+    className,
+    defaultOpen = false,
+    icon: Icon,
+    headerBg = "bg-neutral-50/50",
+    headerFg = "text-secondary",
+    borderLeft = "border-primary",
+}: {
+    title: string;
+    children: React.ReactNode;
+    className?: string;
+    defaultOpen?: boolean;
+    icon?: React.ComponentType<{ className?: string }>;
+    headerBg?: string;
+    headerFg?: string;
+    borderLeft?: string;
+}) {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+    const expandContext = useVISSecondaryExpand();
+
+    useEffect(() => {
+        if (expandContext) {
+            expandContext.registerSection(setIsOpen);
+            return () => {
+                expandContext.unregisterSection(setIsOpen);
+            };
+        }
+    }, [expandContext]);
+
+    const handleClick = () => {
+        setIsOpen(!isOpen);
+    };
+
     return (
-        <AccordionItem value={value} className={cn("border-t border-gray-200 first:border-t-0", className)}>
-            <AccordionTrigger
+        <div className={cn("border-b border-default last:border-0 shadow-xs")}>
+            <button
+                type="button"
+                onClick={handleClick}
                 className={cn(
-                    "py-2.5 px-4 hover:no-underline transition-all cursor-pointer",
-                    "[&>div]:bg-transparent [&>div]:p-0 [&>div]:w-auto [&>div]:h-auto",
-                    "bg-neutral-100 hover:bg-neutral-200/70"
+                    "w-full flex items-center justify-between pl-4 pr-4 py-3 text-left group transition-colors select-none cursor-pointer",
+                    headerBg,
+                    headerFg,
+                    "border-l-3",
+                    borderLeft,
+                    className,
                 )}
             >
-                <span className="flex-1 text-left text-xs font-bold uppercase text-neutral-700 tracking-wide">
+                <span className="text-xs font-bold tracking-wide flex items-center gap-2">
+                    {Icon && <Icon className="size-4" />}
                     {title}
                 </span>
-                {headerAction && (
-                    <div className="mr-1" onClick={(e) => e.stopPropagation()}>
-                        {headerAction}
-                    </div>
-                )}
-            </AccordionTrigger>
-            <AccordionContent className="pt-0 pb-0 animate-in fade-in duration-300">
-                {children}
-            </AccordionContent>
-        </AccordionItem>
+                <ChevronDown className={cn("size-4 opacity-60 transition-transform duration-200", isOpen && "rotate-180")} strokeWidth={2.5} />
+            </button>
+            <div className={cn(
+                "grid transition-all duration-200 ease-in-out bg-surface",
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+            )}>
+                <div className="overflow-hidden pl-5 pr-4">
+                    {children}
+                </div>
+            </div>
+        </div>
     );
 }
 
-interface VISBlockAccordionProps {
-    children: React.ReactNode;
-    defaultValue?: string[];
-    value?: string[];
-    onValueChange?: (value: string[]) => void;
-    className?: string;
-}
-
-export function VISBlockAccordion({
-    children,
-    defaultValue,
-    value,
-    onValueChange,
-    className
-}: VISBlockAccordionProps) {
-    return (
-        <Accordion
-            type="multiple"
-            defaultValue={defaultValue}
-            value={value}
-            onValueChange={onValueChange}
-            className={cn("w-full", className)}
-        >
-            {children}
-        </Accordion>
-    );
-}
-
-interface VISExpandAllButtonProps {
-    onClick: () => void;
+/**
+ * A utility button to expand or collapse all sidebar sections.
+ * Provides a single interaction point to toggle the state of all sections.
+ */
+export function VISExpandCollapseButton({
+    isExpanded,
+    onClick
+}: {
     isExpanded: boolean;
-}
-
-export function VISExpandAllButton({ onClick, isExpanded }: VISExpandAllButtonProps) {
+    onClick: () => void;
+}) {
     return (
-        <TooltipView
-            content={isExpanded ? "Collapse All Sections" : "Expand All Sections"}
-            contentProps={{ side: "top" }}
-            trigger={
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={onClick}
-                    className="h-5 w-5 p-0 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-                >
-                    <ChevronsUpDown className="h-3.5 w-3.5" />
-                </Button>
-            }
-        />
+        <button
+            onClick={onClick}
+            className="p-1 hover:bg-black/10 rounded transition-colors"
+            type="button"
+        >
+            <ChevronsUpDown className={cn("size-3.5 opacity-60", isExpanded && "text-black opacity-100")} strokeWidth={2.5} />
+        </button>
     );
 }
 
-interface VISCollapsedIconsProps {
-    icons: Array<{
-        icon: React.ReactNode;
-        title: string;
-        onClick?: () => void;
-    }>;
+/**
+ * A standard key-value display component.
+ * Renders a small secondary label above a primary data value.
+ */
+export function VISDataItem({ label, value, className }: {
+    label: string;
+    value: React.ReactNode;
+    className?: string;
+}) {
+    return (
+        <div className={cn("flex flex-col gap-0.5", className)}>
+            <span className="text-xs text-secondary">{label}</span>
+            <span className="text-sm font-medium text-default">
+                {value ?? "-"}
+            </span>
+        </div>
+    );
 }
 
-export function VISCollapsedIcons({ icons }: VISCollapsedIconsProps) {
+/**
+ * A styled component for displaying comments or notes.
+ * Renders text in a distinct italicized block with a left border.
+ */
+export function VISComment({ text, className }: {
+    text: string;
+    className?: string;
+}) {
+    if (!text) return null;
+
     return (
-        <div className="flex-1 flex flex-col items-center py-4 gap-4">
-            {icons.map((item, index) => (
-                <TooltipView
-                    key={index}
-                    content={item.title}
-                    contentProps={{ side: "right" }}
-                    trigger={
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="p-2 h-auto hover:bg-gray-100"
-                            onClick={item.onClick}
-                        >
-                            {item.icon}
-                        </Button>
-                    }
-                />
-            ))}
+        <div className={cn(
+            "rounded-md p-2 border-l-2 text-sm italic bg-neutral-50 border-default text-default",
+            className
+        )}>
+            {text}
         </div>
     );
 }

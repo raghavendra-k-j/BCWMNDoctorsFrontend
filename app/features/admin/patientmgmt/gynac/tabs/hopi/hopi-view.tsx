@@ -16,7 +16,7 @@ export function HOPiFormView() {
                 </AdminScrollableContainer>
                 {/* Right Sidebar */}
                 <div className="h-full flex-shrink-0 overflow-hidden">
-                    <VisitInfoSidebar store={usegyaneStore()} />
+                    <VisitInfoSidebar />
                 </div>
             </div>
         </AdminFixedContainer>

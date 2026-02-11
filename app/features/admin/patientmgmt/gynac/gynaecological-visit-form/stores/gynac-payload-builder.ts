@@ -55,7 +55,6 @@ export class GynacPayloadBuilder {
             facilityId: null,
             branchId: branchId,
             patientId: this.store.currentPatientId,
-            appointmentId: null,
             consultationMode: this.store.consultationMode.value,
             seenBy: this.store.sessionStore.adminUser?.userId ? parseInt(this.store.sessionStore.adminUser.userId) : null,
             visitId: this.store.currentVisitId || null,

@@ -12,6 +12,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
+import type { MeetingParticipant } from "@/domain/appt/models/appt-meeting-details";
 
 //#region Context and Hooks
 export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
@@ -202,12 +203,13 @@ export class ApptDetailsStore {
     joinMeetingInApp() {
         if (!this.inAppMeetingStore) return;
         const meetingDetails = this.apptDetails.meetingDetails;
-        const participant = meetingDetails?.participants?.[0];
-        if (!meetingDetails || !participant) return;
+        if(!meetingDetails) return;
+        const participant = meetingDetails?.participants?.find(p => p.userType !== null && p.userType.isStaff);
+        if (!participant) return;
         this.inAppMeetingStore.joinMeeting({
             meetingLink: meetingDetails.apptMeetingId,
             participantId: participant.meetingParticipantId,
-            password: participant.password ?? ''
+            password: participant.password!
         });
     }
 

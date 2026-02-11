@@ -32,7 +32,7 @@ const patientHomeRoutes = [
 
 // Patient appointment routes
 const patientApptRoutes = [
-  route("appointments", "./features/patient/appointments/page.tsx"),
+  route("appointments", "./features/patient/appointments/list/page.tsx"),
   route(
     "appointments/:apptId",
     "./features/common/apptmgmt/details/pages/patient-details-page.tsx",
@@ -296,6 +296,7 @@ export default [
 
     // Independent Web App Routes
     route("meeting/:meetingLink", "./features/meeting/page.tsx"),
+    route("testing-popover-demo", "./features/testing/popover/popover-demo.tsx"),
     route(
       "pay/appointments/:appointmentId",
       "./features/common/apptmgmt/pg/page.tsx",

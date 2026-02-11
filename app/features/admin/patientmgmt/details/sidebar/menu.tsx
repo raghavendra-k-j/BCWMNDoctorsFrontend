@@ -18,7 +18,7 @@ import {
     ChevronRight,
     ClipboardList,
     FileText,
-    FolderHeart,
+    Folder,
     History,
     LayoutDashboard,
     Plus,
@@ -86,6 +86,17 @@ export function PatientMenu() {
                             iconBg="bg-blue-50"
                         />
 
+                        {canViewPatientReport(sessionRole) && (
+                            <MenuItem
+                                icon={Folder}
+                                label={t("patientDetailsMenu.medicalRecord")}
+                                to={patientDetailsTabRoute(adminPatientLabRecordsRoute, patientId)}
+                                isActive={isActive(adminPatientLabRecordsRoute)}
+                                iconColor="text-rose-600"
+                                iconBg="bg-rose-50"
+                            />
+                        )}
+
                         {!hasActivePregnancy && canCreatePregnancy(sessionRole) && (
                             <MenuItem
                                 icon={Plus}
@@ -148,17 +159,6 @@ export function PatientMenu() {
                                                 label={t("patientDetailsMenu.medicalHistory")}
                                                 to={patientDetailsTabRoute(adminPatientDetailsMedicalHistoryRoute, patientId)}
                                                 isActive={isActive(adminPatientDetailsMedicalHistoryRoute)}
-                                                iconColor="text-orange-600"
-                                                iconBg="bg-orange-50"
-                                            />
-                                        )}
-
-                                        {canViewPatientReport(sessionRole) && (
-                                            <MenuItem
-                                                icon={FolderHeart}
-                                                label={t("patientDetailsMenu.medicalRecord")}
-                                                to={patientDetailsTabRoute(adminPatientLabRecordsRoute, patientId)}
-                                                isActive={isActive(adminPatientLabRecordsRoute)}
                                                 iconColor="text-orange-600"
                                                 iconBg="bg-orange-50"
                                             />
