@@ -36,9 +36,9 @@ export function PatientTableView() {
                 sticky: 'left',
             },
             {
-                id: "hospitalNo",
-                headerRenderFn: () => t('patients_list_column_hospital_no', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.hospitalNo,
+                id: "patientId",
+                headerRenderFn: () => t('patients_list_column_patient_id', { ns: patientManagementNamespace }),
+                cellRenderFn: (patient) => patient.patientId,
                 width: { kind: 'flex', min: 160 },
             },
             {
