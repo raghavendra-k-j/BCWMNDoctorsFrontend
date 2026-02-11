@@ -321,9 +321,13 @@ export class CurrentPregnancyStore {
                     this.scanEddDate.value = this.parseDate(data.scanEDD);
                     this.pregnancyEndDate.value = this.parseDate(data.endDate);
                     this.pregnancyOutcome.set(data.outCome || null);
-                    this.gestationalAge.set(""); // Will be updated by reaction to lmpChange or explicitly here
-                    // Trigger calc if needed
-                    this.recalculateGestationalAge();
+                    this.gestationalAge.set(data.gestationAge || "");
+                    // Trigger calc if needed - checking if we should recalculate or respect backend value?
+                    // Usually we recalculate based on dates if available, but let's respect backend first, 
+                    // then if dates change, reactions will update it.
+                    if (!data.gestationAge) {
+                        this.recalculateGestationalAge();
+                    }
                     this.modeOfConception.set(data.conceptionMode || null);
 
                     logger.info(" Field values set:", {
@@ -443,6 +447,7 @@ export class CurrentPregnancyStore {
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
                 conceptionMode: this.modeOfConception.value || null,
+                gestationAge: this.gestationalAge.value || null,
             };
 
             const result = await createPregnancy(payload);
@@ -468,6 +473,7 @@ export class CurrentPregnancyStore {
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || null;
                 this.modeOfConception.value = savedData.conceptionMode || null;
+                this.gestationalAge.value = savedData.gestationAge || "";
 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save
@@ -513,6 +519,7 @@ export class CurrentPregnancyStore {
                 endDate: this.formatDateForAPI(this.pregnancyEndDate.value),
                 outCome: this.pregnancyOutcome.value || null,
                 conceptionMode: this.modeOfConception.value || null,
+                gestationAge: this.gestationalAge.value || null,
             };
 
             const result = await updatePregnancy(
@@ -541,6 +548,7 @@ export class CurrentPregnancyStore {
                 this.pregnancyEndDate.value = this.parseDate(savedData.endDate);
                 this.pregnancyOutcome.value = savedData.outCome || null;
                 this.modeOfConception.value = savedData.conceptionMode || null;
+                this.gestationalAge.value = savedData.gestationAge || "";
 
                 this.mode = "view";
                 this.captureInitialValues(); // Capture after successful save

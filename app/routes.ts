@@ -62,6 +62,10 @@ const patientRecordsRoutes = [
     "patient-obstetric-history",
     "./features/patient/obs-history/page.tsx",
   ),
+  route(
+    "current-pregnancy",
+    "./features/patient/currentpregnancy/page.tsx",
+  ),
 ];
 
 // Patient misc routes
@@ -234,18 +238,18 @@ const adminFacilityRoutes = [
   route("facilities", "./features/admin/facilitymgmt/list/page.tsx", { id: "facility-list" }),
   route("facilities/new", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-new" }),
   route("facilities/:facilityId/edit", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-edit" }),
-  route("facility-unavailability","./features/admin/facility-unavailability/page.tsx"),
+  route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
 ];
 
 //#region Admin Branch Management Routes
 // Code Review: COMPLETED
 const adminBranchRoutes = [
-    route("facilities/:facilityId/branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-id-branches-list" }),
-    route("facilities/:facilityId/branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-new" }),
-    route("facilities/:facilityId/branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-edit" }),
-    route("branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-branches-list" }),
-    route("branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-new" }),
-    route("branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-edit" }),
+  route("facilities/:facilityId/branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-id-branches-list" }),
+  route("facilities/:facilityId/branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-new" }),
+  route("facilities/:facilityId/branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-edit" }),
+  route("branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-branches-list" }),
+  route("branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-new" }),
+  route("branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-edit" }),
 ]
 //#endregion
 

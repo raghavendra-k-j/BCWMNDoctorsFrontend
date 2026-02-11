@@ -41,6 +41,7 @@ import FollowUpSection from "./nextappointment/page";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import { ConsultationSidebar } from "./consultation-sidebar";
 import { PregnancyDataInline } from "./pregnancy-data-inline";
+import { useAppStore } from "@/features/app-shell/context";
 import VisitApptContextProvider from "../components/visit-appt/view";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 // Helper functions to build routes
@@ -58,9 +59,10 @@ export default function ConsultationFormPage() {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
+  const appStore = useAppStore();
 
   if (!storeRef.current) {
-    storeRef.current = new ConsultationFormStore(sessionStore);
+    storeRef.current = new ConsultationFormStore(sessionStore, appStore);
   }
 
   useEffect(() => {

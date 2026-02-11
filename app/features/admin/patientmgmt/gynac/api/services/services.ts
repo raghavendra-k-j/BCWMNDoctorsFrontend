@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint } from "../endpoints/gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -18,6 +18,8 @@ import {
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
     VisitItemSchema,
+    MenarcheHeightResponseSchema,
+    type MenarcheHeightResponse,
 } from "../model-schema";
 import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../models/active-diagnosis-schema";
 
@@ -150,6 +152,23 @@ export class GynacService {
             const activeDiagnosis = ActiveDiagnosisResponseSchema.parse(response.data);
 
             return ResEither.data(activeDiagnosis);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
+    static async getMenarcheHeight(
+        patientId: string,
+        visitId: number | string
+    ): Promise<ResEither<AppError, MenarcheHeightResponse>> {
+        try {
+            const url = getMenarcheHeightEndpoint(patientId, visitId);
+            const response = await api.client.get(url);
+
+            // Validate and parse the response
+            const menarcheHeightData = MenarcheHeightResponseSchema.parse(response.data);
+
+            return ResEither.data(menarcheHeightData);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
         }

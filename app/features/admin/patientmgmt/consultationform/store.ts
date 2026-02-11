@@ -1,7 +1,8 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
-import { makeAutoObservable, reaction, observable, action } from "mobx";
+import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
+import type { AppStore } from "@/features/app-shell/store";
 import { composeRules } from "@/core/validation/validator";
 import { toast } from "sonner";
 import {
@@ -44,6 +45,10 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
 import { GynacService } from "../gynac/api/services/services";
+import {
+  calculateGestationalAge,
+  calculateGestationalAgeFromEDD
+} from "@/calculations/pregnancy";
 
 // ============ INTERFACES ============
 
@@ -68,6 +73,7 @@ export type { ConsultationRecord, PrescriptionData, AppointmentDetails, Investig
 export class ConsultationFormStore {
   form = new FieldsController();
   sessionStore: SessionStore;
+  appStore: AppStore;
 
   // Form Fields
   // Sub-stores
@@ -218,8 +224,9 @@ export class ConsultationFormStore {
     return this.filteredConsultations.length;
   }
 
-  constructor(sessionStore: SessionStore) {
+  constructor(sessionStore: SessionStore, appStore: AppStore) {
     this.sessionStore = sessionStore;
+    this.appStore = appStore;
     makeAutoObservable(this, {
       loadState: observable.ref,
       visitNumberLoadState: observable.ref,
@@ -408,13 +415,13 @@ export class ConsultationFormStore {
 
   // ============ API: LOAD ALL CONSULTATIONS (API 5) ============
 
-  async loadConsultations(patientId: string): Promise<void> {
+  async loadConsultations(patientId: string, visitType: string = "Anc"): Promise<void> {
     this.currentPatientId = patientId;
     runInAction(() => {
       this.loadState = DataState.loading();
     });
 
-    const result = await fetchAllConsultations(patientId);
+    const result = await fetchAllConsultations(patientId, visitType);
 
     if (result.isError()) {
       const appError = toAppError(result.error);
@@ -476,6 +483,10 @@ export class ConsultationFormStore {
             scanEDD: data.scanEDD || null,
           };
           this.pregnancyLoadState = DataState.data(undefined);
+
+          if (this.isAddMode) {
+            this.prefillGestationalAgeInStatus();
+          }
         } else {
           this.pregnancyData = null;
           this.pregnancyLoadState = DataState.data(undefined);
@@ -799,7 +810,8 @@ export class ConsultationFormStore {
         patientDetails,
         printDateTime,
         printDateFull,
-        currentUserFullName
+        currentUserFullName,
+        this.appStore.logoPath
       );
 
       // Print
@@ -809,7 +821,7 @@ export class ConsultationFormStore {
         printWindow.document.close();
         setTimeout(() => {
           printWindow.print();
-        }, 1000);
+        },);
       }
     } catch (error) {
       console.error("Batch print error", error);
@@ -840,7 +852,9 @@ export class ConsultationFormStore {
     this.mode = "add";
     this.editingConsultationId = null;
     this.resetForm();
+    this.resetForm();
     this.updateFollowUpDateValidator();
+    this.prefillGestationalAgeInStatus();
 
 
     if (this.currentPatientId) {
@@ -991,10 +1005,10 @@ export class ConsultationFormStore {
     }
 
     // After successful save, reload the list to ensure fresh data
-    // if (success && this.currentPatientId) {
-    //   logger.info("✅ Save successful, reloading consultations list");
-    //   await this.loadConsultations(this.currentPatientId);
-    // }
+    if (success && this.currentPatientId) {
+      logger.info("✅ Save successful, reloading consultations list");
+      await this.loadConsultations(this.currentPatientId);
+    }
 
     return success;
   }
@@ -1052,7 +1066,8 @@ export class ConsultationFormStore {
         patientDetails,
         printDateTime,
         printDateFull,
-        currentUserFullName
+        currentUserFullName,
+        this.appStore.logoPath
       );
 
       // 4. Print
@@ -1071,6 +1086,31 @@ export class ConsultationFormStore {
     }
   }
 
+
+
+  prefillGestationalAgeInStatus() {
+    if (!this.pregnancyData) return;
+
+    // Only if status is empty to avoid overwriting user edits
+    if (this.visitForm.status.value.trim() !== "") return;
+
+    const visitDate = this.visitForm.visitDate.value || new Date();
+    let ga = "";
+
+    const { scanEDD, eddDate, lmpDate } = this.pregnancyData;
+
+    if (scanEDD) {
+      ga = calculateGestationalAgeFromEDD(scanEDD, visitDate);
+    } else if (eddDate) {
+      ga = calculateGestationalAgeFromEDD(eddDate, visitDate);
+    } else if (lmpDate) {
+      ga = calculateGestationalAge(lmpDate, visitDate);
+    }
+
+    if (ga && ga !== "-" && ga !== "") {
+      this.visitForm.status.set(ga);
+    }
+  }
 
   // ============ API: ADD CONSULTATION (API 1) - FIXED ============
 
@@ -1135,6 +1175,7 @@ export class ConsultationFormStore {
       visitId: Number(this.visitForm.visitNumber.value) || 0,
       appointmentId: this.currentAppointmentId || null,
       visitCategory: this.visitForm.visitType.value || "",
+      visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0,
       visitDate: new Date().toISOString(),
@@ -1144,9 +1185,17 @@ export class ConsultationFormStore {
       risks: this.visitForm.risks.value,
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
+      followUpMode: this.nextAppointment.nextVisitMode.value,
+      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
+      paymentStatus: "Pending",
+      paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
+      patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };
@@ -1254,6 +1303,7 @@ export class ConsultationFormStore {
       visitId: Number(this.visitForm.visitNumber.value),
       appointmentId: this.currentAppointmentId,
       visitCategory: this.visitForm.visitType.value || "",
+      visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
       visitDate: new Date().toISOString(),
@@ -1263,9 +1313,17 @@ export class ConsultationFormStore {
       risks: this.visitForm.risks.value,
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
+      followUpMode: this.nextAppointment.nextVisitMode.value,
+      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
+      paymentStatus: "Pending",
+      paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
+      patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };
@@ -1329,6 +1387,25 @@ export class ConsultationFormStore {
     this.exitFormMode();
 
     return true;
+  }
+
+  /**
+   * Converts a 12-hour time string (e.g., "10:54 AM") to 24-hour format (e.g., "10:54")
+   * as expected by the backend java.time.LocalTime.
+   */
+  private formatTimeTo24h(time12h: string): string {
+    if (!time12h) return "";
+    const match = time12h.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!match) return time12h;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = match[2];
+    const modifier = match[3].toUpperCase();
+
+    if (modifier === 'PM' && hours < 12) hours += 12;
+    if (modifier === 'AM' && hours === 12) hours = 0;
+
+    return `${String(hours).padStart(2, "0")}:${minutes}`;
   }
 
   // ============ PAGINATION ============

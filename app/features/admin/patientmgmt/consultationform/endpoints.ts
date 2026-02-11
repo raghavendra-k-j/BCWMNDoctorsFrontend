@@ -19,8 +19,8 @@ export const fetchConsultationByVisitIdEndpoint = (patientId: string, visitId: n
     `/dev/api/api/visit-history/${patientId}/${visitId}`;
 
 // GET - Fetch all consultations for patient (API 5)
-export const fetchAllConsultationsEndpoint = (patientId: string) =>
-    `/dev/api/api/visit-history/visithistory/${patientId}`;
+export const fetchAllConsultationsEndpoint = (patientId: string, visitType: string) =>
+    `/dev/api/api/visit-history/visithistory/${patientId}/${visitType}`;
 
 // GET - Fetch appointment ID for patient (API 6)
 export const fetchAppointmentIdEndpoint = (patientId: string) =>

@@ -211,7 +211,7 @@ export function AddPrescriptionModal({
                         options={MedicineTiming.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) =>
-                          t(`labels.${value.replace('_', '.')}`)
+                          MedicineTiming.getLabel(value)
                         }
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
@@ -228,7 +228,10 @@ export function AddPrescriptionModal({
                         disabled={store.prescriptionModalSaveState.isLoading}
                         inputFormatters={[frequencyFormatter()]}
                       />
+
+
                     </div>
+
                   )}
 
                   {store.prescriptionModalFields.durationValue &&

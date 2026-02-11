@@ -6,6 +6,7 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import type { PrescriptionRow } from "./prescription-store";
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
+import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
 interface UsePrescriptionColumnsProps {
     onEdit: (index: number, row: PrescriptionRow) => void;
@@ -45,15 +46,7 @@ export function usePrescriptionColumns({
                 headerRenderFn: () => t("columns.timing"),
                 cellRenderFn: (row: PrescriptionRow) => {
                     const value = row.medIntakeTiming.value || "";
-                    // Convert value to readable label
-                    const labels: Record<string, string> = {
-                        before_meal: t("labels.before.meal"),
-                        after_meal: t("labels.after.meal"),
-                        with_meal: t("labels.with.meal"),
-                        empty_stomach: t("labels.empty.stomach"),
-                        anytime: t("labels.anytime")
-                    };
-                    return labels[value] || truncateText(value, 15) || "-";
+                    return MedicineTiming.getLabel(value) || truncateText(value, 15) || "-";
                 }
             },
             {

@@ -61,18 +61,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                             </td>
                         )}
 
-                        {/* Gestational Age */}
-                        {gestationalAge !== "-" && (
-                            <td className="px-3 py-1.5">
-                                <div className="flex items-center gap-1.5">
-                                    {/* <Activity className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" /> */}
-                                    <div className="flex flex-col">
-                                        <span className="text-gray-500 font-medium text-[10px] uppercase tracking-wide">GA</span>
-                                        <span className="text-gray-900 font-semibold">{gestationalAge}</span>
-                                    </div>
-                                </div>
-                            </td>
-                        )}
+
                     </tr>
                 </tbody>
             </table>

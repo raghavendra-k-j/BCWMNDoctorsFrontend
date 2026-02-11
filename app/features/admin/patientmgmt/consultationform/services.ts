@@ -150,16 +150,21 @@ export async function fetchConsultationByVisitId(
 // ============ API 5: FETCH ALL CONSULTATIONS ============
 
 export async function fetchAllConsultations(
-    patientId: string
+    patientId: string,
+    visitType: string
 ): Promise<ResEither<AppError, ConsultationRecord[]>> {
     try {
-        logger.info("Fetching all consultations", { patientId });
+        logger.info("Fetching all consultations", { patientId, visitType });
 
-        const response = await api.client.post(fetchAllConsultationsEndpoint(patientId), {
-            headers: {
-                'accept': '*/*'
+        const response = await api.client.post(
+            fetchAllConsultationsEndpoint(patientId, visitType),
+            {}, // Empty body
+            {
+                headers: {
+                    'accept': '*/*'
+                }
             }
-        });
+        );
 
         // Log raw response for debugging
         logger.info("Raw API response:", response.data);

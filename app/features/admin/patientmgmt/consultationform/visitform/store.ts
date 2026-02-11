@@ -23,6 +23,7 @@ export class VisitFormStore {
     visitTime!: FieldState<string>;
     visitType!: FieldState<string>;
     visitCategory!: FieldState<string>; // ANC / PNC / Others
+    status!: FieldState<string>;
     seenBy!: FieldState<string>;
     chiefComplaints!: FieldState<string>;
     symptoms!: FieldState<string>;
@@ -60,6 +61,10 @@ export class VisitFormStore {
         });
 
         this.visitCategory = this.form.field<string>("visitCategory", "", {
+            // Optional field, no validator needed
+        });
+
+        this.status = this.form.field<string>("status", "", {
             // Optional field, no validator needed
         });
 
@@ -119,12 +124,20 @@ export class VisitFormStore {
 
         // Populate Date and Time from consultation record
         if (consultation.visitDate) {
-            const vDate = new Date(consultation.visitDate);
-            this.visitDate.set(vDate);
-            this.visitTime.set(dayjs(vDate).format("hh:mm A"));
+            this.visitDate.set(new Date(consultation.visitDate));
+        }
+
+        if (consultation.visitTime) {
+            // Convert backend 24h format (HH:mm) to UI 12h format (hh:mm A)
+            const time24 = consultation.visitTime;
+            const formattedTime = dayjs(`2000-01-01 ${time24}`).format("hh:mm A");
+            this.visitTime.set(formattedTime);
+        } else if (consultation.visitDate) {
+            this.visitTime.set(dayjs(new Date(consultation.visitDate)).format("hh:mm A"));
         }
 
         this.visitType.set(consultation.visitCategory || "");
+        this.status.set(consultation.status || "");
         this.seenBy.set(consultation.doctorName || "");
         this.chiefComplaints.set(consultation.complaints || "");
         this.symptoms.set(consultation.symptoms || "");
@@ -148,6 +161,7 @@ export class VisitFormStore {
         this.visitTime.set(dayjs(now).format("hh:mm A"));
 
         this.visitType.set("");
+        this.status.set("");
         this.seenBy.set(this.sessionStore.adminUser.fullName);
         this.chiefComplaints.set("");
         this.symptoms.set("");

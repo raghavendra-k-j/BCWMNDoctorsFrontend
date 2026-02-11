@@ -135,9 +135,13 @@ export class NextAppointmentStore {
             this.followUpType.set("");
         }
 
-        this.followUpValue.set("");
-        this.nextVisitMode.set("");
-        this.instructionsForNextVisit.set("");
+        this.followUpValue.set(consultation.followUpValue ? String(consultation.followUpValue) : "");
+        this.nextVisitMode.set(consultation.followUpMode || "");
+        this.instructionsForNextVisit.set(consultation.followUpInstructions || "");
+
+        if (consultation.followUpUnit) {
+            this.followUpType.set(consultation.followUpUnit);
+        }
     }
 
     reset() {

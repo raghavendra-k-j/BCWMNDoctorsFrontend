@@ -117,7 +117,7 @@ export class GynacFormStore {
         this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
         const defaultSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
         this.seenBy = this.form.field<string>("seenBy", defaultSeenBy);
-        this.consultationMode = this.form.field<string | null>("consultationMode", "");
+        this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
         this.branchName = this.form.field<string>("branchName", "");
@@ -320,6 +320,8 @@ export class GynacFormStore {
             this.doctorPrivateNotes.set(h.doctorPrivateNotes || "");
             this.parentStore.nextVisitMode.set(h.followUpMode || "");
             this.parentStore.instructionsForNextVisit.set(h.followUpInstruction || "");
+            this.parentStore.followUpUnit.set(h.followUpUnit || "none");
+            this.parentStore.followUpValue.set(h.followUpValue?.toString() || "");
             this.branch.set(h.branchId || null);
             this.branchName.set(h.branchName || "");
         }
@@ -438,7 +440,9 @@ export class GynacFormStore {
             followUpDate: this.parentStore.followUpDate.value ? dayjs(this.parentStore.followUpDate.value).format("YYYY-MM-DD") : undefined,
             doctorPrivateNotes: this.doctorPrivateNotes.value,
             followUpMode: this.parentStore.nextVisitMode.value,
-            followUpInstructions: this.parentStore.instructionsForNextVisit.value
+            followUpInstructions: this.parentStore.instructionsForNextVisit.value,
+            followUpUnit: this.parentStore.followUpUnit.value,
+            followUpValue: parseInt(this.parentStore.followUpValue.value) || null
         });
     }
 

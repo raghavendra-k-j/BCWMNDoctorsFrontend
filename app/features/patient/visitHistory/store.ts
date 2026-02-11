@@ -9,7 +9,7 @@ import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
-import { generateVisitPrintHTML } from "@/features/admin/patientmgmt/gynac/print/multipleprint";
+import { generateConsultationPrintHTML } from "@/features/admin/patientmgmt/consultationform/print-utils";
 import dayjs from "dayjs";
 
 type ViewMode = "list" | "detail";
@@ -86,41 +86,20 @@ export class PatientConsultationStore {
 
             const validRecords = [result.data];
 
-            const mappedVisits = validRecords.map(record => ({
-                visitHeaderEntity: {
-                    visitId: record.visitId,
-                    visitDate: record.visitDate,
-                    doctorName: record.doctorName,
-                    consultationMode: record.visitCategory,
-                    advice: record.planOfManagement,
-                    followUpDate: record.followUpDate,
-                    followUpInstruction: "",
-                    seenBy: record.doctorName
-                },
-                gynaecologyEntity: {
-                    presentComplaints: record.complaints
-                },
-                prescriptionDetailsEntities: record.prescriptions,
-                investigationHistoryEntity: record.investigations?.map((i: any) => ({
-                    test: i.testName || i.test,
-                    scans: i.scanName || i.scans
-                })) || []
-            }));
-
             const patientDetails = {
+                patientId: this.currentPatientId,
                 name: patientName,
-                age: "",
+                age: 0,
                 dob: "",
                 bloodGroup: ""
             };
 
-            const html = generateVisitPrintHTML(
-                mappedVisits as any,
+            const html = generateConsultationPrintHTML(
+                validRecords as any,
                 patientDetails as any,
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
-                patientName,
-                "/logo.png"
+                patientName
             );
 
             toast.dismiss(toastId);
@@ -161,41 +140,20 @@ export class PatientConsultationStore {
                 return;
             }
 
-            const mappedVisits = validRecords.map(record => ({
-                visitHeaderEntity: {
-                    visitId: record.visitId,
-                    visitDate: record.visitDate,
-                    doctorName: record.doctorName,
-                    consultationMode: record.visitCategory,
-                    advice: record.planOfManagement,
-                    followUpDate: record.followUpDate,
-                    followUpInstruction: "",
-                    seenBy: record.doctorName
-                },
-                gynaecologyEntity: {
-                    presentComplaints: record.complaints
-                },
-                prescriptionDetailsEntities: record.prescriptions,
-                investigationHistoryEntity: record.investigations?.map((i: any) => ({
-                    test: i.testName || i.test,
-                    scans: i.scanName || i.scans
-                })) || []
-            }));
-
             const patientDetails = {
+                patientId: this.currentPatientId,
                 name: patientName,
-                age: "",
+                age: 0,
                 dob: "",
                 bloodGroup: ""
             };
 
-            const html = generateVisitPrintHTML(
-                mappedVisits as any,
+            const html = generateConsultationPrintHTML(
+                validRecords as any,
                 patientDetails as any,
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
-                patientName, // user printing is patient
-                "/logo.png"
+                patientName
             );
 
             toast.dismiss(toastId);

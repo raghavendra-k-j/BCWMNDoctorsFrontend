@@ -41,9 +41,9 @@ export function FollowUpView() {
                                                 onClick={(e) => {
                                                     e.preventDefault();
                                                     e.stopPropagation();
-                                                    store.followUpOption.set(option.value);
+                                                    store.setFollowUpUnit(option.value);
                                                 }}
-                                                className={`px-4 py-2 rounded border transition-all ${store.followUpOption.value === option.value
+                                                className={`px-4 py-2 rounded border transition-all ${store.followUpUnit.value === option.value
                                                     ? "bg-green-600 text-white border-green-600 font-semibold"
                                                     : "bg-white  border-gray-300 hover:border-gray-400"
                                                     }`}
@@ -56,10 +56,60 @@ export function FollowUpView() {
                             </Observer>
                         </div>
 
+
+
+                        {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
+                        <Observer>
+                            {() => {
+                                if (store.followUpUnit.value === "days" || store.followUpUnit.value === "weeks") {
+                                    return (
+                                        <div className="grid grid-cols-12 gap-6">
+                                            <TextFormField
+                                                id="input-number-of-days"
+                                                className="col-span-12 md:col-span-6"
+                                                label={store.followUpUnit.value === "days" ? "Number of Days" : "Number of Weeks"}
+                                                type="number"
+                                                field={store.followUpValue}
+                                                placeholder={`Enter ${store.followUpUnit.value === "days" ? "days" : "weeks"}`}
+                                            />
+                                            <Field className="col-span-12 md:col-span-6 gap-1">
+                                                <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>
+                                                <Observer>
+                                                    {() => {
+                                                        const followUpDate = store.followUpDate.value;
+                                                        const dateStr = followUpDate
+                                                            ? formatDate(followUpDate)
+                                                            : "-";
+                                                        return (
+                                                            <div className="block w-full rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 font-medium min-h-[2.5rem] flex items-center">
+                                                                {dateStr}
+                                                            </div>
+                                                        );
+                                                    }}
+                                                </Observer>
+                                            </Field>
+                                        </div>
+                                    );
+                                } else if (store.followUpUnit.value === "specificDate") {
+                                    return (
+                                        <div className="grid grid-cols-12 gap-6">
+                                            <DateFormField
+                                                id="input-follow-up-date"
+                                                className="col-span-12 md:col-span-6"
+                                                label={t("management.followup.date")}
+                                                field={store.followUpDate}
+                                                placeholder="Select date"
+                                            />
+                                        </div>
+                                    );
+                                }
+                                return null;
+                            }}
+                        </Observer>
                         {/* Row 1.5: Next Follow up Mode */}
                         <Observer>
                             {() => {
-                                if (store.followUpOption.value !== "none") {
+                                if (store.followUpUnit.value !== "none") {
                                     return (
                                         <div className="flex flex-col gap-2">
                                             <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
@@ -93,60 +143,10 @@ export function FollowUpView() {
                                 return null;
                             }}
                         </Observer>
-
-                        {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
-                        <Observer>
-                            {() => {
-                                if (store.followUpOption.value === "days" || store.followUpOption.value === "weeks") {
-                                    return (
-                                        <div className="grid grid-cols-12 gap-6">
-                                            <TextFormField
-                                                id="input-number-of-days"
-                                                className="col-span-12 md:col-span-6"
-                                                label={t("management.followup.days.number")}
-                                                type="number"
-                                                field={store.numberOfDays}
-                                                placeholder={`Enter ${store.followUpOption.value === "days" ? "days" : "weeks"}`}
-                                            />
-                                            <Field className="col-span-12 md:col-span-6 gap-1">
-                                                <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>
-                                                <Observer>
-                                                    {() => {
-                                                        const followUpDate = store.followUpDate.value;
-                                                        const dateStr = followUpDate
-                                                            ? formatDate(followUpDate)
-                                                            : "-";
-                                                        return (
-                                                            <div className="block w-full rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 font-medium min-h-[2.5rem] flex items-center">
-                                                                {dateStr}
-                                                            </div>
-                                                        );
-                                                    }}
-                                                </Observer>
-                                            </Field>
-                                        </div>
-                                    );
-                                } else if (store.followUpOption.value === "specificDate") {
-                                    return (
-                                        <div className="grid grid-cols-12 gap-6">
-                                            <DateFormField
-                                                id="input-follow-up-date"
-                                                className="col-span-12 md:col-span-6"
-                                                label={t("management.followup.date")}
-                                                field={store.followUpDate}
-                                                placeholder="Select date"
-                                            />
-                                        </div>
-                                    );
-                                }
-                                return null;
-                            }}
-                        </Observer>
-
                         {/* Row 3: Instructions for Next Visit */}
                         <Observer>
                             {() => {
-                                if (store.followUpOption.value !== "none") {
+                                if (store.followUpUnit.value !== "none") {
                                     return (
                                         <TextareaFormField
                                             id="input-instructions-next-visit"

@@ -36,8 +36,8 @@ interface AncEditPageProps {
 }
 
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
-  const {patientId, visitId} = useParams<{patientId: string, visitId: string}>()
-  if(!patientId || !visitId) {
+  const { patientId, visitId } = useParams<{ patientId: string, visitId: string }>()
+  if (!patientId || !visitId) {
     throw new Error("Patient ID and Visit ID are required");
   }
   return (
@@ -45,7 +45,7 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
       patientId={patientId}
       visitInternalCategory={VisitInternalCategory.GYNAE}
       visitId={visitId}
-      >
+    >
       <ActiveMeetingLayout>
         <EditPageInner onBack={onBack} editData={editData} />
       </ActiveMeetingLayout>

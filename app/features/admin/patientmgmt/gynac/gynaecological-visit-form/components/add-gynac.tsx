@@ -35,20 +35,20 @@ interface AncAddPageProps {
 }
 
 export default function AncAddPage({ onBack }: AncAddPageProps) {
-  const {patientId} = useParams<{patientId: string}>();
-  if(!patientId) {
+  const { patientId } = useParams<{ patientId: string }>();
+  if (!patientId) {
     throw new Error("Patient ID is required");
   }
   return (
-      <VisitApptContextProvider
-        patientId={patientId}
-        visitInternalCategory={VisitInternalCategory.GYNAE}
-        visitId={null}
-      >
+    <VisitApptContextProvider
+      patientId={patientId}
+      visitInternalCategory={VisitInternalCategory.GYNAE}
+      visitId={null}
+    >
       <ActiveMeetingLayout>
         <AddPageInner onBack={onBack} />
       </ActiveMeetingLayout>
-      </VisitApptContextProvider>
+    </VisitApptContextProvider>
   );
 }
 
@@ -94,18 +94,7 @@ function PageInner({ onBack }: AncAddPageProps) {
     }
 
     if (patientId) {
-      store.currentPatientId = patientId;
-      store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId);
-      // Fetch visit number for add mode
-      GynacService.getVisitNumber(patientId).then(result => {
-        if (result.isData()) {
-          const num = result.getData();
-          store.formStore.visitNumber.set(num.toString());
-          store.currentVisitId = num;
-          store.loadPreviousVisitData(patientId, num);
-        }
-      });
+      store.loadAppointmentDetails(patientId, false);
     }
   }, [store, patientId, searchParams]);
 

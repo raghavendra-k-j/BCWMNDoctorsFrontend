@@ -67,43 +67,7 @@ function FollowUpSectionContent() {
                         </Observer>
                     </div>
 
-                    {/* Row 1.5: Next Follow up Mode */}
-                    <Observer>
-                        {() => {
-                            if (store.nextAppointment.followUpType.value !== "no_followup" && store.nextAppointment.followUpType.value !== "") {
-                                return (
-                                    <div className="flex flex-col gap-2">
-                                        <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
-                                        <div className="flex items-center gap-4">
-                                            <label className="flex items-center gap-2 cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="nextVisitMode"
-                                                    value="in_person"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "in_person"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("in_person")}
-                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                />
-                                                <span className="text-sm text-gray-700">In-person</span>
-                                            </label>
-                                            <label className="flex items-center gap-2 cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="nextVisitMode"
-                                                    value="online"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "online"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("online")}
-                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                />
-                                                <span className="text-sm text-gray-700">Online</span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                );
-                            }
-                            return null;
-                        }}
-                    </Observer>
+
 
                     {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
                     <Observer>
@@ -153,7 +117,43 @@ function FollowUpSectionContent() {
                             return null;
                         }}
                     </Observer>
-
+                    {/* Row 1.5: Next Follow up Mode */}
+                    <Observer>
+                        {() => {
+                            if (store.nextAppointment.followUpType.value !== "no_followup" && store.nextAppointment.followUpType.value !== "") {
+                                return (
+                                    <div className="flex flex-col gap-2">
+                                        <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
+                                        <div className="flex items-center gap-4">
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="nextVisitMode"
+                                                    value="in_person"
+                                                    checked={store.nextAppointment.nextVisitMode.value === "in_person"}
+                                                    onChange={() => store.nextAppointment.nextVisitMode.set("in_person")}
+                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
+                                                />
+                                                <span className="text-sm text-gray-700">In-person</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="nextVisitMode"
+                                                    value="online"
+                                                    checked={store.nextAppointment.nextVisitMode.value === "online"}
+                                                    onChange={() => store.nextAppointment.nextVisitMode.set("online")}
+                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
+                                                />
+                                                <span className="text-sm text-gray-700">Online</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                );
+                            }
+                            return null;
+                        }}
+                    </Observer>
                     {/* Row 3: Instructions for Next Visit */}
                     <Observer>
                         {() => {
