@@ -50,6 +50,7 @@ export const PrescriptionDataSchema = z.object({
     duration: z.string().default(""),
     instructions: z.string().default(""),
     url: z.string().optional().nullable(),
+    visitType: z.string().optional(),
 });
 
 export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;

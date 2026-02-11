@@ -65,53 +65,53 @@ export function ProfileSummary() {
 export function ObstetricSummary({ data }: { data: ObstetricSummary }) {
     return (
         <div className="grid grid-cols-4 gap-2 px-2.5 py-2">
-            <CountPill 
-                countLabel="G" 
-                countValue={data.gravida} 
-                bgColor="bg-green-50" 
-                fgColor="text-green-700" 
-                borderColor="border-green-200" 
+            <CountPill
+                countLabel="G"
+                countValue={data.gravida}
+                bgColor="bg-green-50"
+                fgColor="text-green-700"
+                borderColor="border-green-200"
             />
-            <CountPill 
-                countLabel="P" 
-                countValue={data.para} 
-                bgColor="bg-blue-50" 
-                fgColor="text-blue-700" 
-                borderColor="border-blue-200" 
+            <CountPill
+                countLabel="P"
+                countValue={data.para}
+                bgColor="bg-blue-50"
+                fgColor="text-blue-700"
+                borderColor="border-blue-200"
             />
-            <CountPill 
-                countLabel="L" 
-                countValue={data.living} 
-                bgColor="bg-yellow-50" 
-                fgColor="text-yellow-700" 
-                borderColor="border-yellow-200" 
+            <CountPill
+                countLabel="A"
+                countValue={data.abortion}
+                bgColor="bg-red-50"
+                fgColor="text-red-700"
+                borderColor="border-red-200"
             />
-            <CountPill 
-                countLabel="A" 
-                countValue={data.abortion} 
-                bgColor="bg-red-50" 
-                fgColor="text-red-700" 
-                borderColor="border-red-200" 
+            <CountPill
+                countLabel="L"
+                countValue={data.living}
+                bgColor="bg-yellow-50"
+                fgColor="text-yellow-700"
+                borderColor="border-yellow-200"
             />
         </div>
     );
 }
 
-function CountPill({ 
-    countLabel, 
-    countValue, 
-    bgColor, 
-    fgColor, 
-    borderColor 
-}: { 
-    countLabel: string; 
-    countValue: number; 
-    bgColor: string; 
-    fgColor: string; 
-    borderColor: string; 
+function CountPill({
+    countLabel,
+    countValue,
+    bgColor,
+    fgColor,
+    borderColor
+}: {
+    countLabel: string;
+    countValue: number;
+    bgColor: string;
+    fgColor: string;
+    borderColor: string;
 }) {
     return (
-        <span 
+        <span
             className={cn(
                 "flex items-center justify-center gap-0.5 px-1 py-0.5 text-xs font-semibold border rounded-sm tabular-nums",
                 bgColor,

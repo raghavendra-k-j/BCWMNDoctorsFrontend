@@ -18,4 +18,4 @@ export const PatientAppointmentsRoute="/patient/appointments"
 export const PatientVisitsRoute="/patient/visists"
 export const PatientUploadReportsRoute="/patient/upload-report/:id"
 export const PatientAppointmentDetailsRoute = "/patient/appointments-details/overview/:apptId";
-export const PatientNewAppointmentRoute = "/patient/new-appointment"
+export const patientNewAppointmentRoute = "/patient/new-appointment"

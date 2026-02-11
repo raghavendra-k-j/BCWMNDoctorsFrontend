@@ -1,3 +1,5 @@
+import type { MultiSelectFilterOption } from '@/features/shared/components/datatable';
+
 export enum ApptDerivedStatus {
     PAYMENT_PENDING = "PAYMENT_PENDING",
     RESERVATION_EXPIRED = "RESERVATION_EXPIRED",
@@ -31,3 +33,17 @@ export const apptPaymentDerivedStatuses: Record<ApptDerivedPaymentStatus, string
     [ApptDerivedPaymentStatus.CANCELLED]: "Cancelled",
     [ApptDerivedPaymentStatus.REFUNDED]: "Refunded",
 };
+
+/**
+ * Payment status filter options for the MultiSelectFilter component.
+ * Uses direct 1-to-1 mapping between display keys and backend statuses.
+ * The "Cancelled" status consolidation (CANCELLED + RESERVATION_EXPIRED) is handled
+ * at the data/service layer, not in the filter UI.
+ */
+export const apptPaymentStatusFilterOptions: MultiSelectFilterOption[] = [
+    { key: "NO_CHARGE", label: "No Charge" },
+    { key: "PENDING", label: "Pending Payment" },
+    { key: "PAID", label: "Paid" },
+    { key: "CANCELLED", label: "Cancelled" },
+    { key: "REFUNDED", label: "Refunded" },
+];

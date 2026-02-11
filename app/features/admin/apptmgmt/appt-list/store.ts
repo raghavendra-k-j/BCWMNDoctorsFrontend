@@ -1,6 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "@/domain/appt/models/appt-derived-statuses";
+import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { ApptStaffListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
 import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
@@ -10,6 +11,9 @@ import { adminAppointmentDetailsRoute, adminAppointmentReportUploadRoute } from 
 import { debounce } from '@/features/shared/utils/debounce';
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
+import type { DateRange } from "@/core/types/date-range";
+import { DateRangeSortValue } from "@/features/shared/components/datatable";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -48,9 +52,18 @@ export class ApptListStore {
     currentPage: number = DEFAULT_PAGE_NUMBER;
     pageSize: number = DEFAULT_PAGE_SIZE;
 
+    // State: Sorting
+    patientNameSort: SortDirection | null = null;
+    doctorNameSort: SortDirection | null = null;
+    apptDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
+    createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
+
     // State: Filters
+    apptDateRange: DateRange | null = null;
+    createdDateRange: DateRange | null = null;
     apptDerivedStatuses: ApptDerivedStatus[] = [];
     apptDerivedPaymentStatuses: ApptDerivedPaymentStatus[] = [];
+    medicalRecordsStatuses: MedicalRecordsStatus[] = [];
 
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
@@ -79,9 +92,23 @@ export class ApptListStore {
             changePageNumber: action,
             changePageSize: action,
 
+            // Sorting
+            patientNameSort: observable,
+            doctorNameSort: observable,
+            apptDateSort: observable,
+            createdDateSort: observable,
+            clearAllSorts: action,
+            changeSort: action,
+
             // Filters
+            apptDateRange: observable,
+            createdDateRange: observable,
             apptDerivedStatuses: observable.shallow,
             apptDerivedPaymentStatuses: observable.shallow,
+            medicalRecordsStatuses: observable.shallow,
+            changeDateFilter: action,
+            changePaymentStatusFilter: action,
+            changeMedicalRecordsStatusFilter: action,
             hasSearchOrFilters: computed,
             statusCounts: computed,
 
@@ -128,7 +155,10 @@ export class ApptListStore {
         return (
             !!this.searchQuery ||
             this.apptDerivedStatuses.length > 0 ||
-            this.apptDerivedPaymentStatuses.length > 0
+            this.apptDerivedPaymentStatuses.length > 0 ||
+            this.medicalRecordsStatuses.length > 0 ||
+            this.apptDateRange !== null ||
+            this.createdDateRange !== null
         );
     }
 
@@ -171,9 +201,90 @@ export class ApptListStore {
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
+
+    clearAllSorts() {
+        this.patientNameSort = null;
+        this.doctorNameSort = null;
+    }
+
+    changeSort(field: 'patientName' | 'doctorName', direction: SortDirection | null) {
+        this.clearAllSorts();
+        if (field === 'patientName') {
+            this.patientNameSort = direction;
+        } else if (field === 'doctorName') {
+            this.doctorNameSort = direction;
+        }
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change date filter for a specific column.
+     * Scalable to support multiple date columns (e.g., 'apptDate', 'created')
+     */
+    changeDateFilter(
+        column: 'apptDate' | 'created',
+        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null
+    ) {
+        if (column === 'apptDate') {
+            if (result === null) {
+                this.apptDateRange = null;
+                this.apptDateSort = DateRangeSortValue.NONE;
+            } else {
+                this.apptDateRange = result.dateRange;
+                this.apptDateSort = result.sort;
+            }
+        } else if (column === 'created') {
+            if (result === null) {
+                this.createdDateRange = null;
+                this.createdDateSort = DateRangeSortValue.NONE;
+            } else {
+                this.createdDateRange = result.dateRange;
+                this.createdDateSort = result.sort;
+            }
+        }
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change payment status filter.
+     */
+    changePaymentStatusFilter(statuses: ApptDerivedPaymentStatus[] | null) {
+        this.apptDerivedPaymentStatuses = statuses ?? [];
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change medical records status filter.
+     */
+    changeMedicalRecordsStatusFilter(statuses: MedicalRecordsStatus[] | null) {
+        this.medicalRecordsStatuses = statuses ?? [];
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
     //#endregion
 
     //#region Actions: Data Loading
+    private buildSortCriteria() {
+        const sortCriteria: { field: string; direction: "ASC" | "DESC" }[] = [];
+
+        if (this.patientNameSort) {
+            sortCriteria.push({ field: "patientName", direction: this.patientNameSort });
+        }
+        if (this.doctorNameSort) {
+            sortCriteria.push({ field: "doctorName", direction: this.doctorNameSort });
+        }
+        if (this.apptDateSort !== DateRangeSortValue.NONE) {
+            sortCriteria.push({ field: "apptStartsAt", direction: this.apptDateSort as "ASC" | "DESC" });
+        }
+        if (this.createdDateSort !== DateRangeSortValue.NONE) {
+            sortCriteria.push({ field: "createdAt", direction: this.createdDateSort as "ASC" | "DESC" });
+        }
+
+        return sortCriteria.length > 0 ? sortCriteria : null;
+    }
     private resetPageAndLoad(callback: () => void, useDebounce: boolean = false) {
         callback();
         this.currentPage = DEFAULT_PAGE_NUMBER;
@@ -194,7 +305,7 @@ export class ApptListStore {
             let mappedStatusFilters: ApptDerivedStatus[] | null = null;
             if (this.activeTabStatus !== ApptStaffListTabStatus.ALL) {
                 switch (this.activeTabStatus) {
-                    case ApptStaffListTabStatus.TENTATIVE:
+                    case ApptStaffListTabStatus.PENDING_PAYMENT:
                         mappedStatusFilters = [ApptDerivedStatus.PAYMENT_PENDING];
                         break;
                     case ApptStaffListTabStatus.CONFIRMED:
@@ -215,17 +326,21 @@ export class ApptListStore {
                 query: this.searchQuery,
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
-                doctorId: null,
-                patientId: null,
                 derivedStatuses: mappedStatusFilters,
                 derivedPaymentStatuses: this.apptDerivedPaymentStatuses.length > 0 ? this.apptDerivedPaymentStatuses : null,
-                filterStatus: null,
-                sort: null,
-                startsAt: null,
-                endsAt: null,
-                createdById: null,
-                createdFrom: null,
-                createdTo: null
+                sortCriteria: this.buildSortCriteria(),
+                patientIds: null,
+                doctorIds: null,
+                createdByIds: null,
+                clinicalCategoryIds: null,
+                apptTypeIds: null,
+                medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
+                apptDateFrom: null,
+                apptDateTo: null,
+                apptDateTimeFrom: this.apptDateRange?.startDate ?? null,
+                apptDateTimeTo: this.apptDateRange?.endDate ?? null,
+                createdFrom: this.createdDateRange?.startDate ?? null,
+                createdTo: this.createdDateRange?.endDate ?? null,
             };
             const apptListRes = (await queryApptList(req)).getOrThrow();
             runInAction(() => {

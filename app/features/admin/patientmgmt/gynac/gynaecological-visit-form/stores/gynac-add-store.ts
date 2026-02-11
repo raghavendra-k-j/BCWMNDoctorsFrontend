@@ -1,30 +1,34 @@
 
-import { makeObservable, observable, runInAction, computed, action, reaction } from "mobx";
-import type { VisitItem } from "../../store";
-import { GynacService } from "../../api/services/services";
-import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
-import { toast } from "sonner";
 import type { SessionStore } from "@/features/session/store";
-import { PrescriptionStore } from "../../presciption/prescription-store";
-import { AppointmentDetailsStore } from "../../apptdetails/store";
-import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
-import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
-import { GynacDataLoader } from "./gynac-data-loader";
-import { GynacBranchStore } from "./gynac-branch-store";
-import { GynacFormStore } from "./gynac-form-store";
-import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
+import { DataState } from "@/ui/utils/data-state";
+import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
+import { toast } from "sonner";
+import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
+import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
 import type { GynaecologyReq } from "../../api/models/gynaecology-req";
-import type { PrescriptionReq } from "../../api/models/prescription-req";
 import type { InvestigationReq } from "../../api/models/investigation-req";
-import type { DiagnosisReq } from "../../api/models/diagnosis-req";
-import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { MedicalHistoryData } from "../../api/models/medical-history-data";
+import type { PrescriptionReq } from "../../api/models/prescription-req";
+import { GynacService } from "../../api/services/services";
+import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
+import { PrescriptionStore } from "../../presciption/prescription-store";
+import type { VisitItem } from "../../store";
+import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
+import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
+import { GynacBranchStore } from "./gynac-branch-store";
+import { GynacDataLoader } from "./gynac-data-loader";
+import { GynacFormStore } from "./gynac-form-store";
+import { logger } from "@/core/utils/logger";
+import type { ActiveMeetingStore } from "../../../components/active-meeting/store";
+import type { VisitApptStore } from "../../../components/visit-appt/store";
 
 export type { DiagnosisRow };
 
 export class GynacAddStore {
+
+  activeMeetingStore: ActiveMeetingStore;
   sessionStore: SessionStore;
 
   //region Sub-stores
@@ -33,13 +37,13 @@ export class GynacAddStore {
   followUpStore: GynacFollowUpStore;
   dataLoader: GynacDataLoader;
   prescriptionStore: PrescriptionStore;
-  appointmentDetailsStore: AppointmentDetailsStore;
   branchStore: GynacBranchStore;
   //endregion
 
   //region State & Tracking
   submitState: DataState<void> = DataState.init();
   initDataLoadState: DataState<void> = DataState.init();
+  previousVisitLoadState: DataState<any> = DataState.init();
   editData: VisitItem | null = null;
   medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
   currentMedicationsList: PrescriptionReq[] = [];
@@ -51,12 +55,14 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
-  //endregion
 
-  constructor(sessionStore: SessionStore) {
+  visitApptStore: VisitApptStore;
+
+  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore, visitApptStore: VisitApptStore) {
     this.sessionStore = sessionStore;
+    this.visitApptStore = visitApptStore;
+    this.activeMeetingStore = activeMeetingStore;
     this.prescriptionStore = new PrescriptionStore();
-    this.appointmentDetailsStore = new AppointmentDetailsStore();
     this.branchStore = new GynacBranchStore();
     this.diagnosisStore = new GynacDiagnosisStore();
     this.dataLoader = new GynacDataLoader(this);
@@ -66,6 +72,7 @@ export class GynacAddStore {
     makeObservable(this, {
       submitState: observable.ref,
       initDataLoadState: observable.ref,
+      previousVisitLoadState: observable.ref,
       editData: observable,
       medicalHistoryDataList: observable,
       currentVisitId: observable,
@@ -78,7 +85,7 @@ export class GynacAddStore {
       isSubmitting: observable,
       submit: action,
       resetForm: action,
-      loadBranchOptions: action
+      loadBranchOptions: action,
     });
 
     this.setupChangeTracking();
@@ -179,10 +186,12 @@ export class GynacAddStore {
         this.isSubmitting = true;
       });
       const payload = this.formStore.getUpsertPayload();
-      const result = this.isEdit
-        ? await GynacService.updateVisit(this.currentPatientId, this.currentVisitId.toString(), payload)
-        : await GynacService.createVisit(payload);
-
+      let result;
+      if (this.isEdit) {
+        result = await GynacService.updateVisit(this.currentPatientId, this.currentVisitId.toString(), payload);
+      } else {
+        result = await GynacService.createVisit(payload);
+      }
       if (result.isError()) throw result.getError();
 
       runInAction(() => this.submitState = DataState.data(undefined));
@@ -219,7 +228,6 @@ export class GynacAddStore {
   //endregion
 
   //region Data Loading
-  async loadAppointmentDetails(patientId: string, isEdit: boolean = false) { await this.dataLoader.loadAppointmentDetails(patientId, isEdit); }
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
   //endregion
@@ -242,7 +250,6 @@ export class GynacAddStore {
     this.currentMedicationsList = [];
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
-  //endregion
 
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {

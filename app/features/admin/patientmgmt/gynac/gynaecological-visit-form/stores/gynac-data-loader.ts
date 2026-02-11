@@ -6,31 +6,6 @@ import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 export class GynacDataLoader {
     constructor(private store: GynacAddStore) { }
-    async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
-        this.store.currentPatientId = patientId;
-        // Load static data
-        this.store.loadBranchOptions();
-
-        await this.store.appointmentDetailsStore.loadAppointmentDetails(patientId);
-
-        // Fetch active diagnoses for review (Always fetch for the patient)
-        await this.loadActiveDiagnoses(patientId);
-
-        // Fetch visit number only in Add mode
-        if (!isEditMode && !this.store.editData) {
-            const result = await GynacService.getVisitNumber(patientId.toString());
-            if (result.isData()) {
-                runInAction(() => {
-                    const num = result.getData();
-                    this.store.formStore.visitNumber.set(num.toString());
-                    this.store.currentVisitId = num;
-
-                    // Load Previous Visit Data (currentVisitId - 1)
-                    this.loadPreviousVisitData(patientId, num);
-                });
-            }
-        }
-    }
 
     async loadActiveDiagnoses(patientId: string) {
         try {
@@ -88,8 +63,11 @@ export class GynacDataLoader {
         const data = response.getData();
 
         runInAction(() => {
+            this.store.currentPatientId = patientId;
+
             // Visit Details
             if (data.visitHeaderEntity) {
+                this.store.visitApptStore.onVisitDetailsLoaded(data.visitHeaderEntity.appointmentId);
                 this.store.visitHeaderId = data.visitHeaderEntity.visitHeaderId || 0; // Store for update
                 this.store.formStore.visitType.set(data.visitHeaderEntity.visitType || "");
                 this.store.formStore.visitNumber.set(data.visitHeaderEntity.visitId?.toString() || "");
@@ -296,9 +274,14 @@ export class GynacDataLoader {
         if (currentVisitId <= 1) {
             runInAction(() => {
                 this.store.previousVisitData = null;
+                this.store.previousVisitLoadState = DataState.init();
             });
             return;
         }
+
+        runInAction(() => {
+            this.store.previousVisitLoadState = DataState.loading();
+        });
 
         const prevId = currentVisitId - 1;
         const result = await GynacService.getVisitDetails(patientId, prevId.toString());
@@ -306,6 +289,7 @@ export class GynacDataLoader {
         runInAction(() => {
             if (result.isData()) {
                 this.store.previousVisitData = result.getData();
+                this.store.previousVisitLoadState = DataState.data(undefined);
 
                 // Populate Active Diagnoses for Review in Add Mode
                 // If we are adding a new visit, the "active" list comes from:
@@ -360,6 +344,7 @@ export class GynacDataLoader {
 
             } else {
                 this.store.previousVisitData = null;
+                this.store.previousVisitLoadState = DataState.init();
             }
         });
     }

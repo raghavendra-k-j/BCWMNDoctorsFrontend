@@ -1,247 +1,370 @@
+
+import { Clock } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useState, useMemo } from "react";
-import {
-    Calendar,
-    FileText,
-    Activity,
-    ShieldCheck,
-    ClipboardList,
-    Clock,
-} from "lucide-react";
-import { Accordion } from "@/ui/components/accordion/accordion";
-import { cn } from "@/ui/utils/cn";
-import type { GynacAddStore } from "../gynaecological-visit-form/stores/gynac-add-store";
-import { CustomSidebar, CustomSidebarCollapsedIcons } from "@/features/shared/components/admin-containers/custom-sidebar";
-import {
-    InfoRow,
-    SidebarSection,
-    DetailsComment,
-    SectionWrapper,
-    NestedFieldGroup,
-    PainDurationBadge,
-    SectionList,
-    ExpandAllButton
-} from "@/features/shared/components/admin-containers/visit-info-sidebar-components";
-import { AppointmentDetailsView } from "../apptdetails/page";
-import { formatTime } from "@/core/utils/date-fmt";
-import dayjs from "dayjs";
+import { ApptDetails } from "../../components/visit-info-sidebar/appt-details";
+import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../../components/visit-info-sidebar/sidebar";
+import { usegyaneStore } from "../gynaecological-visit-form/context";
+import { CalendarDays, FileText, HeartPulse, History, MoreHorizontal } from "lucide-react";
+import { formatDate } from '@/core/utils/date-fmt';
+import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 
+//#region Helper Components
 
-
-// --- Configuration ---
-
-const SECTION_KEYS = ["appt-status", "visit-info", "complaint", "screening", "menstrual", "other"];
-
-const COLLAPSED_ICONS = [
-    { icon: <Clock className="h-5 w-5 text-indigo-500" />, title: "Appointment Status" },
-    { icon: <Calendar className="h-5 w-5 text-blue-500" />, title: "Visit Details" },
-    { icon: <FileText className="h-5 w-5 text-orange-500" />, title: "Present Complaint" },
-    { icon: <ShieldCheck className="h-5 w-5 text-purple-500" />, title: "Cervical Cancer Screening" },
-    { icon: <Activity className="h-5 w-5 text-pink-500" />, title: "Menstrual Pattern" },
-    { icon: <ClipboardList className="h-5 w-5 text-green-500" />, title: "Other Details" },
-];
-
-interface VisitInfoSidebarProps {
-    store: GynacAddStore;
+// Displays a loading spinner with a message
+function LoadingState() {
+    return (
+        <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+            <div className="animate-pulse flex flex-col items-center gap-3">
+                <Clock className="size-8 text-secondary opacity-60" />
+                <p className="text-sm text-secondary">Loading previous visit details...</p>
+            </div>
+        </div>
+    );
 }
 
-// --- Main Component ---
+//#endregion
 
-export function VisitInfoSidebar({ store }: VisitInfoSidebarProps) {
-    // Master state for the entire sidebar's width
-    const [isSidebarsCollapsed, setIsSidebarsCollapsed] = useState(false);
+//#region Sub-Components for Each Section
 
-    // Independent states for each block's accordion items (internal expansion)
-    const [apptOpenItems, setApptOpenItems] = useState<string[]>([]);
-    const [summaryOpenItems, setSummaryOpenItems] = useState<string[]>([]);
+// Visit Details Section
+function VisitDetailsSection({ data }: { data: any }) {
+    const header = data.visitHeaderEntity;
+    const gynae = data.gynaecologyEntity;
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Visit Number"
+                value={formatHashedId(header.visitId?.toString() || "")}
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+                <VISDataItem
+                    label="Date"
+                    value={header.visitDate ? formatDate(header.visitDate) : "-"}
+                />
+                <VISDataItem
+                    label="Time"
+                    value={header.visitTime || "-"}
+                />
+            </div>
+
+            <VISDataItem
+                label="Seen By"
+                value={header.seenBy || "-"}
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+                <VISDataItem
+                    label="Clinical Category"
+                    value={header.visitCategory || "-"}
+                />
+                <VISDataItem
+                    label="Consultation Mode"
+                    value={header.consultationMode || "-"}
+                />
+            </div>
+
+            <VISDataItem
+                label="Branch"
+                value={header.branchName || "-"}
+            />
+
+            <VISDataItem
+                label="Comments"
+                value={gynae?.presentComplaints || ""}
+            />
+
+            <VISDataItem
+                label="Doctor Private Notes"
+                value={header.doctorPrivateNotes || ""}
+            />
+        </div>
+    );
+}
+
+// Cervical Cancer Screening Section
+function CervicalScreeningSection({ data }: { data: any }) {
+    const gynae = data.gynaecologyEntity;
+    const screeningDone = gynae?.cervicalScreeningDone === "yes";
+    const hasScreeningType = !!gynae?.cervicalScreeningType;
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            {/* Always show screening done */}
+            <VISDataItem
+                label="Screening Done"
+                value={gynae?.cervicalScreeningDone || "-"}
+            />
+
+            {/* Show type only if screening is done */}
+            {screeningDone && (
+                <VISDataItem
+                    label="Screening Type"
+                    value={gynae?.cervicalScreeningType || "-"}
+                />
+            )}
+
+            {/* Show date and result only if screening is done AND type is selected */}
+            {screeningDone && hasScreeningType && (
+                <>
+                    <VISDataItem
+                        label="Last Date"
+                        value={gynae?.cervicalScreeningDate ? formatDate(gynae.cervicalScreeningDate) : "-"}
+                    />
+
+                    <VISDataItem
+                        label="Result"
+                        value={gynae?.cervicalScreeningResult || "-"}
+                    />
+                </>
+            )}
+        </div>
+    );
+}
+
+// Menstrual Details Section
+function MenstrualDetailsSection({ data }: { data: any }) {
+    const gynae = data.gynaecologyEntity;
+    const menstrualStatus = gynae?.menstrualStatus;
+
+    // Determine which fields to show based on menstrual status
+    const isReproductive = menstrualStatus === "Reproductive";
+    const isPostMenarche = menstrualStatus === "post Menarche";
+    const showMenstrualDetails = isReproductive || isPostMenarche;
+    const showParaContraception = isReproductive || isPostMenarche;
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            {/* Always show menstrual status */}
+            <VISDataItem
+                label="Menstrual Status"
+                value={menstrualStatus || "-"}
+            />
+
+            {/* Show detailed patterns only for Reproductive or post Menarche */}
+            {showMenstrualDetails && (
+                <>
+                    <div className="grid grid-cols-2 gap-3">
+                        <VISDataItem
+                            label="Pattern"
+                            value={gynae?.menstrualPattern || "-"}
+                        />
+                        <VISDataItem
+                            label="Menarche Age"
+                            value={gynae?.menarche?.toString() || "-"}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <VISDataItem
+                            label="Flow"
+                            value={gynae?.flow || "-"}
+                        />
+                        <VISDataItem
+                            label="Cycle Length"
+                            value={gynae?.cycleLength?.toString() || "-"}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <VISDataItem
+                            label="Bleeding Duration"
+                            value={gynae?.bleedingDuration?.toString() || "-"}
+                        />
+                        <VISDataItem
+                            label="Pain with Periods"
+                            value={gynae?.painWithPeriods || "-"}
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <VISDataItem
+                            label="Intermenstrual Bleeding"
+                            value={gynae?.interMenstrualSpotting ? "Yes" : "No"}
+                        />
+                        <VISDataItem
+                            label="Postcoital Bleeding"
+                            value={gynae?.postcoitalBleeding ? "Yes" : "No"}
+                        />
+                    </div>
+                </>
+            )}
+
+            {/* LMP only for Reproductive */}
+            {isReproductive && (
+                <VISDataItem
+                    label="LMP"
+                    value={gynae?.lmp || "-"}
+                />
+            )}
+
+            {/* Para and Contraception for Reproductive or post Menarche */}
+            {showParaContraception && (
+                <div className="grid grid-cols-2 gap-3">
+                    <VISDataItem
+                        label="Para"
+                        value={gynae?.para?.toString() || "-"}
+                    />
+                    <VISDataItem
+                        label="Contraception"
+                        value={gynae?.contraception || "-"}
+                    />
+                </div>
+            )}
+
+            {/* Menopause Year only for post Menarche */}
+            {isPostMenarche && (
+                <VISDataItem
+                    label="Menopause Year"
+                    value={gynae?.menopauseAttainedYear || "-"}
+                />
+            )}
+        </div>
+    );
+}
+
+// Other Details Section
+function OtherDetailsSection({ data }: { data: any }) {
+    const gynae = data.gynaecologyEntity;
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Micturition"
+                value={gynae?.micturition || "-"}
+            />
+
+            <VISComment
+                text={gynae?.micturitionComments || ""}
+            />
+
+            <VISDataItem
+                label="Bowels"
+                value={gynae?.bowels || "-"}
+            />
+
+            <VISComment
+                text={gynae?.bowelsComments || ""}
+            />
+
+            <VISDataItem
+                label="Weight Changes"
+                value={gynae?.weightChanges || "-"}
+            />
+
+            <VISComment
+                text={gynae?.weightChangeComments || ""}
+            />
+        </div>
+    );
+}
+
+//#endregion
+
+//#region Last Visit Information Component
+
+function LastVisitInformation() {
+    const store = usegyaneStore();
 
     return (
         <Observer>
             {() => {
-                const isFirstVisit = store.visitNumber.value === "1";
+                const loadState = store.previousVisitLoadState;
+                const prevData = store.previousVisitData;
 
-                // Logic for Appointment Status block expansion
-                const isApptAllExpanded = apptOpenItems.length > 0;
-                const toggleAppt = () => setApptOpenItems(isApptAllExpanded ? [] : ["appt-status"]);
+                // Hide entire section if no previous visit (not loading, no data)
+                if (!loadState.isLoading && !prevData) {
+                    return null;
+                }
 
-                // Logic for Last Visit Summary block expansion
-                const summarySections = SECTION_KEYS.slice(1);
-                const isSummaryAllExpanded = summaryOpenItems.length > 0;
-                const toggleSummary = () => setSummaryOpenItems(isSummaryAllExpanded ? [] : summarySections);
-
-                const filteredIcons = isFirstVisit ? [COLLAPSED_ICONS[0]] : COLLAPSED_ICONS;
-
-                return (
-                    <div className="flex flex-col gap-3 h-full">
-                        {/* Block 1: Appointment Status */}
-                        <CustomSidebar
-                            title="Appointment Status"
-                            height="h-auto"
-                            isCollapsed={isSidebarsCollapsed}
-                            onToggle={setIsSidebarsCollapsed}
-                            action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleAppt} isExpanded={isApptAllExpanded} />}
-                            collapsedContent={<CustomSidebarCollapsedIcons icons={[filteredIcons[0]]} />}
-                            className="flex-shrink-0"
+                // Show loading state
+                if (loadState.isLoading) {
+                    return (
+                        <VISPrimarySection
+                            title="Last Visit Information"
+                            defaultOpen={true}
+                            icon={History}
+                            expandCollapseAll={true}
+                            headerBg="bg-purple-50/50"
+                            headerIconBg="bg-purple-100"
+                            headerFg="text-purple-700"
+                            borderLeft="border-purple-300"
                         >
-                            <Accordion
-                                type="multiple"
-                                value={apptOpenItems}
-                                onValueChange={setApptOpenItems}
-                                className="w-full"
-                            >
-                                <SidebarSection
-                                    value="appt-status"
-                                    title="Appointment Status"
-                                    icon={<Clock className="h-4 w-4" />}
-                                    colorClass="text-indigo-500"
-                                    bgClass="bg-indigo-100/50"
-                                >
-                                    <div className="px-1 py-1">
-                                        <AppointmentDetailsView store={store.appointmentDetailsStore} />
-                                    </div>
-                                </SidebarSection>
-                            </Accordion>
-                        </CustomSidebar>
+                            <LoadingState />
+                        </VISPrimarySection>
+                    );
+                }
 
-                        {/* Block 2: Last Visit Summary (Only if NOT first visit) */}
-                        {!isFirstVisit ? (
-                            <CustomSidebar
-                                title="Last Visit Summary"
-                                height="flex-1"
-                                showToggle={false} // Removed collapse icon from this section as requested
-                                isCollapsed={isSidebarsCollapsed}
-                                onToggle={setIsSidebarsCollapsed}
-                                action={!isSidebarsCollapsed && <ExpandAllButton onClick={toggleSummary} isExpanded={isSummaryAllExpanded} />}
-                                collapsedContent={<CustomSidebarCollapsedIcons icons={filteredIcons.slice(1)} />}
-                                className="min-h-0"
-                            >
-                                <Accordion
-                                    type="multiple"
-                                    value={summaryOpenItems}
-                                    onValueChange={setSummaryOpenItems}
-                                    className="w-full"
-                                >
-                                    {/* Visit Details */}
-                                    <SidebarSection
-                                        value="visit-info"
-                                        title="Visit Details"
-                                        icon={<Calendar className="h-4 w-4" />}
-                                        colorClass="text-blue-500"
-                                        bgClass="bg-blue-100/50"
-                                    >
-                                        <SectionWrapper>
-                                            <InfoRow label="Visit No" value={store.previousVisitData?.visitHeaderEntity?.visitId?.toString() || "-"} />
-                                            <InfoRow label="Date" value={store.previousVisitData?.visitHeaderEntity?.visitDate ? new Date(store.previousVisitData.visitHeaderEntity.visitDate) : null} />
-                                            <InfoRow label="Time" value={store.previousVisitData?.visitHeaderEntity?.visitTime ? formatTime(dayjs(`2000-01-01T${store.previousVisitData.visitHeaderEntity.visitTime}`).toDate()) : "-"} />
-                                            <InfoRow label="Mode" value={store.previousVisitData?.visitHeaderEntity?.consultationMode} />
-                                            <InfoRow label="Seen By" value={store.previousVisitData?.visitHeaderEntity?.doctorName || store.previousVisitData?.visitHeaderEntity?.seenBy?.toString() || store.sessionStore.currentUser?.fullName} />
-                                        </SectionWrapper>
-                                    </SidebarSection>
+                // Show previous visit data
+                return (
+                    <VISPrimarySection
+                        title="Last Visit Information"
+                        defaultOpen={true}
+                        icon={History}
+                        expandCollapseAll={true}
+                        headerBg="bg-purple-50/50"
+                        headerIconBg="bg-purple-100"
+                        headerFg="text-purple-700"
+                        borderLeft="border-purple-300"
+                    >
+                        <VISSecondarySection
+                            title="Visit Details"
+                            defaultOpen={true}
+                            icon={FileText}
+                            headerBg="bg-blue-50/50"
+                            headerFg="text-sky-700"
+                            borderLeft="border-sky-300"
+                        >
+                            <VisitDetailsSection data={prevData} />
+                        </VISSecondarySection>
 
-                                    {/* Present Complaint */}
-                                    <SidebarSection
-                                        value="complaint"
-                                        title=" Complaint"
-                                        icon={<FileText className="h-4 w-4" />}
-                                        colorClass="text-orange-500"
-                                        bgClass="bg-orange-100/50"
-                                    >
-                                        <DetailsComment
-                                            text={store.previousVisitData?.gynaecologyEntity?.presentComplaints || ""}
-                                            variant="orange"
-                                            maxChars={120}
-                                        />
-                                    </SidebarSection>
+                        <VISSecondarySection
+                            title="Cervical Cancer Screening"
+                            defaultOpen={true}
+                            icon={HeartPulse}
+                            headerBg="bg-pink-50/50"
+                            headerFg="text-pink-700"
+                            borderLeft="border-pink-300"
+                        >
+                            <CervicalScreeningSection data={prevData} />
+                        </VISSecondarySection>
 
-                                    {/* Cervical Cancer Screening */}
-                                    <SidebarSection
-                                        value="screening"
-                                        title="Cervical Screening"
-                                        icon={<ShieldCheck className="h-4 w-4" />}
-                                        colorClass="text-purple-500"
-                                        bgClass="bg-purple-100/50"
-                                    >
-                                        <SectionWrapper>
-                                            <InfoRow label="Screening Done" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDone} />
-                                            {store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDone === "yes" && (
-                                                <NestedFieldGroup>
-                                                    <InfoRow label="Type" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningType} />
-                                                    <InfoRow label="Last Test" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningDate ? new Date(store.previousVisitData.gynaecologyEntity.cervicalScreeningDate) : null} />
-                                                    <InfoRow label="Result" value={store.previousVisitData?.gynaecologyEntity?.cervicalScreeningResult} />
-                                                </NestedFieldGroup>
-                                            )}
-                                        </SectionWrapper>
-                                    </SidebarSection>
+                        <VISSecondarySection
+                            title="Menstrual Details"
+                            defaultOpen={true}
+                            icon={CalendarDays}
+                            headerBg="bg-indigo-50/50"
+                            headerFg="text-indigo-700"
+                            borderLeft="border-indigo-300"
+                        >
+                            <MenstrualDetailsSection data={prevData} />
+                        </VISSecondarySection>
 
-                                    {/* Menstrual Pattern */}
-                                    <SidebarSection
-                                        value="menstrual"
-                                        title="Menstrual Pattern"
-                                        icon={<Activity className="h-4 w-4" />}
-                                        colorClass="text-pink-500"
-                                        bgClass="bg-pink-100/50"
-                                    >
-                                        <SectionWrapper>
-                                            <InfoRow label="Status" value={store.previousVisitData?.gynaecologyEntity?.menstrualStatus} variant="subtle" />
-
-                                            {store.previousVisitData?.gynaecologyEntity?.menstrualStatus === "Reproductive" && (
-                                                <InfoRow label="LMP" value={store.previousVisitData?.gynaecologyEntity?.lmp} variant="pink" />
-                                            )}
-                                            {store.previousVisitData?.gynaecologyEntity?.menstrualStatus === "post Menarche" && (
-                                                <InfoRow label="Menopause Year" value={store.previousVisitData?.gynaecologyEntity?.menarche?.toString()} />
-                                            )}
-
-                                            <InfoRow label="Para" value={store.previousVisitData?.gynaecologyEntity?.para?.toString()} />
-                                            <InfoRow label="Contraception" value={store.previousVisitData?.gynaecologyEntity?.contraception} />
-                                            <InfoRow label="Pattern" value={store.previousVisitData?.gynaecologyEntity?.menstrualPattern} />
-                                            <InfoRow label="Menarche Age" value={store.previousVisitData?.gynaecologyEntity?.menarche?.toString()} />
-                                            <InfoRow label="Flow" value={store.previousVisitData?.gynaecologyEntity?.flow} />
-
-                                            <InfoRow label="Cycle Length" value={store.previousVisitData?.gynaecologyEntity?.cycleLength ? `${store.previousVisitData.gynaecologyEntity.cycleLength} Days` : "-"} />
-                                            <InfoRow label="Bleeding Duration" value={store.previousVisitData?.gynaecologyEntity?.bleedingDuration ? `${store.previousVisitData.gynaecologyEntity.bleedingDuration} Days` : "-"} />
-
-                                            <InfoRow label="Pain" value={store.previousVisitData?.gynaecologyEntity?.painWithPeriods} />
-                                            {store.previousVisitData?.gynaecologyEntity?.painWithPeriods === "yes" && (
-                                                <PainDurationBadge value={store.previousVisitData?.gynaecologyEntity?.painDuration ? [store.previousVisitData.gynaecologyEntity.painDuration.toString()] : []} />
-                                            )}
-
-                                            <InfoRow
-                                                label="Inter-menstrual Spotting"
-                                                value={store.previousVisitData?.gynaecologyEntity?.interMenstrualSpotting ? "yes" : "no"}
-                                                variant="subtle"
-                                            />
-                                        </SectionWrapper>
-                                    </SidebarSection>
-
-                                    {/* Other Details */}
-                                    <SidebarSection
-                                        value="other"
-                                        title="Other Details"
-                                        icon={<ClipboardList className="h-4 w-4" />}
-                                        colorClass="text-green-600"
-                                        bgClass="bg-green-100/50"
-                                    >
-                                        <SectionList
-                                            items={[
-                                                { label: "Micturition", value: store.previousVisitData?.gynaecologyEntity?.micturition, comments: store.previousVisitData?.gynaecologyEntity?.micturitionComments },
-                                                { label: "Bowels", value: store.previousVisitData?.gynaecologyEntity?.bowels, comments: store.previousVisitData?.gynaecologyEntity?.bowelsComments },
-                                                { label: "Weight Change", value: store.previousVisitData?.gynaecologyEntity?.weightChanges, comments: store.previousVisitData?.gynaecologyEntity?.weightChangeComments }
-                                            ]}
-                                        />
-                                    </SidebarSection>
-                                </Accordion>
-                            </CustomSidebar>
-                        ) : (
-                            <div className={cn(
-                                "bg-gray-50/50 border border-dashed border-gray-200 rounded-lg flex flex-col items-center justify-center text-center transition-all duration-300",
-                                isSidebarsCollapsed ? "p-2 h-12" : "p-6 flex-1"
-                            )}>
-                                {/* <span className="text-gray-400 text-sm">No previous visit data available</span> */}
-                            </div>
-                        )}
-                    </div>
+                        <VISSecondarySection
+                            title="Other Details"
+                            defaultOpen={true}
+                            icon={MoreHorizontal}
+                            headerBg="bg-emerald-50/50"
+                            headerFg="text-emerald-700"
+                            borderLeft="border-emerald-300"
+                        >
+                            <OtherDetailsSection data={prevData} />
+                        </VISSecondarySection>
+                    </VISPrimarySection>
                 );
             }}
         </Observer>
+    );
+}
+
+//#endregion
+
+export function VisitInfoSidebar() {
+    return (
+        <VISSidebar>
+            <ApptDetails />
+            <LastVisitInformation />
+        </VISSidebar>
     );
 }

@@ -208,6 +208,11 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     headerRenderFn: () => "FU Date",
                     cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
+                {
+                    id: "seen_by",
+                    headerRenderFn: () => "Seenby",
+                    cellRenderFn: (a) => a.seen_by,
+                },
             ];
 
             cols.push({
@@ -233,7 +238,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
 
-                                    ...(mode === "admin" && canPrint ? [{
+                                    ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
                                         label: "Print",
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
@@ -307,10 +312,10 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                 {() =>
                                     store.appointmentsState.isLoaded ? (
                                         <DataTableFooter
-                                            currentPage={store.currentPage}
+                                            currentPage={store.currentPage - 1}
                                             pageSize={store.pageSize}
                                             totalItems={store.totalItems}
-                                            onPageChange={(page) => store.changePage(page)}
+                                            onPageChange={(page) => store.changePage(page + 1)}
                                             onPageSizeChange={(size) => store.changePageSize(size)}
                                         />
                                     ) : null

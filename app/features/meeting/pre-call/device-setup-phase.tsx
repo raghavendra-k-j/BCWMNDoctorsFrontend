@@ -4,7 +4,7 @@ import { MeetingPageContent } from "../components/page-components";
 import { CallPreview } from "./call-preview";
 import { DeviceSetupPanel } from "./device-setup-panel";
 import { JoinIssuesModal } from "./join-issues-modal";
-import { JoinMeetingButton } from "./shared-components";
+import { JoinErrorDisplay, JoinMeetingButton } from "./shared-components";
 import { usePreCallStore } from "./store";
 
 export function DeviceSetupPhase() {
@@ -38,14 +38,24 @@ export function DeviceSetupPhase() {
             {/* Footer - Visible only on smaller screens (hidden on @5xl+) */}
             <div className="flex-none p-4 border-t border-(--meeting-border-default) bg-(--meeting-surface) @5xl:hidden">
                 <Observer>
-                    {() => (
-                        <JoinMeetingButton
-                            label={t("actions.joinNow", {ns: meetingNamespace})}
-                            onClick={() => preCallStore.joinMeeting()}
-                            loading={preCallStore.prepareJoinState.isLoading}
-                            className="w-full"
-                        />
-                    )}
+                    {() => {
+                        const hasError = preCallStore.joinState.isError;
+                        const canJoin = preCallStore.canJoinMeeting;
+                        return (
+                            <>
+                                {hasError && !canJoin && (
+                                    <JoinErrorDisplay error={preCallStore.joinState.error} />
+                                )}
+                                <JoinMeetingButton
+                                    label={t("actions.joinNow", {ns: meetingNamespace})}
+                                    onClick={() => preCallStore.joinMeeting()}
+                                    loading={preCallStore.joinState.isLoading}
+                                    glowing={canJoin}
+                                    className="w-full"
+                                />
+                            </>
+                        );
+                    }}
                 </Observer>
             </div>
 
@@ -54,4 +64,3 @@ export function DeviceSetupPhase() {
         </>
     );
 }
-

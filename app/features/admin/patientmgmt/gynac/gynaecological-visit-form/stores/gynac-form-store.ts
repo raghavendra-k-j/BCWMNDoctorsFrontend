@@ -383,7 +383,7 @@ export class GynacFormStore {
 
     //region Payload Builders
     getUpsertPayload() {
-        return {
+        const payload = {
             visitHeaderReq: this.getVisitHeaderPayload(),
             gynaecologyReq: this.getGynaecologyPayload(),
             examinationReq: this.getExaminationPayload(),
@@ -393,6 +393,7 @@ export class GynacFormStore {
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
             medicalHistoryDataList: this.parentStore.medicalHistoryDataListPayload
         };
+        return payload;
     }
 
     private getVisitHeaderPayload() {
@@ -418,10 +419,14 @@ export class GynacFormStore {
             }
         }
 
+        // Use linked appointment ID from VisitApptStore (available in both create and edit modes)
+        const apptId: string | null = this.parentStore.visitApptStore.optApptDetails?.apptId || null;
+
         return VisitHeaderReqSchema.parse({
             visitHeaderId: this.parentStore.visitHeaderId || null,
             branchId: branchId,
             patientId: this.parentStore.currentPatientId,
+            apptId: apptId,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
             visitType: "Gyane",

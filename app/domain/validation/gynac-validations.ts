@@ -237,7 +237,10 @@ export function buildMenopauseYearValidator({ label = "Menopause Attained Year",
 }
 
 export function buildParaValidator({ label = "Para", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return buildNumberRangeValidator({ label, min: 0, max: 25, required: isRequired });
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    buildNumberRangeValidator({ label, min: 0, max: 25, required: () => false })
+  ]);
 }
 
 export function buildContraceptionValidator({ label = "Contraception", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
@@ -253,7 +256,10 @@ export function buildMenstrualPatternValidator({ label = "Menstrual Pattern", is
 }
 
 export function buildMenarcheAgeValidator({ label = "Menarche Age", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return buildNumberRangeValidator({ label, min: 8, max: 20, required: isRequired });
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    buildNumberRangeValidator({ label, min: 8, max: 20, required: () => false })
+  ]);
 }
 
 export function buildFlowValidator({ label = "Flow", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
@@ -263,11 +269,17 @@ export function buildFlowValidator({ label = "Flow", isRequired = () => false }:
 }
 
 export function buildCycleLengthValidator({ label = "Cycle Length", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return buildNumberRangeValidator({ label, min: 15, max: 90, required: isRequired });
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    buildNumberRangeValidator({ label, min: 15, max: 90, required: () => false })
+  ]);
 }
 
 export function buildBleedingDurationValidator({ label = "Bleeding Duration", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
-  return buildNumberRangeValidator({ label, min: 1, max: 15, required: isRequired });
+  return composeRules<string>([
+    (value) => isRequired() && !value ? `${label} is required` : null,
+    buildNumberRangeValidator({ label, min: 1, max: 15, required: () => false })
+  ]);
 }
 
 export function buildPainWithPeriodsValidator({ label = "Pain selection", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
@@ -315,7 +327,7 @@ export function buildNumberOfDaysValidator({ label = "Number of Days/Weeks", isR
       if (!trimmed) return `${label} is required`;
       const num = Number(trimmed);
       if (isNaN(num)) return `${label} must be a valid number`;
-      if (num <= 0) return `${label} must be greater than zero`;
+      if (num <= 0) return `Invalid Days/Weeks/Year`;
       if (num > 365) return `${label} is too large`;
       return null;
     }

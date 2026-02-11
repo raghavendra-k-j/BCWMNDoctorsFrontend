@@ -49,5 +49,19 @@
         "reason-required": "Reason for deactivation is required",
         "reason-tooshort": "Reason must be at least {{min}} characters",
         "reason-toolong": "Reason cannot exceed {{max}} characters"
+    },
+    "homePage": {
+        "goodMorning": "Good morning",
+        "goodAfternoon": "Good afternoon",
+        "goodEvening": "Good evening",
+        "welcomeSubtitle": "Welcome to your dashboard"
+    },
+    "appointmentsSummary": {
+        "tabs": {
+            "confirmed": "Confirmed",
+            "pending": "Pending",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        }
     }
 }

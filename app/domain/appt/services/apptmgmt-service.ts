@@ -3,7 +3,7 @@ import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
-import { ConmpleteApptReqSchema, CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type ConmpleteApptReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
+import { CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
@@ -18,7 +18,7 @@ import { ApptPaymentInfoSchema, type ApptPaymentInfo } from '../models/appt-paym
 import { ApptCancellationPreviewSchema, type ApptCancellationPreview } from '../models/cancellation-preview';
 import { CaptureApptPaymentReqSchema, type CaptureApptPaymentReq } from '../models/capture-appt-payment';
 
-//#region Configuration
+// Fetches the appointment scheduling policy configuration
 export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, ApptSchedulingPolicy>> {
     try {
         const response = await api.client.get(apptSchedulingPolicyEndpoint);
@@ -31,10 +31,8 @@ export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, App
         return ResEither.error(appError);
     }
 }
-//#endregion
 
-
-//#region Doctor Availability
+// Searches for available doctor slots based on criteria
 export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsReq): Promise<ResEither<AppError, PagedRes<DoctorSlotListItem>>> {
     try {
         const parsedReq = QueryDoctorSlotsReqSchema.parse(req);
@@ -48,9 +46,8 @@ export async function queryAppointmentsAvailabilitySearch(req: QueryDoctorSlotsR
         return ResEither.error(appError);
     }
 }
-//#endregion
 
-//#region Create Appointment
+// Creates a new appointment
 export async function createAppointment(req: CreateApptReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const parsedReq = CreateApptReqSchema.parse(req);
@@ -64,9 +61,8 @@ export async function createAppointment(req: CreateApptReq): Promise<ResEither<A
         return ResEither.error(appError);
     }
 }
-//#endregion
 
-//#region Appointment Queries
+// Queries the list of appointments with pagination/filtering
 export async function queryApptList(req: QueryApptListReq): Promise<ResEither<AppError, ApptListPagedRes<ApptListItem>>> {
     try {
         const parsedReq = QueryApptListReqSchema.parse(req);
@@ -81,6 +77,7 @@ export async function queryApptList(req: QueryApptListReq): Promise<ResEither<Ap
     }
 }
 
+// Retrieves details for a specific appointment
 export async function getApptDetails(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const response = await api.client.get(getAppointmentDetailsEndpoint(apptId));
@@ -93,13 +90,8 @@ export async function getApptDetails(apptId: string): Promise<ResEither<AppError
         return ResEither.error(appError);
     }
 }
-//#endregion
 
-
-
-
-
-//#region Manage Appointment
+// Cancels an appointment with a reason
 export async function cancelAppointment(apptId: string, req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const response = await api.client.post(cancelAppointmentEndpoint(apptId), req);
@@ -113,6 +105,7 @@ export async function cancelAppointment(apptId: string, req: CancellationReq): P
     }
 }
 
+// Retrieves preview information for a potential cancellation
 export async function getCancellationPreview(apptId: string): Promise<ResEither<AppError, ApptCancellationPreview>> {
     try {
         const response = await api.client.get(getApptCancellationPreviewEndpoint(apptId));
@@ -126,6 +119,7 @@ export async function getCancellationPreview(apptId: string): Promise<ResEither<
     }
 }
 
+// Reschedules an appointment to a new slot
 export async function rescheduleAppointment(apptId: string, req: RescheduleReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const parsedReq = RescheduleReqSchema.parse(req);
@@ -140,6 +134,7 @@ export async function rescheduleAppointment(apptId: string, req: RescheduleReq):
     }
 }
 
+// Confirms a tentative appointment
 export async function confirmAppointment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const res = await api.client.post(confirmAppointmentEndpoint(apptId));
@@ -152,10 +147,10 @@ export async function confirmAppointment(apptId: string): Promise<ResEither<AppE
     }
 }
 
-export async function completeAppt(apptId: string, req: ConmpleteApptReq): Promise<ResEither<AppError, ApptDetails>> {
+// Completes an appointment
+export async function completeAppt(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const parsedReq = ConmpleteApptReqSchema.parse(req);
-        const res = await api.client.post(completeAppointmentEndpoint(apptId), parsedReq);
+        const res = await api.client.post(completeAppointmentEndpoint(apptId));
         return ResEither.data(ApptDetailsSchema.parse(res.data));
     }
     catch (error) {
@@ -164,14 +159,8 @@ export async function completeAppt(apptId: string, req: ConmpleteApptReq): Promi
         return ResEither.error(appError);
     }
 }
-//#endregion
 
-
-/**
- * Reconcile appt payment status from the payment gateway.
- * Fetches and updates the latest payment status for the appointment.
- */
-//#region Payment Management
+// Retrieves payment details for an appointment
 export async function getApptPaymentDetails(apptId: string): Promise<ResEither<AppError, ApptPaymentInfo>> {
     try {
         const response = await api.client.get(getApptPaymentInfoEndpoint(apptId));
@@ -185,10 +174,7 @@ export async function getApptPaymentDetails(apptId: string): Promise<ResEither<A
     }
 }
 
-/**
- * Reconcile appt payment status from the payment gateway.
- * Fetches and updates the latest payment status for the appointment.
- */
+// Reconciles appointment payment status with the gateway
 export async function reconcileApptPayment(apptId: string): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const res = await api.client.post(reconcileApptPaymentEndpoint(apptId), {
@@ -204,10 +190,7 @@ export async function reconcileApptPayment(apptId: string): Promise<ResEither<Ap
     }
 }
 
-
-/**
- * After successful payment, sends the payment details to the backend to update the appointment status.
- */
+// Captures payment for an appointment
 export async function captureApptPayment(apptId: string, payload: CaptureApptPaymentReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
         const parsedReq = CaptureApptPaymentReqSchema.parse(payload);
@@ -220,4 +203,3 @@ export async function captureApptPayment(apptId: string, payload: CaptureApptPay
         return ResEither.error(appError);
     }
 }
-//#endregion

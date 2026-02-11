@@ -5,17 +5,14 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import dayjs from "dayjs";
 import { generateVisitPrintHTML } from "./print/multipleprint";
-import { PrintTemplate } from "./print/printtemplate";
-
-
-
 import type { SessionStore } from "@/features/session/store";
+import type { AppStore } from "@/features/app-shell/store";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
   sessionStore: SessionStore;
+  appStore: AppStore;
 };
-
 import { GynacService } from "./api/services/services";
 import type { VisitHistoryFilterReq } from "./api/model-schema";
 
@@ -45,19 +42,24 @@ export class VisitListStore {
   filterSeenBy: string = "";
   isWomanActive: boolean = true;
   totalElements: number = 0;
+  sortBy: string = "visitId";
+  sortDirection: string = "DESC";
 
   showPrintView: boolean = false;
   printData: VisitItem[] = [];
   viewData: any | null = null;
   showViewPage: boolean = false;
   currentPatientId: string = "";
+
   sessionStore: SessionStore;
+  appStore: AppStore;
 
   private debouncedLoadAppointments: () => void;
 
-  constructor({ navigate, sessionStore }: VisitListStoreProps) {
+  constructor({ navigate, sessionStore, appStore }: VisitListStoreProps) {
     this.navigate = navigate;
     this.sessionStore = sessionStore;
+    this.appStore = appStore;
     makeObservable(this, {
       searchQuery: observable,
       currentPage: observable,
@@ -70,6 +72,8 @@ export class VisitListStore {
       filterDateTo: observable,
       filterSeenBy: observable,
       totalElements: observable,
+      sortBy: observable,
+      sortDirection: observable,
       selectedItems: observable,
       isWomanActive: observable,
       showPrintView: observable,
@@ -137,7 +141,7 @@ export class VisitListStore {
   }
 
   changePage(page: number) {
-    this.currentPage = page;
+    this.currentPage = Math.max(1, page);
     this.loadAppointments();
   }
 
@@ -340,7 +344,8 @@ export class VisitListStore {
       patientDetails,
       printDateTime,
       printDateFull,
-      currentUserFullName
+      currentUserFullName,
+      this.appStore.logoPath
     );
 
     printWindow.document.write(htmlContent);
@@ -369,11 +374,11 @@ export class VisitListStore {
       });
 
       const filters: VisitHistoryFilterReq = {
-        page: this.currentPage - 1,
+        page: Math.max(0, this.currentPage - 1),
         size: this.pageSize,
-        sortBy: "visitId",
-        sortDirection: "DESC",
-        searchName: this.searchQuery || undefined,
+        sortBy: this.sortBy,
+        sortDirection: this.sortDirection,
+        search: this.searchQuery || undefined,
         consultationMode: this.filterVisitType || undefined,
         fromDate: this.filterDateFrom || undefined,
         toDate: this.filterDateTo || undefined,
@@ -388,19 +393,19 @@ export class VisitListStore {
 
       const response = result.getData();
 
-      this.totalElements = response.length;
+      this.totalElements = response.totalElements;
 
-      const data: VisitItem[] = response.map(apiItem => ({
+      const data: VisitItem[] = response.content.map(apiItem => ({
         id: apiItem.visitId,
         visit_type: apiItem.visitType || "Gynae Checkup",
         visit_date: apiItem.visitDate,
         weight: apiItem.weight || 0,
-        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "N/A",
-        seen_by: apiItem.seenBy || "Unknown",
-        complaints: apiItem.presentComplaints || apiItem.complaints || "No complaints",
+        bp: (apiItem.bpSystolic && apiItem.bpDiastolic) ? `${apiItem.bpSystolic}/${apiItem.bpDiastolic}` : "-",
+        seen_by: apiItem.seenBy || "-",
+        complaints: apiItem.presentComplaints || apiItem.complaints || "-",
         follow_up_date: apiItem.followUpDate || undefined,
         visit_time: "00:00",
-        risks: "None",
+        risks: "-",
         labs: apiItem.labs || [],
         scans: apiItem.scans || [],
         consultation_mode: apiItem.consultationMode || undefined,

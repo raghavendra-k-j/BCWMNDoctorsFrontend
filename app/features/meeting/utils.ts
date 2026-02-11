@@ -9,6 +9,7 @@ export type MeetingUrlParams = {
 /**
  * Constructs the relative route path for joining a meeting.
  * Used for internal client-side navigation.
+ * Code Review: COMPLETED
  */
 export function joinMeetingURL(meetingId: string, { participantId, password }: MeetingUrlParams) {
     return buildRouteUrl(meetingRoute, {
@@ -20,6 +21,7 @@ export function joinMeetingURL(meetingId: string, { participantId, password }: M
 /**
  * Generates the fully qualified URL for joining a meeting.
  * Intended for sharing or external navigation usage.
+ * Code Review: COMPLETED
  */
 export function joinMeetingFullURL(meetingId: string, params: MeetingUrlParams) {
     const url = joinMeetingURL(meetingId, params);
@@ -28,6 +30,7 @@ export function joinMeetingFullURL(meetingId: string, params: MeetingUrlParams) 
 
 /**
  * Opens a meeting in a new browser tab.
+ * Code Review: COMPLETED
  */
 export function joinMeetingInNewTab(meetingId: string, { participantId, password }: MeetingUrlParams) {
     const url = joinMeetingFullURL(meetingId, { participantId, password });

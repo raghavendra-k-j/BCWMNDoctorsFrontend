@@ -7,7 +7,7 @@ import { DataTableFooterMobile } from "@/features/shared/components/datatable/da
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 
-import { useConsultationColumns } from "./table-columns";
+import { useConsultationColumns } from "@/features/admin/patientmgmt/consultationform/columtable";
 import { ConsultationMobileList } from "./mobile-list";
 
 interface ConsultationTableContentProps {
@@ -31,9 +31,10 @@ export function ConsultationTableContent({
 }: ConsultationTableContentProps) {
 
     const columns = useConsultationColumns({
-        t,
-        handleViewMore,
-        handleViewDetail
+        onEdit: (id) => handleViewDetail(Number(id)),
+        store,
+        onViewMore: handleViewMore,
+        isPatientContext: true
     });
 
     return (
@@ -49,7 +50,7 @@ export function ConsultationTableContent({
                             isError={() => store.loadState.isError}
                             isLoaded={() => store.loadState.isLoaded}
                             getError={() => store.loadState.error ?? new Error(t("unknownError"))}
-                            getData={() => store.consultations}
+                            getData={() => store.consultations as any}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);
                                 return (

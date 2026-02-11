@@ -15,7 +15,7 @@ export function ScreenShareSpotlight({ callRoomStore, sharerId }: {
     sharerId: number;
 }) {
     const { t } = useTranslation([meetingNamespace]);
-    const currentUserId = callRoomStore._currentParticipant?.id;
+    const currentUserId = callRoomStore.currentParticipant?.id;
     const isLocalShare = sharerId === currentUserId;
 
     // Get sharer name from participants list

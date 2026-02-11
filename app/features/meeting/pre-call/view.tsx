@@ -1,7 +1,7 @@
 import { baseNamespace } from "@/i18n/namespaces";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { MeetingButton } from "../components/button";
 import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
@@ -11,29 +11,19 @@ import { DeviceSetupPhase } from "./device-setup-phase";
 import { PreCallPhase } from "./models";
 import { PreCallContext, PreCallStore } from "./store";
 
+/**
+ * PreCallView is the main entry point for the pre-call experience.
+ * It manages the initialization of the PreCallStore and handles the navigation
+ * between the appointment details phase and the device setup phase.
+ */
 export function PreCallView() {
     const meetingZone = useMeetingZone();
     const meetingStore = useMeetingStore();
-    const preCallStoreRef = useRef<PreCallStore | null>(null);
-    const depsRef = useRef({ meetingStore, meetingZone });
-
-    const hasDepsChanged =
-        depsRef.current.meetingStore !== meetingStore ||
-        depsRef.current.meetingZone !== meetingZone;
-
-    if (hasDepsChanged && preCallStoreRef.current) {
-        preCallStoreRef.current.unmount();
-        preCallStoreRef.current = null;
-        depsRef.current = { meetingStore, meetingZone };
-    }
-
-    if (!preCallStoreRef.current) {
-        preCallStoreRef.current = new PreCallStore({
-            meetingStore,
-            meetingZone,
-        });
-    }
-    const preCallStore = preCallStoreRef.current;
+    
+    const preCallStore = useMemo(() => new PreCallStore({
+        meetingStore,
+        meetingZone,
+    }), [meetingStore, meetingZone]);
     const t = preCallStore.t;
 
     useEffect(() => {
@@ -52,6 +42,7 @@ export function PreCallView() {
                         <Observer>
                             {() => (
                                 <div className="flex items-center gap-2">
+                                    {/* Show Back button only in Device Setup phase */}
                                     {preCallStore.currentPhase === PreCallPhase.DEVICE_SETUP && (
                                         <MeetingButton
                                             variant={"ghost"}
@@ -79,7 +70,7 @@ export function PreCallView() {
                         }
                     }}
                 </Observer>
-                
+
             </MeetingPageRoot>
         </PreCallContext.Provider>
     );

@@ -14,6 +14,7 @@ import { AddEditHeader } from "../../header";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
 
 // Restructured Imports
 import {
@@ -24,22 +25,47 @@ import {
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
 import { ExaminationSection } from '../../tabs/examination-section'
+import { useActiveMeetingStore } from '../../../components/active-meeting/store'
+import VisitApptContextProvider from '../../../components/visit-appt/view'
+import { VisitInternalCategory } from '@/domain/appt/models/visit-internal-category'
+import { useVisitApptStore } from '../../../components/visit-appt/store'
+
 interface AncEditPageProps {
   onBack: () => void
   editData: VisitItem
 }
 
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
+  const {patientId, visitId} = useParams<{patientId: string, visitId: string}>()
+  if(!patientId || !visitId) {
+    throw new Error("Patient ID and Visit ID are required");
+  }
+  return (
+    <VisitApptContextProvider
+      patientId={patientId}
+      visitInternalCategory={VisitInternalCategory.GYNAE}
+      visitId={visitId}
+      >
+      <ActiveMeetingLayout>
+        <EditPageInner onBack={onBack} editData={editData} />
+      </ActiveMeetingLayout>
+    </VisitApptContextProvider>
+  );
+}
+
+function EditPageInner({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
+  const activeMeetingStore = useActiveMeetingStore()
   const { visitId } = useParams()
   // ref to track previous visitId to detect changes
   const lastVisitIdRef = useRef<string | undefined>(visitId);
+  const visitApptStore = useVisitApptStore();
 
   // Re-initialize store if visitId changes (handle route change without unmount)
   // Or if it's the first render
   if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
-    storeRef.current = new GynacAddStore(sessionStore)
+    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore, visitApptStore)
     lastVisitIdRef.current = visitId;
   }
 
@@ -58,6 +84,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
   useGynacTranscription(store)
 
+
   useEffect(() => {
     // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
     if (editData) {
@@ -70,8 +97,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     }
 
     if (patientId) {
-      // Pass isEditMode=true if we have a visitId or editData
-      store.loadAppointmentDetails(patientId, !!visitId || !!editData)
+      store.currentPatientId = patientId;
+      store.loadBranchOptions();
+      store.dataLoader.loadActiveDiagnoses(patientId);
     }
   }, [editData, visitId, store, patientId])
 

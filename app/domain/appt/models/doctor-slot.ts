@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const DoctorInfoSchema = z.object({
     doctorId: z.coerce.string(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     username: z.string().nullable(),

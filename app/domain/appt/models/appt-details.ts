@@ -9,6 +9,7 @@ import { ApptPatientInfoSchema } from "./appt-patient-info";
 import { ApptPaymentInfoSchema } from "./appt-payment-info";
 import { ApptSlotInfoSchema } from "./appt-slot-info";
 import { ApptStatus } from "./appt-status";
+import { ApptVisitInfoSchema } from "./appt-visit-info";
 import { LastRescheduleInfoSchema } from "./last-reschedule-info";
 
 export const ApptDetailsSchema = z.object({
@@ -28,6 +29,7 @@ export const ApptDetailsSchema = z.object({
     reason: z.string(),
     symptoms: z.string().nullable(),
     visitId: z.coerce.string().nullable(),
+    visitInfo: ApptVisitInfoSchema.nullable(),
 });
 
 export type ApptDetails = z.infer<typeof ApptDetailsSchema>;

@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePastHistoryStore } from "../context";
 import { pastHistoryNamespace } from "../../../../../../i18n/namespaces";
@@ -13,25 +12,13 @@ interface DiseaseTableProps {
 export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
     const store = usePastHistoryStore();
     const { t } = useTranslation(pastHistoryNamespace);
-    const [showClearConfirm, setShowClearConfirm] = useState(false);
     
-    const activeCount = store.diseases.filter(d => {
-        if (Array.isArray(d.selectedOption)) {
-            return d.selectedOption.length > 0;
-        }
-        const value = (d.selectedOption as string).toLowerCase();
-        return value !== "" && value !== "no";
-    }).length;
-
-    const handleClear = () => {
-        store.clearForm();
-        setShowClearConfirm(false);
-    };
+    const activeCount = store.activeDiseaseCount;
 
     return (
         <div>
             <div 
-                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between"
+                className="sticky z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between top-[57px]"
                 style={getStickyTop('TABLE_HEADER')}
             >
                 <div className="flex items-center gap-3">
@@ -47,15 +34,6 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                 </div>
                 
                 <div className="flex items-center gap-2">
-                    {activeCount > 0 && (
-                        <button
-                            onClick={() => setShowClearConfirm(true)}
-                            className="px-4 py-2 rounded font-medium transition-colors text-sm border border-gray-300 text-gray-700 hover:bg-gray-50"
-                        >
-                            Clear
-                        </button>
-                    )}
-                    
                     <button
                         onClick={onSave}
                         disabled={store.isSaving || activeCount === 0}
@@ -70,35 +48,12 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
                 </div>
             </div>
 
-            {showClearConfirm && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}>
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear All Entries?</h3>
-                        <p className="text-sm text-gray-600 mb-6">This will reset all your unsaved entries. This action cannot be undone.</p>
-                        <div className="flex gap-3 justify-end">
-                            <button
-                                onClick={() => setShowClearConfirm(false)}
-                                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleClear}
-                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-                            >
-                                Clear All
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             <div 
-                className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3"
+                className="sticky z-10 bg-gray-50 border-b border-gray-200 px-6 py-3 "
                 style={getStickyTop('COLUMN_HEADER')}
             >
                 <div 
-                    className="grid gap-3 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
+                    className="grid gap-4 font-semibold text-[11px] text-gray-600 uppercase tracking-wide" 
                     style={{gridTemplateColumns: 'repeat(16, minmax(0, 1fr))'}}
                 >
                     <div className="col-span-3">{t('columns.condition')}</div>
@@ -111,40 +66,67 @@ export const DiseaseTable = observer(({ onSave }: DiseaseTableProps) => {
             </div>
 
             <div className="bg-white">
-                {store.diseases.map((entry, index) => (
-                    <DiseaseRow key={entry.disease} entry={entry} index={index} />
-                ))}
+                {store.sortedDiseases.map((entry) => {
+                    // ✅ Find original index in the diseases array (not sortedDiseases)
+                    const originalIndex = store.diseases.findIndex(
+                        d => d.medicalHistoryMasterId === entry.medicalHistoryMasterId
+                    );
+                    return (
+                        <DiseaseRow 
+                            key={entry.medicalHistoryMasterId} 
+                            entry={entry} 
+                            index={originalIndex} 
+                        />
+                    );
+                })}
             </div>
 
-            <div className="sticky bottom-0 border-t-2 border-gray-300 px-6 py-4 bg-gray-50">
-                <div className="flex gap-2 items-center max-w-2xl">
-                    <input
-                        type="text"
-                        placeholder={t('placeholders.addDisease')}
-                        value={store.newDiseaseName}
-                        onChange={(e) => store.setNewDiseaseName(e.target.value)}
-                        onKeyPress={(e) => {
-                            if (e.key === 'Enter' && store.newDiseaseName.trim()) {
-                                store.addCustomDisease();
-                            }
-                        }}
-                        className={`flex-1 px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
-                            store.duplicateError
-                                ? "border-red-300 focus:ring-red-500 bg-red-50"
-                                : "border-gray-300 focus:ring-teal-500 bg-white"
-                        }`}
-                    />
-                    <button
-                        onClick={() => store.addCustomDisease()}
-                        disabled={!store.newDiseaseName.trim()}
-                        className="p-2 rounded-md text-gray-400 hover:text-teal-600 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                        title="Add"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                    </button>
+            {/* ✅ Search Bar with Dropdown */}
+            <div className="border-t border-gray-200 px-6 py-4 bg-white">
+                <div className="flex gap-2 items-start max-w-2xl relative">
+                    <div className="flex-1 relative">
+                        <input
+                            type="text"
+                            placeholder="Search for conditions to add..."
+                            value={store.searchQuery}
+                            onChange={(e) => store.setSearchQuery(e.target.value)}
+                            className={`w-full px-3 py-2 border rounded-md text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 transition-all ${
+                                store.duplicateError
+                                    ? "border-red-300 focus:ring-red-500 bg-red-50"
+                                    : "border-gray-300 focus:ring-teal-500 bg-white"
+                            }`}
+                        />
+                        
+                        {/* ✅ Search Results Dropdown */}
+                        {store.searchQuery.trim().length >= 2 && store.searchResults.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-64 overflow-y-auto z-20">
+                                {store.searchResults.map((item) => (
+                                    <button
+                                        key={item.medicalHistoryMasterId}
+                                        onClick={() => store.addDiseaseFromSearch(item)}
+                                        className="w-full text-left px-4 py-2 hover:bg-teal-50 transition-colors text-sm text-gray-700 border-b border-gray-100 last:border-b-0"
+                                    >
+                                        {item.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        
+                        {/* ✅ No Results Message */}
+                        {store.searchQuery.trim().length >= 2 && store.searchResults.length === 0 && !store.isSearching && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-4 z-20">
+                                <p className="text-sm text-gray-500 text-center">No conditions found matching "{store.searchQuery}"</p>
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="text-xs text-gray-500 mt-2">
+                        {store.searchQuery.trim().length > 0 && store.searchQuery.trim().length < 2 && (
+                            <span>Type at least 2 characters to search</span>
+                        )}
+                    </div>
                 </div>
+                
                 {store.duplicateError && (
                     <p className="text-red-600 text-xs mt-2 ml-1">{store.duplicateError}</p>
                 )}

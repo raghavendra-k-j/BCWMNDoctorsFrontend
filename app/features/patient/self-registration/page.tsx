@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
+import type { PatientSignupRes } from "@/domain/patientmgmt/models/patient-signup-models";
 import { PatientUpsertStore } from "../../admin/patientmgmt/upsert/store";
 import PatientUpsertView from "../../admin/patientmgmt/upsert/view";
 import { AuthHeader } from "@/features/auth/components/auth-page-container";
@@ -20,11 +21,16 @@ export default function PatientSelfRegistrationPage() {
     const storeRef = useRef<PatientUpsertStore | null>(null);
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
-            onSave: () => {
-                // Navigate to patient home page (dashboard) 
-                // Note: If no session is present, the route guard might redirect to login, 
-                // which satisfies the requirement "screen after patient logins".
-                navigate(patientHomePageRoute);
+            onSave: (result) => {
+                // For self-registration, the result contains tokenLoginUrl which is a self-contained URL
+                if ('tokenLoginUrl' in result) {
+                    const signupRes = result as PatientSignupRes;
+                    // Redirect to the token URL (contains full account setup URL)
+                    window.location.href = signupRes.tokenLoginUrl;
+                } else {
+                    // Fallback: Navigate to patient home page (dashboard)
+                    navigate(patientHomePageRoute);
+                }
             },
             sessionStore,
             t: t,
@@ -39,15 +45,15 @@ export default function PatientSelfRegistrationPage() {
             <AdminPageHeaderBar>
                 <AdminTitleGroup>
                     <AdminPageCrumb
-                    title= "Patient Self Registration"
-                     variant="active"
+                        title="Patient Self Registration"
+                        variant="active"
                     />
                 </AdminTitleGroup>
                 <div className="flex gap-2">
-                     <RecordButton
-                    prompt={() => store.getPrompt()}
-                    onResult={(result) => store.handleVoiceResult(result)}
-                />
+                    <RecordButton
+                        prompt={() => store.getPrompt()}
+                        onResult={(result) => store.handleVoiceResult(result)}
+                    />
                 </div>
             </AdminPageHeaderBar>
             <AdminScrollableContainer className="p-6 pb-24">

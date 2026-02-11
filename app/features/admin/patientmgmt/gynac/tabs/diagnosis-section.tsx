@@ -78,11 +78,13 @@ export function DiagnosisView() {
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
-                            <SquareTabTrigger value="previous" className="uppercase">
-                                <History className="w-4 h-4 mr-2 text-orange-500" />
-                                {t("management.diagnosis.previous_visits", "Previous Visits ")}
-                                <span className="ml-1">({previousDiagnosisData.length})</span>
-                            </SquareTabTrigger>
+                            {previousDiagnosisData.length > 0 && (
+                                <SquareTabTrigger value="previous" className="uppercase">
+                                    <History className="w-4 h-4 mr-2 text-orange-500" />
+                                    {t("management.diagnosis.previous_visits", "Previous Visits ")}
+                                    <span className="ml-1">({previousDiagnosisData.length})</span>
+                                </SquareTabTrigger>
+                            )}
 
                         </SquareTabList>
 

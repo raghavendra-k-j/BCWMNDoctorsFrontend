@@ -71,7 +71,7 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
     return (
         <FormCardSection>
             <FormSectionHeader>
-                <FormSectionTitle className="text-sm sm:text-base">
+                <FormSectionTitle >
                     {t("prescriptions")} {hasPrescriptions && `(${consultation.prescriptions.length})`}
                 </FormSectionTitle>
             </FormSectionHeader>

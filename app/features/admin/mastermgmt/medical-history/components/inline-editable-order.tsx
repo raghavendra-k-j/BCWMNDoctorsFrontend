@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react';
 import { cn } from '@/ui/utils/cn';
 
 interface InlineEditableOrderProps {
-    value: number;
+    value: number | null;  // ✅ Allow null
     itemId: string;
     category: string;
     onSave: (itemId: string, newOrder: number, category: string) => Promise<void>;
@@ -12,9 +12,14 @@ interface InlineEditableOrderProps {
 
 export const InlineEditableOrder = observer(({ value, itemId, category, onSave }: InlineEditableOrderProps) => {
     const [isEditing, setIsEditing] = useState(false);
-    const [editValue, setEditValue] = useState(value.toString());
+    const [editValue, setEditValue] = useState((value ?? 1).toString());  // ✅ Default to "1" if null
     const [isSaving, setIsSaving] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    // ✅ Update editValue when value prop changes
+    useEffect(() => {
+        setEditValue((value ?? 1).toString());
+    }, [value]);
 
     useEffect(() => {
         if (isEditing && inputRef.current) {
@@ -26,7 +31,7 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
     const handleSave = async () => {
         const newOrder = parseInt(editValue);
         if (isNaN(newOrder) || newOrder < 1) {
-            setEditValue(value.toString());
+            setEditValue((value ?? 1).toString());  // ✅ Reset to current or default
             setIsEditing(false);
             return;
         }
@@ -41,7 +46,7 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
             await onSave(itemId, newOrder, category);
             setIsEditing(false);
         } catch (error) {
-            setEditValue(value.toString());
+            setEditValue((value ?? 1).toString());  // ✅ Reset on error
         } finally {
             setIsSaving(false);
         }
@@ -52,7 +57,7 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
             e.preventDefault();
             handleSave();
         } else if (e.key === 'Escape') {
-            setEditValue(value.toString());
+            setEditValue((value ?? 1).toString());  // ✅ Reset on escape
             setIsEditing(false);
         }
     };
@@ -60,6 +65,9 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
     const handleBlur = () => {
         handleSave();
     };
+
+    // ✅ Handle null value display
+    const displayValue = value ?? 1;
 
     if (isEditing) {
         return (
@@ -73,8 +81,8 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
                 disabled={isSaving}
                 className={cn(
                     "w-16 px-2 py-1 text-center font-medium text-slate-700",
-                    "border border-(--color-primary) rounded",
-                    "focus:outline-none focus:ring-1 focus:ring-(--color-primary)",
+                    "border border-blue-500 rounded",
+                    "focus:outline-none focus:ring-1 focus:ring-blue-500",
                     isSaving && "opacity-50 cursor-wait"
                 )}
                 min={1}
@@ -88,10 +96,10 @@ export const InlineEditableOrder = observer(({ value, itemId, category, onSave }
             className={cn(
                 "group flex items-center gap-1.5 px-2 py-1 rounded",
                 "hover:bg-slate-100 transition-colors",
-                "focus:outline-none focus:ring-1 focus:ring-(--color-primary)"
+                "focus:outline-none focus:ring-1 focus:ring-blue-500"
             )}
         >
-            <span className="font-medium text-slate-700">{value}</span>
+            <span className="font-medium text-slate-700">{displayValue}</span>
             <Pencil className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
         </button>
     );

@@ -1,4 +1,3 @@
-
 import { Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import {
@@ -26,7 +25,7 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                 style={{ backgroundColor: 'var(--appbar-bg)' }}
             >
                 <span>
-                    Last Visit
+                    Reviewed Visit
                     {viewMode === 'last-full' && ' (Expand View)'}
                 </span>
                 <button

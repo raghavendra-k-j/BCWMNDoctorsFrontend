@@ -4,9 +4,8 @@ import { baseNamespace } from "@/i18n/namespaces";
 import { Spinner } from "@/ui/components/spinner";
 import { cn } from "@/ui/utils/cn";
 import { Slot } from "@radix-ui/react-slot";
-import { useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { MeetingContext } from "../context";
+import { useOptMeetingStore } from "../context";
 import { MeetingViewMode } from "../models";
 import { MeetingButton } from "./button";
 import { DragHandle } from "./drag-control";
@@ -14,12 +13,15 @@ import { MeetingErrorView } from "./error-view";
 
 
 //#region Root Component
-/**
- * Root Component of the meeting view that provides background and base layout.
- * Automatically adds DragHandle in IN_APP mode.
+/** 
+ * Root Wrapper component that provides:
+ * - A flex column layout with full height
+ * - The meeting theme context (bg/text colors)
+ * - Container query support with @container
+ * - A 'DragHandle' when in IN_APP mode
  */
 export function MeetingPageRoot({ children, className }: { children: React.ReactNode, className?: string }) {
-    const meetingStore = useContext(MeetingContext);
+    const meetingStore = useOptMeetingStore();
     const isInAppMode = meetingStore?.viewMode === MeetingViewMode.IN_APP;
     return (
         <div className={cn("@container bg-(--meeting-bg) text-(--meeting-text-default) flex-1 h-full flex flex-col overflow-hidden", className)}>
@@ -30,13 +32,11 @@ export function MeetingPageRoot({ children, className }: { children: React.React
         </div>
     );
 }
-//#endregion
 
-
-//#region AppBar Components
-/**
- * Base AppBar that provides background and border.
- * Use this when you need custom leading/trailing content.
+/** 
+ * Base UI Skeleton for an App Bar that provides:
+ * - A horizontal flex container for 'leading' and 'trailing' slots
+ * - Standard meeting app bar styling (bg, border, height)
  */
 export function MeetingBaseAppBar({ leading, trailing, className }: { leading?: React.ReactNode; trailing?: React.ReactNode; className?: string }) {
     return (
@@ -49,8 +49,10 @@ export function MeetingBaseAppBar({ leading, trailing, className }: { leading?: 
     );
 }
 
-/**
- * Logo component for the appbar.
+/** 
+ * A specialized Logo component that provides:
+ * - The brand logo image sized for the app bar
+ * - Hides the text for a compact look
  */
 export function MeetingAppBarLogo() {
     return (<BrandLogo
@@ -60,26 +62,26 @@ export function MeetingAppBarLogo() {
     />);
 }
 
-/**
- * AppBar with logo and optional trailing content.
+/** 
+ * A Composition of MeetingBaseAppBar that provides:
+ * - The `MeetingAppBarLogo` in the leading slot
+ * - An optional `trailing` slot for actions (e.g. settings cog)
  */
 export function MeetingPageAppBar({ trailing, className }: { trailing?: React.ReactNode; className?: string }) {
     return (
-        <header className={cn(`
-        bg-(--meeting-appbar-bg) border-b border-(--meeting-appbar-border)
-        flex items-center px-4 sm:px-6 py-2 h-14 shrink-0`, className)}>
-            <MeetingAppBarLogo />
-            {trailing}
-        </header>
+        <MeetingBaseAppBar
+            leading={<MeetingAppBarLogo />}
+            trailing={trailing}
+            className={className}
+        />
     );
 }
-//#endregion
 
-
-//#region Content Wrappers
-/**
- * Main Content Area for Meeting Pages.
- * Supports scrollable content via the `scrollable` prop.
+/** 
+ * Main Content Container that provides:
+ * - A scrollable area with `meeting-scrollbar` styling (optional)
+ * - AsChild support for polymorphic rendering (via Radix Slot)
+ * - Flex-1 expansion to fill available space
  */
 export function MeetingPageContent({
     children,
@@ -104,9 +106,11 @@ export function MeetingPageContent({
     );
 }
 
-/**
- * Centered Fallback Container.
- * @param showAppBar - If true, shows the AppBar with logo
+/** 
+ * A Composition of `MeetingPageRoot` designed for Empty/Loading/Error states that provides:
+ * - Centered positioning of children (flex-col, justify-center, items-center)
+ * - Optional `MeetingPageAppBar` if `showAppBar` is true
+ * - Responsive padding logic based on app bar visibility
  */
 export function MeetingCenteredFallback({ 
     children, 
@@ -133,25 +137,25 @@ export function MeetingCenteredFallback({
     );
 }
 
-/**
- * Scrollable page content with root wrapper.
+/** 
+ * A Convenience wrapper that provides:
+ * - `MeetingPageRoot` combined with `MeetingPageContent`
+ * - Scrollable content enabled by default
  */
 export function MeetingScrollablePageContent({ children, asChild = false, className }: { children: React.ReactNode; asChild?: boolean; className?: string }) {
-    const Comp = asChild ? Slot : "main";
     return (
         <MeetingPageRoot>
-            <Comp className={cn("flex-1 h-full overflow-y-auto meeting-scrollbar", className)}>
+            <MeetingPageContent scrollable={true} asChild={asChild} className={className}>
                 {children}
-            </Comp>
+            </MeetingPageContent>
         </MeetingPageRoot>
     );
 }
-//#endregion
 
-
-//#region Status Views
-/**
- * Loader View with spinner and optional message.
+/** 
+ * A Loading State View that provides:
+ * - A `Spinner` and optional message centered on the screen
+ * - Wraps content in `MeetingCenteredFallback` with the app bar enabled
  */
 export function MeetingPageLoader({ message }: { message?: string }) {
     return (
@@ -162,8 +166,11 @@ export function MeetingPageLoader({ message }: { message?: string }) {
     );
 }
 
-/**
- * Retryable Error View with retry button.
+/** 
+ * An Error State View that provides:
+ * - Display of error message and description via `MeetingErrorView`
+ * - A 'Retry' button executing the `onRetry` callback
+ * - Centered layout with app bar via `MeetingCenteredFallback`
  */
 export function MeetingPageRetryableError({ appError, onRetry }: { appError: AppError; onRetry: () => void }) {
     const { t } = useTranslation([baseNamespace]);

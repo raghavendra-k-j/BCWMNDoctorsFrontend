@@ -1,19 +1,23 @@
 import { cn } from "@/ui/utils/cn";
 import { Phone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useEffect, useState } from "react";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
-import { MeetingTimeEndedModal } from "../components/meeting-time-ended-modal";
 import { NoParticipantsWarningModal } from "../components/no-participants-warning-modal";
 import { MeetingPageRoot } from "../components/page-components";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
+import { formatApptTime } from "../ui-utils";
 import { CallRoomAppBar } from "./room-appbar";
 import { CallRoomFooter } from "./room-footer";
 import { CallRoomStreamArea } from "./room-stream-area";
 import { useCallRoomStore, type CallRoomStore } from "./store";
 import { ParticipantTile } from "./stream-area/participant-tile";
 
+/*
+ * Displays the main call room UI including the app bar, stream area, footer, and mobile mini-player.
+ */
 export function CallRoomMain() {
     const callRoomStore = useCallRoomStore();
     
@@ -35,25 +39,13 @@ export function CallRoomMain() {
                 {/* Overlay controls - positioned below the drag handle (h-7) */}
                 <div className="absolute inset-x-0 bottom-0 top-7 pointer-events-none flex flex-col justify-between p-3 z-20">
                     <div className="flex justify-end pointer-events-auto">
-                        <MiniTimer callRoomStore={callRoomStore} />
+                        <MiniTimer />
                     </div>
                     <div className="flex justify-center pointer-events-auto">
                         <MiniControls callRoomStore={callRoomStore} />
                     </div>
                 </div>
             </div>
-
-            <Observer>
-                {() => (
-                    <MeetingTimeEndedModal
-                        isOpen={callRoomStore.isMeetingTimeEndedModalOpen}
-                        startsAt={callRoomStore.meetingDetails.startsAt}
-                        endsAt={callRoomStore.meetingDetails.endsAt}
-                        onContinue={() => callRoomStore.continueMeeting()}
-                        onEndCall={() => callRoomStore.leave()}
-                    />
-                )}
-            </Observer>
 
             <Observer>
                 {() => (
@@ -68,6 +60,9 @@ export function CallRoomMain() {
     );
 }
 
+/*
+ * Shows the participant view used in the small mobile player, choosing who to display.
+ */
 function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     return (
         <Observer>
@@ -106,23 +101,40 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
         </Observer>
     );
 }
+/*
+ * Displays the current time for the mini player.
+ */
+function MiniTimer() {
+    const callRoomStore = useCallRoomStore();
+    const { endsAt } = callRoomStore.meetingDetails;
+    
+    const [currentTime, setCurrentTime] = useState(() => new Date());
 
-function MiniTimer({ callRoomStore }: { callRoomStore: CallRoomStore }) {
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrentTime(new Date());
+        }, 1000);
+        return () => clearInterval(interval);
+    }, []);
+
+    const isExpired = currentTime > endsAt;
+    const formattedTime = formatApptTime(currentTime);
+
     return (
-        <Observer>
-            {() => (
-                <div className={cn(
-                    "px-2.5 py-1 rounded-full",
-                    "bg-black/40 backdrop-blur-md border border-white/10",
-                    "text-xs font-medium text-white/90 shadow-sm"
-                )}>
-                    {callRoomStore.formattedRemainingTime}
-                </div>
-            )}
-        </Observer>
+        <div className={cn(
+            "px-2.5 py-1 rounded-full text-xs font-medium shadow-sm",
+            isExpired
+                ? "bg-rose-500/30 backdrop-blur-md border border-rose-500/40 text-rose-300"
+                : "bg-black/40 backdrop-blur-md border border-white/10 text-white/90"
+        )}>
+            {formattedTime}
+        </div>
     );
 }
 
+/*
+ * Renders mic/video toggle and end-call controls for the mini player.
+ */
 function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
     const t = callRoomStore.t;
 

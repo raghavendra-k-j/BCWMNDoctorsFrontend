@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MeetingParticipantSchema } from "./appt-meeting-details";
 
 //#region Create Appointment
 export const CreateApptReqSchema = z.object({
@@ -15,16 +16,12 @@ export const CreateApptReqSchema = z.object({
 export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
 //#endregion
 
-
-
 //#region Cancel Appointment
 export const CancellationReqSchema = z.object({
     reason: z.string(),
 });
 export type CancellationReq = z.infer<typeof CancellationReqSchema>;
 //#endregion
-
-
 
 //#region Reschedule Appointment
 export const RescheduleReqSchema = z.object({
@@ -34,10 +31,12 @@ export const RescheduleReqSchema = z.object({
 export type RescheduleReq = z.infer<typeof RescheduleReqSchema>;
 //#endregion
 
-
-//#region Complete Appointment
-export const ConmpleteApptReqSchema = z.object({
-    visitId: z.string(),
+//#region Meeting Participants (Guest)
+export const AddGuestParticipantReqSchema = z.object({
+    guestName: z.string(),
 });
-export type ConmpleteApptReq = z.infer<typeof ConmpleteApptReqSchema>;
+export type AddGuestParticipantReq = z.infer<typeof AddGuestParticipantReqSchema>;
+
+export const AddGuestParticipantResSchema = MeetingParticipantSchema;
+export type AddGuestParticipantRes = z.infer<typeof AddGuestParticipantResSchema>;
 //#endregion

@@ -55,13 +55,17 @@ function DataTableInner<T = any>() {
                         {store.visibleColumns.map((col, index) => {
                             const widthStyles = getColumnWidthStyles(col.width);
                             const stickyStyles = getStickyHeaderStyles(col, store.visibleColumns, index);
+                            const trailing = typeof col.headerTrailing === 'function' ? col.headerTrailing() : col.headerTrailing;
                             return (
                                 <TableHead
                                     key={col.id}
                                     className="text-(--table-header-text-default)"
                                     style={{ ...widthStyles, ...stickyStyles }}
                                 >
-                                    {col.headerRenderFn()}
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span>{col.headerRenderFn()}</span>
+                                        {trailing}
+                                    </div>
                                 </TableHead>
                             );
                         })}

@@ -7,6 +7,7 @@ import { z } from "zod";
 
 export const MeetingParticipantSchema = z.object({
     meetingParticipantId: z.coerce.string(),
+    name: z.string(),
     password: z.string().nullable(),
     userType: z.string().nullable().transform((v) => v == null ? null : UserType.requireFromValue(v)),
 });

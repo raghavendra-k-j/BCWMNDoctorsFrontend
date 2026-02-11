@@ -6,14 +6,14 @@ import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { joinMeetingFullURL, joinMeetingInNewTab } from "@/features/meeting/utils";
-import { canCancelAppt, canRescheduleAppt } from "@/features/shared/permissions";
+import { canCancelAppt, canCompleteAppt, canRescheduleAppt } from "@/features/shared/permissions";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { ButtonGroup } from "@/ui/components/button-group/button-group";
 import { Button } from "@/ui/components/button/button";
 import { ActionPopover, ActionPopoverItem } from "@/ui/components/popover/action-popover";
 import { copyToClipboard } from "@/ui/utils/copy-to-clipboard";
 import type { TFunction } from "i18next";
-import { CalendarClock, ChevronDown, Copy, ExternalLink, FileText, Info, type LucideIcon, MapPin, Video, X } from "lucide-react";
+import { CalendarClock, Check, ChevronDown, Copy, ExternalLink, FileText, Info, type LucideIcon, MapPin, Video, X } from "lucide-react";
 
 interface ApptActionsViewProps {
     status: ApptStatus;
@@ -22,12 +22,13 @@ interface ApptActionsViewProps {
     patientId: string;
     meetingDetails: ApptMeetingDetails | null;
     consultationMode: ConsultationMode;
-    visitId: string | null;
+    hasVisitInfo: boolean;
     isSlotExpired?: boolean;
     onJoinMeetingInApp?: () => void;
     onViewVisit?: () => void;
     onReschedule: () => void;
     onCancel: () => void;
+    onComplete?: () => void;
     t: TFunction;
 }
 
@@ -43,18 +44,26 @@ export function ApptActionsView({
     patientId,
     meetingDetails,
     consultationMode,
-    visitId,
+    hasVisitInfo,
     isSlotExpired = false,
     onJoinMeetingInApp,
     onViewVisit,
     onReschedule,
     onCancel,
+    onComplete,
     t
 }: ApptActionsViewProps) {
     const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
+    const hasCompletePermission = actor.isStaff ? canCompleteAppt((actor as CurrentStaffUser).sessionRole) : false;
+    
+    // Status Logic
+    const isSlotExpiredOrPassed = isSlotExpired; // Logic might need refinement if slot expiry is different from "passed" time
+    
     const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission;
     const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission;
+    const canComplete = status.isConfirmed && hasCompletePermission && hasVisitInfo && !!onComplete;
+
     const isDoctor = actor.isStaff && actor.userId === doctorId;
     const isPatient = actor.isPatient && actor.userId === patientId;
     const isApptRelatedUser = isDoctor || isPatient;
@@ -62,7 +71,7 @@ export function ApptActionsView({
     // Status Logic
     const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
     const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
-    const showViewVisit = !!visitId && status.isCompleted;
+    const showViewVisit = !!hasVisitInfo && status.isCompleted;
 
     let primaryActionConfig: ActionButtonConfig | null = null;
 
@@ -136,7 +145,7 @@ export function ApptActionsView({
         };
     }
 
-    const hasActions = !!primaryActionConfig || canReschedule || canCancel;
+    const hasActions = !!primaryActionConfig || canReschedule || canCancel || canComplete;
 
     if (!hasActions) {
         return null;
@@ -172,6 +181,19 @@ export function ApptActionsView({
                     >
                         <X className="size-4" />
                         {t("actions.cancelAppt", { ns: apptBaseNamespace })}
+                    </Button>
+                )}
+
+                {canComplete && (
+                    <Button
+                        variant="secondary"
+                        size="lg"
+                        className="col-span-12 @md/appt-actions:col-span-6 w-full @2xl/appt-actions:w-auto"
+                        onClick={onComplete}
+                        disabled={!hasVisitInfo}
+                    >
+                        <Check className="size-4" />
+                        {t("actions.completeAppt", { ns: apptBaseNamespace })}
                     </Button>
                 )}
             </div>

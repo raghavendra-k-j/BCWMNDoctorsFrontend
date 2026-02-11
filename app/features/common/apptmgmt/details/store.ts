@@ -1,0 +1,223 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory, ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
+import type { ApptDetails } from "@/domain/appt/models/appt-details";
+import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import { computeApptComputedPaymentStatus, computeApptComputedStatus, getPaymentStatusCategory } from "@/domain/appt/utils/appt-common-utils";
+import type { InAppMeetingStore } from "@/features/meeting/in-app";
+import type { SessionStore } from "@/features/session/store";
+import { DataState } from "@/ui/utils/data-state";
+import type { TFunction } from "i18next";
+import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { NavigateFunction } from "react-router";
+import type { ApptDetailsStoreProps } from "./types";
+import type { MeetingParticipant } from "@/domain/appt/models/appt-meeting-details";
+
+//#region Context and Hooks
+export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
+export function useApptDetailsStore(): ApptDetailsStore {
+    const store = useContext(ApptDetailsContext);
+    if (!store) {
+        throw new Error("useApptDetailsStore must be used within a ApptDetailsContext.Provider");
+    }
+    return store;
+}
+//#endregion
+
+//#region Store
+export class ApptDetailsStore {
+
+    // Props
+    navigate: NavigateFunction;
+    apptId: string;
+    sessionStore: SessionStore;
+    inAppMeetingStore: InAppMeetingStore | null;
+    t: TFunction;
+
+    // States
+    initDataState: DataState<void> = DataState.init();
+    private _apptDetails: ApptDetails | null = null;
+    private _computedApptStatus: ApptComputedStatus | null = null;
+    private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
+    private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null;
+    isCancelDialogOpen: boolean = false;
+    resheduleDialogOpen: boolean = false;
+    isCancellationDetailsDialogOpen: boolean = false;
+    isCompleteDialogOpen: boolean = false;
+    isVisitDetailsDialogOpen: boolean = false;
+
+    //#region Constructor
+    constructor(props: ApptDetailsStoreProps) {
+        this.apptId = props.apptId;
+        this.navigate = props.navigate;
+        this.sessionStore = props.sessionStore;
+        this.inAppMeetingStore = props.inAppMeetingStore;
+        this.t = props.t;
+        makeObservable<ApptDetailsStore, "_apptDetails" | "_computedApptStatus" | "_computedPaymentStatus">(this, {
+            initDataState: observable.ref,
+            _apptDetails: observable.ref,
+            _computedApptStatus: observable,
+            _computedPaymentStatus: observable,
+            isCancelDialogOpen: observable,
+            resheduleDialogOpen: observable,
+            isCancellationDetailsDialogOpen: observable,
+            isCompleteDialogOpen: observable,
+            isVisitDetailsDialogOpen: observable,
+        });
+    }
+    //#endregion
+
+    //#region Layout Lifecycle
+    mount() {
+        if (this.initDataState.isInit) {
+            this.loadAppointmentDetails();
+        }
+    }
+
+    unmount() {
+        // Cleanup if needed
+    }
+    //#endregion
+
+    //#region Cancel and Reschedule Dialogs
+    setCancelDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancelDialogOpen = isOpen;
+        });
+    }
+
+    setRescheduleDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.resheduleDialogOpen = isOpen;
+        });
+    }
+
+    setCancellationDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCancellationDetailsDialogOpen = isOpen;
+        });
+        if (isOpen) {
+            console.log("Open Cancellation Details Dialog");
+        }
+    }
+
+    onAppointmentCancelled() {
+        this.setCancelDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
+    onAppointmentRescheduled() {
+        this.setRescheduleDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
+    setCompleteDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isCompleteDialogOpen = isOpen;
+        });
+    }
+
+    onAppointmentCompleted() {
+        this.setCompleteDialogOpen(false);
+        this.loadAppointmentDetails();
+    }
+
+    setVisitDetailsDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isVisitDetailsDialogOpen = isOpen;
+        });
+    }
+    //#endregion
+
+    //#region Common Getters and Setters
+    get actor() {
+        return this.sessionStore.currentUser;
+    }
+
+    get apptDetails() {
+        return this._apptDetails!;
+    }
+
+    get computedApptStatus() {
+        return this._computedApptStatus!;
+    }
+
+    get computedPaymentStatus() {
+        return this._computedPaymentStatus!;
+    }
+
+    get computedPaymentStatusCategory() {
+        return this._computedPaymentStatusCategory!;
+    }
+
+    updateAppointmentDetails(details: ApptDetails) {
+        this.loadAppointmentDetails();
+    }
+    //#endregion
+
+    //#region Load Appointment Details
+    async loadAppointmentDetails() {
+        try {
+            runInAction(() => {
+                this.initDataState = DataState.loading();
+            });
+            const details = (await getApptDetails(this.apptId)).getOrThrow();
+            const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+            let computedApptPaymentStatus: ApptComputedPaymentStatus;
+            let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
+            if (details.isFreeAppointment) {
+                computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+                computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
+            }
+            else {
+                const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
+                computedApptPaymentStatus = computeApptComputedPaymentStatus({
+                    isReceived: paymentInfo.isPaymentReceived,
+                    isApproved: paymentInfo.isPaymentApproved,
+                    isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
+                    isHoldExpired: details.slotInfo.isHoldExpired,
+                    apptStatus: details.status
+                });
+                computedApptPaymentStatusCategory = getPaymentStatusCategory(computedApptPaymentStatus);
+            }
+            runInAction(() => {
+                this._apptDetails = details;
+                this._computedApptStatus = computedStatus;
+                this._computedPaymentStatus = computedApptPaymentStatus;
+                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
+                this.initDataState = DataState.data(undefined);
+            });
+        }
+        catch (error) {
+            console.error("Error loading appointment details:", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.initDataState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+    //#region Actions
+    joinMeetingInApp() {
+        if (!this.inAppMeetingStore) return;
+        const meetingDetails = this.apptDetails.meetingDetails;
+        if(!meetingDetails) return;
+        const participant = meetingDetails?.participants?.find(p => p.userType !== null && p.userType.isStaff);
+        if (!participant) return;
+        this.inAppMeetingStore.joinMeeting({
+            meetingLink: meetingDetails.apptMeetingId,
+            participantId: participant.meetingParticipantId,
+            password: participant.password!
+        });
+    }
+
+    viewVisit() {
+        if (this.apptDetails.visitInfo) {
+            this.setVisitDetailsDialogOpen(true);
+        }
+    }
+    //#endregion
+}
+//#endregion

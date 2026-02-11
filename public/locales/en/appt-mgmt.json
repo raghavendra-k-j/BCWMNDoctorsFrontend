@@ -152,8 +152,6 @@
     "copyLink": "Copy Link",
     "copyPatientLink": "Copy Patient's Link",
     "copyDoctorLink": "Copy Doctor's Link",
-    "copyCoHostLink": "Copy Co-Host Link",
-    "copyCoParticipantLink": "Copy Co-Participant Link",
     "copyPaymentLink": "Copy Payment Link",
     "moreActions": "More Actions"
   },
@@ -309,6 +307,21 @@
     "actionCancel": "Cancel",
     "actionReschedule": "Reschedule",
     "actionUploadReports": "View/Upload Reports"
+  },
+  "completeAppt": {
+    "title": "Complete Appointment",
+    "confirmBtn": "Confirm Completion",
+    "successMessage": "Appointment completed successfully.",
+    "confirmation": {
+      "title": "Complete Appointment?",
+      "description": "This appointment is currently linked to the visit below. Marking it as \"Completed\" will close this appointment.",
+      "detailsLabel": "Details",
+      "date": "Date"
+    }
+  },
+  "visitDetails": {
+    "title": "Visit Details",
+    "closeBtn": "Close"
   },
   "refundPolicyPoints": {
     "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",

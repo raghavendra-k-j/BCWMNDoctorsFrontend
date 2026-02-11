@@ -1,5 +1,5 @@
 import { makeObservable, observable, action } from "mobx";
-import type { ApptListItem } from "@/domain/patients/appointments/models/appointszod";
+import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
 
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";

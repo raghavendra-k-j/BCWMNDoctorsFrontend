@@ -16,7 +16,7 @@ export function ConsultationTabs({ activeTab, setActiveTab }: ConsultationTabsPr
     const { t } = useTranslation(visitHistoryNamespace);
 
     return (
-        <div className="bg-white shadow-sm mb-4 overflow-x-auto">
+        <div className="bg-white shadow-sm mb-4 overflow-x-auto shrink-0">
             <nav className="flex px-2 sm:px-6 min-w-max sm:min-w-0">
                 <button
                     type="button"
@@ -29,8 +29,8 @@ export function ConsultationTabs({ activeTab, setActiveTab }: ConsultationTabsPr
                     )}
                 >
                     <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span className="hidden xs:inline">{t("visitForm")}</span>
-                    <span className="xs:hidden">{t("form")}</span>
+                    <span className="hidden sm:inline">{t("visitForm")}</span>
+                    <span className="sm:hidden">{t("form")}</span>
                 </button>
                 <button
                     type="button"

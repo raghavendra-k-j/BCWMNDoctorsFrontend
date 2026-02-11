@@ -111,7 +111,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                         />
                     ))}
                 </colgroup>
-                <TableHeader className="bg-gray-100 shadow-sm">
+                <TableHeader className="bg-gray-100 shadow-sm relative z-40">
                     {adjustedHeaderGroups && (
                         <TableRow>
                             {adjustedHeaderGroups.map((group, idx) => {
@@ -128,7 +128,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                                         )}
                                     >
                                         <div className="flex items-center justify-between gap-4">
-                                            <div className="flex items-center gap-2 flex-1 justify-center">
+                                            <div className="flex items-center gap-2 flex-1 justify-start">
                                                 {group.maximizable && (
                                                     <button
                                                         type="button"

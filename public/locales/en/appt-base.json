@@ -1,8 +1,16 @@
 {
     "labels": {
+        "newAppt": "New Appointment",
+        "apptDetails": "Appointment Details",
+        "apptId": "Appointment ID",
+        "medicalRecords": "Medical Records",
         "apptTime": "Appointment Time",
+        "apptDateTime": "Appointment Date and Time",
         "apptClinicalCategory": "Clinical Category",
         "apptType": "Appointment Type",
+        "date": "Date",
+        "time": "Time",
+        "consultationMode": "Consultation Mode",
         "reason": "Reason",
         "symptoms": "Symptoms",
         "cancellationReason": "Cancellation Reason",
@@ -106,6 +114,7 @@
         "copyPaymentLink": "Copy Payment Link",
         "viewRescheduleDetails": "View Reschedule Details",
         "cancelAppt": "Cancel Appointment",
+        "completeAppt": "Complete Appointment",
         "rescheduleAppt": "Reschedule Appointment",
         "payNow": "Make Payment",
         "reconcilePayment": "Verify Payment Status"
@@ -238,5 +247,17 @@
         "cancelledBy": "Cancelled By",
         "system": "System",
         "reason": "Reason"
+    },
+    "rescheduleDetails": {
+        "previousSlot": "Previous Slot",
+        "reason": "Reason",
+        "rescheduledAt": "Rescheduled At"
+    },
+    "visitInfo": {
+        "visitId": "Visit ID",
+        "visitCreatedUnder": "Visit Created Under",
+        "complaints": "Complaints",
+        "createdAt": "Created At",
+        "noComplaints": "-"
     }
 }

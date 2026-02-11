@@ -10,7 +10,7 @@ export const VisitDetailsResponseSchema = z.object({
         consultationMode: z.string().nullish(),
         seenBy: z.union([z.number(), z.string()]).nullish(), // seenBy can be string name or ID
         visitId: z.coerce.number(),
-        appointmentId: z.number().nullish(),
+        appointmentId: z.coerce.string().nullable(),
         visitType: z.string().nullish(),
         visitCategory: z.string().nullish(),
         visitDate: z.string().nullish(),

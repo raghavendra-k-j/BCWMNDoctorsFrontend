@@ -1,7 +1,8 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { apptBaseNamespace } from "@/i18n/namespaces";
-import { CalendarClock, Info } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 
 import type { LastRescheduleInfo } from "@/domain/appt/models/last-reschedule-info";
 
@@ -9,15 +10,15 @@ interface ApptDateTimeViewProps {
     startsAt: Date;
     endsAt?: Date;
     lastRescheduleInfo?: LastRescheduleInfo;
-    onViewRescheduleDetails?: () => void;
 }
 
 /**
  * Displays appointment date and time with optional reschedule history.
  * Code Review: COMPLETED
  */
-export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewRescheduleDetails }: ApptDateTimeViewProps) {
+export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo }: ApptDateTimeViewProps) {
     const { t } = useTranslation(apptBaseNamespace);
+    const [isRescheduleDetailsExpanded, setIsRescheduleDetailsExpanded] = useState(false);
 
     const dateStr = formatDate(startsAt);
     const timeStr = endsAt ? `${formatTime(startsAt)} - ${formatTime(endsAt)}` : formatTime(startsAt);
@@ -44,14 +45,57 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewR
                         </div>
                     </div>
 
-                    {lastRescheduleInfo && onViewRescheduleDetails && (
-                        <button
-                            onClick={onViewRescheduleDetails}
-                            className="mt-2 text-xs text-primary font-medium hover:underline flex items-center gap-1"
-                        >
-                            <Info className="size-3.5" />
-                            {t("actions.viewRescheduleDetails", { ns: apptBaseNamespace })}
-                        </button>
+                    {lastRescheduleInfo && (
+                        <>
+                            <button
+                                onClick={() => setIsRescheduleDetailsExpanded(!isRescheduleDetailsExpanded)}
+                                className="mt-2 text-xs text-primary font-medium hover:underline flex items-center gap-1"
+                            >
+                                <Info className="size-3.5" />
+                                {t("actions.viewRescheduleDetails", { ns: apptBaseNamespace })}
+                                {isRescheduleDetailsExpanded ? (
+                                    <ChevronUp className="size-3.5" />
+                                ) : (
+                                    <ChevronDown className="size-3.5" />
+                                )}
+                            </button>
+
+                            {isRescheduleDetailsExpanded && (
+                                <div className="mt-3 p-3 bg-neutral-50/50 rounded-md border border-neutral-200/50 text-sm">
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {/* Previous Slot */}
+                                        <div>
+                                            <span className="text-xs text-secondary">
+                                                {t("rescheduleDetails.previousSlot", { ns: apptBaseNamespace })}
+                                            </span>
+                                            <p className="font-medium text-default mt-0.5">
+                                                {formatDate(lastRescheduleInfo.previousSlot.startsAt)} {t("labels.at", { ns: apptBaseNamespace })} {formatTime(lastRescheduleInfo.previousSlot.startsAt)} - {formatTime(lastRescheduleInfo.previousSlot.endsAt)}
+                                            </p>
+                                        </div>
+                                        {/* Reschedule Reason */}
+                                        {lastRescheduleInfo.rescheduleReason && (
+                                            <div>
+                                                <span className="text-xs text-secondary">
+                                                    {t("rescheduleDetails.reason", { ns: apptBaseNamespace })}
+                                                </span>
+                                                <p className="font-medium text-default mt-0.5">
+                                                    {lastRescheduleInfo.rescheduleReason}
+                                                </p>
+                                            </div>
+                                        )}
+                                        {/* Rescheduled At */}
+                                        <div>
+                                            <span className="text-xs text-secondary">
+                                                {t("rescheduleDetails.rescheduledAt", { ns: apptBaseNamespace })}
+                                            </span>
+                                            <p className="font-medium text-default mt-0.5">
+                                                {formatDate(lastRescheduleInfo.rescheduledAt)} {t("labels.at", { ns: apptBaseNamespace })} {formatTime(lastRescheduleInfo.rescheduledAt)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
             </div>

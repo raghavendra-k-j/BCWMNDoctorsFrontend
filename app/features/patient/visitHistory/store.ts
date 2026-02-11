@@ -9,6 +9,8 @@ import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
+import { generateVisitPrintHTML } from "@/features/admin/patientmgmt/gynac/print/multipleprint";
+import dayjs from "dayjs";
 
 type ViewMode = "list" | "detail";
 
@@ -24,6 +26,7 @@ export class PatientConsultationStore {
     searchQuery: string = "";
     fromDate: string = "";
     toDate: string = "";
+    statusFilters: string[] = [];
 
     // Pagination
     currentPage = 1;
@@ -38,11 +41,178 @@ export class PatientConsultationStore {
     loadState: DataState<void> = DataState.init();
     detailLoadState: DataState<void> = DataState.init();
 
+    // Selection
+    selectedItems: Set<number> = new Set();
+
     constructor() {
         makeAutoObservable(this, {
             loadState: observable.ref,
             detailLoadState: observable.ref
         });
+    }
+
+    // ============ SELECTION ============
+
+    toggleItemSelection(id: number) {
+        if (this.selectedItems.has(id)) {
+            this.selectedItems.delete(id);
+        } else {
+            this.selectedItems.add(id);
+        }
+    }
+
+    selectAllItems() {
+        this.consultations.forEach(c => {
+            if (c.visitId) this.selectedItems.add(c.visitId);
+        });
+    }
+
+    clearSelection() {
+        this.selectedItems.clear();
+    }
+
+    async printConsultation(visitId: number, patientName: string) {
+        if (!this.currentPatientId) return;
+
+        const toastId = toast.loading("Preparing print...");
+        try {
+            const result = await fetchPatientConsultationDetail(this.currentPatientId, visitId);
+
+            if (result.isError() || !result.data) {
+                toast.dismiss(toastId);
+                toast.error("Failed to load visit details");
+                return;
+            }
+
+            const validRecords = [result.data];
+
+            const mappedVisits = validRecords.map(record => ({
+                visitHeaderEntity: {
+                    visitId: record.visitId,
+                    visitDate: record.visitDate,
+                    doctorName: record.doctorName,
+                    consultationMode: record.visitCategory,
+                    advice: record.planOfManagement,
+                    followUpDate: record.followUpDate,
+                    followUpInstruction: "",
+                    seenBy: record.doctorName
+                },
+                gynaecologyEntity: {
+                    presentComplaints: record.complaints
+                },
+                prescriptionDetailsEntities: record.prescriptions,
+                investigationHistoryEntity: record.investigations?.map((i: any) => ({
+                    test: i.testName || i.test,
+                    scans: i.scanName || i.scans
+                })) || []
+            }));
+
+            const patientDetails = {
+                name: patientName,
+                age: "",
+                dob: "",
+                bloodGroup: ""
+            };
+
+            const html = generateVisitPrintHTML(
+                mappedVisits as any,
+                patientDetails as any,
+                dayjs().format('DD/MM/YYYY HH:mm'),
+                dayjs().format('DD MMMM YYYY'),
+                patientName,
+                "/logo.png"
+            );
+
+            toast.dismiss(toastId);
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(html);
+                printWindow.document.close();
+                setTimeout(() => {
+                    printWindow.print();
+                }, 500);
+            }
+        } catch (e) {
+            toast.dismiss(toastId);
+            toast.error("Print failed");
+            console.error(e);
+        }
+    }
+
+    async printSelectedConsultations(patientName: string) {
+        if (!this.currentPatientId || this.selectedItems.size === 0) return;
+
+        const toastId = toast.loading("Preparing print...");
+        try {
+            const selectedIds = Array.from(this.selectedItems);
+            const promises = selectedIds.map(id => fetchPatientConsultationDetail(this.currentPatientId!, id));
+            const results = await Promise.all(promises);
+
+            const validRecords = [];
+            for (const res of results) {
+                if (!res.isError() && res.data) {
+                    validRecords.push(res.data);
+                }
+            }
+
+            if (validRecords.length === 0) {
+                toast.dismiss(toastId);
+                toast.error("No data found for selected visits");
+                return;
+            }
+
+            const mappedVisits = validRecords.map(record => ({
+                visitHeaderEntity: {
+                    visitId: record.visitId,
+                    visitDate: record.visitDate,
+                    doctorName: record.doctorName,
+                    consultationMode: record.visitCategory,
+                    advice: record.planOfManagement,
+                    followUpDate: record.followUpDate,
+                    followUpInstruction: "",
+                    seenBy: record.doctorName
+                },
+                gynaecologyEntity: {
+                    presentComplaints: record.complaints
+                },
+                prescriptionDetailsEntities: record.prescriptions,
+                investigationHistoryEntity: record.investigations?.map((i: any) => ({
+                    test: i.testName || i.test,
+                    scans: i.scanName || i.scans
+                })) || []
+            }));
+
+            const patientDetails = {
+                name: patientName,
+                age: "",
+                dob: "",
+                bloodGroup: ""
+            };
+
+            const html = generateVisitPrintHTML(
+                mappedVisits as any,
+                patientDetails as any,
+                dayjs().format('DD/MM/YYYY HH:mm'),
+                dayjs().format('DD MMMM YYYY'),
+                patientName, // user printing is patient
+                "/logo.png"
+            );
+
+            toast.dismiss(toastId);
+
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(html);
+                printWindow.document.close();
+                setTimeout(() => {
+                    printWindow.print();
+                }, 500);
+            }
+        } catch (e) {
+            toast.dismiss(toastId);
+            toast.error("Print failed");
+            console.error(e);
+        }
     }
 
     // ============ MODE MANAGEMENT ============
@@ -68,13 +238,21 @@ export class PatientConsultationStore {
 
     // ============ LOAD CONSULTATIONS ============
 
-    async loadConsultations(patientId: string): Promise<void> {
-        this.currentPatientId = patientId;
+    // ============ LOAD CONSULTATIONS ============
+
+    async loadConsultations(patientId?: string): Promise<void> {
+        if (patientId) {
+            this.currentPatientId = patientId;
+        } else if (!this.currentPatientId) {
+            logger.error("No patient ID available for loading consultations");
+            return;
+        }
+
         runInAction(() => {
             this.loadState = DataState.loading();
         });
 
-        const result = await fetchPatientConsultations(patientId);
+        const result = await fetchPatientConsultations(this.currentPatientId!);
 
         if (result.isError()) {
             const appError = toAppError(result.error);
@@ -150,6 +328,11 @@ export class PatientConsultationStore {
     setDateFilters(from: string, to: string) {
         this.fromDate = from;
         this.toDate = to;
+        this.applyFilters();
+    }
+
+    setStatusFilters(filters: string[]) {
+        this.statusFilters = filters;
         this.applyFilters();
     }
 

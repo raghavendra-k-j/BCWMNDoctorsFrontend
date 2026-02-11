@@ -1,4 +1,5 @@
 import type { AuthToken } from '@/domain/common/models/auth-token';
+import { facilityConfig } from '@/core/config/facility-config';
 import axios, { type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig, type AxiosRequestHeaders } from 'axios';
 
 //#region Types and Private State
@@ -82,6 +83,19 @@ export function addAuthInterceptor({
     const requestInterceptorId = _api.interceptors.request.use(
         (config: InternalAxiosRequestConfig) => {
             const customConfig = config as CustomAxiosRequestConfig & InternalAxiosRequestConfig;
+            
+            try {
+                if (facilityConfig.facilityId) {
+                    if (!config.headers) {
+                        config.headers = {} as AxiosRequestHeaders;
+                    }
+                    const headersAny = config.headers as Record<string, any>;
+                    headersAny['X-Facility-Id'] = facilityConfig.facilityId;
+                }
+            } catch (e) {
+                // Ignore if facility config is not initialized or accessible
+            }
+
             if (customConfig.skipAuth) return config;
 
             const token = getAuthToken();

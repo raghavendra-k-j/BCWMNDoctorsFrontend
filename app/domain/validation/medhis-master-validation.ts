@@ -3,7 +3,6 @@ import { MedicalHistoryCategory, MedicalHistoryInputType } from "../admin/medica
 import {
     MEDHIS_DISPLAY_NAME_MAX_LENGTH,
     MEDHIS_DISPLAY_NAME_MIN_LENGTH,
-    MEDHIS_DISPLAY_ORDER_MAX,
     MEDHIS_DISPLAY_ORDER_MIN,
     MEDHIS_OPTION_LABEL_MAX_LENGTH
 } from "../common/const/medhis-master-const";
@@ -20,9 +19,9 @@ export const MedicalHistoryMasterSchema = z.object({
     displayDefault: z.boolean().default(false),
     displayOrder: z.coerce.number()
         .int("Display order must be a whole number (no decimals)")
-        .positive("Display order must be specific positive number")
+        .positive("Display order must be a positive number")
         .min(MEDHIS_DISPLAY_ORDER_MIN, `Order must be at least ${MEDHIS_DISPLAY_ORDER_MIN}`)
-        .max(MEDHIS_DISPLAY_ORDER_MAX, `Order cannot exceed ${MEDHIS_DISPLAY_ORDER_MAX}`),
+        .max(1000, `Order cannot exceed 1000`), // ✅ CHANGED: Allow flexible ordering up to 1000
     active: z.boolean().default(true),
 }).refine((data) => {
     if ((data.inputType === MedicalHistoryInputType.SINGLE_SELECT || 

@@ -9,6 +9,7 @@ import { MedicalHistoryDataSchema } from "./medical-history-data";
 import { VisitHeaderReqSchema } from "./visit-header-req";
 
 export const CreateGynacVisitReqSchema = z.object({
+    apptId: z.string().optional(),
     visitHeaderReq: VisitHeaderReqSchema.optional(),
     examinationReq: ExaminationReqSchema.optional(),
     gynaecologyReq: GynaecologyReqSchema.optional(),

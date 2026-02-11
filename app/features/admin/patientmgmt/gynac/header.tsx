@@ -40,6 +40,7 @@ import { PatientVisitContext, PatientVisitType } from "../patient-visit-context"
 import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./utils/context/gynac-medical-history-context";
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
+import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 
 // ================= REUSABLE COMPONENTS =================
 
@@ -108,9 +109,7 @@ export function AddEditHeader({
   isLoading = false,
   headerActions,
   hopiContent,
-  medicalHistoryContent,
   examinationContent,
-  diagnosisContent,
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
@@ -153,6 +152,7 @@ export function AddEditHeader({
           {/* Reusing the VisitDetailsDisplay component defined above for consistent styling */}
           <AdminPageCrumbSeparator />
           <VisitDetailsDisplay />
+          <div className="w-2"></div>
         </AdminTitleGroup>
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
@@ -192,7 +192,6 @@ export function AddEditHeader({
               <Stethoscope className="w-4 h-4 text-teal-500" />
               {t("tabs.examination")}
             </SquareTabTrigger>
-
             <SquareTabTrigger value="management">
               <ClipboardList className="w-4 h-4 text-emerald-500" />
               {t("tabs.management")}
@@ -313,35 +312,11 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
 
   const isAdminMode = mode === 'admin';
 
-  // Helper to get view data for breadcrumbs
-  const visitNumber = store.viewData?.visitHeaderEntity?.visitId;
-  const visitDate = store.viewData?.visitHeaderEntity?.visitDate
-    ? dayjs(store.viewData.visitHeaderEntity.visitDate).format(facilityConfig.dateFormat)
-    : null;
+
 
   // Handle Patient View Mode
   if (mode === 'patient' && store.showViewPage) {
-    return (
-      <AdminPageHeaderBar>
-        <AdminTitleGroup>
-          <AdminPageCrumb
-            title={t("header.title")}
-            variant="inactive"
-            onClick={() => store.closeView()}
-            icon={Calendar}
-          />
-          <AdminPageCrumbSeparator />
-          <AdminPageCrumb
-            title={t("actions.view")}
-            variant="active"
-
-          />
-
-
-
-        </AdminTitleGroup>
-      </AdminPageHeaderBar>
-    );
+    return <PatientViewHeader store={store} />;
   }
 
   return (

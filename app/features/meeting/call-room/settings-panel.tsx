@@ -49,11 +49,11 @@ export function SettingsPanel() {
                         <DeviceSection
                             title={t("settings.camera.label")}
                             permissionState={meetingZone.cameraPermissionState}
-                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("camera_denied")}
+                            onPermissionBadgeClick={() => meetingZone.setShowPermissionModel("camera_denied")}
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedCameraId}
+                                value={meetingZone.selectedCameraId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedCamera(deviceId)}
                                 options={meetingZone.cameras.map(d => ({
                                     value: d.deviceId,
@@ -73,11 +73,11 @@ export function SettingsPanel() {
                         <DeviceSection
                             title={t("settings.microphone.label")}
                             permissionState={meetingZone.microphonePermissionState}
-                            onPermissionBadgeClick={() => meetingZone.showPermissionModal("microphone_denied")}
+                            onPermissionBadgeClick={() => meetingZone.setShowPermissionModel("microphone_denied")}
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedMicrophoneId}
+                                value={meetingZone.selectedMicrophoneId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedMicrophone(deviceId)}
                                 options={meetingZone.microphones.map(d => ({
                                     value: d.deviceId,
@@ -120,7 +120,7 @@ export function SettingsPanel() {
                             t={t}
                         >
                             <MeetingSelect
-                                value={meetingZone._selectedSpeakerId}
+                                value={meetingZone.selectedSpeakerId}
                                 onValueChange={(deviceId: string) => meetingZone.setSelectedSpeaker(deviceId)}
                                 options={meetingZone.speakers.map(d => ({
                                     value: d.deviceId,

@@ -6,10 +6,8 @@ export function getBadgeKeyForRole(role: AttendeeRole): string {
             return "roles.doctor";
         case AttendeeRole.PATIENT:
             return "roles.patient";
-        case AttendeeRole.CO_HOST:
-            return "roles.coHost";
-        case AttendeeRole.CO_PARTICIPANT:
-            return "roles.coParticipant";
+        case AttendeeRole.GUEST:
+            return "roles.guest";
         default:
             throw new Error("Invalid attendee role");
     }
@@ -53,6 +51,8 @@ export const formatDuration = (startDate: Date, endDate: Date) => {
     }
 };
 
+
+
 /**
  * Format schedule for host/co-host view.
  * Shows date on one line, time range with duration on another.
@@ -88,17 +88,3 @@ export const formatScheduleForParticipant = (startDate: Date) => {
         timeText: startTime
     };
 };
-
-export function validateGuestName(name: string): string | null {
-    const trimmedName = name.trim();
-    if (trimmedName.length === 0) {
-        return "guestName.errors.empty";
-    }
-    if (trimmedName.length < 2) {
-        return "guestName.errors.tooShort";
-    }
-    if (trimmedName.length > 50) {
-        return "guestName.errors.tooLong";
-    }
-    return null;
-}

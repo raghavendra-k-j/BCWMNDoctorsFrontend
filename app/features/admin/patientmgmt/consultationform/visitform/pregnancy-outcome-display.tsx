@@ -111,7 +111,7 @@ export function PregnancyOutcomeDisplay({ patientId }: PregnancyOutcomeDisplayPr
                         placeholder=""
                         field={outcomeField}
                         disabled
-                        className="lg:col-span-3"
+                        className="@md:col-span-6 @2xl:col-span-3"
                     />
 
                     <TextFormField
@@ -120,7 +120,7 @@ export function PregnancyOutcomeDisplay({ patientId }: PregnancyOutcomeDisplayPr
                         placeholder=""
                         field={endDateField}
                         disabled
-                        className="lg:col-span-3"
+                        className="@md:col-span-6 @2xl:col-span-3"
                     />
                 </>
             )}

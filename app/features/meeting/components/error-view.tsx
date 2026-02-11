@@ -15,6 +15,7 @@ export type MeetingErrorViewProps = {
     actions?: ReactNode;
 }
 
+/** Generic error view for the meeting feature with an icon, title, description, and actions. */
 export function MeetingErrorView({ message, description, actions }: MeetingErrorViewProps) {
     return (
         <Empty>

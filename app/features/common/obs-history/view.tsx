@@ -8,8 +8,9 @@ import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { useObstetricHistoryStore } from "./context";
-import { ObstetricSummarySection } from "./obs-summary";
-import { ObstetricHistorySection } from "./obs-history";
+import { ObstetricSummarySection } from "./obs-summary/obs-summary";
+import { ObstetricHistorySection } from "./pregnancyoutcome/obs-history";
+
 
 export function ObstetricHistoryView({ patientId, readonly = false }: { patientId: string; readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace]);

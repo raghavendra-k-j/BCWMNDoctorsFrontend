@@ -22,7 +22,7 @@ export function DataTableFooter(props: DataTableFooterProps) {
         pageSize: props.pageSize,
         totalItems: props.totalItems,
     });
-
+    //    if (props.totalItems === 0) return null;
     return (
         <div
             className={cn(

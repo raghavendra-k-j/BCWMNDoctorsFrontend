@@ -119,84 +119,88 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onFollowUp?: (id: number) => void,
     onTriage?: (id: number) => void
 }) {
+    const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage);
+
     return (
-        <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3 text-slate-900 font-semibold">
+        <div className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-3 relative">
+            {/* Header */}
+            <div className="flex justify-between items-start">
+                <div className="flex items-center gap-3">
                     <Checkbox
                         checked={store.selectedItems.has(record.id)}
                         onCheckedChange={() => store.toggleItemSelection(record.id)}
                     />
-                    <div className="flex items-center gap-2">
-                        <h6>VisitDate:-</h6>
-                        <Calendar className="w-4 h-4 text-blue-600" />
+                    <h3 className="font-semibold text-base">Visit #{record.id}</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-500">
                         {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
-                    </div>
-                </div>
-
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <button className="p-2 -mr-2 text-black hover:text-slate-700 focus:outline-none">
-                            <MoreVertical className="w-4 h-4" />
-                        </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 bg-white z-50">
-                        <DropdownMenuItem onClick={() => store.printSingleVisit(record.id)} className="cursor-pointer">
-                            <Printer className="w-4 h-4 mr-2" /> Print
-                        </DropdownMenuItem>
-                        {mode === "patient" && (
-                            <DropdownMenuItem onClick={() => store.viewVisit(record.id)} className="cursor-pointer">
-                                <Eye className="w-4 h-4 mr-2" /> View Details
-                            </DropdownMenuItem>
-                        )}
-                        {mode === "admin" && onEdit && (
-                            <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
-                                <Edit className="w-4 h-4 mr-2" /> Edit
-                            </DropdownMenuItem>
-                        )}
-                        {mode === "admin" && onFollowUp && (
-                            <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
-                                <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
-                            </DropdownMenuItem>
-                        )}
-                        {mode === "admin" && onTriage && (
-                            <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
-                                <CalendarPlus className="w-4 h-4 mr-2" /> Triage
-                            </DropdownMenuItem>
-                        )}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 text-sm mt-2">
-                <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1 tracking-wider">SEEN BY</span>
-                    <span className="text-slate-800 font-medium text-sm">{record.seen_by}</span>
-                </div>
-                <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1 tracking-wider">VITALS</span>
-                    <div className="text-slate-800 text-sm font-medium">
-                        {record.bp ? <span className="mr-2">BP: {record.bp}</span> : null}
-                        {record.weight ? <span>{record.weight} kg</span> : null}
-                        {!record.bp && !record.weight && "-"}
-                    </div>
+                    </span>
+                    {hasAdminActions && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button className="p-1 text-slate-400 hover:text-slate-700 focus:outline-none">
+                                    <MoreVertical className="w-4 h-4" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48 bg-white z-50">
+                                {onEdit && (
+                                    <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
+                                        <Edit className="w-4 h-4 mr-2" /> Edit
+                                    </DropdownMenuItem>
+                                )}
+                                {onFollowUp && (
+                                    <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
+                                        <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
+                                    </DropdownMenuItem>
+                                )}
+                                {onTriage && (
+                                    <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
+                                        <CalendarPlus className="w-4 h-4 mr-2" /> Triage
+                                    </DropdownMenuItem>
+                                )}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
                 </div>
             </div>
 
-            {record.complaints && (
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 mt-2">
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1 tracking-wider">COMPLAINTS</span>
-                    <p className="text-sm text-slate-700 leading-relaxed line-clamp-3 italic">
-                        {record.complaints}
-                    </p>
-                </div>
-            )}
+            {/* Content Fields */}
+            <p className="text-gray-600 text-sm">
+                <span className="font-medium">Category:</span> {record.visit_category || "-"}
+            </p>
 
-            <div className="pt-3 border-t border-slate-100 mt-2">
-                <div className="text-xs text-slate-400 font-medium">
-                    {record.follow_up_date ? `Follow-up: ${dayjs(record.follow_up_date).format(facilityConfig.dateFormat)}` : "No follow-up"}
-                </div>
+            <p className="text-gray-600 text-sm">
+                <span className="font-medium">Seen By:</span> {record.seen_by || "-"}
+            </p>
+
+            <p className="text-gray-600 text-sm">
+                <span className="font-medium">Next Visit:</span>{" "}
+                {record.follow_up_date ? dayjs(record.follow_up_date).format(facilityConfig.dateFormat) : "-"}
+            </p>
+
+            <p className="text-gray-600 text-sm">
+                <span className="font-medium">Mode:</span> {record.consultation_mode || "-"}
+            </p>
+
+            {/* Footer Buttons */}
+            <div className="grid grid-cols-2 gap-3 mt-1">
+                <button
+                    onClick={() => store.printSingleVisit(record.id)}
+                    className="flex items-center justify-center gap-2 py-2 px-4 bg-white text-slate-700 font-medium text-sm rounded-md border border-slate-300 hover:bg-slate-50 transition-colors"
+                >
+                    <Printer className="w-4 h-4" /> Print
+                </button>
+
+                {mode === "patient" && (
+                    <button
+                        onClick={() => store.viewVisit(record.id)}
+                        className="flex items-center justify-center gap-2 py-2 px-4 bg-blue-600 text-white font-medium text-sm rounded-md hover:bg-blue-700 transition-colors shadow-sm"
+                    >
+                        <Eye className="w-4 h-4" /> View More
+                    </button>
+                )}
             </div>
         </div>
-    )
+    );
 }

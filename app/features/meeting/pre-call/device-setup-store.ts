@@ -121,8 +121,8 @@ export class DeviceSetupStore {
             logger.debug("Auto check: Starting internet test");
             runInAction(() => this.autoCheckStep = AutoCheckStep.TESTING_INTERNET);
             // Run speed test if forced (manual restart) or if cache is invalid
-            if (forceSpeedTest || this.preCallStore.shouldRunSpeedTest) {
-                await this.preCallStore.startSpeedTest();
+            if (forceSpeedTest || this.preCallStore.networkQualityStore.shouldRunSpeedTest) {
+                await this.preCallStore.networkQualityStore.startSpeedTest();
             } else {
                 logger.debug("Auto check: Speed test skipped (cache valid)");
             }
@@ -182,9 +182,9 @@ export class DeviceSetupStore {
             logger.debug("Stopping speaker test");
             this.meetingZone.testSpeaker();
         }
-        if (this.autoCheckStep === AutoCheckStep.TESTING_INTERNET && this.preCallStore.isSpeedTestRunning) {
+        if (this.autoCheckStep === AutoCheckStep.TESTING_INTERNET && this.preCallStore.networkQualityStore.isSpeedTestRunning) {
             logger.debug("Stopping speed test");
-            this.preCallStore.stopSpeedTest();
+            this.preCallStore.networkQualityStore.stopSpeedTest();
         }
         runInAction(() => this.autoCheckStep = AutoCheckStep.IDLE);
         logger.debug("Auto check stopped, reset to IDLE");

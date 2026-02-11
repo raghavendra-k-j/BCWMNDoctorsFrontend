@@ -32,10 +32,10 @@ const patientHomeRoutes = [
 
 // Patient appointment routes
 const patientApptRoutes = [
-  route("appointments", "./features/patient/appointments/page.tsx"),
+  route("appointments", "./features/patient/appointments/list/page.tsx"),
   route(
     "appointments/:apptId",
-    "./features/patient/appointments/details/view.tsx",
+    "./features/common/apptmgmt/details/pages/patient-details-page.tsx",
   ),
 ];
 
@@ -50,7 +50,7 @@ const patientRecordsRoutes = [
   route("visits", "./features/patient/visits/page.tsx"),
   route("lab-records", "./features/patient/lab-records/page.tsx"),
   route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
-  route("new-appointment", "./features/patient/new-appointments/page.tsx"),
+  route("new-appointment", "./features/common/apptmgmt/create/pages/patient-create-page.tsx", { id: "patient-new-appointment" }),
   // This is the line we grabbed from the incoming changes:
   route("visit-history", "./features/patient/visitHistory/page.tsx", { id: "visit-history-list" }),
   route("visit-history/:visitId", "./features/patient/visitHistory/page.tsx", { id: "visit-history-detail" }),
@@ -102,7 +102,7 @@ const adminHomeRoutes = [
 
 // Admin Dashboard Routes
 const adminDashboardRoutes = [
-  route("dashboard", "./features/admin/dashboard/page.tsx"),
+  route("dashboard", "./features/admin/homepage/page.tsx"),
 ];
 
 const adminAppConfig = [
@@ -292,6 +292,7 @@ export default [
 
     // Independent Web App Routes
     route("meeting/:meetingLink", "./features/meeting/page.tsx"),
+    route("testing-popover-demo", "./features/testing/popover/popover-demo.tsx"),
     route(
       "pay/appointments/:appointmentId",
       "./features/common/apptmgmt/pg/page.tsx",
