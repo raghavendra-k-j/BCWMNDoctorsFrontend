@@ -320,6 +320,8 @@ export class GynacFormStore {
             this.doctorPrivateNotes.set(h.doctorPrivateNotes || "");
             this.parentStore.nextVisitMode.set(h.followUpMode || "");
             this.parentStore.instructionsForNextVisit.set(h.followUpInstruction || "");
+            this.parentStore.followUpUnit.set(h.followUpUnit || "none");
+            this.parentStore.followUpValue.set(h.followUpValue?.toString() || "");
             this.branch.set(h.branchId || null);
             this.branchName.set(h.branchName || "");
         }
@@ -438,7 +440,9 @@ export class GynacFormStore {
             followUpDate: this.parentStore.followUpDate.value ? dayjs(this.parentStore.followUpDate.value).format("YYYY-MM-DD") : undefined,
             doctorPrivateNotes: this.doctorPrivateNotes.value,
             followUpMode: this.parentStore.nextVisitMode.value,
-            followUpInstructions: this.parentStore.instructionsForNextVisit.value
+            followUpInstructions: this.parentStore.instructionsForNextVisit.value,
+            followUpUnit: this.parentStore.followUpUnit.value,
+            followUpValue: parseInt(this.parentStore.followUpValue.value) || null
         });
     }
 

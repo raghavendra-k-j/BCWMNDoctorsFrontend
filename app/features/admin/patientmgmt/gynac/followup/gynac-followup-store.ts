@@ -10,8 +10,8 @@ export class GynacFollowUpStore {
     amountToCollect!: FieldState<string>;
     nextVisitDate!: FieldState<Date | null>;
     nextVisitMode!: FieldState<string | null>;
-    followUpOption!: FieldState<string>;
-    numberOfDays!: FieldState<string>;
+    followUpUnit!: FieldState<string>;
+    followUpValue!: FieldState<string>;
     instructionsForNextVisit!: FieldState<string>;
 
     constructor(
@@ -26,7 +26,7 @@ export class GynacFollowUpStore {
         this.advice = this.form.field<string>("advice", "", { validator: GynacValidators.buildPrescriptionsValidator() });
         this.followUpDate = this.form.field<Date | null>("followUpDate", null, {
             validator: GynacValidators.buildFollowUpDateValidator({
-                isRequired: () => this.followUpOption.value === "specificDate",
+                isRequired: () => this.followUpUnit.value === "specificDate",
                 getVisitDate: this.getVisitDate
             })
         });
@@ -34,22 +34,22 @@ export class GynacFollowUpStore {
 
         this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
         this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "");
-        this.followUpOption = this.form.field<string>("followUpOption", "none");
-        this.numberOfDays = this.form.field<string>("numberOfDays", "", {
+        this.followUpUnit = this.form.field<string>("followUpUnit", "none");
+        this.followUpValue = this.form.field<string>("followUpValue", "", {
             validator: GynacValidators.buildNumberOfDaysValidator({
-                isRequired: () => this.followUpOption.value === "days" || this.followUpOption.value === "weeks"
+                isRequired: () => this.followUpUnit.value === "days" || this.followUpUnit.value === "weeks"
             })
         });
         this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "", { validator: GynacValidators.buildInstructionsValidator() });
     }
 
     private setupFollowUpDateCalculation() {
-        // Reset fields when the follow-up option changes
+        // Reset fields when the follow-up unit changes
         reaction(
-            () => this.followUpOption.value,
+            () => this.followUpUnit.value,
             () => {
                 runInAction(() => {
-                    this.numberOfDays.value = "";
+                    this.followUpValue.value = "";
                     this.followUpDate.value = null;
                 });
             }
@@ -58,8 +58,8 @@ export class GynacFollowUpStore {
         // Calculate follow-up date for "days" or "weeks" options
         reaction(
             () => ({
-                option: this.followUpOption.value,
-                num: this.numberOfDays.value,
+                option: this.followUpUnit.value,
+                num: this.followUpValue.value,
                 visitDate: this.getVisitDate()
             }),
             ({ option, num, visitDate }) => {
@@ -86,8 +86,8 @@ export class GynacFollowUpStore {
     }
 
     calculateFollowUpDate() {
-        const option = this.followUpOption.value;
-        const num = parseInt(this.numberOfDays.value);
+        const option = this.followUpUnit.value;
+        const num = parseInt(this.followUpValue.value);
         const visitDate = this.getVisitDate();
 
         if (!visitDate) return;
@@ -98,7 +98,7 @@ export class GynacFollowUpStore {
             this.followUpDate.value = dayjs(visitDate).add(num, "week").toDate();
         } else if (option === "none") {
             this.followUpDate.value = null;
-            this.numberOfDays.value = "";
+            this.followUpValue.value = "";
             this.nextVisitMode.set(null);
         } else {
             if (!this.nextVisitMode.value) {

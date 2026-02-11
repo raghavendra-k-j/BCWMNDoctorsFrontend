@@ -17,6 +17,8 @@ export const VisitHeaderReqSchema = z.object({
     followUpDate: z.string().nullish(),
     doctorPrivateNotes: z.string().nullish(),
     followUpMode: z.string().nullish(),
-    followUpInstructions: z.string().nullish()
+    followUpInstructions: z.string().nullish(),
+    followUpUnit: z.string().nullish(),
+    followUpValue: z.number().nullish()
 });
 export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;
