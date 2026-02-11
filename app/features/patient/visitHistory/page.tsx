@@ -58,7 +58,7 @@ export default function PatientConsultationPage() {
 
   useEffect(() => {
     if (store.loadState.isInit && patientId) {
-      store.loadConsultations(patientId);
+      store.loadConsultations(patientId, "ANC");
     }
   }, [patientId]);
 

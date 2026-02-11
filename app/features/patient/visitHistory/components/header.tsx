@@ -51,6 +51,22 @@ export function VisitHistoryDetailHeader({
                                     <span className="text-xs sm:text-sm">{t("visitDate")}:</span>
                                     <span className="font-medium text-foreground text-xs sm:text-sm">{formatDate(new Date(store.selectedConsultation.visitDate))}</span>
                                 </span>
+                                <span className="flex items-center gap-2">
+                                    <span className="text-xs sm:text-sm">Type:</span>
+                                    <span className="font-medium text-foreground text-xs sm:text-sm">{store.selectedConsultation.visitType || '-'}</span>
+                                </span>
+                                {store.selectedConsultation.lmp && (
+                                    <span className="flex items-center gap-2">
+                                        <span className="text-xs sm:text-sm">LMP:</span>
+                                        <span className="font-medium text-foreground text-xs sm:text-sm">{formatDate(new Date(store.selectedConsultation.lmp))}</span>
+                                    </span>
+                                )}
+                                {store.selectedConsultation.scanEdd && (
+                                    <span className="flex items-center gap-2">
+                                        <span className="text-xs sm:text-sm">Scan EDD:</span>
+                                        <span className="font-medium text-foreground text-xs sm:text-sm">{formatDate(new Date(store.selectedConsultation.scanEdd))}</span>
+                                    </span>
+                                )}
                             </div>
                         )}
                     </AdminTitleGroup>

@@ -198,7 +198,7 @@ export class PatientConsultationStore {
 
     // ============ LOAD CONSULTATIONS ============
 
-    async loadConsultations(patientId?: string): Promise<void> {
+    async loadConsultations(patientId?: string, visitType: string = "All"): Promise<void> {
         if (patientId) {
             this.currentPatientId = patientId;
         } else if (!this.currentPatientId) {
@@ -210,7 +210,7 @@ export class PatientConsultationStore {
             this.loadState = DataState.loading();
         });
 
-        const result = await fetchPatientConsultations(this.currentPatientId!);
+        const result = await fetchPatientConsultations(this.currentPatientId!, visitType);
 
         if (result.isError()) {
             const appError = toAppError(result.error);
