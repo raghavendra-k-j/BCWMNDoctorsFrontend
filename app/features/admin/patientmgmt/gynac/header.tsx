@@ -41,9 +41,9 @@ import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
-
+ 
 // ================= REUSABLE COMPONENTS =================
-
+ 
 function VisitDetailsDisplay() {
   const store = usegyaneStore();
   return (
@@ -56,7 +56,7 @@ function VisitDetailsDisplay() {
           </div>
         ) : null}
       </Observer>
-
+ 
       <Observer>
         {() => store.formStore.visitDate.value ? (
           <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
@@ -76,9 +76,9 @@ function VisitDetailsDisplay() {
     </div>
   );
 }
-
+ 
 // ================= ADD/EDIT HEADER COMPONENT =================
-
+ 
 interface AddEditHeaderProps {
   mode: "add" | "edit" | "view";
   patientId: string;
@@ -95,8 +95,8 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
-
-
+ 
+ 
 // ... inside AddEditHeader ...
 export function AddEditHeader({
   mode,
@@ -116,23 +116,23 @@ export function AddEditHeader({
   const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
   const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
-
+ 
   // Handler to save Past History data to gynac store
   const handleSavePastHistory = (data: MedicalHistoryDataPayload[]) => {
     store.setMedicalHistoryData(data);
   };
-
+ 
   // Handler to save Current Medications data to gynac store
   const handleSaveCurrentMedications = (data: any[]) => {
     store.setCurrentMedicationsData(data);
   };
-
+ 
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
       <AdminPageHeaderBar>
-
-
+ 
+ 
         <AdminTitleGroup>
           {/* Breadcrumb: Gynecology Records List */}
           <AdminPageCrumb
@@ -158,7 +158,7 @@ export function AddEditHeader({
         <div className="flex gap-2">
           {/* Voice Input Button */}
           {headerActions}
-
+ 
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type={activeTab === "medical-history" ? "button" : "submit"}
@@ -175,7 +175,7 @@ export function AddEditHeader({
           />
         </div>
       </AdminPageHeaderBar>
-
+ 
       {/*  Tabs Section with White Background */}
       <div>
         <SquareTab value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -204,7 +204,7 @@ export function AddEditHeader({
               {t("tabs.management")}
             </SquareTabTrigger>
           </SquareTabList>
-
+ 
           <SquareTabContent value="hopi" className="mt-0">
             <div className="h-[calc(100vh-180px)] overflow-hidden">
               <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
@@ -212,7 +212,7 @@ export function AddEditHeader({
               </form>
             </div>
           </SquareTabContent>
-
+ 
           {/* Medical History Tab Content */}
           <div className={activeTab === "medical-history" ? "block" : "hidden"}>
             <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden mt-0 border-t border-strong">
@@ -261,9 +261,9 @@ export function AddEditHeader({
                   </nav>
                 </div>
               </aside>
-
+ 
               {/* Medical History Content Area */}
-
+ 
               <GynacMedicalHistorySaveContext.Provider value={{
                 savePastHistory: handleSavePastHistory,
                 saveCurrentMedications: handleSaveCurrentMedications,
@@ -298,7 +298,7 @@ export function AddEditHeader({
               </GynacMedicalHistorySaveContext.Provider>
             </div>
           </div>
-
+ 
           <SquareTabContent value="examination" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
@@ -306,7 +306,7 @@ export function AddEditHeader({
               </form>
             </div>
           </SquareTabContent>
-
+ 
           <SquareTabContent value="management" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
@@ -319,41 +319,41 @@ export function AddEditHeader({
     </>
   );
 }
-
+ 
 // ================= MAIN HEADER COMPONENT =================
-
+ 
 interface HeaderProps {
   mode?: 'admin' | 'patient';
 }
-
+ 
 export const Header = observer(function Header({ mode = 'admin' }: HeaderProps = {}) {
   const store = useVisitListStore();
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const { patientId } = useParams();
-
+ 
   const isAdminMode = mode === 'admin';
-
-
-
+ 
+ 
+ 
   // Handle Patient View Mode
   if (mode === 'patient' && store.showViewPage) {
     return <PatientViewHeader store={store} />;
   }
-
+ 
   return (
     <AdminHeaderContainer>
       <AdminPageTitle title={t("header.title")} icon={Calendar} />
-
+ 
       <div className="hidden sm:flex items-center gap-3">
         <SearchInput
           className="flex-1 min-w-80"
           placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
-
+ 
         <GynacFilter />
-
+ 
         <Observer>
           {() =>
             store.selectedItems.size > 0 ? (
@@ -364,7 +364,7 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
             ) : null
           }
         </Observer>
-
+ 
         {isAdminMode && (
           <Observer>
             {() =>
@@ -379,14 +379,14 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
           </Observer>
         )}
       </div>
-
+ 
       <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
         <SearchInput
           className="w-full"
           placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
-
+ 
         <div className="flex items-center gap-2 w-full">
           <GynacFilter />
           {isAdminMode && (
@@ -403,7 +403,7 @@ export const Header = observer(function Header({ mode = 'admin' }: HeaderProps =
             </Observer>
           )}
         </div>
-
+ 
         <Observer>
           {() =>
             store.selectedItems.size > 0 ? (

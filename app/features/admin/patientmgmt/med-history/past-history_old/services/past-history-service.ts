@@ -9,7 +9,7 @@ export interface MedicalHistoryMasterItem {
     name: string;
     inputType: string;
     options: string;
-    displayDefault: string | boolean;  // ✅ Can be string or boolean
+    displayDefault: string | boolean;
     displayOrder: number;
     isActive: boolean;
 }
@@ -50,7 +50,6 @@ export interface MedicalHistoryDataItem {
 }
 
 export class PastHistoryService {
-    // ✅ UPDATED: Get master data with optional filtering by displayDefault
     static async getMasterData(includeNonDefault: boolean = false): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
         try {
             const url = '/dev/api/patient/medicalhistorymaster/Past%20Medical%20History';
@@ -60,10 +59,8 @@ export class PastHistoryService {
             
             let data = response.data;
             
-            // ✅ Filter by displayDefault unless specifically requesting all
             if (!includeNonDefault) {
                 data = data.filter((item: MedicalHistoryMasterItem) => {
-                    // Handle both string "Yes" and boolean true
                     return item.displayDefault === "Yes" || item.displayDefault === true;
                 });
                 logger.debug('[PastHistoryService] Filtered to display default items:', data.length);
@@ -86,10 +83,12 @@ export class PastHistoryService {
         patientId: string | number,
         visitId: number = 1,
         visitType: string = 'ANC',
-        category: string = 'PASTHISTORY'
+        category: string = 'Past Medical History'  // ✅ CHANGED default value
     ): Promise<ResEither<AppError, MedicalHistoryDataItem[]>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
+            // ✅ URL encode the category
+            const encodedCategory = encodeURIComponent(category);
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${encodedCategory}`;
             
             logger.debug('[PastHistoryService] Fetching patient data from:', url);
             
@@ -168,7 +167,9 @@ export class PastHistoryService {
         payload: MedicalHistoryDataPayload[]
     ): Promise<ResEither<AppError, any>> {
         try {
-            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${category}`;
+            // ✅ URL encode the category
+            const encodedCategory = encodeURIComponent(category);
+            const url = `/dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}/${encodedCategory}`;
             
             logger.info('[PastHistoryService] Updating past history:', {
                 url,

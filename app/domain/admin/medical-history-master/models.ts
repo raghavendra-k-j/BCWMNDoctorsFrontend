@@ -3,7 +3,7 @@ export const MedicalHistoryCategory = {
     FAMILY_HISTORY: "Family History",
     SURGICAL_HISTORY: "Surgical History",
     PERSONAL_HISTORY: "Personal History",
-    DRUG_ALLERGY_HISTORY: "Drug Allergy History",
+    DRUG_ALLERGY_HISTORY: "Drug Allergies",  // ✅ NEW
 } as const;
 
 export type MedicalHistoryCategory = typeof MedicalHistoryCategory[keyof typeof MedicalHistoryCategory];

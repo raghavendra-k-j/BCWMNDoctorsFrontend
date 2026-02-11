@@ -220,8 +220,9 @@ const OverviewContent = observer(() => {
         store.overviewData.drugAllergies.count > 0
     );
 
-    // ✅ Simplified modal handlers using store methods
-    const handleShowPastHistory = () => {
+    // ✅ Enhanced modal handlers that load detailed data first
+    const handleShowPastHistory = async () => {
+        await store.loadDetailedPastHistory();
         setModalState({
             isOpen: true,
             title: "Past History - All Records",
@@ -230,7 +231,8 @@ const OverviewContent = observer(() => {
         });
     };
 
-    const handleShowSurgicalHistory = () => {
+    const handleShowSurgicalHistory = async () => {
+        await store.loadDetailedSurgicalHistory();
         setModalState({
             isOpen: true,
             title: "Surgical History - All Records",
@@ -239,7 +241,8 @@ const OverviewContent = observer(() => {
         });
     };
 
-    const handleShowFamilyHistory = () => {
+    const handleShowFamilyHistory = async () => {
+        await store.loadDetailedFamilyHistory();
         setModalState({
             isOpen: true,
             title: "Family History - All Records",
@@ -248,7 +251,8 @@ const OverviewContent = observer(() => {
         });
     };
 
-    const handleShowPersonalHistory = () => {
+    const handleShowPersonalHistory = async () => {
+        await store.loadDetailedPersonalHistory();
         setModalState({
             isOpen: true,
             title: "Personal History - All Records",
@@ -257,7 +261,8 @@ const OverviewContent = observer(() => {
         });
     };
 
-    const handleShowMedications = () => {
+    const handleShowMedications = async () => {
+        await store.loadDetailedMedications();
         setModalState({
             isOpen: true,
             title: "Current Medications - All Records",
@@ -266,7 +271,8 @@ const OverviewContent = observer(() => {
         });
     };
 
-    const handleShowAllergies = () => {
+    const handleShowAllergies = async () => {
+        await store.loadDetailedAllergies();
         setModalState({
             isOpen: true,
             title: "Drug Allergies - All Records",
