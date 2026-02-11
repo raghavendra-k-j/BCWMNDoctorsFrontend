@@ -9,29 +9,44 @@ import { logger } from "@/core/utils/logger";
 export class GynacDataLoader {
     constructor(private store: GynacAddStore) { }
     async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
-        this.store.currentPatientId = patientId;
-        // Load static data
-        this.store.loadBranchOptions();
+        runInAction(() => {
+            this.store.initDataLoadState = DataState.loading();
+        });
 
-        // Fetch active diagnoses for review (Always fetch for the patient)
-        await this.loadActiveDiagnoses(patientId);
+        try {
+            this.store.currentPatientId = patientId;
+            // Load static data
+            this.store.loadBranchOptions();
 
-        // Fetch visit number only in Add mode
-        if (!isEditMode && !this.store.editData) {
-            const result = await GynacService.getVisitNumber(patientId.toString());
-            if (result.isData()) {
-                runInAction(() => {
+            // Fetch active diagnoses for review (Always fetch for the patient)
+            await this.loadActiveDiagnoses(patientId);
+
+            // Fetch visit number only in Add mode
+            if (!isEditMode && !this.store.editData) {
+                const result = await GynacService.getVisitNumber(patientId.toString());
+                if (result.isData()) {
                     const num = result.getData();
-                    this.store.formStore.visitNumber.set(num.toString());
-                    this.store.currentVisitId = num;
+                    runInAction(() => {
+                        this.store.formStore.visitNumber.set(num.toString());
+                        this.store.currentVisitId = num;
+                    });
 
                     // Load Previous Visit Data (currentVisitId - 1)
-                    this.loadPreviousVisitData(patientId, num);
+                    await this.loadPreviousVisitData(patientId, num);
 
-                    // Load Menarche and Height data for auto-fill
-                    this.loadMenarcheHeight(patientId, num);
-                });
+                    // Load Menarche and Height data for auto-fill in Add mode
+                    await this.loadMenarcheHeight(patientId, num);
+                }
             }
+
+            runInAction(() => {
+                this.store.initDataLoadState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Failed to load appointment details:", error);
+            runInAction(() => {
+                this.store.initDataLoadState = DataState.error(AppError.fromAny(error));
+            });
         }
     }
 
@@ -114,17 +129,25 @@ export class GynacDataLoader {
                     this.store.nextVisitMode.set(data.visitHeaderEntity.followUpMode || "");
                     this.store.instructionsForNextVisit.set(data.visitHeaderEntity.followUpInstruction || "");
 
-                    this.store.followUpUnit.set(data.visitHeaderEntity.followUpUnit || "none");
+                    const followUpUnit = data.visitHeaderEntity.followUpUnit || "none";
+                    this.store.followUpUnit.set(followUpUnit);
                     this.store.followUpValue.set(data.visitHeaderEntity.followUpValue?.toString() || "");
 
                     this.store.formStore.branch.set(data.visitHeaderEntity.branchId || null);
                     this.store.formStore.branchName.set(data.visitHeaderEntity.branchName || "");
 
-                    if (data.visitHeaderEntity.followUpDate) {
+                    if (followUpUnit === "specificDate" && data.visitHeaderEntity.followUpDate) {
+                        this.store.followUpDate.set(new Date(data.visitHeaderEntity.followUpDate));
+                    } else if (followUpUnit === "none") {
+                        this.store.followUpDate.set(null);
+                    } else if (data.visitHeaderEntity.followUpDate && (followUpUnit === "days" || followUpUnit === "weeks")) {
+                        // For days/weeks, the date is calculated, but we should populate it 
+                        // so it shows up in the UI read-only field
+                        this.store.followUpDate.set(new Date(data.visitHeaderEntity.followUpDate));
+                    } else if (!data.visitHeaderEntity.followUpUnit && data.visitHeaderEntity.followUpDate) {
+                        // Fallback: if no unit but date exists, it must be specific date
                         this.store.followUpUnit.set("specificDate");
                         this.store.followUpDate.set(new Date(data.visitHeaderEntity.followUpDate));
-                    } else if (!data.visitHeaderEntity.followUpUnit || data.visitHeaderEntity.followUpUnit === "none") {
-                        this.store.followUpUnit.set("none");
                     }
                 }
 

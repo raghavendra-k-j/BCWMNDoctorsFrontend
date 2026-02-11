@@ -94,18 +94,7 @@ function PageInner({ onBack }: AncAddPageProps) {
     }
 
     if (patientId) {
-      store.currentPatientId = patientId;
-      store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId);
-      // Fetch visit number for add mode
-      GynacService.getVisitNumber(patientId).then(result => {
-        if (result.isData()) {
-          const num = result.getData();
-          store.formStore.visitNumber.set(num.toString());
-          store.currentVisitId = num;
-          store.loadPreviousVisitData(patientId, num);
-        }
-      });
+      store.loadAppointmentDetails(patientId, false);
     }
   }, [store, patientId, searchParams]);
 

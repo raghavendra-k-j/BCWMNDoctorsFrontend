@@ -41,7 +41,7 @@ export function FollowUpView() {
                                                 onClick={(e) => {
                                                     e.preventDefault();
                                                     e.stopPropagation();
-                                                    store.followUpUnit.set(option.value);
+                                                    store.setFollowUpUnit(option.value);
                                                 }}
                                                 className={`px-4 py-2 rounded border transition-all ${store.followUpUnit.value === option.value
                                                     ? "bg-green-600 text-white border-green-600 font-semibold"

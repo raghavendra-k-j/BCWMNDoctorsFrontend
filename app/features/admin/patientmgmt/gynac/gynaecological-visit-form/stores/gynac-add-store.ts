@@ -228,12 +228,14 @@ export class GynacAddStore {
   //endregion
 
   //region Data Loading
+  async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) { await this.dataLoader.loadAppointmentDetails(patientId, isEditMode); }
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
   async loadMenarcheHeight(patientId: string, visitId: number | string) { await this.dataLoader.loadMenarcheHeight(patientId, visitId); }
   //endregion
 
   //region Sub-store delegates (Additions)
+  setFollowUpUnit = (unit: string) => this.followUpStore.setFollowUpUnit(unit);
   addDiagnosisRow = (d = "", i = "") => this.diagnosisStore.addDiagnosisRow(d, i);
   removeDiagnosisRow = (id: string) => this.diagnosisStore.removeDiagnosisRow(id);
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);

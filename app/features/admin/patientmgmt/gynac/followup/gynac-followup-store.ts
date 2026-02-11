@@ -19,7 +19,18 @@ export class GynacFollowUpStore {
         private getVisitDate: () => Date | null
     ) {
         this.initFields();
+        // this.setupFollowUpDateCalculation();
         this.setupFollowUpDateCalculation();
+    }
+
+    setFollowUpUnit(unit: string) {
+        runInAction(() => {
+            if (this.followUpUnit.value !== unit) {
+                this.followUpUnit.set(unit);
+                this.followUpValue.set("");
+                this.followUpDate.set(null);
+            }
+        });
     }
 
     private initFields() {
@@ -44,16 +55,8 @@ export class GynacFollowUpStore {
     }
 
     private setupFollowUpDateCalculation() {
-        // Reset fields when the follow-up unit changes
-        reaction(
-            () => this.followUpUnit.value,
-            () => {
-                runInAction(() => {
-                    this.followUpValue.value = "";
-                    this.followUpDate.value = null;
-                });
-            }
-        );
+        // Reset fields when the follow-up unit changes - handled by setFollowUpUnit manually now
+
 
         // Calculate follow-up date for "days" or "weeks" options
         reaction(
