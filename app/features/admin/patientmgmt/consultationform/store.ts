@@ -1195,7 +1195,7 @@ export class ConsultationFormStore {
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
-      visitPatientStatus: this.visitForm.status.value || undefined,
+      patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };
@@ -1323,7 +1323,7 @@ export class ConsultationFormStore {
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
-      visitPatientStatus: this.visitForm.status.value || undefined,
+      patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
     };

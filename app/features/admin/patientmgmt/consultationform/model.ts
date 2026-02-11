@@ -177,7 +177,7 @@ export const ConsultationDetailResponseSchema = z.object({
         patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
         pregnancyId: z.number().optional().nullable(),
         doctorId: z.number().optional().nullable().transform(val => val ?? 0),
-        visitPatientStatus: z.string().optional().nullable(),
+        patientStatus: z.string().optional().nullable(),
         doctorName: z.string().optional().nullable(),
         visitDate: z.string().nullable().default("").transform(val => val ?? ""),
         visitTime: z.string().optional().nullable(),
@@ -226,7 +226,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         visitDate: entity.visitDate,
         consultationMode: entity.consultationMode || "",
         visitTime: entity.visitTime || "",
-        patientStatus: entity.visitPatientStatus || "",
+        patientStatus: entity.patientStatus || "",
         test: entity.test || apiResponse.investigations?.map(inv => inv.test).filter(Boolean).join(", ") || "",
         scans: entity.scans || apiResponse.investigations?.map(inv => inv.scans).filter(Boolean).join(", ") || "",
         symptoms: entity.symptoms,
@@ -237,7 +237,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         doctorPrivateNotes: entity.doctorPrivateNotes,
         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
         followUpDate: entity.followUpDate || entity.followupDate || "",
-        status: entity.visitPatientStatus || "",
+        status: entity.patientStatus || "",
         followUpInstructions: entity.followUpInstructions || "",
         followUpMode: entity.followUpMode || "",
         followUpUnit: entity.followUpUnit || "",
@@ -299,7 +299,7 @@ export interface CreateConsultationRequest {
     followUpValue: number;
     paymentStatus: string;
     paymentAmount: number;
-    visitPatientStatus?: string;
+    patientStatus?: string;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];
 }
