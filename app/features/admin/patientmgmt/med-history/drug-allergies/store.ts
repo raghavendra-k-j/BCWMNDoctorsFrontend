@@ -38,7 +38,6 @@ export class DrugAllergiesStore {
     isLoading: boolean = false;
     loadError: string | null = null;
     
-    // ✅ NEW: Search functionality
     searchQuery: string = "";
     searchResults: MedicalHistoryMasterItem[] = [];
     isSearching: boolean = false;
@@ -122,43 +121,33 @@ export class DrugAllergiesStore {
         logger.info("[DrugAllergiesStore] Store reset for new patient");
     }
 
-    // ✅ UPDATED: Load both default and all master data
-   // ✅ FIXED: Update this method in DrugAllergiesStore to match Personal History pattern
+    async loadMasterData() {
+        runInAction(() => {
+            this.isLoading = true;
+            this.loadError = null;
+        });
 
-async loadMasterData() {
-    runInAction(() => {
-        this.isLoading = true;
-        this.loadError = null;
-    });
+        const defaultResult = await DrugAllergiesService.getMasterData(false);
+        const allResult = await DrugAllergiesService.getMasterData(true);
 
-    // ✅ Load defaults for display (displayDefault = Yes)
-    const defaultResult = await DrugAllergiesService.getMasterData(false);
-    
-    // ✅ Load ALL items for search (including non-default)
-    const allResult = await DrugAllergiesService.getMasterData(true);
-
-    runInAction(() => {
-        if (defaultResult.isData()) {
-            const masterData = defaultResult.getData();
+        runInAction(() => {
+            if (defaultResult.isData()) {
+                const masterData = defaultResult.getData();
+                this.initializeAllergiesFromAPI(masterData);
+                logger.info("[DrugAllergiesStore] Loaded default allergies:", masterData.length);
+            } else {
+                this.loadError = defaultResult.getError().message;
+                logger.error("[DrugAllergiesStore] Failed to load master data:", this.loadError);
+            }
             
-            // Initialize the allergies list with default items
-            this.initializeAllergiesFromAPI(masterData);
+            if (allResult.isData()) {
+                this.allMasterData = allResult.getData();
+                logger.info("[DrugAllergiesStore] Loaded all master data for search:", this.allMasterData.length);
+            }
             
-            logger.info("[DrugAllergiesStore] Loaded default allergies:", masterData.length);
-        } else {
-            this.loadError = defaultResult.getError().message;
-            logger.error("[DrugAllergiesStore] Failed to load master data:", this.loadError);
-        }
-        
-        // ✅ Store ALL master data for search (this is the key!)
-        if (allResult.isData()) {
-            this.allMasterData = allResult.getData();
-            logger.info("[DrugAllergiesStore] Loaded all master data for search:", this.allMasterData.length);
-        }
-        
-        this.isLoading = false;
-    });
-}
+            this.isLoading = false;
+        });
+    }
 
     private initializeAllergiesFromAPI(masterData: MedicalHistoryMasterItem[]) {
         this.noDrugAllergiesEntry = masterData.find(
@@ -189,7 +178,6 @@ async loadMasterData() {
         logger.debug("[DrugAllergiesStore] Initialized allergies from API:", this.allergies.length);
     }
 
-    // ✅ NEW: Search functionality
     setSearchQuery(query: string) {
         this.searchQuery = query;
         
@@ -200,7 +188,6 @@ async loadMasterData() {
         }
     }
 
-    // ✅ NEW: Search allergies in master data
     searchAllergies(query: string) {
         if (!query.trim()) {
             this.searchResults = [];
@@ -225,7 +212,6 @@ async loadMasterData() {
         });
     }
 
-    // ✅ NEW: Add allergy from search results
     addAllergyFromSearch(masterItem: MedicalHistoryMasterItem) {
         const exists = this.allergies.some(
             a => a.medicalHistoryMasterId === masterItem.medicalHistoryMasterId
@@ -262,6 +248,7 @@ async loadMasterData() {
         return true;
     }
 
+    // ✅ FIXED: Combined check and load into one method
     async checkForExistingData() {
         if (this.hasCheckedForData) {
             return;
@@ -274,11 +261,15 @@ async loadMasterData() {
 
         logger.info("[DrugAllergiesStore] Checking for existing patient data for:", this.patientId);
 
+        runInAction(() => {
+            this.isLoading = true;
+        });
+
         const result = await DrugAllergiesService.getPatientData(
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "DRUGALLERGIES"
+            "Drug Allergies"
         );
 
         runInAction(() => {
@@ -290,12 +281,58 @@ async loadMasterData() {
                 this.hasExistingData = patientData.length > 0;
                 this.isFirstVisit = !this.hasExistingData;
                 
-                logger.info(`[DrugAllergiesStore] Patient ${this.patientId}: ${this.hasExistingData ? 'Found existing data' : 'No existing data'}`);
+                // ✅ FIXED: Load the data immediately if it exists
+                if (patientData.length > 0) {
+                    this.hasDrugAllergies = true;
+                    
+                    const allAllergies: AllergyEntry[] = patientData
+                        .filter(item => item.medicalHistoryMasterId !== this.noDrugAllergiesEntry?.medicalHistoryMasterId)
+                        .map(item => {
+                            const masterItem = this.allergies.find(
+                                a => a.medicalHistoryMasterId === item.medicalHistoryMasterId
+                            );
+
+                            return {
+                                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                                medicalHistoryDataId: item.medicalHistoryDataId,
+                                allergen: masterItem?.allergen || "Unknown",
+                                type: "yesno" as const,
+                                status: item.meddSelectedOption === "Yes" ? "Yes" : "No" as "Yes" | "No",
+                                notes: item.meddNotes || "",
+                                isRisk: item.meddIsRisk ? "Yes" : "No" as "Yes" | "No",
+                                planOfManagement: item.meddPlanOfManagement || "",
+                                displayOrder: masterItem?.displayOrder || 999
+                            };
+                        });
+                    
+                    if (allAllergies.length > 0) {
+                        const firstItem = patientData[0];
+                        
+                        const record: SavedDrugAllergies = {
+                            id: `record_${this.patientId}`,
+                            date: new Date(firstItem.createdAt || firstItem.updatedAt || new Date()),
+                            hasDrugAllergies: true,
+                            allergies: allAllergies
+                        };
+                        
+                        this.savedRecords = [record];
+                        this.loadRecordForEditingInternal(record);
+                    }
+                    
+                    logger.info("[DrugAllergiesStore] Loaded existing patient data:", {
+                        patientId: this.patientId,
+                        totalAllergies: allAllergies.length
+                    });
+                } else {
+                    logger.info(`[DrugAllergiesStore] Patient ${this.patientId}: No existing data`);
+                }
             } else {
                 this.hasExistingData = false;
                 this.isFirstVisit = true;
                 logger.warn("[DrugAllergiesStore] Could not check for data, assuming first visit");
             }
+            
+            this.isLoading = false;
         });
     }
 
@@ -315,7 +352,7 @@ async loadMasterData() {
             this.patientId, 
             this.visitId, 
             this.visitType,
-            "DRUGALLERGIES"
+            "Drug Allergies"
         );
 
         runInAction(() => {
@@ -377,6 +414,7 @@ async loadMasterData() {
         this.editingRecordId = record.id;
         this.hasDrugAllergies = record.hasDrugAllergies;
         
+        // ✅ Reset all allergies to "No" first
         this.allergies.forEach(allergy => {
             allergy.status = "No";
             allergy.notes = "";
@@ -385,6 +423,7 @@ async loadMasterData() {
             allergy.medicalHistoryDataId = undefined;
         });
 
+        // ✅ Then apply saved data
         record.allergies.forEach(savedAllergy => {
             const allergyIndex = this.allergies.findIndex(
                 a => a.medicalHistoryMasterId === savedAllergy.medicalHistoryMasterId
@@ -393,11 +432,12 @@ async loadMasterData() {
             if (allergyIndex !== -1) {
                 this.allergies[allergyIndex] = { ...savedAllergy };
             } else {
+                // ✅ Add allergy if it doesn't exist in the default list
                 this.allergies.push({ ...savedAllergy });
             }
         });
         
-        logger.info("[DrugAllergiesStore] Loaded record");
+        logger.info("[DrugAllergiesStore] Loaded record for editing");
     }
 
     loadRecordForEditing(record: SavedDrugAllergies) {
@@ -455,9 +495,10 @@ async loadMasterData() {
     setActiveTab(tab: "ADD" | "LIST") {
         this.activeTab = tab;
         
-        if (tab === "LIST" && this.savedRecords.length === 0) {
-            this.loadPatientData();
-        }
+        // ✅ REMOVED: No longer needed since data is loaded on mount
+        // if (tab === "LIST" && this.savedRecords.length === 0) {
+        //     this.loadPatientData();
+        // }
     }
 
     async saveDrugAllergies() {
@@ -494,7 +535,7 @@ async loadMasterData() {
                     visitType: this.visitType,
                     pregnancyNumber: 0,
                     medicalHistoryMasterId: a.medicalHistoryMasterId,
-                    category: "DRUGALLERGIES",
+                    category: "Drug Allergies",
                     name: a.allergen,
                     meddSelectedOption: a.status,
                     meddSince: "",
@@ -513,7 +554,7 @@ async loadMasterData() {
                     this.patientId,
                     this.visitId,
                     this.visitType,
-                    "DRUGALLERGIES",
+                    "Drug Allergies",
                     updatePayload
                 );
 
@@ -555,7 +596,7 @@ async loadMasterData() {
                     visitType: this.visitType,
                     pregnancyNumber: 0,
                     medicalHistoryMasterId: this.noDrugAllergiesEntry.medicalHistoryMasterId,
-                    category: "DRUGALLERGIES",
+                    category: "Drug Allergies",
                     name: "No Drug Allergies",
                     meddSelectedOption: "Yes",
                     meddSince: "",
@@ -577,6 +618,7 @@ async loadMasterData() {
                 this.hasExistingData = true;
                 this.hasCheckedForData = true;
                 
+                // ✅ Reset form after save
                 this.allergies.forEach(allergy => {
                     allergy.status = "No";
                     allergy.notes = "";
@@ -589,6 +631,9 @@ async loadMasterData() {
                 this.duplicateError = "";
                 this.hasDrugAllergies = null;
             });
+            
+            // ✅ FIXED: Reload patient data after save to show in UI
+            await this.loadPatientData();
             
             logger.info("[DrugAllergiesStore] Save completed");
             return true;
@@ -760,6 +805,7 @@ Return ONLY a valid JSON object with this structure:
         logger.info("[DrugAllergiesStore] Mounting for patient:", patientId);
         
         await this.loadMasterData();
+        // ✅ FIXED: Now loads patient data immediately if it exists
         await this.checkForExistingData();
     }
 

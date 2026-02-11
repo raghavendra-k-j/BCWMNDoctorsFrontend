@@ -53,7 +53,7 @@ export class DrugAllergiesService {
     // ✅ FIXED: Match Personal History pattern - accept includeNonDefault parameter
     static async getMasterData(includeNonDefault: boolean = false): Promise<ResEither<AppError, MedicalHistoryMasterItem[]>> {
         try {
-            const url = '/dev/api/patient/medicalhistorymaster/Drug%20Allergy%20History';
+            const url = '/dev/api/patient/medicalhistorymaster/Drug%20Allergies';
             logger.debug('[DrugAllergiesService] Fetching master data from:', url);
             
             const response = await api.client.get(url);
