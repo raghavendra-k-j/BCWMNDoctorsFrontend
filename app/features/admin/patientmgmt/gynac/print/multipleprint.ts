@@ -1,14 +1,12 @@
 import dayjs from "dayjs";
-import type { VisitDetailsResponse, PatientDetails } from "../api/model-schema";
+import type { VisitSummaryPrint, PatientDetails } from "../api/model-schema";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 
-export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDetails: PatientDetails | null, printDateTime: string, printDateFull: string, currentUserFullName: string, logoUrl: string) {
+export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetails: PatientDetails | null, printDateTime: string, printDateFull: string, currentUserFullName: string, logoUrl: string) {
     // Hardcoded fallback data for hospital/clinic information
     const HOSPITAL_NAME = "WMN HEALTHCARE";
     const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
-    // const HOSPITAL_CONTACT = "Tel: +91 80 2698 3333 / 22 / 00";
-    // const HOSPITAL_EMAIL = "info@wmhospital.in";
     const DEFAULT_DOCTOR_NAME = "Dr. Consultant";
 
     const formatDate = (dateString: string | null | undefined): string => {
@@ -20,92 +18,73 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
         if (!timing) return '-';
         return timing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     };
-    const formatFollowUpMode = (timing: string | null | undefined): string => {
-        if (!timing) return '-';
-        return timing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+    const formatVisitTime = (time: string | null | undefined): string => {
+        if (!time) return '-';
+        if (time.toLowerCase() === 'string') return '-';
+        // Handle formats like "14:30:00" or just "14:30"
+        const t = time.includes('T') ? time : `2000-01-01T${time}`;
+        const d = dayjs(t);
+        return d.isValid() ? d.format('h:mm A') : time;
     };
 
-
-    // Format patient details with fallbacks
-    const patientName = patientDetails?.name
-        ? `${patientDetails?.salutation || ''} ${patientDetails.name}`.trim()
-        : 'Patient Name';
-    const age = patientDetails?.age ? `${patientDetails.age}y` : 'N/A';
-    const gender = "Female"; // Gynac module implies Female
-    const bloodGroup = patientDetails?.bloodGroup
-        ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}`
-        : '';
-    const patientInfo = `${age} / ${gender} ${bloodGroup}`;
-    const patientId = patientDetails?.patientId || 'N/A';
-
     const visitsHTML = visits.map((visit, index) => {
-        const header = visit.visitHeaderEntity;
-        const exam = visit.examinationEntity;
-        const cardio = visit.gynaecologyEntity; // Using gynaecologyEntity for complaints/history
-        const prescriptions = visit.prescriptionDetailsEntities || [];
-        const investigations = visit.investigationHistoryEntity || [];
+        const seenBy = visit.docName || currentUserFullName || DEFAULT_DOCTOR_NAME;
+        const doctorSignatureUrl = serverFileUrlSafe(visit.docSignature);
 
-        const diagnoses = visit.diagnosisEntityList?.map(d => d.diagnosisName).filter(Boolean).join(', ') || '-';
-        const recordId = `#VISIT-${header?.visitId || '000'}`;
-
-        // Seen By logic: use historical data if available, else fallback to current user, then default
-        const seenBy = header?.doctorName || header?.seenBy || currentUserFullName || DEFAULT_DOCTOR_NAME;
-        const doctorSignatureUrl = serverFileUrlSafe(header?.doctorSignature);
+        // Use patient info from visit object if available, else fallback to patientDetails
+        const pName = visit.name || patientDetails?.name || 'Patient Name';
+        const pAge = visit.age ? `${visit.age}y` : (patientDetails?.age ? `${patientDetails.age}y` : 'N/A');
+        const pGender = "Female";
+        const pId = visit.patientId || patientDetails?.patientId || 'N/A';
+        const pPhone = visit.phone || patientDetails?.mobile || patientDetails?.phone || '-';
 
         // Complaints processing
-        const complaintsContent = cardio?.presentComplaints
-            ? cardio.presentComplaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
+        const complaintsContent = visit.presentComplaints
+            ? visit.presentComplaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
             : '<span class="text-gray-500 italic">-</span>';
 
-        // Investigations split
-        const labTestsRaw = investigations.filter(i => i.test).map(i => i.test).join(', ');
-        const labTestsContent = labTestsRaw || '<span class="text-gray-500 italic">-</span>';
-
-        const scansRaw = investigations.filter(i => i.scans).map(i => i.scans).join(', ');
-        const scansContent = scansRaw || '<span class="text-gray-500 italic">-</span>';
+        // Investigations
+        const labTestsContent = visit.labs || '<span class="text-gray-500 italic">-</span>';
+        const scansContent = visit.scans || '<span class="text-gray-500 italic">-</span>';
 
         return `
         <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}">
             <!-- Header -->
-            <div class="mb-3">
-                <!-- Single Row Header -->
-                <div class="grid grid-cols-12 gap-3 items-start mb-2">
-                    <!-- Left: Logo and Visit Info -->
-                    <div class="col-span-4">
-                        ${getPrintLogoHTML(logoUrl)}
-                        <div class="mt-2 text-[9px] text-black space-y-0.5">
-
-                            <div><span class="font-bold">Consulted by:</span> ${seenBy}</div>
-                            <div><span class="font-bold">Date:</span> ${formatDate(header?.visitDate)} <span class="font-bold ml-2">Time:</span> ${header?.visitTime ? dayjs(`2000-01-01T${header.visitTime}`).format('h:mm A') : '-'}</div>
-                            <div><span class="font-bold">Mode:</span> ${header?.consultationMode || '-'}</div>
+            <div class="mb-2">
+                <div class="relative flex justify-between items-start mb-2 pt-1">
+                    <!-- Left: Visit Information -->
+                    <div class="flex flex-col relative z-10 w-1/3">
+                        <div class="text-left flex flex-col gap-0.5">
+                            <div class="text-[10px] text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-bold">${seenBy}</span></div>
+                            <div class="text-[10px] text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${formatVisitTime(visit.visitTime)}</div>
+                            <div class="text-[10px] text-black"><span class="font-bold">Mode:</span> ${visit.consultationMode || '-'}</div>
+                            <div class="text-[10px] text-black"><span class="font-bold">Type:</span> Gynae</div>
+                            
+                            <div class="text-[10px] text-black"><span class="font-bold">SCAN EDD:</span> ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}</div>
                         </div>
                     </div>
-
-                    <!-- Center: Title & Contact -->
-                    <div class="col-span-4 text-center">
-                        <h1 class="text-base font-bold text-gray-900 uppercase tracking-tight">Gynaecological Visits</h1>
-                        <div class="text-[9px] text-black mt-1">
-                          
+                    
+                    <!-- Center: Heading with Logo -->
+                    <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none w-full">
+                        <div class="flex flex-col items-center pt-1">
+                            ${getPrintLogoHTML(logoUrl)}
+                            <h1 class="text-lg font-bold text-gray-900 uppercase tracking-tight pointer-events-auto mt-1">Gynaecological Visits </h1>
                         </div>
                     </div>
 
                     <!-- Right: Patient Information -->
-                    <div class="col-span-4 text-right">
-                        <div class="text-[8px] font-bold text-black uppercase tracking-wider mb-0.5">Patient Information</div>
-                        <h2 class="text-sm font-bold text-black leading-tight mb-0.5">${patientName}</h2>
-                        <div class="text-[9px] text-black space-y-0.5">
-                            <div>${patientInfo}</div>
-                          
-                            <div>WNID: ${patientId}</div>
-                            <div>Contact: +91 98765 43210</div>
-                        </div>
+                    <div class="text-right relative z-10 w-1/3">
+                        <div class="text-[9px] font-bold text-black uppercase tracking-wider mb-0.5">PATIENT INFORMATION</div>
+                        <h2 class="text-base font-bold text-black leading-tight uppercase">${pName}</h2>
+                        <div class="text-[10px] text-black">${pAge} / ${pGender}</div>
+                        <div class="text-[10px] text-black mt-0.5">WNID: ${pId}</div>
+                        <div class="text-[10px] text-black">Phone: ${pPhone}</div>
                     </div>
                 </div>
             </div>
 
             <hr class="border-gray-200 mb-4">
-     
-
 
             <!-- Clinical Information -->
             <div class="mb-4">
@@ -118,32 +97,34 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                                 ${complaintsContent}
                             </td>
                         </tr>
-                      
                     </table>
                 </div>
             </div>
 
-            <!-- Diagnosis (New Table) -->
+            <!-- Diagnosis -->
             <div class="mb-4">
                 <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Diagnosis</div>
                 <div class="border border-gray-200 rounded-md overflow-hidden">
                     <table class="w-full text-left">
                         <thead>
                             <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Diagnosis</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Origin</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Treatment / Plan</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4">Advice</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/3 border-r border-gray-200">Diagnosis</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/3 border-r border-gray-200">Treatment / Plan</th>
+                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/3">Notes</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
-                            <!-- Empty for now as backend is not ready -->
-                            <tr class="h-8">
-                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
-                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
-                                <td class="px-3 py-1.5 border-r border-gray-200"></td>
-                                <td class="px-3 py-1.5"></td>
-                            </tr>
+                            ${visit.diagnosisEntityList && visit.diagnosisEntityList.length > 0 ? visit.diagnosisEntityList.map(d => `
+                                <tr>
+                                    <td class="px-3 py-1.5 text-xs font-bold text-gray-900 border-r border-gray-200 uppercase">${d.diagnosisName || d.icdCode || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${d.diagnosisTreatment || '-'}</td>
+                                    <td class="px-3 py-1.5 text-xs text-gray-900">${d.notes || '-'}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colspan="3" class="px-3 py-4 text-center text-xs text-gray-500 italic">No diagnosis recorded.</td>
+                                </tr>
+                            `}
                         </tbody>
                     </table>
                 </div>
@@ -154,7 +135,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                 <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Clinical Remarks</div>
                 <div class="border border-gray-200 rounded-md overflow-hidden p-3 bg-white">
                     <p class="text-xs text-gray-900">
-                        ${header?.advice || '<span class="text-gray-500 italic">-</span>'}
+                        ${visit.remarks || '<span class="text-gray-500 italic">-</span>'}
                     </p>
                 </div>
             </div>
@@ -180,8 +161,6 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                 </div>
             </div>
 
-
-
             <!-- Prescriptions -->
             <div class="mb-4">
                 <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Prescriptions</div>
@@ -198,7 +177,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
-                            ${prescriptions.length > 0 ? prescriptions.map(p => `
+                            ${visit.prescriptionDetailsEntityList && visit.prescriptionDetailsEntityList.length > 0 ? visit.prescriptionDetailsEntityList.map(p => `
                                 <tr>
                                     <td class="px-3 py-1.5 text-xs font-bold text-gray-900 border-r border-gray-200 uppercase">
                                         ${p.medName || '-'}
@@ -219,8 +198,6 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                 </div>
             </div>
 
-
-
             <!-- Follow-up -->
             <div class="mb-6">
                 <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up Plan</div>
@@ -229,11 +206,11 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                         <tr class="border-b border-gray-200">
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
-                                ${header?.followUpDate ? formatDate(header.followUpDate) : '-'}
+                                ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
                              </td>
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
-                                ${formatFollowUpMode(header?.followUpMode)}
+                                ${formatTiming(visit.followUpMode)}
                              </td>
                         </tr>
                         <tr class="bg-gray-50 border-b border-gray-200">
@@ -241,7 +218,7 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
                         </tr>
                         <tr>
                             <td colspan="4" class="px-3 py-1.5 text-xs text-gray-900">
-                                ${header?.followUpInstruction || '-'}
+                                ${visit.followUpInstruction || '-'}
                             </td>
                         </tr>
                     </table>
@@ -252,20 +229,15 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
 
             <!-- Footer -->
             <div class="flex justify-between items-end">
-                <div class="text-[10px] text-black text-center font-bold">
+                <div class="text-[10px] text-black font-bold">
                    Report Generated: ${printDateTime}<br>
                    ${HOSPITAL_NAME}<br>
-                   ${HOSPITAL_ADDRESS}<br>
-                
+                   ${HOSPITAL_ADDRESS}
                 </div>
-                   <div class="col-span-4 text-center">
-
-                        <div class="text-[9px] text-black mt-1">
-                             Page ${index + 1} of ${visits.length}
-                        </div>
-                    </div>
+                <div class="text-[9px] text-black">
+                     Page ${index + 1} of ${visits.length}
+                </div>
                 <div class="text-right">
-              
                     <div class="mb-1 flex justify-end">
                         ${doctorSignatureUrl
                 ? `<img src="${doctorSignatureUrl}" class="h-12 object-contain" alt="Dr Signature" />`
@@ -273,11 +245,12 @@ export function generateVisitPrintHTML(visits: VisitDetailsResponse[], patientDe
             }
                     </div>
                     <div class="text-right">
-                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]"> ${seenBy}</div>
-                          <div class="text-[12px]  mt-0.5">MBBS, MD (OBG)</div>
-                        <div class="text-[12px]  mt-0.5">Reg. No: KMC-12345</div>
+                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                        <div class="text-[10px] text-gray-600 mt-0.5">${visit.docQualification || 'MBBS, MD (OBG)'}</div>
+                        <div class="text-[10px] text-gray-600">Reg. No: ${visit.docRegistrationNo || '-'}</div>
                     </div>
                 </div>
+            </div>
         </div>
         `;
     }).join('');

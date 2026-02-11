@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint } from "../endpoints/gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -20,6 +20,8 @@ import {
     VisitItemSchema,
     MenarcheHeightResponseSchema,
     type MenarcheHeightResponse,
+    VisitSummaryPrintSchema,
+    type VisitSummaryPrint,
 } from "../model-schema";
 import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../models/active-diagnosis-schema";
 
@@ -169,6 +171,20 @@ export class GynacService {
             const menarcheHeightData = MenarcheHeightResponseSchema.parse(response.data);
 
             return ResEither.data(menarcheHeightData);
+        } catch (e) {
+            return ResEither.error(AppError.fromAny(e));
+        }
+    }
+
+    static async getVisitSummaryForPrint(
+        patientId: string | number,
+        visitId: string | number
+    ): Promise<ResEither<AppError, VisitSummaryPrint>> {
+        try {
+            const url = getVisitSummaryForPrintEndpoint(patientId, visitId);
+            const response = await api.client.get(url);
+            const data = VisitSummaryPrintSchema.parse(response.data);
+            return ResEither.data(data);
         } catch (e) {
             return ResEither.error(AppError.fromAny(e));
         }

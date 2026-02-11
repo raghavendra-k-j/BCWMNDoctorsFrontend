@@ -20,31 +20,9 @@ import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "../context";
 import { RecordButton } from "@/features/transcribe";
 import { generatePrescriptionModalPrompt, handlePrescriptionModalTranscriptionResult } from "../transcription";
+import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
-// Medicine mealTime Options
-class MedicinemealTime {
-  constructor(public value: string, public label: string) { }
 
-  static readonly BEFORE_MEAL = new MedicinemealTime("before_meal", "Before Meal");
-  static readonly AFTER_MEAL = new MedicinemealTime("after_meal", "After Meal");
-  static readonly WITH_MEAL = new MedicinemealTime("with_meal", "With Meal");
-  static readonly EMPTY_STOMACH = new MedicinemealTime("empty_stomach", "Empty Stomach");
-  static readonly ANYTIME = new MedicinemealTime("anytime", "Anytime");
-
-  //   static readonly BEFORE_MEAL = new MedicinemealTime("BEFORE_MEAL", "Before Meal");
-  // static readonly AFTER_MEAL = new MedicinemealTime("AFTER_MEAL", "After Meal");
-  // static readonly WITH_MEAL = new MedicinemealTime("WITH_MEAL", "With Meal");
-  // static readonly EMPTY_STOMACH = new MedicinemealTime("EMPTY_STOMACH", "Empty Stomach");
-  // static readonly ANYTIME = new MedicinemealTime("ANYTIME", "Anytime");
-
-  static readonly values = [
-    MedicinemealTime.BEFORE_MEAL,
-    MedicinemealTime.AFTER_MEAL,
-    MedicinemealTime.WITH_MEAL,
-    MedicinemealTime.EMPTY_STOMACH,
-    MedicinemealTime.ANYTIME
-  ];
-}
 
 interface AddPrescriptionModalProps {
   open: boolean;
@@ -162,9 +140,9 @@ export function AddPrescriptionModal({
                         label="Medicine Time"
                         placeholder="Select Medicine Time"
                         field={store.prescriptionModalFields.medIntakeTiming as any}
-                        options={MedicinemealTime.values.map(t => t.value)}
+                        options={MedicineTiming.getValues()}
                         optionValue={(value) => value}
-                        optionLabel={(value) => MedicinemealTime.values.find(t => t.value === value)?.label || value}
+                        optionLabel={(value) => MedicineTiming.getLabel(value)}
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />
                     </div>

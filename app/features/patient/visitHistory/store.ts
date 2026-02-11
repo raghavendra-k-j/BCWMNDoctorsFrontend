@@ -86,10 +86,12 @@ export class PatientConsultationStore {
 
             const validRecords = [result.data];
 
+            const record = result.data;
             const patientDetails = {
                 patientId: this.currentPatientId,
-                name: patientName,
-                age: 0,
+                name: patientName || record.name || "",
+                age: record.age || 0,
+                phone: record.phone || "",
                 dob: "",
                 bloodGroup: ""
             };
@@ -140,10 +142,12 @@ export class PatientConsultationStore {
                 return;
             }
 
+            const firstRecord = validRecords[0];
             const patientDetails = {
                 patientId: this.currentPatientId,
-                name: patientName,
-                age: 0,
+                name: patientName || firstRecord.name || "",
+                age: firstRecord.age || 0,
+                phone: firstRecord.phone || "",
                 dob: "",
                 bloodGroup: ""
             };

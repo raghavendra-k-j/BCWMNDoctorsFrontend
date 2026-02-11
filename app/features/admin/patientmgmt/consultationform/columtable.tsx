@@ -219,6 +219,18 @@ export function useConsultationColumns({
           )
       },
       {
+        id: "visitType",
+        width: { kind: "flex", min: 160 },
+        headerRenderFn: () => "Visit Type",
+        cellRenderFn: (row: ConsultationRecord) =>
+          renderTruncatedCell(
+            row.visitType || "",
+            "Visit Type",
+            row.visitId.toString(),
+            18
+          )
+      },
+      {
         id: "status",
         width: { kind: "flex", min: 200 },
         headerRenderFn: () => "Status",

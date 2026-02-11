@@ -11,6 +11,12 @@ const ConsultationApiResponseSchema = z.object({
     investigations: z.array(InvestigationApiSchema).default([]),
     lmp: z.string().optional().nullable(),
     scanEdd: z.string().optional().nullable(),
+    docSignature: z.string().optional().nullable(),
+    docQualification: z.string().optional().nullable(),
+    docRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 // ============ CONSULTATION RECORD MODEL ============
@@ -48,6 +54,12 @@ export const ConsultationRecordSchema = z.object({
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
     lmp: z.string().optional().nullable(),
     scanEdd: z.string().optional().nullable(),
+    doctorSignature: z.string().optional().nullable(),
+    doctorQualification: z.string().optional().nullable(),
+    doctorRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
@@ -96,6 +108,12 @@ function parseConsultationItem(item: any): ConsultationRecord {
                 scans: entity.scans || parsed.investigations?.map(inv => inv.scans).filter(Boolean).join(", ") || "",
                 lmp: parsed.lmp || null,
                 scanEdd: parsed.scanEdd || null,
+                doctorSignature: parsed.docSignature || null,
+                doctorQualification: parsed.docQualification || null,
+                doctorRegistrationNo: parsed.docRegistrationNo || null,
+                name: parsed.name || null,
+                age: parsed.age || null,
+                phone: parsed.phone || null,
             };
         } catch (e) {
             console.error("Zod parsing error in nested structure:", e);
@@ -114,6 +132,12 @@ function parseConsultationItem(item: any): ConsultationRecord {
             scans: item.scans || "",
             lmp: item.lmp || null,
             scanEdd: item.scanEdd || null,
+            doctorSignature: item.docSignature || null,
+            doctorQualification: item.docQualification || null,
+            doctorRegistrationNo: item.docRegistrationNo || null,
+            name: item.name || null,
+            age: item.age || null,
+            phone: item.phone || item.mobile || null,
         };
     } catch (e) {
         console.error("Zod parsing error in flat structure:", e);

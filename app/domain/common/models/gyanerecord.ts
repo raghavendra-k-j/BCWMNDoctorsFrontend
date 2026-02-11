@@ -234,9 +234,9 @@ export class PainDuration extends GynacOption {
 }
 
 export class MedicineTiming extends GynacOption {
-    static BEFORE_MEAL = new MedicineTiming({ value: "before_meal", label: "Before Food" });
-    static AFTER_MEAL = new MedicineTiming({ value: "after_meal", label: "After Food" });
-    static WITH_MEAL = new MedicineTiming({ value: "with_meal", label: "With Food" });
+    static BEFORE_MEAL = new MedicineTiming({ value: "before_meal", label: "Before Meal" });
+    static AFTER_MEAL = new MedicineTiming({ value: "after_meal", label: "After Meal" });
+    static WITH_MEAL = new MedicineTiming({ value: "with_meal", label: "With Meal" });
     static EMPTY_STOMACH = new MedicineTiming({ value: "empty_stomach", label: "Empty Stomach" });
     static ANYTIME = new MedicineTiming({ value: "anytime", label: "Anytime" });
 
@@ -250,6 +250,14 @@ export class MedicineTiming extends GynacOption {
     private static readonly _optionsMap = new Map<string, MedicineTiming>(
         MedicineTiming.values.map(o => [o.value, o])
     );
+
+    /**
+     * Get the value for a given label.
+     */
+    static getValueFromLabel(label: string): string {
+        const option = Array.from(this._optionsMap.values()).find(o => o.label === label);
+        return option ? option.value : label;
+    }
 }
 
 export class FollowUpOption extends GynacOption {

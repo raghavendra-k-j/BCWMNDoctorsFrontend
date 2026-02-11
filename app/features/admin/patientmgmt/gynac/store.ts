@@ -254,34 +254,44 @@ export class VisitListStore {
   }
 
   async printSingleVisit(id: number) {
-    if (!this.currentPatientId) return;
+    if (!this.currentPatientId) {
+      console.warn("printSingleVisit called without patientId");
+      return;
+    }
+
+    // Open window immediately to avoid pop-up blocker
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      console.error("Pop-up blocked or failed to open");
+      return;
+    }
+    printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
 
     try {
-      // Fetch visit details and patient details in parallel
       const [visitResult, patientResult] = await Promise.all([
-        GynacService.getVisitDetails(this.currentPatientId, id.toString()),
+        GynacService.getVisitSummaryForPrint(this.currentPatientId, id.toString()),
         GynacService.getPatientDetails(this.currentPatientId)
       ]);
 
-      let visitDetails = null;
+      let visitSummary = null;
       if (visitResult.isData()) {
-        visitDetails = visitResult.getData();
+        visitSummary = visitResult.getData();
       } else {
-        console.error("Failed to fetch visit details for print", visitResult.getError());
+        console.error("Failed to fetch visit summary for print", visitResult.getError());
+        printWindow.close();
         return;
       }
 
       let patientDetails = null;
       if (patientResult.isData()) {
         patientDetails = patientResult.getData();
-      } else {
-        console.warn("Failed to fetch patient details for print", patientResult.getError());
       }
 
-      this.triggerPrint([visitDetails], patientDetails);
+      this.triggerPrint([visitSummary], patientDetails, printWindow);
 
     } catch (error) {
       console.error("Print error", error);
+      printWindow.close();
     }
   }
 
@@ -295,23 +305,27 @@ export class VisitListStore {
 
     if (!visitsToPrint.length) return;
 
+    // Open window immediately to avoid pop-up blocker
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
+
     try {
-      const detailsPromises = visitsToPrint.map(v =>
-        GynacService.getVisitDetails(this.currentPatientId, v.id.toString())
+      const summaryPromises = visitsToPrint.map(v =>
+        GynacService.getVisitSummaryForPrint(this.currentPatientId, v.id.toString())
       );
 
-      // Fetch patient details once
       const patientPromise = GynacService.getPatientDetails(this.currentPatientId);
 
       const [results, patientResult] = await Promise.all([
-        Promise.all(detailsPromises),
+        Promise.all(summaryPromises),
         patientPromise
       ]);
 
-      const successfulDetails: any[] = [];
+      const successfulSummaries: any[] = [];
       for (const res of results) {
         if (res.isData()) {
-          successfulDetails.push(res.getData());
+          successfulSummaries.push(res.getData());
         }
       }
 
@@ -320,17 +334,20 @@ export class VisitListStore {
         patientDetails = patientResult.getData();
       }
 
-      if (successfulDetails.length > 0) {
-        this.triggerPrint(successfulDetails, patientDetails);
+      if (successfulSummaries.length > 0) {
+        this.triggerPrint(successfulSummaries, patientDetails, printWindow);
+      } else {
+        printWindow.close();
       }
 
     } catch (error) {
       console.error("Batch print error", error);
+      printWindow.close();
     }
   }
 
-  private triggerPrint(visits: any[], patientDetails: any = null) { // typed as any[] here to avoid circular dep or import issues in store
-    const printWindow = window.open("", "_blank");
+  private triggerPrint(visits: any[], patientDetails: any = null, existingWindow?: Window | null) {
+    const printWindow = existingWindow || window.open("", "_blank");
     if (!printWindow) return;
 
     const now = new Date();
@@ -348,13 +365,14 @@ export class VisitListStore {
       this.appStore.logoPath
     );
 
+    printWindow.document.open();
     printWindow.document.write(htmlContent);
     printWindow.document.close();
 
     // Use a small timeout to ensure styles load (especially tailwind cdn)
     setTimeout(() => {
       printWindow.print();
-    });
+    }, 500);
   }
 
   //  Load from API
