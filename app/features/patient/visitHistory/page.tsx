@@ -58,7 +58,7 @@ export default function PatientConsultationPage() {
 
   useEffect(() => {
     if (store.loadState.isInit && patientId) {
-      store.loadConsultations(patientId);
+      store.loadConsultations(patientId, "ANC");
     }
   }, [patientId]);
 
@@ -115,7 +115,7 @@ export default function PatientConsultationPage() {
                   <AdminActionsGroup className="flex-1 justify-end flex-col sm:flex-row gap-2 sm:gap-4">
                     <SearchInput
                       className="w-full sm:max-w-sm"
-                      placeholder={t("searchPlaceholder")}
+                      placeholder={t("Search By VisitCategory..")}
                       onTextChanged={(text) => store.changeSearchQuery(text)}
                     />
                     <GenericFilterPopover

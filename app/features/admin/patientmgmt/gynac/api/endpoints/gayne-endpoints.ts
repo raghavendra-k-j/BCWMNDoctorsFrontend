@@ -9,3 +9,4 @@ export const getDiagnosisFlowEndpoint = (patientId: string, visitId: number | st
 export const getActiveDiagnosisEndpoint = (patientId: string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/activediagnosis`;
 export const getDiagnosisConditionsEndpoint = (applicable: string, type: string) => `/dev/api/conditions/${applicable}/${type}`;
 export const getMenarcheHeightEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/menarche-height/${patientId}/${visitId}?patientId=${patientId}&visitId=${visitId}`;
+export const getVisitSummaryForPrintEndpoint = (patientId: string | number, visitId: string | number) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/visitsummaryforprint`;

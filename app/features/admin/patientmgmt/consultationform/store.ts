@@ -49,6 +49,7 @@ import {
   calculateGestationalAge,
   calculateGestationalAgeFromEDD
 } from "@/calculations/pregnancy";
+import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
 // ============ INTERFACES ============
 
@@ -258,6 +259,16 @@ export class ConsultationFormStore {
       (newValue: string) => {
         if (!newValue || !newValue.trim() && this.visitForm.visibleToPatient.value) {
           this.visitForm.visibleToPatient.set(false);
+        }
+      }
+    );
+
+    // Update Gestational Age in status if visitDate changes in Add Mode
+    reaction(
+      () => this.visitForm.visitDate.value,
+      () => {
+        if (this.isAddMode) {
+          this.prefillGestationalAgeInStatus();
         }
       }
     );
@@ -918,7 +929,7 @@ export class ConsultationFormStore {
           id: prescription.id || null, // 13Dec2025 - Bindu If existing pres row - save id from API response to modal
           medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + Date.now(), prescription.medName || ""),
           dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + Date.now(), prescription.dose || ""),
-          medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + Date.now(), prescription.medIntakeTiming || ""),
+          medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + Date.now(), MedicineTiming.getValueFromLabel(prescription.medIntakeTiming || "")),
           frequency: this.prescriptionForm.field<string>("frequency_loaded_" + index + "_" + Date.now(), prescription.frequency || ""),
           duration: this.prescriptionForm.field<string>("duration_loaded_" + index + "_" + Date.now(), prescription.duration || ""),
           route: this.prescriptionForm.field<string>("route_loaded_" + index + "_" + Date.now(), ""),
@@ -1091,8 +1102,12 @@ export class ConsultationFormStore {
   prefillGestationalAgeInStatus() {
     if (!this.pregnancyData) return;
 
-    // Only if status is empty to avoid overwriting user edits
-    if (this.visitForm.status.value.trim() !== "") return;
+    // Prefill only if status is empty OR it's already a GA string
+    // This allows auto-updating when visitDate changes, but doesn't overwrite manual notes
+    const currentStatus = this.visitForm.status.value.trim();
+    const isGAPattern = /^\d+w\s\d+d$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
+
+    if (!isGAPattern) return;
 
     const visitDate = this.visitForm.visitDate.value || new Date();
     let ga = "";
@@ -1141,7 +1156,7 @@ export class ConsultationFormStore {
         doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
-        medIntakeTiming: p.medIntakeTiming.value.trim(),
+        medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming.value.trim()),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
         instructions: p.instructions.value.trim(),
@@ -1268,7 +1283,7 @@ export class ConsultationFormStore {
         doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
-        medIntakeTiming: p.medIntakeTiming.value.trim(),
+        medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming.value.trim()),
         frequency: p.frequency.value.trim(),
         duration: p.duration.value.trim(),
         instructions: p.instructions.value.trim(),

@@ -40,5 +40,5 @@ export const DELIVERY_MODE_MAX_LENGTH = 100;
 export const RISKS_MIN_LENGTH = 2;
 export const RISKS_MAX_LENGTH = 1000;
 export const REMARKS_MIN_LENGTH = 2;
-export const REMARKS_MAX_LENGTH = 2000;
+export const REMARKS_MAX_LENGTH = 500;
 

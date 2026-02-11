@@ -1,6 +1,6 @@
 {
     "pageTitle": "My Visit History",
-    "searchPlaceholder": "Search consultations...",
+    "searchByCategory": "Search by VisitCategory...",
     "filters": "Filters",
     "loadingList": "Loading your consultation history...",
     "loadingDetails": "Loading consultation details...",

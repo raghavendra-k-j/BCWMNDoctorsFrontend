@@ -234,9 +234,9 @@ export function validateGTPALConsistency(
   if (totalBirths > para) {
     return `Term (${termBirths}) + Preterm (${pretermBirths}) births exceed Para (${para})`;
   }
-  // Living children cannot exceed total births
-  if (livingChildren > totalBirths) {
-    return `Living children (${livingChildren}) cannot exceed total births (${totalBirths})`;
+  // Living children cannot exceed Gravida
+  if (livingChildren > gravida) {
+    return `Living children (${livingChildren}) cannot exceed Gravida (${gravida})`;
   }
   // Total pregnancies check (soft warning - may not always equal)
   const calculatedGravida = para + abortions + miscarriages;

@@ -15,13 +15,15 @@ import {
 // ============ FETCH ALL CONSULTATIONS FOR PATIENT ============
 
 export async function fetchPatientConsultations(
-    patientId: string
+    patientId: string,
+    visitType: string = "All"
 ): Promise<ResEither<AppError, ConsultationRecord[]>> {
     try {
-        logger.info("Fetching patient consultations", { patientId });
+        logger.info("Fetching patient consultations", { patientId, visitType });
 
         const response = await api.client.post(
-            fetchPatientConsultationsEndpoint(patientId),
+            fetchPatientConsultationsEndpoint(patientId, visitType),
+            {}, // Empty body to match admin's POST request
             {
                 headers: {
                     'accept': '*/*'

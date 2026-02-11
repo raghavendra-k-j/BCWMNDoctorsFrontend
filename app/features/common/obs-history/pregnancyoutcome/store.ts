@@ -10,8 +10,10 @@ import {
   getObstetricHistory,
   createObstetricHistory,
   updateObstetricHistory,
+  getConditions,
 } from "../api/services/services";
 import { toAppError } from "@/core/error/app-error-factory";
+import { type ConditionResponse } from "../api/model/model";
 
 import { ObsSummaryStore } from "../obs-summary/store";
 import { ObstetricHistoryFormStore } from "./form-store";
@@ -33,6 +35,9 @@ export class ObstetricHistoryStore {
 
   // Main form fields
   ObstetricHistory: ObstetricHistoryRow[] = [];
+
+  // Conditions list for complications search
+  conditions: ConditionResponse[] = [];
 
   // modal editing index (null = create mode)
   modalEditingIndex: number | null = null;
@@ -66,7 +71,24 @@ export class ObstetricHistoryStore {
     });
 
     this.initFields();
+    // Pre-fetch conditions
+    this.loadConditions();
   }
+
+  async loadConditions() {
+    try {
+      const result = await getConditions("ANC", "Complication");
+      if (result.isData()) {
+        runInAction(() => {
+          this.conditions = result.data;
+        });
+      }
+    } catch (error) {
+      logger.error("Failed to load conditions", error);
+    }
+  }
+
+
 
   // Delegates for Form Store (Helpers for View)
   get modalFields() { return this.formStore.modalFields; }

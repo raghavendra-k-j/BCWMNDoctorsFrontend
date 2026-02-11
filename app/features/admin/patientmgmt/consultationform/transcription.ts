@@ -14,7 +14,9 @@ Available form fields and their valid values:
 
 **Visit Details:**
 - visitNumber: string (e.g., "1", "2")
-- visitType: one of ["Antenatal", "Postnatal", "Gynae", "Triage"]
+- visitType: string (Category: e.g., "Antenatal", "Postnatal", "Gynae")
+- visitCategory: string (Type: e.g., "New", "Review")
+- status: string (Patient status/GA)
 - seenBy: string (doctor's name)
 
 **Clinical Assessment:**
@@ -41,8 +43,10 @@ Available form fields and their valid values:
 
 **Follow-up Details:**
 - followUpValue: string (number)
-- followUpType: one of ["days", "weeks", "date"] (if "date", followUpValue is not needed, use followUpDate)
+- followUpType: one of ["days", "weeks", "date", "no_followup"] (if "date", followUpValue is not needed, use followUpDate)
 - followUpDate: date string in YYYY-MM-DD format (if specific date mentioned)
+- followUpMode: one of ["In-person", "Online"]
+- followUpInstructions: string
 
 Example response:
 {"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
@@ -75,6 +79,10 @@ export interface ConsultationFormFieldValues {
     followUpValue?: string;
     followUpType?: string;
     followUpDate?: string;
+    followUpMode?: string;
+    followUpInstructions?: string;
+    visitCategory?: string;
+    status?: string;
 }
 
 /**
@@ -83,6 +91,8 @@ export interface ConsultationFormFieldValues {
 export function applyConsultationTranscribedData(store: ConsultationFormStore, data: ConsultationFormFieldValues) {
     if (data.visitNumber) store.visitForm.visitNumber.set(data.visitNumber);
     if (data.visitType) store.visitForm.visitType.set(data.visitType);
+    if (data.visitCategory) store.visitForm.visitCategory.set(data.visitCategory);
+    if (data.status) store.visitForm.status.set(data.status);
     if (data.seenBy) store.visitForm.seenBy.set(data.seenBy);
 
     if (data.chiefComplaints) {
@@ -148,6 +158,8 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
     // Follow-up Details
     if (data.followUpType) store.nextAppointment.followUpType.set(data.followUpType);
     if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
+    if (data.followUpMode) store.nextAppointment.nextVisitMode.set(data.followUpMode);
+    if (data.followUpInstructions) store.nextAppointment.instructionsForNextVisit.set(data.followUpInstructions);
 
     if (data.followUpDate) {
         const fuDate = dayjs(data.followUpDate);

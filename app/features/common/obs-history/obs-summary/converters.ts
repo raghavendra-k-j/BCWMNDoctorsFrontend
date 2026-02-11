@@ -2,15 +2,20 @@ import type { ObsSummaryStore } from "./store";
 import type { ObstetricSummaryResponse } from "../api/model/model";
 
 export function createSummaryPayload(store: ObsSummaryStore) {
+    const getValue = (value: string) => {
+        const trimmed = value?.trim();
+        return trimmed && trimmed !== '' ? Number(trimmed) : null;
+    };
+
     return {
-        gravida: Number(store.gravida.value),
-        para: Number(store.para.value),
-        totalTermBirths: Number(store.totalTermBirths.value),
-        totalPretermBirths: Number(store.totalPretermBirths.value),
-        totalAbortions: Number(store.totalAbortions.value),
-        totalLivingChildren: Number(store.totalLivingChildren.value),
-        totalMiscarriages: Number(store.totalMiscarriages.value),
-        ectopic: Number(store.totalEctopic.value),
+        gravida: getValue(store.gravida.value),
+        para: getValue(store.para.value),
+        totalTermBirths: getValue(store.totalTermBirths.value),
+        totalPretermBirths: getValue(store.totalPretermBirths.value),
+        totalAbortions: getValue(store.totalAbortions.value),
+        totalLivingChildren: getValue(store.totalLivingChildren.value),
+        totalMiscarriages: getValue(store.totalMiscarriages.value),
+        ectopic: getValue(store.totalEctopic.value),
     };
 }
 

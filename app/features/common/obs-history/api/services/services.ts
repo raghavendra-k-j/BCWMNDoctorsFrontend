@@ -10,6 +10,7 @@ import {
     getObstetricSummaryEndpoint,
     createObstetricSummaryEndpoint,
     updateObstetricSummaryEndpoint,
+    getConditionsEndpoint,
 
 
 } from "../endpoints/endpoints";
@@ -17,7 +18,8 @@ import {
     ObstetricSummaryResponse,
     ObstetricHistoryItem,
     type ObstetricSummaryCreateReq,
-    type ObstetricHistoryCreateReq
+    type ObstetricHistoryCreateReq,
+    type ConditionResponse
 } from "../model/model";
 
 /**
@@ -262,6 +264,23 @@ export async function updateObstetricHistory(
         return ResEither.data(ObstetricHistoryItem.fromJson(response.data));
     } catch (error: any) {
         logger.error(" Error updating obstetric history:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+/**
+ * GET - Fetch conditions
+ */
+export async function getConditions(applicable: string, type: string): Promise<ResEither<AppError, ConditionResponse[]>> {
+    try {
+        const url = getConditionsEndpoint(applicable, type);
+        logger.info(`Fetching conditions for ${applicable}/${type}`);
+        const response = await api.client.get(url);
+        // Response is array of ConditionResponse
+        return ResEither.data(response.data);
+    } catch (error: any) {
+        logger.error("Error fetching conditions:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

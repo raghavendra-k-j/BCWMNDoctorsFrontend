@@ -138,6 +138,14 @@ export const ConsultationRecordSchema = z.object({
     paymentAmount: z.number().optional().nullable().transform(val => val ?? 0),
     prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
+    lmp: z.string().optional().nullable(),
+    scanEdd: z.string().optional().nullable(),
+    doctorSignature: z.string().optional().nullable(),
+    doctorQualification: z.string().optional().nullable(),
+    doctorRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
@@ -202,6 +210,14 @@ export const ConsultationDetailResponseSchema = z.object({
     }),
     prescriptions: z.array(PrescriptionApiSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationApiSchema).default([]).nullable().transform(val => val ?? []),
+    lmp: z.string().optional().nullable(),
+    scanEdd: z.string().optional().nullable(),
+    docSignature: z.string().optional().nullable(),
+    docQualification: z.string().optional().nullable(),
+    docRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 export type ConsultationDetailResponse = z.infer<typeof ConsultationDetailResponseSchema>;
@@ -246,6 +262,14 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         paymentAmount: entity.paymentAmount || 0,
         prescriptions: apiResponse.prescriptions,
         investigations: apiResponse.investigations,
+        lmp: apiResponse.lmp || null,
+        scanEdd: apiResponse.scanEdd || null,
+        doctorSignature: apiResponse.docSignature || null,
+        doctorQualification: apiResponse.docQualification || null,
+        doctorRegistrationNo: apiResponse.docRegistrationNo || null,
+        name: apiResponse.name || null,
+        age: apiResponse.age || null,
+        phone: apiResponse.phone || null,
     };
 }
 

@@ -2,6 +2,7 @@
 import dayjs from "dayjs";
 import type { ConsultationRecord } from "./model";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -14,6 +15,7 @@ export interface PatientDetails {
     bloodRhFactor?: string | null;
     place?: string | null;
     mobile?: string | null;
+    phone?: string | null;
     salutation?: string | null;
 }
 
@@ -24,7 +26,7 @@ export function generateConsultationPrintHTML(
     printDateTime: string,
     printDateFull: string,
     currentUserFullName: string,
-    logoUrl: string = ""
+    logoUrl?: string
 ) {
     const formatDate = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
@@ -39,9 +41,9 @@ export function generateConsultationPrintHTML(
     // Format patient details
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
-    const gender = ""; // Patient details might not have gender in this context
+    const gender = "Female";
     const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
-    const patientInfo = `${age} ${bloodGroup}`.trim();
+    const patientInfo = `${age} / ${gender} ${bloodGroup}`.trim();
     const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
 
     const visitsHTML = visits.map((visit, index) => {
@@ -69,12 +71,12 @@ export function generateConsultationPrintHTML(
                         <!-- Visit Information (Left Aligned) -->
                         <div class="text-left flex flex-col gap-0.5">
                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
-                            <div class="text-xs text-black"><span class="font-bold">VD:</span> ${formatDate(visit.visitDate)}</div>
-                            <div class="text-xs text-black"><span class="font-bold">Mode:</span> ${visit.visitCategory || '-'}</div>
+                            <div class="text-xs text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${visit.visitTime ? dayjs(`2000-01-01 ${visit.visitTime}`).format("hh:mm A") : "-"}</div>
+                            <div class="text-xs text-black"><span class="font-bold">Category:</span> ${visit.visitCategory || '-'}</div>
+                            <div class="text-xs text-black"><span class="font-bold">Type:</span> ${visit.visitType || '-'}</div>
                             
-                               <div class="text-xs text-black"><span >LMP:</span> </div>
-                               <div class="text-xs text-black"><span >SCAN EDD:</span> </div>
-                               <div class="text-xs text-black"><span >GA:</span> </div>
+                               ${visit.lmp ? `<div class="text-xs text-black"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</div>` : ''}
+                               ${visit.scanEdd ? `<div class="text-xs text-black"><span class="font-bold">SCAN EDD:</span> ${formatDate(visit.scanEdd)}</div>` : ''}
                         </div>
                     </div>
                     
@@ -89,7 +91,9 @@ export function generateConsultationPrintHTML(
                         <div class="text-[10px] font-bold text-black uppercase tracking-wider mb-0.5">Patient Information</div>
                         <h2 class="text-lg font-bold text-black leading-tight">${patientName}</h2>
                         <div class="text-xs text-black">${patientInfo}</div>
-                        <div class="text-[10px] text-black mt-0.5">DOB: ${dob}</div>
+                        <div class="text-[10px] text-black mt-0.5">WNID: ${patientDetails?.patientId || '-'}</div>
+                        <div class="text-[10px] text-black">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                        
                     </div>
                 </div>
             </div>
@@ -188,9 +192,21 @@ export function generateConsultationPrintHTML(
                     <table class="w-full text-left border-collapse">
                         <tr class="border-b border-gray-200">
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
-                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900">
+                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
                                 ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
                              </td>
+                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
+                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
+                                ${formatTiming(visit.followUpMode)}
+                             </td>
+                        </tr>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <td colspan="4" class="px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase">Instructions</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="px-3 py-1.5 text-xs text-gray-900">
+                                ${visit.followUpInstructions || '-'}
+                            </td>
                         </tr>
                     </table>
                 </div>
@@ -199,14 +215,19 @@ export function generateConsultationPrintHTML(
             <hr class="border-gray-800 mb-4">
 
             <!-- Footer -->
-            <div class="flex justify-between items-end">
-                <div class="text-[10px] text-black font-bold">
+            <div class="flex justify-between items-end w-full">
+                <div class="text-[10px] text-black font-bold w-1/3">
                    Report Generated: ${printDateTime}<br>
-                   WMN HEALTHCARE <br>
+                   WMN HEALTHCARE
+                </div>
+                <div class="text-[10px] text-black font-bold text-center w-1/3">
                    Page ${index + 1} of ${visits.length}
                 </div>
-                <div class="text-right">
+                <div class="text-right flex flex-col items-end w-1/3">
+                    ${visit.doctorSignature ? `<img src="${serverFileUrlSafe(visit.doctorSignature)}" alt="Signature" class="h-12 w-auto mb-1 object-contain" />` : ''}
                     <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                    ${visit.doctorQualification ? `<div class="text-[10px] text-gray-600">${visit.doctorQualification}</div>` : ''}
+                    ${visit.doctorRegistrationNo ? `<div class="text-[10px] text-gray-600">Reg No: ${visit.doctorRegistrationNo}</div>` : ''}
                 </div>
             </div>
         </div>

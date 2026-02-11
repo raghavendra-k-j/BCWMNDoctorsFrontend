@@ -9,6 +9,14 @@ const ConsultationApiResponseSchema = z.object({
     visitHistoryEntity: VisitHistoryEntityApiSchema,
     prescriptions: z.array(PrescriptionApiSchema).default([]),
     investigations: z.array(InvestigationApiSchema).default([]),
+    lmp: z.string().optional().nullable(),
+    scanEdd: z.string().optional().nullable(),
+    docSignature: z.string().optional().nullable(),
+    docQualification: z.string().optional().nullable(),
+    docRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 // ============ CONSULTATION RECORD MODEL ============
@@ -18,7 +26,8 @@ export const ConsultationRecordSchema = z.object({
     visitId: z.number().optional().nullable().transform(val => val ?? 0),
     appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
     visitCategory: z.string().default("").nullable().transform(val => val ?? ""),
-    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => String(val ?? "")),
+    visitType: z.string().default("").nullable().transform(val => val ?? ""),
+    patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
     doctorId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorName: z.string().optional().nullable(),
     visitDate: z.string().default("").nullable().transform(val => val ?? ""),
@@ -29,8 +38,28 @@ export const ConsultationRecordSchema = z.object({
     planOfManagement: z.string().default("").nullable().transform(val => val ?? ""),
     doctorPrivateNotes: z.string().default("").nullable().transform(val => val ?? ""),
     followUpDate: z.string().default("").nullable().transform(val => val ?? ""),
+    status: z.string().optional().nullable().transform(val => val ?? ""), // Mapped from visitPatientStatus
+    consultationMode: z.string().optional().nullable().transform(val => val ?? ""),
+    visitTime: z.string().optional().nullable().transform(val => val ?? ""),
+    patientStatus: z.string().optional().nullable().transform(val => val ?? ""),
+    test: z.string().optional().nullable().transform(val => val ?? ""),
+    scans: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpInstructions: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpMode: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpUnit: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpValue: z.number().optional().nullable().transform(val => val ?? 0),
+    paymentStatus: z.string().optional().nullable().transform(val => val ?? ""),
+    paymentAmount: z.number().optional().nullable().transform(val => val ?? 0),
     prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
+    lmp: z.string().optional().nullable(),
+    scanEdd: z.string().optional().nullable(),
+    doctorSignature: z.string().optional().nullable(),
+    doctorQualification: z.string().optional().nullable(),
+    doctorRegistrationNo: z.string().optional().nullable(),
+    name: z.string().optional().nullable(),
+    age: z.number().optional().nullable(),
+    phone: z.string().optional().nullable(),
 });
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
@@ -66,30 +95,52 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
  * Parse a single consultation item - handles both nested and flat structures
  */
 function parseConsultationItem(item: any): ConsultationRecord {
-    console.log("Parsing consultation item:", item);
     // Check if item has visitHistoryEntity wrapper (detail endpoint format)
     if (item.visitHistoryEntity) {
-        console.log("Found visitHistoryEntity, using ConsultationApiResponseSchema");
         try {
             const parsed = ConsultationApiResponseSchema.parse(item);
-            console.log("Parsed result:", parsed);
+            const entity = parsed.visitHistoryEntity;
             return {
-                ...parsed.visitHistoryEntity,
+                ...entity,
                 prescriptions: parsed.prescriptions,
                 investigations: parsed.investigations,
+                test: entity.test || parsed.investigations?.map(inv => inv.test).filter(Boolean).join(", ") || "",
+                scans: entity.scans || parsed.investigations?.map(inv => inv.scans).filter(Boolean).join(", ") || "",
+                lmp: parsed.lmp || null,
+                scanEdd: parsed.scanEdd || null,
+                doctorSignature: parsed.docSignature || null,
+                doctorQualification: parsed.docQualification || null,
+                doctorRegistrationNo: parsed.docRegistrationNo || null,
+                name: parsed.name || null,
+                age: parsed.age || null,
+                phone: parsed.phone || null,
             };
         } catch (e) {
-            console.error("Zod parsing error:", e);
+            console.error("Zod parsing error in nested structure:", e);
             throw e;
         }
     }
 
-    console.log("Using flat structure parsing");
     // Otherwise it's a flat object (list endpoint format)
-    // Need to handle the flat structure with followupDate
-    const flatItem = {
-        ...item,
-        followUpDate: item.followUpDate || item.followupDate || "",
-    };
-    return ConsultationRecordSchema.parse(flatItem);
+    try {
+        const parsed = ConsultationRecordSchema.parse(item);
+        return {
+            ...parsed,
+            followUpDate: item.followUpDate || item.followupDate || "",
+            status: item.patientStatus || item.status || "",
+            test: item.test || "",
+            scans: item.scans || "",
+            lmp: item.lmp || null,
+            scanEdd: item.scanEdd || null,
+            doctorSignature: item.docSignature || null,
+            doctorQualification: item.docQualification || null,
+            doctorRegistrationNo: item.docRegistrationNo || null,
+            name: item.name || null,
+            age: item.age || null,
+            phone: item.phone || item.mobile || null,
+        };
+    } catch (e) {
+        console.error("Zod parsing error in flat structure:", e);
+        throw e;
+    }
 }

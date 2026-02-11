@@ -24,7 +24,8 @@ import { AlertTriangle, Trash, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
-import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, PREGNANCY_COMPLICATIONS } from "../const/config";
+import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS } from "../const/config";
+import { REMARKS_MAX_LENGTH } from "@/domain/common/const/obshistory";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
 import { cn } from "@/ui/utils/cn";
@@ -570,23 +571,24 @@ export function AddObstetricHistoryDrawer({
                             {/* Complications List - Card Format like image */}
                             {complicationSearchQuery.trim().length > 0 && (
                               <div className="border border-strong rounded-none max-h-64 overflow-y-auto bg-surface shadow-md divide-y divide-default mb-2">
-                                {PREGNANCY_COMPLICATIONS
-                                  .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 ? (
+                                {store.conditions
+                                  .filter(c => c.conditionName.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 ? (
                                   <div className="px-4 py-8 text-center">
                                     <p className="text-sm text-tertiary">No complications found</p>
                                   </div>
                                 ) : (
-                                  PREGNANCY_COMPLICATIONS
-                                    .filter(c => c.toLowerCase().includes(complicationSearchQuery.toLowerCase()))
-                                    .map((complication) => {
-                                      const isSelected = store.selectedRisks.includes(complication);
-                                      const mnemonic = complication.substring(0, 3).toUpperCase();
+                                  store.conditions
+                                    .filter(c => c.conditionName.toLowerCase().includes(complicationSearchQuery.toLowerCase()))
+                                    .map((condition) => {
+                                      const complicationName = condition.conditionName;
+                                      const isSelected = store.selectedRisks.includes(complicationName);
+                                      const mnemonic = complicationName.substring(0, 3).toUpperCase();
                                       return (
                                         <div
-                                          key={complication}
+                                          key={condition.conditionId}
                                           onClick={() => {
                                             if (!isSelected) {
-                                              store.addRisk(complication);
+                                              store.addRisk(complicationName);
                                               setComplicationSearchQuery("");
                                             }
                                           }}
@@ -599,7 +601,7 @@ export function AddObstetricHistoryDrawer({
                                             {mnemonic}
                                           </div>
                                           <div className="flex-1 min-w-0">
-                                            <div className="font-semibold text-sm text-default truncate">{complication}</div>
+                                            <div className="font-semibold text-sm text-default truncate">{complicationName}</div>
                                           </div>
                                           {isSelected && (
                                             <div className="shrink-0 text-primary">
@@ -633,9 +635,25 @@ export function AddObstetricHistoryDrawer({
                   </div>
                 )}
 
+
+
                 {store.modalFields.remarksField && (
                   <div className="px-4 pb-4">
-                    <TextareaFormField id="input-remarks" label={t("fields.remarks.label")} field={store.modalFields.remarksField} rows={3} />
+                    <TextareaFormField
+                      id="input-remarks"
+                      label={t("fields.remarks.label")}
+                      field={store.modalFields.remarksField}
+                      rows={3}
+                      inputFormatters={[
+                        lengthLimitingFormatter(REMARKS_MAX_LENGTH)
+                      ]}
+                      maxLength={REMARKS_MAX_LENGTH}
+                    />
+                    <div className="flex justify-end mt-1">
+                      <span className="text-[10px] text-muted-foreground">
+                        {store.modalFields.remarksField.value?.length || 0}/{REMARKS_MAX_LENGTH}
+                      </span>
+                    </div>
                   </div>
                 )}
 
