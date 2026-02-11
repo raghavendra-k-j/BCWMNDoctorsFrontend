@@ -18,6 +18,7 @@ import { Check, Upload, AlertCircle, FileText, X } from "lucide-react";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
+import { patientNamespace } from "@/i18n/namespaces";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -57,7 +58,9 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                     <ActionDialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                         <ActionDialogHeader>
                             <ActionDialogTitle>
-                                {store.isEditMode ? "Edit Report" : "Upload Report"}
+                                {store.isEditMode
+                                    ? store.t("edit_report_title", { ns: patientNamespace })
+                                    : store.t("upload_report_title", { ns: patientNamespace })}
                             </ActionDialogTitle>
                         </ActionDialogHeader>
 
@@ -66,7 +69,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* Report Type */}
                                 <div className="space-y-2">
                                     <Label>
-                                        Report Type <span className="text-destructive">*</span>
+                                        {store.t("report_type_label", { ns: patientNamespace })} <span className="text-destructive">*</span>
                                     </Label>
                                     <Select
                                         value={store.modalReportType}
@@ -75,7 +78,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         <SelectTrigger
                                             className={showError("reportType") ? "border-destructive" : ""}
                                         >
-                                            <SelectValue placeholder="Select report type" />
+                                            <SelectValue placeholder={store.t("select_report_type_placeholder", { ns: patientNamespace, defaultValue: "Select report type" })} />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {TestType.list.map((opt) => (
@@ -96,7 +99,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* Date of Test */}
                                 <div className="space-y-2">
                                     <Label>
-                                        Performed Date<span className="text-destructive">*</span>
+                                        {store.t("performed_date_label", { ns: patientNamespace })}<span className="text-destructive">*</span>
                                     </Label>
                                     <Input
                                         type="date"
@@ -118,7 +121,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 <div className="col-span-2 grid grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <Label>
-                                            Where the test was done?{" "}
+                                            {store.t("where_test_done_label", { ns: patientNamespace })}{" "}
                                             <span className="text-destructive">*</span>
                                         </Label>
                                         <Select
@@ -128,7 +131,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             <SelectTrigger
                                                 className={showError("testSource") ? "border-destructive" : ""}
                                             >
-                                                <SelectValue placeholder="Select source" />
+                                                <SelectValue placeholder={store.t("select_source_placeholder", { ns: patientNamespace })} />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {TestLocation.list.map((loc) => (
@@ -148,17 +151,45 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                                     <div className="space-y-2">
                                         <Label>
-                                            Hospital/Facility Name{" "}
-                                            <span className="text-destructive">*</span>
-                                        </Label>
-                                        <Input
-                                            value={store.modalFacilityName}
-                                            onChange={(e) => store.setModalFacilityName(e.target.value)}
-                                            onBlur={() => store.markTouched("facilityName")}
-                                            placeholder="Enter facility name"
-                                            maxLength={100}
-                                            className={showError("facilityName") ? "border-destructive" : ""}
-                                        />
+    {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value
+      ? store.t("select_branch_placeholder", {
+          ns: patientNamespace,
+          
+        })
+      : store.t("facility_name_label", {
+          ns: patientNamespace,
+        })}{" "}
+    <span className="text-destructive">*</span>
+  </Label>
+                                        {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value ? (
+                                            <Select
+                                                value={store.modalFacilityName}
+                                                onValueChange={(v) => store.setModalFacilityName(v)}
+                                            >
+                                                <SelectTrigger
+                                                    className={showError("facilityName") ? "border-destructive" : ""}
+                                                >
+                                                    <SelectValue placeholder={store.t("select_branch_placeholder", { ns: patientNamespace, defaultValue: "Select branch" })} />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {store.branchOptions.map((branch) => (
+                                                        <SelectItem key={branch.branchId} value={branch.name}>
+                                                            {branch.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        ) : (
+                                            
+                                            <Input
+                                                value={store.modalFacilityName}
+                                                onChange={(e) => store.setModalFacilityName(e.target.value)}
+                                                onBlur={() => store.markTouched("facilityName")}
+                                                placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
+                                                maxLength={100}
+                                                className={showError("facilityName") ? "border-destructive" : ""}
+                                            />
+                                        )}
                                         {showError("facilityName") && (
                                             <div className="flex items-center gap-1 text-destructive text-sm">
                                                 <AlertCircle className="h-4 w-4" />
@@ -171,7 +202,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 {/* File Upload */}
                                 <div className="col-span-2 space-y-2">
                                     <Label>
-                                        Upload Report <span className="text-destructive">*</span>
+                                        {store.t("upload_report_title", { ns: patientNamespace })} <span className="text-destructive">*</span>
                                     </Label>
                                     <div
                                         className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${showError("file")
@@ -188,10 +219,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         <div className="space-y-2">
                                             <Upload className="h-10 w-10 mx-auto text-gray-400" />
                                             <p className="text-sm text-secondary">
-                                                Click to select a file or drag and drop
+                                                {store.t("click_to_select_file", { ns: patientNamespace })}
                                             </p>
                                             <p className="text-xs text-secondary">
-                                                PDF, JPG, PNG (max 100 MB)
+                                                {store.t("file_types_limit", { ns: patientNamespace })}
                                             </p>
                                         </div>
                                     </div>
@@ -254,16 +285,16 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                                 {/* Description */}
                                 <div className="col-span-2">
-                                    <Label>Description (Optional)</Label>
+                                    <Label>{store.t("description_optional_label", { ns: patientNamespace })}</Label>
                                     <Textarea
                                         rows={3}
                                         value={store.modalDescription}
                                         onChange={(e) => store.setModalDescription(e.target.value)}
-                                        placeholder="Add a breif description about why the test was done, etc."
+                                        placeholder={store.t("description_placeholder", { ns: patientNamespace })}
                                         maxLength={250}
                                     />
                                     <p className="text-xs text-secondary mt-1">
-                                        {store.modalDescription.length}/250 characters
+                                        {store.modalDescription.length}/250 {store.t("characters_label", { ns: patientNamespace })}
                                     </p>
                                 </div>
                             </div>
@@ -271,14 +302,14 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                         <ActionDialogFooter>
                             <Button variant="outline" onClick={closeModalSafely}>
-                                Cancel
+                                {store.t("cancel_button", { ns: patientNamespace })}
                             </Button>
                             <Button disabled={store.isSaving} onClick={() => store.handleSaveReport(onSave)}>
                                 {store.isSaving
-                                    ? "Saving..."
+                                    ? store.t("saving_button", { ns: patientNamespace })
                                     : store.isEditMode
-                                        ? "Update Report"
-                                        : "Upload Report"}
+                                        ? store.t("update_report_button", { ns: patientNamespace })
+                                        : store.t("upload_report_button", { ns: patientNamespace, defaultValue: "Upload Report" })}
                             </Button>
                         </ActionDialogFooter>
                     </ActionDialogContent>
@@ -287,10 +318,10 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                 <ConfirmationDialog
                     open={store.showCancelWarning}
                     onOpenChange={(v) => store.setShowCancelWarning(v)}
-                    title="Unsaved Changes"
-                    description="You have unsaved changes. Are you sure you want to discard them?"
-                    confirmLabel="Discard"
-                    cancelLabel="Continue Editing"
+                    title={store.t("unsaved_changes_title", { ns: patientNamespace })}
+                    description={store.t("unsaved_changes_description", { ns: patientNamespace })}
+                    confirmLabel={store.t("discard_button", { ns: patientNamespace })}
+                    cancelLabel={store.t("continue_editing_button", { ns: patientNamespace })}
                     onConfirm={() => {
                         store.resetModal();
                         store.setShowCancelWarning(false);

@@ -25,16 +25,21 @@ export function PatientAppBar() {
                 >
                     <Menu className="size-5" />
                 </Button>
-                <BrandLogo
-                    hideText={false}
-                    showImage={false}
-                    inverted={true}
-                    textClassName="text-lg lg:text-xl"
-                    imageClassName="h-7 w-auto"
-                />
+                <div className="flex flex-col items-start justify-center -space-y-0.5">
+                    <BrandLogo
+                        hideText={false}
+                        showImage={false}
+                        inverted={true}
+                        textClassName="text-lg lg:text-xl"
+                        imageClassName="h-7 w-auto"
+                    />
+                    <span className="text-[11px] leading-3 text-on-primary font-medium sm:hidden pl-0.5 opacity-90">
+                        {t("rootLayout.pageTitle")}
+                    </span>
+                </div>
             </div>
 
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="absolute inset-0 hidden sm:flex items-center justify-center pointer-events-none">
                 <span className="text-on-primary font-semibold text-lg md:text-xl tracking-tight">
                     {t("rootLayout.pageTitle")}
                 </span>

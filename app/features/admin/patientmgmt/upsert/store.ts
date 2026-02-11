@@ -146,6 +146,16 @@ export class PatientUpsertStore {
             // Load Branch Options
             this.branchOptions = (await getBranchOptions()).getOrThrow();
 
+            // For self-registration, automatically set branch to "Online"
+            if (this.isSelfRegistration) {
+                const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === "online");
+                if (onlineBranch) {
+                    runInAction(() => {
+                        this.formStore.branch.set(onlineBranch);
+                    });
+                }
+            }
+
             // If update, load patient details and populate form
             if (this.isUpdate) {
                 this.patientDetails = (await getPatientDetailsById(this.patientId!)).getOrThrow();

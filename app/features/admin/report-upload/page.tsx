@@ -116,11 +116,12 @@ const UploadFilePageInner: React.FC = observer(() => {
               <AdminPageCrumbSeparator />
 
               <div className="flex items-center gap-3">
+                
+               
                 <PageTitleItem
-                  label="Doctor Name"
-                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                label="Patient Name"
+                value={`${store.appointment.patientName}`}
                 />
-
                 <span className="text-secondary">|</span>
 
                 <PageTitleItem
@@ -155,11 +156,12 @@ const UploadFilePageInner: React.FC = observer(() => {
               <div className="flex flex-col gap-2 pt-2 border-t border-default">
                 <PageTitleItem
                   className="text-sm"
-                  label="Doctor"
-                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                  label="Patient Name"
+                  value={`${store.appointment.patientName}`}
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
+                
 
                 <div className="flex items-center gap-4">
                   <PageTitleItem
@@ -182,11 +184,21 @@ const UploadFilePageInner: React.FC = observer(() => {
   );
 });
 
+import { useTranslation } from "react-i18next";
+import { patientNamespace } from "@/i18n/namespaces";
+
 /* ------------------------------------------------------------------ */
 
 const UploadFilePage: React.FC = () => {
+  const { t } = useTranslation([patientNamespace]);
   const storeRef = React.useRef<UploadFileStore | null>(null);
-  if (!storeRef.current) storeRef.current = new UploadFileStore();
+  if (!storeRef.current) storeRef.current = new UploadFileStore(t);
+
+  useEffect(() => {
+    if (storeRef.current) {
+      storeRef.current.setT(t);
+    }
+  }, [t]);
 
   const { id } = useParams<{ id: string }>();
 
