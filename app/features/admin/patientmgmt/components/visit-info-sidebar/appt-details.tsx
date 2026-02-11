@@ -16,6 +16,7 @@ import { VISDataItem, VISPrimarySection } from "./sidebar";
 import { errorToast, successToast } from '@/ui/components/toast';
 import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
 import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
+import { viewLabReport } from '@/domain/patients/labrecords/services/lab_record_service';
 
 //#region Helper Functions
 
@@ -430,12 +431,8 @@ function MedicalRecordsListView({ apptId }: { apptId: string }) {
     const handleViewReport = async (medicalRecordId: string) => {
         setViewingReportId(medicalRecordId);
         try {
-            const response = await fetch(`/dev/api/patient/patientuploadedreport/viewreport/${medicalRecordId}`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch report');
-            }
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
+            const response = (await viewLabReport(Number(medicalRecordId)));
+            const blobUrl = URL.createObjectURL(response);
             window.open(blobUrl, '_blank');
         } catch (error) {
             console.error('Failed to view report:', error);
