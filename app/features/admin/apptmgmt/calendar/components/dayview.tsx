@@ -1,6 +1,28 @@
 import React from "react";
 import type { CalendarAppointment } from "../api/model";
 import { CalendarViewContext } from "../store";
+import { Badge } from "@/ui/components/badge/badge";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+
+const getBadgeVariant = (status: string): "default" | "secondary" | "destructive" | "outline" | "success" | "warning" => {
+  // We will override colors with custom classes, but this provides a fallback
+  switch (status) {
+    case ApptStatus.CONFIRMED.value:
+      return "success";
+    case ApptStatus.CANCELLED.value:
+      return "destructive";
+    case ApptStatus.COMPLETED.value:
+      return "secondary";
+    case ApptStatus.TENTATIVE.value:
+      return "warning";
+    default:
+      return "outline";
+  }
+};
+
+const getStatusClass = (status: string): string => {
+  return `status-${status.toLowerCase()}`;
+};
 
 /**
  * Shared grid layout for header and rows to ensure perfect alignment
@@ -49,6 +71,11 @@ export const AppointmentCard: React.FC<{
       <span className="text-sm font-medium truncate text-(--color-text-strong) flex-1">
         {appointment.patientName}
       </span>
+
+      <Badge variant="outline" className={`h-5 px-1.5 text-[10px] border-0 ${getStatusClass(appointment.status)}`}>
+        {ApptStatus.fromValue(appointment.status)?.label || appointment.status}
+      </Badge>
+
       <div className="flex justify-between items-center mt-1  ">
         {!store.isUserDoctor && (
           <span className="truncate mr-1">{appointment.doctorName}</span>
