@@ -4,7 +4,7 @@ import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
-import { PatientPageBaseAppBar, PatientAppBarLeading, PatientAppBarTitle } from "@/features/shared/components/patient-containers/page-appbar";
+import { PatientPageAppBar, PatientAppBarLeading, PatientAppBarTitle } from "@/features/shared/components/patient-containers/page-appbar";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Calendar } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
@@ -97,13 +97,17 @@ export default function PatientApptListPage() {
 }
 
 function ApptPageHeader() {
+    const { t } = useTranslation([patientNamespace, apptMgmtNamespace]);
+
     return (
-        <PatientPageBaseAppBar>
-            <PatientAppBarLeading>
-                <Calendar className="size-5 text-primary-600" />
-                <PatientAppBarTitle>Appointments</PatientAppBarTitle>
-            </PatientAppBarLeading>
-        </PatientPageBaseAppBar>
+        <PatientPageAppBar
+            leading={
+                <PatientAppBarLeading>
+                    <Calendar className="size-4"/>
+                    <PatientAppBarTitle>{t('appointments.title', { ns: apptMgmtNamespace, defaultValue: 'Appointments' })}</PatientAppBarTitle>
+                </PatientAppBarLeading>
+            }
+        />
     );
 }
 

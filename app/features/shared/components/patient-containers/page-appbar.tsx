@@ -9,7 +9,7 @@ export function PatientPageBaseAppBar({ className, children }: {
 }) {
     return (
         <div className={cn(
-            "flex flex-row items-center bg-surface px-4 py-2 border-b border-default",
+            "flex flex-row items-center bg-surface px-4 py-2 border-b border-default min-h-[48px]",
             className
         )}>
             {children}
