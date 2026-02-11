@@ -159,15 +159,13 @@ export function useConsultationColumns({
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.visitDate) return "-";
 
-          const date = new Date(row.visitDate);
-
-          const dateStr = formatDate(date);
-          const timeStr = date.toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-
-          const dateTimeStr = `${dateStr} ${timeStr}`;
+          const dateStr = formatDate(new Date(row.visitDate));
+          // Use visitTime if available, else empty (do not extract from visitDate)
+          // Convert 24h backend format to 12h for display
+          const timeStr = row.visitTime
+            ? dayjs(`2000-01-01 ${row.visitTime}`).format("hh:mm A")
+            : "";
+          const dateTimeStr = timeStr ? `${dateStr} ${timeStr}` : dateStr;
 
           return renderTruncatedCell(
             dateTimeStr,
@@ -225,15 +223,7 @@ export function useConsultationColumns({
         width: { kind: "flex", min: 200 },
         headerRenderFn: () => "Status",
         cellRenderFn: (row: ConsultationRecord) => {
-          const dummyVisits = [
-            { statusDisplay: "GA :-13 W 6 D" },
-            { statusDisplay: "  GA :-12 W 1 D" },
-            { statusDisplay: " 4 Days from Delivery" },
-          ];
-          // Use visitId to pick a dummy status consistently
-          const dummy = dummyVisits[(row.visitId || 0) % dummyVisits.length];
-          const display = ` ${dummy.statusDisplay}`;
-
+          const display = row.patientStatus || "-";
           return renderTruncatedCell(
             display,
             "Status",
@@ -272,10 +262,8 @@ export function useConsultationColumns({
         width: { kind: "flex", min: 160 },
         headerRenderFn: () => "Labs",
         cellRenderFn: (row: ConsultationRecord) => {
-          const dummyLabs = ["CBC, Lipid Profile", "HbA1c, Keytone", "Liver Function Test", "-"];
-          const dummy = dummyLabs[(row.visitId || 0) % dummyLabs.length];
           return renderTruncatedCell(
-            dummy,
+            row.test || "-",
             "Labs",
             row.visitId.toString(),
             18
@@ -287,10 +275,8 @@ export function useConsultationColumns({
         width: { kind: "flex", min: 160 },
         headerRenderFn: () => "Scans",
         cellRenderFn: (row: ConsultationRecord) => {
-          const dummyScans = ["USG Abdomen", "SG Obstetric", "Growth Scan", "-"];
-          const dummy = dummyScans[(row.visitId || 0) % dummyScans.length];
           return renderTruncatedCell(
-            dummy,
+            row.scans || "-",
             "Scans",
             row.visitId.toString(),
             18

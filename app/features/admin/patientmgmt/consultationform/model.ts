@@ -112,6 +112,7 @@ export const ConsultationRecordSchema = z.object({
     visitId: z.number().optional().nullable().transform(val => val ?? 0),
     appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
     visitCategory: z.string().default("").nullable().transform(val => val ?? ""),
+    visitType: z.string().default("").nullable().transform(val => val ?? ""),
     patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
     doctorId: z.number().optional().nullable().transform(val => val ?? 0),
     doctorName: z.string().optional().nullable(),
@@ -124,6 +125,17 @@ export const ConsultationRecordSchema = z.object({
     doctorPrivateNotes: z.string().default("").nullable().transform(val => val ?? ""),
     followUpDate: z.string().default("").nullable().transform(val => val ?? ""),
     status: z.string().optional().nullable().transform(val => val ?? ""), // Mapped from visitPatientStatus
+    consultationMode: z.string().optional().nullable().transform(val => val ?? ""),
+    visitTime: z.string().optional().nullable().transform(val => val ?? ""),
+    patientStatus: z.string().optional().nullable().transform(val => val ?? ""),
+    test: z.string().optional().nullable().transform(val => val ?? ""),
+    scans: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpInstructions: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpMode: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpUnit: z.string().optional().nullable().transform(val => val ?? ""),
+    followUpValue: z.number().optional().nullable().transform(val => val ?? 0),
+    paymentStatus: z.string().optional().nullable().transform(val => val ?? ""),
+    paymentAmount: z.number().optional().nullable().transform(val => val ?? 0),
     prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
 });
@@ -160,6 +172,7 @@ export const ConsultationDetailResponseSchema = z.object({
         visitId: z.number().optional().nullable().transform(val => val ?? 0),
         appointmentId: z.number().optional().nullable().transform(val => val ?? 0),
         visitCategory: z.string().nullable().default("").transform(val => val ?? ""),
+        visitType: z.string().nullable().default("").transform(val => val ?? ""),
         // visitCategory: z.string().optional().nullable(),
         patientId: z.union([z.string(), z.number()]).optional().nullable().transform(val => val ? String(val) : ""),
         pregnancyId: z.number().optional().nullable(),
@@ -167,6 +180,10 @@ export const ConsultationDetailResponseSchema = z.object({
         visitPatientStatus: z.string().optional().nullable(),
         doctorName: z.string().optional().nullable(),
         visitDate: z.string().nullable().default("").transform(val => val ?? ""),
+        visitTime: z.string().optional().nullable(),
+        consultationMode: z.string().optional().nullable(),
+        test: z.string().optional().nullable(),
+        scans: z.string().optional().nullable(),
         symptoms: z.string().nullable().default("").transform(val => val ?? ""),
         diagnosis: z.string().nullable().default("").transform(val => val ?? ""),
         complaints: z.string().nullable().default("").transform(val => val ?? ""),
@@ -177,6 +194,10 @@ export const ConsultationDetailResponseSchema = z.object({
         followupDate: z.string().optional().nullable(), // API uses lowercase 'u'
         paymentAmount: z.number().optional().nullable(),
         paymentStatus: z.string().optional().nullable(),
+        followUpInstructions: z.string().optional().nullable(),
+        followUpMode: z.string().optional().nullable(),
+        followUpUnit: z.string().optional().nullable(),
+        followUpValue: z.number().optional().nullable(),
         tableName: z.string().optional().nullable(),
     }),
     prescriptions: z.array(PrescriptionApiSchema).default([]).nullable().transform(val => val ?? []),
@@ -198,10 +219,16 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         visitId: entity.visitId,
         appointmentId: entity.appointmentId,
         visitCategory: entity.visitCategory,
+        visitType: entity.visitType,
         patientId: entity.patientId,
         doctorId: entity.doctorId,
         doctorName: entity.doctorName,
         visitDate: entity.visitDate,
+        consultationMode: entity.consultationMode || "",
+        visitTime: entity.visitTime || "",
+        patientStatus: entity.visitPatientStatus || "",
+        test: entity.test || apiResponse.investigations?.map(inv => inv.test).filter(Boolean).join(", ") || "",
+        scans: entity.scans || apiResponse.investigations?.map(inv => inv.scans).filter(Boolean).join(", ") || "",
         symptoms: entity.symptoms,
         diagnosis: entity.diagnosis,
         complaints: entity.complaints,
@@ -211,6 +238,12 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         // API uses 'followupDate' (lowercase 'u'), map to 'followUpDate'
         followUpDate: entity.followUpDate || entity.followupDate || "",
         status: entity.visitPatientStatus || "",
+        followUpInstructions: entity.followUpInstructions || "",
+        followUpMode: entity.followUpMode || "",
+        followUpUnit: entity.followUpUnit || "",
+        followUpValue: entity.followUpValue || 0,
+        paymentStatus: entity.paymentStatus || "",
+        paymentAmount: entity.paymentAmount || 0,
         prescriptions: apiResponse.prescriptions,
         investigations: apiResponse.investigations,
     };
@@ -248,6 +281,7 @@ export interface CreateConsultationRequest {
     visitId: number;
     appointmentId: number | null;
     visitCategory: string;
+    visitType: string;
     patientId: string;
     doctorId: number;
     visitDate: string;
@@ -258,6 +292,13 @@ export interface CreateConsultationRequest {
     planOfManagement: string;
     doctorPrivateNotes: string;
     followUpDate: string;
+    visitTime: string;
+    followUpInstructions: string;
+    followUpMode: string;
+    followUpUnit: string;
+    followUpValue: number;
+    paymentStatus: string;
+    paymentAmount: number;
     visitPatientStatus?: string;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];

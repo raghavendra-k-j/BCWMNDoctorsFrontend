@@ -124,9 +124,16 @@ export class VisitFormStore {
 
         // Populate Date and Time from consultation record
         if (consultation.visitDate) {
-            const vDate = new Date(consultation.visitDate);
-            this.visitDate.set(vDate);
-            this.visitTime.set(dayjs(vDate).format("hh:mm A"));
+            this.visitDate.set(new Date(consultation.visitDate));
+        }
+
+        if (consultation.visitTime) {
+            // Convert backend 24h format (HH:mm) to UI 12h format (hh:mm A)
+            const time24 = consultation.visitTime;
+            const formattedTime = dayjs(`2000-01-01 ${time24}`).format("hh:mm A");
+            this.visitTime.set(formattedTime);
+        } else if (consultation.visitDate) {
+            this.visitTime.set(dayjs(new Date(consultation.visitDate)).format("hh:mm A"));
         }
 
         this.visitType.set(consultation.visitCategory || "");

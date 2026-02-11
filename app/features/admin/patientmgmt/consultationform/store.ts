@@ -400,13 +400,13 @@ export class ConsultationFormStore {
 
   // ============ API: LOAD ALL CONSULTATIONS (API 5) ============
 
-  async loadConsultations(patientId: string): Promise<void> {
+  async loadConsultations(patientId: string, visitType: string = "Anc"): Promise<void> {
     this.currentPatientId = patientId;
     runInAction(() => {
       this.loadState = DataState.loading();
     });
 
-    const result = await fetchAllConsultations(patientId);
+    const result = await fetchAllConsultations(patientId, visitType);
 
     if (result.isError()) {
       const appError = toAppError(result.error);
@@ -933,10 +933,10 @@ export class ConsultationFormStore {
     }
 
     // After successful save, reload the list to ensure fresh data
-    // if (success && this.currentPatientId) {
-    //   logger.info("✅ Save successful, reloading consultations list");
-    //   await this.loadConsultations(this.currentPatientId);
-    // }
+    if (success && this.currentPatientId) {
+      logger.info("✅ Save successful, reloading consultations list");
+      await this.loadConsultations(this.currentPatientId);
+    }
 
     return success;
   }
@@ -1103,6 +1103,7 @@ export class ConsultationFormStore {
       visitId: Number(this.visitForm.visitNumber.value) || 0,
       appointmentId: this.currentAppointmentId || null,
       visitCategory: this.visitForm.visitType.value || "",
+      visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0,
       visitDate: new Date().toISOString(),
@@ -1112,6 +1113,13 @@ export class ConsultationFormStore {
       risks: this.visitForm.risks.value,
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
+      followUpMode: this.nextAppointment.nextVisitMode.value,
+      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
+      paymentStatus: "Pending",
+      paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
@@ -1223,6 +1231,7 @@ export class ConsultationFormStore {
       visitId: Number(this.visitForm.visitNumber.value),
       appointmentId: this.currentAppointmentId,
       visitCategory: this.visitForm.visitType.value || "",
+      visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
       visitDate: new Date().toISOString(),
@@ -1232,6 +1241,13 @@ export class ConsultationFormStore {
       risks: this.visitForm.risks.value,
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
+      visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
+      followUpMode: this.nextAppointment.nextVisitMode.value,
+      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
+      paymentStatus: "Pending",
+      paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
         ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
         : "",
@@ -1299,6 +1315,25 @@ export class ConsultationFormStore {
     this.exitFormMode();
 
     return true;
+  }
+
+  /**
+   * Converts a 12-hour time string (e.g., "10:54 AM") to 24-hour format (e.g., "10:54")
+   * as expected by the backend java.time.LocalTime.
+   */
+  private formatTimeTo24h(time12h: string): string {
+    if (!time12h) return "";
+    const match = time12h.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!match) return time12h;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = match[2];
+    const modifier = match[3].toUpperCase();
+
+    if (modifier === 'PM' && hours < 12) hours += 12;
+    if (modifier === 'AM' && hours === 12) hours = 0;
+
+    return `${String(hours).padStart(2, "0")}:${minutes}`;
   }
 
   // ============ PAGINATION ============
