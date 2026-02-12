@@ -91,7 +91,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                 <div class="border border-gray-200 rounded-md overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Chief Complaints</td>
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Presenting Complaints</td>
                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
                                 ${complaintsContent}
                             </td>

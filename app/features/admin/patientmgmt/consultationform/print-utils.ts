@@ -92,10 +92,12 @@ export function generateConsultationPrintHTML(
                             <div class="text-xs text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${visit.visitTime ? dayjs(`2000-01-01 ${visit.visitTime}`).format("hh:mm A") : "-"}</div>
                             <div class="text-xs text-black"><span class="font-bold">Category:</span> ${visit.visitCategory || '-'}</div>
                             <div class="text-xs text-black"><span class="font-bold">Type:</span> ${visit.visitType || '-'}</div>
-                            
-                               ${visit.lmp ? `<div class="text-xs text-black"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</div>` : ''}
-                               ${visit.scanEdd ? `<div class="text-xs text-black"><span class="font-bold">SCAN EDD:</span> ${formatDate(visit.scanEdd)}</div>` : ''}
-                               ${obsSummaryString ? `<div class="text-xs text-black"><span class="font-bold">Obs Score:</span> ${obsSummaryString}</div>` : ''}
+                            <div class="text-xs text-black">
+                                <span class="font-bold">Obs Score:</span> ${obsSummaryString || '-'}
+                                ${visit.lmp ? `<span class="ml-2"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</span>` : ''}
+                                ${visit.scanEdd ? `<span class="ml-2"><span class="font-bold">EDD:</span> ${formatDate(visit.scanEdd)}</span>` : ''}
+                                <span class="ml-2"><span class="font-bold">GA:</span> ${visit.patientStatus || '-'}</span>
+                            </div>
                         </div>
                     </div>
                     
@@ -125,7 +127,7 @@ export function generateConsultationPrintHTML(
                 <div class="border border-gray-200 rounded-md overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Chief Complaints</td>
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Presenting Complaints</td>
                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
                                 ${complaintsContent}
                             </td>
