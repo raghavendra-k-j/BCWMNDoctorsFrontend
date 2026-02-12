@@ -61,7 +61,6 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                             <div class="text-[10px] text-black"><span class="font-bold">Mode:</span> ${visit.consultationMode || '-'}</div>
                             <div class="text-[10px] text-black"><span class="font-bold">Type:</span> Gynae</div>
                             
-                            <div class="text-[10px] text-black"><span class="font-bold">SCAN EDD:</span> ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}</div>
                         </div>
                     </div>
                     
@@ -69,7 +68,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                     <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none w-full">
                         <div class="flex flex-col items-center pt-1">
                             ${getPrintLogoHTML(logoUrl)}
-                            <h1 class="text-lg font-bold text-gray-900 uppercase tracking-tight pointer-events-auto mt-1">Gynaecological Visits </h1>
+                            <h1 class="text-lg font-bold text-gray-900 uppercase tracking-tight pointer-events-auto mt-1">GYNAECOLOGY VISIT SUMMARY </h1>
                         </div>
                     </div>
 
@@ -92,7 +91,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                 <div class="border border-gray-200 rounded-md overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Chief Complaints</td>
+                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Presenting Complaints</td>
                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
                                 ${complaintsContent}
                             </td>

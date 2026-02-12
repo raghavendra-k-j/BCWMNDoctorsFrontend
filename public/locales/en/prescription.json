@@ -35,7 +35,7 @@
             },
             "dose": "e.g. 500mg or 2 tbsp",
             "timing": "Select timing",
-            "frequency": "e.g. 1-0-1-0",
+            "frequency": "e.g. 1-0-1",
             "duration": "e.g. 5",
             "unit": "Select unit",
             "instructions": "e.g. Take with warm water..."

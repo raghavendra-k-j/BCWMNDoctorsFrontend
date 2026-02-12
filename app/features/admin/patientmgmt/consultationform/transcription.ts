@@ -14,8 +14,8 @@ Available form fields and their valid values:
 
 **Visit Details:**
 - visitNumber: string (e.g., "1", "2")
-- visitType: string (Category: e.g., "Antenatal", "Postnatal", "Gynae")
-- visitCategory: string (Type: e.g., "New", "Review")
+- visitType: string (Description: First-time, Follow-up, etc. Allowed: ["First-time", "Follow-up", "Reports review", "Triage"])
+- visitCategory: string (Category: ANC/PNC. Allowed: ["ANC", "PNC", "Others"])
 - status: string (Patient status/GA)
 - seenBy: string (doctor's name)
 

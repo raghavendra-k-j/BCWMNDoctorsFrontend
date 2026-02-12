@@ -153,7 +153,7 @@ export function AddPrescriptionModal({
                       <TextFormField
                         id="input-frequency"
                         label="Frequency"
-                        placeholder="e.g., 0-1-1-0"
+                        placeholder="e.g., 0-1-1"
                         field={store.prescriptionModalFields.frequency}
                         disabled={store.prescriptionModalSaveState.isLoading}
                       />

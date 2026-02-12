@@ -27,44 +27,6 @@ export function useConsultationColumns({
 }: UseConsultationColumnsProps) {
   const sessionStore = useSessionStore();
 
-  const handlePatientPrint = async (visitId: number) => {
-    const patientId = sessionStore.patientUser?.userId || store.currentPatientId;
-    if (!patientId) return;
-
-    // Load fresh detail to ensure all meds/investigations are present
-    // Assuming store is PatientConsultationStore in patient context
-    if (typeof store.loadConsultationDetail === 'function') {
-      await store.loadConsultationDetail(patientId, visitId);
-    }
-
-    const record = store.selectedConsultation;
-    if (!record) return;
-
-    const patientDetails = {
-      name: sessionStore.patientUser?.fullName || "Patient",
-      age: undefined as any,
-      dob: "",
-      bloodGroup: ""
-    };
-
-    const html = generateConsultationPrintHTML(
-      [record],
-      patientDetails as any,
-      dayjs().format('DD/MM/YYYY HH:mm'),
-      dayjs().format('DD MMMM YYYY'),
-      sessionStore.patientUser?.fullName || "System"
-    );
-
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(html);
-      printWindow.document.close();
-      setTimeout(() => {
-        printWindow.print();
-      }, 500);
-    }
-  };
-
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
     const trimmed = text.trim();
@@ -352,7 +314,7 @@ export function useConsultationColumns({
                   icon: Printer,
                   onClick: () => {
                     if (isPatientContext) {
-                      handlePatientPrint(row.visitId!);
+                      store.printConsultation?.(row.visitId!, sessionStore.patientUser?.fullName || "");
                     } else if (onPrint) {
                       onPrint(row.visitId!);
                     }
