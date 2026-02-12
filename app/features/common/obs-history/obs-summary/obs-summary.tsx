@@ -19,6 +19,7 @@ import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "../context";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { useOptPatientDetailsStore } from "../../profile-view/context";
 
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
@@ -42,11 +43,14 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
   const store = useObstetricHistoryStore();
   const summaryStore = store.obsSummaryStore;
   const [showCancelWarning, setShowCancelWarning] = useState(false);
+  const patientDetailsStore = useOptPatientDetailsStore()
+
 
   const handleSaveSummary = async () => {
     const ok = await summaryStore.submitSummary();
     if (ok !== false) {
       summaryStore.isEditingSummary = false;
+      patientDetailsStore?.loadPatientDetails();
     }
   };
 

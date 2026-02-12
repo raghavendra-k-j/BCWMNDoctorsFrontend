@@ -54,12 +54,6 @@ export function PatientTableView() {
                 width: { kind: "flex", min: 100 },
             },
             {
-                id: "risks",
-                headerRenderFn: () => t('patients_list_column_risks', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.hasRisks ? "Y" : "N",
-                width: { kind: "flex", min: 100 },
-            },
-            {
                 id: "status",
                 headerRenderFn: () => t('patients_list_column_status', { ns: patientManagementNamespace }),
                 cellRenderFn: (patient) => (<ActiveStatusBadge isActive={patient.isActive} />),

@@ -30,3 +30,9 @@ export const usePatientDetailsStore = () => {
     }
     return store;
 };
+
+
+export const useOptPatientDetailsStore = () => {
+    const store = useContext(PatientDetailsContext);
+    return store;
+}
