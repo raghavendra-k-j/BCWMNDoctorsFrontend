@@ -903,7 +903,7 @@ Only include conditions that are mentioned. Use empty strings for missing option
 
     handleTranscriptionData(data: JsonObject): void {
         logger.debug("[FamilyHistoryStore] Received transcription data:", data);
-        
+
         const conditions = data.conditions as JsonObject | undefined;
         if (!conditions || typeof conditions !== 'object') {
             logger.warn("[FamilyHistoryStore] No conditions found in transcription data");
@@ -916,10 +916,13 @@ Only include conditions that are mentioned. Use empty strings for missing option
             for (const [conditionName, conditionData] of Object.entries(conditions)) {
                 if (!conditionData || typeof conditionData !== 'object') continue;
 
+                console.log('[FamilyHistory] Looking for condition:', conditionName);
+                console.log('[FamilyHistory] Available conditions:', this.conditions.map(c => c.condition));
+
                 const conditionIndex = this.conditions.findIndex(
                     c => c.condition.toLowerCase() === conditionName.toLowerCase()
                 );
-                
+
                 if (conditionIndex === -1) {
                     logger.warn(`[FamilyHistoryStore] Unknown condition: ${conditionName}`);
                     continue;
@@ -928,13 +931,19 @@ Only include conditions that are mentioned. Use empty strings for missing option
                 const cond = conditionData as JsonObject;
                 const condition = this.conditions[conditionIndex];
 
+                console.log('[FamilyHistory] Found condition:', condition.condition);
+                console.log('[FamilyHistory] Available options:', condition.options);
+                console.log('[FamilyHistory] Setting selectedOption to:', cond.selectedOption);
+
                 if (cond.selectedOption) {
                     if (Array.isArray(cond.selectedOption)) {
                         condition.selectedOption = cond.selectedOption;
                     } else if (typeof cond.selectedOption === 'string') {
                         condition.selectedOption = cond.selectedOption;
                     }
-                    
+
+                    console.log('[FamilyHistory] Set selectedOption to:', condition.selectedOption);
+
                     // ✅ ADDED: Track filledAt from transcription
                     if (!this.isConditionEmpty(condition) && !condition.filledAt) {
                         condition.filledAt = Date.now();
@@ -956,6 +965,14 @@ Only include conditions that are mentioned. Use empty strings for missing option
                         condition.planOfManagement = cond.planOfManagement;
                     }
                 }
+
+                console.log('[FamilyHistory] Final condition state:', {
+                    condition: condition.condition,
+                    selectedOption: condition.selectedOption,
+                    notes: condition.notes,
+                    isRisk: condition.isRisk,
+                    planOfManagement: condition.planOfManagement
+                });
             }
         });
     }

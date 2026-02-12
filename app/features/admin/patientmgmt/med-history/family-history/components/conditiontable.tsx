@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useFamilyHistoryStore } from "../context";
 import { familyHistoryNamespace } from "../../../../../../i18n/namespaces";
 import { ConditionRow } from "./conditionrow";
+import { RecordButton } from "@/features/transcribe";
 
 interface ConditionTableProps {
     onSave: () => void;
@@ -49,6 +50,14 @@ export const ConditionTable = observer(({ onSave }: ConditionTableProps) => {
                             Clear
                         </button>
                     )} */}
+
+                    <RecordButton
+                        prompt={() => store.getTranscriptionPrompt()}
+                        onResult={(result) => {
+                            console.log('[FamilyHistory] Transcription Result:', JSON.stringify(result.data, null, 2));
+                            store.handleTranscriptionData(result.data);
+                        }}
+                    />
                     
                     <button
                         onClick={onSave}
