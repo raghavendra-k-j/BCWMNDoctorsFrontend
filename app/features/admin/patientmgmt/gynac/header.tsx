@@ -36,8 +36,6 @@ import "../med-history/styles.css";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
 import { Clock, Hash } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
-import { PatientVisitContext, PatientVisitType } from "../patient-visit-context";
-import { GynacMedicalHistorySaveContext, type MedicalHistoryDataPayload } from "./utils/context/gynac-medical-history-context";
 import dayjs from "dayjs";
 import { GynacFilter } from "./filters/filter";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
@@ -113,20 +111,10 @@ export function AddEditHeader({
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
-  const [activeMedHistorySection, setActiveMedHistorySection] = useState("overview");
+  const [activeMedHistorySection, setActiveMedHistorySection] = useState("past-history");
   const [activeTab, setActiveTab] = useState("hopi");
   const store = usegyaneStore();
- 
-  // Handler to save Past History data to gynac store
-  const handleSavePastHistory = (data: MedicalHistoryDataPayload[]) => {
-    store.setMedicalHistoryData(data);
-  };
- 
-  // Handler to save Current Medications data to gynac store
-  const handleSaveCurrentMedications = (data: any[]) => {
-    store.setCurrentMedicationsData(data);
-  };
- 
+
   return (
     <>
       {/* 🔝 Page Header with Breadcrumbs and Actions */}
@@ -158,15 +146,15 @@ export function AddEditHeader({
         <div className="flex gap-2">
           {/* Voice Input Button */}
           {headerActions}
- 
+
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type={activeTab === "medical-history" ? "button" : "submit"}
             onClick={(e) => {
               if (activeTab === "medical-history") {
-                // Manually trigger submit for medical history where we don't use a form tag
-                // to prevent inner buttons from submitting
-                onSubmit({ preventDefault: () => { } } as React.FormEvent<HTMLFormElement>);
+                // For medical history tab, manually trigger submit
+                // Medical history components handle their own saving
+                onSubmit({ preventDefault: () => {} } as React.FormEvent<HTMLFormElement>);
               }
             }}
             form={formId}
@@ -212,9 +200,8 @@ export function AddEditHeader({
               </form>
             </div>
           </SquareTabContent>
- 
-          {/* Medical History Tab Content */}
-          <div className={activeTab === "medical-history" ? "block" : "hidden"}>
+
+          <SquareTabContent value="medical-history" className="mt-0">
             <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden mt-0 border-t border-strong">
               {/* Medical History Sidebar */}
               <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
@@ -261,44 +248,34 @@ export function AddEditHeader({
                   </nav>
                 </div>
               </aside>
- 
+
               {/* Medical History Content Area */}
- 
-              <GynacMedicalHistorySaveContext.Provider value={{
-                savePastHistory: handleSavePastHistory,
-                saveCurrentMedications: handleSaveCurrentMedications,
-                patientId,
-                visitId: store.currentVisitId
-              }}>
-                <PatientVisitContext.Provider value={{ visitType: PatientVisitType.GYNAE }}>
-                  <main className="flex-1 overflow-y-auto bg-white">
-                    <div className={activeMedHistorySection === "overview" ? "block h-full" : "hidden"}>
-                      <OverviewView />
-                    </div>
-                    <div className={activeMedHistorySection === "past-history" ? "block h-full" : "hidden"}>
-                      <PastHistoryView />
-                    </div>
-                    <div className={activeMedHistorySection === "surgical-history" ? "block h-full" : "hidden"}>
-                      <SurgicalHistoryView />
-                    </div>
-                    <div className={activeMedHistorySection === "family-history" ? "block h-full" : "hidden"}>
-                      <FamilyHistoryView />
-                    </div>
-                    <div className={activeMedHistorySection === "personal-history" ? "block h-full" : "hidden"}>
-                      <PersonalHistoryView />
-                    </div>
-                    <div className={activeMedHistorySection === "current-medications" ? "block h-full" : "hidden"}>
-                      <CurrentMedicationsView />
-                    </div>
-                    <div className={activeMedHistorySection === "drug-allergies" ? "block h-full" : "hidden"}>
-                      <DrugAllergiesView />
-                    </div>
-                  </main>
-                </PatientVisitContext.Provider>
-              </GynacMedicalHistorySaveContext.Provider>
+              <main className="flex-1 overflow-y-auto bg-white">
+                <div className={activeMedHistorySection === "overview" ? "block h-full" : "hidden"}>
+                  <OverviewView />
+                </div>
+                <div className={activeMedHistorySection === "past-history" ? "block h-full" : "hidden"}>
+                  <PastHistoryView />
+                </div>
+                <div className={activeMedHistorySection === "surgical-history" ? "block h-full" : "hidden"}>
+                  <SurgicalHistoryView />
+                </div>
+                <div className={activeMedHistorySection === "family-history" ? "block h-full" : "hidden"}>
+                  <FamilyHistoryView />
+                </div>
+                <div className={activeMedHistorySection === "personal-history" ? "block h-full" : "hidden"}>
+                  <PersonalHistoryView />
+                </div>
+                <div className={activeMedHistorySection === "current-medications" ? "block h-full" : "hidden"}>
+                  <CurrentMedicationsView />
+                </div>
+                <div className={activeMedHistorySection === "drug-allergies" ? "block h-full" : "hidden"}>
+                  <DrugAllergiesView />
+                </div>
+              </main>
             </div>
-          </div>
- 
+          </SquareTabContent>
+
           <SquareTabContent value="examination" className="mt-0">
             <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
               <form id={formId} onSubmit={onSubmit} className="space-y-8">
