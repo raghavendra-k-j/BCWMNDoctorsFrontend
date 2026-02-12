@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import type { ConsultationRecord } from "./model";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { ObstetricSummaryResponse } from "@/features/common/obs-history/api/model/obs-summary-response";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -23,6 +24,7 @@ export interface PatientDetails {
 export function generateConsultationPrintHTML(
     visits: ConsultationRecord[],
     patientDetails: PatientDetails | null,
+    obsSummary: ObstetricSummaryResponse | null,
     printDateTime: string,
     printDateFull: string,
     currentUserFullName: string,
@@ -45,6 +47,22 @@ export function generateConsultationPrintHTML(
     const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
     const patientInfo = `${age} / ${gender} ${bloodGroup}`.trim();
     const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
+
+    // Format Obs Summary for Header
+    let obsSummaryString = '';
+    if (obsSummary) {
+        const parts = [];
+        if (obsSummary.gravida !== null) parts.push(`G${obsSummary.gravida}`);
+        if (obsSummary.para !== null) parts.push(`P${obsSummary.para}`);
+        if (obsSummary.totalLivingChildren !== null) parts.push(`L${obsSummary.totalLivingChildren}`);
+        if (obsSummary.totalAbortions !== null) parts.push(`A${obsSummary.totalAbortions}`);
+        if (obsSummary.totalMiscarriages !== null) parts.push(`M${obsSummary.totalMiscarriages}`);
+        if (obsSummary.ectopic !== null) parts.push(`E${obsSummary.ectopic}`);
+
+        if (parts.length > 0) {
+            obsSummaryString = parts.join(' ');
+        }
+    }
 
     const visitsHTML = visits.map((visit, index) => {
         const recordId = `#VISIT-${visit.visitId || '000'}`;
@@ -77,6 +95,7 @@ export function generateConsultationPrintHTML(
                             
                                ${visit.lmp ? `<div class="text-xs text-black"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</div>` : ''}
                                ${visit.scanEdd ? `<div class="text-xs text-black"><span class="font-bold">SCAN EDD:</span> ${formatDate(visit.scanEdd)}</div>` : ''}
+                               ${obsSummaryString ? `<div class="text-xs text-black"><span class="font-bold">Obs Score:</span> ${obsSummaryString}</div>` : ''}
                         </div>
                     </div>
                     
@@ -199,14 +218,13 @@ export function generateConsultationPrintHTML(
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
                                 ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
                              </td>
-                             
+                        </tr>
+                        <tr class="border-b border-gray-200">
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-3/4" colspan="3">
                                 ${formatTiming(visit.followUpMode)}
                              </td>
-                  
                         </tr>
-                     
                         <tr class="bg-gray-50 border-b border-gray-200">
                              <td colspan="4" class="px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase">Instructions</td>
                         </tr>

@@ -27,6 +27,7 @@ import {
   fetchAllConsultations,
   fetchAppointmentId,
 } from "./services";
+import { getObstetricSummary } from "@/features/common/obs-history/api/services/services";
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
@@ -810,6 +811,17 @@ export class ConsultationFormStore {
 
       runInAction(() => { this.loadState = DataState.data(undefined); });
 
+      // Get Obstetric Summary
+      let obsSummary = null;
+      try {
+        const obsResult = await getObstetricSummary(this.currentPatientId);
+        if (obsResult.isData()) {
+          obsSummary = obsResult.getData();
+        }
+      } catch (e) {
+        console.error("Failed to fetch obstetric summary", e);
+      }
+
       // Generate HTML
       const now = new Date();
       const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
@@ -819,6 +831,7 @@ export class ConsultationFormStore {
       const html = generateConsultationPrintHTML(
         consultationsToPrint,
         patientDetails,
+        obsSummary,
         printDateTime,
         printDateFull,
         currentUserFullName,
@@ -1066,6 +1079,17 @@ export class ConsultationFormStore {
 
       runInAction(() => { this.loadState = DataState.data(undefined); });
 
+      // Get Obstetric Summary
+      let obsSummary = null;
+      try {
+        const obsResult = await getObstetricSummary(this.currentPatientId);
+        if (obsResult.isData()) {
+          obsSummary = obsResult.getData();
+        }
+      } catch (e) {
+        console.error("Failed to fetch obstetric summary", e);
+      }
+
       // 3. Generate HTML
       const now = new Date();
       const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
@@ -1075,6 +1099,7 @@ export class ConsultationFormStore {
       const html = generateConsultationPrintHTML(
         [consultation!], // We checked consultation is not null above
         patientDetails,
+        obsSummary,
         printDateTime,
         printDateFull,
         currentUserFullName,
