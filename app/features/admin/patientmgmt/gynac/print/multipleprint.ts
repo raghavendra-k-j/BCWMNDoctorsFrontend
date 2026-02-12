@@ -69,7 +69,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                     <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none w-full">
                         <div class="flex flex-col items-center pt-1">
                             ${getPrintLogoHTML(logoUrl)}
-                            <h1 class="text-lg font-bold text-gray-900 uppercase tracking-tight pointer-events-auto mt-1">Gynaecological Visits </h1>
+                            <h1 class="text-lg font-bold text-gray-900 uppercase tracking-tight pointer-events-auto mt-1">GYNAECOLOGY VISIT SUMMARY </h1>
                         </div>
                     </div>
 

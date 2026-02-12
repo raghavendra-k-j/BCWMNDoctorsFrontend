@@ -83,7 +83,7 @@ export function generateConsultationPrintHTML(
                     <!-- Centered Heading with Logo -->
                     <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none">
                         ${getPrintLogoHTML(logoUrl)}
-                        <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Consultation Visits</h1>
+                        <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Consultation Visit Summary</h1>
                         
                     </div>
 
@@ -195,13 +195,20 @@ export function generateConsultationPrintHTML(
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
                                 ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
                              </td>
-                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
+                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Follow Up In</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
+                                ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
+                             </td>
+                             
+                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
+                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-3/4" colspan="3">
                                 ${formatTiming(visit.followUpMode)}
                              </td>
+                  
                         </tr>
+                     
                         <tr class="bg-gray-50 border-b border-gray-200">
-                            <td colspan="4" class="px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase">Instructions</td>
+                             <td colspan="4" class="px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase">Instructions</td>
                         </tr>
                         <tr>
                             <td colspan="4" class="px-3 py-1.5 text-xs text-gray-900">
