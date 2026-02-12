@@ -126,8 +126,8 @@ const DOCTORS: Doctor[] = [
 
 const CONTACT_INFO: ContactInfo = {
   contactPhone: "+918069207100",
-  bookingPhone: "+918069207101",
-  bookingDisplayPhone: "80692 07101",
+  bookingPhone: "+918069207100",
+  bookingDisplayPhone: "80692 07100",
   email: "info@aryamba.com",
   address: {
     line1: "1st Cross Rd, Shankarapuram",
