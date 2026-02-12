@@ -32,7 +32,7 @@ const PersonalHistoryContent = observer(() => {
                     branchId: 0,
                     patientId: gynacSaveContext.patientId,
                     visitId: gynacSaveContext.visitId,
-                    visitType: "GYNAE",
+                    visitType: "Gyane",
                     pregnancyNo: 0,
                     medicalHistoryMasterId: h.medicalHistoryMasterId,
                     category: "PERSONALHISTORY",

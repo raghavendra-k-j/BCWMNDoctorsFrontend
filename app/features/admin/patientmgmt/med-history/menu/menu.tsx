@@ -4,16 +4,15 @@
  */
 
 import { cn } from "@/ui/utils/cn";
-import { 
-    LayoutGrid, 
-    History, 
-    Scissors, 
-    Users, 
-    User, 
-    Pill, 
+import {
+    History,
+    Scissors,
+    Users,
+    User,
+    Pill,
     AlertTriangle,
     ChevronRight,
-    type LucideIcon 
+    type LucideIcon
 } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import "../../details/styles.css";
@@ -27,7 +26,7 @@ export interface MedHistoryMenuItem {
 }
 
 export const medHistoryMenuItems: MedHistoryMenuItem[] = [
-    { label: "Overview", icon: LayoutGrid, path: "overview", iconColor: "#6366f1" },
+    // { label: "Overview", icon: LayoutGrid, path: "overview", iconColor: "#6366f1" },
     { label: "Past History", icon: History, path: "past-history", iconColor: "#f59e0b" },
     { label: "Surgical History", icon: Scissors, path: "surgical-history", iconColor: "#8b5cf6" },
     { label: "Family History", icon: Users, path: "family-history", iconColor: "#3b82f6" },
