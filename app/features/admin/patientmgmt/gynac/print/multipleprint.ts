@@ -61,7 +61,6 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                             <div class="text-[10px] text-black"><span class="font-bold">Mode:</span> ${visit.consultationMode || '-'}</div>
                             <div class="text-[10px] text-black"><span class="font-bold">Type:</span> Gynae</div>
                             
-                            <div class="text-[10px] text-black"><span class="font-bold">SCAN EDD:</span> ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}</div>
                         </div>
                     </div>
                     

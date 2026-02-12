@@ -74,6 +74,16 @@ export class PatientConsultationStore {
     async printConsultation(visitId: number, patientName: string) {
         if (!this.currentPatientId) return;
 
+        // Open window immediately to avoid pop-up blocker
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            toast.error("Pop-up blocked. Please enable pop-ups for this site.");
+            return;
+        }
+
+        // Show loading state in the new window
+        printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
+
         const toastId = toast.loading("Preparing print...");
         try {
             const result = await fetchPatientConsultationDetail(this.currentPatientId, visitId);
@@ -81,6 +91,7 @@ export class PatientConsultationStore {
             if (result.isError() || !result.data) {
                 toast.dismiss(toastId);
                 toast.error("Failed to load visit details");
+                printWindow.close();
                 return;
             }
 
@@ -99,29 +110,41 @@ export class PatientConsultationStore {
             const html = generateConsultationPrintHTML(
                 validRecords as any,
                 patientDetails as any,
+                null, // obsSummary
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
                 patientName
             );
 
             toast.dismiss(toastId);
-            const printWindow = window.open('', '_blank');
-            if (printWindow) {
-                printWindow.document.write(html);
-                printWindow.document.close();
-                setTimeout(() => {
-                    printWindow.print();
-                }, 500);
-            }
+
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+
+            // Wait for styles/images to load
+            setTimeout(() => {
+                printWindow.print();
+            }, 600);
         } catch (e) {
             toast.dismiss(toastId);
             toast.error("Print failed");
+            printWindow.close();
             console.error(e);
         }
     }
 
     async printSelectedConsultations(patientName: string) {
         if (!this.currentPatientId || this.selectedItems.size === 0) return;
+
+        // Open window immediately
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            toast.error("Pop-up blocked. Please enable pop-ups for this site.");
+            return;
+        }
+
+        printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
 
         const toastId = toast.loading("Preparing print...");
         try {
@@ -139,6 +162,7 @@ export class PatientConsultationStore {
             if (validRecords.length === 0) {
                 toast.dismiss(toastId);
                 toast.error("No data found for selected visits");
+                printWindow.close();
                 return;
             }
 
@@ -155,6 +179,7 @@ export class PatientConsultationStore {
             const html = generateConsultationPrintHTML(
                 validRecords as any,
                 patientDetails as any,
+                null, // obsSummary
                 dayjs().format('DD/MM/YYYY HH:mm'),
                 dayjs().format('DD MMMM YYYY'),
                 patientName
@@ -162,17 +187,17 @@ export class PatientConsultationStore {
 
             toast.dismiss(toastId);
 
-            const printWindow = window.open('', '_blank');
-            if (printWindow) {
-                printWindow.document.write(html);
-                printWindow.document.close();
-                setTimeout(() => {
-                    printWindow.print();
-                }, 500);
-            }
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+
+            setTimeout(() => {
+                printWindow.print();
+            }, 600);
         } catch (e) {
             toast.dismiss(toastId);
             toast.error("Print failed");
+            printWindow.close();
             console.error(e);
         }
     }
