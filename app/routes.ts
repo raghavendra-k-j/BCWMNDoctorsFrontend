@@ -296,7 +296,6 @@ export default [
 
     // Independent Web App Routes
     route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-    route("testing-popover-demo", "./features/testing/popover/popover-demo.tsx"),
     route(
       "pay/appointments/:appointmentId",
       "./features/common/apptmgmt/pg/page.tsx",
