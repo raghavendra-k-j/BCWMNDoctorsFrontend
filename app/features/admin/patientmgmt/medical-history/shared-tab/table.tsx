@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function MhTable({ children }: { children: ReactNode }) {
     return (
         <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse">
+            <table className="min-w-full border-collapse border border-default bg-surface">
                 {children}
             </table>
         </div>
@@ -31,7 +31,7 @@ export function MhTbody({ children }: { children: ReactNode }) {
 //#region MhTh
 export function MhTh({ children }: { children: ReactNode }) {
     return (
-        <th className="border px-4 py-2 text-left">
+        <th className="border-b border-default text-left text-sm font-semibold text-default px-3 py-3">
             {children}
         </th>
     );
@@ -39,7 +39,7 @@ export function MhTh({ children }: { children: ReactNode }) {
 //#endregion
 
 //#region MhTr
-export function MhTr({ children, className = "border-b", key }: { children: ReactNode; className?: string; key?: string | number }) {
+export function MhTr({ children, className = "border-b border-default hover:bg-neutral-50", key }: { children: ReactNode; className?: string; key?: string | number }) {
     return (
         <tr key={key} className={className}>
             {children}
@@ -49,9 +49,9 @@ export function MhTr({ children, className = "border-b", key }: { children: Reac
 //#endregion
 
 //#region MhTd
-export function MhTd({ children }: { children: ReactNode }) {
+export function MhTd({ children, className, onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
     return (
-        <td className="border px-4 py-2">
+        <td className={`border-b border-default text-xs text-default px-2 py-2${className ? ` ${className}` : ""}`} onClick={onClick}>
             {children}
         </td>
     );

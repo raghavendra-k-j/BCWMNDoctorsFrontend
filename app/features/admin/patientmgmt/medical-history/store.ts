@@ -29,7 +29,7 @@ export class MedicalHistoryStore {
     }
 
     unmount() {
-        // Cleanup if needed
+        
     }
 }
 //#endregion

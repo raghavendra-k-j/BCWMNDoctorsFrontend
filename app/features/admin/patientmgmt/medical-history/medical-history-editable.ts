@@ -1,10 +1,10 @@
 import { Bool3 } from "@/core/utils/bool3";
-import { computed, makeObservable, observable } from "mobx";
+import { computed, makeObservable, observable, runInAction } from "mobx";
 import type { MedicalHistoryInputType, MedicalHistoryMaster } from "./domain/models/medical-history-master";
 import type { PatientMedicalHistory } from "./domain/models/patient-medical-history";
 
-
 export class MedicalHistoryEditable {
+    
     readonly medicalHistoryMasterId: string;
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
@@ -93,6 +93,35 @@ export class MedicalHistoryEditable {
             isRisk: isRisk,
             notes: notes,
             planOfManagement: planOfManagement
+        });
+    }
+
+
+    setSince(value: string): void {
+        runInAction(() => {
+            this.since = value;
+        });
+    }
+
+    setNotes(value: string): void {
+        runInAction(() => {
+            this.notes = value;
+        });
+    }
+
+    setPlanOfManagement(value: string): void {
+        runInAction(() => {
+            this.planOfManagement = value;
+        });
+    }
+
+    setSelectedOptions(value: string | string[]): void {
+        runInAction(() => {
+            if (this.inputType === "Multi Select") {
+                this.selectedOptions = Array.isArray(value) ? value : [value];
+            } else {
+                this.selectedOptions = Array.isArray(value) ? (value.length > 0 ? [value[0]] : []) : [value];
+            }
         });
     }
 }

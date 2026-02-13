@@ -1,9 +1,12 @@
+import { logger } from "@/core/utils/logger";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { useEffect, useMemo, useState } from "react";
-import { MedicalHistoryMenu, MedicalHistoryTab } from "./menu";
-import SharedMedicalHistoryView from "./shared-tab/view";
+import { CurrentMedicationsView } from "./current-medications/view";
 import { MedicalHistoryCategory } from "./domain/models/medical-history-master";
-import { MedicalHistoryContext, MedicalHistoryStore, useMedicalHistoryStore } from "./store";
+import { MedicalHistoryMenu, MedicalHistoryTab } from "./menu";
+import { OverviewTab } from "./overview/view";
+import SharedMedicalHistoryView from "./shared-tab/view";
+import { MedicalHistoryContext, MedicalHistoryStore } from "./store";
 
 
 //#region Main Component
@@ -27,9 +30,13 @@ export function MedicalHistoryView({ patientId, visitType }: { patientId: string
 function MedicalHistoryInner({ activeTab, onTabChange }: { activeTab: MedicalHistoryTab; onTabChange: (tab: MedicalHistoryTab) => void }) {
     return (
         <div>
-            <MedicalHistoryMenu activeTab={activeTab} onTabChange={onTabChange} />
-
-            {/* Standard tabs - use SharedMedicalHistoryView with category */}
+            <MedicalHistoryMenu
+                activeTab={activeTab}
+                onTabChange={onTabChange}
+                onSave={() => {
+                    logger.debug("Save clicked");
+                }}
+            />
             {activeTab === MedicalHistoryTab.SURGICAL_HISTORY && (
                 <SharedMedicalHistoryView category={MedicalHistoryCategory.SURGICAL_HISTORY} />
             )}
@@ -42,14 +49,8 @@ function MedicalHistoryInner({ activeTab, onTabChange }: { activeTab: MedicalHis
             {activeTab === MedicalHistoryTab.DRUG_ALLERGIES && (
                 <SharedMedicalHistoryView category={MedicalHistoryCategory.DRUG_ALLERGIES} />
             )}
-
-            {/* Custom tabs - use separate view components */}
-            {activeTab === MedicalHistoryTab.OVERVIEW && (
-                <div className="p-4">Overview Content (Custom Tab)</div>
-            )}
-            {activeTab === MedicalHistoryTab.CURRENT_MEDICATIONS && (
-                <div className="p-4">Current Medications Content (Custom Tab)</div>
-            )}
+            {activeTab === MedicalHistoryTab.OVERVIEW && <OverviewTab />}
+            {activeTab === MedicalHistoryTab.CURRENT_MEDICATIONS && <CurrentMedicationsView />}
         </div>
     );
 }

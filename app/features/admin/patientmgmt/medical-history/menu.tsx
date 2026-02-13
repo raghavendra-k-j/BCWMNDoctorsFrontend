@@ -1,3 +1,4 @@
+import { RecordButton } from "@/features/transcribe/record-button";
 import { cn } from "@/ui/utils/cn";
 
 export enum MedicalHistoryTab {
@@ -20,27 +21,43 @@ const TABS: { id: MedicalHistoryTab; label: string }[] = [
 
 export function MedicalHistoryMenu({
     activeTab,
-    onTabChange
+    onTabChange,
+    onSave,
 }: {
     activeTab: MedicalHistoryTab;
     onTabChange: (tab: MedicalHistoryTab) => void;
+    onSave: () => void;
 }) {
     return (
-        <div className="flex border-b border-gray-200">
-            {TABS.map((tab) => (
+        <div className="flex items-center justify-between border-b border-gray-200">
+            <div className="flex gap-2">
+                {TABS.map((tab) => (
+                    <button
+                        key={tab.id}
+                        onClick={() => onTabChange(tab.id)}
+                        className={cn(
+                            "px-3 py-1 text-xs font-medium rounded-full transition-all cursor-pointer",
+                            activeTab === tab.id
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-gray-600 hover:bg-gray-100"
+                        )}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+            <div className="flex gap-2">
+                <RecordButton
+                    prompt="Record medical history notes"
+                    onResult={(result) => console.log(result.data)}
+                />
                 <button
-                    key={tab.id}
-                    onClick={() => onTabChange(tab.id)}
-                    className={cn(
-                        "px-4 py-2 text-sm font-medium border-b-2 border-transparent transition-all",
-                        activeTab === tab.id
-                            ? "border-primary text-primary"
-                            : "border-transparent text-gray-600 hover:text-gray-900"
-                    )}
+                    onClick={() => onSave()}
+                    className="px-3 py-1 text-xs font-medium rounded-full transition-all cursor-pointer bg-primary text-white hover:bg-primary/90"
                 >
-                    {tab.label}
+                    Save
                 </button>
-            ))}
+            </div>
         </div>
     );
 }

@@ -1,10 +1,10 @@
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
-import { Checkbox, Select, TextArea, TextInput } from ".";
+import { MedicalHistoryCategory } from "../domain/models/medical-history-master";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import { useMedicalHistoryStore } from "../store";
+import { Checkbox, Select, TextArea, TextInput } from "./components";
 import { SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedicalHistoryStore } from "./store";
-import { MedicalHistoryCategory } from "../domain/models/medical-history-master";
 import { MhTable, MhTbody, MhTd, MhTh, MhThead, MhTr } from "./table";
 
 
@@ -30,17 +30,6 @@ export default function SharedMedicalHistoryView({ category }: { category: Medic
 //#endregion
 
 
-function OptionsCell({ inputType, options }: { inputType: string; options: string[] }) {
-    return (
-        <Select
-            options={options}
-            value={inputType === "Multi Select" ? [] : ""}
-            onChange={() => { }}
-            placeholder={inputType === "Multi Select" ? "Select options" : "Select option"}
-            multiple={inputType === "Multi Select"} />
-    );
-}
-
 function SharedMedicalHistoryTableHeader() {
     return (
         <MhThead>
@@ -58,61 +47,92 @@ function SharedMedicalHistoryTableHeader() {
 
 function SharedMedicalHistoryTableRow({ item }: { item: MedicalHistoryEditable }) {
     return (
-        <MhTr key={item.medicalHistoryMasterId}>
-            <MhTd>
-                <TextInput
-                    value=""
-                    onChange={() => { }}
-                    placeholder="Enter condition" />
-            </MhTd>
-            <MhTd>
-                <OptionsCell
-                    inputType={item.inputType}
-                    options={item.options}
-                />
-            </MhTd>
-            <MhTd>
-                <TextInput
-                    value=""
-                    onChange={() => { }}
-                    placeholder="Since" />
-            </MhTd>
-            <MhTd>
-                <TextArea
-                    value=""
-                    onChange={() => { }}
-                    placeholder="Notes"
-                    rows={2} />
-            </MhTd>
-            <MhTd>
-                <Observer>
-                    {() => (<Checkbox
-                        checked={item.isRisk.isTrue}
-                        onChange={() => item.toggleRisk()}
-                    />)}
-                </Observer>
-            </MhTd>
-            <MhTd>
-                <TextArea
-                    value=""
-                    onChange={() => { }}
-                    placeholder="Plan of management"
-                    rows={2} />
-            </MhTd>
-        </MhTr>
+        <Observer>
+            {() => (
+                <MhTr key={item.medicalHistoryMasterId} className={item.isSelected ? "bg-yellow-50/80" : ""}>
+                    <MhTd>
+                        {item.name}
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => {
+                                const isMultiSelect = item.inputType === "Multi Select";
+                                return (
+                                    <Select
+                                        options={item.options}
+                                        value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
+                                        onChange={(value) => item.setSelectedOptions(value)}
+                                        placeholder={isMultiSelect ? "Select options" : "Select option"}
+                                        multiple={isMultiSelect}
+                                    />
+                                );
+                            }}
+                        </Observer>
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => (<TextInput
+                                value={item.since}
+                                onChange={(value) => item.setSince(value)}
+                                placeholder="Since"
+                                disabled={!item.isSelected}
+                            />)}
+                        </Observer>
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => (<TextArea
+                                value={item.notes}
+                                onChange={(value) => item.setNotes(value)}
+                                placeholder="Notes"
+                                minRows={1}
+                                disabled={!item.isSelected}
+                            />)}
+                        </Observer>
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => (
+                                <div className="flex items-center justify-center h-full w-full">
+                                    <Checkbox
+                                        checked={item.isRisk.isTrue}
+                                        onChange={() => item.toggleRisk()}
+                                        disabled={!item.isSelected}
+                                    />
+                                </div>
+                            )}
+                        </Observer>
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => (<TextArea
+                                value={item.planOfManagement}
+                                onChange={(value) => item.setPlanOfManagement(value)}
+                                placeholder="Plan of management"
+                                minRows={1}
+                                disabled={!item.isSelected}
+                            />)}
+                        </Observer>
+                    </MhTd>
+                </MhTr>
+            )}
+        </Observer>
     );
 }
+
 
 function SharedMedicalHistoryTable() {
     const store = useSharedMedicalHistoryStore();
     return (
         <MhTable>
             <SharedMedicalHistoryTableHeader />
-            <MhTbody>
-                {store.initDataState.isLoaded && store.editableData.map((item) => (
-                    <SharedMedicalHistoryTableRow key={item.medicalHistoryMasterId} item={item} />
-                ))}
-            </MhTbody>
+            <Observer>
+                {() => (<MhTbody>
+                    {store.initDataState.isLoaded && store.editableData.map((item) => (
+                        <SharedMedicalHistoryTableRow key={item.medicalHistoryMasterId} item={item} />
+                    ))}
+                </MhTbody>)}
+            </Observer>
         </MhTable>
     );
 }
