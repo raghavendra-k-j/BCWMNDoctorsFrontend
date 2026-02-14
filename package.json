@@ -68,6 +68,7 @@
     "isbot": "^5.1.31",
     "js-cookie": "^3.0.5",
     "libphonenumber-js": "^1.12.26",
+    "localforage": "^1.10.0",
     "loglevel": "^1.9.2",
     "lucide-react": "^0.544.0",
     "mobx": "^6.15.0",

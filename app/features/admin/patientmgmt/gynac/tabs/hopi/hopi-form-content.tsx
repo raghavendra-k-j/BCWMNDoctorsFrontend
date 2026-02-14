@@ -43,7 +43,7 @@ export function HOPiFormContent() {
     // Transcription logic moved to useGynacTranscription hook logic
 
     useEffect(() => {
-        const apptDetails = store.activeMeetingStore.optApptDetails;
+        const apptDetails = store.visitApptStore.optApptDetails;
         logger.debug("HOPiFormContent", apptDetails);
         if (apptDetails) {
             store.formStore.consultationMode.set(apptDetails.consultationMode.value);
@@ -100,7 +100,7 @@ export function HOPiFormContent() {
                                     options={ConsultationMode.getValues()}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => ConsultationMode.getLabel(value)}
-                                    disabled={!!store.activeMeetingStore.optApptDetails}
+                                    disabled={!!store.visitApptStore.optApptDetails}
                                 />
                             )}
                         </Observer>

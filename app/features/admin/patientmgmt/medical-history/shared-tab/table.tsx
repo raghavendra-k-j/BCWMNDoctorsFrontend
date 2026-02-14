@@ -1,3 +1,4 @@
+import { cn } from "@/ui/utils/cn";
 import type { ReactNode } from "react";
 
 //#region MhTable
@@ -29,9 +30,9 @@ export function MhTbody({ children }: { children: ReactNode }) {
 //#endregion
 
 //#region MhTh
-export function MhTh({ children }: { children: ReactNode }) {
+export function MhTh({ children, className }: { children: ReactNode, className?: string }) {
     return (
-        <th className="border-b border-default text-left text-sm font-semibold text-default px-3 py-3">
+        <th className={cn("border-b border-default text-left text-sm font-semibold text-default px-3 py-3", className)}>
             {children}
         </th>
     );
@@ -39,9 +40,9 @@ export function MhTh({ children }: { children: ReactNode }) {
 //#endregion
 
 //#region MhTr
-export function MhTr({ children, className = "border-b border-default hover:bg-neutral-50", key }: { children: ReactNode; className?: string; key?: string | number }) {
+export function MhTr({ children, className }: { children: ReactNode; className?: string }) {
     return (
-        <tr key={key} className={className}>
+        <tr className={cn("border-b border-default", className)}>
             {children}
         </tr>
     );
@@ -51,7 +52,7 @@ export function MhTr({ children, className = "border-b border-default hover:bg-n
 //#region MhTd
 export function MhTd({ children, className, onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
     return (
-        <td className={`border-b border-default text-xs text-default px-2 py-2${className ? ` ${className}` : ""}`} onClick={onClick}>
+        <td className={cn("border-b border-default text-xs text-default px-2 py-2", className)} onClick={onClick}>
             {children}
         </td>
     );

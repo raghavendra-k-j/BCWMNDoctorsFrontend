@@ -25,6 +25,13 @@ export class VisitInternalCategory {
         if (!category) throw new Error(`Invalid VisitInternalCategory value: ${value}`);
         return category;
     }
+
+    static requireFromMedicalHistoryInternalValue(value: string): VisitInternalCategory {
+        const category = Object.values(VisitInternalCategory).find(s => s instanceof VisitInternalCategory && s.medicalHistoryInternalValue === value) as VisitInternalCategory | undefined;
+        if (!category) throw new Error(`Invalid VisitInternalCategory medicalHistoryInternalValue: ${value}`);
+        return category;
+    }
+
 }
 
 export const VisitInternalCategorySchema = z.string().transform((v) => VisitInternalCategory.requireFromValue(v));

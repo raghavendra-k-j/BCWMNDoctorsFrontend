@@ -1,10 +1,11 @@
 import { Bool3 } from "@/core/utils/bool3";
+import type { MedicalHistoryCategory, MedicalHistoryInputType, MedicalHistoryMaster } from "@/domain/medical-history/models/medical-history-master";
+import type { PatientMedicalHistory } from "@/domain/medical-history/models/patient-medical-history";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import type { MedicalHistoryInputType, MedicalHistoryMaster } from "./domain/models/medical-history-master";
-import type { PatientMedicalHistory } from "./domain/models/patient-medical-history";
 
 export class MedicalHistoryEditable {
-    
+
+    readonly patientMedicalHistoryId: string | null;
     readonly medicalHistoryMasterId: string;
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
@@ -14,8 +15,10 @@ export class MedicalHistoryEditable {
     isRisk: Bool3;
     notes: string;
     planOfManagement: string;
+    readonly isNoDataItem: boolean;
 
     constructor({
+        patientMedicalHistoryId,
         medicalHistoryMasterId,
         name,
         inputType,
@@ -24,8 +27,10 @@ export class MedicalHistoryEditable {
         since,
         isRisk,
         notes,
-        planOfManagement
+        planOfManagement,
+        isNoDataItem
     }: {
+        patientMedicalHistoryId: string | null;
         medicalHistoryMasterId: string;
         name: string;
         inputType: MedicalHistoryInputType;
@@ -35,7 +40,9 @@ export class MedicalHistoryEditable {
         isRisk: boolean;
         notes: string;
         planOfManagement: string;
+        isNoDataItem: boolean;
     }) {
+        this.patientMedicalHistoryId = patientMedicalHistoryId;
         this.medicalHistoryMasterId = medicalHistoryMasterId;
         this.name = name;
         this.inputType = inputType;
@@ -45,6 +52,7 @@ export class MedicalHistoryEditable {
         this.isRisk = Bool3.fromBoolean(isRisk);
         this.notes = notes;
         this.planOfManagement = planOfManagement;
+        this.isNoDataItem = isNoDataItem;
         makeObservable(this, {
             name: observable.ref,
             selectedOptions: observable.shallow,
@@ -57,11 +65,11 @@ export class MedicalHistoryEditable {
     }
 
     get isSelected() {
-        if(this.selectedOptions.length === 0) {
+        if (this.selectedOptions.length === 0) {
             return false;
         }
-        if(this.selectedOptions.length === 1) {
-           return this.selectedOptions[0].toLowerCase() !== "no";
+        if (this.selectedOptions.length === 1) {
+            return this.selectedOptions[0].toLowerCase() !== "no";
         }
         return true;
     }
@@ -70,20 +78,22 @@ export class MedicalHistoryEditable {
         this.isRisk = this.isRisk.toggle();
     }
 
-    static fromMasterAndPatient(master: MedicalHistoryMaster, patient: PatientMedicalHistory | null | undefined) {
+    static fromMasterAndPatient(master: MedicalHistoryMaster, patient: PatientMedicalHistory | null | undefined, category: MedicalHistoryCategory) {
         let selectedOptions: string[] = [];
         let since: string = "";
         let isRisk: boolean = false;
         let notes: string = "";
         let planOfManagement: string = "";
-        if(patient) {
-            selectedOptions = patient.meddSelectedOptions;
+        if (patient) {
+            selectedOptions = patient.meddSelectedOption;
             since = patient.meddSince ?? "";
             isRisk = patient.meddIsRisk ?? false;
             notes = patient.meddNotes ?? "";
             planOfManagement = patient.meddPlanOfManagement ?? "";
         }
+        const isNoDataItem = master.name === category.noDataName;
         return new MedicalHistoryEditable({
+            patientMedicalHistoryId: patient?.medicalHistoryDataId ?? null,
             medicalHistoryMasterId: master.medicalHistoryMasterId,
             name: master.name,
             inputType: master.inputType,
@@ -92,7 +102,8 @@ export class MedicalHistoryEditable {
             since: since,
             isRisk: isRisk,
             notes: notes,
-            planOfManagement: planOfManagement
+            planOfManagement: planOfManagement,
+            isNoDataItem: isNoDataItem
         });
     }
 
@@ -127,19 +138,27 @@ export class MedicalHistoryEditable {
 }
 
 
-export function prepareEditableData(masterData: MedicalHistoryMaster[], patientData: PatientMedicalHistory[]): MedicalHistoryEditable[] {
+export function prepareEditableData(masterData: MedicalHistoryMaster[], patientData: PatientMedicalHistory[], category: MedicalHistoryCategory): MedicalHistoryEditable[] {
     const editableDataArray: MedicalHistoryEditable[] = [];
     const patientMap = new Map<string, PatientMedicalHistory>();
-    for(const patientItem of patientData) {
+    for (const patientItem of patientData) {
         patientMap.set(patientItem.medicalHistoryMasterId, patientItem);
     }
-    for(const master of masterData) {
+    for (const master of masterData) {
         const patientItem = patientMap.get(master.medicalHistoryMasterId);
-        if(patientData == undefined && !master.isActive) {
+        if (patientData == undefined && !master.isActive) {
             continue;
         }
-        const editableData = MedicalHistoryEditable.fromMasterAndPatient(master, patientItem);
+        const editableData = MedicalHistoryEditable.fromMasterAndPatient(master, patientItem, category);
         editableDataArray.push(editableData);
     }
     return editableDataArray;
+}
+
+export function findNoDataItem(editableDataArray: MedicalHistoryEditable[]): MedicalHistoryEditable | null {
+    const nonEditableItem = editableDataArray.find((item) => item.isNoDataItem);
+    if (nonEditableItem) {
+        return nonEditableItem;
+    }
+    return null;
 }

@@ -4,8 +4,11 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { MedicalHistoryCategory, MedicalHistoryMasterSchema, type MedicalHistoryMaster } from "../models/medical-history-master";
-import { PatientMedicalHistorySchema, type PatientMedicalHistory } from "../models/patient-medical-history";
+import { filterNoDataItems, findNoDataItem, isNoDataItem, MedicalHistoryCategory, MedicalHistoryMasterSchema, type MedicalHistoryMaster } from "../models/medical-history-master";
+import { PatientMedicalHistorySchema, type PatientMedicalHistory, type PatientMedicalHistorySaveReq } from "../models/patient-medical-history";
+
+// Re-export utility functions for consumer convenience
+export { filterNoDataItems, findNoDataItem, isNoDataItem };
 
 // Endpoints
 export const medicalHistoryMasterEndpoint = (category: string) => `dev/api/patient/medicalhistorymaster/${category}`;
@@ -49,11 +52,7 @@ export async function getPatientMedicalHistory({
 
 
 // Creates a new patient's medical history
-export async function createPatientMedicalHistory({
-    req,
-}: {
-    req: PatientMedicalHistory[]
-}): Promise<ResEither<AppError, PatientMedicalHistory[]>> {
+export async function createPatientMedicalHistory(req: PatientMedicalHistorySaveReq[]): Promise<ResEither<AppError, PatientMedicalHistory[]>> {
     try {
         const response = await api.client.post(createPatientMedicalHistoryEndpoint(), req);
         return ResEither.data(PatientMedicalHistorySchema.array().parse(response.data));
@@ -75,7 +74,7 @@ export async function updatePatientMedicalHistory({
     patientId: string;
     visitCategory: VisitInternalCategory;
     medicalHistoryCategory: MedicalHistoryCategory;
-    req: PatientMedicalHistory[]
+    req: PatientMedicalHistorySaveReq[]
 }): Promise<ResEither<AppError, PatientMedicalHistory[]>> {
     try {
         const response = await api.client.post(updatePatientMedicalHistoryEndpoint(visitCategory, medicalHistoryCategory, patientId), req);
@@ -83,7 +82,7 @@ export async function updatePatientMedicalHistory({
     }
     catch (e) {
         logger.error("Update Patient Medical History", e);
-        const apiError = parseApiError(e);  
+        const apiError = parseApiError(e);
         return ResEither.error(apiError);
     }
 }

@@ -20,7 +20,6 @@ import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/
 
 import "../details/styles.css";
 
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
@@ -203,12 +202,9 @@ function AddEditTabs({
         </SquareTabContent>
 
         <SquareTabContent value="medical-history" className="mt-0">
-          <div className="h-[calc(100vh-180px)] overflow-hidden border-t border-strong">
-            <MedicalHistoryView
-              patientId={store.currentPatientId}
-              visitType={VisitInternalCategory.GYNAE}
-            />
-          </div>
+          <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
+            <MedicalHistoryView dataStore={store.medicalHistoryStore} />
+          </form>
         </SquareTabContent>
 
         <SquareTabContent value="examination" className="mt-0">

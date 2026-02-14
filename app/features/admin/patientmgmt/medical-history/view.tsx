@@ -1,56 +1,57 @@
-import { logger } from "@/core/utils/logger";
-import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import { useEffect, useMemo, useState } from "react";
-import { CurrentMedicationsView } from "./current-medications/view";
-import { MedicalHistoryCategory } from "./domain/models/medical-history-master";
-import { MedicalHistoryMenu, MedicalHistoryTab } from "./menu";
+import { useState } from "react";
+import type { NavTabItemConfig } from "./components";
+import { CurrentMedicationsView } from "./current-medications";
+import type { MedicalHistoryDataStore } from "./data-provider";
+import { getTabConfig, MedicalHistorySidebar, MedicalHistoryTab } from "./menu";
 import { OverviewTab } from "./overview/view";
-import SharedMedicalHistoryView from "./shared-tab/view";
-import { MedicalHistoryContext, MedicalHistoryStore } from "./store";
+import { SharedMedicalHistoryView } from "./shared-tab/view";
 
-
-//#region Main Component
-export function MedicalHistoryView({ patientId, visitType }: { patientId: string, visitType: VisitInternalCategory }) {
-    const store = useMemo(() => new MedicalHistoryStore({ patientId, visitType }), [patientId, visitType]);
-    const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.OVERVIEW);
-
-    useEffect(() => {
-        store.mount();
-        return () => store.unmount();
-    }, [store]);
-
+export function MedicalHistoryView({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
+    const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_HISTORY);
     return (
-        <MedicalHistoryContext.Provider value={store}>
-            <MedicalHistoryInner activeTab={activeTab} onTabChange={setActiveTab} />
-        </MedicalHistoryContext.Provider>
-    );
-}
-//#endregion
-
-function MedicalHistoryInner({ activeTab, onTabChange }: { activeTab: MedicalHistoryTab; onTabChange: (tab: MedicalHistoryTab) => void }) {
-    return (
-        <div>
-            <MedicalHistoryMenu
-                activeTab={activeTab}
-                onTabChange={onTabChange}
-                onSave={() => {
-                    logger.debug("Save clicked");
-                }}
-            />
-            {activeTab === MedicalHistoryTab.SURGICAL_HISTORY && (
-                <SharedMedicalHistoryView category={MedicalHistoryCategory.SURGICAL_HISTORY} />
-            )}
-            {activeTab === MedicalHistoryTab.FAMILY_HISTORY && (
-                <SharedMedicalHistoryView category={MedicalHistoryCategory.FAMILY_HISTORY} />
-            )}
-            {activeTab === MedicalHistoryTab.PERSONAL_HISTORY && (
-                <SharedMedicalHistoryView category={MedicalHistoryCategory.PERSONAL_HISTORY} />
-            )}
-            {activeTab === MedicalHistoryTab.DRUG_ALLERGIES && (
-                <SharedMedicalHistoryView category={MedicalHistoryCategory.DRUG_ALLERGIES} />
-            )}
-            {activeTab === MedicalHistoryTab.OVERVIEW && <OverviewTab />}
-            {activeTab === MedicalHistoryTab.CURRENT_MEDICATIONS && <CurrentMedicationsView />}
+        <div className="flex flex-row h-full overflow-y-hidden">
+            <MedicalHistorySidebar activeTab={activeTab} onTabChange={setActiveTab} />
+            <MedicalHistoryTabContent activeTab={activeTab} dataStore={dataStore} />
         </div>
     );
+}
+
+function MedicalHistoryTabContent({ activeTab, dataStore }: { activeTab: MedicalHistoryTab; dataStore: MedicalHistoryDataStore; }) {
+    const tabConfig = getTabConfig(activeTab);
+    switch (activeTab) {
+        case MedicalHistoryTab.OVERVIEW:
+            return (<OverviewTab />);
+        case MedicalHistoryTab.PAST_HISTORY:
+            return (<SharedMedicalHistoryView
+                store={dataStore.pastMedicalHistoryStore}
+                tabConfig={tabConfig!}
+            />);
+        case MedicalHistoryTab.SURGICAL_HISTORY:
+            return (<SharedMedicalHistoryView
+                store={dataStore.surgicalHistoryStore}
+                tabConfig={tabConfig!}
+            />);
+        case MedicalHistoryTab.FAMILY_HISTORY:
+            return (<SharedMedicalHistoryView
+                store={dataStore.familyHistoryStore}
+                tabConfig={tabConfig!}
+            />);
+        case MedicalHistoryTab.PERSONAL_HISTORY:
+            return (<SharedMedicalHistoryView
+                store={dataStore.personalHistoryStore}
+                tabConfig={tabConfig!}
+            />);
+        case MedicalHistoryTab.CURRENT_MEDICATIONS:
+            return (<CurrentMedicationsView
+                dataStore={dataStore}
+                tabConfig={tabConfig!}
+            />);
+        case MedicalHistoryTab.DRUG_ALLERGIES:
+            return (<SharedMedicalHistoryView
+                store={dataStore.drugAllergiesStore}
+                tabConfig={tabConfig!}
+            />);
+        default:
+            return null;
+    }
 }

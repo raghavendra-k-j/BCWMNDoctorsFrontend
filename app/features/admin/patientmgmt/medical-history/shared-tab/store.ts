@@ -1,12 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import type { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
+import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
+import type { TranscribeResult } from "@/features/transcribe";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { MedicalHistoryCategory } from "../domain/models/medical-history-master";
-import { getMedicalHistoryMasterByCategory, getPatientMedicalHistory } from "../domain/services/medical-history-service";
-import { prepareEditableData, type MedicalHistoryEditable } from "../medical-history-editable";
-import type { MedicalHistoryStore } from "../store";
+import type { MedicalHistoryDataProvider } from "../data-provider";
+import { findNoDataItem, MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
+import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
+import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";
 
 //#region Context and Hooks
 export const SharedMedicalHistoryContext = createContext<SharedMedicalHistoryStore | null>(null);
@@ -19,31 +22,109 @@ export function useSharedMedicalHistoryStore() {
 }
 //#endregion
 
+
+
 //#region Store
 export class SharedMedicalHistoryStore {
 
-    medicalHistoryStore: MedicalHistoryStore;
-    category: MedicalHistoryCategory;
-    initDataState: DataState<void> = DataState.init();
-    editableData: MedicalHistoryEditable[] = [];
+    readonly category: MedicalHistoryCategory;
+    readonly columnConfig: ColumnConfig;
+    private readonly _editableData: MedicalHistoryEditable[] = [];
+    private _noDataItem: MedicalHistoryEditable | null = null;
+    private _noDataAnswer: "Yes" | "No" | null = null;
 
-    constructor({ medicalHistoryStore, category }: { medicalHistoryStore: MedicalHistoryStore; category: MedicalHistoryCategory }) {
-        this.medicalHistoryStore = medicalHistoryStore;
+    initDataState: DataState<void> = DataState.init();
+    private _dataProvider: MedicalHistoryDataProvider | null = null;
+
+    constructor({
+        category,
+    }: {
+        category: MedicalHistoryCategory;
+    }) {
         this.category = category;
-        makeObservable(this, {
+        this.columnConfig = getColumnConfigForCategory(category);
+        makeObservable<SharedMedicalHistoryStore, "_editableData" | "_noDataItem" | "_noDataAnswer">(this, {
             initDataState: observable.ref,
-            editableData: observable.ref,
+            _editableData: observable.ref,
+            _noDataItem: observable.ref,
+            _noDataAnswer: observable.ref,
+            editableData: computed,
+            showTable: computed,
+            setEditableData: action,
+            setNoDataAnswer: action,
         });
     }
 
-    mount() {
-        if (this.initDataState.isInit) {
-            this.loadInitData();
+    setDataProvider(dataProvider: MedicalHistoryDataProvider) {
+        this._dataProvider = dataProvider;
+        this.loadInitData();
+    }
+
+    get isDataProviderReady() {
+        return this._dataProvider != null;
+    }
+
+    get dataProvider() {
+        if (!this._dataProvider) {
+            throw new Error("Data provider not set");
+        }
+        return this._dataProvider;
+    }
+
+    get editableData() {
+        return this._editableData;
+    }
+
+    get optNoDataItem(): MedicalHistoryEditable | null {
+        return this._noDataItem;
+    }
+
+    get noDataItem(): MedicalHistoryEditable {
+        if (!this._noDataItem) {
+            throw new Error("No data item not set");
+        }
+        return this._noDataItem;
+    }
+
+    get noDataAnswer(): "Yes" | "No" | null {
+        return this._noDataAnswer;
+    }
+
+    get showTable(): boolean {
+        return this._noDataAnswer === "Yes";
+    }
+
+    setNoDataAnswer(answer: "Yes" | "No") {
+        this._noDataAnswer = answer;
+        if (this._noDataItem) {
+            this._noDataItem.setSelectedOptions([answer]);
         }
     }
 
-    unmount() {
-        // Cleanup if needed
+    getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {
+        const reqArray: PatientMedicalHistorySaveReq[] = [];
+        this._editableData.forEach((item) => {
+            reqArray.push({
+                medicalHistoryDataId: item.patientMedicalHistoryId,
+                patientId: patientId,
+                visitType: visitType,
+                visitId: visitId,
+                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                category: this.category.internalValue,
+                name: item.name,
+                meddSelectedOption: item.selectedOptions.join(","),
+                meddSince: item.since,
+                meddIsRisk: item.isRisk.isTrue,
+                meddNotes: item.notes,
+                meddPlanOfManagement: item.planOfManagement
+            });
+        });
+        return reqArray;
+    }
+
+    setEditableData(value: MedicalHistoryEditable[]) {
+        this._editableData.splice(0, this._editableData.length);
+        this._editableData.push(...value);
     }
 
     async loadInitData() {
@@ -51,15 +132,18 @@ export class SharedMedicalHistoryStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const masterData = (await getMedicalHistoryMasterByCategory(this.category)).getOrThrow();
-            const patientData = (await getPatientMedicalHistory({
-                patientId: this.medicalHistoryStore.patientId,
-                visitCategory: this.medicalHistoryStore.visitType,
-                medicalHistoryCategory: this.category,
-            })).getOrThrow();
+            const masterDataResult = (await this.dataProvider.loadMasterData()).getOrThrow();
+            const patientDataResult = (await this.dataProvider.loadPatientData()).getOrThrow();
             runInAction(() => {
-                const editableData = prepareEditableData(masterData, patientData);
-                this.editableData = editableData;
+                const editableData = prepareEditableData(masterDataResult, patientDataResult, this.category);
+                const nonEditableItem = findNoDataItem(editableData);
+                this.setEditableData(editableData);
+                this._noDataItem = nonEditableItem;
+                // Initialize noDataAnswer from prior patient data
+                if (nonEditableItem && nonEditableItem.selectedOptions.length > 0) {
+                    const selected = nonEditableItem.selectedOptions[0];
+                    this._noDataAnswer = selected === "Yes" || selected === "No" ? selected : null;
+                }
                 this.initDataState = DataState.data(undefined);
             });
         }
@@ -70,6 +154,15 @@ export class SharedMedicalHistoryStore {
                 this.initDataState = DataState.error(appError);
             });
         }
+    }
+
+
+    getTranscriptionPrompt() {
+        return buildTranscriptionPrompt(this._editableData, this.columnConfig);
+    }
+
+    handleTranscriptionResult(data: TranscribeResult) {
+        handleTranscriptionResult(data, this._editableData, this.columnConfig);
     }
 }
 //#endregion

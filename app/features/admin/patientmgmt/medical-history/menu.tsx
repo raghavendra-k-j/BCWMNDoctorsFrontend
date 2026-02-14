@@ -1,8 +1,16 @@
-import { RecordButton } from "@/features/transcribe/record-button";
-import { cn } from "@/ui/utils/cn";
+import {
+    Coffee,
+    History,
+    Pill,
+    Scissors,
+    TriangleAlert,
+    Users
+} from "lucide-react";
+import { NavTabItem, type NavTabItemConfig } from "./components";
 
 export enum MedicalHistoryTab {
     OVERVIEW = "overview",
+    PAST_HISTORY = "past-history",
     SURGICAL_HISTORY = "surgical-history",
     FAMILY_HISTORY = "family-history",
     PERSONAL_HISTORY = "personal-history",
@@ -10,54 +18,38 @@ export enum MedicalHistoryTab {
     DRUG_ALLERGIES = "drug-allergies",
 }
 
-const TABS: { id: MedicalHistoryTab; label: string }[] = [
-    { id: MedicalHistoryTab.OVERVIEW, label: "Overview" },
-    { id: MedicalHistoryTab.SURGICAL_HISTORY, label: "Surgical History" },
-    { id: MedicalHistoryTab.FAMILY_HISTORY, label: "Family History" },
-    { id: MedicalHistoryTab.PERSONAL_HISTORY, label: "Personal History" },
-    { id: MedicalHistoryTab.CURRENT_MEDICATIONS, label: "Current Medications" },
-    { id: MedicalHistoryTab.DRUG_ALLERGIES, label: "Drug Allergies" },
+export const TABS: NavTabItemConfig<MedicalHistoryTab>[] = [
+    { id: MedicalHistoryTab.PAST_HISTORY, label: "Past History", icon: History, iconFg: "text-red-600" },
+    { id: MedicalHistoryTab.SURGICAL_HISTORY, label: "Surgical History", icon: Scissors, iconFg: "text-purple-600" },
+    { id: MedicalHistoryTab.FAMILY_HISTORY, label: "Family History", icon: Users, iconFg: "text-green-600" },
+    { id: MedicalHistoryTab.PERSONAL_HISTORY, label: "Personal History", icon: Coffee, iconFg: "text-orange-600" },
+    { id: MedicalHistoryTab.CURRENT_MEDICATIONS, label: "Current Medications", icon: Pill, iconFg: "text-teal-600" },
+    { id: MedicalHistoryTab.DRUG_ALLERGIES, label: "Drug Allergies", icon: TriangleAlert, iconFg: "text-yellow-600" },
 ];
 
-export function MedicalHistoryMenu({
+export function getTabConfig(tab: MedicalHistoryTab): NavTabItemConfig<MedicalHistoryTab> | undefined {
+    return TABS.find(t => t.id === tab);
+}
+
+//#region Sidebar
+export function MedicalHistorySidebar({
     activeTab,
     onTabChange,
-    onSave,
 }: {
     activeTab: MedicalHistoryTab;
     onTabChange: (tab: MedicalHistoryTab) => void;
-    onSave: () => void;
 }) {
     return (
-        <div className="flex items-center justify-between border-b border-gray-200">
-            <div className="flex gap-2">
-                {TABS.map((tab) => (
-                    <button
-                        key={tab.id}
-                        onClick={() => onTabChange(tab.id)}
-                        className={cn(
-                            "px-3 py-1 text-xs font-medium rounded-full transition-all cursor-pointer",
-                            activeTab === tab.id
-                                ? "bg-primary text-white"
-                                : "bg-transparent text-gray-600 hover:bg-gray-100"
-                        )}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
-            <div className="flex gap-2">
-                <RecordButton
-                    prompt="Record medical history notes"
-                    onResult={(result) => console.log(result.data)}
+        <div className="flex flex-col border-r border-default min-w-[200px] bg-surface">
+            {TABS.map((tab) => (
+                <NavTabItem
+                    key={tab.id}
+                    tab={tab}
+                    isActive={activeTab === tab.id}
+                    onClick={() => onTabChange(tab.id)}
                 />
-                <button
-                    onClick={() => onSave()}
-                    className="px-3 py-1 text-xs font-medium rounded-full transition-all cursor-pointer bg-primary text-white hover:bg-primary/90"
-                >
-                    Save
-                </button>
-            </div>
+            ))}
         </div>
     );
 }
+//#endregion

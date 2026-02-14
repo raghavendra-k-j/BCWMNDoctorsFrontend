@@ -3,9 +3,10 @@ import { z } from "zod";
 import { MedicalHistoryCategory, MedicalHistoryOptionsSchema } from "./medical-history-master";
 
 export const PatientMedicalHistorySaveReqSchema = z.object({
-    medicalHistoryDataId: z.coerce.string(),
+    medicalHistoryDataId: z.coerce.string().nullable(),
     patientId: z.string(),
     visitType: z.string(),
+    visitId: z.coerce.string(),
     medicalHistoryMasterId: z.coerce.string(),
     category: z.string(),
     name: z.string(),
@@ -13,8 +14,7 @@ export const PatientMedicalHistorySaveReqSchema = z.object({
     meddSince: z.string(),
     meddIsRisk: z.boolean(),
     meddNotes: z.string(),
-    meddPlanOfManagement: z.string(),
-    meddComments: z.string()
+    meddPlanOfManagement: z.string()
 });
 
 export type PatientMedicalHistorySaveReq = z.infer<typeof PatientMedicalHistorySaveReqSchema>;
@@ -22,11 +22,11 @@ export type PatientMedicalHistorySaveReq = z.infer<typeof PatientMedicalHistoryS
 export const PatientMedicalHistorySchema = z.object({
     medicalHistoryDataId: z.coerce.string(),
     patientId: z.string(),
-    visitType: z.string().transform((val) => VisitInternalCategory.requireFromValue(val)),
+    visitType: z.string().transform((val) => VisitInternalCategory.requireFromMedicalHistoryInternalValue(val)),
     medicalHistoryMasterId: z.coerce.string(),
     category: z.string().transform((val) => MedicalHistoryCategory.requireFromValue(val)),
     name: z.string(),
-    meddSelectedOptions: MedicalHistoryOptionsSchema,
+    meddSelectedOption: MedicalHistoryOptionsSchema,
     meddSince: z.string().nullable(),
     meddIsRisk: z.boolean().nullable(),
     meddNotes: z.string().nullable(),
