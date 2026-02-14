@@ -77,10 +77,11 @@ export class GynacService {
 
     static async getVisitHistory(
         patientId: string,
+        visitType: string,
         filters: VisitHistoryFilterReq
     ): Promise<ResEither<AppError, PaginatedVisitHistoryResponse>> {
         try {
-            const url = getVisitHistoryEndpoint(patientId);
+            const url = getVisitHistoryEndpoint(patientId, visitType);
             const response = await api.client.post(url, filters);
             // const response = await api.client.get(url, { params: filters });
             // Validate and parse the response
