@@ -456,7 +456,16 @@ export class GynacFormStore {
             cervicalScreeningType: this.cervicalScreeningType.value,
             cervicalScreeningDate: this.cervicalScreeningLastDate.value ? dayjs(this.cervicalScreeningLastDate.value).format('YYYY-MM-DD') : undefined,
             cervicalScreeningResult: this.cervicalScreeningResult.value,
-            lmp: this.lmp.value ? dayjs(this.lmp.value).format('YYYY-MM-DD') : undefined,
+            lmp: (() => {
+                const val = this.lmp.value;
+                if (!val) return undefined;
+                const d = dayjs(val, "DD-MM-YYYY", true);
+                if (d.isValid()) return d.format("YYYY-MM-DD");
+                // Check if already valid ISO
+                const iso = dayjs(val);
+                if (iso.isValid()) return iso.format("YYYY-MM-DD");
+                return undefined;
+            })(),
             menopauseAttainedYear: this.menopauseAttainedYear.value || undefined,
             para: this.para.value ? parseInt(this.para.value) : undefined,
             contraception: this.contraception.value,
