@@ -403,7 +403,7 @@ export class VisitListStore {
         // seenBy filter not supported by API yet
       };
 
-      const result = await GynacService.getVisitHistory(this.currentPatientId, filters);
+      const result = await GynacService.getVisitHistory(this.currentPatientId, "Gyane", filters);
 
       if (result.isError()) {
         throw result.getError();

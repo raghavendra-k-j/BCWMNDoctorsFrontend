@@ -15,10 +15,14 @@ import {
 import { type MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
-export function generateFormFillingPrompt(activeDiagnoses: string[] = []): string {
+export function generateFormFillingPrompt(activeDiagnoses: string[] = [], branchNames: string[] = []): string {
   const diagnosisContext = activeDiagnoses.length > 0
     ? `\n**Existing Active Diagnoses for this patient:**\n${activeDiagnoses.map(name => `- ${name}`).join('\n')}\n`
     : "";
+
+  const branchContext = branchNames.length > 0
+    ? `one of [${branchNames.map(name => `"${name}"`).join(', ')}]`
+    : "string (branch name)";
 
   return `You are a medical transcription assistant. Listen to the doctor's dictation and extract structured data to fill a gynecology patient form.
 ${diagnosisContext}
@@ -36,7 +40,7 @@ Available form fields and their valid values:
 - consultationMode: one of ["In-person", "Online"]
 - seenBy: string (doctor's name)
 - visitCategory: one of ["Normal", "Emergency", "Follow-up"]
-- branch: string (branch name)
+- branch: ${branchContext}
 **Present Complaint:**
 - complaints: string (free text description)
 - doctorPrivateNotes: string (private notes not visible to patient)
@@ -423,10 +427,13 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.branch) {
     // Try to find matching branch by name
     const matchingBranch = store.branchOptions.find((b: any) =>
-      b.branchName.toLowerCase().includes(data.branch!.toLowerCase())
+      (b.name || b.branchName || "").toLowerCase().includes(data.branch!.toLowerCase())
     );
     if (matchingBranch) {
-      store.branch.set(matchingBranch.branchId);
+      // Set the entire object so SelectFormField can resolve it
+      store.branch.set(matchingBranch);
+      // Also update branchName for UI consistency
+      if (store.branchName) store.branchName.set(matchingBranch.name || matchingBranch.branchName);
     }
   }
   if (data.complaints) {
@@ -656,7 +663,10 @@ export function useGynacTranscription(store: any) {
     const unregister = registerForm({
       id: "gynac-hopi-form",
       name: "Gynac History Form",
-      getPrompt: () => generateFormFillingPrompt(store.activeDiagnoses.map((d: any) => d.diagnosis)),
+      getPrompt: () => generateFormFillingPrompt(
+        store.activeDiagnoses.map((d: any) => d.diagnosis),
+        store.branchOptions.map((b: any) => b.name || b.branchName)
+      ),
       handleData: (data: JsonObject) => {
         console.log("[GynacForm] Received transcription data:", data);
         applyGynacTranscribedData(store, data as unknown as GynacFormFieldValues);

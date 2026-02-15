@@ -137,6 +137,7 @@ export class VisitFormStore {
         }
 
         this.visitType.set(consultation.visitCategory || "");
+        this.visitCategory.set(consultation.visitType || "");
         this.status.set(consultation.status || "");
         this.seenBy.set(consultation.doctorName || "");
         this.chiefComplaints.set(consultation.complaints || "");

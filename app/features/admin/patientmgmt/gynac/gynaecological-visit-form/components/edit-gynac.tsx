@@ -162,7 +162,10 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               isLoading={store.submitState.isLoading}
               headerActions={
                 <RecordButton
-                  prompt={() => generateFormFillingPrompt(store.activeDiagnoses.map(d => d.diagnosis))}
+                  prompt={() => generateFormFillingPrompt(
+                    store.activeDiagnoses.map((d: any) => d.diagnosis),
+                    store.branchOptions.map((b: any) => b.name || b.branchName)
+                  )}
                   onResult={handleTranscription}
                 />
               }

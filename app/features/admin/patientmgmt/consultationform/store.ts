@@ -1176,7 +1176,8 @@ export class ConsultationFormStore {
     const prescriptions: PrescriptionData[] = this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
       .map(p => ({
-        id: p.id || undefined, // 13Dec2025 - Bindu set pres id
+        // id: p.id || undefined, // 13Dec2025 - Bindu set pres id
+        id: p.id || null, // 13Dec2025 - Bindu set pres id
         patientId: this.currentPatientId || undefined,
         doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
@@ -1204,7 +1205,8 @@ export class ConsultationFormStore {
       investigations.push({
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
-        id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
+        // id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu Sending id if data exists
+        id: this.labsScans.investigationId || null, // 13Dec2025 - Bindu Sending id if data exists
         patientId: this.currentPatientId || undefined,
         doctorId: this.visitForm.seenByUserId || 0
       });
@@ -1303,7 +1305,8 @@ export class ConsultationFormStore {
     const prescriptions: PrescriptionData[] = this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
       .map(p => ({
-        id: p.id || undefined, // 13Dec2025 - Bindu set id 
+        //  id: p.id || undefined, // 13Dec2025 - Bindu set id 
+        id: p.id || null, // 13Dec2025 - Bindu set id 
         patientId: this.currentPatientId || undefined,
         doctorId: this.visitForm.seenByUserId || 0,
         medName: p.medicineName.value.trim(),
@@ -1331,7 +1334,8 @@ export class ConsultationFormStore {
       investigations.push({
         test: hasLabTests ? this.labsScans.labTests.value.trim() : "",
         scans: hasScans ? this.labsScans.scansImaging.value.trim() : "",
-        id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu set id
+        // id: this.labsScans.investigationId || undefined, // 13Dec2025 - Bindu set id
+        id: this.labsScans.investigationId || null, // 13Dec2025 - Bindu set id
         patientId: this.currentPatientId || undefined,
         doctorId: this.visitForm.seenByUserId || 0
       });
