@@ -96,7 +96,7 @@ export function generateConsultationPrintHTML(
                                 <span class="font-bold">Obs Score:</span> ${obsSummaryString || '-'}
                                 ${visit.lmp ? `<span class="ml-2"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</span>` : ''}
                                 ${visit.scanEdd ? `<span class="ml-2"><span class="font-bold">EDD:</span> ${formatDate(visit.scanEdd)}</span>` : ''}
-                                <span class="ml-2"><span class="font-bold">GA:</span> ${visit.patientStatus || '-'}</span>
+                                <span class="ml-2"><span class="font-bold">Status:</span> ${visit.patientStatus || '-'}</span>
                             </div>
                         </div>
                     </div>
