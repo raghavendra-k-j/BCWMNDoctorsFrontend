@@ -4,7 +4,7 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { PrescriptionDetailsSchema, type PrescriptionDetails, type PrescriptionDetailsSaveReq } from "../models/prescription";
+import { PrescriptionDetailsSchema, PrescriptionUpsertPolicySchema, type PrescriptionDetails, type PrescriptionDetailsSaveReq, type PrescriptionUpsertPolicy } from "../models/prescription";
 
 // Endpoints
 export const createPrescriptionsEndpoint = `dev/api/patient/medicalhistorydata/currentmedication`;
@@ -66,4 +66,17 @@ export async function getPrescriptions({
         const apiError = parseApiError(e);
         return ResEither.error(apiError);
     }
+}
+
+
+export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
+    return PrescriptionUpsertPolicySchema.parse({
+        medicineNameMinLength: 2,
+        medicineNameMaxLength: 200,
+        doseMaxLength: 100,
+        timeMaxLength: 50,
+        frequencyMaxLength: 100,
+        durationMaxLength: 100,
+        instructionsMaxLength: 500,
+    });
 }

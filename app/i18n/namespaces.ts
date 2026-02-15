@@ -28,6 +28,7 @@ export const staffMgmtNewNamespace = "staff-mgmt-new";
 export const transcribeNamespace = "transcribe";
 export const gynecologyNamespace = "gynecology";
 export const prescriptionNamespace = "prescription";
+export const medicalPrescriptionNamespace = "medical-prescription";
 export const pastHistoryNamespace = "past-history";
 export const surgicalHistoryNamespace = "surgical-history";
 export const familyHistoryNamespace = "family-history";

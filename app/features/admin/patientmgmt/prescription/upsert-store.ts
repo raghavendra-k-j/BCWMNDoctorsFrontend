@@ -1,15 +1,23 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
-import { DataState } from "@/ui/utils/data-state";
+import type { PrescriptionUpsertPolicy } from "@/domain/prescriptions/models/prescription";
+import { getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
+import type { TranscribeResult } from "@/features/transcribe";
+import { showApplyTranscriptionError } from "@/features/transcribe/toast";
+import { errorToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { makeObservable, observable, runInAction } from "mobx";
+import type { TFunction } from "i18next";
+import { makeObservable, observable } from "mobx";
 import { createContext, useContext } from "react";
-import type { PrescriptionDataStore } from "./data-provider";
-import { PrescriptionEditable } from "./models";
+import { MedicineDurationUnitOptions, MedicineIntakeTimingOptions, PrescriptionEditable, type MedicineDurationUnitOption, type MedicineIntakeTimingOption } from "./models";
+import { PrescriptionTranscriptionSchema } from "./utils";
 
 //#region Context and Hooks
+//Code Review: COMPLETED
 export const PrescriptionUpsertContext = createContext<PrescriptionUpsertStore | null>(null);
 export function usePrescriptionUpsertStore() {
     const context = useContext(PrescriptionUpsertContext);
@@ -21,157 +29,161 @@ export function usePrescriptionUpsertStore() {
 //#endregion
 
 //#region Store
+//Code Review: COMPLETED
 export class PrescriptionUpsertStore {
-    readonly parentStore: PrescriptionDataStore;
+
+    readonly t: TFunction;
     readonly form = new FieldsController();
 
+    readonly upsertPolicy: PrescriptionUpsertPolicy;
+    readonly onClose: () => void;
+    readonly onSave: (editData: PrescriptionEditable) => void;
+
     // Form fields
-    medName!: FieldState<string>;
+    existingPrescription: PrescriptionEditable | null = null;
+    medicineName!: FieldState<string>;
     dose!: FieldState<string>;
-    medIntakeTiming!: FieldState<string>;
+    medicineIntakeTime!: FieldState<MedicineIntakeTimingOption | null>;
     frequency!: FieldState<string>;
     duration!: FieldState<string>;
+    durationUnit!: FieldState<MedicineDurationUnitOption | null>;
     instructions!: FieldState<string>;
 
     // Observable properties
-    saveState: DataState<void> = DataState.init();
     mode: "create" | "edit" = "create";
 
-    constructor(parentStore: PrescriptionDataStore) {
-        this.parentStore = parentStore;
+    constructor({
+        existingPrescription,
+        t,
+        onSave,
+        onClose
+    }: {
+        existingPrescription: PrescriptionEditable | null,
+        t: TFunction,
+        onSave: (editData: PrescriptionEditable) => void,
+        onClose: () => void
+    }) {
+        this.existingPrescription = existingPrescription;
+        this.t = t;
+        this.upsertPolicy = getPrescriptionUpsertPolicy();
+        this.onSave = onSave;
+        this.onClose = onClose;
         this.initFields();
-
         makeObservable(this, {
-            saveState: observable.ref,
             mode: observable,
         });
     }
 
     private initFields(): void {
-        // Medicine Name - Required, 2-200 chars
-        this.medName = this.form.field<string>("medName", "", {
+        this.medicineName = this.form.field<string>("medicineName", "", {
             validator: composeRules<string>([
                 required("Medicine name is required"),
-                min(2, "Medicine name must be at least {{min}} characters"),
-                max(200, "Medicine name must be at most {{max}} characters"),
+                min(this.upsertPolicy.medicineNameMinLength, "Medicine name must be at least {{min}} characters"),
+                max(this.upsertPolicy.medicineNameMaxLength, "Medicine name must be at most {{max}} characters"),
             ]),
         });
-
-        // Dose - Optional, max 100 chars
         this.dose = this.form.field<string>("dose", "", {
             validator: composeRules<string>([
-                max(100, "Dose must be at most {{max}} characters"),
+                max(this.upsertPolicy.doseMaxLength, "Dose must be at most {{max}} characters"),
             ]),
         });
-
-        // Medicine Intake Timing - Optional, max 50 chars
-        this.medIntakeTiming = this.form.field<string>("medIntakeTiming", "", {
-            validator: composeRules<string>([
-                max(50, "Timing must be at most {{max}} characters"),
-            ]),
-        });
-
-        // Frequency - Optional, max 100 chars
+        this.medicineIntakeTime = this.form.field<MedicineIntakeTimingOption | null>("medicineIntakeTime", null);
         this.frequency = this.form.field<string>("frequency", "", {
             validator: composeRules<string>([
-                max(100, "Frequency must be at most {{max}} characters"),
+                max(this.upsertPolicy.frequencyMaxLength, "Frequency must be at most {{max}} characters"),
             ]),
         });
-
-        // Duration - Optional, max 100 chars
         this.duration = this.form.field<string>("duration", "", {
             validator: composeRules<string>([
-                max(100, "Duration must be at most {{max}} characters"),
+                max(this.upsertPolicy.durationMaxLength, "Duration must be at most {{max}} characters"),
             ]),
         });
-
-        // Instructions - Optional, max 500 chars
+        this.durationUnit = this.form.field<MedicineDurationUnitOption | null>("durationUnit", null);
         this.instructions = this.form.field<string>("instructions", "", {
             validator: composeRules<string>([
-                max(500, "Instructions must be at most {{max}} characters"),
+                max(this.upsertPolicy.instructionsMaxLength, "Instructions must be at most {{max}} characters"),
             ]),
         });
+        this.form.captureInitialState();
     }
 
     async mount() {
-        const editing = this.parentStore.editingPrescription;
+        const editing = this.existingPrescription !== null;
         if (editing) {
             this.mode = "edit";
-            this.populateForm(editing);
+            this.populateForm(this.existingPrescription!);
         } else {
             this.mode = "create";
             this.resetForm();
         }
     }
 
-    unmount() {
-        // Cleanup if needed
-    }
-
     populateForm(prescription: PrescriptionEditable): void {
-        runInAction(() => {
-            this.medName.set(prescription.medName);
-            this.dose.set(prescription.dose);
-            this.medIntakeTiming.set(prescription.medIntakeTiming);
-            this.frequency.set(prescription.frequency);
-            this.duration.set(prescription.duration);
-            this.instructions.set(prescription.instructions);
-        });
+        this.medicineName.set(prescription.medicineName);
+        this.dose.set(prescription.dose);
+        const intakeTime = MedicineIntakeTimingOptions.find((opt) => opt.value === prescription.intakeTime) || null;
+        this.medicineIntakeTime.set(intakeTime);
+        this.frequency.set(prescription.frequency);
+        this.duration.set(prescription.duration);
+        const durationUnit = MedicineDurationUnitOptions.find((opt) => opt.value === prescription.durationUnit) || null;
+        this.durationUnit.set(durationUnit);
+        this.instructions.set(prescription.instructions);
     }
 
     resetForm(): void {
-        runInAction(() => {
-            this.medName.set("");
-            this.dose.set("");
-            this.medIntakeTiming.set("");
-            this.frequency.set("");
-            this.duration.set("");
-            this.instructions.set("");
-        });
+        this.medicineName.reset("");
+        this.dose.reset("");
+        this.medicineIntakeTime.reset(null);
+        this.frequency.reset("");
+        this.duration.reset("");
+        this.durationUnit.reset(null);
+        this.instructions.reset("");
     }
 
-    async savePrescription(): Promise<boolean> {
-        // Validate form
-        if (!this.form.validateForm()) {
-            return false;
-        }
 
-        runInAction(() => {
-            this.saveState = DataState.loading();
-        });
 
+    async savePrescription(): Promise<void> {
+        if (!this.form.validateForm()) return;
         try {
-            const editing = this.parentStore.editingPrescription;
+            const editing = this.existingPrescription;
+            const isEditMode = this.mode === "edit" && editing;
+            const itemToSave = isEditMode ? editing : new PrescriptionEditable();
+            if (!isEditMode) {
+                itemToSave.prescriptionId = null;
+            }
+            itemToSave.setMedicineName(this.medicineName.value.trim());
+            itemToSave.setDose(this.dose.value.trim());
+            itemToSave.setIntakeTime(this.medicineIntakeTime.value?.value || "");
+            itemToSave.setFrequency(this.frequency.value.trim());
+            itemToSave.setDuration(this.duration.value.trim());
+            itemToSave.setDurationUnit(this.durationUnit.value?.value || "");
+            itemToSave.setInstructions(this.instructions.value.trim());
+            this.onSave(itemToSave);
+        }
+        catch (error) {
+            logger.error("Save Prescription", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        }
+    }
 
-            runInAction(() => {
-                if (this.mode === "edit" && editing) {
-                    // Update existing editable in-place via setters
-                    editing.setMedName(this.medName.value.trim());
-                    editing.setDose(this.dose.value.trim());
-                    editing.setMedIntakeTiming(this.medIntakeTiming.value.trim());
-                    editing.setFrequency(this.frequency.value.trim());
-                    editing.setDuration(this.duration.value.trim());
-                    editing.setInstructions(this.instructions.value.trim());
-                } else {
-                    // Create a new PrescriptionEditable and push to list
-                    const newItem = new PrescriptionEditable();
-                    newItem.prescriptionId = Date.now().toString();
-                    newItem.setMedName(this.medName.value.trim());
-                    newItem.setDose(this.dose.value.trim());
-                    newItem.setMedIntakeTiming(this.medIntakeTiming.value.trim());
-                    newItem.setFrequency(this.frequency.value.trim());
-                    newItem.setDuration(this.duration.value.trim());
-                    newItem.setInstructions(this.instructions.value.trim());
-                    this.parentStore.editableList.push(newItem);
-                }
-                this.saveState = DataState.data(undefined);
-            });
-            return true;
-        } catch (error) {
-            runInAction(() => {
-                this.saveState = DataState.error(error as any);
-            });
-            return false;
+    applyPrescriptionTranscription(transcriptionResult: TranscribeResult) {
+        try {
+            const data = PrescriptionTranscriptionSchema.parse(transcriptionResult.data);
+            if (data.medicineName) this.medicineName.set(data.medicineName);
+            if (data.dose) this.dose.set(data.dose);
+            if (data.frequency) this.frequency.set(data.frequency);
+            if (data.duration && data.duration.unit && data.duration.value) {
+                const durationUnit = MedicineDurationUnitOptions.find((opt) => opt.value === data.duration?.unit) || null;
+                this.duration.set(data.duration.value);
+                this.durationUnit.set(durationUnit);
+            }
+            if (data.medicineTiming) this.medicineIntakeTime.set(MedicineIntakeTimingOptions.find((opt) => opt.value === data.medicineTiming) || null);
+            if (data.instructions) this.instructions.set(data.instructions);
+        }
+        catch (e) {
+            logger.error("Apply Prescription Transcription", e);
+            showApplyTranscriptionError(e);
         }
     }
 }

@@ -4,7 +4,7 @@ import { MedicalHistoryCategory, type MedicalHistoryMaster } from "@/domain/medi
 import type { PatientMedicalHistory, PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
 import { createContext, useContext } from "react";
-import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/data-provider";
+import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
 
 //#region Context and Hooks

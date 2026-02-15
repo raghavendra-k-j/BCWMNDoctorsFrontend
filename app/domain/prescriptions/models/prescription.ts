@@ -19,7 +19,7 @@ export type PrescriptionDetails = z.infer<typeof PrescriptionDetailsSchema>;
 
 
 export const PrescriptionDetailsSaveReqSchema = z.object({
-    prescriptionId: z.coerce.string(),
+    prescriptionId: z.coerce.string().nullable(),
     doctorId: z.coerce.string(),
     patientId: z.coerce.string(),
     visitId: z.coerce.string(),
@@ -33,3 +33,16 @@ export const PrescriptionDetailsSaveReqSchema = z.object({
     meanTime: z.string().nullable(),
 });
 export type PrescriptionDetailsSaveReq = z.infer<typeof PrescriptionDetailsSaveReqSchema>;
+
+
+
+export const PrescriptionUpsertPolicySchema = z.object({
+    medicineNameMinLength: z.number(),
+    medicineNameMaxLength: z.number(),
+    doseMaxLength: z.number(),
+    timeMaxLength: z.number(),
+    frequencyMaxLength: z.number(),
+    durationMaxLength: z.number(),
+    instructionsMaxLength: z.number(),
+});
+export type PrescriptionUpsertPolicy = z.infer<typeof PrescriptionUpsertPolicySchema>;

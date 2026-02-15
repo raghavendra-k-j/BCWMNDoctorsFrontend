@@ -1,26 +1,32 @@
 import type { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 import type { ResEither } from "@/core/utils/res-either";
 import type { PrescriptionDetails, PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { PrescriptionEditable } from "./models";
+import { fmtPrescriptionDuration } from "./utils";
 
+//#region Context, Hooks and Types
+//Code Review: COMPLETED
 export const PrescriptionDataContext = createContext<PrescriptionDataStore | null>(null);
 export const usePrescriptionDataStore = () => {
     const store = useContext(PrescriptionDataContext);
     if (!store) {
-        throw new Error("usePrescriptionDataStore must be used within PrescriptionDataContext");
+        throw new Error("usePrescriptionDataStore must be used within PrescriptionDataContext.Provider");
     }
     return store;
 }
-
 export interface PrescriptionDataProvider {
     loadPrescriptions: () => Promise<ResEither<AppError, PrescriptionDetails[]>>;
 }
+//#endregion
 
+//#region Store
+//Code Review: COMPLETED
 export class PrescriptionDataStore {
-
 
     editableList: PrescriptionEditable[] = [];
     editingPrescription: PrescriptionEditable | null = null;
@@ -37,34 +43,24 @@ export class PrescriptionDataStore {
         });
     }
 
-    getData({
-        doctorId,
-        patientId,
-        visitId,
-        visitType,
-        isCurrentMedication
-    }: {
-        doctorId: string,
-        patientId: string,
-        visitId: string,
-        visitType: string,
-        isCurrentMedication: boolean
+    getData({ doctorId, patientId, visitId, visitType, isCurrentMedication }: {
+        doctorId: string, patientId: string, visitId: string, visitType: string, isCurrentMedication: boolean
     }): PrescriptionDetailsSaveReq[] {
         const items: PrescriptionDetailsSaveReq[] = [];
         this.editableList.forEach(item => {
             items.push({
-                prescriptionId: "",
+                prescriptionId: item.prescriptionId,
                 doctorId: doctorId,
                 patientId: patientId,
                 visitId: visitId,
                 visitType: visitType,
                 isCurrentMedication: isCurrentMedication,
-                medName: item.medName,
+                medName: item.medicineName,
                 dose: item.dose,
                 frequency: item.frequency,
-                duration: item.duration,
+                duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
                 instructions: item.instructions,
-                meanTime: item.medIntakeTiming,
+                meanTime: item.intakeTime,
             });
         });
         return items;
@@ -74,24 +70,24 @@ export class PrescriptionDataStore {
         this._dataProvider = dataProvider;
     }
 
-    startAddingPrescription() {
-        runInAction(() => {
-            this.editingPrescription = null;
-            this.isUpsertModalOpen = true;
-        });
-    }
-
-    startEditingPrescription(prescription: PrescriptionEditable) {
+    setEditModalOpen(prescription: PrescriptionEditable | null) {
         runInAction(() => {
             this.editingPrescription = prescription;
             this.isUpsertModalOpen = true;
         });
     }
 
+    openAddModal() {
+        runInAction(() => {
+            this.editingPrescription = null;
+            this.isUpsertModalOpen = true;
+        });
+    }
+
     closeUpsertModal() {
         runInAction(() => {
-            this.isUpsertModalOpen = false;
             this.editingPrescription = null;
+            this.isUpsertModalOpen = false;
         });
     }
 
@@ -101,6 +97,19 @@ export class PrescriptionDataStore {
         });
     }
 
+    upsertPrescription(prescription: PrescriptionEditable): void {
+        const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
+        if (index !== -1) {
+            runInAction(() => {
+                this.editableList[index] = prescription;
+            });
+        } else {
+            runInAction(() => {
+                this.editableList.push(prescription);
+            });
+        }
+        this.closeUpsertModal();
+    }
 
     get dataProvider() {
         if (!this._dataProvider) {
@@ -111,5 +120,25 @@ export class PrescriptionDataStore {
 
     get isDataProviderReady() {
         return this._dataProvider !== null;
+    }
+
+
+    async loadData() {
+        try {
+            runInAction(() => {
+                this.loadState = DataState.loading();
+            });
+            const result = (await this.dataProvider.loadPrescriptions()).getOrThrow();
+            runInAction(() => {
+                this.loadState = DataState.data(undefined);
+            });
+        }
+        catch (error) {
+            logger.debug("Error loading prescriptions", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.loadState = DataState.error(appError);
+            });
+        }
     }
 }

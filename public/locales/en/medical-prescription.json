@@ -1,0 +1,49 @@
+{
+    "upsertCurrentMedications": {
+        "titleAdd": "Add Current Medication",
+        "titleEdit": "Edit Current Medication",
+        "actionSave": "Save Medication",
+        "actionAdd": "Add Medication"
+    },
+    "fields": {
+        "medicineName": {
+            "label": "Medicine Name",
+            "placeholder": "e.g., Paracetamol, Amoxicillin"
+        },
+        "dose": {
+            "label": "Dosage",
+            "placeholder": "e.g., 500mg, 10ml"
+        },
+        "medicineIntakeTime": {
+            "label": "When to take",
+            "placeholder": "Select when to take"
+        },
+        "frequency": {
+            "label": "Frequency",
+            "placeholder": "eg., 1-0-1 or 1-0-0"
+        },
+        "duration": {
+            "label": "Duration",
+            "placeholder": "e.g., 5"
+        },
+        "durationUnit": {
+            "label": "Unit",
+            "placeholder": "Select unit"
+        },
+        "instructions": {
+            "label": "Instructions",
+            "placeholder": "e.g., Take with warm water"
+        }
+    },
+    "dataListLabels": {
+        "medicineName": "Medicine Name",
+        "dose": "Dosage",
+        "whenToTake": "When to take",
+        "frequency": "Frequency",
+        "duration": "Duration",
+        "instructions": "Instructions"
+    },
+    "messages": {
+        "currentMedicationsEmptyState": "No current medications added yet."
+    }
+}

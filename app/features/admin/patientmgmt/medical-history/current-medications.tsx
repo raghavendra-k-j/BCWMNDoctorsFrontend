@@ -1,4 +1,6 @@
+import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { useTranslation } from "react-i18next";
 import { PrescriptionView } from "../prescription/view";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "./components";
 import type { MedicalHistoryDataStore } from "./data-provider";
@@ -8,6 +10,7 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
     dataStore: MedicalHistoryDataStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
+    const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
     return (
         <div className="w-full bg-surface flex flex-col h-full overflow-y-auto">
             <MedHistoryTitleBar
@@ -15,13 +18,14 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
                 iconFg={tabConfig.iconFg}
                 label={tabConfig.label}
                 rightContent={
-                    <Button size={"sm"} onClick={() => dataStore.prescriptionStore.startAddingPrescription()}>
-                        Add
+                    <Button size={"sm"} onClick={() => dataStore.prescriptionStore.setEditModalOpen(null)}>
+                        {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
                     </Button>
                 }
             />
             <PrescriptionView
                 store={dataStore.prescriptionStore}
+                emptyMessage={t("messages.currentMedicationsEmptyState", { ns: medicalPrescriptionNamespace })}
             />
         </div>
     );

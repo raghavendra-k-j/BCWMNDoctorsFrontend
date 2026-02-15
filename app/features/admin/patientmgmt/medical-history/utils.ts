@@ -2,7 +2,7 @@ import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
 import { getMedicalHistoryMasterByCategory, getPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
 import { getPrescriptions } from "@/domain/prescriptions/services/prescription-service";
-import type { PrescriptionDataProvider } from "../prescription/data-provider";
+import type { PrescriptionDataProvider } from "../prescription/store";
 import type { AllMedicalHistoryDataProvider, MedicalHistoryDataProvider } from "./data-provider";
 
 
