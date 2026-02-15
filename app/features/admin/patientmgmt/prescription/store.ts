@@ -6,7 +6,7 @@ import type { PrescriptionDetails, PrescriptionDetailsSaveReq } from "@/domain/p
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { PrescriptionEditable } from "./models";
+import { PrescriptionEditable } from "./models";
 import { fmtPrescriptionDuration } from "./utils";
 
 //#region Context, Hooks and Types
@@ -43,9 +43,7 @@ export class PrescriptionDataStore {
         });
     }
 
-    getData({ doctorId, patientId, visitId, visitType, isCurrentMedication }: {
-        doctorId: string, patientId: string, visitId: string, visitType: string, isCurrentMedication: boolean
-    }): PrescriptionDetailsSaveReq[] {
+    getData({ doctorId, patientId, visitId, visitType, isCurrentMedication }: { doctorId: string, patientId: string, visitId: string, visitType: string, isCurrentMedication: boolean }): PrescriptionDetailsSaveReq[] {
         const items: PrescriptionDetailsSaveReq[] = [];
         this.editableList.forEach(item => {
             items.push({
@@ -98,15 +96,18 @@ export class PrescriptionDataStore {
     }
 
     upsertPrescription(prescription: PrescriptionEditable): void {
-        const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
-        if (index !== -1) {
-            runInAction(() => {
-                this.editableList[index] = prescription;
-            });
-        } else {
+        if (prescription.prescriptionId == null) {
             runInAction(() => {
                 this.editableList.push(prescription);
             });
+        }
+        else {
+            const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
+            if (index !== -1) {
+                runInAction(() => {
+                    this.editableList[index] = prescription;
+                });
+            }
         }
         this.closeUpsertModal();
     }
@@ -123,6 +124,7 @@ export class PrescriptionDataStore {
     }
 
 
+
     async loadData() {
         try {
             runInAction(() => {
@@ -130,6 +132,7 @@ export class PrescriptionDataStore {
             });
             const result = (await this.dataProvider.loadPrescriptions()).getOrThrow();
             runInAction(() => {
+                this.editableList = result.map(p => this.toEditable(p));
                 this.loadState = DataState.data(undefined);
             });
         }
@@ -140,5 +143,24 @@ export class PrescriptionDataStore {
                 this.loadState = DataState.error(appError);
             });
         }
+    }
+
+    private toEditable(p: PrescriptionDetails): PrescriptionEditable {
+        const editable = new PrescriptionEditable();
+        editable.prescriptionId = p.prescriptionId || null;
+        editable.medicineName = p.medName;
+        editable.dose = p.dose || "";
+        editable.frequency = p.frequency || "";
+        editable.instructions = p.instructions || "";
+        editable.intakeTime = p.meanTime || "";
+        if (p.duration) {
+            const parts = p.duration.trim().split(/\s+/);
+            editable.duration = parts[0] || "";
+            editable.durationUnit = parts[1] || "";
+        } else {
+            editable.duration = "";
+            editable.durationUnit = "";
+        }
+        return editable;
     }
 }

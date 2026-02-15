@@ -6,7 +6,7 @@ export const PrescriptionDetailsSchema = z.object({
     doctorId: z.coerce.string(),
     patientId: z.coerce.string(),
     visitId: z.coerce.string(),
-    visitType: z.string().transform((val) => VisitInternalCategory.requireFromValue(val)),
+    visitType: z.string().transform((val) => VisitInternalCategory.requireFromMedicalHistoryInternalValue(val)),
     isCurrentMedication: z.boolean(),
     medName: z.string(),
     dose: z.string().nullable(),

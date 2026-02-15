@@ -37,7 +37,7 @@ export async function updatePrescriptions({
     prescriptions: PrescriptionDetailsSaveReq[];
 }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
-        const response = await api.client.post(updatePrescriptionsEndpoint({ patientId, visitId, visitType: visitType.value }), prescriptions);
+        const response = await api.client.post(updatePrescriptionsEndpoint({ patientId, visitId, visitType: visitType.medicalHistoryInternalValue }), prescriptions);
         return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
     }
     catch (e) {
@@ -58,7 +58,7 @@ export async function getPrescriptions({
     visitType: VisitInternalCategory;
 }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
-        const response = await api.client.get(getPrescriptionsEndpoint({ patientId, visitId, visitType: visitType.value }));
+        const response = await api.client.get(getPrescriptionsEndpoint({ patientId, visitId, visitType: visitType.medicalHistoryInternalValue }));
         return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
     }
     catch (e) {

@@ -3,6 +3,8 @@ import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
 import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
+import { createPrescriptions } from "@/domain/prescriptions/services/prescription-service";
+import type { SessionStore } from "@/features/session/store";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
@@ -24,17 +26,21 @@ export class PregnancyMedicalHistoryStore {
     patientId: string;
     visitCategory: VisitInternalCategory = VisitInternalCategory.ANC_PNC;
     medicalHistoryDataStore: MedicalHistoryDataStore;
+    sessionStore: SessionStore;
     saveState: DataState<void> = DataState.init();
 
     constructor({
         patientId,
         medicalHistoryDataStore,
+        sessionStore,
     }: {
         patientId: string;
         medicalHistoryDataStore: MedicalHistoryDataStore;
+        sessionStore: SessionStore;
     }) {
         this.patientId = patientId;
         this.medicalHistoryDataStore = medicalHistoryDataStore;
+        this.sessionStore = sessionStore;
         this.medicalHistoryDataStore.setDataProvider(buildDataProviders({
             patientId: patientId,
             visitCategory: this.visitCategory,
@@ -53,7 +59,8 @@ export class PregnancyMedicalHistoryStore {
             const medicalHistoryData = this.medicalHistoryDataStore.getData({
                 patientId: this.patientId,
                 visitType: this.visitCategory.medicalHistoryInternalValue,
-                visitId: "0"
+                visitId: "0",
+                doctorId: this.sessionStore.adminUser.userId,
             });
             const allMedicalHistoryData: PatientMedicalHistorySaveReq[] = [
                 ...medicalHistoryData.pastHistory,
@@ -62,7 +69,8 @@ export class PregnancyMedicalHistoryStore {
                 ...medicalHistoryData.personalHistory,
                 ...medicalHistoryData.drugAllergies,
             ];
-            const saveResult = await createPatientMedicalHistory(allMedicalHistoryData);
+            const medicalHistorySaveResult = (await createPatientMedicalHistory(allMedicalHistoryData)).getOrThrow();
+            const prescriptionSaveResult = (await createPrescriptions({ prescriptions: medicalHistoryData.currentMedications })).getOrThrow();
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
@@ -77,5 +85,4 @@ export class PregnancyMedicalHistoryStore {
             errorToast(appError.message, { description: appError.description });
         }
     }
-
 }

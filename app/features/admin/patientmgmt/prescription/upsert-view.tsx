@@ -68,7 +68,7 @@ function Header({ onClose }: { onClose: () => void }) {
     return (
         <ActionDialogHeader>
             <ActionDialogTitle>
-                {store.mode === "create" ? store.t("upsertCurrentMedications.titleAdd") : store.t("upsertCurrentMedications.titleAdd")}
+                {store.mode === "create" ? store.t("upsertCurrentMedications.titleAdd") : store.t("upsertCurrentMedications.titleEdit")}
             </ActionDialogTitle>
             <div className="flex items-center gap-2">
                 <RecordButton

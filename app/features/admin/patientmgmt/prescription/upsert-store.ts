@@ -136,7 +136,7 @@ export class PrescriptionUpsertStore {
         this.medicineIntakeTime.reset(null);
         this.frequency.reset("");
         this.duration.reset("");
-        this.durationUnit.reset(null);
+        this.durationUnit.reset(MedicineDurationUnitOptions[0]);
         this.instructions.reset("");
     }
 
@@ -153,10 +153,20 @@ export class PrescriptionUpsertStore {
             }
             itemToSave.setMedicineName(this.medicineName.value.trim());
             itemToSave.setDose(this.dose.value.trim());
-            itemToSave.setIntakeTime(this.medicineIntakeTime.value?.value || "");
+            itemToSave.setIntakeTime(this.medicineIntakeTime.value?.value ?? "");
             itemToSave.setFrequency(this.frequency.value.trim());
-            itemToSave.setDuration(this.duration.value.trim());
-            itemToSave.setDurationUnit(this.durationUnit.value?.value || "");
+
+            // Duration and duration unit must be saved or cleared together
+            const durationValue = this.duration.value.trim();
+            const durationUnitValue = this.durationUnit.value?.value ?? "";
+            if (durationValue && durationUnitValue) {
+                itemToSave.setDuration(durationValue);
+                itemToSave.setDurationUnit(durationUnitValue);
+            } else {
+                itemToSave.setDuration("");
+                itemToSave.setDurationUnit("");
+            }
+
             itemToSave.setInstructions(this.instructions.value.trim());
             this.onSave(itemToSave);
         }

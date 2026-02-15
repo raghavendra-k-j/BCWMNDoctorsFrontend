@@ -1,11 +1,12 @@
 import { logger } from "@/core/utils/logger";
 import type { TranscribeResult } from "@/features/transcribe";
+import { showApplyTranscriptionError } from "@/features/transcribe/toast";
 import { runInAction } from "mobx";
+import { z } from "zod";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { ColumnConfig } from "./column-config";
-import { buildExampleResponse, buildOutputFormatPrompt } from "./utils";
 
-//#region Types
+//#region Types & Schema
 export type MasterDataPromptJson = {
     id: string;
     name: string;
@@ -13,23 +14,27 @@ export type MasterDataPromptJson = {
     isMultiSelect: boolean;
 }
 
-export interface TranscribedMedicalHistoryItem {
-    id: string;
-    option: string | string[];
-    since?: string;
-    isRisk?: boolean;
-    notes?: string;
-    planOfManagement?: string;
-}
+export const MedicalHistoryTranscriptionItemSchema = z.object({
+    id: z.string(),
+    option: z.union([z.string(), z.array(z.string())]).nullable().catch(null),
+    since: z.coerce.string().nullable().optional(),
+    isRisk: z.boolean().nullable().optional(),
+    notes: z.coerce.string().nullable().optional(),
+    planOfManagement: z.coerce.string().nullable().optional(),
+});
 
-export interface TranscribedMedicalHistoryData {
-    data: TranscribedMedicalHistoryItem[];
-}
+export type MedicalHistoryTranscriptionItem = z.infer<typeof MedicalHistoryTranscriptionItemSchema>;
 
+// Response wrapper schema with clearExistingData flag
+export const MedicalHistoryTranscriptionResponseSchema = z.object({
+    clearExistingData: z.boolean().optional().default(false),
+    items: z.array(MedicalHistoryTranscriptionItemSchema),
+});
+
+export type MedicalHistoryTranscriptionResponse = z.infer<typeof MedicalHistoryTranscriptionResponseSchema>;
 //#endregion
 
 //#region Prompt Building
-
 function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
     const json: MasterDataPromptJson[] = editableData.map((item) => ({
         id: item.medicalHistoryMasterId,
@@ -42,170 +47,128 @@ function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
 
 export function buildTranscriptionPrompt(editableData: MedicalHistoryEditable[], columnConfig: ColumnConfig): string {
     const masterDataString = buildMasterDataPrompt(editableData);
-    const outputFormat = buildOutputFormatPrompt(columnConfig);
-
-    let sampleItem = { id: "1", option: "Example", isMultiSelect: false };
-    const firstValid = editableData.find(item => !item.isNoDataItem && item.options.length > 0);
-    if (firstValid) {
-        sampleItem = {
-            id: firstValid.medicalHistoryMasterId,
-            option: firstValid.options[0] || "Example",
-            isMultiSelect: firstValid.inputType === "Multi Select"
-        };
-    }
-
-    const example = buildExampleResponse(columnConfig, sampleItem);
-
+    const labelMappings = [
+        columnConfig.showSinceColumn ? `- since → label: "${columnConfig.sinceLabel || "Since"}"` : null,
+        columnConfig.showNotesColumn ? `- notes → label: "Notes"` : null,
+        columnConfig.showRiskColumn ? `- isRisk → label: "Risk"` : null,
+        columnConfig.showPlanOfManagementColumn ? `- planOfManagement → label: "Plan of Management"` : null,
+    ].filter(Boolean).join("\n");
     const prompt = `
-# Master Data
+# Task
+Extract medical history items from doctor's dictation into JSON format.
+
+# Master Data (Available Items)
 ${masterDataString}
 
-${outputFormat}
+# Output Format
+{
+    "clearExistingData": true/false (set to true only if doctor explicitly says to clear/remove/replace existing data),
+    "items": [
+        {
+            "id": "item_id_from_master_data",
+            "option": ["selected_option"] or ["option1", "option2"] or null,
+            "since": "year or duration (null if not mentioned)",
+            "isRisk": true/false (null if not mentioned)",
+            "notes": "additional details (null if not mentioned)",
+            "planOfManagement": "treatment plan (null if not mentioned)"
+        }
+    ]
+}
 
-# Example Response Format:
-${example}
+# Field Label(Spoken by Doctor)
+${labelMappings || "- All fields use default labels"}
+
+# Rules
+1. Set clearExistingData to true only if doctor explicitly asks to clear/remove/replace ALL existing data
+2. Only include items explicitly mentioned
+3. ID must match exactly from Master Data
+4. Option must be from the item's options list
+5. Use array for multi-select: ["option1", "option2"]
+6. Use array with one element for single-select: ["option1"]
+7. Leave fields as null if not mentioned in dictation
+
+# Examples of Clear Data Phrases
+- "Clear all existing data and add..."
+- "Remove everything and only include..."
+- "Replace with..."
+- "Start fresh with..."
+- "Clear previous entries and add..."
 `;
     logger.debug("Transcription Prompt", prompt);
     return prompt;
 }
-
-//#endregion
-
-//#region Parsing & Validation
-
-function parseTranscriptionResult(data: TranscribeResult): TranscribedMedicalHistoryData | null {
-    const text = data.data._text?.trim();
-    if (!text) {
-        logger.warn("Empty transcription result");
-        return null;
-    }
-
-    try {
-        let jsonStr = text;
-        const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-        if (jsonMatch) {
-            jsonStr = jsonMatch[1].trim();
-        }
-
-        const parsed = JSON.parse(jsonStr);
-
-        if (!parsed.data || !Array.isArray(parsed.data)) {
-            logger.error("Invalid transcription structure: missing or invalid 'data' array");
-            return null;
-        }
-
-        return parsed;
-    } catch (error) {
-        logger.error("Failed to parse transcription JSON", error);
-        return null;
-    }
-}
-
-function validateAndFilterItems(
-    items: TranscribedMedicalHistoryItem[],
-    editableData: MedicalHistoryEditable[]
-): TranscribedMedicalHistoryItem[] {
-    const validItems: TranscribedMedicalHistoryItem[] = [];
-    const masterIds = new Set(editableData.map(item => item.medicalHistoryMasterId));
-
-    for (const item of items) {
-        if (!masterIds.has(item.id)) {
-            logger.warn(`Skipping item with invalid ID: ${item.id}`);
-            continue;
-        }
-
-        const editableItem = editableData.find(e => e.medicalHistoryMasterId === item.id);
-        if (!editableItem) continue;
-
-        const selectedOptions = Array.isArray(item.option) ? item.option : [item.option];
-        const validOptions = selectedOptions.filter(opt => editableItem.options.includes(opt));
-
-        validItems.push({ ...item, option: validOptions });
-    }
-
-    return validItems;
-}
-
-//#endregion
-
-//#region Apply
-
-function applyTranscriptionData(
-    items: TranscribedMedicalHistoryItem[],
-    editableData: MedicalHistoryEditable[],
-    columnConfig: ColumnConfig
-) {
-    runInAction(() => {
-        for (const item of items) {
-            const editableItem = editableData.find(e => e.medicalHistoryMasterId === item.id);
-            if (!editableItem) {
-                logger.warn(`Could not find editable item for ID: ${item.id}`);
-                continue;
-            }
-
-            // Apply selected options
-            const options = Array.isArray(item.option) ? item.option : [item.option];
-            if (options.length > 0) {
-                editableItem.setSelectedOptions(options);
-            } else if (item.option === "") {
-                editableItem.setSelectedOptions([]);
-            }
-
-            // Only apply other fields if at least one option is selected
-            if (editableItem.selectedOptions.length === 0) continue;
-
-            if (item.since !== undefined && columnConfig.showSinceColumn) {
-                editableItem.setSince(item.since);
-            }
-
-            if (item.isRisk !== undefined && columnConfig.showRiskColumn) {
-                if (item.isRisk !== editableItem.isRisk.isTrue) {
-                    editableItem.toggleRisk();
-                }
-            }
-
-            if (item.notes !== undefined && columnConfig.showNotesColumn) {
-                const current = editableItem.notes;
-                editableItem.setNotes(current ? `${current}\n${item.notes}` : item.notes);
-            }
-
-            if (item.planOfManagement !== undefined && columnConfig.showPlanOfManagementColumn) {
-                const current = editableItem.planOfManagement;
-                editableItem.setPlanOfManagement(current ? `${current}\n${item.planOfManagement}` : item.planOfManagement);
-            }
-        }
-    });
-}
-
 //#endregion
 
 //#region Orchestrator
-
-/**
- * Orchestrates the full transcription pipeline: parse → validate → apply.
- * Returns `true` if transcription was successfully applied.
- */
 export function handleTranscriptionResult(
     data: TranscribeResult,
     editableData: MedicalHistoryEditable[],
     columnConfig: ColumnConfig
 ): boolean {
     logger.debug("Medical History Transcription Result", data.data);
+    try {
+        // Parse the full response (clearExistingData + items)
+        const responseData = MedicalHistoryTranscriptionResponseSchema.parse(data.data);
 
-    const parsedData = parseTranscriptionResult(data);
-    if (!parsedData) {
-        logger.warn("Failed to parse transcription result");
+        runInAction(() => {
+            // Clear existing data if flag is set (but preserve NoDataItem)
+            if (responseData.clearExistingData) {
+                for (const item of editableData) {
+                    // Skip NoDataItem - don't clear it
+                    if (item.isNoDataItem) {
+                        continue;
+                    }
+                    // Clear all fields
+                    item.setSelectedOptions([]);
+                    item.setSince("");
+                    item.setNotes("");
+                    item.setPlanOfManagement("");
+                    if (item.isRisk.isTrue) {
+                        item.toggleRisk(); // Reset to false
+                    }
+                }
+                logger.debug("Medical History Transcription: Cleared existing data (preserved NoDataItem)");
+            }
+
+            // Apply new items from transcription
+            for (const item of responseData.items) {
+                const editableItem = editableData.find(e => e.medicalHistoryMasterId === item.id);
+                if (!editableItem) {
+                    logger.warn(`Medical History Transcription: Could not find editable item for ID: ${item.id}`);
+                    continue;
+                }
+                // Apply selected options
+                const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
+                const validOptions = options.filter((opt: string) => editableItem.options.includes(opt));
+                if (validOptions.length > 0) {
+                    editableItem.setSelectedOptions(validOptions);
+                } else {
+                    editableItem.setSelectedOptions([]);
+                }
+                // Only apply other fields if at least one option is selected
+                if (editableItem.selectedOptions.length === 0) continue;
+                if (item.since != null && columnConfig.showSinceColumn) {
+                    editableItem.setSince(item.since);
+                }
+                if (item.isRisk != null && columnConfig.showRiskColumn) {
+                    if (item.isRisk !== editableItem.isRisk.isTrue) {
+                        editableItem.toggleRisk();
+                    }
+                }
+                if (item.notes != null && columnConfig.showNotesColumn) {
+                    editableItem.setNotes(item.notes);
+                }
+                if (item.planOfManagement != null && columnConfig.showPlanOfManagementColumn) {
+                    editableItem.setPlanOfManagement(item.planOfManagement);
+                }
+            }
+        });
+        logger.debug(`Medical History Transcription: Successfully applied ${responseData.items.length} items from transcription (clearExistingData: ${responseData.clearExistingData})`);
+        return true;
+    } catch (error) {
+        logger.error("Medical History Transcription: Failed to apply transcription", error);
+        showApplyTranscriptionError(error);
         return false;
     }
-
-    const validItems = validateAndFilterItems(parsedData.data, editableData);
-    if (validItems.length === 0) {
-        logger.info("No valid items found in transcription");
-        return false;
-    }
-
-    applyTranscriptionData(validItems, editableData, columnConfig);
-    logger.info(`Successfully applied ${validItems.length} items from transcription`);
-    return true;
 }
 //#endregion

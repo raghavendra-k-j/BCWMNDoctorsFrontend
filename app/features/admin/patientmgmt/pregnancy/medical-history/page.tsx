@@ -8,9 +8,11 @@ import { useParams } from "react-router";
 import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/data-provider";
 import { MedicalHistoryView } from "../../medical-history/view";
 import { PregnancyMedicalHistoryContext, PregnancyMedicalHistoryStore, usePregnancyMedicalHistoryStore } from "./store";
+import { useSessionStore } from "@/features/session/context";
 
 export default function PregnancyMedicalHistory() {
     const params = useParams<{ patientId: string }>();
+    const sessionStore = useSessionStore();
     if (!params.patientId) {
         throw new Error("Invalid patient ID");
     }
@@ -20,7 +22,8 @@ export default function PregnancyMedicalHistory() {
     const store = useMemo(() => new PregnancyMedicalHistoryStore({
         patientId,
         medicalHistoryDataStore,
-    }), [patientId, medicalHistoryDataStore]);
+        sessionStore: sessionStore,
+    }), [patientId, medicalHistoryDataStore, sessionStore]);
 
     return (
         <PregnancyMedicalHistoryContext.Provider value={store}>

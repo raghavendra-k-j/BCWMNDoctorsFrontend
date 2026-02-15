@@ -1,5 +1,8 @@
 import type { AppError } from "@/core/error/app-error";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
+import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
@@ -42,11 +45,17 @@ export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMe
 }
 
 function LoaderView() {
-    return (<div>Loader...</div>);
+    return (<div className="w-full h-full flex flex-1 flex-col p-8">
+        <Center><AdminPageLoader /></Center>
+    </div>);
 }
 
 function ErrorView({ appError }: { appError: AppError }) {
-    return (<div>Error: {appError.message}</div>);
+    const store = useSharedMedicalHistoryStore();
+    return (<AdminPageError
+        appError={appError}
+        onRetry={() => store.loadInitData()}
+    />);
 }
 
 
@@ -87,17 +96,11 @@ function QuestionRow() {
     return (
         <Observer>
             {() => (
-                <div className="min-h-[44px] bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
+                <div className="min-h-[44px] bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
                     <div className="flex flex-row items-center gap-3">
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
                     </div>
-                    {store.showTable && (
-                        <RecordButton
-                            prompt={() => store.getTranscriptionPrompt()}
-                            onResult={(e) => store.handleTranscriptionResult(e)}
-                        />
-                    )}
                 </div>
             )}
         </Observer>
@@ -115,7 +118,15 @@ function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHist
                         icon={tabConfig.icon}
                         iconFg={tabConfig.iconFg}
                         label={tabConfig.label}
-                        badge={store.showTable ? "Editing" : null}
+                        rightContent={
+                            store.showTable ? (
+                                <RecordButton
+                                    key={store.category.internalValue}
+                                    prompt={() => store.getTranscriptionPrompt()}
+                                    onResult={(e) => store.handleTranscriptionResult(e)}
+                                />
+                            ) : null
+                        }
                     />
                 )}
             </Observer>
