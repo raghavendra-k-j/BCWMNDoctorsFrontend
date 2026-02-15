@@ -147,11 +147,7 @@ export class VisitFormStore {
         this.risks.set(consultation.risks || "");
         this.planOfManagement.set(consultation.planOfManagement || "");
         this.doctorNotes.set(consultation.doctorPrivateNotes || "");
-        // Prescriptions text field is usually not populated if using the list, but if there's a field on record:
-        // ConsultationRecord doesn't seem to have a flat prescriptions string based on populateForm in store.ts
-        // store.ts line 762: this.prescriptions.set(""); in resetForm. 
-        // It is NOT populated in populateForm line 693... wait. 
-        // It seems missing from populateForm. I will keep it empty for now or matches implementation.
+
     }
 
     reset() {
@@ -163,6 +159,7 @@ export class VisitFormStore {
         this.visitTime.set(dayjs(now).format("hh:mm A"));
 
         this.visitType.set("");
+        this.visitCategory.set("");
         this.status.set("");
         this.seenBy.set(this.sessionStore.adminUser.fullName);
         this.chiefComplaints.set("");

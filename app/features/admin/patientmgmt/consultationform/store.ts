@@ -48,7 +48,8 @@ import { runInAction } from "mobx";
 import { GynacService } from "../gynac/api/services/services";
 import {
   calculateGestationalAge,
-  calculateGestationalAgeFromEDD
+  calculateGestationalAgeFromEDD,
+  calculatePostnatalAge
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 
@@ -117,6 +118,8 @@ export class ConsultationFormStore {
     lmpDate: string | null;
     eddDate: string | null;
     scanEDD: string | null;
+    endDate: string | null;
+    outCome: string | null;
   } | null = null;
   pregnancyLoadState: DataState<void> = DataState.init();
 
@@ -130,6 +133,7 @@ export class ConsultationFormStore {
   loadState: DataState<void> = DataState.init();
   visitNumberLoadState: DataState<void> = DataState.init();
   appointmentLoadState: DataState<void> = DataState.init();
+  isCalculatingStatus: boolean = false;
 
   get lastVisitId(): number | null {
     const currentVisitNumber = parseInt(this.visitForm.visitNumber.value);
@@ -264,12 +268,26 @@ export class ConsultationFormStore {
       }
     );
 
-    // Update Gestational Age in status if visitDate changes in Add Mode
+    // Update Gestational/Postnatal Age in status if visitDate changes in Add Mode
     reaction(
       () => this.visitForm.visitDate.value,
       () => {
         if (this.isAddMode) {
-          this.prefillGestationalAgeInStatus();
+          this.updateVisitStatusBasedOnCategory();
+        }
+      }
+    );
+
+    // Update status when visit category (ANC/PNC) changes
+    reaction(
+      () => this.visitForm.visitCategory.value,
+      (category: string) => {
+        if (this.isAddMode) {
+          this.updateVisitStatusBasedOnCategory(true); // Force update on explicit change
+        }
+
+        if (category?.toLowerCase() === "others") {
+          this.visitForm.status.set("");
         }
       }
     );
@@ -493,11 +511,13 @@ export class ConsultationFormStore {
             lmpDate: data.lmpDate || null,
             eddDate: data.eddDate || null,
             scanEDD: data.scanEDD || null,
+            endDate: data.endDate || null,
+            outCome: data.outCome || null,
           };
           this.pregnancyLoadState = DataState.data(undefined);
 
           if (this.isAddMode) {
-            this.prefillGestationalAgeInStatus();
+            this.updateVisitStatusBasedOnCategory();
           }
         } else {
           this.pregnancyData = null;
@@ -1124,7 +1144,27 @@ export class ConsultationFormStore {
 
 
 
-  prefillGestationalAgeInStatus() {
+  /**
+   * Main entry point for updating visit status based on ANC/PNC category
+   */
+  async updateVisitStatusBasedOnCategory(force: boolean = false) {
+    const category = this.visitForm.visitCategory.value?.toLowerCase() || "";
+    runInAction(() => { this.isCalculatingStatus = true; });
+    try {
+      if (category === "anc") {
+        this.prefillGestationalAgeInStatus(force);
+      } else if (category === "pnc") {
+        this.prefillPostnatalAgeInStatus(force);
+      }
+    } finally {
+      // Small delay to make it visible and ensure all sets are processed
+      setTimeout(() => {
+        runInAction(() => { this.isCalculatingStatus = false; });
+      }, 300);
+    }
+  }
+
+  prefillGestationalAgeInStatus(force: boolean = false) {
     if (!this.pregnancyData) return;
 
     // Prefill only if status is empty OR it's already a GA string
@@ -1132,7 +1172,7 @@ export class ConsultationFormStore {
     const currentStatus = this.visitForm.status.value.trim();
     const isGAPattern = /^\d+w\s\d+d$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
 
-    if (!isGAPattern) return;
+    if (!isGAPattern && !force) return;
 
     const visitDate = this.visitForm.visitDate.value || new Date();
     let ga = "";
@@ -1149,6 +1189,27 @@ export class ConsultationFormStore {
 
     if (ga && ga !== "-" && ga !== "") {
       this.visitForm.status.set(ga);
+    }
+  }
+
+  prefillPostnatalAgeInStatus(force: boolean = false) {
+    if (!this.pregnancyData) return;
+
+    // Prefill only if status is empty OR it's already a postnatal string
+    const currentStatus = this.visitForm.status.value.trim();
+    const isPostnatalPattern = /postnatal$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
+
+    if (!isPostnatalPattern && !force) return;
+
+    const visitDate = this.visitForm.visitDate.value || new Date();
+    const { endDate, outCome } = this.pregnancyData;
+
+    // Only calculate if outcome is Delivery
+    if (outCome?.toLowerCase() === "delivery" && endDate) {
+      const pncAge = calculatePostnatalAge(endDate, visitDate);
+      if (pncAge && pncAge !== "-") {
+        this.visitForm.status.set(pncAge);
+      }
     }
   }
 
