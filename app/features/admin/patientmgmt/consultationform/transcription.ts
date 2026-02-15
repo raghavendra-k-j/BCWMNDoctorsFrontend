@@ -49,7 +49,7 @@ Available form fields and their valid values:
 - followUpInstructions: string
 
 Example response:
-{"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
+{"PresentingComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }

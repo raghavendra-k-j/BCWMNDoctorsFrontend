@@ -135,7 +135,7 @@ function PatientComplaintsSection() {
                             <>
                                 <TextareaFormField
                                     id="input-chief-complaints"
-                                    label="Chief Complaints"
+                                    label="Presenting Complaints"
                                     placeholder="Enter chief complaints"
                                     field={store.visitForm.chiefComplaints}
                                     rows={4}
