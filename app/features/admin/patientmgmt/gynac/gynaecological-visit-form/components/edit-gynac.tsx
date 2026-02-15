@@ -1,22 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
-import { Observer } from 'mobx-react-lite'
-import { useNavigate, useParams } from 'react-router'
-import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
-import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
-import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
-import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
-import { GynacAddStore } from '../stores/gynac-add-store'
-import { GynacAddContext, usegyaneStore } from '../context'
-import type { VisitItem } from '../../store'
 import { useSessionStore } from '@/features/session/context'
+import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
+import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
+import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
+import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
+import { RecordButton, type TranscribeResult } from "@/features/transcribe"
+import { gynecologyNamespace } from "@/i18n/namespaces"
+import { Observer } from 'mobx-react-lite'
+import { useEffect, useRef } from 'react'
+import { useTranslation } from "react-i18next"
+import { useNavigate, useParams } from 'react-router'
+import { AddEditHeader } from "../../header"
+import type { VisitItem } from '../../store'
+import { GynacAddContext, usegyaneStore } from '../context'
+import { GynacAddStore } from '../stores/gynac-add-store'
 import { GlobalNavigationBlocker } from './globalNavigationblocker'
-import { AddEditHeader } from "../../header";
-import { RecordButton, type TranscribeResult } from "@/features/transcribe";
-import { useTranslation } from "react-i18next";
-import { gynecologyNamespace } from "@/i18n/namespaces";
-import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
 
 // Restructured Imports
+import { useVisitApptStore } from '../../../components/visit-appt/store'
+import { useMedicalHistoryDataStore } from '../../../medical-history/data-provider'
+import { ExaminationSection } from '../../tabs/examination-section'
 import {
   generateFormFillingPrompt,
   handleGynacTranscriptionResult,
@@ -24,11 +26,7 @@ import {
 } from '../../tabs/form-logic/transcription'
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
-import { ExaminationSection } from '../../tabs/examination-section'
-import { useActiveMeetingStore } from '../../../components/active-meeting/store'
-import VisitApptContextProvider from '../../../components/visit-appt/view'
-import { VisitInternalCategory } from '@/domain/appt/models/visit-internal-category'
-import { useVisitApptStore } from '../../../components/visit-appt/store'
+import { GynaeDataProvider } from './medical-history'
 
 interface AncEditPageProps {
   onBack: () => void
@@ -41,31 +39,32 @@ export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
     throw new Error("Patient ID and Visit ID are required");
   }
   return (
-    <VisitApptContextProvider
+    <GynaeDataProvider
       patientId={patientId}
-      visitInternalCategory={VisitInternalCategory.GYNAE}
       visitId={visitId}
     >
-      <ActiveMeetingLayout>
-        <EditPageInner onBack={onBack} editData={editData} />
-      </ActiveMeetingLayout>
-    </VisitApptContextProvider>
+      <EditPageInner onBack={onBack} editData={editData} />
+    </GynaeDataProvider>
   );
 }
 
 function EditPageInner({ onBack, editData }: AncEditPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null)
   const sessionStore = useSessionStore()
-  const activeMeetingStore = useActiveMeetingStore()
   const { visitId } = useParams()
   // ref to track previous visitId to detect changes
   const lastVisitIdRef = useRef<string | undefined>(visitId);
   const visitApptStore = useVisitApptStore();
+  const medicalHistoryDataStore = useMedicalHistoryDataStore();
 
   // Re-initialize store if visitId changes (handle route change without unmount)
   // Or if it's the first render
   if (!storeRef.current || (visitId && lastVisitIdRef.current !== visitId)) {
-    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore, visitApptStore)
+    storeRef.current = new GynacAddStore(
+      sessionStore,
+      visitApptStore,
+      medicalHistoryDataStore,
+    )
     lastVisitIdRef.current = visitId;
   }
 
@@ -105,6 +104,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    debugger;
     //  Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button

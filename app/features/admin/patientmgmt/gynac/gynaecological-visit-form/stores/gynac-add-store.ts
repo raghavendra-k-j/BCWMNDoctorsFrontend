@@ -1,9 +1,15 @@
 
 import { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
 import type { SessionStore } from "@/features/session/store";
+import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
+import type { VisitApptStore } from "../../../components/visit-appt/store";
+import type { MedicalHistoryDataStore } from "../../../medical-history/data-provider";
 import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
@@ -20,15 +26,11 @@ import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medica
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { logger } from "@/core/utils/logger";
-import type { ActiveMeetingStore } from "../../../components/active-meeting/store";
-import type { VisitApptStore } from "../../../components/visit-appt/store";
 
 export type { DiagnosisRow };
 
 export class GynacAddStore {
 
-  activeMeetingStore: ActiveMeetingStore;
   sessionStore: SessionStore;
 
   //region Sub-stores
@@ -57,11 +59,12 @@ export class GynacAddStore {
   isSubmitting: boolean = false;
 
   visitApptStore: VisitApptStore;
+  medicalHistoryStore: MedicalHistoryDataStore;
 
-  constructor(sessionStore: SessionStore, activeMeetingStore: ActiveMeetingStore, visitApptStore: VisitApptStore) {
+  constructor(sessionStore: SessionStore, visitApptStore: VisitApptStore, medicalHistoryStore: MedicalHistoryDataStore) {
     this.sessionStore = sessionStore;
     this.visitApptStore = visitApptStore;
-    this.activeMeetingStore = activeMeetingStore;
+    this.medicalHistoryStore = medicalHistoryStore;
     this.prescriptionStore = new PrescriptionStore();
     this.branchStore = new GynacBranchStore();
     this.diagnosisStore = new GynacDiagnosisStore();
@@ -169,6 +172,7 @@ export class GynacAddStore {
 
   //region Operations
   async submit(onSuccess: () => void) {
+    logger.debug("Submitting gynac visit");
     // Validate form and show error if validation fails
     if (!this.form.validateForm()) {
       const errors = this.form.getErrors();
@@ -180,20 +184,43 @@ export class GynacAddStore {
       return;
     }
 
+
+    try {
+      const medicalHistory = this.medicalHistoryStore.getData({
+        patientId: this.currentPatientId,
+        visitId: "0",
+        visitType: VisitInternalCategory.GYNAE.medicalHistoryInternalValue
+      });
+      const allMedicalHistory = [
+        ...medicalHistory.pastHistory,
+        ...medicalHistory.surgicalHistory,
+        ...medicalHistory.familyHistory,
+        ...medicalHistory.personalHistory,
+        ...medicalHistory.drugAllergies,
+      ];
+      const saveMedicalHistoryRes = (await createPatientMedicalHistory(allMedicalHistory)).getOrThrow();
+    }
+    catch (error) {
+      logger.debug("Failed to save medical history", error);
+      errorToast("Failed to save medical history");
+      return;
+    }
+
+
     try {
       runInAction(() => {
         this.submitState = DataState.loading();
         this.isSubmitting = true;
       });
-      const payload = this.formStore.getUpsertPayload();
       let result;
       if (this.isEdit) {
+        const payload = this.formStore.getUpsertPayload();
         result = await GynacService.updateVisit(this.currentPatientId, this.currentVisitId.toString(), payload);
       } else {
+        const payload = this.formStore.getUpsertPayload();
         result = await GynacService.createVisit(payload);
       }
       if (result.isError()) throw result.getError();
-
       runInAction(() => this.submitState = DataState.data(undefined));
       toast.success(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();

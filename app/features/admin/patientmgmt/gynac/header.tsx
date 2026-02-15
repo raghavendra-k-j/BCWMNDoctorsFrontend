@@ -1,47 +1,76 @@
-// Header component
-import { useState } from "react";
-import type { ReactNode } from "react";
-import { facilityConfig } from "@/core/config/facility-config";
-import { Observer, observer } from "mobx-react-lite";
-import { useVisitListStore } from "./context";
-import { AdminHeaderContainer } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { CreateButton } from "@/features/shared/components/button/create-button";
-import { SearchInput } from "@/ui/components/search-input";
-import { Button } from "@/ui/components/button";
-import { Calendar, Printer, FileText, Activity, Stethoscope, ClipboardCheck, ClipboardList, Eye } from "lucide-react";
-import { useNavigate, useParams } from "react-router";
-import { SaveButton } from "@/features/shared/components/button/save-button";
-import { buildGynecologyRecordsRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
-import {
-  SquareTab,
-  SquareTabList,
-  SquareTabTrigger,
-  SquareTabContent
-} from "@/ui/components/tabs/square-tab-withoutgap";
-import { useTranslation } from "react-i18next";
-import { gynecologyNamespace } from "@/i18n/namespaces";
-import { medHistoryMenuItems } from "../med-history/menu/menu";
-import OverviewView from "../med-history/overview/view";
-import PastHistoryView from "../med-history/past-history_old/view";
-import SurgicalHistoryView from "../med-history/surgical-history/view";
-import FamilyHistoryView from "../med-history/family-history/view";
-import PersonalHistoryView from "../med-history/personal-history/view";
-import CurrentMedicationsView from "../med-history/current-medications/view";
-import DrugAllergiesView from "../med-history/drug-allergies/view";
-import "../details/styles.css";
-import "../med-history/styles.css";
-import { usegyaneStore } from "./gynaecological-visit-form/context";
-import { Clock, Hash } from "lucide-react";
-import { formatDate } from "@/core/utils/date-fmt";
+//#region Imports
 import dayjs from "dayjs";
-import { GynacFilter } from "./filters/filter";
+import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { observer, Observer } from "mobx-react-lite";
+import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router";
+
+import { formatDate } from "@/core/utils/date-fmt";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
- 
-// ================= REUSABLE COMPONENTS =================
- 
+import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
+import { CreateButton } from "@/features/shared/components/button/create-button";
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
+import { gynecologyNamespace } from "@/i18n/namespaces";
+import { Button } from "@/ui/components/button";
+import { SearchInput } from "@/ui/components/search-input";
+import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
+
+import "../details/styles.css";
+
+import { MedicalHistoryView } from "../medical-history/view";
+import { useVisitListStore } from "./context";
+import { GynacFilter } from "./filters/filter";
+import { usegyaneStore } from "./gynaecological-visit-form/context";
+//#endregion
+
+//#region Button Components
+// Small reusable button components for list actions
+
+function PrintSelectedButton() {
+  const store = useVisitListStore();
+  return (
+    <Observer>
+      {() =>
+        store.selectedItems.size > 0 ? (
+          <Button variant="outline" onClick={() => store.printSelectedVisits()}>
+            <Printer className="h-4 w-4 mr-2" />
+            Print Selected ({store.selectedItems.size})
+          </Button>
+        ) : null
+      }
+    </Observer>
+  );
+}
+
+function CreateVisitButton() {
+  const store = useVisitListStore();
+  const { t } = useTranslation(gynecologyNamespace);
+  const navigate = useNavigate();
+  const { patientId } = useParams();
+
+  return (
+    <Observer>
+      {() =>
+        store.isWomanActive ? (
+          <CreateButton
+            onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
+            text={t("header.add.visit")}
+            disabled={store.selectedItems.size > 0}
+          />
+        ) : null
+      }
+    </Observer>
+  );
+}
+//#endregion
+
+//#region Add/Edit Page Components
+// Components used in add/edit visit page
+
+// Displays visit details (visit number, date, and time) as badges
 function VisitDetailsDisplay() {
   const store = usegyaneStore();
   return (
@@ -54,7 +83,7 @@ function VisitDetailsDisplay() {
           </div>
         ) : null}
       </Observer>
- 
+
       <Observer>
         {() => store.formStore.visitDate.value ? (
           <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
@@ -74,9 +103,131 @@ function VisitDetailsDisplay() {
     </div>
   );
 }
- 
-// ================= ADD/EDIT HEADER COMPONENT =================
- 
+
+// Breadcrumb navigation for add/edit/view pages
+function AddEditBreadcrumbs({
+  mode,
+  patientId,
+  to,
+  onBackClick
+}: {
+  mode: "add" | "edit" | "view";
+  patientId: string;
+  to?: string;
+  onBackClick?: () => void;
+}) {
+  const { t } = useTranslation(gynecologyNamespace);
+  return (
+    <AdminTitleGroup>
+      <AdminPageCrumb
+        title={t("header.title")}
+        variant="inactive"
+        to={to || buildGynecologyRecordsRoute(patientId)}
+        onClick={onBackClick}
+        icon={Calendar}
+      />
+      <AdminPageCrumbSeparator />
+      <AdminPageCrumb
+        title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
+        variant="active"
+        icon={Calendar}
+      />
+      <AdminPageCrumbSeparator />
+      <VisitDetailsDisplay />
+      <div className="w-2"></div>
+    </AdminTitleGroup>
+  );
+}
+
+// Tab navigation for add/edit pages (HOPI, Medical History, Examination, Management)
+function AddEditTabs({
+  activeTab,
+  setActiveTab,
+  formId,
+  onSubmit,
+  hopiContent,
+  examinationContent,
+  managementContent
+}: {
+  activeTab: string;
+  setActiveTab: (val: string) => void;
+  formId: string;
+  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  hopiContent: ReactNode;
+  examinationContent?: ReactNode;
+  managementContent?: ReactNode;
+}) {
+  const { t } = useTranslation(gynecologyNamespace);
+  const store = usegyaneStore();
+
+  return (
+    <div>
+      <SquareTab value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <SquareTabList className="px-6 bg-white">
+
+          <SquareTabTrigger value="hopi">
+            <FileText className="w-4 h-4 text-blue-500" />
+            {t("tabs.hopi")}
+          </SquareTabTrigger>
+
+          <SquareTabTrigger value="medical-history">
+            <Activity className="w-4 h-4 text-rose-500" />
+            {t("tabs.medical.history")}
+          </SquareTabTrigger>
+
+          <Observer>
+            {() => {
+              const isOnline = store.consultationMode.value === "Online";
+              return !isOnline ? (
+                <SquareTabTrigger value="examination">
+                  <Stethoscope className="w-4 h-4 text-teal-500" />
+                  {t("tabs.examination")}
+                </SquareTabTrigger>
+              ) : null;
+            }}
+          </Observer>
+
+          <SquareTabTrigger value="management">
+            <ClipboardList className="w-4 h-4 text-emerald-500" />
+            {t("tabs.management")}
+          </SquareTabTrigger>
+        </SquareTabList>
+
+        <SquareTabContent value="hopi" className="mt-0">
+          <div className="h-[calc(100vh-180px)] overflow-hidden">
+            <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
+              {hopiContent}
+            </form>
+          </div>
+        </SquareTabContent>
+
+        <SquareTabContent value="medical-history" className="mt-0">
+          <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
+            <MedicalHistoryView dataStore={store.medicalHistoryStore} />
+          </form>
+        </SquareTabContent>
+
+        <SquareTabContent value="examination" className="mt-0">
+          <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
+            <form id={formId} onSubmit={onSubmit} className="space-y-8">
+              {examinationContent}
+            </form>
+          </div>
+        </SquareTabContent>
+
+        <SquareTabContent value="management" className="mt-0">
+          <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
+            <form id={formId} onSubmit={onSubmit} className="space-y-8">
+              {managementContent}
+            </form>
+          </div>
+        </SquareTabContent>
+      </SquareTab>
+    </div>
+  );
+}
+
+// Props interface for AddEditHeader
 interface AddEditHeaderProps {
   mode: "add" | "edit" | "view";
   patientId: string;
@@ -88,14 +239,12 @@ interface AddEditHeaderProps {
   isLoading?: boolean;
   headerActions?: ReactNode;
   hopiContent: ReactNode;
-  medicalHistoryContent?: ReactNode;
   examinationContent?: ReactNode;
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
 }
- 
- 
-// ... inside AddEditHeader ...
+
+// Main header component for add/edit visit pages
 export function AddEditHeader({
   mode,
   patientId,
@@ -111,287 +260,89 @@ export function AddEditHeader({
   managementContent
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
-  const [activeMedHistorySection, setActiveMedHistorySection] = useState("past-history");
   const [activeTab, setActiveTab] = useState("hopi");
-  const store = usegyaneStore();
 
   return (
     <>
-      {/* 🔝 Page Header with Breadcrumbs and Actions */}
       <AdminPageHeaderBar>
- 
- 
-        <AdminTitleGroup>
-          {/* Breadcrumb: Gynecology Records List */}
-          <AdminPageCrumb
-            title={t("header.title")}
-            variant="inactive"
-            to={to || buildGynecologyRecordsRoute(patientId)}
-            onClick={onBackClick}
-            icon={Calendar}
-          />
-          <AdminPageCrumbSeparator />
-          {/* Static Title: Add or Edit */}
-          <AdminPageCrumb
-            title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
-            variant="active"
-            icon={Calendar}
-          />
-          {/* Reusing the VisitDetailsDisplay component defined above for consistent styling */}
-          <AdminPageCrumbSeparator />
-          <VisitDetailsDisplay />
-          <div className="w-2"></div>
-        </AdminTitleGroup>
+        <AddEditBreadcrumbs
+          mode={mode}
+          patientId={patientId}
+          to={to}
+          onBackClick={onBackClick}
+        />
+
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
-          {/* Voice Input Button */}
           {headerActions}
 
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-            type={activeTab === "medical-history" ? "button" : "submit"}
-            onClick={(e) => {
-              if (activeTab === "medical-history") {
-                // For medical history tab, manually trigger submit
-                // Medical history components handle their own saving
-                onSubmit({ preventDefault: () => {} } as React.FormEvent<HTMLFormElement>);
-              }
-            }}
+            type="submit"
             form={formId}
             loading={isLoading}
             disabled={isLoading}
           />
         </div>
       </AdminPageHeaderBar>
- 
-      {/*  Tabs Section with White Background */}
-      <div>
-        <SquareTab value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <SquareTabList className="px-6 pt-4 bg-white">
-            <SquareTabTrigger value="hopi">
-              <FileText className="w-4 h-4 text-blue-500" />
-              {t("tabs.hopi")}
-            </SquareTabTrigger>
-            <SquareTabTrigger value="medical-history">
-              <Activity className="w-4 h-4 text-rose-500" />
-              {t("tabs.medical.history")}
-            </SquareTabTrigger>
-            <Observer>
-              {() => {
-                const isOnline = store.consultationMode.value === "Online";
-                return !isOnline ? (
-                  <SquareTabTrigger value="examination">
-                    <Stethoscope className="w-4 h-4 text-teal-500" />
-                    {t("tabs.examination")}
-                  </SquareTabTrigger>
-                ) : null;
-              }}
-            </Observer>
-            <SquareTabTrigger value="management">
-              <ClipboardList className="w-4 h-4 text-emerald-500" />
-              {t("tabs.management")}
-            </SquareTabTrigger>
-          </SquareTabList>
- 
-          <SquareTabContent value="hopi" className="mt-0">
-            <div className="h-[calc(100vh-180px)] overflow-hidden">
-              <form id={formId} onSubmit={onSubmit} className="h-full flex flex-col">
-                {hopiContent}
-              </form>
-            </div>
-          </SquareTabContent>
 
-          <SquareTabContent value="medical-history" className="mt-0">
-            <div className="flex h-[calc(100vh-180px)] w-full overflow-hidden mt-0 border-t border-strong">
-              {/* Medical History Sidebar */}
-              <aside className="med-history-sidebar shrink-0 border-r border-[var(--ps-border)] bg-white overflow-y-auto patient-sidebar">
-                <div
-                  className="px-3 py-2.5 border-b border-[var(--ps-divider-color)] uppercase tracking-widest text-[color:var(--color-gray-400)]"
-                  style={{
-                    fontSize: 'var(--ps-collapse-font-size)',
-                    fontWeight: 'var(--ps-collapse-font-weight)',
-                    letterSpacing: 'var(--ps-collapse-letter-spacing)'
-                  }}
-                >
-                  Medical History
-                </div>
-                <div className="ps-menu bg-white">
-                  <nav className="ps-menu__nav">
-                    {medHistoryMenuItems.map((item) => {
-                      const isActive = activeMedHistorySection === item.path;
-                      return (
-                        <button
-                          key={item.path}
-                          type="button"
-                          onClick={() => setActiveMedHistorySection(item.path)}
-                          className={`ps-menu-item w-full text-left ${isActive ? 'ps-menu-item--active' : ''}`}
-                        >
-                          <div
-                            className="ps-menu-item__icon"
-                            style={{
-                              color: isActive ? '#ffffff' : item.iconColor
-                            }}
-                          >
-                            <item.icon size={18} />
-                          </div>
-                          <span className="ps-menu-item__label">
-                            {item.label}
-                          </span>
-                          {isActive && (
-                            <svg className="ps-menu-item__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="9 18 15 12 9 6"></polyline>
-                            </svg>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-              </aside>
-
-              {/* Medical History Content Area */}
-              <main className="flex-1 overflow-y-auto bg-white">
-                <div className={activeMedHistorySection === "overview" ? "block h-full" : "hidden"}>
-                  <OverviewView />
-                </div>
-                <div className={activeMedHistorySection === "past-history" ? "block h-full" : "hidden"}>
-                  <PastHistoryView />
-                </div>
-                <div className={activeMedHistorySection === "surgical-history" ? "block h-full" : "hidden"}>
-                  <SurgicalHistoryView />
-                </div>
-                <div className={activeMedHistorySection === "family-history" ? "block h-full" : "hidden"}>
-                  <FamilyHistoryView />
-                </div>
-                <div className={activeMedHistorySection === "personal-history" ? "block h-full" : "hidden"}>
-                  <PersonalHistoryView />
-                </div>
-                <div className={activeMedHistorySection === "current-medications" ? "block h-full" : "hidden"}>
-                  <CurrentMedicationsView />
-                </div>
-                <div className={activeMedHistorySection === "drug-allergies" ? "block h-full" : "hidden"}>
-                  <DrugAllergiesView />
-                </div>
-              </main>
-            </div>
-          </SquareTabContent>
-
-          <SquareTabContent value="examination" className="mt-0">
-            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-              <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {examinationContent}
-              </form>
-            </div>
-          </SquareTabContent>
- 
-          <SquareTabContent value="management" className="mt-0">
-            <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-              <form id={formId} onSubmit={onSubmit} className="space-y-8">
-                {managementContent}
-              </form>
-            </div>
-          </SquareTabContent>
-        </SquareTab>
-      </div>
+      <AddEditTabs
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        formId={formId}
+        onSubmit={onSubmit}
+        hopiContent={hopiContent}
+        examinationContent={examinationContent}
+        managementContent={managementContent}
+      />
     </>
   );
 }
- 
-// ================= MAIN HEADER COMPONENT =================
- 
-interface HeaderProps {
-  mode?: 'admin' | 'patient';
-}
- 
-export const Header = observer(function Header({ mode = 'admin' }: HeaderProps = {}) {
+//#endregion
+
+//#region List Header Component
+// Main header component for the visit list page (supports admin/patient modes)
+
+export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'admin' | 'patient' } = {}) {
   const store = useVisitListStore();
   const { t } = useTranslation(gynecologyNamespace);
-  const navigate = useNavigate();
-  const { patientId } = useParams();
- 
+
   const isAdminMode = mode === 'admin';
- 
- 
- 
-  // Handle Patient View Mode
+
   if (mode === 'patient' && store.showViewPage) {
     return <PatientViewHeader store={store} />;
   }
- 
+
   return (
     <AdminHeaderContainer>
       <AdminPageTitle title={t("header.title")} icon={Calendar} />
- 
+
+      {/* Desktop Layout */}
       <div className="hidden sm:flex items-center gap-3">
         <SearchInput
           className="flex-1 min-w-80"
           placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
- 
         <GynacFilter />
- 
-        <Observer>
-          {() =>
-            store.selectedItems.size > 0 ? (
-              <Button variant="outline" onClick={() => store.printSelectedVisits()}>
-                <Printer className="h-4 w-4 mr-2" />
-                Print Selected ({store.selectedItems.size})
-              </Button>
-            ) : null
-          }
-        </Observer>
- 
-        {isAdminMode && (
-          <Observer>
-            {() =>
-              store.isWomanActive ? (
-                <CreateButton
-                  onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                  text={t("header.add.visit")}
-                  disabled={store.selectedItems.size > 0}
-                />
-              ) : null
-            }
-          </Observer>
-        )}
+        <PrintSelectedButton />
+        {isAdminMode && <CreateVisitButton />}
       </div>
- 
+
+      {/* Mobile Layout */}
       <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
         <SearchInput
           className="w-full"
           placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
- 
         <div className="flex items-center gap-2 w-full">
           <GynacFilter />
-          {isAdminMode && (
-            <Observer>
-              {() =>
-                store.isWomanActive ? (
-                  <CreateButton
-                    onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
-                    text="Add"
-                    disabled={store.selectedItems.size > 0}
-                  />
-                ) : null
-              }
-            </Observer>
-          )}
+          {isAdminMode && <CreateVisitButton />}
         </div>
- 
-        <Observer>
-          {() =>
-            store.selectedItems.size > 0 ? (
-              <Button variant="outline" onClick={() => store.printSelectedVisits()}>
-                <Printer className="h-4 w-4 mr-2" />
-                Print Selected ({store.selectedItems.size})
-              </Button>
-            ) : null
-          }
-        </Observer>
+        <PrintSelectedButton />
       </div>
     </AdminHeaderContainer>
   );
-});
+})
+//#endregion

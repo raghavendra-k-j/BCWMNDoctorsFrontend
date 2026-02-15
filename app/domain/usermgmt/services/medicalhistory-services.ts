@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { getMedicalHistoryEndpoint, createMedicalHistoryEndpoint, updateMedicalHistoryEndpoint } from "../../../features/shared/endpoints/medicalhistory-enpoints";
-import { type MedicalHistoryCreateReq, MedicalHistoryResponse } from "../../../features/admin/patientmgmt/medical-history/model";
+import { type MedicalHistoryCreateReq, MedicalHistoryResponse } from "../../../features/admin/patientmgmt/medical-history-archive/medical-history/model";
 
 
 

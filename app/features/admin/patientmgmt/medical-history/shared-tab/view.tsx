@@ -1,0 +1,254 @@
+import type { AppError } from "@/core/error/app-error";
+import { RecordButton } from "@/features/transcribe";
+import { DataStatus } from "@/ui/utils/data-state";
+import { Observer } from "mobx-react-lite";
+import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
+import type { MedicalHistoryEditable } from "../medical-history-editable";
+import type { MedicalHistoryTab } from "../menu";
+import { Checkbox, Select, TextArea, TextInput } from "./components";
+import { SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedicalHistoryStore } from "./store";
+import { MhTable, MhTbody, MhTd, MhTh, MhThead, MhTr } from "./table";
+
+export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMedicalHistoryStore; tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+    return (
+        <SharedMedicalHistoryContext.Provider value={store}>
+            <Observer>
+                {() => {
+                    if (!store.isDataProviderReady) {
+                        return <LoaderView />;
+                    }
+                    const state = store.initDataState;
+                    switch (state.state) {
+                        case DataStatus.INIT: {
+                            return <LoaderView />;
+                        }
+                        case DataStatus.LOADING: {
+                            return <LoaderView />;
+                        }
+                        case DataStatus.ERROR: {
+                            const appError = state.error;
+                            return <ErrorView appError={appError!} />;
+                        }
+                        case DataStatus.LOADED: {
+                            return <TableContainer tabConfig={tabConfig} />;
+                        }
+                        default:
+                            return null;
+                    }
+                }}
+            </Observer>
+        </SharedMedicalHistoryContext.Provider>
+    );
+}
+
+function LoaderView() {
+    return (<div>Loader...</div>);
+}
+
+function ErrorView({ appError }: { appError: AppError }) {
+    return (<div>Error: {appError.message}</div>);
+}
+
+
+function NoDataToggle() {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <Observer>
+            {() => (
+                <div className="flex flex-row">
+                    <button
+                        type="button"
+                        className={`px-3 py-1 text-sm font-semibold border cursor-pointer transition-colors ${store.noDataAnswer === "Yes"
+                            ? "bg-green-600 text-white border-green-600"
+                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                            } rounded-l-md`}
+                        onClick={() => store.setNoDataAnswer("Yes")}
+                    >
+                        Yes
+                    </button>
+                    <button
+                        type="button"
+                        className={`px-3 py-1 text-sm font-semibold border-t border-b border-r cursor-pointer transition-colors ${store.noDataAnswer === "No"
+                            ? "bg-red-600 text-white border-red-600"
+                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                            } rounded-r-md`}
+                        onClick={() => store.setNoDataAnswer("No")}
+                    >
+                        No
+                    </button>
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+function QuestionRow() {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <Observer>
+            {() => (
+                <div className="min-h-[44px] bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
+                    <div className="flex flex-row items-center gap-3">
+                        <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
+                        <NoDataToggle />
+                    </div>
+                    {store.showTable && (
+                        <RecordButton
+                            prompt={() => store.getTranscriptionPrompt()}
+                            onResult={(e) => store.handleTranscriptionResult(e)}
+                        />
+                    )}
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+
+function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <div className="flex flex-col flex-1 h-full overflow-y-auto">
+            <Observer>
+                {() => (
+                    <MedHistoryTitleBar
+                        icon={tabConfig.icon}
+                        iconFg={tabConfig.iconFg}
+                        label={tabConfig.label}
+                        badge={store.showTable ? "Editing" : null}
+                    />
+                )}
+            </Observer>
+            <QuestionRow />
+            <Observer>
+                {() => store.showTable ? <Table /> : null}
+            </Observer>
+        </div>
+    );
+}
+
+function Table() {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <MhTable>
+            <TableHeader />
+            <Observer>
+                {() => (<MhTbody>
+                    {store.editableData.map((item) => {
+                        if (item.isNoDataItem) {
+                            return null;
+                        }
+                        return (
+                            <TableRow key={item.medicalHistoryMasterId} item={item} />
+                        );
+                    })}
+                </MhTbody>)}
+            </Observer>
+        </MhTable>
+    );
+}
+
+
+function TableHeader() {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <Observer>
+            {() => (
+                <MhThead>
+                    <MhTr className="bg-gray-100">
+                        <MhTh>{store.columnConfig.nameColumnLabel}</MhTh>
+                        <MhTh>{store.columnConfig.optionsLabel || "Options"}</MhTh>
+                        {store.columnConfig.showSinceColumn && <MhTh>{store.columnConfig.sinceLabel || "Since"}</MhTh>}
+                        {store.columnConfig.showNotesColumn && <MhTh>Notes</MhTh>}
+                        {store.columnConfig.showRiskColumn && <MhTh>Risk</MhTh>}
+                        {store.columnConfig.showPlanOfManagementColumn && <MhTh>Plan of Management</MhTh>}
+                    </MhTr>
+                </MhThead>
+            )}
+        </Observer>
+    );
+}
+
+function TableRow({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <Observer>
+            {() => (
+                <MhTr key={item.medicalHistoryMasterId} className={item.isSelected ? "bg-yellow-50/80" : ""}>
+                    <MhTd>
+                        {item.name}
+                    </MhTd>
+                    <MhTd>
+                        <Observer>
+                            {() => {
+                                const isMultiSelect = item.inputType === "Multi Select";
+                                return (
+                                    <Select
+                                        options={item.options}
+                                        value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
+                                        onChange={(value) => item.setSelectedOptions(value)}
+                                        placeholder={isMultiSelect ? "Select options" : "Select option"}
+                                        multiple={isMultiSelect}
+                                    />
+                                );
+                            }}
+                        </Observer>
+                    </MhTd>
+                    {store.columnConfig.showSinceColumn && (
+                        <MhTd>
+                            <Observer>
+                                {() => (<TextInput
+                                    value={item.since}
+                                    onChange={(value) => item.setSince(value)}
+                                    placeholder={store.columnConfig.sinceLabel || "Since"}
+                                    disabled={!item.isSelected}
+                                />)}
+                            </Observer>
+                        </MhTd>
+                    )}
+                    {store.columnConfig.showNotesColumn && (
+                        <MhTd>
+                            <Observer>
+                                {() => (<TextArea
+                                    value={item.notes}
+                                    onChange={(value) => item.setNotes(value)}
+                                    placeholder="Notes"
+                                    minRows={1}
+                                    disabled={!item.isSelected}
+                                />)}
+                            </Observer>
+                        </MhTd>
+                    )}
+                    {store.columnConfig.showRiskColumn && (
+                        <MhTd>
+                            <Observer>
+                                {() => (
+                                    <div className="flex items-center justify-center h-full w-full">
+                                        <Checkbox
+                                            checked={item.isRisk.isTrue}
+                                            onChange={() => item.toggleRisk()}
+                                            disabled={!item.isSelected}
+                                        />
+                                    </div>
+                                )}
+                            </Observer>
+                        </MhTd>
+                    )}
+                    {store.columnConfig.showPlanOfManagementColumn && (
+                        <MhTd>
+                            <Observer>
+                                {() => (<TextArea
+                                    value={item.planOfManagement}
+                                    onChange={(value) => item.setPlanOfManagement(value)}
+                                    placeholder="Plan of management"
+                                    minRows={1}
+                                    disabled={!item.isSelected}
+                                />)}
+                            </Observer>
+                        </MhTd>
+                    )}
+                </MhTr>
+            )}
+        </Observer>
+    );
+}

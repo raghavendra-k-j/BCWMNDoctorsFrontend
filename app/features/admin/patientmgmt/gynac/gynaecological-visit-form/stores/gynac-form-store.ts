@@ -1,15 +1,15 @@
 
-import { makeObservable, observable, action, runInAction, reaction } from "mobx";
-import { FieldsController } from "@/ui/forms/fields-controller";
-import type { FieldState } from "@/ui/forms/field-state";
-import dayjs from "dayjs";
 import * as GynacValidators from "@/domain/validation/gynac-validations";
+import type { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import dayjs from "dayjs";
+import { action, makeObservable, reaction, runInAction } from "mobx";
 
-import type { GynacAddStore } from "./gynac-add-store";
+import { ExaminationReqSchema } from "../../api/models/examination-req";
+import { GynaecologyReqSchema } from "../../api/models/gynaecology-req";
 import type { VisitDetailsResponse } from "../../api/models/visit-details-response";
 import { VisitHeaderReqSchema } from "../../api/models/visit-header-req";
-import { GynaecologyReqSchema } from "../../api/models/gynaecology-req";
-import { ExaminationReqSchema } from "../../api/models/examination-req";
+import type { GynacAddStore } from "./gynac-add-store";
 
 export class GynacFormStore {
     form = new FieldsController();
@@ -393,7 +393,6 @@ export class GynacFormStore {
             investigationReqList: this.parentStore.investigationReqListPayload,
             diagnosisReqList: this.parentStore.diagnosisReqListPayload,
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
-            medicalHistoryDataList: this.parentStore.medicalHistoryDataListPayload
         };
         return payload;
     }

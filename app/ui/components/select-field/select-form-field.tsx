@@ -23,7 +23,7 @@ export interface SelectFormFieldProps<T> {
   required?: boolean
   field: FieldState<T | null>
   options: T[]
-  optionValue: (option: T) => string | number
+  optionValue: (option: T) => string | number | null
   optionLabel: (option: T) => ReactNode
   placeholder?: string
   clearable?: boolean
@@ -131,8 +131,6 @@ function SelectFormFieldInner<T>(
   );
 }
 
-const SelectFormField = forwardRef(SelectFormFieldInner) as <T>(
-  props: SelectFormFieldProps<T> & { ref?: React.ForwardedRef<HTMLButtonElement> }
-) => ReturnType<typeof SelectFormFieldInner>;
+const SelectFormField = forwardRef(SelectFormFieldInner) as <T>(props: SelectFormFieldProps<T> & { ref?: React.ForwardedRef<HTMLButtonElement> }) => ReturnType<typeof SelectFormFieldInner>;
+export { SelectFormField }
 
-export { SelectFormField };

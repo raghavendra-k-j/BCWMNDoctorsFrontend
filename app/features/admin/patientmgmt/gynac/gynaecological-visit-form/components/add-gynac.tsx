@@ -13,14 +13,10 @@ import { AddEditHeader } from "../../header";
 import { GynacAddContext, usegyaneStore } from "../context";
 import { GynacAddStore } from "../stores/gynac-add-store";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
-import { GynacService } from "../../api/services/services";
 
 // Restructured Imports
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import { ActiveMeetingLayout } from "../../../components/active-meeting/layout";
-import { useActiveMeetingStore } from "../../../components/active-meeting/store";
-import VisitApptContextProvider from "../../../components/visit-appt/view";
 import { useVisitApptStore } from "../../../components/visit-appt/store";
+import { useMedicalHistoryDataStore } from "../../../medical-history/data-provider";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
@@ -29,6 +25,7 @@ import {
 } from "../../tabs/form-logic/transcription";
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
+import { GynaeDataProvider } from "./medical-history";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -40,15 +37,12 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
     throw new Error("Patient ID is required");
   }
   return (
-    <VisitApptContextProvider
+    <GynaeDataProvider
       patientId={patientId}
-      visitInternalCategory={VisitInternalCategory.GYNAE}
       visitId={null}
     >
-      <ActiveMeetingLayout>
-        <AddPageInner onBack={onBack} />
-      </ActiveMeetingLayout>
-    </VisitApptContextProvider>
+      <AddPageInner onBack={onBack} />
+    </GynaeDataProvider>
   );
 }
 
@@ -56,11 +50,16 @@ export default function AncAddPage({ onBack }: AncAddPageProps) {
 function AddPageInner({ onBack }: AncAddPageProps) {
   const storeRef = useRef<GynacAddStore | null>(null);
   const sessionStore = useSessionStore();
-  const activeMeetingStore = useActiveMeetingStore();
   const visitApptStore = useVisitApptStore();
+  const medicalHistoryStore = useMedicalHistoryDataStore();
+
   //  Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new GynacAddStore(sessionStore, activeMeetingStore, visitApptStore);
+    storeRef.current = new GynacAddStore(
+      sessionStore,
+      visitApptStore,
+      medicalHistoryStore,
+    );
   }
   const store = storeRef.current;
 
@@ -100,6 +99,7 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    debugger;
     // ✅ Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button
