@@ -3,6 +3,7 @@ import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
+import { createPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
 import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -189,7 +190,8 @@ export class GynacAddStore {
       const medicalHistory = this.medicalHistoryStore.getData({
         patientId: this.currentPatientId,
         visitId: "0",
-        visitType: VisitInternalCategory.GYNAE.medicalHistoryInternalValue
+        visitType: VisitInternalCategory.GYNAE.medicalHistoryInternalValue,
+        doctorId: this.sessionStore.adminUser.userId,
       });
       const allMedicalHistory = [
         ...medicalHistory.pastHistory,
@@ -199,6 +201,7 @@ export class GynacAddStore {
         ...medicalHistory.drugAllergies,
       ];
       const saveMedicalHistoryRes = (await createPatientMedicalHistory(allMedicalHistory)).getOrThrow();
+      const savedCurrentMedications = (await createPrescriptions({ prescriptions: medicalHistory.currentMedications }));
     }
     catch (error) {
       logger.debug("Failed to save medical history", error);

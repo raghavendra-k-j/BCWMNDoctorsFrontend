@@ -47,7 +47,7 @@ export class PrescriptionDataStore {
         const items: PrescriptionDetailsSaveReq[] = [];
         this.editableList.forEach(item => {
             items.push({
-                prescriptionId: item.prescriptionId,
+                id: item.prescriptionId,
                 doctorId: doctorId,
                 patientId: patientId,
                 visitId: visitId,
