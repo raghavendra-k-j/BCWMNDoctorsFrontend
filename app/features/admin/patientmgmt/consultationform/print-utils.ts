@@ -81,7 +81,7 @@ export function generateConsultationPrintHTML(
         const scansContent = scansRaw || '<span class="text-gray-500 italic">-</span>';
 
         return `
-        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}">
+        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'page-break mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}" style="${index > 0 ? 'page-break-before: always;' : ''}">
             <!-- Header -->
             <div class="mb-2">
                 <div class="relative flex justify-between items-start mb-2 pt-2">

@@ -31,6 +31,7 @@ import { getObstetricSummary } from "@/features/common/obs-history/api/services/
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
 // Import models
 import type {
@@ -858,15 +859,8 @@ export class ConsultationFormStore {
         this.appStore.logoPath
       );
 
-      // Print
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.write(html);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.print();
-        },);
-      }
+      // Print using iframe
+      printWithIframe(html);
     } catch (error) {
       console.error("Batch print error", error);
       toast.error("An error occurred while printing");
@@ -1126,15 +1120,8 @@ export class ConsultationFormStore {
         this.appStore.logoPath
       );
 
-      // 4. Print
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.write(html);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.print();
-        }, 1000);
-      }
+      // 4. Print using iframe
+      printWithIframe(html);
     } catch (error) {
       console.error("Print error", error);
       toast.error("An error occurred while printing");
