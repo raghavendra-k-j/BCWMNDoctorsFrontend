@@ -99,6 +99,21 @@ export class SharedMedicalHistoryStore {
         if (this._noDataItem) {
             this._noDataItem.setSelectedOptions([answer]);
         }
+
+        // When "No" is selected, clear all other item data
+        if (answer === "No") {
+            this._editableData.forEach((item) => {
+                if (!item.isNoDataItem) {
+                    item.setSelectedOptions([]);
+                    item.setSince("");
+                    item.setNotes("");
+                    item.setPlanOfManagement("");
+                    if (item.isRisk.isTrue) {
+                        item.toggleRisk(); // Reset to false
+                    }
+                }
+            });
+        }
     }
 
     getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {

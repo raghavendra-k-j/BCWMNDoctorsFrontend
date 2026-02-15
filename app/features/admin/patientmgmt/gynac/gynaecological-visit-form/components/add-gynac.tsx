@@ -99,7 +99,6 @@ function PageInner({ onBack }: AncAddPageProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    debugger;
     // ✅ Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button

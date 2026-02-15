@@ -210,11 +210,11 @@ export function useConsultationColumns({
       {
         id: "complaints",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Chief Complaints",
+        headerRenderFn: () => "Presenting Complaints",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.complaints || "",
-            "Chief Complaints",
+            "Presenting Complaints",
             row.visitId.toString(),
             18
           )
