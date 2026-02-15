@@ -293,6 +293,8 @@ export function useConsultationColumns({
 
       {
         id: "actions",
+        sticky: 'right',
+        width: { kind: "flex", min: 120 },
         headerRenderFn: () => "Actions",
         cellRenderFn: (row: ConsultationRecord) => {
           // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
