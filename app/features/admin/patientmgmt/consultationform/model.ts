@@ -20,7 +20,7 @@ export const PrescriptionApiSchema = z.object({
     duration: z.string().nullable().default("").transform(val => val ?? ""),
     instructions: z.string().nullable().default("").transform(val => val ?? ""),
     url: z.string().optional().nullable(),
-    medIntakeTiming: z.string().optional().nullable(), // API uses 'meanTime' instead of 'medIntakeTiming'
+    meanTime: z.string().optional().nullable(), // API uses 'meanTime' instead of 'medIntakeTiming'
     tableName: z.string().optional().nullable(),
 }).transform(data => ({
     id: data.presscriptionId ?? undefined,
@@ -29,7 +29,7 @@ export const PrescriptionApiSchema = z.object({
     noteId: data.noteId ?? undefined,
     visitDate: undefined,
     medName: data.medName,
-    medIntakeTiming: data.medIntakeTiming ?? "", //  medIntakeTiming
+    medIntakeTiming: data.meanTime ?? "", //  medIntakeTiming
     dose: data.dose,
     frequency: data.frequency,
     duration: data.duration,
@@ -38,13 +38,13 @@ export const PrescriptionApiSchema = z.object({
 }));
 
 export const PrescriptionDataSchema = z.object({
-    id: z.number().optional(),
+    id: z.number().nullable().optional(),
     patientId: z.union([z.string(), z.number()]).optional().transform(val => val ? String(val) : undefined),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
     visitDate: z.string().optional().nullable(),
     medName: z.string().default(""),
-    medIntakeTiming: z.string().optional().default(""),
+    medIntakeTiming: z.string().optional().nullable(),
     dose: z.string().default(""),
     frequency: z.string().default(""),
     duration: z.string().default(""),
@@ -91,7 +91,7 @@ export const InvestigationApiSchema = z.object({
 }));
 
 export const InvestigationDataSchema = z.object({
-    id: z.number().optional(),
+    id: z.number().nullable().optional(),
     patientId: z.union([z.string(), z.number()]).optional().transform(val => val ? String(val) : undefined),
     doctorId: z.number().optional(),
     noteId: z.number().optional(),
