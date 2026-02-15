@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import {
     buildVisitNumberValidator,
     buildVisitTypeValidator,
+    buildVisitCategoryValidator,
     buildRisksconsultValidator,
     buildChiefComplaintsValidator,
     buildSymptomsValidator,
@@ -57,11 +58,11 @@ export class VisitFormStore {
         });
 
         this.visitType = this.form.field<string>("visitType", "", {
-            validator: buildVisitTypeValidator({ label: "Visit Type" })
+            validator: buildVisitTypeValidator({ label: "Visit Category" })
         });
 
         this.visitCategory = this.form.field<string>("visitCategory", "", {
-            // Optional field, no validator needed
+            validator: buildVisitCategoryValidator({ label: "Visit Type" })
         });
 
         this.status = this.form.field<string>("status", "", {

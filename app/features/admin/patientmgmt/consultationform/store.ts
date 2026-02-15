@@ -427,7 +427,7 @@ export class ConsultationFormStore {
 
   // ============ API: LOAD ALL CONSULTATIONS (API 5) ============
 
-  async loadConsultations(patientId: string, visitType: string = "Anc"): Promise<void> {
+  async loadConsultations(patientId: string, visitType: string = "Anc,Pnc,Others"): Promise<void> {
     this.currentPatientId = patientId;
     runInAction(() => {
       this.loadState = DataState.loading();

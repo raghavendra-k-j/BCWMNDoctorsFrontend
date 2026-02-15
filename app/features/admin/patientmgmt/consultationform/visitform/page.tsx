@@ -101,6 +101,7 @@ function VisitInformationSection() {
                                     options={VisitCategory.values.map(t => t.value)}
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
+                                    required
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 

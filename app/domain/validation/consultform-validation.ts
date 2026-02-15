@@ -43,25 +43,40 @@ export function buildVisitNumberValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         // min(VISIT_NUMBER_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         // max(VISIT_NUMBER_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
-/**
- * Validator for Visit Type field
- * Optional field - no validation needed as it's a controlled select/dropdown
- */
 export function buildVisitTypeValidator({
     label = "Visit Type"
 }: {
     label?: string;
 } = {}) {
     return composeRules<string>([]);
+}
+
+/**
+ * Validator for Visit Category field
+ * Mandatory field
+ */
+export function buildVisitCategoryValidator({
+    label = "Visit Category"
+}: {
+    label?: string;
+} = {}) {
+    return composeRules<string>([
+        (value: string) => {
+            if (!value || !value.trim()) {
+                return `${label} is required`;
+            }
+            return null;
+        }
+    ]);
 }
 
 /**
@@ -74,12 +89,12 @@ export function buildSeenByValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         // min(DOCTOR_NAME_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         // max(DOCTOR_NAME_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -93,12 +108,12 @@ export function buildChiefComplaintsValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(CHIEF_COMPLAINTS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(CHIEF_COMPLAINTS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -112,12 +127,12 @@ export function buildSymptomsValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(SYMPTOMS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(SYMPTOMS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -131,12 +146,12 @@ export function buildDiagnosisValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(DIAGNOSIS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(DIAGNOSIS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -150,12 +165,12 @@ export function buildRisksconsultValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(RISKS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(RISKS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -169,12 +184,12 @@ export function buildPlanOfManagementValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(PLAN_OF_MANAGEMENT_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(PLAN_OF_MANAGEMENT_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -188,12 +203,12 @@ export function buildPrescriptionsValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(PRESCRIPTIONS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(PRESCRIPTIONS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -207,12 +222,12 @@ export function buildDoctorNotesValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(DOCTOR_NOTES_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(DOCTOR_NOTES_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -226,12 +241,12 @@ export function buildLabTestsValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(LAB_TESTS_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(LAB_TESTS_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -245,12 +260,12 @@ export function buildScansImagingValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         min(SCANS_IMAGING_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(SCANS_IMAGING_MAX_LENGTH, `${label} must not exceed {{max}} characters`)
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -267,30 +282,30 @@ export function buildFollowUpDateValidator({
     mode?: "add" | "edit" | "view";
 } = {}) {
     const rules: Rule<Date | null>[] = [];
-    
+
     rules.push((value: Date | null) => {
         // Skip validation in edit mode
         if (mode === "edit") return null;
-        
+
         // If no date selected, it's valid (optional field)
         if (!value) return null;
-        
+
         // Get today's date at midnight (start of day)
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        
+
         // Get the selected date at midnight
         const selectedDate = new Date(value);
         selectedDate.setHours(0, 0, 0, 0);
-        
+
         // Check if selected date is today or in the past
         if (selectedDate <= today) {
             return `${label} must be a future date`;
         }
-        
+
         return null;
     });
-    
+
     return composeRules<Date | null>(rules);
 }
 export function buildVisibleToPatientValidator(getDoctorNotes: () => string) {
@@ -311,7 +326,7 @@ export function buildMedicineNameValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (!value || !value.trim()) {
@@ -326,7 +341,7 @@ export function buildMedicineNameValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -340,7 +355,7 @@ export function buildDoseValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > DOSE_MAX_LENGTH) {
@@ -349,7 +364,7 @@ export function buildDoseValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -363,7 +378,7 @@ export function buildMedIntakeTimingValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > MED_INTAKE_TIMING_MAX_LENGTH) {
@@ -372,7 +387,7 @@ export function buildMedIntakeTimingValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -386,7 +401,7 @@ export function buildFrequencyValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > FREQUENCY_MAX_LENGTH) {
@@ -395,7 +410,7 @@ export function buildFrequencyValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -409,7 +424,7 @@ export function buildDurationValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > DURATION_MAX_LENGTH) {
@@ -418,7 +433,7 @@ export function buildDurationValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -432,7 +447,7 @@ export function buildRouteValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > ROUTE_MAX_LENGTH) {
@@ -441,7 +456,7 @@ export function buildRouteValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
 
@@ -455,7 +470,7 @@ export function buildInstructionsValidator({
     label?: string;
 } = {}) {
     const rules: Rule<string>[] = [];
-    
+
     rules.push(
         (value: string) => {
             if (value && value.trim().length > INSTRUCTIONS_MAX_LENGTH) {
@@ -464,6 +479,6 @@ export function buildInstructionsValidator({
             return null;
         }
     );
-    
+
     return composeRules<string>(rules);
 }
