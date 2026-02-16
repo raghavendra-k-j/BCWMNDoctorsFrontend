@@ -100,7 +100,7 @@ export function HOPiFormContent() {
                                     options={ConsultationMode.getValues()}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => ConsultationMode.getLabel(value)}
-                                    disabled={!!store.visitApptStore.optApptDetails}
+                                // disabled={!!store.visitApptStore.optApptDetails}
                                 />
                             )}
                         </Observer>

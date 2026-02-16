@@ -158,7 +158,13 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
     // Follow-up Details
     if (data.followUpType) store.nextAppointment.followUpType.set(data.followUpType);
     if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
-    if (data.followUpMode) store.nextAppointment.nextVisitMode.set(data.followUpMode);
+    if (data.followUpMode) {
+        let mode = data.followUpMode;
+        // Map prompt values "In-person"/"Online" to form values "in_person"/"online"
+        if (mode === "In-person") mode = "in_person";
+        if (mode === "Online") mode = "online";
+        store.nextAppointment.nextVisitMode.set(mode);
+    }
     if (data.followUpInstructions) store.nextAppointment.instructionsForNextVisit.set(data.followUpInstructions);
 
     if (data.followUpDate) {
