@@ -31,7 +31,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
 import { formatDate } from "@/core/utils/date-fmt";
 
-export const LabTestScanReport: React.FC = () => {
+export const LabTestScanReport: React.FC<{ hideHeader?: boolean }> = ({ hideHeader }) => {
   const navigate = useNavigate();
   const patientDetailsStore = usePatientDetailsStore();
   const patientId = patientDetailsStore.patientId;
@@ -66,132 +66,113 @@ export const LabTestScanReport: React.FC = () => {
     store.load();
   }, [patientId]);
 
+  const renderContent = () => (
+    <>
+      {/* ---------- LOADING ---------- */}
+      {store.state.isLoading && (
+        <div className="p-4 space-y-2">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+      )}
+
+      {/* ---------- DATA ---------- */}
+      {store.state.isLoaded && (
+        <>
+          {store.state.value.length === 0 ? (
+            <div className="p-6 text-center text-secondary">
+              No records found
+            </div>
+          ) : (
+            <Table>
+              {/* ===== TABLE HEADER ===== */}
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Report Type</TableHead>
+                  <TableHead className="min-w-[130px] max-w-[150px]">
+                    Test Date
+                  </TableHead>
+                  <TableHead>Report Name</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              {/* ===== TABLE BODY ===== */}
+              <TableBody>
+                {store.state.value.map((record) => (
+                  <TableRow key={record.id}>
+                    {/* Test Name */}
+                    <TableCell className="font-medium">
+                      {record.reportType}
+                    </TableCell>
+
+                    {/* Date */}
+                    <TableCell>{formatDate(record.reportDoneAt)}</TableCell>
+
+                    {/* File */}
+                    <TableCell className="align-top">
+                      <Button
+                        variant="link"
+                        onClick={() => store.viewReport(record)}
+                        className="p-0 h-auto text-left max-w-full whitespace-normal break-all leading-snug truncate"
+                      >
+                        <span className="inline">
+                          {record.reportOriginalName}
+                        </span>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </>
+      )}
+
+      {/* ---------- ERROR ---------- */}
+      {store.state.isError && (
+        <div className="p-4 text-center text-danger">
+          Failed to load lab records.
+        </div>
+      )}
+    </>
+  );
+
   return (
     <Observer>
       {() => (
-        <DetailPanelCard className="@container/lab w-full">
-
-          {/* ================= HEADER ================= */}
-          <DetailPanelHeader
-            className="
-              flex flex-row gap-3
-              @md/lab:flex-row
-              @md/lab:items-center
-              @md/lab:justify-between
-            "
-          >
-            <DetailPanelTitle>
-              Recent Lab Reports, Tests & Scans
-            </DetailPanelTitle>
-
-            <Button
-              size="sm"
-              className="self-start @md/lab:self-auto"
-              onClick={() => navigate("../medical-records")}
+        hideHeader ? (
+          <div className="w-full">
+            {renderContent()}
+          </div>
+        ) : (
+          <DetailPanelCard className="@container/lab w-full">
+            <DetailPanelHeader
+              className="
+                flex flex-row gap-3
+                @md/lab:flex-row
+                @md/lab:items-center
+                @md/lab:justify-between
+              "
             >
-              View More
-            </Button>
-          </DetailPanelHeader>
+              <DetailPanelTitle>
+                Recent Lab Reports, Tests & Scans
+              </DetailPanelTitle>
 
-          {/* ================= CONTENT ================= */}
-          <DetailPanelContent className="p-0">
+              <Button
+                size="sm"
+                className="self-start @md/lab:self-auto"
+                onClick={() => navigate("../medical-records")}
+              >
+                View More
+              </Button>
+            </DetailPanelHeader>
 
-            {/* ---------- LOADING ---------- */}
-            {store.state.isLoading && (
-              <div className="p-4 space-y-2">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            )}
-
-            {/* ---------- DATA ---------- */}
-            {store.state.isLoaded && (
-              <>
-                {store.state.value.length === 0 ? (
-                  <div className="p-6 text-center text-secondary">
-                    No records found
-                  </div>
-                ) : (
-                  <Table>
-
-                    {/* ===== TABLE HEADER ===== */}
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>
-                          Report Type
-                        </TableHead>
-
-                        <TableHead  className="min-w-[130px] max-w-[150px]">
-                          Test Date
-                        </TableHead>
-
-                        <TableHead >
-                          Report Name
-                        </TableHead>
-
-                    
-                      </TableRow>
-                    </TableHeader>
-
-                    {/* ===== TABLE BODY ===== */}
-                    <TableBody>
-                      {store.state.value.map((record) => (
-                        <TableRow key={record.id}>
-
-                          {/* Test Name */}
-                          <TableCell className="font-medium">
-                            {record.reportType}
-                          </TableCell>
-
-                          {/* Date */}
-                          <TableCell>
-                            {formatDate(record.reportDoneAt)}
-                          </TableCell>
-                            {/* Facility Name */}
-                            
-
-                          {/* File */}
-                          <TableCell className="align-top">
-                            <Button
-                              variant="link"
-                              onClick={() => store.viewReport(record)}
-                              className="
-                                p-0 h-auto
-                                text-left
-                                max-w-full
-                                whitespace-normal
-                                break-all
-                                leading-snug
-                                truncate
-                               
-                              "
-                            >
-                              <span className="inline">
-                                {record.reportOriginalName}
-                              </span>
-                            </Button>
-                          </TableCell>
-                          
-
-                        </TableRow>
-                      ))}
-                    </TableBody>
-
-                  </Table>
-                )}
-              </>
-            )}
-
-            {/* ---------- ERROR ---------- */}
-            {store.state.isError && (
-              <div className="p-4 text-center text-danger">
-                Failed to load lab records.
-              </div>
-            )}
-
-          </DetailPanelContent>
-        </DetailPanelCard>
+            <DetailPanelContent className="p-0">
+              {renderContent()}
+            </DetailPanelContent>
+          </DetailPanelCard>
+        )
       )}
     </Observer>
   );
