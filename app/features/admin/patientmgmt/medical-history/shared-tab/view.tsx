@@ -5,7 +5,7 @@ import { RecordButton } from "@/features/transcribe";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
@@ -114,7 +114,7 @@ function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHist
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    
+
 
     return (
         <div className="flex flex-col flex-1 h-full">
@@ -155,7 +155,7 @@ function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHist
     );
 }
 
-function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTMLDivElement> }) {
+function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTMLDivElement | null> }) {
     const store = useSharedMedicalHistoryStore();
 
     const handleItemAdded = () => {
