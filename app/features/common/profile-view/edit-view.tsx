@@ -26,8 +26,9 @@ export function PatientProfileEditView() {
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
             patientId,
-            onSave: (patientDetails) => {
-                patientDetailsStore.updatePatientDetails(patientDetails);
+            onSave: (result) => {
+                const details = "patientDetails" in result ? result.patientDetails : result;
+                patientDetailsStore.updatePatientDetails(details);
                 patientDetailsStore.enterViewMode();
             },
             sessionStore,

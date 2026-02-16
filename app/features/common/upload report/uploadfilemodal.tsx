@@ -24,6 +24,31 @@ interface UploadFileModalProps {
     onSave: () => void;
 }
 
+const BranchSelect = observer(() => {
+    const store = useUploadFileStore();
+    const hasError = store.touchedFields.has("facilityName") && store.errors.facilityName;
+
+    return (
+        <Select
+            value={store.modalFacilityName}
+            onValueChange={(v) => store.setModalFacilityName(v)}
+        >
+            <SelectTrigger
+                className={hasError ? "border-destructive" : ""}
+            >
+                <SelectValue placeholder={store.t("select_branch_placeholder", { ns: patientNamespace, defaultValue: "Select branch" })} />
+            </SelectTrigger>
+            <SelectContent>
+                {store.branchOptions.map((branch) => (
+                    <SelectItem key={branch.branchId} value={branch.name}>
+                        {branch.name}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+});
+
 export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
     ({ onSave }) => {
         const store = useUploadFileStore();
@@ -151,36 +176,20 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
 
                                     <div className="space-y-2">
                                         <Label>
-    {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value
-      ? store.t("select_branch_placeholder", {
-          ns: patientNamespace,
-          
-        })
-      : store.t("facility_name_label", {
-          ns: patientNamespace,
-        })}{" "}
-    <span className="text-destructive">*</span>
-  </Label>
+                                            {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value
+                                                ? store.t("select_branch_placeholder", {
+                                                    ns: patientNamespace,
+
+                                                })
+                                                : store.t("facility_name_label", {
+                                                    ns: patientNamespace,
+                                                })}{" "}
+                                            <span className="text-destructive">*</span>
+                                        </Label>
                                         {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value ? (
-                                            <Select
-                                                value={store.modalFacilityName}
-                                                onValueChange={(v) => store.setModalFacilityName(v)}
-                                            >
-                                                <SelectTrigger
-                                                    className={showError("facilityName") ? "border-destructive" : ""}
-                                                >
-                                                    <SelectValue placeholder={store.t("select_branch_placeholder", { ns: patientNamespace, defaultValue: "Select branch" })} />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {store.branchOptions.map((branch) => (
-                                                        <SelectItem key={branch.branchId} value={branch.name}>
-                                                            {branch.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
+                                            <BranchSelect />
                                         ) : (
-                                            
+
                                             <Input
                                                 value={store.modalFacilityName}
                                                 onChange={(e) => store.setModalFacilityName(e.target.value)}

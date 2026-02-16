@@ -169,7 +169,7 @@ export class UploadFileStore {
     }
 
     setModalFile(file: File | null) {
-        logger.debug("filename",file?.name)
+        logger.debug("filename", file?.name)
         if (file) {
             debugger
             const error = validateReportFile(file);
@@ -302,6 +302,9 @@ export class UploadFileStore {
             this.modalFacilityName = report.facilityName;
             this.modalDescription = report.description || "";
             this.modalTestSource = report.testSource;
+            if (this.modalTestSource === "At this hospital" && this.branchOptions.length === 0) {
+                this.loadBranchOptions();
+            }
         }
     }
 

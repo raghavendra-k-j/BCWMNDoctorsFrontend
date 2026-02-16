@@ -59,7 +59,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                             <FormCard className="divide-y divide-default @container w-full max-w-7xl mx-auto">
                                 <BasicInformation />
                                 <AddressInformation />
-                                {(store.isUpdate || !store.isUpdate) && store.formStore.maritalStatus.value != "Single" && <HusbandInformation />}
+                                <HusbandInformation />
                                 {store.isUpdate && !store.isSelfRegistration && <MedicalInformation />}
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
