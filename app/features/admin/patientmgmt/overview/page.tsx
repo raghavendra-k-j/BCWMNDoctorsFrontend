@@ -49,49 +49,51 @@ export default function PatientOverviewPage() {
                         <>
                             {/* Gynae Risk Summary Section */}
                             <DetailPanelCard className="overflow-hidden flex flex-col">
-                                <Accordion type="single" collapsible className="w-full">
-                                    <AccordionItem value="gynae-risk-summary" className="border-none">
-                                        <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
-                                            <DetailPanelTitle>Gynae Risk Summary</DetailPanelTitle>
-                                        </AccordionTrigger>
-                                        <AccordionContent className="p-0">
-                                            <div className="p-4 border-t flex flex-col gap-6">
-                                                <Accordion type="multiple" defaultValue={["profile-risks"]} className="w-full flex flex-col gap-4">
-                                                    <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
-                                                        <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                            <DetailPanelTitle>Profile Risks</DetailPanelTitle>
-                                                        </AccordionTrigger>
-                                                        <AccordionContent className="p-4 border-t bg-background">
-                                                            {gynaeRisks.length > 0 ? (
-                                                                <div className="flex flex-col gap-3">
-                                                                    <div className="text-sm font-medium text-destructive mb-1 italic underline">Gynae Risks Identified:</div>
-                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                                        {gynaeRisks.map((risk, index) => (
-                                                                            <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
-                                                                                <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
-                                                                                <span>{risk}</span>
-                                                                            </div>
-                                                                        ))}
+                                <AdminScrollableContainer>
+                                    <Accordion type="single" collapsible className="w-full">
+                                        <AccordionItem value="gynae-risk-summary" className="border-none">
+                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
+                                                <DetailPanelTitle>Gynae Risk Summary</DetailPanelTitle>
+                                            </AccordionTrigger>
+                                            <AccordionContent className="p-0">
+                                                <div className="p-4 border-t flex flex-col gap-6">
+                                                    <Accordion type="multiple" defaultValue={["profile-risks"]} className="w-full flex flex-col gap-4">
+                                                        <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
+                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                            </AccordionTrigger>
+                                                            <AccordionContent className="p-4 border-t bg-background">
+                                                                {gynaeRisks.length > 0 ? (
+                                                                    <div className="flex flex-col gap-3">
+                                                                        <div className="text-sm font-medium text-destructive mb-1 italic underline">Gynae Risks Identified:</div>
+                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                                            {gynaeRisks.map((risk, index) => (
+                                                                                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
+                                                                                    <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
+                                                                                    <span>{risk}</span>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            ) : (
-                                                                <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
-                                                            )}
-                                                        </AccordionContent>
-                                                    </AccordionItem>
-                                                    <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
-                                                        <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                            <DetailPanelTitle>Medical Records</DetailPanelTitle>
-                                                        </AccordionTrigger>
-                                                        <AccordionContent className="p-4 border-t bg-background">
-                                                            <GynaeMedicalHistoryOverview />
-                                                        </AccordionContent>
-                                                    </AccordionItem>
-                                                </Accordion>
-                                            </div>
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                </Accordion>
+                                                                ) : (
+                                                                    <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
+                                                                )}
+                                                            </AccordionContent>
+                                                        </AccordionItem>
+                                                        <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
+                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                <DetailPanelTitle>Medical Records</DetailPanelTitle>
+                                                            </AccordionTrigger>
+                                                            <AccordionContent className="p-4 border-t bg-background">
+                                                                <GynaeMedicalHistoryOverview />
+                                                            </AccordionContent>
+                                                        </AccordionItem>
+                                                    </Accordion>
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    </Accordion>
+                                </AdminScrollableContainer>
                             </DetailPanelCard>
 
                             {patientDetailsStore.hasActivePregnancy && (
