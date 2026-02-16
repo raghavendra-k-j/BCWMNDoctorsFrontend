@@ -95,19 +95,20 @@ export class PrescriptionDataStore {
         });
     }
 
-    upsertPrescription(prescription: PrescriptionEditable): void {
-        if (prescription.prescriptionId == null) {
+    upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
+        if (isEdit) {
+            if (prescription.prescriptionId != null) {
+                const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
+                if (index !== -1) {
+                    runInAction(() => {
+                        this.editableList[index] = prescription;
+                    });
+                }
+            }
+        } else {
             runInAction(() => {
                 this.editableList.push(prescription);
             });
-        }
-        else {
-            const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
-            if (index !== -1) {
-                runInAction(() => {
-                    this.editableList[index] = prescription;
-                });
-            }
         }
         this.closeUpsertModal();
     }

@@ -32,7 +32,7 @@ export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionD
                         <PrescriptionUpsertModel
                             existingPrescription={store.editingPrescription}
                             onClose={() => store.closeUpsertModal()}
-                            onSave={(data: PrescriptionEditable) => store.upsertPrescription(data)}
+                            onSave={(data: PrescriptionEditable, isEdit: boolean) => store.upsertPrescription(data, isEdit)}
                         />
                     );
                 }}

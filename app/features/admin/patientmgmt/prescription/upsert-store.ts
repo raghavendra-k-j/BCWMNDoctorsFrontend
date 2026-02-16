@@ -37,7 +37,7 @@ export class PrescriptionUpsertStore {
 
     readonly upsertPolicy: PrescriptionUpsertPolicy;
     readonly onClose: () => void;
-    readonly onSave: (editData: PrescriptionEditable) => void;
+    readonly onSave: (editData: PrescriptionEditable, isEdit: boolean) => void;
 
     // Form fields
     existingPrescription: PrescriptionEditable | null = null;
@@ -60,7 +60,7 @@ export class PrescriptionUpsertStore {
     }: {
         existingPrescription: PrescriptionEditable | null,
         t: TFunction,
-        onSave: (editData: PrescriptionEditable) => void,
+        onSave: (editData: PrescriptionEditable, isEdit: boolean) => void,
         onClose: () => void
     }) {
         this.existingPrescription = existingPrescription;
@@ -168,7 +168,7 @@ export class PrescriptionUpsertStore {
             }
 
             itemToSave.setInstructions(this.instructions.value.trim());
-            this.onSave(itemToSave);
+            this.onSave(itemToSave, this.mode === "edit");
         }
         catch (error) {
             logger.error("Save Prescription", error);
