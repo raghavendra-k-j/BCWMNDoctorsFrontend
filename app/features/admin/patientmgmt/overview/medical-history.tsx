@@ -156,7 +156,7 @@ const MedicalHistoryTable = ({
                             <Table className="min-w-[700px]">
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-1/3 text-primary font-bold">Display Disease / Condition</TableHead>
+                                        <TableHead className="w-1/3 text-primary font-bold">Disease / Condition</TableHead>
                                         <TableHead className="w-1/4 text-primary font-bold">Since</TableHead>
                                         <TableHead className="w-auto text-primary font-bold">Plan of Mgmt</TableHead>
                                     </TableRow>

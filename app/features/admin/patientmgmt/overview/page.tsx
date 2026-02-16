@@ -2,7 +2,6 @@ import { AdminContainer, AdminScrollableContainer } from "@/features/shared/comp
 import { LabTestScanReport } from "./medical-records";
 import { GynaeMedicalHistoryOverview } from "./gynae-medicalhistory";
 import { MedicalHistoryOverview } from "./medical-history";
-import { CurrentPregnancyOverview } from "./current-pregnancy-overview";
 import { ObstetricHistoryOverview } from "./obstetric-history-overview";
 import {
     Accordion,
@@ -16,12 +15,30 @@ import {
 } from "@/features/shared/components/card/detail-panel-card";
 import { usePatientDetailsStore } from "../details/context";
 import { Observer } from "mobx-react-lite";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Baby, AlertTriangle, Info } from "lucide-react";
 import { RhFactor } from "@/domain/common/models/rh-factor";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { pregnancyNamespace, obstetricHistoryNamespace } from "@/i18n/namespaces";
+import { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store";
+import { ObstetricHistoryStore } from "@/features/common/obs-history/pregnancyoutcome/store";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export default function PatientOverviewPage() {
+    const { t } = useTranslation([pregnancyNamespace, obstetricHistoryNamespace]);
     const patientDetailsStore = usePatientDetailsStore();
+    const patientId = patientDetailsStore.patientId;
+
+    const pregStore = useMemo(() => new CurrentPregnancyStore({ t }), [t]);
+    const obsStore = useMemo(() => new ObstetricHistoryStore({ t }), [t]);
+
+    useEffect(() => {
+        if (patientId) {
+            pregStore.loadPregnancyData(patientId);
+            obsStore.loadObstetricHistory(patientId);
+        }
+    }, [patientId, pregStore, obsStore]);
 
     return (
         /* Entire screen scrollable via AdminContainer */
@@ -60,23 +77,23 @@ export default function PatientOverviewPage() {
                                                     <Accordion type="multiple" defaultValue={["profile-risks"]} className="w-full flex flex-col gap-4">
                                                         <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
                                                             <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                                <div className="flex items-center justify-between w-full pr-2">
+                                                                    <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                                    
+                                                                </div>
                                                             </AccordionTrigger>
-                                                            <AccordionContent className="p-4 border-t bg-background">
+                                                            <AccordionContent className="p-3 border-t bg-background">
                                                                 {gynaeRisks.length > 0 ? (
-                                                                    <div className="flex flex-col gap-3">
-                                                                        <div className="text-sm font-medium text-destructive mb-1 italic underline">Gynae Risks Identified:</div>
-                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                                            {gynaeRisks.map((risk, index) => (
-                                                                                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
-                                                                                    <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
-                                                                                    <span>{risk}</span>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
+                                                                    <div className="flex flex-wrap gap-2">
+                                                                        {gynaeRisks.map((risk, index) => (
+                                                                            <div key={index} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-xs font-medium">
+                                                                                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                                                                                <span>{risk}</span>
+                                                                            </div>
+                                                                        ))}
                                                                     </div>
                                                                 ) : (
-                                                                    <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
+                                                                    <div className="p-2 text-secondary italic text-sm text-center">No profile risks identified</div>
                                                                 )}
                                                             </AccordionContent>
                                                         </AccordionItem>
@@ -103,41 +120,78 @@ export default function PatientOverviewPage() {
                                         <Accordion type="single" collapsible className="w-full">
                                             <AccordionItem value="anc-risk-summary" className="border-none">
                                                 <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
-                                                    <DetailPanelTitle>ANC Risk Summary</DetailPanelTitle>
+                                                    <div className="flex items-center justify-between w-full pr-6">
+                                                        <div className="flex items-center gap-4">
+                                                            <div className="flex items-center gap-2">
+
+                                                                <DetailPanelTitle>ANC Risk Summary</DetailPanelTitle>
+                                                            </div>
+
+                                                        </div>
+                                                        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2">
+                                                            <div className="flex items-center gap-2 text-[11px] bg-blue-50/80 px-2 py-1 rounded-md border border-blue-200/50 shadow-sm">
+                                                                <span className="text-blue-600 font-bold uppercase">LMP:</span>
+                                                                <span className="font-bold text-slate-700">
+                                                                    {pregStore.lmpDate?.value instanceof Date
+                                                                        ? formatDate(pregStore.lmpDate.value)
+                                                                        : pregStore.lmpDate?.value || "-"}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex items-center gap-2 text-[11px] bg-green-50/80 px-2 py-1 rounded-md border border-green-200/50 shadow-sm">
+                                                                <span className="text-green-600 font-bold uppercase">EDD:</span>
+                                                                <span className="font-bold text-slate-700">
+                                                                    {pregStore.eddDate?.value instanceof Date
+                                                                        ? formatDate(pregStore.eddDate.value)
+                                                                        : pregStore.eddDate?.value || "-"}
+                                                                </span>
+                                                            </div>
+                                                            <div className="flex items-center gap-2 text-[11px] bg-purple-50/80 px-2 py-1 rounded-md border border-purple-200/50 shadow-sm">
+                                                                <span className="text-purple-600 font-bold uppercase">Scan EDD:</span>
+                                                                <span className="font-bold text-slate-700">
+                                                                    {pregStore.scanEddDate?.value instanceof Date
+                                                                        ? formatDate(pregStore.scanEddDate.value)
+                                                                        : pregStore.scanEddDate?.value || "-"}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </AccordionTrigger>
                                                 <AccordionContent className="p-0">
                                                     <div className="p-4 border-t flex flex-col gap-6">
-                                                        <Accordion type="multiple" defaultValue={["profile-risks", "current-pregnancy"]} className="w-full flex flex-col gap-4">
-                                                            {/* Current Pregnancy Details Accordion */}
-                                                            <AccordionItem value="current-pregnancy" className="border rounded-lg bg-card overflow-hidden">
-                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                    <DetailPanelTitle>Current Pregnancy Details</DetailPanelTitle>
-                                                                </AccordionTrigger>
-                                                                <AccordionContent className="p-4 border-t bg-background">
-                                                                    <CurrentPregnancyOverview />
-                                                                </AccordionContent>
-                                                            </AccordionItem>
+                                                        <Accordion type="multiple" defaultValue={["profile-risks", "obstetric-history"]} className="w-full flex flex-col gap-4">
 
                                                             {/* Profile Risks Accordion */}
                                                             <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
                                                                 <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                    <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                                    <div className="flex items-center justify-between w-full pr-2">
+                                                                        <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                                        
+                                                                    </div>
                                                                 </AccordionTrigger>
-                                                                <AccordionContent className="p-4 border-t bg-background">
+                                                                <AccordionContent className="p-3 border-t bg-background">
                                                                     {pregnancyRisks.length > 0 ? (
-                                                                        <div className="flex flex-col gap-3">
-                                                                            <div className="text-sm font-medium text-destructive mb-1 italic underline">Active Pregnancy Risks Identified:</div>
-                                                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                                                {pregnancyRisks.map((risk, index) => (
-                                                                                    <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
-                                                                                        <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
+                                                                        <div className="flex flex-wrap gap-2">
+                                                                            {pregnancyRisks.map((risk, index) => {
+                                                                                let riskClass = "bg-amber-50 text-amber-900 border-amber-200";
+                                                                                let iconColor = "text-amber-600";
+                                                                                if (risk.includes("Rh")) {
+                                                                                    riskClass = "bg-red-50 text-red-900 border-red-200";
+                                                                                    iconColor = "text-red-600";
+                                                                                }
+                                                                                return (
+                                                                                    <div key={index} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs font-medium ${riskClass}`}>
+                                                                                        {risk.includes("Rh") ? (
+                                                                                            <AlertCircle className={`w-3.5 h-3.5 ${iconColor}`} />
+                                                                                        ) : (
+                                                                                            <AlertTriangle className={`w-3.5 h-3.5 ${iconColor}`} />
+                                                                                        )}
                                                                                         <span>{risk}</span>
                                                                                     </div>
-                                                                                ))}
-                                                                            </div>
+                                                                                );
+                                                                            })}
                                                                         </div>
                                                                     ) : (
-                                                                        <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
+                                                                        <div className="p-2 text-secondary italic text-sm text-center">No profile risks identified</div>
                                                                     )}
                                                                 </AccordionContent>
                                                             </AccordionItem>

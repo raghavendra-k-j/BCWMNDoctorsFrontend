@@ -24,14 +24,13 @@ function CountPill({
     return (
         <span
             className={cn(
-                "flex items-center justify-center gap-1 px-3 py-1 text-sm font-bold border rounded-md tabular-nums shadow-sm",
+                "flex items-center justify-center gap-0.5 px-1 py-0.5 text-xs font-semibold border rounded-sm tabular-nums",
                 bgColor,
                 fgColor,
                 borderColor
             )}
         >
-            <span className="opacity-70 uppercase font-black">{countLabel}</span>
-            <span>{countValue || 0}</span>
+            {countLabel}{countValue || 0}
         </span>
     );
 }
@@ -56,7 +55,7 @@ export const ObstetricHistoryOverview = () => {
                     {() => {
                         const s = store.obsSummaryStore;
                         return (
-                            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            <div className="grid grid-cols-6 gap-2 px-2.5 py-2">
                                 <CountPill
                                     countLabel="G"
                                     countValue={s.gravida.value}
