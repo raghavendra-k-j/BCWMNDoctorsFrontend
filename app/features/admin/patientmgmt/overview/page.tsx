@@ -76,12 +76,12 @@ export default function PatientOverviewPage() {
                                             </AccordionTrigger>
                                             <AccordionContent className="p-0">
                                                 <div className="p-4 border-t flex flex-col gap-6">
-                                                    <Accordion type="multiple" defaultValue={["profile-risks"]} className="w-full flex flex-col gap-4">
+                                                    <Accordion type="multiple" className="w-full flex flex-col gap-4">
                                                         <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
                                                             <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
                                                                 <div className="flex items-center justify-between w-full pr-2">
                                                                     <DetailPanelTitle>Profile Risks</DetailPanelTitle>
-                                                                    
+
                                                                 </div>
                                                             </AccordionTrigger>
                                                             <AccordionContent className="p-3 border-t bg-background">
@@ -160,14 +160,14 @@ export default function PatientOverviewPage() {
                                                 </AccordionTrigger>
                                                 <AccordionContent className="p-0">
                                                     <div className="p-4 border-t flex flex-col gap-6">
-                                                        <Accordion type="multiple" defaultValue={["profile-risks", "obstetric-history"]} className="w-full flex flex-col gap-4">
+                                                        <Accordion type="multiple" className="w-full flex flex-col gap-4">
 
                                                             {/* Profile Risks Accordion */}
                                                             <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
                                                                 <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
                                                                     <div className="flex items-center justify-between w-full pr-2">
                                                                         <DetailPanelTitle>Profile Risks</DetailPanelTitle>
-                                                                        
+
                                                                     </div>
                                                                 </AccordionTrigger>
                                                                 <AccordionContent className="p-3 border-t bg-background">

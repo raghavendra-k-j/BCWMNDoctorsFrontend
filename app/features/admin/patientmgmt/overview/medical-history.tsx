@@ -180,7 +180,7 @@ const MedicalHistoryTable = ({
                                                             {record.meddSelectedOption.join(", ")}
                                                         </span>
                                                     )}
-                                                    
+
                                                 </div>
                                             </TableCell>
                                             <TableCell className="align-top text-default italic whitespace-normal break-words">
