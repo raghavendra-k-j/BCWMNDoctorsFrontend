@@ -9,6 +9,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/ui/components/accordion/accordion";
+import { AncPncVisitRisksOverview } from "./anc-pnc-view";
 import {
     DetailPanelCard,
     DetailPanelTitle,
@@ -42,7 +43,7 @@ export default function PatientOverviewPage() {
 
     return (
         /* Entire screen scrollable via AdminContainer */
-        <AdminContainer className="p-4 lg:p-6 flex flex-col gap-6 h-full " >
+        <AdminContainer scrollable={true} className="p-4 lg:p-6 flex flex-col gap-6 h-full " >
             <Observer>
                 {() => {
                     const patientDetails = patientDetailsStore.patientDetails;
@@ -65,8 +66,9 @@ export default function PatientOverviewPage() {
                     return (
                         <>
                             {/* Gynae Risk Summary Section */}
-                            <DetailPanelCard className="overflow-hidden flex flex-col">
-                                <AdminScrollableContainer>
+                            <DetailPanelCard
+                                className="flex flex-col">
+                                <AdminContainer scrollable={true}>
                                     <Accordion type="single" collapsible className="w-full">
                                         <AccordionItem value="gynae-risk-summary" className="border-none">
                                             <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
@@ -110,13 +112,13 @@ export default function PatientOverviewPage() {
                                             </AccordionContent>
                                         </AccordionItem>
                                     </Accordion>
-                                </AdminScrollableContainer>
+                                </AdminContainer>
                             </DetailPanelCard>
 
                             {patientDetailsStore.hasActivePregnancy && (
 
-                                <DetailPanelCard className="overflow-hidden flex flex-col">
-                                    <AdminScrollableContainer>
+                                <DetailPanelCard className=" flex flex-col">
+                                    <AdminContainer scrollable={true}>
                                         <Accordion type="single" collapsible className="w-full">
                                             <AccordionItem value="anc-risk-summary" className="border-none">
                                                 <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
@@ -215,17 +217,28 @@ export default function PatientOverviewPage() {
                                                                     <MedicalHistoryOverview visitCategories={[VisitInternalCategory.ANC_PNC]} />
                                                                 </AccordionContent>
                                                             </AccordionItem>
+
+                                                            {/* ANC Visit-wise Risks Accordion */}
+                                                            <AccordionItem value="anc-visit-risks" className="border rounded-lg bg-card overflow-hidden">
+                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                    <DetailPanelTitle>ANC Visit-wise Risks</DetailPanelTitle>
+                                                                </AccordionTrigger>
+                                                                <AccordionContent className="p-0 border-t bg-background">
+                                                                    <AncPncVisitRisksOverview />
+                                                                </AccordionContent>
+                                                            </AccordionItem>
                                                         </Accordion>
                                                     </div>
                                                 </AccordionContent>
                                             </AccordionItem>
                                         </Accordion>
-                                    </AdminScrollableContainer>
+                                    </AdminContainer>
                                 </DetailPanelCard>
 
                             )}
                         </>
                     );
+
                 }}
             </Observer>
             <LabTestScanReport />
