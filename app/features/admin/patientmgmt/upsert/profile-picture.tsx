@@ -6,7 +6,7 @@ import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
 import { UserCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useState } from "react";
+import React, { useState } from "react";
 import { usePatientUpsertStore } from "./store";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { patientManagementNamespace } from '@/i18n/namespaces';
@@ -33,11 +33,13 @@ function ProfilePictureContent() {
     const { open, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-    const handleClick = () => {
+    const handleClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
         open();
     };
 
-    const handleRemove = () => {
+    const handleRemove = (e: React.MouseEvent) => {
+        e.stopPropagation();
         setIsDeleteDialogOpen(true);
     };
 
@@ -52,14 +54,15 @@ function ProfilePictureContent() {
             <div {...getRootProps()}>
                 <Observer>
                     {() => {
-                        if (store.patientDetails?.profilePictureUrl|| store.profilePictureFile) {
+                        if (store.patientDetails?.profilePictureUrl || store.profilePictureFile) {
                             return (
                                 <div className="flex flex-col items-start gap-3">
                                     <ImageUploadPreview
                                         //src={serverFileUrlSafe(store.patientDetails.profilePictureUrl)}
-                                        src={store.profilePictureFile|| serverFileUrlSafe(store.patientDetails?.profilePictureUrl!)}
+                                        src={store.profilePictureFile || serverFileUrlSafe(store.patientDetails?.profilePictureUrl!)}
                                         alt={t('field_profile_picture_alt', { ns: patientManagementNamespace })}
-                                        className="h-48 w-48 rounded-lg border-2 border-default object-cover cursor-pointer"
+                                        className="h-48 w-48 rounded-lg border-2 border-default object-cover"
+                                        onClick={(e) => e.stopPropagation()}
                                     />
                                     <div className="flex gap-2">
                                         <Button

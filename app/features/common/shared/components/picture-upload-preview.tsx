@@ -1,3 +1,4 @@
+import React from "react";
 import { useDisplayUrl } from "@/features/common/shared/hooks/use-display-url";
 import { useDropzone } from "react-dropzone";
 
@@ -6,7 +7,7 @@ interface ImageUploadPreviewProps {
     src: string | File | null;
     alt: string;
     className?: string;
-    onClick?: () => void;
+    onClick?: (event: React.MouseEvent<HTMLImageElement>) => void;
 }
 
 
