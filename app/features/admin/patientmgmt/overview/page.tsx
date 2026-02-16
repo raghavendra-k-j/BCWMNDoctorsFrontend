@@ -1,4 +1,4 @@
-import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { LabTestScanReport } from "./medical-records";
 import { GynaeMedicalHistoryOverview } from "./gynae-medicalhistory";
 import { MedicalHistoryOverview } from "./medical-history";
@@ -95,74 +95,78 @@ export default function PatientOverviewPage() {
                             </DetailPanelCard>
 
                             {patientDetailsStore.hasActivePregnancy && (
+
                                 <DetailPanelCard className="overflow-hidden flex flex-col">
-                                    <Accordion type="single" collapsible className="w-full">
-                                        <AccordionItem value="anc-risk-summary" className="border-none">
-                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
-                                                <DetailPanelTitle>ANC Risk Summary</DetailPanelTitle>
-                                            </AccordionTrigger>
-                                            <AccordionContent className="p-0">
-                                                <div className="p-4 border-t flex flex-col gap-6">
-                                                    <Accordion type="multiple" defaultValue={["profile-risks", "current-pregnancy"]} className="w-full flex flex-col gap-4">
-                                                        {/* Current Pregnancy Details Accordion */}
-                                                        <AccordionItem value="current-pregnancy" className="border rounded-lg bg-card overflow-hidden">
-                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Current Pregnancy Details</DetailPanelTitle>
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="p-4 border-t bg-background">
-                                                                <CurrentPregnancyOverview />
-                                                            </AccordionContent>
-                                                        </AccordionItem>
+                                    <AdminScrollableContainer>
+                                        <Accordion type="single" collapsible className="w-full">
+                                            <AccordionItem value="anc-risk-summary" className="border-none">
+                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-primary-50/20">
+                                                    <DetailPanelTitle>ANC Risk Summary</DetailPanelTitle>
+                                                </AccordionTrigger>
+                                                <AccordionContent className="p-0">
+                                                    <div className="p-4 border-t flex flex-col gap-6">
+                                                        <Accordion type="multiple" defaultValue={["profile-risks", "current-pregnancy"]} className="w-full flex flex-col gap-4">
+                                                            {/* Current Pregnancy Details Accordion */}
+                                                            <AccordionItem value="current-pregnancy" className="border rounded-lg bg-card overflow-hidden">
+                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                    <DetailPanelTitle>Current Pregnancy Details</DetailPanelTitle>
+                                                                </AccordionTrigger>
+                                                                <AccordionContent className="p-4 border-t bg-background">
+                                                                    <CurrentPregnancyOverview />
+                                                                </AccordionContent>
+                                                            </AccordionItem>
 
-                                                        {/* Profile Risks Accordion */}
-                                                        <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
-                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Profile Risks</DetailPanelTitle>
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="p-4 border-t bg-background">
-                                                                {pregnancyRisks.length > 0 ? (
-                                                                    <div className="flex flex-col gap-3">
-                                                                        <div className="text-sm font-medium text-destructive mb-1 italic underline">Active Pregnancy Risks Identified:</div>
-                                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                                            {pregnancyRisks.map((risk, index) => (
-                                                                                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
-                                                                                    <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
-                                                                                    <span>{risk}</span>
-                                                                                </div>
-                                                                            ))}
+                                                            {/* Profile Risks Accordion */}
+                                                            <AccordionItem value="profile-risks" className="border rounded-lg bg-card overflow-hidden">
+                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                    <DetailPanelTitle>Profile Risks</DetailPanelTitle>
+                                                                </AccordionTrigger>
+                                                                <AccordionContent className="p-4 border-t bg-background">
+                                                                    {pregnancyRisks.length > 0 ? (
+                                                                        <div className="flex flex-col gap-3">
+                                                                            <div className="text-sm font-medium text-destructive mb-1 italic underline">Active Pregnancy Risks Identified:</div>
+                                                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                                                {pregnancyRisks.map((risk, index) => (
+                                                                                    <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-destructive/5 border border-destructive/20 text-destructive font-bold text-sm">
+                                                                                        <AlertCircle className="w-4 h-4 shrink-0 text-destructive" />
+                                                                                        <span>{risk}</span>
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
-                                                                )}
-                                                            </AccordionContent>
-                                                        </AccordionItem>
+                                                                    ) : (
+                                                                        <div className="p-2 text-secondary italic text-center">No profile risks identified</div>
+                                                                    )}
+                                                                </AccordionContent>
+                                                            </AccordionItem>
 
-                                                        {/* Obstetric History Accordion */}
-                                                        <AccordionItem value="obstetric-history" className="border rounded-lg bg-card overflow-hidden">
-                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Obstetric History & Summary</DetailPanelTitle>
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="p-4 border-t bg-background">
-                                                                <ObstetricHistoryOverview />
-                                                            </AccordionContent>
-                                                        </AccordionItem>
+                                                            {/* Obstetric History Accordion */}
+                                                            <AccordionItem value="obstetric-history" className="border rounded-lg bg-card overflow-hidden">
+                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                    <DetailPanelTitle>Obstetric History & Summary</DetailPanelTitle>
+                                                                </AccordionTrigger>
+                                                                <AccordionContent className="p-4 border-t bg-background">
+                                                                    <ObstetricHistoryOverview />
+                                                                </AccordionContent>
+                                                            </AccordionItem>
 
-                                                        {/* Medical Records Accordion */}
-                                                        <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
-                                                            <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Medical Records</DetailPanelTitle>
-                                                            </AccordionTrigger>
-                                                            <AccordionContent className="p-4 border-t bg-background">
-                                                                <MedicalHistoryOverview visitCategories={[VisitInternalCategory.ANC_PNC]} />
-                                                            </AccordionContent>
-                                                        </AccordionItem>
-                                                    </Accordion>
-                                                </div>
-                                            </AccordionContent>
-                                        </AccordionItem>
-                                    </Accordion>
+                                                            {/* Medical Records Accordion */}
+                                                            <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
+                                                                <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
+                                                                    <DetailPanelTitle>Medical Records</DetailPanelTitle>
+                                                                </AccordionTrigger>
+                                                                <AccordionContent className="p-4 border-t bg-background">
+                                                                    <MedicalHistoryOverview visitCategories={[VisitInternalCategory.ANC_PNC]} />
+                                                                </AccordionContent>
+                                                            </AccordionItem>
+                                                        </Accordion>
+                                                    </div>
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        </Accordion>
+                                    </AdminScrollableContainer>
                                 </DetailPanelCard>
+
                             )}
                         </>
                     );
