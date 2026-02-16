@@ -44,11 +44,18 @@ export function HOPiFormContent() {
 
     useEffect(() => {
         const apptDetails = store.visitApptStore.optApptDetails;
-        logger.debug("HOPiFormContent", apptDetails);
-        if (apptDetails) {
-            store.formStore.consultationMode.set(apptDetails.consultationMode.value);
+
+        if (apptDetails?.consultationMode?.value) {
+            let mode = apptDetails.consultationMode.value;
+            // Map variations to "Online"
+            if (mode && mode.toLowerCase() === "online") {
+                mode = ConsultationMode.ONLINE.value;
+            }
+            store.formStore.consultationMode.set(mode);
+        } else if (!store.formStore.consultationMode.value) {
+            store.formStore.consultationMode.set(ConsultationMode.ONLINE.value);
         }
-    }, []);
+    }, [store.visitApptStore.optApptDetails]);
 
 
 
