@@ -5,9 +5,7 @@ import { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregn
 import { CurrentPregnancyContext } from "@/features/admin/patientmgmt/currentpregnancy/context";
 import { usePatientDetailsStore } from "../details/context";
 import { Observer } from "mobx-react-lite";
-import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { TextField } from "@/ui/components/text-field/text-field";
+import { formatDate } from "@/core/utils/date-fmt";
 
 export const CurrentPregnancyOverview = () => {
     const { t } = useTranslation([pregnancyNamespace]);
@@ -26,40 +24,41 @@ export const CurrentPregnancyOverview = () => {
         <CurrentPregnancyContext.Provider value={store}>
             <Observer>
                 {() => (
-                    <DetailPanelCard>
-                        <DetailPanelHeader>
-                            <DetailPanelTitle>Current Pregnancy Details</DetailPanelTitle>
-                        </DetailPanelHeader>
-                        <DetailPanelContent className="p-6">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <DateFormField
-                                    id="overview-lmp-date"
-                                    label={t("field_lmp_date_label")}
-                                    field={store.lmpDate}
-                                    disabled={true}
-                                />
-                                <DateFormField
-                                    id="overview-edd-date"
-                                    label={t("field_edd_date_label")}
-                                    field={store.eddDate}
-                                    disabled={true}
-                                />
-                                <DateFormField
-                                    id="overview-scan-edd-date"
-                                    label={t("field_scan_edd_date_label")}
-                                    field={store.scanEddDate}
-                                    disabled={true}
-                                />
-                                <TextField
-                                    id="overview-gestational-age"
-                                    label="Gestational Age"
-                                    field={store.gestationalAge as any}
-                                    disabled={true}
-                                    placeholder="-"
-                                />
+                    <div className="flex flex-col gap-3">
+                        <div className="flex flex-wrap gap-4">
+                            <div className="flex items-center gap-2 text-sm bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
+                                <span className="font-semibold text-slate-600">
+                                    {t("field_lmp_date_label")}:
+                                </span>
+                                <span className="font-bold text-slate-900">
+                                    {store.lmpDate?.value instanceof Date
+                                        ? formatDate(store.lmpDate.value)
+                                        : store.lmpDate?.value || "-"}
+                                </span>
                             </div>
-                        </DetailPanelContent>
-                    </DetailPanelCard>
+                            <div className="flex items-center gap-2 text-sm bg-green-50 px-4 py-2 rounded-lg border border-green-100">
+                                <span className="font-semibold text-slate-600">
+                                    {t("field_edd_date_label")}:
+                                </span>
+                                <span className="font-bold text-slate-900">
+                                    {store.eddDate?.value instanceof Date
+                                        ? formatDate(store.eddDate.value)
+                                        : store.eddDate?.value || "-"}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-sm bg-purple-50 px-4 py-2 rounded-lg border border-purple-100">
+                                <span className="font-semibold text-slate-600">
+                                    {t("field_scan_edd_date_label")}:
+                                </span>
+                                <span className="font-bold text-slate-900">
+                                    {store.scanEddDate?.value instanceof Date
+                                        ? formatDate(store.scanEddDate.value)
+                                        : store.scanEddDate?.value || "-"}
+                                </span>
+                            </div>
+                        </div>
+                        
+                    </div>
                 )}
             </Observer>
         </CurrentPregnancyContext.Provider>
