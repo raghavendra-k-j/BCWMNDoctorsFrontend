@@ -49,9 +49,12 @@ export class SharedMedicalHistoryStore {
             _noDataItem: observable.ref,
             _noDataAnswer: observable.ref,
             editableData: computed,
+            visibleEditableData: computed,
+            searchableItems: computed,
             showTable: computed,
             setEditableData: action,
             setNoDataAnswer: action,
+            addItem: action,
         });
     }
 
@@ -73,6 +76,19 @@ export class SharedMedicalHistoryStore {
 
     get editableData() {
         return this._editableData;
+    }
+
+    /** Items that are visible in the table (displayDefault=true, has patient data, or manually added). Excludes noDataItem. */
+    get visibleEditableData(): MedicalHistoryEditable[] {
+        const items = this._editableData.filter((item) => item.isVisible && !item.isNoDataItem);
+        const defaultItems = items.filter((item) => !item.manuallyAdded);
+        const manuallyAddedItems = items.filter((item) => item.manuallyAdded);
+        return [...defaultItems, ...manuallyAddedItems];
+    }
+
+    /** Hidden items available for searching and adding via the footer search bar. */
+    get searchableItems(): MedicalHistoryEditable[] {
+        return this._editableData.filter((item) => !item.isVisible && !item.isNoDataItem);
     }
 
     get optNoDataItem(): MedicalHistoryEditable | null {
@@ -115,6 +131,13 @@ export class SharedMedicalHistoryStore {
             });
         }
     }
+
+    /** Makes a hidden item visible in the table (used by the footer search bar). */
+    addItem(item: MedicalHistoryEditable) {
+        item.setVisible(true);
+        item.setManuallyAdded(true);
+    }
+
 
     getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {
         const reqArray: PatientMedicalHistorySaveReq[] = [];
