@@ -16,7 +16,9 @@ import { fmtPrescriptionDuration } from "./utils";
 //#region Main Component
 export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionDataStore, emptyMessage?: string }) {
     useEffect(() => {
-        store.loadData();
+        if (!store.loadState.isLoaded) {
+            store.loadData();
+        }
     }, [store]);
 
     return (
