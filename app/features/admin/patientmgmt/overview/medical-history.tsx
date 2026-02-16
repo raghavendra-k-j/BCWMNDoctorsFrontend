@@ -69,9 +69,18 @@ export const MedicalHistoryOverview = ({
                     return DataState.error<PatientMedicalHistory[]>(error);
                 }
 
-                // Filter unique by medicalHistoryDataId and only include those where meddIsRisk is true
+                // Filter unique by medicalHistoryDataId
                 const uniqueData = Array.from(new Map(allData.map(item => [item.medicalHistoryDataId, item])).values());
-                return DataState.data(uniqueData.filter(item => !!item.meddIsRisk));
+
+                // Return data based on category specific rules
+                return DataState.data(uniqueData.filter(item => {
+                    // For personal history, display if it's marked as risk OR if selected option is "Yes"
+                    if (category.value === MedicalHistoryCategory.PERSONAL_HISTORY.value) {
+                        return !!item.meddIsRisk || item.meddSelectedOption.includes("Yes");
+                    }
+                    // For other categories, only display if marked as risk
+                    return !!item.meddIsRisk;
+                }));
             };
 
             const [past, personal, family, surgical, drugAllergies] = await Promise.all([
@@ -153,12 +162,11 @@ const MedicalHistoryTable = ({
                                 No records found
                             </div>
                         ) : (
-                            <Table className="min-w-[700px]">
+                            <Table >
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-1/3 text-primary font-bold">Disease / Condition</TableHead>
-                                        <TableHead className="w-1/4 text-primary font-bold">Since</TableHead>
-                                        <TableHead className="w-auto text-primary font-bold">Plan of Mgmt</TableHead>
+                                        <TableHead className="w-auto text-primary font-bold">Disease / Condition</TableHead>
+                                        <TableHead className=" text-primary font-bold">Plan of Mgmt</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -172,17 +180,10 @@ const MedicalHistoryTable = ({
                                                             {record.meddSelectedOption.join(", ")}
                                                         </span>
                                                     )}
-                                                    {record.meddNotes && (
-                                                        <span className="text-secondary text-xs bg-muted/30 p-1 rounded mt-1 border border-dashed border-default">
-                                                            Notes: {record.meddNotes}
-                                                        </span>
-                                                    )}
+                                                    
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="align-top text-default">
-                                                {record.meddSince || "-"}
-                                            </TableCell>
-                                            <TableCell className="align-top text-default italic">
+                                            <TableCell className="align-top text-default italic whitespace-normal break-words">
                                                 {record.meddPlanOfManagement || "-"}
                                             </TableCell>
                                         </TableRow>
