@@ -23,6 +23,11 @@ export {
     getDisplayEDD,
 } from "./edd-calculation";
 
+// Postnatal Age Calculations
+export {
+    calculatePostnatalAge,
+} from "./postnatal-age-calculation";
+
 // Future calculations can be added here:
 // - BMI calculation
 // - Weight gain tracking

@@ -74,13 +74,15 @@ function VisitInformationSection() {
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
-                                <TextFormField
-                                    id="input-status"
-                                    label="Status"
-                                    placeholder="Enter status"
-                                    field={store.visitForm.status}
-                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
-                                />
+                                {store.visitForm.visitCategory.value.toLowerCase() !== "others" && (
+                                    <TextFormField
+                                        id="input-status"
+                                        label="Status"
+                                        placeholder="Enter status"
+                                        field={store.visitForm.status}
+                                        className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                    />
+                                )}
 
                                 <SelectFormField
                                     id="input-visit-category"
@@ -101,6 +103,7 @@ function VisitInformationSection() {
                                     options={VisitCategory.values.map(t => t.value)}
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
+                                    required
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
@@ -134,7 +137,7 @@ function PatientComplaintsSection() {
                             <>
                                 <TextareaFormField
                                     id="input-chief-complaints"
-                                    label="Chief Complaints"
+                                    label="Presenting Complaints"
                                     placeholder="Enter chief complaints"
                                     field={store.visitForm.chiefComplaints}
                                     rows={4}

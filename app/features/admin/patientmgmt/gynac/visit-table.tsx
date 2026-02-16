@@ -217,6 +217,8 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
 
             cols.push({
                 id: "Action",
+                sticky: 'right',
+                width: { kind: "flex", min: 120 },
                 headerRenderFn: () => "Action",
                 cellRenderFn: (anc) => (
                     <Observer>

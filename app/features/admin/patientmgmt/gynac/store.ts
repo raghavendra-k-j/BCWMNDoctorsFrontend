@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { generateVisitPrintHTML } from "./print/multipleprint";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
@@ -259,13 +260,7 @@ export class VisitListStore {
       return;
     }
 
-    // Open window immediately to avoid pop-up blocker
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      console.error("Pop-up blocked or failed to open");
-      return;
-    }
-    printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
+
 
     try {
       const [visitResult, patientResult] = await Promise.all([
@@ -278,7 +273,6 @@ export class VisitListStore {
         visitSummary = visitResult.getData();
       } else {
         console.error("Failed to fetch visit summary for print", visitResult.getError());
-        printWindow.close();
         return;
       }
 
@@ -287,11 +281,10 @@ export class VisitListStore {
         patientDetails = patientResult.getData();
       }
 
-      this.triggerPrint([visitSummary], patientDetails, printWindow);
+      this.triggerPrint([visitSummary], patientDetails);
 
     } catch (error) {
       console.error("Print error", error);
-      printWindow.close();
     }
   }
 
@@ -305,10 +298,7 @@ export class VisitListStore {
 
     if (!visitsToPrint.length) return;
 
-    // Open window immediately to avoid pop-up blocker
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-    printWindow.document.write("<html><body style='font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;'><div>Preparing print view...</div></body></html>");
+
 
     try {
       const summaryPromises = visitsToPrint.map(v =>
@@ -335,25 +325,18 @@ export class VisitListStore {
       }
 
       if (successfulSummaries.length > 0) {
-        this.triggerPrint(successfulSummaries, patientDetails, printWindow);
-      } else {
-        printWindow.close();
+        this.triggerPrint(successfulSummaries, patientDetails);
       }
 
     } catch (error) {
       console.error("Batch print error", error);
-      printWindow.close();
     }
   }
 
-  private triggerPrint(visits: any[], patientDetails: any = null, existingWindow?: Window | null) {
-    const printWindow = existingWindow || window.open("", "_blank");
-    if (!printWindow) return;
-
+  private triggerPrint(visits: any[], patientDetails: any = null) {
     const now = new Date();
     const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
     const printDateFull = dayjs(now).format('DD-MM-YY');
-
     const currentUserFullName = this.sessionStore.currentUser?.fullName || "";
 
     const htmlContent = generateVisitPrintHTML(
@@ -365,14 +348,8 @@ export class VisitListStore {
       this.appStore.logoPath
     );
 
-    printWindow.document.open();
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-
-    // Use a small timeout to ensure styles load (especially tailwind cdn)
-    setTimeout(() => {
-      printWindow.print();
-    }, 500);
+    // Print using iframe
+    printWithIframe(htmlContent);
   }
 
   //  Load from API

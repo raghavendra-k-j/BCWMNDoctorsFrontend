@@ -210,11 +210,11 @@ export function useConsultationColumns({
       {
         id: "complaints",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Chief Complaints",
+        headerRenderFn: () => "Presenting Complaints",
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.complaints || "",
-            "Chief Complaints",
+            "Presenting Complaints",
             row.visitId.toString(),
             18
           )
@@ -293,6 +293,8 @@ export function useConsultationColumns({
 
       {
         id: "actions",
+        sticky: 'right',
+        width: { kind: "flex", min: 120 },
         headerRenderFn: () => "Actions",
         cellRenderFn: (row: ConsultationRecord) => {
           // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
