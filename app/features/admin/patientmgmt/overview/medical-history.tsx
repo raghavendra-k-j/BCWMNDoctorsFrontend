@@ -22,7 +22,11 @@ import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import type { PatientMedicalHistory } from "@/domain/medical-history/models/patient-medical-history";
 
-export const MedicalHistoryOverview = () => {
+export const MedicalHistoryOverview = ({
+    visitCategories = [VisitInternalCategory.GYNAE, VisitInternalCategory.ANC_PNC]
+}: {
+    visitCategories?: VisitInternalCategory[]
+}) => {
     const patientDetailsStore = usePatientDetailsStore();
     const patientId = patientDetailsStore.patientId;
 
@@ -33,18 +37,16 @@ export const MedicalHistoryOverview = () => {
         surgicalHistoryState: DataState.init<PatientMedicalHistory[]>(),
         drugAllergiesState: DataState.init<PatientMedicalHistory[]>(),
 
-        async load(patientId: string) {
+        async load(patientId: string, categories: VisitInternalCategory[]) {
             this.pastHistoryState = DataState.loading();
             this.personalHistoryState = DataState.loading();
             this.familyHistoryState = DataState.loading();
             this.surgicalHistoryState = DataState.loading();
             this.drugAllergiesState = DataState.loading();
 
-            const visitCategories = [VisitInternalCategory.GYNAE, VisitInternalCategory.ANC_PNC];
-
             const fetchHistory = async (category: MedicalHistoryCategory) => {
                 const results = await Promise.all(
-                    visitCategories.map(visitCategory =>
+                    categories.map(visitCategory =>
                         getPatientMedicalHistory({
                             patientId,
                             visitCategory,
@@ -52,7 +54,6 @@ export const MedicalHistoryOverview = () => {
                         })
                     )
                 );
-
                 const allData: PatientMedicalHistory[] = [];
                 let error = null;
 
@@ -91,9 +92,9 @@ export const MedicalHistoryOverview = () => {
 
     useEffect(() => {
         if (patientId) {
-            store.load(patientId);
+            store.load(patientId, visitCategories);
         }
-    }, [patientId]);
+    }, [patientId, visitCategories, store]);
 
     return (
         <Observer>
@@ -101,29 +102,22 @@ export const MedicalHistoryOverview = () => {
                 <div className="flex flex-col gap-6">
                     <MedicalHistoryTable
                         title="Past History"
-                        nameLabel="Others"
                         state={store.pastHistoryState}
-                        showSince
                     />
                     <MedicalHistoryTable
                         title="Personal History"
-                        nameLabel="Habit/Factor"
-                        detailsLabel="Status"
                         state={store.personalHistoryState}
                     />
                     <MedicalHistoryTable
                         title="Family History"
-                        nameLabel="Condition"
                         state={store.familyHistoryState}
                     />
                     <MedicalHistoryTable
                         title="Surgical History"
-                        nameLabel="Procedure"
                         state={store.surgicalHistoryState}
                     />
                     <MedicalHistoryTable
                         title="Drug Allergies"
-                        nameLabel="Allergen"
                         state={store.drugAllergiesState}
                     />
                 </div>
@@ -135,22 +129,16 @@ export const MedicalHistoryOverview = () => {
 const MedicalHistoryTable = ({
     title,
     state,
-    nameLabel = "Condition",
-    detailsLabel = "Details",
-    showSince = false,
 }: {
     title: string;
     state: DataState<PatientMedicalHistory[]>;
-    nameLabel?: string;
-    detailsLabel?: string;
-    showSince?: boolean;
 }) => {
     return (
-        <DetailPanelCard className="@container/history w-full h-full flex flex-col">
+        <DetailPanelCard className="@container/history w-full flex flex-col overflow-hidden h-auto">
             <DetailPanelHeader>
                 <DetailPanelTitle>{title}</DetailPanelTitle>
             </DetailPanelHeader>
-            <DetailPanelContent className="p-0 flex-1">
+            <DetailPanelContent className="p-0 flex-1 overflow-x-auto overflow-y-auto max-h-[400px]">
                 {state.isLoading && (
                     <div className="p-4 space-y-2">
                         <Skeleton className="h-8 w-full" />
@@ -165,35 +153,38 @@ const MedicalHistoryTable = ({
                                 No records found
                             </div>
                         ) : (
-                            <Table>
+                            <Table className="min-w-[700px]">
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>{nameLabel}</TableHead>
-                                        <TableHead>{detailsLabel}</TableHead>
-                                        {showSince && <TableHead>Since</TableHead>}
+                                        <TableHead className="w-1/3 text-primary font-bold">Display Disease / Condition</TableHead>
+                                        <TableHead className="w-1/4 text-primary font-bold">Since</TableHead>
+                                        <TableHead className="w-auto text-primary font-bold">Plan of Mgmt</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {state.value.map((record) => (
                                         <TableRow key={record.medicalHistoryDataId}>
-                                            <TableCell className="font-medium">
-                                                {record.name}
-                                            </TableCell>
-                                            <TableCell>
+                                            <TableCell className="font-semibold align-top">
                                                 <div className="flex flex-col gap-1">
+                                                    <span className="text-strong">{record.name}</span>
                                                     {record.meddSelectedOption.length > 0 && (
-                                                        <span>{record.meddSelectedOption.join(", ")}</span>
+                                                        <span className="text-sm text-secondary">
+                                                            {record.meddSelectedOption.join(", ")}
+                                                        </span>
                                                     )}
                                                     {record.meddNotes && (
-                                                        <span className="text-secondary text-sm">{record.meddNotes}</span>
+                                                        <span className="text-secondary text-xs bg-muted/30 p-1 rounded mt-1 border border-dashed border-default">
+                                                            Notes: {record.meddNotes}
+                                                        </span>
                                                     )}
                                                 </div>
                                             </TableCell>
-                                            {showSince && (
-                                                <TableCell>
-                                                    {record.meddSince}
-                                                </TableCell>
-                                            )}
+                                            <TableCell className="align-top text-default">
+                                                {record.meddSince || "-"}
+                                            </TableCell>
+                                            <TableCell className="align-top text-default italic">
+                                                {record.meddPlanOfManagement || "-"}
+                                            </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
