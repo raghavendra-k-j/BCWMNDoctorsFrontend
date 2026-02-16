@@ -14,7 +14,7 @@ export function MhTable({ children }: { children: ReactNode }) {
 
 export function MhThead({ children }: { children: ReactNode }) {
     return (
-        <thead>
+        <thead className="sticky top-0 z-10 shadow-sm">
             {children}
         </thead>
     );
@@ -32,7 +32,7 @@ export function MhTbody({ children }: { children: ReactNode }) {
 //#region MhTh
 export function MhTh({ children, className }: { children: ReactNode, className?: string }) {
     return (
-        <th className={cn("border-b border-default text-left text-sm font-semibold text-default px-3 py-3", className)}>
+        <th className={cn("border-b border-default text-left text-sm font-semibold text-default px-3 py-2 bg-gray-100", className)}>
             {children}
         </th>
     );

@@ -198,7 +198,7 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
                                         options={item.options}
                                         value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
                                         onChange={(value) => item.setSelectedOptions(value)}
-                                        placeholder={isMultiSelect ? "Select options" : "Select option"}
+                                        placeholder="Select"
                                         multiple={isMultiSelect}
                                     />
                                 );

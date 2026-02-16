@@ -17,7 +17,7 @@ export class MedicalHistoryCategory {
     }
 
     public static readonly PAST_MEDICAL_HISTORY = new MedicalHistoryCategory({
-        label: "Past History",
+        label: "Past Medical History",
         value: "past-history",
         internalValue: "Past Medical History",
         noDataName: "No Past History",

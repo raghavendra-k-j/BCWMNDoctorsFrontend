@@ -119,6 +119,14 @@ export class SharedMedicalHistoryStore {
     getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {
         const reqArray: PatientMedicalHistorySaveReq[] = [];
         this._editableData.forEach((item) => {
+            // Skip items that have no prior patient data and are not currently selected.
+            // - Items with prior data (patientMedicalHistoryId != null) must always be sent
+            //   so the backend can track removals/updates.
+            // - Newly selected items (isSelected = true) must be sent as new data.
+            // - Unselected items with no prior data are skipped to avoid unnecessary storage.
+            if (item.patientMedicalHistoryId == null && !item.isSelected) {
+                return;
+            }
             reqArray.push({
                 medicalHistoryDataId: item.patientMedicalHistoryId,
                 patientId: patientId,

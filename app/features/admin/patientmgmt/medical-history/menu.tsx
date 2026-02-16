@@ -1,9 +1,9 @@
 import {
-    Coffee,
     History,
     Pill,
     Scissors,
     TriangleAlert,
+    UserRound,
     Users
 } from "lucide-react";
 import { NavTabItem, type NavTabItemConfig } from "./components";
@@ -19,10 +19,10 @@ export enum MedicalHistoryTab {
 }
 
 export const TABS: NavTabItemConfig<MedicalHistoryTab>[] = [
-    { id: MedicalHistoryTab.PAST_HISTORY, label: "Past History", icon: History, iconFg: "text-red-600" },
+    { id: MedicalHistoryTab.PAST_HISTORY, label: "Past Medical History", icon: History, iconFg: "text-red-600" },
     { id: MedicalHistoryTab.SURGICAL_HISTORY, label: "Surgical History", icon: Scissors, iconFg: "text-purple-600" },
     { id: MedicalHistoryTab.FAMILY_HISTORY, label: "Family History", icon: Users, iconFg: "text-green-600" },
-    { id: MedicalHistoryTab.PERSONAL_HISTORY, label: "Personal History", icon: Coffee, iconFg: "text-orange-600" },
+    { id: MedicalHistoryTab.PERSONAL_HISTORY, label: "Personal History", icon: UserRound, iconFg: "text-orange-600" },
     { id: MedicalHistoryTab.CURRENT_MEDICATIONS, label: "Current Medications", icon: Pill, iconFg: "text-teal-600" },
     { id: MedicalHistoryTab.DRUG_ALLERGIES, label: "Drug Allergies", icon: TriangleAlert, iconFg: "text-yellow-600" },
 ];
