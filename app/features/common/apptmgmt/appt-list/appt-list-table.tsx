@@ -4,7 +4,7 @@ import { formatFullName } from '@/core/utils/name';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions } from '@/domain/appt/models/appt-derived-statuses';
 import { MedicalRecordsStatus, medicalRecordsStatusFilterOptions } from '@/domain/appt/models/medical-records-status';
-import { isCancellableInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
@@ -334,6 +334,6 @@ function ApptActions({ appt, props }: { appt: ApptListItem, props: ApptListTable
     if (showViewAppt) actions.push({ label: t("apptListTable.actionView", { ns: apptMgmtNamespace }), icon: Edit, onClick: () => onViewAppt(appt.apptId) });
     if (showCancelAppt && isCancellableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
     if (showRescheduleAppt && isReschedulableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
-    if (showViewReports) actions.push({ label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }), icon: UploadCloud, onClick: () => onUploadReports(appt.apptId) });
+    if (showViewReports && isReportsAccessibleInThisState(appt.status)) actions.push({ label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }), icon: UploadCloud, onClick: () => onUploadReports(appt.apptId) });
     return actions.length ? <ActionCell actions={actions} /> : null;
 }

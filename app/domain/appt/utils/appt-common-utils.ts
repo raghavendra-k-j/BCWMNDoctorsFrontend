@@ -159,6 +159,14 @@ export function isCancellableInThisState(status: ApptStatus) {
     return status.isTenative || status.isConfirmed;
 }
 
+/**
+ * Checks if reports can be uploaded/viewed in current state.
+ * Code Review: COMPLETED
+ */
+export function isReportsAccessibleInThisState(status: ApptStatus) {
+    return status.isConfirmed || status.isCompleted;
+}
+
 
 /**
  * Returns the relevant meeting participant based on the user type.
