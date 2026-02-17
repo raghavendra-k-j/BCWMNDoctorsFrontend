@@ -101,7 +101,7 @@ export default function PatientOverviewPage() {
                                                         </AccordionItem>
                                                         <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
                                                             <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                <DetailPanelTitle>Medical Records</DetailPanelTitle>
+                                                                <DetailPanelTitle>Medical </DetailPanelTitle>
                                                             </AccordionTrigger>
                                                             <AccordionContent className="p-4 border-t bg-background">
                                                                 <GynaeMedicalHistoryOverview />
@@ -211,7 +211,7 @@ export default function PatientOverviewPage() {
                                                             {/* Medical Records Accordion */}
                                                             <AccordionItem value="medical-records" className="border rounded-lg bg-card overflow-hidden">
                                                                 <AccordionTrigger className="px-4 py-3 hover:no-underline bg-muted/30">
-                                                                    <DetailPanelTitle>Medical Records</DetailPanelTitle>
+                                                                    <DetailPanelTitle>Medical History</DetailPanelTitle>
                                                                 </AccordionTrigger>
                                                                 <AccordionContent className="p-4 border-t bg-background">
                                                                     <MedicalHistoryOverview visitCategories={[VisitInternalCategory.ANC_PNC]} />
