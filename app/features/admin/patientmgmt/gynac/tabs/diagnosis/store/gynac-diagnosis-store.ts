@@ -13,6 +13,7 @@ export interface DiagnosisRow {
     newNotes?: string;
     newStatus?: 'CLINICAL' | 'CONFIRMED';
     action?: string;
+    diagId?: number; // Added
 }
 
 export class GynacDiagnosisStore {
@@ -47,7 +48,8 @@ export class GynacDiagnosisStore {
             icd,
             status: 'CLINICAL',
             plan: "",
-            notes: ""
+            notes: "",
+            diagId: 0
         });
     }
 
@@ -99,7 +101,8 @@ export class GynacDiagnosisStore {
             diagnosisTreatment: row.plan,
             diagnosisFinalStatus: "Active", // Default for new diagnosis
             diagnosisFinalVisitId: null,
-            notes: row.notes
+            notes: row.notes,
+            diagId: row.diagId || 0
         }));
     }
 

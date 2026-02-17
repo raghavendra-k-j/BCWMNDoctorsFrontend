@@ -45,6 +45,7 @@ export function CurrentDiagnosis() {
                     onUpdate={(val) => store.updateDiagnosisRow(row.id, 'diagnosis', val)}
                     onSelect={(c) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
+                        store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
                         // store.updateDiagnosisRow(row.id, 'icd', c.icdCode);
                     }}
                 />

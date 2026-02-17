@@ -1268,7 +1268,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0,
-      visitDate: new Date().toISOString(),
+      visitDate: this.visitForm.visitDate.value ? dayjs(this.visitForm.visitDate.value).toISOString() : new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1283,7 +1283,7 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
+        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
         : "",
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
@@ -1398,7 +1398,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
-      visitDate: new Date().toISOString(),
+      visitDate: this.visitForm.visitDate.value ? dayjs(this.visitForm.visitDate.value).toISOString() : new Date().toISOString(),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1413,7 +1413,7 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
+        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
         : "",
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,

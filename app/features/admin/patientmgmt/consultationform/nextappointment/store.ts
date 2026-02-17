@@ -61,12 +61,17 @@ export class NextAppointmentStore {
     }
 
     public updateValidators(mode: "view" | "add" | "edit") {
-        this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
-            validator: GynacValidators.buildFollowUpDateValidator({
+        // Remove validation for followUpDate in edit mode as requested
+        const validator = mode === "edit"
+            ? composeRules<Date | null>([])
+            : GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
                 getVisitDate: this.getVisitDate,
                 isRequired: () => this.followUpType.value === "date"
-            })
+            });
+
+        this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
+            validator
         });
     }
 
