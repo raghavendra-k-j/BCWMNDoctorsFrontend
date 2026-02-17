@@ -146,7 +146,7 @@ function DoctorItemView({
     const { t } = useTranslation([apptMgmtNamespace]);
     const doctor = item.doctor;
     const slots = item.slots;
-    const fullName = formatFullName(doctor.firstName, doctor.lastName);
+    const fullName = formatFullName(doctor.firstName, doctor.lastName, doctor.salutation);
 
     return (
         <Observer>
