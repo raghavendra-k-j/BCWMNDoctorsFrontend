@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const StaffListItemSchema = z.object({
     staffId: z.string(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     email: z.string(),

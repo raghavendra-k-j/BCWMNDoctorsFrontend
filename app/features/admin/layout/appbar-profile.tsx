@@ -28,8 +28,8 @@ function getRoleIcon(isSuperAdmin: boolean, roleType: StaffRoleType): LucideIcon
 
 
 /** Trigger button showing avatar and name */
-const ProfileTrigger = forwardRef<HTMLButtonElement, { 
-    user: CurrentStaffUser; 
+const ProfileTrigger = forwardRef<HTMLButtonElement, {
+    user: CurrentStaffUser;
     ariaLabel: string;
     roleName: string;
     isSuperAdmin: boolean;
@@ -57,14 +57,14 @@ const ProfileTrigger = forwardRef<HTMLButtonElement, {
             >
                 <Avatar
                     id={user.idString}
-                    name={user.fullName}
+                    name={user.firstName}
                     imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                     sizeClass="size-[var(--profile-trigger-avatar-size)]"
                     textSizeClass="text-sm"
                     className="cursor-pointer shrink-0 shadow-sm rounded-none"
                 />
                 <div className="hidden lg:flex flex-col items-start min-w-0 text-start">
-                    <div className="font-medium text-[length:var(--profile-trigger-text-primary)] truncate w-full text-[color:var(--text-white-primary)]">{user.fullName}</div>
+                    <div className="font-medium text-[length:var(--profile-trigger-text-primary)] truncate w-full text-[color:var(--text-white-primary)]">{user.fullNameWithSalutation}</div>
                     <div className="flex items-center gap-1 text-[length:var(--profile-trigger-text-secondary)] text-[color:var(--text-white-tertiary)] font-semibold">
                         <RoleIcon className="size-3 shrink-0" />
                         <span className="truncate">{roleName}</span>
@@ -96,15 +96,15 @@ function DetailItem({ children, className }: { children: React.ReactNode; classN
 
 
 /** Menu action button */
-function MenuItem({ 
-    icon: Icon, 
-    label, 
-    onClick, 
+function MenuItem({
+    icon: Icon,
+    label,
+    onClick,
     variant = "default",
     bold = false
-}: { 
-    icon: LucideIcon; 
-    label: string; 
+}: {
+    icon: LucideIcon;
+    label: string;
     onClick?: () => void;
     variant?: "default" | "danger";
     bold?: boolean;
@@ -139,16 +139,16 @@ function MenuItem({
 
 
 /** Popover content with user details and actions */
-function ProfilePopoverContent({ 
-    user, 
-    roleName, 
+function ProfilePopoverContent({
+    user,
+    roleName,
     onLogout,
     logoutLabel,
     isSuperAdmin,
     roleType
-}: { 
-    user: any; 
-    roleName?: string; 
+}: {
+    user: any;
+    roleName?: string;
     onLogout: () => void;
     logoutLabel: string;
     isSuperAdmin: boolean;
@@ -161,14 +161,14 @@ function ProfilePopoverContent({
             <div className="flex flex-col items-center p-[var(--profile-popover-header-padding)]">
                 <Avatar
                     id={user.idString}
-                    name={user.fullName}
+                    name={user.firstName}
                     imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                     sizeClass="size-[var(--profile-popover-avatar-size)]"
                     textSizeClass="text-[length:var(--profile-popover-name-size)]"
                     className="shrink-0 rounded-none"
                 />
                 <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center">
-                    {user.fullName}
+                    {user.fullNameWithSalutation}
                 </div>
                 {roleName && (
                     <div className={cn(
@@ -222,8 +222,8 @@ export function AdminUserProfile() {
     return (
         <ActionPopover
             trigger={
-                <ProfileTrigger 
-                    user={adminUser} 
+                <ProfileTrigger
+                    user={adminUser}
                     ariaLabel={t('profile.aria.menu')}
                     roleName={roleName}
                     isSuperAdmin={isSuperAdmin}

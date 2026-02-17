@@ -1,22 +1,23 @@
-import { useSessionStore } from "@/features/session/context";
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 import { ProfilePopoverContent } from "@/features/session/components/profile-popover-content";
+import { useSessionStore } from "@/features/session/context";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { ActionPopover } from "@/ui/components/popover";
-import type { CurrentUser } from "@/domain/common/models/current-user";
 import { ChevronDown } from "lucide-react";
 import { observer } from "mobx-react-lite";
-import { forwardRef } from "react";
 import type { ButtonHTMLAttributes } from "react";
+import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 //#region Props
 interface SiteUserProfileProps {
-    /** When true, disables navigation actions like Dashboard button */
-    disableNavigation?: boolean;
+  /** When true, disables navigation actions like Dashboard button */
+  disableNavigation?: boolean;
 }
 //#endregion
 
@@ -40,7 +41,7 @@ const SiteProfileTrigger = forwardRef<
     >
       <Avatar
         id={user.idString}
-        name={user.fullName}
+        name={user.isStaff ? (user as CurrentStaffUser).firstName : user.fullName}
         imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
         sizeClass="size-8"
         textSizeClass="text-sm"
@@ -48,7 +49,7 @@ const SiteProfileTrigger = forwardRef<
       />
       <div className="hidden lg:flex flex-col items-start">
         <span className="text-default font-medium text-sm max-w-[140px] truncate leading-tight">
-          {user.fullName}
+          {user.fullNameWithSalutation}
         </span>
         <span className="text-tertiary text-xs max-w-[140px] truncate">
           {user.email || user.identifier}
@@ -81,8 +82,8 @@ function SiteLoginButtons() {
  * 
  * @param disableNavigation - When true, hides the dashboard/profile action button
  */
-export const SiteUserProfile = observer(function SiteUserProfile({ 
-    disableNavigation = false 
+export const SiteUserProfile = observer(function SiteUserProfile({
+  disableNavigation = false
 }: SiteUserProfileProps) {
   const sessionStore = useSessionStore();
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
 import { formatPhoneSafe } from "@/core/utils/phone-fmt";
+import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
@@ -143,7 +144,7 @@ export function ProfilePopoverContent({
             <div className="flex flex-col items-center py-5 px-4 border-b border-neutral-100 bg-neutral-50/30">
                 <Avatar
                     id={user.idString}
-                    name={user.fullName}
+                    name={user.isStaff ? (user as CurrentStaffUser).firstName : user.fullName}
                     imageUrl={user.profileUrl ? serverFileUrl(user.profileUrl) : null}
                     sizeClass="w-14 h-14"
                     textSizeClass="text-lg"
@@ -152,7 +153,7 @@ export function ProfilePopoverContent({
                 
                 {/* Name */}
                 <h3 className="mt-2 text-sm font-semibold text-default text-center leading-tight">
-                    {user.fullName}
+                    {user.fullNameWithSalutation}
                 </h3>
                 
                 {/* Role Badge - Primary background */}

@@ -161,19 +161,21 @@ export function ApptListTable(props: ApptListTableProps) {
                         }}
                     />
                 ),
-                cellRenderFn: (appt) => (
-                    <div className="flex flex-row gap-2 items-center">
-                        <Avatar
-                            id={appt.doctorId}
-                            name={appt.doctorFirstName}
-                            imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)}
-                        />
-                        <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-secondary font-semibold">{formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation)}</span>
-                            <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
+                cellRenderFn: (appt) => {
+                    const doctorFullName = formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation);
+                    return (
+                        <div className="flex flex-row gap-2 items-center">
+                            <Avatar
+                                id={appt.doctorId}
+                                name={appt.doctorFirstName}
+                                imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
+                            <div className="flex flex-col gap-0.5 justify-center">
+                                <span className="text-secondary font-semibold">{doctorFullName}</span>
+                                <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
+                            </div>
                         </div>
-                    </div>
-                ),
+                    );
+                },
                 width: { kind: "auto", whitespace: "nowrap", max: 250 },
             });
         }

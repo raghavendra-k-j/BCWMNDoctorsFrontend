@@ -163,7 +163,7 @@ function DoctorItemView({
                         <div className="flex flex-row gap-3 items-center">
                             <Avatar
                                 id={doctor.doctorId}
-                                name={fullName}
+                                name={doctor.firstName}
                                 imageUrl={doctor.profilePictureUrl && serverFileUrl(doctor.profilePictureUrl)}
                                 sizeClass="size-12"
                                 textSizeClass="text-base"

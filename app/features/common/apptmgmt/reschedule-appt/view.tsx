@@ -306,7 +306,8 @@ function RescheduleConfirmView() {
                     <ApptPersonInfoItem
                         personId={String(doctor.doctorId)}
                         profilePictureUrl={doctor.profilePictureUrl}
-                        fullName={formatFullName(doctor.firstName, doctor.lastName)}
+                        profileAvatarName={doctor.firstName}
+                        fullName={formatFullName(doctor.firstName, doctor.lastName, doctor.salutation)}
                         label={t('labels.doctor')}
                         subtitle={doctor.speciality && <Badge variant="secondary">{doctor.speciality}</Badge>}
                     />
