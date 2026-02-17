@@ -82,7 +82,7 @@
   "field_basic_comments_placeholder": "Enter Comments",
   "field_consultant_incharge_label": "Consultant In Charge",
   "field_consultant_incharge_placeholder": "Consultant in charge full name",
-  "patients_list_page_search_placeholder": "Search patients by name, hospital number, phone or email...",
+  "patients_list_page_search_placeholder": "Search patients by name, patient id or phone...",
   "patients_list_btn_create": "New Patient",
   "patients_list_column_name": "Name",
   "patients_list_column_patient_id": "Patient ID",
