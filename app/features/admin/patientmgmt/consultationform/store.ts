@@ -1283,8 +1283,8 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
-        : "",
+        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
+        : undefined,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
@@ -1413,8 +1413,8 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
-        : "",
+        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
+        : undefined,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations

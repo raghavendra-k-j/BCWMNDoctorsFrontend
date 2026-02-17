@@ -315,7 +315,7 @@ export interface CreateConsultationRequest {
     risks: string;
     planOfManagement: string;
     doctorPrivateNotes: string;
-    followUpDate: string;
+    followUpDate?: string | null;
     visitTime: string;
     followUpInstructions: string;
     followUpMode: string;
