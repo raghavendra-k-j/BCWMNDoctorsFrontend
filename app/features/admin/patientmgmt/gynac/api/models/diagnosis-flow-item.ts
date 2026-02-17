@@ -26,7 +26,7 @@ export const DiagnosisFlowItemSchema = z.object({
         diagnosisStatus: z.string().nullish(),
         treatment: z.string().nullish(),
         notes: z.string().nullish()
-    })).optional()
+    })).nullish()
 });
 
 export type DiagnosisFlowItem = z.infer<typeof DiagnosisFlowItemSchema>;

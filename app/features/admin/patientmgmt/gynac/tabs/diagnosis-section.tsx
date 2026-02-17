@@ -32,7 +32,10 @@ export function DiagnosisView() {
             const patientId = store.currentPatientId;
             const visitId = store.currentVisitId;
 
+            console.log('[DiagnosisView] Fetching diagnosis data for:', { patientId, visitId });
+
             if (!patientId || !visitId || visitId === 0) {
+                console.log('[DiagnosisView] Skipping fetch - missing patientId or visitId');
                 return;
             }
 
@@ -43,13 +46,18 @@ export function DiagnosisView() {
                     GynacService.getPreviousDiagnosis(patientId, visitId)
                 ]);
 
+                console.log('[DiagnosisView] Diagnosis Flow Result:', historyFlowResult);
+                console.log('[DiagnosisView] Last Visit Result:', lastVisitResult);
+
                 if (historyFlowResult.isData()) {
+                    console.log('[DiagnosisView] Setting previousDiagnosisData:', historyFlowResult.data);
                     setPreviousDiagnosisData(historyFlowResult.data);
                 } else {
                     console.error("Failed to fetch diagnosis flow:", historyFlowResult.error);
                 }
 
                 if (lastVisitResult.isData()) {
+                    console.log('[DiagnosisView] Setting lastVisitData:', lastVisitResult.data);
                     setLastVisitData(lastVisitResult.data);
                 } else {
                     console.error("Failed to fetch last visit diagnosis:", lastVisitResult.error);
@@ -78,13 +86,12 @@ export function DiagnosisView() {
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
-                            {previousDiagnosisData.length > 0 && (
-                                <SquareTabTrigger value="previous" className="uppercase">
-                                    <History className="w-4 h-4 mr-2 text-orange-500" />
-                                    {t("management.diagnosis.previous_visits", "Previous Visits ")}
-                                    <span className="ml-1">({previousDiagnosisData.length})</span>
-                                </SquareTabTrigger>
-                            )}
+                            {/* Temporarily always show for debugging */}
+                            <SquareTabTrigger value="previous" className="uppercase">
+                                <History className="w-4 h-4 mr-2 text-orange-500" />
+                                {t("management.diagnosis.previous_visits", "Previous Visits ")}
+                                <span className="ml-1">({previousDiagnosisData.length})</span>
+                            </SquareTabTrigger>
 
                         </SquareTabList>
 
