@@ -32,7 +32,7 @@ export function GynacFilter() {
 
     const apply = () => {
         store.setFilterVisitType(selectedVisitType);
-        store.setFilterDateRange(dateFrom, dateTo);
+        store.setFilterDateRange(dateFrom, dateTo || dateFrom);
         store.applyFilters();
         setOpen(false);
     };
