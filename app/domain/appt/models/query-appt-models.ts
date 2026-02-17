@@ -15,7 +15,7 @@ export const QueryApptListReqSchema = PagedReqSchema.extend({
 
     // Entity ID filters
     patientIds: z.array(z.string()).nullable(),
-    doctorIds: z.array(z.number()).nullable(),
+    doctorIds: z.array(z.string()).nullable(),
     createdByIds: z.array(z.number()).nullable(),
     clinicalCategoryIds: z.array(z.number()).nullable(),
     apptTypeIds: z.array(z.number()).nullable(),

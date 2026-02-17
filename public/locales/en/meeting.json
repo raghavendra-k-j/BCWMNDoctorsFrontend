@@ -12,6 +12,10 @@
         "cancelledState": {
             "title": "Meeting Cancelled",
             "description": "This meeting has been cancelled. If this is a mistake, please contact support."
+        },
+        "removedByHostCannotRejoin": {
+            "title": "Unable to Rejoin",
+            "description": "You cannot join this session because you were previously removed by the host."
         }
     },
     "labels": {
@@ -184,6 +188,10 @@
             "pin": "Pin",
             "unpin": "Unpin",
             "remove": "Remove from meeting"
+        },
+        "removeConfirmation": {
+            "title": "Remove this participant?",
+            "description": "Are you sure? They will be unable to rejoin this current session. To admit them again, you will need to end and restart the session."
         }
     },
     "chat": {
@@ -277,7 +285,7 @@
     },
     "postCall": {
         "completed": {
-            "title": "Session Complete",
+            "title": "Meeting Ended",
             "description": "Thank you for joining! Your consultation has been successfully completed."
         },
         "ended": {
@@ -285,19 +293,19 @@
             "description": "The session is still active. You can rejoin anytime before it ends."
         },
         "hostEnded": {
-            "title": "Meeting Ended by Host",
+            "title": "Meeting Ended",
             "description": "The host has ended this meeting."
         },
         "kicked": {
-            "title": "Removed from Meeting",
-            "description": "You have been removed from this meeting by the host."
+            "title": "You were removed",
+            "description": "The host has removed you from this consultation."
         },
         "connectionFailed": {
             "title": "Connection Failed",
             "description": "Lost connection to the meeting. Please check your internet and try again."
         },
         "joinedAnotherSession": {
-            "title": "Joined from Another Session",
+            "title": "Meeting Ended",
             "description": "You joined this meeting from another device or browser tab. This session has been ended."
         },
         "noParticipants": {

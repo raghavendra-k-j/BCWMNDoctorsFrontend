@@ -322,6 +322,9 @@ export class ApptListStore {
                 mappedStatusFilters = this.apptDerivedStatuses;
             }
 
+            // If current user is a doctor, filter appointments for that doctor only
+            const isAdminDoctor = this.actor.sessionRole.type.isDoctor;
+
             const req: QueryApptListReq = {
                 query: this.searchQuery,
                 pageNumber: this.currentPage,
@@ -330,7 +333,7 @@ export class ApptListStore {
                 derivedPaymentStatuses: this.apptDerivedPaymentStatuses.length > 0 ? this.apptDerivedPaymentStatuses : null,
                 sortCriteria: this.buildSortCriteria(),
                 patientIds: null,
-                doctorIds: null,
+                doctorIds: isAdminDoctor ? [this.actor.staffId] : null,
                 createdByIds: null,
                 clinicalCategoryIds: null,
                 apptTypeIds: null,

@@ -55,9 +55,11 @@ export function CallRoomErrorView({ appError, onRetry }: { appError: AppError, o
                     message={appError.message}
                     description={appError.description}
                     actions={
-                        <MeetingButton onClick={() => onRetry()}>
-                            {t('actions.retry', { ns: baseNamespace })}
-                        </MeetingButton>
+                        appError.allowRetry ? (
+                            <MeetingButton onClick={() => onRetry()}>
+                                {t('actions.retry', { ns: baseNamespace })}
+                            </MeetingButton>
+                        ) : null
                     }
                 />
             </div>

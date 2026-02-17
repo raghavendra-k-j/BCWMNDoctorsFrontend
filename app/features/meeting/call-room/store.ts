@@ -1,3 +1,4 @@
+import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { AttendeeRole, type MeetingToken } from "@/domain/appt/models/meeting-details";
@@ -259,12 +260,42 @@ export class CallRoomStore {
         }
         catch (error) {
             logger.error("Failed to join meeting", error);
-            const appError = toAppError(error);
+            const appError = this.parseFailedToJoinError(error);
             runInAction(() => {
                 this.joinStatus = DataState.error(appError);
             });
         }
     }
+
+
+    /* 
+    "removedByHostCannotRejoin": {
+            "title": "Unable to join session",
+            "description": "You were removed from this meeting by the host. If you believe this is a mistake, please contact the hospital staff."
+        }
+    */
+    parseFailedToJoinError(error: any): AppError {
+        if (error === null || typeof error !== 'object') {
+            return toAppError(error);
+        }
+        const err = error as Record<string, unknown>;
+        if (
+            typeof err.type === 'string' &&
+            typeof err.reason === 'string' &&
+            typeof err.errorCode === 'number'
+        ) {
+            if (err.type === 'JOIN_MEETING_FAILED' && err.errorCode === 3009) {
+                return new AppError({
+                    message: this.t("meetingDetails.removedByHostCannotRejoin.title"),
+                    description: this.t("meetingDetails.removedByHostCannotRejoin.description"),
+                    allowRetry: false
+                });
+            }
+            return toAppError(error);
+        }
+        return toAppError(error);
+    }
+
     //#endregion
 
 
@@ -281,14 +312,14 @@ export class CallRoomStore {
                 this.leaveState = DataState.loading();
             });
             this.meetingZone.playSound(CALL_SOUND_FILES.CALL_END);
-            
+
             // Determine if we should end the meeting
             // If explicitly provided, use that; otherwise default based on role
-            const shouldEndMeeting = options?.shouldEndMeeting 
+            const shouldEndMeeting = options?.shouldEndMeeting
                 ?? (this.localParticipant.role === AttendeeRole.DOCTOR);
-            
+
             logger.debug(`Leaving meeting (shouldEndMeeting: ${shouldEndMeeting})`);
-            
+
             // Notify backend about leaving
             if (this.meetingToken.sessionToken) {
                 leaveMeeting(this.meetingToken.sessionToken).catch(err => {
@@ -318,22 +349,22 @@ export class CallRoomStore {
     async onJoinSuccessful() {
         // Add event listeners first
         this.eventsManager.addEventListeners();
-        
+
         // Orchestrate the sub-stores to sync initial data
         await Promise.all([
             this.participantStore.syncParticipants(),
             this.chatStore.syncMessages(),
         ]);
-        
+
         // Initialize spotlight and media state
         this.spotlightStore.syncExistingScreenShares();
         this.spotlightStore.tryAutoPin();
         this.mediaStore.updateMicStateOnJoin();
         this.mediaStore.updateVideoStateOnJoin();
-        
+
         // Start health checks
         this.healthStore.startHealthCheckPolling();
-        
+
         // Initialize alone detection (check if user joined alone)
         this.healthStore.onParticipantCountChanged();
     }
@@ -378,18 +409,18 @@ export class CallRoomStore {
      */
     unmount() {
         logger.debug("CallRoomStore unmounting - cleaning up resources");
-        
+
         // Stop health check polling and clear meeting ID
         this.healthStore.stopHealthCheckPolling();
-        
+
         // Remove event listeners
         this.eventsManager.removeEventListeners();
-        
+
         // Close mini player if open
         if (this.miniPlayerStore.isInPipMode) {
             this.miniPlayerStore.togglePip();
         }
-        
+
         logger.debug("CallRoomStore cleanup completed");
     }
     //#endregion
