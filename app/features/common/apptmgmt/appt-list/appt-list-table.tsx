@@ -137,7 +137,7 @@ export function ApptListTable(props: ApptListTableProps) {
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-default font-semibold">{appt.patientName}</span>
+                            <span className="text-secondary font-semibold">{appt.patientName}</span>
                             <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
                         </div>
                     </div>
@@ -169,7 +169,7 @@ export function ApptListTable(props: ApptListTableProps) {
                             imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-default font-semibold">{formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation)}</span>
+                            <span className="text-secondary font-semibold">{formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation)}</span>
                             <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
                         </div>
                     </div>
@@ -192,7 +192,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-default font-semibold">{formatDate(appt.slotStartsAt)}</span>
+                        <span className="text-secondary font-semibold">{formatDate(appt.slotStartsAt)}</span>
                         <span className="text-secondary text-sm-m">{formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}</span>
                     </div>
                 ),

@@ -261,7 +261,7 @@ export class CalendarViewStore {
         pageNumber: 0,
         pageSize: 1000,
         searchQuery: this.searchQuery || undefined,
-        doctorId: doctorId ? Number(doctorId) : undefined,
+        doctorIds: doctorId ? [doctorId] : undefined,
         statuses: this.apptStatusFilterValues.length > 0 ? this.apptStatusFilterValues : undefined,
         paymentStatuses: this.paymentStatusFilterValues.length > 0 ? this.paymentStatusFilterValues : undefined,
       });

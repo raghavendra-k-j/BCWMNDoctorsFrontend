@@ -11,6 +11,7 @@ import { ApptSlotInfoSchema } from "./appt-slot-info";
 import { ApptStatus } from "./appt-status";
 import { ApptVisitInfoSchema } from "./appt-visit-info";
 import { LastRescheduleInfoSchema } from "./last-reschedule-info";
+import { MedicalRecordsStatus } from "./medical-records-status";
 
 export const ApptDetailsSchema = z.object({
     apptId: z.coerce.string(),
@@ -30,6 +31,8 @@ export const ApptDetailsSchema = z.object({
     symptoms: z.string().nullable(),
     visitId: z.coerce.string().nullable(),
     visitInfo: ApptVisitInfoSchema.nullable(),
+    medicalRecordsStatus: z.enum(MedicalRecordsStatus),
+    createdAt: z.coerce.date(),
 });
 
 export type ApptDetails = z.infer<typeof ApptDetailsSchema>;

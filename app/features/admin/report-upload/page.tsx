@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
 import { observer } from "mobx-react-lite";
+import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 
-import { UploadFileStore } from "@/features/common/upload report/store";
 import { UploadFileContext } from "@/features/common/upload report/context";
-import { PatientAppointmentsRoute } from "@/features/shared/routes/patient-routes";
+import { UploadFileStore } from "@/features/common/upload report/store";
 
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
   AdminPageCrumb,
   AdminPageCrumbSeparator,
@@ -14,9 +14,7 @@ import { cn } from "@/ui/utils/cn";
 
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
-import { useSessionStore } from "@/features/session/context";
 import { CommonUploadReport } from "@/features/common/upload report/page";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 
 /* ------------------------------------------------------------------ */
@@ -53,7 +51,7 @@ const UploadFilePageInner: React.FC = observer(() => {
   const { id } = useParams<{ id: string }>();
   /* const sessionStore = useSessionStore(); */
   /* const sessionStore = useSessionStore(); */
-  const patientId = store.appointment?.patientId;
+  const patientId = store.appointment?.patientInfo.patientId;
   console.log("Admin Upload Page: current patientId from store:", patientId);
 
   useEffect(() => {
@@ -66,20 +64,7 @@ const UploadFilePageInner: React.FC = observer(() => {
 
         if (apptRes.isData()) {
           const details = apptRes.getData();
-          // Map ApptDetails to ApptListItem format
-          store.setAppointment({
-            apptId: details.apptId,
-            patientId: details.patientInfo.patientId,
-            patientName: details.patientInfo.name,
-            doctorFirstName: details.doctorInfo.firstName,
-            doctorLastName: details.doctorInfo.lastName,
-            slotStartsAt: details.slotInfo.startsAt,
-            slotEndsAt: details.slotInfo.endsAt,
-            status: details.status,
-            paymentStatus: details.paymentInfo?.status ?? null,
-            isFreeAppointment: details.isFreeAppointment,
-            createdAt: new Date(), // Fallback
-          });
+          store.setAppointment(details);
         }
       } catch {
         // Error handling
@@ -116,17 +101,17 @@ const UploadFilePageInner: React.FC = observer(() => {
               <AdminPageCrumbSeparator />
 
               <div className="flex items-center gap-3">
-                
-               
+
+
                 <PageTitleItem
-                label="Patient Name"
-                value={`${store.appointment.patientName}`}
+                  label="Patient Name"
+                  value={`${store.appointment.patientInfo.name}`}
                 />
                 <span className="text-secondary">|</span>
 
                 <PageTitleItem
                   label="Appt Date"
-                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                  value={`${formatDate(store.appointment.slotInfo.startsAt)} (${formatTime(store.appointment.slotInfo.startsAt)})`}
                 />
               </div>
             </>
@@ -157,17 +142,17 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Patient Name"
-                  value={`${store.appointment.patientName}`}
+                  value={`${store.appointment.patientInfo.name}`}
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
-                
+
 
                 <div className="flex items-center gap-4">
                   <PageTitleItem
                     className="text-sm"
                     label="Appt Date"
-                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                    value={`${formatDate(store.appointment.slotInfo.startsAt)} (${formatTime(store.appointment.slotInfo.startsAt)})`}
                     labelClassName="text-xs"
                     valueClassName="text-xs font-medium"
                   />
@@ -184,8 +169,11 @@ const UploadFilePageInner: React.FC = observer(() => {
   );
 });
 
-import { useTranslation } from "react-i18next";
+import { useSessionStore } from "@/features/session/context";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { canViewPatientReport } from "@/features/shared/permissions";
 import { patientNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
 
 /* ------------------------------------------------------------------ */
 
@@ -205,6 +193,12 @@ const UploadFilePage: React.FC = () => {
   useEffect(() => {
     if (!id) return;
   }, [id]);
+
+
+  const sessionStore = useSessionStore();
+  if (!canViewPatientReport(sessionStore.adminUser.sessionRole)) {
+    return <AdminPageForbidden />;
+  }
 
   return (
     <UploadFileContext.Provider value={storeRef.current}>
