@@ -123,7 +123,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
             <div>
               <h3 className="text-sm font-semibold mb-2">Search</h3>
               <Input
-                placeholder="Search patients..."
+                placeholder="Search patients ..."
                 value={localSearch}
                 onChange={(e) => setLocalSearch(e.target.value)}
               />
@@ -196,7 +196,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
           </div>
 
           {/* Risk Status */}
-          <div>
+          {/* <div>
             <h4 className="font-medium text-sm mb-2">Risk Status</h4>
             <div className="space-y-2">
               <label className="flex items-center gap-2">
@@ -218,7 +218,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
                 <span className="text-sm">No Risks</span>
               </label>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Footer */}
