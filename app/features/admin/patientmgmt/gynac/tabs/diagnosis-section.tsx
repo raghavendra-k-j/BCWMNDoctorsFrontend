@@ -32,10 +32,7 @@ export function DiagnosisView() {
             const patientId = store.currentPatientId;
             const visitId = store.currentVisitId;
 
-            console.log('[DiagnosisView] Fetching diagnosis data for:', { patientId, visitId });
-
             if (!patientId || !visitId || visitId === 0) {
-                console.log('[DiagnosisView] Skipping fetch - missing patientId or visitId');
                 return;
             }
 
@@ -46,24 +43,14 @@ export function DiagnosisView() {
                     GynacService.getPreviousDiagnosis(patientId, visitId)
                 ]);
 
-                console.log('[DiagnosisView] Diagnosis Flow Result:', historyFlowResult);
-                console.log('[DiagnosisView] Last Visit Result:', lastVisitResult);
-
                 if (historyFlowResult.isData()) {
-                    console.log('[DiagnosisView] Setting previousDiagnosisData:', historyFlowResult.data);
                     setPreviousDiagnosisData(historyFlowResult.data);
-                } else {
-                    console.error("Failed to fetch diagnosis flow:", historyFlowResult.error);
                 }
 
                 if (lastVisitResult.isData()) {
-                    console.log('[DiagnosisView] Setting lastVisitData:', lastVisitResult.data);
                     setLastVisitData(lastVisitResult.data);
-                } else {
-                    console.error("Failed to fetch last visit diagnosis:", lastVisitResult.error);
                 }
             } catch (error) {
-                console.error("Error fetching diagnosis data", error);
                 toast.error("Failed to load diagnosis data");
             } finally {
                 setIsLoadingPreviousDiagnosis(false);
@@ -86,12 +73,13 @@ export function DiagnosisView() {
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
-                            {/* Temporarily always show for debugging */}
-                            <SquareTabTrigger value="previous" className="uppercase">
-                                <History className="w-4 h-4 mr-2 text-orange-500" />
-                                {t("management.diagnosis.previous_visits", "Previous Visits ")}
-                                <span className="ml-1">({previousDiagnosisData.length})</span>
-                            </SquareTabTrigger>
+                            {previousDiagnosisData.length > 0 && (
+                                <SquareTabTrigger value="previous" className="uppercase">
+                                    <History className="w-4 h-4 mr-2 text-orange-500" />
+                                    {t("management.diagnosis.previous_visits", "Previous Visits ")}
+                                    <span className="ml-1">({previousDiagnosisData.length})</span>
+                                </SquareTabTrigger>
+                            )}
 
                         </SquareTabList>
 
@@ -101,59 +89,62 @@ export function DiagnosisView() {
                                 <CurrentDiagnosis />
                             </div>
                         </SquareTabContent>
-                        <SquareTabContent value="previous" className="p-0">
-                            <Observer>
-                                {() => {
-                                    // Transform Diagnosis Flow data for Previous History (Left side)
-                                    const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
-                                        const rootRow = {
-                                            id: `api-${item.visitDiagnosisId}`,
+
+                        {previousDiagnosisData.length > 0 && (
+                            <SquareTabContent value="previous" className="p-0">
+                                <Observer>
+                                    {() => {
+                                        // Transform Diagnosis Flow data for Previous History (Left side)
+                                        const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
+                                            const rootRow = {
+                                                id: `api-${item.visitDiagnosisId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: item.diagnosisInitialStatus || "CLINICAL",
+                                                plan: item.diagnosisTreatment || "",
+                                                notes: item.notes || "",
+                                                action: " Active",
+                                                visitNumber: item.visitId
+                                            };
+
+                                            const followUpRows = (item.followUps || []).map((fu) => ({
+                                                id: `fu-${fu.diagnosisFollowupId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: fu.initialOrigin || "CLINICAL",
+                                                plan: fu.treatment || "",
+                                                notes: fu.notes || "",
+                                                action: fu.diagnosisStatus || " Active",
+                                                visitNumber: fu.visitId
+                                            }));
+
+                                            return [rootRow, ...followUpRows];
+                                        });
+
+                                        // Transform Last Visit data for Last Visit (Right side)
+                                        const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
+                                            id: `api-last-${item.visitDiagnosisId}`,
                                             diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                                             icd: item.icdCode || "",
                                             status: item.diagnosisInitialStatus || "CLINICAL",
                                             plan: item.diagnosisTreatment || "",
                                             notes: item.notes || "",
-                                            action: " Active",
+                                            action: item.diagnosisFinalStatus?.toLowerCase() || "active",
                                             visitNumber: item.visitId
-                                        };
-
-                                        const followUpRows = (item.followUps || []).map((fu) => ({
-                                            id: `fu-${fu.diagnosisFollowupId}`,
-                                            diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                            icd: item.icdCode || "",
-                                            status: fu.initialOrigin || "CLINICAL",
-                                            plan: fu.treatment || "",
-                                            notes: fu.notes || "",
-                                            action: fu.diagnosisStatus || " Active",
-                                            visitNumber: fu.visitId
                                         }));
 
-                                        return [rootRow, ...followUpRows];
-                                    });
-
-                                    // Transform Last Visit data for Last Visit (Right side)
-                                    const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
-                                        id: `api-last-${item.visitDiagnosisId}`,
-                                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                        icd: item.icdCode || "",
-                                        status: item.diagnosisInitialStatus || "CLINICAL",
-                                        plan: item.diagnosisTreatment || "",
-                                        notes: item.notes || "",
-                                        action: item.diagnosisFinalStatus?.toLowerCase() || "active",
-                                        visitNumber: item.visitId
-                                    }));
-
-                                    return (
-                                        //Previous Visits View:-Display data from bakend all time visits diagonsis
-                                        <PreviousVisitsView
-                                            diagnoses={transformedHistoryDiagnoses}
-                                            lastVisitDiagnoses={transformedLastVisitDiagnoses}
-                                            isLoading={isLoadingPreviousDiagnosis}
-                                        />
-                                    );
-                                }}
-                            </Observer>
-                        </SquareTabContent>
+                                        return (
+                                            //Previous Visits View:-Display data from bakend all time visits diagonsis
+                                            <PreviousVisitsView
+                                                diagnoses={transformedHistoryDiagnoses}
+                                                lastVisitDiagnoses={transformedLastVisitDiagnoses}
+                                                isLoading={isLoadingPreviousDiagnosis}
+                                            />
+                                        );
+                                    }}
+                                </Observer>
+                            </SquareTabContent>
+                        )}
                     </SquareTab>
                 </FormSectionContent>
             </FormCardSection>
