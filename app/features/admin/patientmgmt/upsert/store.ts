@@ -292,6 +292,38 @@ export class PatientUpsertStore {
             // Use different endpoint for self-registration
             if (this.isSelfRegistration) {
                 const signupResponse = (await patientSignup(this.formStore.getUpsertRequest())).getOrThrow();
+
+                // If we have a profile picture, upload it now
+                if (this.profilePictureFile) {
+                    try {
+                        const updatedPatientDetails = (await uploadPatientProfilePicture({
+                            patientId: signupResponse.patientDetails.patientId,
+                            file: this.profilePictureFile,
+                        })).getOrThrow();
+
+                        signupResponse.patientDetails = updatedPatientDetails;
+
+                        runInAction(() => {
+                            this.profilePictureFile = null;
+                            this.saveState = DataState.data(undefined);
+                        });
+                        this.onSave?.(signupResponse);
+                        toast.success(successMessage, { id: toastId! });
+                        return signupResponse;
+                    } catch (picError) {
+                        // If profile picture upload fails, still consider save successful but log error
+                        logger.error("Error uploading patient profile picture after self-registration", picError);
+                        runInAction(() => {
+                            this.profilePictureFile = null;
+                            this.saveState = DataState.data(undefined);
+                        });
+                        this.onSave?.(signupResponse);
+                        const picAppError = toAppError(picError);
+                        toast.warning("Registration successful, but profile picture upload failed: " + picAppError.message, { id: toastId! });
+                        return signupResponse;
+                    }
+                }
+
                 runInAction(() => {
                     this.saveState = DataState.data(undefined);
                 });
