@@ -92,7 +92,7 @@ export class GynacDiagnosisStore {
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
-            visitType: "Gyane",
+            visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
@@ -111,7 +111,7 @@ export class GynacDiagnosisStore {
                 patientId,
                 visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
                 visitId: visitId || null,
-                visitType: "Gyane",
+                visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
                 diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
                     ? 'RESOLVED'

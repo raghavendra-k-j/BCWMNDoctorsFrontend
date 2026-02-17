@@ -356,7 +356,7 @@ export class PrescriptionStore {
         id: p.id || null,
         patientId: patientId,
         visitId: visitId ?? null,
-        visitType: "Gyane",
+        visitType: "Gynae",
         medName: p.medicineName.value.trim(),
         dose: p.dose.value.trim(),
         medIntakeTiming: p.medIntakeTiming.value.trim(),

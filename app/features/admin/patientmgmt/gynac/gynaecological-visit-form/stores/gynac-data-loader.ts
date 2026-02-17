@@ -18,14 +18,13 @@ export class GynacDataLoader {
             // Load static data
             this.store.loadBranchOptions();
 
-            // Fetch active diagnoses for review (Always fetch for the patient)
-            await this.loadActiveDiagnoses(patientId);
-
             // Fetch visit number only in Add mode
+            let visitIdForActive: number | string = 0;
             if (!isEditMode && !this.store.editData) {
                 const result = await GynacService.getVisitNumber(patientId.toString());
                 if (result.isData()) {
                     const num = result.getData();
+                    visitIdForActive = num;
                     runInAction(() => {
                         this.store.formStore.visitNumber.set(num.toString());
                         this.store.currentVisitId = num;
@@ -37,7 +36,12 @@ export class GynacDataLoader {
                     // Load Menarche and Height data for auto-fill in Add mode
                     await this.loadMenarcheHeight(patientId, num);
                 }
+            } else {
+                visitIdForActive = this.store.currentVisitId;
             }
+
+            // Fetch active diagnoses for review (Always fetch for the patient)
+            await this.loadActiveDiagnoses(patientId, visitIdForActive);
 
             runInAction(() => {
                 this.store.initDataLoadState = DataState.data(undefined);
@@ -50,9 +54,9 @@ export class GynacDataLoader {
         }
     }
 
-    async loadActiveDiagnoses(patientId: string) {
+    async loadActiveDiagnoses(patientId: string, visitId: number | string) {
         try {
-            const result = await GynacService.getActiveDiagnosis(patientId);
+            const result = await GynacService.getActiveDiagnosis(patientId, visitId);
             if (result.isData()) {
                 runInAction(() => {
                     // Populating Active Diagnosis Map
@@ -224,6 +228,9 @@ export class GynacDataLoader {
                     // Map API response to UI rows
                     this.store.diagnosisStore.diagnosisRows = data.diagnosisEntityList.map((d: any, index: number) => {
                         const rowId = `curr-${index + 1}`;
+                        if (d.visitDiagnosisId) {
+                            this.store.diagnosisStore.diagnosisEntityIds.set(rowId, d.visitDiagnosisId);
+                        }
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
@@ -351,9 +358,15 @@ export class GynacDataLoader {
                     const mappedFollowUps = prevFollowUps.map((d: any, index: number) => {
                         const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
                         const diagnosisStatus = d.diagnosisStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const rowId = `active-prev-${index + 1}`;
+
+                        // Store visitDiagnosisId in the map for payload building
+                        if (d.visitDiagnosisId) {
+                            this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
+                        }
 
                         return {
-                            id: `active-prev-${index + 1}`,
+                            id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
@@ -370,9 +383,15 @@ export class GynacDataLoader {
 
                     const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => {
                         const diagnosisInitialStatus = d.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const rowId = `active-new-${index + 1}`;
+
+                        // Store visitDiagnosisId in the map for payload building
+                        if (d.visitDiagnosisId) {
+                            this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
+                        }
 
                         return {
-                            id: `active-new-${index + 1}`,
+                            id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",

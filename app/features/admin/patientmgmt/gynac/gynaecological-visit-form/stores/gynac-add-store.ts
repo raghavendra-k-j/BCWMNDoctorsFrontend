@@ -303,7 +303,7 @@ export class GynacAddStore {
       scans: this.scans.value,
       patientId: this.currentPatientId,
       visitId: this.currentVisitId || null,
-      visitType: "Gyane"
+      visitType: "Gynae"
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }

@@ -430,7 +430,7 @@ export class GynacFormStore {
             apptId: apptId,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
-            visitType: "Gyane",
+            visitType: "Gynae",
             visitCategory: this.visitCategory.value,
             visitDate: this.visitDate.value ? dayjs(this.visitDate.value).format("YYYY-MM-DD") : undefined,
             visitTime: this.visitTime.value,
@@ -491,7 +491,7 @@ export class GynacFormStore {
         return ExaminationReqSchema.parse({
             visitExaminationId: this.parentStore.visitExaminationId || null,
             visitId: this.parentStore.currentVisitId || null,
-            visitType: "Gyane",
+            visitType: "Gynae",
             patientId: this.parentStore.currentPatientId,
             height: this.height.value ? parseFloat(this.height.value) : undefined,
             weight: this.weight.value ? parseFloat(this.weight.value) : undefined,
