@@ -48,7 +48,6 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                     <thead>
                         <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[80px] min-w-[80px]">Visit </th>
-                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[200px] min-w-[200px]">Diagnosis</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[120px] min-w-[120px]">ORIGIN</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[100px] min-w-[100px]">Status</th>
                             <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[250px] min-w-[250px]">Plan</th>
@@ -60,9 +59,6 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                             <tr key={row.id} className="border-b border-gray-100 even:bg-gray-50 hover:bg-gray-100 transition-colors">
                                 <td className="px-2 py-3 text-sm text-gray-700 border-r border-gray-200 text-center">
                                     {row.visitNumber || lastVisit?.visitNum}
-                                </td>
-                                <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200">
-                                    {row.diagnosis}
                                 </td>
                                 <td className="px-2 py-3 border-r border-gray-200">
                                     <span className={cn(
@@ -85,7 +81,7 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                         ))}
                         {!lastVisit && (
                             <tr>
-                                <td colSpan={6} className="px-2 py-8 text-center text-sm text-gray-500">
+                                <td colSpan={5} className="px-2 py-8 text-center text-sm text-gray-500">
                                     No last visit data
                                 </td>
                             </tr>
