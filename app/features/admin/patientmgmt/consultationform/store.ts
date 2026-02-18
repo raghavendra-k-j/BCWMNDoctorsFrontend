@@ -1261,12 +1261,9 @@ export class ConsultationFormStore {
       });
     }
 
-    // logger.debug("=== Follow Up Date: ", this.nextAppointment.followUpDate.value?.toString());
-    // logger.debug("=== Follow Up Date Time: ", formatLocalDateTimeIso(this.nextAppointment.followUpDate.value))
-    // const localFollowUpDate = formatLocalDateIso(this.nextAppointment.followUpDate.value);
-    // logger.debug("=== Local Follow Up Date: ", localFollowUpDate);
-    // const dayJsFollowUpDate = dayjs(localFollowUpDate).format("YYYY-MM-DD");
-    // logger.debug("=== DayJs Follow Up Date: ", dayJsFollowUpDate);
+    logger.debug("=== Follow Up Date: ", this.nextAppointment.followUpDate.value?.toString());
+    const localFollowUpDate = this.nextAppointment.followUpDate.value ? formatLocalDateIso(this.nextAppointment.followUpDate.value) : undefined;
+    logger.debug("=== Local Follow Up Date: ", localFollowUpDate);
 
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
@@ -1276,7 +1273,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0,
-      visitDate: new Date().toISOString(),
+      visitDate: formatLocalDateTimeIso(this.visitForm.visitDate.value || new Date()),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1290,9 +1287,7 @@ export class ConsultationFormStore {
       followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
       paymentStatus: "Pending",
       paymentAmount: 0,
-      followUpDate: this.nextAppointment.followUpDate.value
-        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
-        : undefined,
+      followUpDate: localFollowUpDate,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
@@ -1406,7 +1401,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
-      visitDate: new Date().toISOString(),
+      visitDate: formatLocalDateTimeIso(this.visitForm.visitDate.value || new Date()),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1421,7 +1416,7 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? dayjs(this.nextAppointment.followUpDate.value).format("YYYY-MM-DD")
+        ? formatLocalDateIso(this.nextAppointment.followUpDate.value)
         : undefined,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
