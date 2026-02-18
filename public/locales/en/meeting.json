@@ -16,6 +16,10 @@
         "removedByHostCannotRejoin": {
             "title": "Unable to Rejoin",
             "description": "You cannot join this session because you were previously removed by the host."
+        },
+        "duplicateJoin": {
+            "title": "Unable to Join",
+            "description": "It looks like your previous meeting didn't end properly. Please refresh the page to join."
         }
     },
     "labels": {
@@ -306,7 +310,7 @@
         },
         "joinedAnotherSession": {
             "title": "Meeting Ended",
-            "description": "You joined this meeting from another device or browser tab. This session has been ended."
+            "description": "It looks like you joined this meeting from another device or browser tab. For security reasons, we only support one active connection at a time, so this session was closed."
         },
         "noParticipants": {
             "title": "Meeting Ended",

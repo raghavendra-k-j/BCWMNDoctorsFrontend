@@ -20,7 +20,7 @@ import { ParticipantTile } from "./stream-area/participant-tile";
  */
 export function CallRoomMain() {
     const callRoomStore = useCallRoomStore();
-    
+
     return (
         <MeetingPageRoot className="relative w-full h-full overflow-hidden">
             <div className="hidden @xs:flex flex-col flex-1 min-h-0">
@@ -31,9 +31,7 @@ export function CallRoomMain() {
 
             <div className="flex @xs:hidden flex-col flex-1 min-h-0">
                 <div className="w-full flex-1 p-1 min-h-0">
-                    <Observer>
-                        {() => <MiniPlayerContent callRoomStore={callRoomStore} />}
-                    </Observer>
+                    <MiniPlayerContent callRoomStore={callRoomStore} />
                 </div>
 
                 {/* Overlay controls - positioned below the drag handle (h-7) */}
@@ -50,9 +48,9 @@ export function CallRoomMain() {
             <Observer>
                 {() => (
                     <NoParticipantsWarningModal
-                        isOpen={callRoomStore.isNoParticipantsWarningModalOpen}
-                        onLeave={() => callRoomStore.leaveNoParticipants()}
-                        onKeepWaiting={() => callRoomStore.dismissNoParticipantsWarning()}
+                        isOpen={callRoomStore.healthStore.isNoParticipantsWarningModalOpen}
+                        onLeave={() => callRoomStore.healthStore.leaveMeetingSinceNoParticipants()}
+                        onKeepWaiting={() => callRoomStore.healthStore.dismissNoParticipantsWarning()}
                     />
                 )}
             </Observer>
@@ -67,7 +65,9 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
     return (
         <Observer>
             {() => {
-                const { spotlightStore, participants, currentParticipant } = callRoomStore;
+                const spotlightStore = callRoomStore.spotlightStore;
+                const participants = callRoomStore.participantStore.participants;
+                const currentParticipant = callRoomStore.participantStore.currentParticipant!;
                 const spotlight = spotlightStore.spotlightContent;
 
                 let displayParticipant = currentParticipant;
@@ -76,7 +76,7 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
                     const p = participants.find(p => p.id === spotlight.userId);
                     if (p) displayParticipant = p;
                 } else {
-                    const activeSpeakerId = Array.from(callRoomStore.activeSpeakerIds).find(id => id !== currentParticipant.id);
+                    const activeSpeakerId = Array.from(callRoomStore.participantStore.activeSpeakerIds).find(id => id !== currentParticipant.id);
                     if (activeSpeakerId) {
                         const p = participants.find(p => p.id === activeSpeakerId);
                         if (p) displayParticipant = p;
@@ -107,7 +107,7 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
 function MiniTimer() {
     const callRoomStore = useCallRoomStore();
     const { endsAt } = callRoomStore.meetingDetails;
-    
+
     const [currentTime, setCurrentTime] = useState(() => new Date());
 
     useEffect(() => {
@@ -146,9 +146,9 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
             <Observer>
                 {() => (
                     <MicToggleButton
-                        actionState={callRoomStore.micToggleState}
-                        isOn={callRoomStore.micState === MediaDeviceState.ON}
-                        onClick={() => callRoomStore.toggleMic()}
+                        actionState={callRoomStore.mediaStore.micToggleState}
+                        isOn={callRoomStore.mediaStore.micState === MediaDeviceState.ON}
+                        onClick={() => callRoomStore.mediaStore.toggleMic()}
                         permissionState={callRoomStore.meetingZone.microphonePermissionState}
                         t={t}
                     />
@@ -170,9 +170,9 @@ function MiniControls({ callRoomStore }: { callRoomStore: CallRoomStore }) {
             <Observer>
                 {() => (
                     <VideoToggleButton
-                        actionState={callRoomStore.videoToggleState}
-                        isOn={callRoomStore.videoState === MediaDeviceState.ON}
-                        onClick={() => callRoomStore.toggleVideo()}
+                        actionState={callRoomStore.mediaStore.videoToggleState}
+                        isOn={callRoomStore.mediaStore.videoState === MediaDeviceState.ON}
+                        onClick={() => callRoomStore.mediaStore.toggleVideo()}
                         permissionState={callRoomStore.meetingZone.cameraPermissionState}
                         t={t}
                     />

@@ -54,15 +54,15 @@ export function ParticipantTile({ participant, callRoomStore, quality = VideoQua
     className?: string;
 }) {
     const { t } = useTranslation([meetingNamespace]);
-    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
-    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
+    const isCurrentUser = participant.id === callRoomStore.participantStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.meetingStore.getProfilePictureUrl(participant.userIdentity);
 
     return (
         <Observer>
             {() => {
                 const spotlightStore = callRoomStore.spotlightStore;
                 const isPinned = spotlightStore.isUserPinned(participant.id);
-                const isActiveSpeaker = callRoomStore.isActiveSpeaker(participant.id);
+                const isActiveSpeaker = callRoomStore.participantStore.isActiveSpeaker(participant.id);
                 const isInFailover = participant.isInFailover;
 
                 return (

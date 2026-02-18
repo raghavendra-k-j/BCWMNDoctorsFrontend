@@ -44,7 +44,7 @@ export class SpotlightStore {
     }
 
     get currentParticipantId() {
-        return this.callRoomStore.currentParticipantId;
+        return this.callRoomStore.participantStore.currentParticipantId;
     }
 
     private get meetingClient() {
@@ -96,7 +96,7 @@ export class SpotlightStore {
         if(content.mode === SpotlightMode.NONE) {
             return false;
         }
-        return this.callRoomStore.visibleParticipants.some(p => p.id === content.userId);
+        return this.callRoomStore.participantStore.visibleParticipants.some(p => p.id === content.userId);
     }
 
     private get localParticipant() {
@@ -329,7 +329,7 @@ export class SpotlightStore {
             return;
         }
 
-        const participants = this.callRoomStore.participants;
+        const participants = this.callRoomStore.participantStore.participants;
         
         // Find the target participant by userIdentity (ID-based matching)
         const targetParticipant = participants.find(
@@ -360,7 +360,7 @@ export class SpotlightStore {
 
     //#region Sync Existing Screen Shares on Join
     syncExistingScreenShares(): void {
-        const participants = this.callRoomStore.participants;
+        const participants = this.callRoomStore.participantStore.participants;
         const sharingParticipant = participants.find(p => p.isScreenSharing);
         if (sharingParticipant) {
             logger.debug(`Found existing screen share from user ${sharingParticipant.id} on join`);

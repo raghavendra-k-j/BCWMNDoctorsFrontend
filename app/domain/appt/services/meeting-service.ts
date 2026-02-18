@@ -7,7 +7,7 @@ import { addGuestParticipantEndpoint, getActiveMeetingEndpoint, getMeetingDetail
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { MeetingConfigSchema, type MeetingConfig } from "../models/meeting-config";
-import { parseActiveMeetingInfo, parseHeartbeatResponse, parseMeetingDetails, parseMeetingToken, type ActiveMeetingInfo, type HeartbeatRequest, type HeartbeatResponse, type MeetingDetails, type MeetingToken } from "../models/meeting-details";
+import { ActiveMeetingInfoSchema, MeetingDetailsSchema, MeetingStatusResSchema, MeetingTokenSchema, type ActiveMeetingInfo, type HeartbeatReq, type MeetingDetails, type MeetingStatusRes, type MeetingToken } from "../models/meeting-details";
 
 //#region Meeting Config
 export async function getMeetingConfig(link: string): Promise<ResEither<AppError, MeetingConfig>> {
@@ -36,7 +36,7 @@ export async function getActiveMeeting(): Promise<ResEither<AppError, ActiveMeet
         if (response.status === 204) {
             return ResEither.data(null);
         }
-        return ResEither.data(parseActiveMeetingInfo(response.data));
+        return ResEither.data(ActiveMeetingInfoSchema.parse(response.data));
     } catch (error) {
         logger.error('Error checking active meeting:', error);
         return ResEither.error(parseApiError(error));
@@ -49,7 +49,7 @@ export async function fetchMeetingDetails(meetingId: string, participantId: stri
     try {
         const params = { participantId, password };
         const response = await api.client.get(getMeetingDetailsByIdEndpoint(meetingId), { params });
-        return ResEither.data(parseMeetingDetails(response.data));
+        return ResEither.data(MeetingDetailsSchema.parse(response.data));
     } catch (error) {
         logger.error('Error fetching meeting details:', error);
         return ResEither.error(parseApiError(error));
@@ -62,7 +62,7 @@ export async function joinMeeting(meetingId: string, meetingParticipantId: strin
     try {
         const params = { meetingParticipantId, password };
         const response = await api.client.post(joinMeetingEndpoint(meetingId), null, { params });
-        return ResEither.data(parseMeetingToken(response.data));
+        return ResEither.data(MeetingTokenSchema.parse(response.data));
     } catch (error) {
         logger.error('Error joining meeting:', error);
         return ResEither.error(parseApiError(error));
@@ -106,19 +106,14 @@ export async function leaveMeeting(sessionToken: string): Promise<ResEither<AppE
 }
 //#endregion
 
-//#region Heartbeat
-/**
- * Sends a heartbeat to the server to update presence and get meeting status.
- * Used in both pre-call (IN_LOBBY) and in-call (IN_CALL) phases.
- */
-export async function sendHeartbeat(meetingId: string, request: HeartbeatRequest): Promise<ResEither<AppError, HeartbeatResponse>> {
+
+/** Sends a heartbeat to the server to update presence and get meeting status. */
+export async function sendHeartbeat(meetingId: string, request: HeartbeatReq): Promise<ResEither<AppError, MeetingStatusRes>> {
     try {
         const response = await api.client.post(sendHeartbeatEndpoint(meetingId), request);
-        return ResEither.data(parseHeartbeatResponse(response.data));
+        return ResEither.data(MeetingStatusResSchema.parse(response.data));
     } catch (error) {
-        // Use debug-level logging for heartbeat to avoid log spam
         logger.debug('Heartbeat failed:', error);
         return ResEither.error(parseApiError(error));
     }
 }
-//#endregion
