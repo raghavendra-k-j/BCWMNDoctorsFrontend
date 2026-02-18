@@ -53,6 +53,7 @@ import {
   calculatePostnatalAge
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
+import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 
 // ============ INTERFACES ============
 
@@ -1259,6 +1260,13 @@ export class ConsultationFormStore {
         doctorId: this.visitForm.seenByUserId || 0
       });
     }
+
+    // logger.debug("=== Follow Up Date: ", this.nextAppointment.followUpDate.value?.toString());
+    // logger.debug("=== Follow Up Date Time: ", formatLocalDateTimeIso(this.nextAppointment.followUpDate.value))
+    // const localFollowUpDate = formatLocalDateIso(this.nextAppointment.followUpDate.value);
+    // logger.debug("=== Local Follow Up Date: ", localFollowUpDate);
+    // const dayJsFollowUpDate = dayjs(localFollowUpDate).format("YYYY-MM-DD");
+    // logger.debug("=== DayJs Follow Up Date: ", dayJsFollowUpDate);
 
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
