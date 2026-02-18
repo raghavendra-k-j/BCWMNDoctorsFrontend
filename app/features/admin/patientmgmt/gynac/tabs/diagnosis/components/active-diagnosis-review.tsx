@@ -28,6 +28,8 @@ export function ReviewActiveDiagnosis() {
 
                     return {
                         id: `api-${item.visitDiagnosisId}`,
+                        visitDiagnosisId: item.visitDiagnosisId,
+                        diagId: item.diagId || 0,
                         diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                         diagnosisName: item.diagnosisName || item.icdCode || "",
                         icd: item.icdCode || "",

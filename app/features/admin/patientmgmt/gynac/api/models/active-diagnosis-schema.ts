@@ -5,6 +5,7 @@ export const ActiveDiagnosisItemSchema = z.object({
     patientId: z.string(),
     visitId: z.number(),
     diagnosisName: z.string().nullish(),
+    diagId: z.number().nullish(),
     icdCode: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),

@@ -6,6 +6,7 @@ export const DiagnosisFlowItemSchema = z.object({
     visitId: z.coerce.number(),
     visitType: z.string().nullish(),
     diagnosisName: z.string().nullish(),
+    diagId: z.coerce.number().nullish(),
     icdCode: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),

@@ -49,6 +49,9 @@ export function CurrentDiagnosis() {
                         const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
                         if (match) {
                             store.updateDiagnosisRow(row.id, 'diagId', match.conditionId);
+                            toast.success(`Diagnosis Mapped: ${match.conditionName}`, {
+                                description: `Condition ID: ${match.conditionId}, Visit Diagnosis ID: ${row.visitDiagnosisId || 0}`
+                            });
                         } else {
                             store.updateDiagnosisRow(row.id, 'diagId', 0);
                         }
@@ -57,6 +60,9 @@ export function CurrentDiagnosis() {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', c.conditionName);
                         store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
+                        toast.success(`Selected: ${c.conditionName}`, {
+                            description: `Condition ID: ${c.conditionId}, Visit Diagnosis ID: ${row.visitDiagnosisId || 0}`
+                        });
                     }}
                 />
             )
