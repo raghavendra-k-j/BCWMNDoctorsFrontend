@@ -1,6 +1,6 @@
 {
   "name": "wmn-react",
-  "version": "15.02.2026.1127",
+  "version": "18.02.2026",
   "private": true,
   "type": "module",
   "appConfig": {
@@ -13,6 +13,7 @@
     "start": "node server.js",
     "start:local": "cross-env NODE_ENV=local node server.js",
     "start:dev": "cross-env NODE_ENV=dev node server.js",
+    "start:demo": "cross-env NODE_ENV=demo node server.js",
     "start:test": "cross-env NODE_ENV=test node server.js",
     "start:prod": "cross-env NODE_ENV=prod node server.js",
     "start:legacy": "react-router-serve ./build/server/index.js",
