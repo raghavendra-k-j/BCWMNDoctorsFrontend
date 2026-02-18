@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { NavTabItemConfig } from "./components";
 import { CurrentMedicationsView } from "./current-medications";
 import type { MedicalHistoryDataStore } from "./data-provider";
 import { getTabConfig, MedicalHistorySidebar, MedicalHistoryTab } from "./menu";
