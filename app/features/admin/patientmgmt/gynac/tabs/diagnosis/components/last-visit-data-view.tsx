@@ -47,35 +47,23 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                 <table className="w-full">
                     <thead>
                         <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-16">Visit </th>
-                            {viewMode === 'last-full' && (
-                                <>
-                                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Diagnosis</th>
-                                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">ICD</th>
-                                </>
-                            )}
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">ORIGIN</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">Status</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Plan</th>
-                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Advice</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[80px] min-w-[80px]">Visit </th>
+                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[200px] min-w-[200px]">Diagnosis</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[120px] min-w-[120px]">ORIGIN</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[100px] min-w-[100px]">Status</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[250px] min-w-[250px]">Plan</th>
+                            <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700 w-[250px] min-w-[250px]">Advice</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {lastVisit?.items.map((row) => (
+                        {(lastVisit?.items || []).slice().sort((a, b) => (b.visitNumber || 0) - (a.visitNumber || 0)).map((row) => (
                             <tr key={row.id} className="border-b border-gray-100 even:bg-gray-50 hover:bg-gray-100 transition-colors">
-                                <td className="px-2 py-3 text-sm text-gray-900 border-r border-gray-200 text-center">
-                                    {lastVisit.visitNum}
+                                <td className="px-2 py-3 text-sm text-gray-700 border-r border-gray-200 text-center">
+                                    {row.visitNumber || lastVisit?.visitNum}
                                 </td>
-                                {viewMode === 'last-full' && (
-                                    <>
-                                        <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200">
-                                            {row.diagnosis}
-                                        </td>
-                                        <td className="px-3 py-3 text-xs font-mono text-gray-600 border-r border-gray-200">
-                                            {row.icd || ""}
-                                        </td>
-                                    </>
-                                )}
+                                <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200">
+                                    {row.diagnosis}
+                                </td>
                                 <td className="px-2 py-3 border-r border-gray-200">
                                     <span className={cn(
                                         "px-2 py-0.5 text-[10px] font-medium rounded border inline-block",
@@ -87,17 +75,17 @@ export function LastVisitView({ lastVisit, viewMode, onToggleViewMode }: LastVis
                                 <td className="px-2 py-3 border-r border-gray-200">
                                     <ActionStatusBadge action={row.action} />
                                 </td>
-                                <td className="px-2 py-3 text-xs text-gray-700 border-r border-gray-200">
+                                <td className="px-2 py-3 text-sm text-gray-700 border-r border-gray-200">
                                     {row.plan || ""}
                                 </td>
-                                <td className="px-2 py-3 text-xs text-gray-600">
+                                <td className="px-2 py-3 text-sm text-gray-700">
                                     {row.notes || ""}
                                 </td>
                             </tr>
                         ))}
                         {!lastVisit && (
                             <tr>
-                                <td colSpan={viewMode === 'last-full' ? 7 : 5} className="px-2 py-8 text-center text-sm text-gray-500">
+                                <td colSpan={6} className="px-2 py-8 text-center text-sm text-gray-500">
                                     No last visit data
                                 </td>
                             </tr>

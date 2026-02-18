@@ -44,7 +44,7 @@ export function PreviousHistoryView({
         >
             {/* Header - Always Visible */}
             <div
-                className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between border-r-2 border-white border-b border-gray-300"
+                className="text-white px-4 py-2.5 font-semibold text-sm flex items-center justify-between border-b border-gray-300"
                 style={{ backgroundColor: 'var(--appbar-bg)' }}
             >
                 <div className="flex items-center gap-2">
@@ -142,31 +142,27 @@ export function PreviousHistoryView({
 
             {/* Table Content - Conditionally Rendered */}
             {!isTableCollapsed && (
-                <div className="overflow-y-auto max-h-[400px] border-r-2 border-blue-500">
+                <div className="overflow-y-auto max-h-[400px] border-r border-gray-200">
                     <table className="w-full">
                         <thead>
                             <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-16">Visit</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200">Diagnosis</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-20">ICD</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Origin</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Status</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-24">Plan</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 w-32">Advice</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[80px] min-w-[80px]">Visit</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[200px] min-w-[200px]">Diagnosis</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[120px] min-w-[120px]">Origin</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[100px] min-w-[100px]">Status</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[250px] min-w-[250px]">Plan</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 w-[250px] min-w-[250px]">Advice</th>
                             </tr>
                         </thead>
                         <tbody>
                             {visits.map(({ visitNum, items }) => (
                                 items.map((row, idx) => (
                                     <tr key={row.id} className="border-b border-gray-100 even:bg-gray-50 hover:bg-gray-100 transition-colors">
-                                        <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200 align-top">
+                                        <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200 align-top">
                                             {visitNum}
                                         </td>
-                                        <td className="px-3 py-3 text-sm text-gray-900 border-r border-gray-200">
+                                        <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200">
                                             {row.diagnosis}
-                                        </td>
-                                        <td className="px-3 py-3 text-xs font-mono text-gray-600 border-r border-gray-200">
-                                            {row.icd || ""}
                                         </td>
                                         <td className="px-3 py-3 border-r border-gray-200">
                                             {row.status && (
@@ -186,7 +182,7 @@ export function PreviousHistoryView({
                                         <td className="px-3 py-3 text-sm text-gray-700 border-r border-gray-200">
                                             {row.plan || ""}
                                         </td>
-                                        <td className="px-3 py-3 text-xs text-gray-600">
+                                        <td className="px-3 py-3 text-sm text-gray-700">
                                             {row.notes || ""}
                                         </td>
                                     </tr>
@@ -194,7 +190,7 @@ export function PreviousHistoryView({
                             ))}
                             {visits.length === 0 && (
                                 <tr>
-                                    <td colSpan={7} className="px-3 py-8 text-center text-sm text-gray-500">
+                                    <td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-500">
                                         No previous diagnoses found
                                     </td>
                                 </tr>
