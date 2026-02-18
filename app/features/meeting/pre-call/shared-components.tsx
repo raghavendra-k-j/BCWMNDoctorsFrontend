@@ -1,4 +1,4 @@
-import type { HeartbeatParticipant } from "@/domain/appt/models/meeting-details";
+import type { ParticipantStatusInfo } from "@/domain/appt/models/meeting-details";
 import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -288,7 +288,7 @@ export function MeetingStartedBanner({
     profilePictureMap,
     className,
 }: {
-    participants: HeartbeatParticipant[];
+    participants: ParticipantStatusInfo[];
     message: string;
     profilePictureMap?: Map<string, string | null>;
     className?: string;

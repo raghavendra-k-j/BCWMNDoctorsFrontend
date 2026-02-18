@@ -1,7 +1,7 @@
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useMeetingStore } from "../context";
 import { ZoomMeetingClient } from "../core";
@@ -13,41 +13,27 @@ import { CallRoomErrorView, CallRoomLoadingView, MiniPlayerNotSupportedModalCont
 import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 
 //#region Call Room View
-
-/*
- * Initializes the call room store and renders the call room, including PiP handling.
- */
+// Main Entry point for the call room view
 export function CallRoomView(callRoomParams: CallRoomParams) {
     const meetingStore = useMeetingStore();
     const meetingZone = useMeetingZone();
 
-    const callRoomStoreRef = useRef<CallRoomStore | null>(null);
-
-    // Initialize store if needed or if dependencies change
-    if (!callRoomStoreRef.current || callRoomStoreRef.current.meetingStore !== meetingStore || callRoomStoreRef.current.meetingZone !== meetingZone) {
-        const meetingClient = new ZoomMeetingClient();
-        callRoomStoreRef.current = new CallRoomStore({
+    const callRoomStore = useMemo(() => {
+        return new CallRoomStore({
             localParticipant: callRoomParams.localParticipant,
             meetingToken: callRoomParams.meetingToken,
-            meetingClient: meetingClient,
+            meetingClient: new ZoomMeetingClient(),
             meetingStore: meetingStore,
             meetingZone: meetingZone,
         });
-    }
-    const callRoomStore = callRoomStoreRef.current;
+    }, [callRoomParams.localParticipant, callRoomParams.meetingToken, meetingStore, meetingZone]);
 
-    // Initialize meeting client when store is ready
+    // Cleanup on unmount
     useEffect(() => {
         if (callRoomStore.clientSetupState.isInit) {
             callRoomStore.initMeetingClient();
         }
-    }, [callRoomStore]);
-
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            callRoomStore.unmount();
-        };
+        return () => callRoomStore.unmount();
     }, [callRoomStore]);
 
     return (
@@ -56,23 +42,9 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
             <Observer>
                 {() => {
                     const miniPlayerStore = callRoomStore.miniPlayerStore;
-
-                    // If in PiP mode, show placeholder in main window and portal content to PiP window
                     if (miniPlayerStore.isInPipMode && miniPlayerStore.pipWindow) {
-                        return (
-                            <>
-                                <CallRoomPipModeView />
-                                {createPortal(
-                                    <PortalContainerProvider container={miniPlayerStore.pipWindow.document.body}>
-                                        <CallRoomInner />
-                                    </PortalContainerProvider>,
-                                    miniPlayerStore.pipWindow.document.body
-                                )}
-                            </>
-                        );
+                        return <PipModeInner />;
                     }
-
-                    // Normal mode
                     return (<CallRoomInner />);
                 }}
             </Observer>
@@ -80,6 +52,24 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
     );
 }
 //#endregion
+
+
+// UI for PiP mode
+function PipModeInner() {
+    const callRoomStore = useCallRoomStore();
+    const miniPlayerStore = callRoomStore.miniPlayerStore;
+    return (
+        <>
+            <CallRoomPipModeView />
+            {createPortal(
+                <PortalContainerProvider container={miniPlayerStore.pipWindow!.document.body}>
+                    <CallRoomInner />
+                </PortalContainerProvider>,
+                miniPlayerStore.pipWindow!.document.body
+            )}
+        </>
+    );
+}
 
 /*
  * Shows setup loading/error states and proceeds to load the meeting client.
@@ -115,10 +105,9 @@ function CallRoomInner() {
  */
 function JoinInner() {
     const callRoomStore = useCallRoomStore();
-
     useEffect(() => {
         if (callRoomStore.joinStatus.isInit) {
-            callRoomStore.join();
+            callRoomStore.joinMeeting();
         }
     }, [callRoomStore]);
 
@@ -134,7 +123,7 @@ function JoinInner() {
                         const appError = callRoomStore.joinStatus.error;
                         return <CallRoomErrorView
                             appError={appError}
-                            onRetry={() => callRoomStore.join()}
+                            onRetry={() => callRoomStore.joinMeeting()}
                         />;
                     case DataStatus.LOADED:
                         return <CallRoomMain />;

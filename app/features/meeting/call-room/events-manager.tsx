@@ -157,17 +157,17 @@ export class MeetingEventsManager {
     //#region Device Change Handlers
     private onMicrophoneChange(payload: DeviceChangePayload) {
         logger.debug("Microphone change event received:", payload.deviceId);
-        this.callRoomStore.switchMicrophone(payload.deviceId);
+        this.callRoomStore.mediaStore.switchMicrophone(payload.deviceId);
     }
 
     private onSpeakerChange(payload: DeviceChangePayload) {
         logger.debug("Speaker change event received:", payload.deviceId);
-        this.callRoomStore.switchSpeaker(payload.deviceId);
+        this.callRoomStore.mediaStore.switchSpeaker(payload.deviceId);
     }
 
     private onCameraChange(payload: DeviceChangePayload) {
         logger.debug("Camera change event received:", payload.deviceId);
-        this.callRoomStore.switchCamera(payload.deviceId);
+        this.callRoomStore.mediaStore.switchCamera(payload.deviceId);
     }
     //#endregion
 
@@ -175,14 +175,14 @@ export class MeetingEventsManager {
     private onChatMessage(payload: MeetingChatMessage) {
         logger.debug("Chat message received:", payload);
         this.callRoomStore.chatStore.syncMessages();
-        const isChatPanelOpen = this.callRoomStore.layoutStore.openedPanel === OpenedCallPanel.CHAT;
+        const isChatPanelOpen = this.callRoomStore.openedPanel === OpenedCallPanel.CHAT;
         const isFromCurrentUser = payload.sender.userId === this.callRoomStore.participantStore.currentParticipantId;
         if (!isFromCurrentUser) {
             this.meetingZone.playSound(CALL_SOUND_FILES.MESSAGE_RECEIVED);
         }
         if (!isChatPanelOpen && !isFromCurrentUser) {
             showChatMessageToast(payload, () => {
-                this.callRoomStore.layoutStore.togglePanel(OpenedCallPanel.CHAT);
+                this.callRoomStore.togglePanel(OpenedCallPanel.CHAT);
             });
         }
     }
@@ -191,23 +191,23 @@ export class MeetingEventsManager {
     //#region Connection Event Handler
     private onConnectionChange(payload: ConnectionChangePayload) {
         logger.debug("Connection change event received:", payload);
-        
+
         if (payload.state === ConnectionState.Closed) {
             let reason = PostCallReason.ENDED_BY_USER;
-            
+
             if (payload.reason === "ended by host") {
                 reason = PostCallReason.ENDED_BY_HOST;
             } else if (payload.reason === "kicked by host" || payload.reason === "expeled by host") {
                 reason = PostCallReason.KICKED_BY_HOST;
             }
-            
+
             logger.info(`Session ended (${reason}), transitioning to post-call`);
             this.meetingZone.enterPostCall(reason);
-            
+
         } else if (payload.state === ConnectionState.Reconnecting) {
             logger.info("Connection reconnecting...");
             // Optionally update UI to show reconnecting state if needed
-            
+
         } else if (payload.state === ConnectionState.Fail) {
             logger.error("Connection failed:", payload.reason, payload.errorCode);
             this.meetingZone.enterPostCall(PostCallReason.CONNECTION_FAILED, payload.errorCode);
@@ -225,7 +225,7 @@ export class MeetingEventsManager {
         showSpeakingWhileMutedToast(
             this.callRoomStore.t,
             () => {
-                this.callRoomStore.toggleMic();
+                this.callRoomStore.mediaStore.toggleMic();
             }
         );
     }

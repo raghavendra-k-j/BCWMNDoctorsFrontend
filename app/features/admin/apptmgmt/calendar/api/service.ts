@@ -17,7 +17,7 @@ interface QueryAppointmentsForCalendarReq {
     pageNumber: number;
     pageSize: number;
     searchQuery?: string;
-    doctorId?: number;
+    doctorIds?: string[];
     statuses?: string[];
     paymentStatuses?: string[];
 }

@@ -338,8 +338,6 @@ export class ApptListStore {
                 clinicalCategoryIds: null,
                 apptTypeIds: null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateFrom: null,
-                apptDateTo: null,
                 apptDateTimeFrom: this.apptDateRange?.startDate ?? null,
                 apptDateTimeTo: this.apptDateRange?.endDate ?? null,
                 createdFrom: this.createdDateRange?.startDate ?? null,

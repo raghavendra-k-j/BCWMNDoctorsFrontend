@@ -1,25 +1,25 @@
 import { AppError } from "@/core/error/app-error";
+import { BreakSlot } from "@/domain/availability/models/break-slot";
+import { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
+import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
+import { upsertDoctorAvailability } from "@/domain/availability/services/doctor-availability-service";
 import { DayOfWeek } from "@/domain/common/models/day-of-week";
 import { TimeValue } from "@/domain/common/models/time-value";
-import { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
-import { BreakSlot } from "@/domain/availability/models/break-slot";
-import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
-import { getDoctorAvailabilityById, upsertDoctorAvailability } from "@/domain/availability/services/doctor-availability-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import {
+    validateBufferTime,
     validateDaysOfWeek,
-    validateStartTime,
+    validateEffectiveFrom,
+    validateEffectiveTo,
     validateEndTime,
     validateSlotDuration,
-    validateBufferTime,
-    validateEffectiveFrom,
-    validateEffectiveTo
+    validateStartTime
 } from "@/domain/validation/doctor-availability-validations";
 import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { FormController } from "@/ui/utils/form-controller";
 import { InputValue } from "@/ui/utils/input-value";
-import { makeObservable, observable, runInAction, reaction } from "mobx";
+import { makeObservable, observable, reaction, runInAction } from "mobx";
 
 type UpsertDoctorAvailabilityStoreProps = {
     id: number | null;
@@ -140,10 +140,8 @@ export class UpsertDoctorAvailabilityStore {
                 this.initialLoadState = DataState.loading();
             });
 
-            const fetched = (await getDoctorAvailabilityById(this.id)).getOrThrow();
 
             runInAction(() => {
-                this.availability = fetched;
                 this.initialLoadState = DataState.data(undefined);
             });
 

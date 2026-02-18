@@ -40,7 +40,7 @@ export function ParticipantsPanel() {
                 <Observer>
                     {() => (
                         <CallRoomPanelHeaderTitle>
-                            {t("participants.title")} ({callRoomStore.participants.length})
+                            {t("participants.title")} ({callRoomStore.participantStore.participants.length})
                         </CallRoomPanelHeaderTitle>
                     )}
                 </Observer>
@@ -53,7 +53,7 @@ export function ParticipantsPanel() {
                 <Observer>
                     {() => (
                         <div className="flex flex-col gap-2">
-                            {callRoomStore.participants.map((participant) => (
+                            {callRoomStore.participantStore.participants.map((participant) => (
                                 <ParticipantItem
                                     key={participant.id}
                                     participant={participant}
@@ -76,9 +76,9 @@ function ParticipantItem({
     callRoomStore: CallRoomStore;
 }) {
     const { t } = callRoomStore;
-    const participantManageStore = callRoomStore.participantManageStore;
-    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
-    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
+    const participantStore = callRoomStore.participantStore;
+    const isCurrentUser = participant.id === participantStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.meetingStore.getProfilePictureUrl(participant.userIdentity);
     const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
     const [participantToRemove, setParticipantToRemove] = useState<MeetingParticipant | null>(null);
 
@@ -110,7 +110,7 @@ function ParticipantItem({
             <div className="shrink-0">
                 <Observer>
                     {() => {
-                        const canRemove = participantManageStore.canRemoveParticipants;
+                        const canRemove = participantStore.canRemoveParticipants;
                         const isPinned = callRoomStore.spotlightStore.isUserPinned(participant.id);
 
                         const menuItems: PopoverMenuItem[] = [];
@@ -132,7 +132,7 @@ function ParticipantItem({
                                     setRemoveConfirmOpen(true);
                                 },
                                 variant: "destructive",
-                                disabled: participantManageStore.removeUserState.get(participant.id)?.isLoading
+                                disabled: participantStore.removeUserState.get(participant.id)?.isLoading
                             });
                         }
 
@@ -169,7 +169,7 @@ function ParticipantItem({
                     cancelButtonLabel={t("actions.cancel", { ns: baseNamespace })}
                     onConfirm={() => {
                         if (participantToRemove) {
-                            participantManageStore.removeUser(participantToRemove.id);
+                            participantStore.removeUser(participantToRemove.id);
                         }
                         setRemoveConfirmOpen(false);
                     }}
