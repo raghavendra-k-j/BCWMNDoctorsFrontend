@@ -168,12 +168,12 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                         onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
                         className="min-h-[36px] text-xs py-1 pr-8 w-full"
                     />
-                    <EditMoreDialog
+                    {/* <EditMoreDialog
                         title="Edit Advice"
                         value={row.newNotes || ""}
                         onChange={(val) => store.updateActiveDiagnosisRow(row.id, 'newNotes', val)}
                         placeholder="Add detailed advice or instructions here..."
-                    />
+                    /> */}
                 </div>
             )}</Observer>
         )
