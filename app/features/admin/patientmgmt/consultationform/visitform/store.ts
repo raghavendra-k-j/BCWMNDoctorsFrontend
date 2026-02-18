@@ -125,7 +125,9 @@ export class VisitFormStore {
 
         // Populate Date and Time from consultation record
         if (consultation.visitDate) {
-            this.visitDate.set(new Date(consultation.visitDate));
+            // Use dayjs to avoid timezone shifts with date-only strings
+            const date = dayjs(consultation.visitDate).toDate();
+            this.visitDate.set(date);
         }
 
         if (consultation.visitTime) {
@@ -134,7 +136,7 @@ export class VisitFormStore {
             const formattedTime = dayjs(`2000-01-01 ${time24}`).format("hh:mm A");
             this.visitTime.set(formattedTime);
         } else if (consultation.visitDate) {
-            this.visitTime.set(dayjs(new Date(consultation.visitDate)).format("hh:mm A"));
+            this.visitTime.set(dayjs(dayjs(consultation.visitDate)).format("hh:mm A"));
         }
 
         this.visitType.set(consultation.visitCategory || "");

@@ -128,9 +128,11 @@ export class NextAppointmentStore {
     populate(consultation: ConsultationRecord) {
         if (consultation.followUpDate) {
             try {
-                this.followUpDate.set(new Date(consultation.followUpDate));
-                // If we have a date, default to "date" mode so it's visible/editable
-                this.followUpType.set("date");
+                // Use dayjs to avoid timezone shifts with date-only strings
+                const date = dayjs(consultation.followUpDate).toDate();
+                this.followUpDate.set(date);
+                // If we have a date, default to "specificDate" mode so it's visible/editable
+                this.followUpType.set("specificDate");
             } catch (e) {
                 this.followUpDate.set(null);
                 this.followUpType.set("");
