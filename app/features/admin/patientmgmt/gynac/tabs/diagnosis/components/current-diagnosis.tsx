@@ -42,10 +42,21 @@ export function CurrentDiagnosis() {
                 <DiagnosisSearchCell
                     value={row.diagnosis}
                     conditions={conditions}
-                    onUpdate={(val) => store.updateDiagnosisRow(row.id, 'diagnosis', val)}
+                    onUpdate={(val) => {
+                        store.updateDiagnosisRow(row.id, 'diagnosis', val);
+                        store.updateDiagnosisRow(row.id, 'diagnosisName', val);
+                        // Dynamic ID mapping: check if the typed name matches a known condition
+                        const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
+                        if (match) {
+                            store.updateDiagnosisRow(row.id, 'diagId', match.conditionId);
+                        } else {
+                            store.updateDiagnosisRow(row.id, 'diagId', 0);
+                        }
+                    }}
                     onSelect={(c) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
-                        // store.updateDiagnosisRow(row.id, 'icd', c.icdCode);
+                        store.updateDiagnosisRow(row.id, 'diagnosisName', c.conditionName);
+                        store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
                     }}
                 />
             )

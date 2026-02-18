@@ -72,6 +72,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: item.visitDiagnosisId,
+                            diagId: item.diagId || 0,
                             diagnosis: item.diagnosisName || item.icdCode || " ",
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || "",
@@ -234,6 +235,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
+                            diagId: d.diagId || 0,
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
@@ -368,6 +370,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
+                            diagId: d.diagId || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
                             status: diagnosisStatus || "CLINICAL",
@@ -393,6 +396,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
+                            diagId: d.diagId || 0,
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",

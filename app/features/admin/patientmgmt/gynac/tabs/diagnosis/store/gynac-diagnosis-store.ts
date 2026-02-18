@@ -2,7 +2,8 @@ import { makeObservable, observable, action } from "mobx";
 
 export interface DiagnosisRow {
     id: string;
-    visitDiagnosisId?: number; // Added
+    visitDiagnosisId?: number;
+    diagId?: number; // Added for condition link
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
@@ -39,11 +40,13 @@ export class GynacDiagnosisStore {
         });
     }
 
-    addDiagnosisRow(diagnosis = "", icd = "") {
+    addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
             visitDiagnosisId: 0,
+            diagId: diagId,
             diagnosis,
+            diagnosisName: diagnosis,
             icd,
             status: 'CLINICAL',
             plan: "",
@@ -60,6 +63,10 @@ export class GynacDiagnosisStore {
         if (row) {
             if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
             (row as any)[field] = value;
+            // Sync diagnosisName if diagnosis is updated
+            if (field === 'diagnosis') {
+                row.diagnosisName = value;
+            }
         }
     }
 
@@ -92,6 +99,7 @@ export class GynacDiagnosisStore {
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
+            diagId: row.diagId || 0,
             visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,
