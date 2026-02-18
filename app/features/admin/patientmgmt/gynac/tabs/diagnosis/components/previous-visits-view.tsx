@@ -44,8 +44,8 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
     }, [lastVisitDiagnoses, diagnoses, selectedDiagnoses]);
 
     const displayedRows = useMemo(() => {
-        if (showAll || allReviewedRows.length <= 4) return allReviewedRows;
-        return allReviewedRows.slice(0, 4);
+        if (showAll || allReviewedRows.length <= 3) return allReviewedRows;
+        return allReviewedRows.slice(0, 3);
     }, [allReviewedRows, showAll]);
 
     // ── Diagnosis Flow lookup (expanded sub-rows) ─────────────────────────────
@@ -288,6 +288,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                                         <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
                                                             ↳ Diagnosis Flow
                                                         </span>
+                                                        <span>{row.diagnosis}</span>
                                                     </td>
                                                 </tr>
                                                 {/* Sub-column header */}
