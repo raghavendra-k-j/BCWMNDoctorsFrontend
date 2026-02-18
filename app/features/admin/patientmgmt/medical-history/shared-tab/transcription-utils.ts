@@ -12,6 +12,7 @@ export type MasterDataPromptJson = {
     name: string;
     options: string[];
     isMultiSelect: boolean;
+    isFreeText: boolean;
 }
 
 export const MedicalHistoryTranscriptionItemSchema = z.object({
@@ -40,7 +41,8 @@ function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
         id: item.medicalHistoryMasterId,
         name: item.name,
         options: item.options,
-        isMultiSelect: item.inputType === "Multi Select"
+        isMultiSelect: item.inputType === "Multi Select",
+        isFreeText: item.inputType === "Free Text"
     }));
     return JSON.stringify(json);
 }
@@ -82,7 +84,7 @@ ${labelMappings || "- All fields use default labels"}
 1. Set clearExistingData to true only if doctor explicitly asks to clear/remove/replace ALL existing data
 2. Only include items explicitly mentioned
 3. ID must match exactly from Master Data
-4. Option must be from the item's options list
+4. Option must be from the item's options list (except for free text items where option can be any string value)
 5. Use array for multi-select: ["option1", "option2"]
 6. Use array with one element for single-select: ["option1"]
 7. Leave fields as null if not mentioned in dictation
@@ -139,11 +141,15 @@ export function handleTranscriptionResult(
                 }
                 // Apply selected options
                 const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
-                const validOptions = options.filter((opt: string) => editableItem.options.includes(opt));
-                if (validOptions.length > 0) {
-                    editableItem.setSelectedOptions(validOptions);
+                if (editableItem.inputType === "Free Text") {
+                    editableItem.setSelectedOptions(options);
                 } else {
-                    editableItem.setSelectedOptions([]);
+                    const validOptions = options.filter((opt: string) => editableItem.options.includes(opt));
+                    if (validOptions.length > 0) {
+                        editableItem.setSelectedOptions(validOptions);
+                    } else {
+                        editableItem.setSelectedOptions([]);
+                    }
                 }
                 // Only apply other fields if at least one option is selected
                 if (editableItem.selectedOptions.length === 0) continue;

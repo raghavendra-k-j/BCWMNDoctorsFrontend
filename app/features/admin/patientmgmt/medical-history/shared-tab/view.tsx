@@ -220,6 +220,15 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
                     <MhTd>
                         <Observer>
                             {() => {
+                                if (item.inputType === "Free Text") {
+                                    return (
+                                        <TextInput
+                                            value={item.selectedOptions[0] ?? ""}
+                                            onChange={(value) => item.setSelectedOptions(value)}
+                                            placeholder="Enter text"
+                                        />
+                                    );
+                                }
                                 const isMultiSelect = item.inputType === "Multi Select";
                                 return (
                                     <Select
@@ -228,6 +237,7 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
                                         onChange={(value) => item.setSelectedOptions(value)}
                                         placeholder="Select"
                                         multiple={isMultiSelect}
+                                        disabled={!item.isSelected}
                                     />
                                 );
                             }}
