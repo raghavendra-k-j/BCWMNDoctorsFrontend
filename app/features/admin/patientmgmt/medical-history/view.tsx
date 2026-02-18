@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CurrentMedicationsView } from "./current-medications";
-import type { MedicalHistoryDataStore } from "./data-provider";
 import { getTabConfig, MedicalHistorySidebar, MedicalHistoryTab } from "./menu";
 import { OverviewTab } from "./overview/view";
 import { SharedMedicalHistoryView } from "./shared-tab/view";
+import type { MedicalHistoryDataStore } from "./store";
 
 export function MedicalHistoryView({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_HISTORY);
+    useEffect(() => {
+        dataStore.mount();
+        return () => {
+            dataStore.unmount();
+        };
+    }, [dataStore]);
     return (
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar activeTab={activeTab} onTabChange={setActiveTab} />

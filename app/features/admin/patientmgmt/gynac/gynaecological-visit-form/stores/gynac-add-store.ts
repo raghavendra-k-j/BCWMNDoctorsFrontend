@@ -10,7 +10,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
-import type { MedicalHistoryDataStore } from "../../../medical-history/data-provider";
+import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
