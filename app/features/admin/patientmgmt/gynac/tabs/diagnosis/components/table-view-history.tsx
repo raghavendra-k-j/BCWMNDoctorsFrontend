@@ -20,8 +20,8 @@ const ReadMoreDialog = ({
 }) => {
     if (!content || content === "-") return <span className={className}>-</span>;
 
-    const isLong = content.length > 19;
-    const displayContent = isLong ? content.substring(0, 19) : content;
+    const isLong = content.length > 50;
+    const displayContent = isLong ? content.substring(0, 50) : content;
 
     return (
         <Dialog>
@@ -256,6 +256,7 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
                                                         <table className="w-full nested-table">
                                                             <thead>
                                                                 <tr className="border-b border-slate-200">
+                                                                    <th className="text-left w-20">#</th>
                                                                     <th className="text-left">Date</th>
                                                                     <th className="text-left">Status</th>
                                                                     <th className="text-left">Origin</th>
@@ -266,6 +267,7 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
                                                             <tbody>
                                                                 {diagnosis.visits.map((visit, idx) => (
                                                                     <tr key={idx} className={`${idx !== diagnosis.visits.length - 1 ? 'border-b border-slate-100' : ''} hover:bg-slate-50`}>
+                                                                        <td className="text-slate-500 font-mono text-[10px]">{visit.visitId}</td>
                                                                         <td className="text-slate-900 font-medium">{visit.date}</td>
                                                                         <td>{getStatusBadge(visit.status)}</td>
                                                                         <td>{getOriginBadge(visit.origin)}</td>
