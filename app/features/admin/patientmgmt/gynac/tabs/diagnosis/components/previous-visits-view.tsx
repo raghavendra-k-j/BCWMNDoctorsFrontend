@@ -345,7 +345,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                             )}
                         </tbody>
 
-                        {allReviewedRows.length > 4 && (
+                        {allReviewedRows.length > 3 && (
                             <tfoot className="sticky bottom-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
                                 <tr>
                                     <td colSpan={4} className="px-3 py-2.5 text-center">
@@ -361,7 +361,7 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                                 </>
                                             ) : (
                                                 <>
-                                                    <span>View {allReviewedRows.length - 4} More </span>
+                                                    <span>View {allReviewedRows.length - 3} More </span>
                                                     <ChevronDown className="w-3.5 h-3.5" />
                                                 </>
                                             )}
