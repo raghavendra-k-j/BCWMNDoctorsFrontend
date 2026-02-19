@@ -13,6 +13,7 @@ export const PatientTranscriptionSchema = z.object({
     hospitalNo: z.string().nullable().optional(),
     registrationDate: z.string().nullable().optional(),
     registrationTime: z.string().nullable().optional(),
+    accountCreatedBy: z.string().nullable().optional(),
     dob: z.string().nullable().optional(),
     age: z.coerce.number().int().positive().nullable().optional(),
     phone: z.string().nullable().optional(),
@@ -41,6 +42,7 @@ export const PatientTranscriptionSchema = z.object({
 export type PatientTranscriptionData = z.infer<typeof PatientTranscriptionSchema>;
 
 export interface PatientTranscriptionConfig {
+    accountCreatedBy: string[];
     maritalStatusOptions: string[];
     salutationOptions: string[];
     bloodTypeOptions: string[];
@@ -57,6 +59,8 @@ export function buildTranscriptionPrompt(config: PatientTranscriptionConfig): st
 Extract patient information from doctor's dictation into JSON format.
 
 # Available Options`,
+        `## Account Created By Options
+${config.accountCreatedBy.map(opt => `- "${opt}"`).join("\n")}`,
         `## Marital Status Options
 ${config.maritalStatusOptions.map(opt => `- "${opt}"`).join("\n")}`,
         `## Salutation Options
@@ -79,6 +83,7 @@ ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join(
     "branch": "Branch ID (from branch options - return ONLY the ID string, not the name)",
     "registrationDate": "Registration date as YYYY-MM-DD",
     "registrationTime": "Registration time as HH:MM (24-hour format)",
+    "accountCreatedBy": "One of the account created by options",
     "dob": "Date of birth as YYYY-MM-DD (if mentioned or null, do not compute from age)",
     "age": 25 (number or null, only if dob is not provided),
     "phone": "Primary phone number",
@@ -174,6 +179,9 @@ export function handleTranscriptionResult(
             }
             if (patientData.age != null && patientData.age > 0) {
                 formStore.age.set(patientData.age.toString());
+            }
+            if(patientData.accountCreatedBy) {
+                formStore.accountCreatedBy.set(patientData.accountCreatedBy);
             }
             if (patientData.phone) {
                 formStore.phone.set(patientData.phone);
