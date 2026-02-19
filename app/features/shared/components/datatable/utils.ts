@@ -108,14 +108,14 @@ export function getStickyHeaderStyles<T>(
     }
 
     const offset = calculateStickyOffset(columns, currentIndex, column.sticky);
-    
+
     return {
         position: "sticky",
         [column.sticky]: `${offset}px`,
         zIndex: 40, // Highest z-index for sticky header cells (above header row z-30)
         backgroundColor: "#e5e7eb", // gray-200 (table-header-bg) with FULL OPACITY - no transparency
         backgroundClip: "padding-box", // Ensure background stays within padding
-        boxShadow: column.sticky === "left" 
+        boxShadow: column.sticky === "left"
             ? "2px 0 4px -2px rgba(0, 0, 0, 0.1)"
             : "-2px 0 4px -2px rgba(0, 0, 0, 0.1)",
     };
@@ -134,13 +134,13 @@ export function getStickyColumnStyles<T>(
     }
 
     const offset = calculateStickyOffset(columns, currentIndex, column.sticky);
-    
+
     return {
         position: "sticky",
         [column.sticky]: `${offset}px`,
         zIndex: 20,
         backgroundClip: "padding-box", // Ensure background stays within padding
-        boxShadow: column.sticky === "left" 
+        boxShadow: column.sticky === "left"
             ? "2px 0 4px -2px rgba(0, 0, 0, 0.1)"
             : "-2px 0 4px -2px rgba(0, 0, 0, 0.1)",
     };

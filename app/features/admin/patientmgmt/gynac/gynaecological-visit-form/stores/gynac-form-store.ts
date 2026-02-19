@@ -428,6 +428,7 @@ export class GynacFormStore {
             branchId: branchId,
             patientId: this.parentStore.currentPatientId,
             apptId: apptId,
+            completeAppt: this.parentStore.completeAppt,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
             visitType: "Gyane",

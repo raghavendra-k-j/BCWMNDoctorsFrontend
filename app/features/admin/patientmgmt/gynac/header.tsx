@@ -1,6 +1,6 @@
 //#region Imports
 import dayjs from "dayjs";
-import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, PhoneOff, Printer, Stethoscope } from "lucide-react";
 import { observer, Observer } from "mobx-react-lite";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

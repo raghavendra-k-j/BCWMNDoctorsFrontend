@@ -6,6 +6,7 @@ export const VisitHeaderReqSchema = z.object({
     branchId: z.number().nullish(),
     patientId: z.string().optional(),
     apptId: z.string().nullish(),
+    completeAppt: z.boolean().nullish(),
     consultationMode: z.string().nullish(),
     seenBy: z.number().nullish(),
     visitId: z.number().nullish(),

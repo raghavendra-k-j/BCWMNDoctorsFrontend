@@ -58,6 +58,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  completeAppt: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -87,9 +88,11 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      completeAppt: observable,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
+      setCompleteAppt: action,
     });
 
     this.setupChangeTracking();
@@ -283,6 +286,12 @@ export class GynacAddStore {
     this.currentMedicationsList = [];
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
+
+  //region completeAppt Management
+  setCompleteAppt(value: boolean) {
+    this.completeAppt = value;
+  }
+  //endregion
 
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {
