@@ -417,6 +417,7 @@ export class PatientUpsertStore {
 
     getTranscriptionPrompt(): string {
         return buildTranscriptionPrompt({
+            accountCreatedBy: this.accountCreatedByOptions,
             maritalStatusOptions: this.maritalStatusOptions,
             salutationOptions: this.salutationOptions,
             bloodTypeOptions: BloodType.values.map(bt => bt.label),
