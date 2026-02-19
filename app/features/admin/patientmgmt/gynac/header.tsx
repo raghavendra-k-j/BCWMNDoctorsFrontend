@@ -1,6 +1,6 @@
 //#region Imports
 import dayjs from "dayjs";
-import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, PhoneOff, Printer, Stethoscope } from "lucide-react";
+import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, Printer, Stethoscope } from "lucide-react";
 import { observer, Observer } from "mobx-react-lite";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,6 @@ import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-h
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { SaveButton } from "@/features/shared/components/button/save-button";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -20,6 +19,8 @@ import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/
 
 import "../details/styles.css";
 
+import { VisitSaveButton } from "../components/save-button";
+import { useVisitApptStore } from "../components/visit-appt/store";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
@@ -261,6 +262,7 @@ export function AddEditHeader({
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeTab, setActiveTab] = useState("hopi");
+  const visitApptStore = useVisitApptStore();
 
   return (
     <>
@@ -276,13 +278,40 @@ export function AddEditHeader({
         <div className="flex gap-2">
           {headerActions}
 
-          <SaveButton
+          {/* <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type="submit"
             form={formId}
             loading={isLoading}
             disabled={isLoading}
-          />
+          /> */}
+
+            <Observer>
+                {() => {
+                    // If the visit appt store has appoinment details
+                    // but visit info is null, it means user choosed to link the appoinment
+                    // but has not yet linked(persisted in database)
+                    // We should show Save and Complete Consultation button
+                    if(visitApptStore.optApptDetails && visitApptStore.apptDetails.visitInfo == null) {
+                        return (<VisitSaveButton
+                            primaryActionLabel={"Save and Complete Consultation"}
+                            onPrimaryAction={() => {}}
+                            options={[{
+                                label: "End Meeting",
+                                onClick: () => {},
+                            }]}
+                        />);
+                    }
+                    // Otherwise, show regular save button without options
+                    return (<VisitSaveButton
+                        primaryActionLabel={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
+                        onPrimaryAction={() => {}}
+                        options={[]}
+                    />);
+                }}
+            </Observer>
+
+
         </div>
       </AdminPageHeaderBar>
 
