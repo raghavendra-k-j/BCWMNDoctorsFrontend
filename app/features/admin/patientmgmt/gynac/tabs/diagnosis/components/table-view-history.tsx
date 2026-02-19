@@ -7,6 +7,7 @@ import { SearchInput } from '@/ui/components/search-input/search-input';
 import { FilterCard } from '@/ui/components/filter/card';
 import { CheckboxItem } from '@/ui/components/checkbox/checkbox';
 import type { DiagnosisFlowItem } from '../../../api/model-schema';
+import './table-view-history.css';
 
 const ReadMoreDialog = ({
     title,
@@ -160,14 +161,6 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
 
     return (
         <div className="p-4">
-            <style>{`
-        .compact-table th { font-size: 11px; font-weight: 600; padding: 8px 12px; color: #475569; text-transform: uppercase; letter-spacing: 0.025em; }
-        .compact-table td { font-size: 13px; padding: 10px 12px; color: #1e293b; }
-        .nested-table th { font-size: 11px; font-weight: 600; padding: 6px 12px; color: #475569; background-color: #f8fafc; }
-        .nested-table td { font-size: 12px; padding: 6px 12px; }
-        .hover-row:hover { background-color: #f8fafc; }
-      `}</style>
-
             {/* Filters */}
             <div className="flex items-center justify-between gap-4 mb-4">
                 <div className="flex-1 max-w-md">
