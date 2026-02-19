@@ -80,3 +80,73 @@ export function SimpleModal({ icon, titleKey, descriptionKey, onClose, buttonKey
         </Dialog>
     );
 }
+
+export type ConfirmationModalProps = {
+    icon?: ReactNode;
+    title: string;
+    description: string;
+    confirmButtonLabel: string;
+    cancelButtonLabel: string;
+    onConfirm: () => void;
+    onCancel: () => void;
+    variant?: "default" | "destructive";
+};
+
+export function ConfirmationModal({
+    icon,
+    title,
+    description,
+    confirmButtonLabel,
+    cancelButtonLabel,
+    onConfirm,
+    onCancel,
+    variant = "default"
+}: ConfirmationModalProps) {
+    return (
+        <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen) onCancel(); }}>
+            <DialogContent
+                overlayClassName="bg-(--meeting-modal-overlay-bg)"
+                className={cn(
+                    `relative max-w-[420px] gap-0 p-8
+                     bg-(--meeting-surface) border-(--meeting-appbar-border) rounded-2xl
+                     shadow-(--meeting-modal-shadow)`
+                )}
+                onEscapeKeyDown={(e) => { e.preventDefault(); }}
+                onPointerDownOutside={(e) => { e.preventDefault(); }}
+            >
+                <div className="flex flex-col items-center text-center">
+                    {icon && (
+                        <div className="mb-6">
+                            {icon}
+                        </div>
+                    )}
+
+                    <DialogTitle className="text-xl font-semibold text-(--meeting-text-strong) mb-3 tracking-normal">
+                        {title}
+                    </DialogTitle>
+
+                    <DialogDescription className="text-base text-(--meeting-text-secondary) leading-relaxed max-w-[340px]">
+                        {description}
+                    </DialogDescription>
+                </div>
+
+                <div className="mt-8 flex flex-col gap-3 w-full">
+                    <MeetingButton
+                        size="lg"
+                        variant={variant === "destructive" ? "destructive" : "default"}
+                        onClick={onConfirm}
+                    >
+                        {confirmButtonLabel}
+                    </MeetingButton>
+                    <MeetingButton
+                        size="lg"
+                        variant="ghost"
+                        onClick={onCancel}
+                    >
+                        {cancelButtonLabel}
+                    </MeetingButton>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}

@@ -14,6 +14,7 @@ export const StaffDetailsSchema = z.object({
 
     // Personal Info
     username: z.string(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     email: z.string(),

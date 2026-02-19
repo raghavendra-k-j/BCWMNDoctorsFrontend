@@ -13,7 +13,7 @@ export const ApptDoctorInfoSchema = z.object({
     showProfilePicture: z.boolean(),
     email: z.string().nullable(),
     phone: z.string().nullable(),
-    speciality: z.string(),
+    speciality: z.string().nullable(),
 });
 
 export type ApptDoctorInfo = z.infer<typeof ApptDoctorInfoSchema>;

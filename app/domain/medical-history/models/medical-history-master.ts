@@ -76,6 +76,7 @@ export class MedicalHistoryCategory {
 export enum MedicalHistoryInputType {
     SINGLE_SELECT = "Single Select",
     MULTI_SELECT = "Multi Select",
+    FREE_TEXT = "Free Text",
 }
 
 
@@ -100,6 +101,7 @@ export const MedicalHistoryInputTypeSchema = z
         const lower = val.toLowerCase();
         if (lower === "single select") return MedicalHistoryInputType.SINGLE_SELECT;
         if (lower === "multi select") return MedicalHistoryInputType.MULTI_SELECT;
+        if (lower === "free text") return MedicalHistoryInputType.FREE_TEXT;
         return val;
     }, z.enum(MedicalHistoryInputType))
     .transform((val) => val as MedicalHistoryInputType);

@@ -14,6 +14,7 @@ export interface PersonDetailItem {
 interface ApptPersonInfoItemProps {
     personId: string;
     fullName: string;
+    profileAvatarName: string;
     profilePictureUrl?: string | null;
     label: React.ReactNode;
     subtitle?: React.ReactNode;
@@ -26,6 +27,7 @@ interface ApptPersonInfoItemProps {
 export function ApptPersonInfoItem({
     personId,
     fullName,
+    profileAvatarName,
     profilePictureUrl,
     label,
     subtitle,
@@ -42,7 +44,7 @@ export function ApptPersonInfoItem({
             <div className="flex items-start gap-4 px-4 py-3">
                 <Avatar
                     id={personId}
-                    name={fullName}
+                    name={profileAvatarName}
                     imageUrl={profilePictureUrl}
                     sizeClass="size-14"
                     textSizeClass="text-2xl"

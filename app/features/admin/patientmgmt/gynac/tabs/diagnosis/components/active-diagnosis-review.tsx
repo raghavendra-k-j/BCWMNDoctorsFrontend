@@ -86,7 +86,7 @@ export function ReviewActiveDiagnosis() {
                                             <Activity className="w-3.5 h-3.5 text-amber-600" />
                                         </div>
                                         <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
-                                            Review Active Diagnoses
+                                            Review Active Diagnosis
                                         </h3>
                                         <span className="px-2 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-full border border-amber-100">
                                             {allDiagnosesForReview.length}

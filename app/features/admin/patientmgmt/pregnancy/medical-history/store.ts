@@ -9,7 +9,7 @@ import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MedicalHistoryDataStore } from "../../medical-history/data-provider";
+import type { MedicalHistoryDataStore } from "../../medical-history/store";
 import { buildDataProviders } from "../../medical-history/utils";
 
 export const PregnancyMedicalHistoryContext = createContext<PregnancyMedicalHistoryStore | null>(null);

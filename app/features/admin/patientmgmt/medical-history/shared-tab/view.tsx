@@ -195,7 +195,7 @@ function TableHeader() {
             {() => (
                 <MhThead>
                     <MhTr className="bg-gray-100">
-                        <MhTh>{store.columnConfig.nameColumnLabel}</MhTh>
+                        <MhTh style={{ minWidth: "200px", maxWidth: "240px" }}>{store.columnConfig.nameColumnLabel}</MhTh>
                         <MhTh>{store.columnConfig.optionsLabel || "Options"}</MhTh>
                         {store.columnConfig.showSinceColumn && <MhTh>{store.columnConfig.sinceLabel || "Since"}</MhTh>}
                         {store.columnConfig.showNotesColumn && <MhTh>Notes</MhTh>}
@@ -214,12 +214,21 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
         <Observer>
             {() => (
                 <MhTr key={item.medicalHistoryMasterId} className={item.isSelected ? "bg-yellow-50/80" : ""}>
-                    <MhTd className="text-sm-m font-medium">
+                    <MhTd style={{ minWidth: "200px", maxWidth: "240px" }} className="text-sm-m font-medium">
                         {item.name}
                     </MhTd>
                     <MhTd>
                         <Observer>
                             {() => {
+                                if (item.inputType === "Free Text") {
+                                    return (
+                                        <TextInput
+                                            value={item.selectedOptions[0] ?? ""}
+                                            onChange={(value) => item.setSelectedOptions(value)}
+                                            placeholder="Enter text"
+                                        />
+                                    );
+                                }
                                 const isMultiSelect = item.inputType === "Multi Select";
                                 return (
                                     <Select

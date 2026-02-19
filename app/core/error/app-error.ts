@@ -2,12 +2,14 @@ export class AppError extends Error {
     public readonly description: string | null;
     public readonly code?: string;
     public readonly debugMessage?: string;
+    public allowRetry: boolean = true;
 
-    constructor(props: { message: string; description: string | null; code?: string; debugMessage?: string }) {
+    constructor(props: { message: string; description: string | null; code?: string; debugMessage?: string; allowRetry?: boolean }) {
         super(props.message);
         this.description = props.description;
         this.code = props.code;
         this.debugMessage = props.debugMessage;
+        this.allowRetry = props.allowRetry ?? true;
         this.name = 'AppError';
     }
 

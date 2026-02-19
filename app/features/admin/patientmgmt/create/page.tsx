@@ -53,8 +53,8 @@ export default function PatientNewPage() {
                 </AdminTitleGroup>
                  <AdminSubAppBarActions>
                      <RecordButton
-                    prompt={() => store.getPrompt()}
-                    onResult={(result) => store.handleVoiceResult(result)}
+                    prompt={() => store.getTranscriptionPrompt()}
+                    onResult={(result) => store.handleTranscriptionResult(result)}
                 />
                
                 <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>

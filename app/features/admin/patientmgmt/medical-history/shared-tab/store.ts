@@ -6,7 +6,7 @@ import type { TranscribeResult } from "@/features/transcribe";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MedicalHistoryDataProvider } from "../data-provider";
+import type { MedicalHistoryDataProvider } from "../store";
 import { findNoDataItem, MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
 import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
 import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";

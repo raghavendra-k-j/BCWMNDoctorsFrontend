@@ -4,7 +4,6 @@ import type { PatientMedicalHistory } from "@/domain/medical-history/models/pati
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
-
     readonly patientMedicalHistoryId: string | null;
     readonly medicalHistoryMasterId: string;
     readonly name: string;
@@ -87,7 +86,11 @@ export class MedicalHistoryEditable {
             return false;
         }
         if (this.selectedOptions.length === 1) {
-            return this.selectedOptions[0].toLowerCase() !== "no";
+            const value = this.selectedOptions[0];
+            if (!value || value.trim() === "") {
+                return false;
+            }
+            return value.toLowerCase() !== "no";
         }
         return true;
     }
@@ -166,7 +169,12 @@ export class MedicalHistoryEditable {
         runInAction(() => {
             if (this.inputType === "Multi Select") {
                 this.selectedOptions = Array.isArray(value) ? value : [value];
-            } else {
+            }
+            else if (this.inputType === "Free Text") {
+                const textValue = Array.isArray(value) ? (value[0] || "") : value;
+                this.selectedOptions = [textValue];
+            }
+            else {
                 this.selectedOptions = Array.isArray(value) ? (value.length > 0 ? [value[0]] : []) : [value];
             }
         });
@@ -188,7 +196,6 @@ export function prepareEditableData(masterData: MedicalHistoryMaster[], patientD
         const editableData = MedicalHistoryEditable.fromMasterAndPatient(master, patientItem, category);
         editableDataArray.push(editableData);
     }
-    // Sort by displayOrder
     editableDataArray.sort((a, b) => a.displayOrder - b.displayOrder);
     return editableDataArray;
 }

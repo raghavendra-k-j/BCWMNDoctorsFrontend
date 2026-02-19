@@ -1,27 +1,24 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
-import type { TFunction } from "i18next";
-import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
-import { ApptDerivedStatus, ApptDerivedPaymentStatus } from "@/domain/appt/models/appt-derived-statuses";
-import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
-import type { PatientUploadedReportResponse } from "@/domain/patients/reports_upload/models/model";
-import { TestType } from "@/domain/patients/reports_upload/models/test-type";
-import { deletePatientUploadedReport, fetchPatientReportsByAppointment, uploadReportComplete, fetchPatientReportDetails } from "@/domain/patients/reports_upload/services/services";
-import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
-import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
-import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
-import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
-import { toast } from "@/ui/components/toast";
 import { facilityConfig } from "@/core/config/facility-config";
+import { logger } from "@/core/utils/logger";
+import type { ApptDetails } from "@/domain/appt/models/appt-details";
+import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
+import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
+import { TestType } from "@/domain/patients/reports_upload/models/test-type";
+import { deletePatientUploadedReport, fetchPatientReportDetails, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
+import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 import {
-    validateReportForm,
-    validateReportFile,
     validateDateOfTest,
     validateFacilityName,
+    validateReportFile,
+    validateReportForm,
     validateReportType,
     validateTestSource,
 } from "@/domain/validation/reportvalidations";
-import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
-import { logger } from "@/core/utils/logger";
+import { toast } from "@/ui/components/toast";
+import type { TFunction } from "i18next";
+import { action, makeObservable, observable, runInAction } from "mobx";
 
 export interface UploadedReport {
     id: number;
@@ -53,7 +50,7 @@ function formatDateForInput(date: Date | string): string {
 
 export class UploadFileStore {
     t: TFunction;
-    appointment: ApptListItem | null = null;
+    appointment: ApptDetails | null = null;
     rows: UploadedReport[] = [];
     globalError: string = "";
     isLoading: boolean = false;
@@ -141,10 +138,10 @@ export class UploadFileStore {
         this.t = t;
     }
 
-    setAppointment(appt: ApptListItem | null) {
+    setAppointment(appt: ApptDetails | null) {
         this.appointment = appt;
-        if (appt?.patientId && !this.patientId) {
-            this.patientId = appt.patientId;
+        if (appt?.patientInfo.patientId && !this.patientId) {
+            this.patientId = appt.patientInfo.patientId;
             console.log("Store: Set patientId from appointment", this.patientId);
         }
     }
@@ -391,41 +388,12 @@ export class UploadFileStore {
             runInAction(() => {
                 if (apptRes.isData()) {
                     const details = apptRes.getData();
-                    const appt: ApptListItem = {
-                        apptId: details.apptId,
-                        patientId: details.patientInfo.patientId,
-                        patientSalutation: details.patientInfo.salutation ?? null,
-                        patientName: details.patientInfo.name,
-                        patientProfilePictureUrl: details.patientInfo.profilePictureUrl ?? null,
-                        doctorId: details.doctorInfo.doctorId,
-                        doctorSalutation: details.doctorInfo.salutation ?? null,
-                        doctorFirstName: details.doctorInfo.firstName,
-                        doctorLastName: details.doctorInfo.lastName ?? null,
-                        doctorProfilePictureUrl: details.doctorInfo.profilePictureUrl ?? null,
-                        doctorSpeciality: details.doctorInfo.speciality,
-                        slotStartsAt: details.slotInfo.startsAt,
-                        slotEndsAt: details.slotInfo.endsAt,
-                        status: details.status,
-                        derivedStatus: ApptDerivedStatus.CONFIRMED,
-                        holdExpiresAt: null,
-                        paymentStatus: details.paymentInfo?.status ?? null,
-                        derivedPaymentStatus: details.paymentInfo?.status ? ApptDerivedPaymentStatus.PAID : ApptDerivedPaymentStatus.PENDING,
-                        isFreeAppointment: details.isFreeAppointment,
-                        hasMedicalRecordsToUpload: false,
-                        isMedicalRecordsUploaded: false,
-                        medicalRecordsStatus: MedicalRecordsStatus.NO,
-                        clinicalCategoryId: details.clinicalCategory ? Number(details.clinicalCategory.clinicalCategoryId) : null,
-                        clinicalCategoryName: details.clinicalCategory?.name ?? null,
-                        apptTypeId: details.apptType ? Number(details.apptType.apptTypeId) : null,
-                        apptTypeName: details.apptType?.name ?? null,
-                        createdAt: new Date(), // Fallback as details don't have createdAt
-                    };
-                    this.setAppointment(appt);
+                    this.setAppointment(details);
 
                     // Fallback: If patientId was missing in init, try to get it from appointment
-                    if (!this.patientId && appt.patientId) {
-                        console.log("Recovered patientId from appointment details:", appt.patientId);
-                        this.patientId = String(appt.patientId);
+                    if (!this.patientId && details.patientInfo.patientId) {
+                        console.log("Recovered patientId from appointment details:", details.patientInfo.patientId);
+                        this.patientId = details.patientInfo.patientId;
                     }
                 }
                 if (reportsRes.isData()) {
@@ -468,10 +436,10 @@ export class UploadFileStore {
 
         // Final check for patientId
         if (!this.patientId || this.patientId === "undefined" || this.patientId === "null") {
-            const recoveredId = this.appointment?.patientId;
+            const recoveredId = this.appointment?.patientInfo.patientId;
             if (recoveredId) {
                 runInAction(() => {
-                    this.patientId = String(recoveredId);
+                    this.patientId = recoveredId;
                 });
                 console.log("Used patientId from appointment store fallback during save:", this.patientId);
             } else {

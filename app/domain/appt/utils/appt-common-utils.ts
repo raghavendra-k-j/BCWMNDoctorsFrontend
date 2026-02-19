@@ -1,5 +1,5 @@
 import { UserType } from "@/domain/common/models/user-type";
-import { ApptComputedPaymentStatus, ApptComputedStatus, ApptComputedPaymentStatusCategory } from "../models/appt-common-types";
+import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory, ApptComputedStatus } from "../models/appt-common-types";
 import type { MeetingParticipant } from "../models/appt-meeting-details";
 import { ApptStatus } from "../models/appt-status";
 
@@ -14,13 +14,13 @@ export function computeApptComputedPaymentStatus(props: {
     isHoldExpired: boolean | null;
     apptStatus: ApptStatus;
 }): ApptComputedPaymentStatus {
-    
-    const { 
-        isReceived, 
-        isApproved, 
-        isReceivedPostCancel, 
-        isHoldExpired, 
-        apptStatus 
+
+    const {
+        isReceived,
+        isApproved,
+        isReceivedPostCancel,
+        isHoldExpired,
+        apptStatus
     } = props;
 
     // Payment has been received (money is in the merchant bank).
@@ -36,7 +36,7 @@ export function computeApptComputedPaymentStatus(props: {
         if (apptStatus.isConfirmed || apptStatus.isCompleted) {
             return ApptComputedPaymentStatus.RECEIVED_CONFIRMED;
         }
-        
+
         // Payment received but appointment was cancelled after payment.
         if (apptStatus.isCancelled) {
             return ApptComputedPaymentStatus.RECEIVED_CANCELLED;
@@ -44,7 +44,7 @@ export function computeApptComputedPaymentStatus(props: {
 
         throw new Error(`Invalid State: Payment Received but ApptStatus is ${apptStatus.value}`);
     }
-    
+
     // Payment has been approved (authorization hold placed) but not yet captured.
     // Money is blocked on customer's card but not transferred to merchant bank.
     if (isApproved) {
@@ -60,8 +60,8 @@ export function computeApptComputedPaymentStatus(props: {
             }
             // Slot expired: gateway will auto-reverse. 
             // Slot active: capture should be triggered.
-            return isHoldExpired 
-                ? ApptComputedPaymentStatus.APPROVED_EXPIRED 
+            return isHoldExpired
+                ? ApptComputedPaymentStatus.APPROVED_EXPIRED
                 : ApptComputedPaymentStatus.APPROVED_PENDING_RECEIPT;
         }
 
@@ -81,8 +81,8 @@ export function computeApptComputedPaymentStatus(props: {
         }
         // Slot expired: no longer valid. not payments are accepted
         // Slot active: user can proceed to payment.
-        return isHoldExpired 
-            ? ApptComputedPaymentStatus.UNPAID_EXPIRED 
+        return isHoldExpired
+            ? ApptComputedPaymentStatus.UNPAID_EXPIRED
             : ApptComputedPaymentStatus.UNPAID_PENDING;
     }
 
@@ -102,7 +102,7 @@ export function computeApptComputedStatus(
     status: ApptStatus,
     isHoldExpired: boolean
 ): ApptComputedStatus {
-    switch(status.value) {
+    switch (status.value) {
         case ApptStatus.CANCELLED.value:
             return ApptComputedStatus.CANCELLED;
         case ApptStatus.COMPLETED.value:
@@ -159,6 +159,14 @@ export function isCancellableInThisState(status: ApptStatus) {
     return status.isTenative || status.isConfirmed;
 }
 
+/**
+ * Checks if reports can be uploaded/viewed in current state.
+ * Code Review: COMPLETED
+ */
+export function isReportsAccessibleInThisState(status: ApptStatus) {
+    return status.isConfirmed || status.isCompleted;
+}
+
 
 /**
  * Returns the relevant meeting participant based on the user type.
@@ -168,7 +176,7 @@ export function getMeetingParticipantForUserType(participants: MeetingParticipan
     if (userType.value === UserType.PATIENT.value) {
         return getMeetingPatientParticipant(participants);
     }
-    if(userType.value == UserType.STAFF.value) {
+    if (userType.value == UserType.STAFF.value) {
         return getMeetingDoctorParticipant(participants);
     }
     throw new Error(`Invalid user type: ${userType.value}`);

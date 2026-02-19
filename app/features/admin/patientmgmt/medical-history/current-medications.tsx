@@ -3,7 +3,7 @@ import { Button } from "@/ui/components/button";
 import { useTranslation } from "react-i18next";
 import { PrescriptionView } from "../prescription/view";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "./components";
-import type { MedicalHistoryDataStore } from "./data-provider";
+import type { MedicalHistoryDataStore } from "./store";
 import type { MedicalHistoryTab } from "./menu";
 
 export function CurrentMedicationsView({ dataStore, tabConfig }: {

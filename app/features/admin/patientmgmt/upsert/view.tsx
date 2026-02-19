@@ -1,23 +1,23 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { BloodType } from "@/domain/common/models/blood-type";
-import { formatCountdown } from "@/features/shared/utils/time-format";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
+import { Button } from "@/ui/components/button";
+import { Checkbox } from "@/ui/components/checkbox";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { TimeFormField } from "@/ui/components/time-field/time-form-field";
-import { ActionableFieldLabel, Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
+import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
-import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { OtpFormField } from "@/ui/components/otp-field/otp-field";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { Input } from "@/ui/components/input/input";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { TimeFormField } from "@/ui/components/time-field/time-form-field";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
@@ -26,20 +26,21 @@ import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
-import { Checkbox } from "@/ui/components/checkbox";
-import { Button } from "@/ui/components/button";
-import { facilityConfig } from "@/core/config/facility-config";
-import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 
 //region Main Form
+/**
+ * PatientUpsertView — create / update patient.
+ *
+ * - Guarded init-data load to avoid duplicate requests (store.initDataState.isInit).
+ * - Renders loader / error / form from a single source of truth (initDataState).
+ * - Protects unsaved edits with `UnsavedChangesGuard` to prevent accidental navigation.
+ */
 export default function PatientUpsertView({ store }: { store: PatientUpsertStore }) {
     useEffect(() => {
         if (store.initDataState.isInit) {
             store.loadInitData();
         }
     }, []);
-
-    const facilityid = facilityConfig.facilityId
     return (
         <Observer>
             {() => {
@@ -84,7 +85,14 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
 }
 //endregion
 
-
+/**
+ * BasicInformation — patient identity & primary contact fields.
+ *
+ * Rationale:
+ * - Profile picture is separated for layout/accessibility.
+ * - Fields that can cause inconsistent state are hidden/disabled for self-registration
+ *   or while updating a logged-in patient.
+ */
 function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
@@ -100,7 +108,6 @@ function BasicInformation() {
             <FormSectionContent className="p-4 lg:p-6 @container">
                 <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-12">
 
-                    {/* ================= LEFT : PROFILE IMAGE ================= */}
 
                     <div className="
                             flex justify-center
@@ -112,7 +119,6 @@ function BasicInformation() {
                     </div>
 
 
-                    {/* ================= RIGHT : BASIC INFO ================= */}
                     <div className="
                         min-w-0
                         @2xl:col-span-8
@@ -120,7 +126,7 @@ function BasicInformation() {
                         @container/bic">
                         <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @md/bic:grid-cols-12">
 
-                            {/* Branch - Hidden for self-registration */}
+                            {/* Branch hidden during self-registration to avoid exposing internal branch choices */}
                             {!store.isSelfRegistration && (
                                 <SelectFormField
                                     id="input-branch"
@@ -131,12 +137,12 @@ function BasicInformation() {
                                     optionValue={(option: BranchListItem) => option.branchId}
                                     optionLabel={(option: BranchListItem) => option.name}
                                     required
+                                    /* Prevent branch changes when updating a patient who is currently logged in */
                                     disabled={store.isUpdate && store.sessionStore.isPatientLoggedIn}
                                     className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                                 />
                             )}
 
-                            {/* Hospital No */}
                             <TextFormField
                                 id="input-hospital-no"
                                 label={t('field_hospital_number_label', { ns: patientManagementNamespace })}
@@ -146,7 +152,6 @@ function BasicInformation() {
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
-                            {/* Registration Date */}
 
                             <DateFormField
                                 id="input-registration-date"
@@ -158,7 +163,6 @@ function BasicInformation() {
                             />
 
 
-                            {/* Registration Time */}
 
                             <TimeFormField
                                 id="input-registration-time"
@@ -170,7 +174,6 @@ function BasicInformation() {
                             />
 
 
-                            {/* Registration Mode */}
                             {!store.isSelfRegistration && (
                                 <SelectFormField
                                     id="input-reg-mode"
@@ -180,13 +183,13 @@ function BasicInformation() {
                                     options={store.registrationModeOptions}
                                     optionValue={(option: string) => option}
                                     optionLabel={(option: string) => option}
+                                    /* Disable when updating a logged-in patient to avoid client-driven state drift */
                                     disabled={store.isUpdate && store.sessionStore.isPatientLoggedIn}
                                     className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                                 />
                             )}
 
 
-                            {/* Account Created By */}
                             {store.isSelfRegistration && (
                                 <SelectFormField
                                     id="input-account-created-by"
@@ -201,7 +204,6 @@ function BasicInformation() {
                                 />
                             )}
 
-                            {/* Name */}
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-6">
                                 <Field>
                                     <FieldLabel htmlFor="input-name">
@@ -213,6 +215,7 @@ function BasicInformation() {
                                         {() => (
                                             <InputGroup className="h-10">
                                                 <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
+                                                    {/* Salutation stored separately to keep name parsing/formatting simple */}
                                                     <Select
                                                         value={store.formStore.salutation.value || undefined}
                                                         onValueChange={(val) => store.formStore.salutation.set(val)}
@@ -248,7 +251,6 @@ function BasicInformation() {
                                 </Field>
                             </div>
 
-                            {/* DOB */}
                             <DateFormField
                                 id="input-dob"
                                 label={t('field_dob_label', { ns: patientManagementNamespace })}
@@ -257,7 +259,6 @@ function BasicInformation() {
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
-                            {/* Age */}
                             <TextFormField
                                 id="input-age"
                                 label={t('field_age_label', { ns: patientManagementNamespace })}
@@ -272,11 +273,9 @@ function BasicInformation() {
                     </div>
                 </div>
 
-                {/* ================= GRID 2: Phone fields and remaining info ================= */}
                 <div className="mt-6 @container/bic2">
                     <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @md/bic2:grid-cols-12">
 
-                        {/* Primary Phone */}
                         <PhoneFormField
                             id="input-phone"
                             label={t('field_primary_phone_label', { ns: patientManagementNamespace })}
@@ -285,8 +284,6 @@ function BasicInformation() {
                             required
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
                         />
-
-                        {/* WhatsApp */}
 
                         <div className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6">
                             <div className="flex items-start justify-between mb-1.5">
@@ -300,6 +297,7 @@ function BasicInformation() {
                                 <Observer>
                                     {() => (
                                         <div className="flex items-center gap-2">
+                                            {/* Copy primary phone into WhatsApp when selected */}
                                             <Checkbox
                                                 id="same-as-phone"
                                                 checked={store.formStore.sameAsPhone.value}
@@ -320,46 +318,39 @@ function BasicInformation() {
 
                             <PhoneFormField
                                 id="input-whatsapp-number"
-                                label="" // handled manually above
+                                label="" // intentionally blank — label rendered above (checkbox + label)
                                 placeholder={t('field_whatsapp_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.whatsappNo}
                             />
                         </div>
 
 
-                        {/* Secondary Phone */}
                         <PhoneFormField
                             id="input-phone-secondary"
                             label={t('field_secondary_phone_label', { ns: patientManagementNamespace })}
                             placeholder={t('field_secondary_phone_placeholder', { ns: patientManagementNamespace })}
                             field={store.formStore.phoneSecondary}
-                            //className="@2xl:col-span-6"
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
                         />
 
-                        {/* Email */}
                         <TextFormField
                             id="input-email"
                             label={t('field_email_label', { ns: patientManagementNamespace })}
                             placeholder={t('field_email_placeholder', { ns: patientManagementNamespace })}
                             field={store.formStore.email}
                             inputFormatters={[emailFormatter()]}
-                            //className="@2xl:col-span-6"
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
                         />
 
-                        {/* Occupation */}
                         <TextFormField
                             id="input-occupation"
                             label={t('field_occupation_label', { ns: patientManagementNamespace })}
                             placeholder={t('field_occupation_placeholder', { ns: patientManagementNamespace })}
                             field={store.formStore.occupation}
                             inputFormatters={[sentenceTextFormatter()]}
-                            //className="@2xl:col-span-3"
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-4"
                         />
 
-                        {/* Marital Status */}
                         <SelectFormField
                             id="input-marital-status"
                             label="Marital Status"
@@ -372,7 +363,6 @@ function BasicInformation() {
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-4"
                         />
 
-                        {/* Blood Group */}
                         <SelectFormField
                             id="input-blood-group"
                             label={t('field_blood_group_label', { ns: patientManagementNamespace })}
@@ -384,7 +374,6 @@ function BasicInformation() {
                             className="@md/bic2:col-span-6 @3xl/bic2:col-span-4 "
                         />
 
-                        {/* Menstrual Cycle */}
                         {store.isUpdate && (<SelectFormField
                             id="input-menstrual-cycle"
                             label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
@@ -529,7 +518,11 @@ function HusbandInformation() {
 //endregion
 
 //region Medical Information
-//region Medical Information
+/**
+ * MedicalInformation — clinical/comments section shown only during updates.
+ *
+ * Rationale: keep sensitive/clinical inputs out of self-registration flows to reduce exposure and UX friction.
+ */
 function MedicalInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
@@ -540,27 +533,6 @@ function MedicalInformation() {
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6">
                 <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
-                    {/* <SelectFormField
-                        id="input-blood-group"
-                        label={t('field_blood_group_label', { ns: patientManagementNamespace })}
-                        placeholder={t('field_blood_group_placeholder', { ns: patientManagementNamespace })}
-                        field={store.formStore.bloodType}
-                        className="@2xl:col-span-6"
-                        options={BloodType.values}
-                        optionValue={(option: BloodType) => option.value}
-                        optionLabel={(option: BloodType) => option.label}
-                    />
-                    <SelectFormField
-                        id="input-menstrual-cycle"
-                        label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
-                        placeholder={t('field_menstrual_cycle_placeholder', { ns: patientManagementNamespace })}
-                        field={store.formStore.menstrualCycle}
-                        className="@2xl:col-span-6"
-                        options={MenstrualCycle.values}
-                        optionValue={(option: MenstrualCycle) => option.value}
-                        optionLabel={(option: MenstrualCycle) => option.label}
-                    /> */}
-
 
                     <TextareaFormField
                         rows={2}
@@ -591,6 +563,7 @@ function EmergencyContactInformation() {
                 <FormSectionTitle>{t('upsert_section_emergency_contact', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6 ">
+                {/* Group-level validation for emergency contact (e.g. relation required when phone provided) */}
                 <Observer>
                     {() => {
                         if (!store.emergencyContactGroupError) {
@@ -634,6 +607,11 @@ function EmergencyContactInformation() {
 //endregion
 
 //region Consent Information
+/**
+ * ConsentInformation — data-processing and communication consent controls.
+ *
+ * Note: `consentTimestamp` is captured when consent is first granted and preserved.
+ */
 function ConsentInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
@@ -653,6 +631,7 @@ function ConsentInformation() {
                                         checked={store.formStore.authorize.value}
                                         onCheckedChange={(checked) => {
                                             store.formStore.authorize.set(!!checked);
+                                            // Preserve timestamp when consent is granted for the first time
                                             if (checked && !store.formStore.consentTimestamp.value) {
                                                 store.formStore.consentTimestamp.set(new Date());
                                             }
@@ -681,6 +660,7 @@ function ConsentInformation() {
                                         checked={store.formStore.agree.value}
                                         onCheckedChange={(checked) => {
                                             store.formStore.agree.set(!!checked);
+                                            // Preserve timestamp when consent is granted for the first time
                                             if (checked && !store.formStore.consentTimestamp.value) {
                                                 store.formStore.consentTimestamp.set(new Date());
                                             }
@@ -700,38 +680,6 @@ function ConsentInformation() {
                         )}
                     </Observer>
                 </div>
-            </FormSectionContent>
-        </FormCardSection>
-    );
-}
-//endregion
-
-//region Collection Registration Information
-function CollectionRegistrationInformation() {
-    const store = usePatientUpsertStore();
-    const t = store.t;
-    return (
-        <FormCardSection>
-            <FormSectionHeader>
-                <FormSectionTitle>Registration Date and Time</FormSectionTitle>
-            </FormSectionHeader>
-            <FormSectionContent className="grid grid-cols-1 @[600px]:grid-cols-2 @[1024px]:grid-cols-12 gap-4 p-4 lg:p-6 @container">
-                <DateFormField
-                    id="input-registration-date"
-                    label="Registration Date"
-                    placeholder="Select registration date"
-                    field={store.formStore.registrationDate}
-                    className="@[1024px]:col-span-6 xl:@[1024px]:col-span-4"
-                    required
-                />
-                <TimeFormField
-                    id="input-registration-time"
-                    label="Registration Time"
-                    placeholder="HH:MM"
-                    field={store.formStore.registrationTime}
-                    className="@[1024px]:col-span-6 xl:@[1024px]:col-span-4"
-                    required
-                />
             </FormSectionContent>
         </FormCardSection>
     );

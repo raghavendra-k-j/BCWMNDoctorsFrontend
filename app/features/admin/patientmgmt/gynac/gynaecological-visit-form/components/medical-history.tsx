@@ -1,7 +1,7 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { useMemo } from "react";
 import VisitApptContextProvider from "../../../components/visit-appt/view";
-import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../../medical-history/data-provider";
+import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../../medical-history/store";
 import { buildDataProviders } from "../../../medical-history/utils";
 
 export function GynaeDataProvider({ children, patientId, visitId }: { children: React.ReactNode, patientId: string, visitId: string | null }) {

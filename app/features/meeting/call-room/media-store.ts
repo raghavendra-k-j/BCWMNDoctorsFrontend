@@ -65,12 +65,7 @@ export class MediaStore {
     async updateMicStateOnJoin() {
         logger.debug("Updating microphone state on join based on saved preferences");
         const micPref = getMicPref();
-        if (micPref === true) {
-            await this.toggleMic({ targetState: MediaDeviceState.ON });
-        }
-        else {
-            await this.toggleMic({ targetState: MediaDeviceState.OFF });
-        }
+        await this.toggleMic({ targetState: micPref == true ? MediaDeviceState.ON : MediaDeviceState.OFF });
     }
 
     async toggleMic({ targetState }: { targetState?: MediaDeviceState } = {}) {
@@ -112,15 +107,10 @@ export class MediaStore {
 
 
     //#region Video Toggle
-    updateVideoStateOnJoin() {
+    async updateVideoStateOnJoin() {
         logger.debug("Updating video state on join based on saved preferences");
         const videoPref = getCameraPref();
-        if (videoPref === true) {
-            this.toggleVideo({ targetState: MediaDeviceState.ON });
-        }
-        else {
-            this.toggleVideo({ targetState: MediaDeviceState.OFF });
-        }
+        await this.toggleVideo({ targetState: videoPref == true ? MediaDeviceState.ON : MediaDeviceState.OFF });
     }
 
     async toggleVideo({ targetState }: { targetState?: MediaDeviceState } = {}) {

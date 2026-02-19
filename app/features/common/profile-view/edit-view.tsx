@@ -1,16 +1,16 @@
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { RecordButton } from "@/features/transcribe";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { usePatientDetailsStore } from "./context";
 import { PatientUpsertStore } from "../../admin/patientmgmt/upsert/store";
 import PatientUpsertView from "../../admin/patientmgmt/upsert/view";
-import { RecordButton } from "@/features/transcribe";
+import { usePatientDetailsStore } from "./context";
 
 export function PatientProfileEditView() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
@@ -37,13 +37,13 @@ export function PatientProfileEditView() {
     }
     const store = storeRef.current;
     return (
-        <AdminFixedContainer>
+        <AdminContainer scrollable={false}>
             <AdminSubAppBar>
                 <AdminSubAppBarTitle>{t('edit_patient_page_title', { ns: patientManagementNamespace })}</AdminSubAppBarTitle>
                 <AdminSubAppBarActions>
                     <RecordButton
-                        prompt={() => store.getPrompt()}
-                        onResult={(result) => store.handleVoiceResult(result)}
+                        prompt={() => store.getTranscriptionPrompt()}
+                        onResult={(result) => store.handleTranscriptionResult(result)}
                     />
                     <Button size={"sm"} variant="outline" onClick={() => patientDetailsStore.enterViewMode()}>{t('action_cancel', { ns: commonNamespace })}</Button>
                     <Observer>
@@ -53,9 +53,9 @@ export function PatientProfileEditView() {
                     </Observer>
                 </AdminSubAppBarActions>
             </AdminSubAppBar>
-            <AdminScrollableContainer className="p-6">
+            <AdminContainer scrollable={true} className="p-6">
                 <PatientUpsertView store={store} />
-            </AdminScrollableContainer>
-        </AdminFixedContainer>
+            </AdminContainer>
+        </AdminContainer>
     );
 }

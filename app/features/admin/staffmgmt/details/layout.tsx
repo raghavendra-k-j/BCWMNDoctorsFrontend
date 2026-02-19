@@ -19,6 +19,7 @@ import { findRouteTypeFromPath } from "../route-type";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
+import { formatFullName } from "@/core/utils/name";
 
 //Code Review: COMPLETED
 export default function StaffDetailsLayout() {
@@ -93,7 +94,7 @@ export function Header() {
                 />
                 <AdminPageCrumbSeparator />
                 <AdminPageCrumb
-                    title={staffFullName(staffDetails)}
+                    title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
                     variant="active"
                 />
             </AdminTitleGroup>
