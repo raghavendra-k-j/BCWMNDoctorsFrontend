@@ -4,20 +4,28 @@ export const DiagnosisFlowItemSchema = z.object({
     visitDiagnosisId: z.coerce.number(),
     patientId: z.string().nullish(),
     visitId: z.coerce.number(),
-    visitType: z.string().nullish(),
     diagnosisName: z.string().nullish(),
-    diagId: z.coerce.number().nullish(),
+    initialOrigin: z.string().nullish(),
+    status: z.string().nullish(),
+    visitDate: z.string().nullish(),
+    diagnosisFollowupId: z.coerce.number().nullish(),
     icdCode: z.string().nullish(),
+    // Keep these for backward compatibility if used in other places
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(),
-    diagnosisFinalVisitId: z.coerce.number().nullish(),
-    diagnosisResolvedDate: z.string().nullish(),
     notes: z.string().nullish(),
-    createdBy: z.custom<any>(), // Allow any type for now as schema says 0 but potentially string
-    createdAt: z.string().nullish(),
-    updatedBy: z.custom<any>(),
-    updatedAt: z.string().nullish(),
+    followUpChildDetails: z.array(z.object({
+        finalVisitId: z.coerce.number().optional(),
+        origin: z.string().nullish(),
+        followUpVisitDate: z.string().nullish(),
+        diagnosisName: z.string().nullish(),
+        visitDiagnosisId: z.coerce.number().optional(),
+        diagnosisStatus: z.string().nullish(),
+        treatment: z.string().nullish(),
+        notes: z.string().nullish()
+    })).nullish(),
+    // Keep this for backward compatibility
     followUps: z.array(z.object({
         diagnosisFollowupId: z.coerce.number().optional(),
         patientId: z.string().optional(),

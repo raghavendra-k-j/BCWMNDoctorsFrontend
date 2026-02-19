@@ -188,6 +188,15 @@ export class GynacAddStore {
       return;
     }
 
+    // Validate diagnosis rows - ensure all added rows have a diagnosis name
+    if (this.diagnosisStore.diagnosisRows.length > 0) {
+      const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
+      if (hasEmptyDiagnosis) {
+        toast.error("Please select a diagnosis name for all added rows before saving.");
+        return;
+      }
+    }
+
 
     try {
       const medicalHistory = this.medicalHistoryStore.getData({

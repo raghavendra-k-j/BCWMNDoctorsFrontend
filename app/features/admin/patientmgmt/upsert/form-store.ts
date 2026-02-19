@@ -1,21 +1,20 @@
+import { facilityConfig } from "@/core/config/facility-config";
+import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
+import type { TimeValue } from "@/core/utils/date-input-format";
 import { PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
+import { calculateAge } from "@/domain/common/utils/calender-util";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
-import { buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator, buildAgeValidator } from "@/domain/validation/patient-validators";
-import { calculateAge } from "@/domain/common/utils/calender-util";
+import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
+import { patientManagementNamespace } from '@/i18n/namespaces';
+import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import type { PatientUpsertStore } from "./store";
-import { toast } from "@/ui/components/toast";
-import { patientManagementNamespace } from '@/i18n/namespaces';
 import { makeAutoObservable, reaction, runInAction } from "mobx";
-import type { TimeValue } from "@/core/utils/date-input-format";
-import { formatInputTimeString } from "@/core/utils/date-input-format";
-import { facilityConfig } from "@/core/config/facility-config";
-import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
-import { formatLocalDateIso } from "@/core/utils/date-fmt";
+import type { PatientUpsertStore } from "./store";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -122,7 +121,23 @@ export class PatientFormStore {
             }
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
-            validator: (val) => !val ? this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" }) : null
+            validator: (val) => {
+                if (!val) {
+                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" });
+                }
+                
+                // Check if date is in the future
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const selectedDate = new Date(val);
+                selectedDate.setHours(0, 0, 0, 0);
+                
+                if (selectedDate > today) {
+                    return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
+                }
+                
+                return null;
+            }
         });
 
         const now = new Date();
@@ -373,7 +388,7 @@ export class PatientFormStore {
         };
 
         // Determine DOB - use actual DOB if provided, otherwise compute from Age
-        let dobValue = this.dob.value;
+        let dobValue: Date | null = this.dob.value;
         const ageValue = this.age.value ? parseInt(this.age.value) : null;
 
         if (!dobValue && ageValue !== null) {
@@ -386,10 +401,10 @@ export class PatientFormStore {
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
-            regDate: formatLocalDateIso(this.registrationDate.value ? this.registrationDate.value : new Date()),
-            regTime: formatInputTimeString(this.registrationTime.value) || "00:00",
+            regDate: formatLocalDateIso(this.registrationDate.value || new Date()),
+            regTime: formatTimeIso(this.registrationTime.value) || "00:00",
             name: this.name.value,
-            dob: dobValue,
+            dob: dobValue ? formatLocalDateIso(dobValue) : null,
             age: ageValue,
 
             // Contact Info
@@ -484,8 +499,24 @@ export class PatientFormStore {
             (patientDetails.branchName && b.name === patientDetails.branchName)
         );
         this.branch.set(selectedBranch || null);
-        if (patientDetails.createdAt) {
+        
+        // Set Registration Date from regDate
+        if (patientDetails.regDate) {
+            this.registrationDate.set(new Date(patientDetails.regDate));
+        } else if (patientDetails.createdAt) {
+            // Fallback to createdAt if regDate is not available
             this.registrationDate.set(patientDetails.createdAt);
+        }
+        
+        // Set Registration Time from regTime
+        if (patientDetails.regTime) {
+            const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
+            this.registrationTime.set({
+                hours: hours,
+                minutes: minutes
+            });
+        } else if (patientDetails.createdAt) {
+            // Fallback to createdAt if regTime is not available
             this.registrationTime.set({
                 hours: patientDetails.createdAt.getHours(),
                 minutes: patientDetails.createdAt.getMinutes()

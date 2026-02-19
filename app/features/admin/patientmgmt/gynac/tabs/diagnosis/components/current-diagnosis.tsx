@@ -14,7 +14,8 @@ import { Textarea } from "@/ui/components/textarea/textarea";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import { DiagnosisService } from "../../../api/services/diagnosis-service";
 import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
-import { DiagnosisSearchCell } from "./diagnosis-search-cell";
+import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
+
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
