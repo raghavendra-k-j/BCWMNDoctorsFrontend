@@ -121,7 +121,23 @@ export class PatientFormStore {
             }
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
-            validator: (val) => !val ? this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" }) : null
+            validator: (val) => {
+                if (!val) {
+                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" });
+                }
+                
+                // Check if date is in the future
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const selectedDate = new Date(val);
+                selectedDate.setHours(0, 0, 0, 0);
+                
+                if (selectedDate > today) {
+                    return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
+                }
+                
+                return null;
+            }
         });
 
         const now = new Date();
