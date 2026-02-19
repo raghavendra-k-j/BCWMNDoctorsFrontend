@@ -1,22 +1,20 @@
+import { facilityConfig } from "@/core/config/facility-config";
+import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
+import type { TimeValue } from "@/core/utils/date-input-format";
 import { PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
+import { calculateAge } from "@/domain/common/utils/calender-util";
+import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
-import { buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator, buildAgeValidator } from "@/domain/validation/patient-validators";
-import { calculateAge } from "@/domain/common/utils/calender-util";
+import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
+import { patientManagementNamespace } from '@/i18n/namespaces';
+import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import type { PatientUpsertStore } from "./store";
-import { toast } from "@/ui/components/toast";
-import { patientManagementNamespace } from '@/i18n/namespaces';
 import { makeAutoObservable, reaction, runInAction } from "mobx";
-import type { TimeValue } from "@/core/utils/date-input-format";
-import { formatInputTimeString } from "@/core/utils/date-input-format";
-import { facilityConfig } from "@/core/config/facility-config";
-import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
-import { formatTimeIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
-import { formatLocalDateIso } from "@/core/utils/date-fmt";
+import type { PatientUpsertStore } from "./store";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -387,10 +385,10 @@ export class PatientFormStore {
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
-            regDate: formatLocalDateTimeIso(this.registrationDate.value || new Date()),
+            regDate: formatLocalDateIso(this.registrationDate.value || new Date()),
             regTime: formatTimeIso(this.registrationTime.value) || "00:00",
             name: this.name.value,
-            dob: dobValue ? formatLocalDateTimeIso(dobValue) : null,
+            dob: dobValue ? formatLocalDateIso(dobValue) : null,
             age: ageValue,
 
             // Contact Info
