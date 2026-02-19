@@ -15,6 +15,7 @@ import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -385,10 +386,7 @@ export class PatientFormStore {
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
-            regDate: (() => {
-                const date = this.registrationDate.value || new Date();
-                return date.toISOString().split('T')[0];
-            })(),
+            regDate: formatLocalDateIso(this.registrationDate.value ? this.registrationDate.value : new Date()),
             regTime: formatInputTimeString(this.registrationTime.value) || "00:00",
             name: this.name.value,
             dob: dobValue,
