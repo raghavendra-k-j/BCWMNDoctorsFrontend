@@ -3,7 +3,6 @@ import { makeObservable, observable, action } from "mobx";
 export interface DiagnosisRow {
     id: string;
     visitDiagnosisId?: number;
-    diagId?: number; // Added for condition link
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
@@ -52,7 +51,7 @@ export class GynacDiagnosisStore {
             status: 'CLINICAL',
             plan: "",
             notes: "",
-            diagId: 0
+
         });
     }
 
@@ -110,7 +109,7 @@ export class GynacDiagnosisStore {
             diagnosisFinalStatus: "Active", // Default for new diagnosis
             diagnosisFinalVisitId: null,
             notes: row.notes,
-            diagId: row.diagId || 0
+
         }));
     }
 

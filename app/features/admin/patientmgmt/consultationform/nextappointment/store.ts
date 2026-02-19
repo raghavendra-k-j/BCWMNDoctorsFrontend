@@ -67,7 +67,7 @@ export class NextAppointmentStore {
             : GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
                 getVisitDate: this.getVisitDate,
-                isRequired: () => this.followUpType.value === "date"
+                isRequired: () => this.followUpType.value === "specificDate"
             });
 
         this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
