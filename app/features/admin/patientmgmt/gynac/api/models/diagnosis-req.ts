@@ -13,6 +13,5 @@ export const DiagnosisReqSchema = z.object({
     diagnosisFinalVisitId: z.number().nullish(),
     diagnosisResolvedDate: z.string().nullish(),
     notes: z.string().nullish(),
-    diagId: z.number().nullish()
 });
 export type DiagnosisReq = z.infer<typeof DiagnosisReqSchema>;
