@@ -16,9 +16,11 @@ import { Activity, History } from "lucide-react";
 import { PreviousVisitsView } from "./diagnosis/components/previous-visits-view";
 import { GynacService } from "../api/services/services";
 import type { PreviousDiagnosisItem, DiagnosisFlowItem } from "../api/model-schema";
+
 //Diagnosis Tabs Components
 import { ReviewActiveDiagnosis } from "./diagnosis/components/active-diagnosis-review";
 import { CurrentDiagnosis } from "./diagnosis/components/current-diagnosis";
+import DiagnosisHistoryTable from "./diagnosis/components/table-view-history";
 export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -73,14 +75,20 @@ export function DiagnosisView() {
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
-                            {previousDiagnosisData.length > 0 && (
+                            {/* {previousDiagnosisData.length > 0 && (
                                 <SquareTabTrigger value="previous" className="uppercase">
                                     <History className="w-4 h-4 mr-2 text-orange-500" />
                                     {t("management.diagnosis.previous_visits", "Previous Visits ")}
                                     <span className="ml-1">({previousDiagnosisData.length})</span>
                                 </SquareTabTrigger>
-                            )}
 
+                            )} */}
+                            {previousDiagnosisData.length > 0 && (
+                                <SquareTabTrigger value="history" className="uppercase">
+                                    <History className=" text-orange-500" />
+                                    <span >History</span>
+                                </SquareTabTrigger>
+                            )}
                         </SquareTabList>
 
                         <SquareTabContent value="current" className="p-4 bg-gray-50/50">
@@ -91,6 +99,15 @@ export function DiagnosisView() {
                         </SquareTabContent>
 
                         {previousDiagnosisData.length > 0 && (
+                            <SquareTabContent value="history" className="p-0">
+                                <DiagnosisHistoryTable
+                                    data={previousDiagnosisData}
+                                    isLoading={isLoadingPreviousDiagnosis}
+                                />
+                            </SquareTabContent>
+                        )}
+
+                        {/* {previousDiagnosisData.length > 0 && (
                             <SquareTabContent value="previous" className="p-0">
                                 <Observer>
                                     {() => {
@@ -100,14 +117,25 @@ export function DiagnosisView() {
                                                 id: `api-${item.visitDiagnosisId}`,
                                                 diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                                                 icd: item.icdCode || "",
-                                                status: item.diagnosisInitialStatus || "CLINICAL",
+                                                status: item.initialOrigin || item.diagnosisInitialStatus || "CLINICAL",
                                                 plan: item.diagnosisTreatment || "",
                                                 notes: item.notes || "",
-                                                action: " Active",
+                                                action: item.status || " Active",
                                                 visitNumber: item.visitId
                                             };
 
-                                            const followUpRows = (item.followUps || []).map((fu) => ({
+                                            const followUpsFromDetails = (item.followUpChildDetails || []).map((fu: any) => ({
+                                                id: `fu-${fu.diagnosisFollowupId || fu.visitDiagnosisId}`,
+                                                diagnosis: fu.diagnosisName || item.diagnosisName || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: fu.origin || "CLINICAL",
+                                                plan: fu.treatment || "",
+                                                notes: fu.notes || "",
+                                                action: fu.diagnosisStatus || " Active",
+                                                visitNumber: fu.finalVisitId
+                                            }));
+
+                                            const followUpsFromLegacy = (item.followUps || []).map((fu) => ({
                                                 id: `fu-${fu.diagnosisFollowupId}`,
                                                 diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                                                 icd: item.icdCode || "",
@@ -118,7 +146,7 @@ export function DiagnosisView() {
                                                 visitNumber: fu.visitId
                                             }));
 
-                                            return [rootRow, ...followUpRows];
+                                            return [rootRow, ...followUpsFromDetails, ...followUpsFromLegacy];
                                         });
 
                                         // Transform Last Visit data for Last Visit (Right side)
@@ -144,7 +172,7 @@ export function DiagnosisView() {
                                     }}
                                 </Observer>
                             </SquareTabContent>
-                        )}
+                        )} */}
                     </SquareTab>
                 </FormSectionContent>
             </FormCardSection>
