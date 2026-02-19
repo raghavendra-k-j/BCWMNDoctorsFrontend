@@ -168,5 +168,12 @@
     "medicalHistory": "Medical History",
     "ancVisits": "ANC/PNC Visits",
     "medicalRecord": "Medical Record"
+  },
+  "photoUpload": {
+    "placeholder": "Drag and drop or <1>browse</1>",
+    "supportedFormats": "Supports {{extensions}}",
+    "maxSize": "up to {{size}}",
+    "change": "Change",
+    "remove": "Remove"
   }
 }

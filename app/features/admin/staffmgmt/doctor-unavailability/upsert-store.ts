@@ -77,10 +77,10 @@ export class UpsertDoctorUnavailabilityStore {
         this.reason.validator = (value) => validateReason(value);
 
         this.form.register("startDate", this.startDate);
-        this.startDate.validator = (value) => validateStartDate(value, this.endDate.value);
+        this.startDate.validator = (value) => validateStartDate(value, this.endDate.value, this.unavailability?.startDate);
 
         this.form.register("endDate", this.endDate);
-        this.endDate.validator = (value) => validateEndDate(value, this.startDate.value);
+        this.endDate.validator = (value) => validateEndDate(value, this.startDate.value, this.unavailability?.endDate);
 
         this.form.register("description", this.description);
         this.description.validator = (value) => validateNotes(value);
@@ -89,7 +89,14 @@ export class UpsertDoctorUnavailabilityStore {
         this.form.register("startTime", this.startTime, {
             isActive: () => !this.isFullDate
         });
-        this.startTime.validator = (value) => validateStartTime(value, this.endTime.value, this.isSameLocalDay, this.startDate.value);
+        this.startTime.validator = (value) => validateStartTime(
+            value,
+            this.endTime.value,
+            this.isSameLocalDay,
+            this.startDate.value,
+            this.unavailability?.startDate,
+            this.unavailability?.startTime
+        );
 
         this.form.register("endTime", this.endTime, {
             isActive: () => !this.isFullDate
@@ -122,7 +129,17 @@ export class UpsertDoctorUnavailabilityStore {
 
         reaction(
             () => this.endDate.value,
-            () => {
+            (value) => {
+                if (value) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const endDateOnly = new Date(value);
+                    endDateOnly.setHours(0, 0, 0, 0);
+
+                    if (endDateOnly < today) {
+                        toast.error("Past date is now allowed please enter the future date.");
+                    }
+                }
                 if (this.startDate.error) this.startDate.validate();
             }
         );
