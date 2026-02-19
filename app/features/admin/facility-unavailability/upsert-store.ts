@@ -182,7 +182,7 @@ export class UpsertFacilityUnavailabilityStore {
                     endDateOnly.setHours(0, 0, 0, 0);
 
                     if (endDateOnly < today) {
-                        errorToast(this.t("facilityHolidayListPage.edit.notAllowedPast"));
+                        errorToast("Past date is now allowed please enter the future date.");
                     }
                 }
                 if (this.fromDate.error) this.fromDate.validate();

@@ -131,6 +131,20 @@ export class DoctorUnavailabilityStore {
     }
 
     onClickEdit(batchId: number) {
+        if (this.unavailabilityListState.isLoaded) {
+            const item = this.res.items.find(i => i.batchId === batchId);
+            if (item) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const endDateOnly = new Date(item.endDate);
+                endDateOnly.setHours(0, 0, 0, 0);
+
+                if (endDateOnly < today) {
+                    toast.error("Holiday has already ended and cannot be edited.");
+                    return;
+                }
+            }
+        }
         this.openUpsertDrawer(batchId);
     }
 
