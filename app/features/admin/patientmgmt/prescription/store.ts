@@ -70,9 +70,23 @@ export class PrescriptionDataStore {
 
     setEditModalOpen(prescription: PrescriptionEditable | null) {
         runInAction(() => {
-            this.editingPrescription = prescription;
+            // Create a deep copy to avoid mutating the item in editableList during editing
+            this.editingPrescription = prescription ? this.clonePrescription(prescription) : null;
             this.isUpsertModalOpen = true;
         });
+    }
+
+    private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
+        const clone = new PrescriptionEditable();
+        clone.prescriptionId = p.prescriptionId;
+        clone.medicineName = p.medicineName;
+        clone.dose = p.dose;
+        clone.frequency = p.frequency;
+        clone.duration = p.duration;
+        clone.durationUnit = p.durationUnit;
+        clone.intakeTime = p.intakeTime;
+        clone.instructions = p.instructions;
+        return clone;
     }
 
     openAddModal() {

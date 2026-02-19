@@ -12,7 +12,11 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
-import type { MeetingParticipant } from "@/domain/appt/models/appt-meeting-details";
+
+//#region Constants
+/** Polling interval for refreshing appointment details (in milliseconds) */
+const APPT_DETAILS_POLLING_INTERVAL = 5000;
+//#endregion
 
 //#region Context and Hooks
 export const ApptDetailsContext = createContext<ApptDetailsStore | null>(null);
@@ -38,6 +42,8 @@ export class ApptDetailsStore {
     // States
     initDataState: DataState<void> = DataState.init();
     private _apptDetails: ApptDetails | null = null;
+    private _pollingTimer: ReturnType<typeof setInterval> | null = null;
+    private _lastDataHash: string | null = null;
     private _computedApptStatus: ApptComputedStatus | null = null;
     private _computedPaymentStatus: ApptComputedPaymentStatus | null = null;
     private _computedPaymentStatusCategory: ApptComputedPaymentStatusCategory | null = null;
@@ -73,10 +79,11 @@ export class ApptDetailsStore {
         if (this.initDataState.isInit) {
             this.loadAppointmentDetails();
         }
+        this.startPolling();
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopPolling();
     }
     //#endregion
 
@@ -97,9 +104,6 @@ export class ApptDetailsStore {
         runInAction(() => {
             this.isCancellationDetailsDialogOpen = isOpen;
         });
-        if (isOpen) {
-            console.log("Open Cancellation Details Dialog");
-        }
     }
 
     onAppointmentCancelled() {
@@ -151,7 +155,7 @@ export class ApptDetailsStore {
         return this._computedPaymentStatusCategory!;
     }
 
-    updateAppointmentDetails(details: ApptDetails) {
+    updateAppointmentDetails() {
         this.loadAppointmentDetails();
     }
     //#endregion
@@ -162,30 +166,8 @@ export class ApptDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            const details = (await getApptDetails(this.apptId)).getOrThrow();
-            const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
-            let computedApptPaymentStatus: ApptComputedPaymentStatus;
-            let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
-            if (details.isFreeAppointment) {
-                computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
-                computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
-            }
-            else {
-                const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
-                computedApptPaymentStatus = computeApptComputedPaymentStatus({
-                    isReceived: paymentInfo.isPaymentReceived,
-                    isApproved: paymentInfo.isPaymentApproved,
-                    isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
-                    isHoldExpired: details.slotInfo.isHoldExpired,
-                    apptStatus: details.status
-                });
-                computedApptPaymentStatusCategory = getPaymentStatusCategory(computedApptPaymentStatus);
-            }
+            await this.fetchAndUpdateAppointmentDetails(/* shouldUpdateDataState */ false);
             runInAction(() => {
-                this._apptDetails = details;
-                this._computedApptStatus = computedStatus;
-                this._computedPaymentStatus = computedApptPaymentStatus;
-                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
                 this.initDataState = DataState.data(undefined);
             });
         }
@@ -195,6 +177,87 @@ export class ApptDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.error(appError);
             });
+        }
+    }
+
+    /** Generates a SHA-256 hash from an object using Web Crypto API */
+    private async generateObjectHash(obj: unknown): Promise<string> {
+        const jsonString = JSON.stringify(obj, Object.keys(obj as Record<string, unknown>).sort());
+        const encoder = new TextEncoder();
+        const data = encoder.encode(jsonString);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    private async fetchAndUpdateAppointmentDetails(shouldUpdateDataState: boolean) {
+        const details = (await getApptDetails(this.apptId)).getOrThrow();
+        const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+        let computedApptPaymentStatus: ApptComputedPaymentStatus;
+        let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
+        if (details.isFreeAppointment) {
+            computedApptPaymentStatus = ApptComputedPaymentStatus.FREE;
+            computedApptPaymentStatusCategory = ApptComputedPaymentStatusCategory.FREE;
+        }
+        else {
+            const paymentInfo: ApptPaymentInfo = details.paymentInfo!;
+            computedApptPaymentStatus = computeApptComputedPaymentStatus({
+                isReceived: paymentInfo.isPaymentReceived,
+                isApproved: paymentInfo.isPaymentApproved,
+                isReceivedPostCancel: paymentInfo.isPaymentReceivedPostCancel,
+                isHoldExpired: details.slotInfo.isHoldExpired,
+                apptStatus: details.status
+            });
+            computedApptPaymentStatusCategory = getPaymentStatusCategory(computedApptPaymentStatus);
+        }
+
+        const newDataHash = await this.generateObjectHash({
+            details,
+            computedStatus,
+            computedApptPaymentStatus,
+            computedApptPaymentStatusCategory
+        });
+
+        if (this._lastDataHash !== newDataHash) {
+            this._lastDataHash = newDataHash;
+            if (shouldUpdateDataState) {
+                runInAction(() => {
+                    this.initDataState = DataState.loading();
+                });
+            }
+            runInAction(() => {
+                this._apptDetails = details;
+                this._computedApptStatus = computedStatus;
+                this._computedPaymentStatus = computedApptPaymentStatus;
+                this._computedPaymentStatusCategory = computedApptPaymentStatusCategory;
+                if (shouldUpdateDataState) {
+                    this.initDataState = DataState.data(undefined);
+                }
+            });
+        }
+    }
+    //#endregion
+
+    //#region Polling
+    private startPolling() {
+        this._pollingTimer = setInterval(() => {
+            this.refreshAppointmentDetailsSilently();
+        }, APPT_DETAILS_POLLING_INTERVAL);
+    }
+
+    private stopPolling() {
+        if (this._pollingTimer) {
+            clearInterval(this._pollingTimer);
+            this._pollingTimer = null;
+        }
+    }
+
+    private async refreshAppointmentDetailsSilently() {
+        try {
+            await this.fetchAndUpdateAppointmentDetails(/* shouldUpdateDataState */ true);
+        }
+        catch (error) {
+            console.error("Error refreshing appointment details:", error);
         }
     }
     //#endregion

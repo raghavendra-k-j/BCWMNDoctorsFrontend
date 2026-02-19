@@ -51,8 +51,8 @@ export default function PatientSelfRegistrationPage() {
                 </AdminTitleGroup>
                 <div className="flex gap-2">
                     <RecordButton
-                        prompt={() => store.getPrompt()}
-                        onResult={(result) => store.handleVoiceResult(result)}
+                        prompt={() => store.getTranscriptionPrompt()}
+                        onResult={(result) => store.handleTranscriptionResult(result)}
                     />
                 </div>
             </AdminPageHeaderBar>

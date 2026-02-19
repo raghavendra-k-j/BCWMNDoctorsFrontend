@@ -17,7 +17,7 @@ import { GlobalNavigationBlocker } from './globalNavigationblocker'
 
 // Restructured Imports
 import { useVisitApptStore } from '../../../components/visit-appt/store'
-import { useMedicalHistoryDataStore } from '../../../medical-history/data-provider'
+import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
 import {
   generateFormFillingPrompt,
@@ -98,7 +98,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     if (patientId) {
       store.currentPatientId = patientId;
       store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId);
+      store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
     }
   }, [editData, visitId, store, patientId])
 
@@ -160,13 +160,19 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
               }
               isLoading={store.submitState.isLoading}
               headerActions={
-                <RecordButton
-                  prompt={() => generateFormFillingPrompt(
-                    store.activeDiagnoses.map((d: any) => d.diagnosis),
-                    store.branchOptions.map((b: any) => b.name || b.branchName)
-                  )}
-                  onResult={handleTranscription}
-                />
+                <Observer>
+                  {() =>
+                    !store.medicalHistoryStore.isMounted ? (
+                      <RecordButton
+                        prompt={() => generateFormFillingPrompt(
+                          store.activeDiagnoses.map((d) => d.diagnosis),
+                          store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
+                        )}
+                        onResult={handleTranscription}
+                      />
+                    ) : null
+                  }
+                </Observer>
               }
               hopiContent={
                 <>

@@ -4,18 +4,21 @@ import type { PatientMedicalHistory } from "@/domain/medical-history/models/pati
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
-
     readonly patientMedicalHistoryId: string | null;
     readonly medicalHistoryMasterId: string;
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
     readonly options: string[];
+    readonly displayDefault: boolean;
+    readonly displayOrder: number;
     selectedOptions: string[];
     since: string;
     isRisk: Bool3;
     notes: string;
     planOfManagement: string;
     readonly isNoDataItem: boolean;
+    isVisible: boolean;
+    manuallyAdded: boolean;
 
     constructor({
         patientMedicalHistoryId,
@@ -23,36 +26,48 @@ export class MedicalHistoryEditable {
         name,
         inputType,
         options,
+        displayDefault,
+        displayOrder,
         selectedOptions,
         since,
         isRisk,
         notes,
         planOfManagement,
-        isNoDataItem
+        isNoDataItem,
+        isVisible,
+        manuallyAdded,
     }: {
         patientMedicalHistoryId: string | null;
         medicalHistoryMasterId: string;
         name: string;
         inputType: MedicalHistoryInputType;
         options: string[];
+        displayDefault: boolean;
+        displayOrder: number;
         selectedOptions: string[];
         since: string;
         isRisk: boolean;
         notes: string;
         planOfManagement: string;
         isNoDataItem: boolean;
+        isVisible: boolean;
+        manuallyAdded: boolean;
     }) {
         this.patientMedicalHistoryId = patientMedicalHistoryId;
         this.medicalHistoryMasterId = medicalHistoryMasterId;
         this.name = name;
         this.inputType = inputType;
         this.options = options;
+        this.displayDefault = displayDefault;
+        this.displayOrder = displayOrder;
         this.selectedOptions = selectedOptions;
         this.since = since;
         this.isRisk = Bool3.fromBoolean(isRisk);
         this.notes = notes;
         this.planOfManagement = planOfManagement;
         this.isNoDataItem = isNoDataItem;
+        this.isVisible = isVisible;
+        this.manuallyAdded = manuallyAdded;
         makeObservable(this, {
             name: observable.ref,
             selectedOptions: observable.shallow,
@@ -60,6 +75,8 @@ export class MedicalHistoryEditable {
             isRisk: observable.ref,
             notes: observable.ref,
             planOfManagement: observable.ref,
+            isVisible: observable.ref,
+            manuallyAdded: observable.ref,
             isSelected: computed,
         });
     }
@@ -69,7 +86,11 @@ export class MedicalHistoryEditable {
             return false;
         }
         if (this.selectedOptions.length === 1) {
-            return this.selectedOptions[0].toLowerCase() !== "no";
+            const value = this.selectedOptions[0];
+            if (!value || value.trim() === "") {
+                return false;
+            }
+            return value.toLowerCase() !== "no";
         }
         return true;
     }
@@ -92,18 +113,36 @@ export class MedicalHistoryEditable {
             planOfManagement = patient.meddPlanOfManagement ?? "";
         }
         const isNoDataItem = master.name === category.noDataName;
+        // Visible by default if: displayDefault is true, OR the item has prior patient data, OR it's the noDataItem
+        const isVisible = master.displayDefault || patient != null || isNoDataItem;
         return new MedicalHistoryEditable({
             patientMedicalHistoryId: patient?.medicalHistoryDataId ?? null,
             medicalHistoryMasterId: master.medicalHistoryMasterId,
             name: master.name,
             inputType: master.inputType,
             options: master.options,
+            displayDefault: master.displayDefault,
+            displayOrder: master.displayOrder,
             selectedOptions: selectedOptions,
             since: since,
             isRisk: isRisk,
             notes: notes,
             planOfManagement: planOfManagement,
-            isNoDataItem: isNoDataItem
+            isNoDataItem: isNoDataItem,
+            isVisible: isVisible,
+            manuallyAdded: false,
+        });
+    }
+
+    setVisible(value: boolean): void {
+        runInAction(() => {
+            this.isVisible = value;
+        });
+    }
+
+    setManuallyAdded(value: boolean): void {
+        runInAction(() => {
+            this.manuallyAdded = value;
         });
     }
 
@@ -130,7 +169,12 @@ export class MedicalHistoryEditable {
         runInAction(() => {
             if (this.inputType === "Multi Select") {
                 this.selectedOptions = Array.isArray(value) ? value : [value];
-            } else {
+            }
+            else if (this.inputType === "Free Text") {
+                const textValue = Array.isArray(value) ? (value[0] || "") : value;
+                this.selectedOptions = [textValue];
+            }
+            else {
                 this.selectedOptions = Array.isArray(value) ? (value.length > 0 ? [value[0]] : []) : [value];
             }
         });
@@ -152,6 +196,7 @@ export function prepareEditableData(masterData: MedicalHistoryMaster[], patientD
         const editableData = MedicalHistoryEditable.fromMasterAndPatient(master, patientItem, category);
         editableDataArray.push(editableData);
     }
+    editableDataArray.sort((a, b) => a.displayOrder - b.displayOrder);
     return editableDataArray;
 }
 

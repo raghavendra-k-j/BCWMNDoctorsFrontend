@@ -4,12 +4,16 @@ import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import type { GynacDiagnosisStore, DiagnosisRow } from "../store/gynac-diagnosis-store";
-export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
+import { Maximize2 } from "lucide-react";
 
+
+
+export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
     {
         id: "edit_origin",
         header: " Origin",
-        width: "15%",
+        width: "180px",
         minWidth: 160,
         headerClassName: "border-l-2 border-slate-300 pl-4",
         cellClassName: "border-l-2 border-slate-300 pl-4",
@@ -49,8 +53,8 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
     {
         id: "action",
         header: "Status",
-        width: "15%",
-        minWidth: 130,
+        width: "160px",
+        minWidth: 140,
         cellRender: (row) => (
             <Observer>{() => (
                 <Select
@@ -73,8 +77,8 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
     {
         id: "edit_plan",
         header: " Treatment / Plan",
-        width: "15%",
-        minWidth: 140,
+        width: "180px",
+        minWidth: 160,
         cellRender: (row) => (
             <Observer>{() => {
                 const planOptions = ["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"];
@@ -105,18 +109,19 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
     {
         id: "edit_notes",
         header: " Advice",
-        width: "20%",
-        minWidth: 200,
+        width: "280px",
+        minWidth: 220,
         cellRender: (row) => (
             <Observer>{() => (
-                <div className="relative flex items-center gap-1">
+                <div className="relative flex items-center gap-1 w-full">
                     <Textarea
                         rows={1}
                         placeholder="Add Advice..."
                         value={row.newNotes || ""}
                         onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
-                        className="min-h-[36px] text-xs py-1 pr-8"
+                        className="min-h-[36px] text-xs py-1 pr-8 w-full"
                     />
+
                 </div>
             )}</Observer>
         )

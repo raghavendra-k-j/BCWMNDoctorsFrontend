@@ -15,6 +15,7 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
+import { formatFullName } from "@/core/utils/name";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -27,11 +28,12 @@ export function StaffTableView() {
                 id: "name",
                 headerRenderFn: () => t('listTable.name', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => {
-                    const fullName = `${user.firstName} ${user.lastName || ''}`.trim();
+                    const fullName = formatFullName(user.firstName, user.lastName, user.salutation);
                     return (
                         <AdminUserTableCell
                             id={user.staffId}
                             name={fullName}
+                            profileAvatarName={user.firstName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
                             secondaryText={formatStaffUsername(user.username)}
                             onClick={() => store.navigateToStaffDetails(user.staffId)}

@@ -1,6 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -122,9 +121,9 @@ export class MeetingZoneStore {
         // Remove Event Listeners
         navigator.mediaDevices.removeEventListener('devicechange', this.deviceStore.syncDevices);
         this.speakerTestStore.stop();
-        
+
         // Stop heartbeat
-        this.heartbeatStore.reset();
+        this.heartbeatStore.unmount();
     }
     //#endregion
 
@@ -305,7 +304,6 @@ export class MeetingZoneStore {
             this.callRoomParams = callRoomParams;
             this.callPhase = CallPhase.CALL_ROOM;
         });
-        this.heartbeatStore.updateLocation(PresenceLocation.IN_CALL);
     }
 
     enterPostCall(reason: PostCallReason = PostCallReason.ENDED_BY_USER, errorCode?: number): void {

@@ -5,12 +5,14 @@ import { RecordButton } from "@/features/transcribe";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
+import { useRef } from "react";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
 import { Checkbox, Select, TextArea, TextInput } from "./components";
 import { SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedicalHistoryStore } from "./store";
 import { MhTable, MhTbody, MhTd, MhTh, MhThead, MhTr } from "./table";
+import { TableFooter } from "./table-footer";
 
 export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMedicalHistoryStore; tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
     return (
@@ -77,7 +79,7 @@ function NoDataToggle() {
                     </button>
                     <button
                         type="button"
-                        className={`px-3 py-1 text-sm font-semibold border-t border-b border-r cursor-pointer transition-colors ${store.noDataAnswer === "No"
+                        className={`px-3 py-1 text-sm font-semibold border-t border-b border-r cursor-pointer transition-colors ${store.noDataAnswer !== "Yes"
                             ? "bg-red-600 text-white border-red-600"
                             : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
                             } rounded-r-md`}
@@ -96,7 +98,7 @@ function QuestionRow() {
     return (
         <Observer>
             {() => (
-                <div className="min-h-[44px] bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
+                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
                     <div className="flex flex-row items-center gap-3">
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
@@ -110,51 +112,77 @@ function QuestionRow() {
 
 function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
     const store = useSharedMedicalHistoryStore();
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+
+
     return (
-        <div className="flex flex-col flex-1 h-full overflow-y-auto">
+        <div className="flex flex-col flex-1 h-full">
             <Observer>
-                {() => (
-                    <MedHistoryTitleBar
-                        icon={tabConfig.icon}
-                        iconFg={tabConfig.iconFg}
-                        label={tabConfig.label}
-                        rightContent={
-                            store.showTable ? (
-                                <RecordButton
-                                    key={store.category.internalValue}
-                                    prompt={() => store.getTranscriptionPrompt()}
-                                    onResult={(e) => store.handleTranscriptionResult(e)}
-                                />
-                            ) : null
-                        }
-                    />
-                )}
+                {() => {
+                    const selectedCount = store.visibleEditableData.filter(item => item.selectedOptions.length > 0).length;
+                    const badgeText = selectedCount > 0 ? `${selectedCount}` : undefined;
+                    return (
+                        <MedHistoryTitleBar
+                            icon={tabConfig.icon}
+                            iconFg={tabConfig.iconFg}
+                            label={tabConfig.label}
+                            badge={badgeText}
+                            badgeBg={tabConfig.badgeBg}
+                            badgeFg={tabConfig.badgeFg}
+                            rightContent={
+                                store.showTable ? (
+                                    <RecordButton
+                                        key={store.category.internalValue}
+                                        prompt={() => store.getTranscriptionPrompt()}
+                                        onResult={(e) => store.handleTranscriptionResult(e)}
+                                    />
+                                ) : null
+                            }
+                        />
+                    );
+                }}
             </Observer>
             <QuestionRow />
             <Observer>
-                {() => store.showTable ? <Table /> : null}
+                {() => store.showTable ? (
+                    <div ref={scrollContainerRef} className="flex flex-col flex-1 overflow-y-auto">
+                        <Table scrollContainerRef={scrollContainerRef} />
+                    </div>
+                ) : null}
             </Observer>
         </div>
     );
 }
 
-function Table() {
+function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTMLDivElement | null> }) {
     const store = useSharedMedicalHistoryStore();
+
+    const handleItemAdded = () => {
+        // Scroll to bottom of the table container when a new item is added
+        if (scrollContainerRef.current) {
+            setTimeout(() => {
+                scrollContainerRef.current?.scrollTo({
+                    top: scrollContainerRef.current.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 150);
+        }
+    };
+
     return (
         <MhTable>
             <TableHeader />
             <Observer>
                 {() => (<MhTbody>
-                    {store.editableData.map((item) => {
-                        if (item.isNoDataItem) {
-                            return null;
-                        }
+                    {store.visibleEditableData.map((item) => {
                         return (
                             <TableRow key={item.medicalHistoryMasterId} item={item} />
                         );
                     })}
                 </MhTbody>)}
             </Observer>
+            <TableFooter store={store} onItemAdded={handleItemAdded} />
         </MhTable>
     );
 }
@@ -167,7 +195,7 @@ function TableHeader() {
             {() => (
                 <MhThead>
                     <MhTr className="bg-gray-100">
-                        <MhTh>{store.columnConfig.nameColumnLabel}</MhTh>
+                        <MhTh style={{ minWidth: "200px", maxWidth: "240px" }}>{store.columnConfig.nameColumnLabel}</MhTh>
                         <MhTh>{store.columnConfig.optionsLabel || "Options"}</MhTh>
                         {store.columnConfig.showSinceColumn && <MhTh>{store.columnConfig.sinceLabel || "Since"}</MhTh>}
                         {store.columnConfig.showNotesColumn && <MhTh>Notes</MhTh>}
@@ -186,19 +214,28 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
         <Observer>
             {() => (
                 <MhTr key={item.medicalHistoryMasterId} className={item.isSelected ? "bg-yellow-50/80" : ""}>
-                    <MhTd>
+                    <MhTd style={{ minWidth: "200px", maxWidth: "240px" }} className="text-sm-m font-medium">
                         {item.name}
                     </MhTd>
                     <MhTd>
                         <Observer>
                             {() => {
+                                if (item.inputType === "Free Text") {
+                                    return (
+                                        <TextInput
+                                            value={item.selectedOptions[0] ?? ""}
+                                            onChange={(value) => item.setSelectedOptions(value)}
+                                            placeholder="Enter text"
+                                        />
+                                    );
+                                }
                                 const isMultiSelect = item.inputType === "Multi Select";
                                 return (
                                     <Select
                                         options={item.options}
                                         value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
                                         onChange={(value) => item.setSelectedOptions(value)}
-                                        placeholder={isMultiSelect ? "Select options" : "Select option"}
+                                        placeholder="Select"
                                         multiple={isMultiSelect}
                                     />
                                 );

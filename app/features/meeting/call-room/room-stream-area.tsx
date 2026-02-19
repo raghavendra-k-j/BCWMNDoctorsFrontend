@@ -21,7 +21,7 @@ function StreamContent({ callRoomStore, isPanelOpen }: {
             {() => {
                 const spotlightStore = callRoomStore.spotlightStore;
                 const shouldShowSpotlight = spotlightStore.shouldShowSpotlight;
-                const participants = callRoomStore.visibleParticipants;
+                const participants = callRoomStore.participantStore.visibleParticipants;
                 return (
                     <div
                         className={cn(

@@ -41,6 +41,8 @@ export abstract class CurrentUser {
 
     abstract get fullName(): string;
 
+    abstract get fullNameWithSalutation(): string;
+
     abstract get identifier(): string;
 
     abstract get profileUrl(): string | null;

@@ -61,7 +61,7 @@ export class PreCallStore {
     get canJoinMeeting(): boolean {
         return this.meetingZone.heartbeatStore.isLiveNow;
     }
-    
+
     get heartbeatStore() {
         return this.meetingZone.heartbeatStore;
     }
@@ -72,8 +72,8 @@ export class PreCallStore {
 
         this.networkQualityStore.mount();
         this.deviceSetupStore.mount();
-        this.meetingZone.heartbeatStore.start(PresenceLocation.IN_LOBBY);
-        
+        this.meetingZone.heartbeatStore.startHeartbeat({ location: PresenceLocation.IN_LOBBY, sessionToken: null });
+
         this.disposers.push(
             reaction(
                 () => this.meetingZone.heartbeatStore.isLiveNow,
@@ -86,7 +86,7 @@ export class PreCallStore {
                 }
             )
         );
-        
+
         if (this.meetingStore.autoJoin) {
             runInAction(() => {
                 this.currentPhase = PreCallPhase.DEVICE_SETUP;
@@ -143,18 +143,15 @@ export class PreCallStore {
             this.openJoinIssuesModal();
             return;
         }
-
         try {
             runInAction(() => {
                 this.joinState = DataState.loading();
             });
-
             const meetingToken = (await joinMeeting(
                 this.meetingStore.meetingLink,
                 this.meetingStore.participantId,
                 this.meetingStore.password
             )).getOrThrow();
-
             runInAction(() => {
                 this.joinState = DataState.data(undefined);
                 this.meetingZone.enterCallRoom({

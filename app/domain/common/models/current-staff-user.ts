@@ -4,6 +4,7 @@ import { CurrentUser, type CurrentUserProps } from "./current-user";
 import { PasswordChangeRequirement } from "./password-change-requirement";
 import { StaffSessionRole, StaffSessionRoleJsonSchema } from "./staff-session-role";
 import { UserType } from "./user-type";
+import { formatFullName } from "@/core/utils/name";
 
 // Zod schema for CurrentStaffUser JSON
 export const CurrentStaffUserJsonSchema = z.object({
@@ -85,7 +86,11 @@ export class CurrentStaffUser extends CurrentUser {
     }
 
     get fullName(): string {
-        return `${this.firstName}${this.lastName ? ` ${this.lastName}` : ""}`;
+        return formatFullName(this.firstName, this.lastName);
+    }
+
+    get fullNameWithSalutation(): string {
+        return formatFullName(this.firstName, this.lastName, this.salutation);
     }
 
     get identifier(): string {

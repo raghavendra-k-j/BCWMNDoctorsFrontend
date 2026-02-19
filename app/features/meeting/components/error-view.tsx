@@ -24,7 +24,7 @@ export function MeetingErrorView({ message, description, actions }: MeetingError
                     <AlertCircle className="size-10 text-(--meeting-text-error)" />
                 </EmptyMedia>
                 {message && <EmptyTitle className="font-semibold text-2xl">{message}</EmptyTitle>}
-                {description && <EmptyDescription className="text-base">{description}</EmptyDescription>}
+                {description && <EmptyDescription className="text-(--meeting-text-secondary) text-lg">{description}</EmptyDescription>}
             </EmptyHeader>
             <EmptyContent>
                 {actions}

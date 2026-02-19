@@ -5,9 +5,9 @@ import type { MeetingParticipant } from "../../core/modals";
 import { VideoQualityLevel } from "../../core/modals";
 import type { CallRoomStore } from "../store";
 import { ParticipantBadge } from "./participant-badge";
-import { PinButton } from "./pin-button";
 import { ParticipantPlaceholder } from "./participant-tile";
 import { ParticipantVideo } from "./participant-video";
+import { PinButton } from "./pin-button";
 import { SpotlightContainer, SpotlightTopRightAction } from "./spotlight-container";
 
 /**
@@ -20,13 +20,13 @@ export function PinnedUserSpotlight({ callRoomStore, participant }: {
 }) {
     const { t } = useTranslation([meetingNamespace]);
     const spotlightStore = callRoomStore.spotlightStore;
-    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
-    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
+    const isCurrentUser = participant.id === callRoomStore.participantStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.meetingStore.getProfilePictureUrl(participant.userIdentity);
 
     return (
         <Observer>
             {() => {
-                const isActiveSpeaker = callRoomStore.isActiveSpeaker(participant.id);
+                const isActiveSpeaker = callRoomStore.participantStore.isActiveSpeaker(participant.id);
 
                 return (
                     <SpotlightContainer

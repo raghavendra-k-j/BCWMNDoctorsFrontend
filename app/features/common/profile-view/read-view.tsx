@@ -2,7 +2,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import { calculateAge } from "@/domain/common/utils/calender-util";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 import { patientManagementNamespace } from "@/i18n/namespaces";
@@ -16,7 +16,7 @@ export function PatientProfileReadView() {
     const store = usePatientDetailsStore();
     const patientDetails = store.patientDetails;
     return (
-        <AdminScrollableContainer key={store.initDataState.instanceId} className="p-6">
+        <AdminContainer scrollable key={store.initDataState.instanceId} className="p-6">
             <FormCard className="divide-y divide-default">
                 <BasicInformationView />
                 <AddressInformationView />
@@ -24,7 +24,7 @@ export function PatientProfileReadView() {
                 <MedicalInformationView />
                 <EmergencyContactView />
             </FormCard>
-        </AdminScrollableContainer>
+        </AdminContainer>
     );
 }
 

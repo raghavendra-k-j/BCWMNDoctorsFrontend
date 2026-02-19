@@ -50,9 +50,9 @@ export function CallRoomFooter({ className }: { className?: string }) {
                 {() => (
                     <FooterControl>
                         <MicToggleButton
-                            actionState={callRoomStore.micToggleState}
-                            isOn={callRoomStore.micState === MediaDeviceState.ON}
-                            onClick={() => callRoomStore.toggleMic()}
+                            actionState={callRoomStore.mediaStore.micToggleState}
+                            isOn={callRoomStore.mediaStore.micState === MediaDeviceState.ON}
+                            onClick={() => callRoomStore.mediaStore.toggleMic()}
                             permissionState={callRoomStore.meetingZone.microphonePermissionState}
                             t={t}
                         />
@@ -64,9 +64,9 @@ export function CallRoomFooter({ className }: { className?: string }) {
                 {() => (
                     <FooterControl>
                         <VideoToggleButton
-                            actionState={callRoomStore.videoToggleState}
-                            isOn={callRoomStore.videoState === MediaDeviceState.ON}
-                            onClick={() => callRoomStore.toggleVideo()}
+                            actionState={callRoomStore.mediaStore.videoToggleState}
+                            isOn={callRoomStore.mediaStore.videoState === MediaDeviceState.ON}
+                            onClick={() => callRoomStore.mediaStore.toggleVideo()}
                             permissionState={callRoomStore.meetingZone.cameraPermissionState}
                             t={t}
                         />

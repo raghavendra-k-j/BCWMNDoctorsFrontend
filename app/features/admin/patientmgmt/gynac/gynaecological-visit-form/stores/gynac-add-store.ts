@@ -10,7 +10,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
-import type { MedicalHistoryDataStore } from "../../../medical-history/data-provider";
+import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
@@ -58,6 +58,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  completeAppt: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -87,9 +88,11 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      completeAppt: observable,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
+      setCompleteAppt: action,
     });
 
     this.setupChangeTracking();
@@ -284,6 +287,12 @@ export class GynacAddStore {
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
 
+  //region completeAppt Management
+  setCompleteAppt(value: boolean) {
+    this.completeAppt = value;
+  }
+  //endregion
+
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {
     return [
@@ -303,7 +312,7 @@ export class GynacAddStore {
       scans: this.scans.value,
       patientId: this.currentPatientId,
       visitId: this.currentVisitId || null,
-      visitType: "Gyane"
+      visitType: "Gynae"
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }

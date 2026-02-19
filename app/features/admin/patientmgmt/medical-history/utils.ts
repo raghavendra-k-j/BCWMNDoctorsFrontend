@@ -3,7 +3,7 @@ import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-
 import { getMedicalHistoryMasterByCategory, getPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
 import { getPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { PrescriptionDataProvider } from "../prescription/store";
-import type { AllMedicalHistoryDataProvider, MedicalHistoryDataProvider } from "./data-provider";
+import type { AllMedicalHistoryDataProvider, MedicalHistoryDataProvider } from "./store";
 
 
 export function buildDataProviders({

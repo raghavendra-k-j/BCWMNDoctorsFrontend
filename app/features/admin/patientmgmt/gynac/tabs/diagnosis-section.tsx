@@ -45,17 +45,12 @@ export function DiagnosisView() {
 
                 if (historyFlowResult.isData()) {
                     setPreviousDiagnosisData(historyFlowResult.data);
-                } else {
-                    console.error("Failed to fetch diagnosis flow:", historyFlowResult.error);
                 }
 
                 if (lastVisitResult.isData()) {
                     setLastVisitData(lastVisitResult.data);
-                } else {
-                    console.error("Failed to fetch last visit diagnosis:", lastVisitResult.error);
                 }
             } catch (error) {
-                console.error("Error fetching diagnosis data", error);
                 toast.error("Failed to load diagnosis data");
             } finally {
                 setIsLoadingPreviousDiagnosis(false);
@@ -94,59 +89,62 @@ export function DiagnosisView() {
                                 <CurrentDiagnosis />
                             </div>
                         </SquareTabContent>
-                        <SquareTabContent value="previous" className="p-0">
-                            <Observer>
-                                {() => {
-                                    // Transform Diagnosis Flow data for Previous History (Left side)
-                                    const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
-                                        const rootRow = {
-                                            id: `api-${item.visitDiagnosisId}`,
+
+                        {previousDiagnosisData.length > 0 && (
+                            <SquareTabContent value="previous" className="p-0">
+                                <Observer>
+                                    {() => {
+                                        // Transform Diagnosis Flow data for Previous History (Left side)
+                                        const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
+                                            const rootRow = {
+                                                id: `api-${item.visitDiagnosisId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: item.diagnosisInitialStatus || "CLINICAL",
+                                                plan: item.diagnosisTreatment || "",
+                                                notes: item.notes || "",
+                                                action: " Active",
+                                                visitNumber: item.visitId
+                                            };
+
+                                            const followUpRows = (item.followUps || []).map((fu) => ({
+                                                id: `fu-${fu.diagnosisFollowupId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: fu.initialOrigin || "CLINICAL",
+                                                plan: fu.treatment || "",
+                                                notes: fu.notes || "",
+                                                action: fu.diagnosisStatus || " Active",
+                                                visitNumber: fu.visitId
+                                            }));
+
+                                            return [rootRow, ...followUpRows];
+                                        });
+
+                                        // Transform Last Visit data for Last Visit (Right side)
+                                        const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
+                                            id: `api-last-${item.visitDiagnosisId}`,
                                             diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                                             icd: item.icdCode || "",
                                             status: item.diagnosisInitialStatus || "CLINICAL",
                                             plan: item.diagnosisTreatment || "",
                                             notes: item.notes || "",
-                                            action: " Active",
+                                            action: item.diagnosisFinalStatus?.toLowerCase() || "active",
                                             visitNumber: item.visitId
-                                        };
-
-                                        const followUpRows = (item.followUps || []).map((fu) => ({
-                                            id: `fu-${fu.diagnosisFollowupId}`,
-                                            diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                            icd: item.icdCode || "",
-                                            status: fu.initialOrigin || "CLINICAL",
-                                            plan: fu.treatment || "",
-                                            notes: fu.notes || "",
-                                            action: fu.diagnosisStatus || " Active",
-                                            visitNumber: fu.visitId
                                         }));
 
-                                        return [rootRow, ...followUpRows];
-                                    });
-
-                                    // Transform Last Visit data for Last Visit (Right side)
-                                    const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
-                                        id: `api-last-${item.visitDiagnosisId}`,
-                                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                        icd: item.icdCode || "",
-                                        status: item.diagnosisInitialStatus || "CLINICAL",
-                                        plan: item.diagnosisTreatment || "",
-                                        notes: item.notes || "",
-                                        action: item.diagnosisFinalStatus?.toLowerCase() || "active",
-                                        visitNumber: item.visitId
-                                    }));
-
-                                    return (
-                                        //Previous Visits View:-Display data from bakend all time visits diagonsis
-                                        <PreviousVisitsView
-                                            diagnoses={transformedHistoryDiagnoses}
-                                            lastVisitDiagnoses={transformedLastVisitDiagnoses}
-                                            isLoading={isLoadingPreviousDiagnosis}
-                                        />
-                                    );
-                                }}
-                            </Observer>
-                        </SquareTabContent>
+                                        return (
+                                            //Previous Visits View:-Display data from bakend all time visits diagonsis
+                                            <PreviousVisitsView
+                                                diagnoses={transformedHistoryDiagnoses}
+                                                lastVisitDiagnoses={transformedLastVisitDiagnoses}
+                                                isLoading={isLoadingPreviousDiagnosis}
+                                            />
+                                        );
+                                    }}
+                                </Observer>
+                            </SquareTabContent>
+                        )}
                     </SquareTab>
                 </FormSectionContent>
             </FormCardSection>

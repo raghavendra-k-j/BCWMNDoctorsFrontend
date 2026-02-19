@@ -69,20 +69,7 @@ const UploadFilePageInner: React.FC = observer(() => {
 
         if (apptRes.isData()) {
           const details = apptRes.getData();
-          // Map ApptDetails to ApptListItem format
-          const appt: any = {
-            apptId: details.apptId,
-            patientId: details.patientInfo.patientId,
-            patientName: details.patientInfo.name,
-            doctorFirstName: details.doctorInfo.firstName,
-            doctorLastName: details.doctorInfo.lastName || "",
-            slotStartsAt: details.slotInfo.startsAt,
-            slotEndsAt: details.slotInfo.endsAt,
-            status: details.status,
-            paymentStatus: details.paymentInfo?.status ?? null,
-            isFreeAppointment: details.isFreeAppointment,
-          };
-          store.setAppointment(appt);
+          store.setAppointment(details);
         }
       } catch {
         // Error handling
@@ -121,7 +108,7 @@ const UploadFilePageInner: React.FC = observer(() => {
               <div className="flex items-center gap-3">
                 <PageTitleItem
                   label="Doctor Name"
-                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
                 />
                 
 
@@ -129,7 +116,7 @@ const UploadFilePageInner: React.FC = observer(() => {
 
                 <PageTitleItem
                   label="Appt Date"
-                  value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                  value={`${formatDate(store.appointment.slotInfo.startsAt)} (${formatTime(store.appointment.slotInfo.startsAt)})`}
                 />
               </div>
             </>
@@ -160,7 +147,7 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Doctor"
-                  value={`${store.appointment.doctorFirstName} ${store.appointment.doctorLastName || ""}`}
+                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />
@@ -169,7 +156,7 @@ const UploadFilePageInner: React.FC = observer(() => {
                   <PageTitleItem
                     className="text-sm"
                     label="Appt Date"
-                    value={`${formatDate(store.appointment.slotStartsAt)} (${formatTime(store.appointment.slotStartsAt)})`}
+                    value={`${formatDate(store.appointment.slotInfo.startsAt)} (${formatTime(store.appointment.slotInfo.startsAt)})`}
                     labelClassName="text-xs"
                     valueClassName="text-xs font-medium"
                   />

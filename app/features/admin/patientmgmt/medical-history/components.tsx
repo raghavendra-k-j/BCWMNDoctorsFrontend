@@ -8,6 +8,8 @@ export interface NavTabItemConfig<T = string> {
     label: string;
     icon: LucideIcon;
     iconFg: string;
+    badgeBg?: string;
+    badgeFg?: string;
 }
 
 export function NavTabItem<T = string>({
@@ -29,7 +31,7 @@ export function NavTabItem<T = string>({
                     : "bg-transparent text-secondary hover:bg-neutral-200"
             )}
         >
-            <tab.icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-white" : tab.iconFg)} />
+            <tab.icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : tab.iconFg)} />
             <span>{tab.label}</span>
         </button>
     );
@@ -41,18 +43,33 @@ export function MedHistoryTitleBar({
     icon: Icon,
     iconFg,
     label,
+    badge,
+    badgeBg,
+    badgeFg,
     rightContent,
 }: {
     icon: LucideIcon;
     iconFg: string;
     label: string;
+    badge?: ReactNode;
+    badgeBg?: string;
+    badgeFg?: string;
     rightContent?: ReactNode;
 }) {
     return (
-        <div className="min-h-[48px] bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
+        <div className="min-h-12 bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
             <div className="flex flex-row items-center gap-2">
-                <Icon className={cn("w-5 h-5 flex-shrink-0", iconFg)} />
+                <Icon className={cn("w-5 h-5 shrink-0", iconFg)} />
                 <span className="font-semibold text-base">{label}</span>
+                {badge && (
+                    <span className={cn(
+                        "text-sm font-medium px-2 py-0.5 rounded-full",
+                        badgeFg || iconFg,
+                        badgeBg || "bg-gray-100"
+                    )}>
+                        {badge}
+                    </span>
+                )}
             </div>
             {rightContent && (
                 <div className="flex items-center gap-2">

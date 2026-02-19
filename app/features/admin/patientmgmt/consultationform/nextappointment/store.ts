@@ -23,7 +23,7 @@ export class NextAppointmentStore {
     }
 
     private initFields() {
-        this.followUpType = this.form.field<string>("followUpType", "", {
+        this.followUpType = this.form.field<string>("followUpType", "none", {
             validator: composeRules<string>([])
         });
 
@@ -31,7 +31,7 @@ export class NextAppointmentStore {
             validator: GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
                 getVisitDate: this.getVisitDate,
-                isRequired: () => this.followUpType.value === "date"
+                isRequired: () => this.followUpType.value === "specificDate"
             })
         });
 
@@ -61,12 +61,17 @@ export class NextAppointmentStore {
     }
 
     public updateValidators(mode: "view" | "add" | "edit") {
-        this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
-            validator: GynacValidators.buildFollowUpDateValidator({
+        // Remove validation for followUpDate in edit mode as requested
+        const validator = mode === "edit"
+            ? composeRules<Date | null>([])
+            : GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
                 getVisitDate: this.getVisitDate,
-                isRequired: () => this.followUpType.value === "date"
-            })
+                isRequired: () => this.followUpType.value === "specificDate"
+            });
+
+        this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
+            validator
         });
     }
 
@@ -75,12 +80,12 @@ export class NextAppointmentStore {
         const valueStr = this.followUpValue.value;
         const visitDate = this.getVisitDate();
 
-        if (type === "date") {
+        if (type === "specificDate") {
             // Manual mode, do nothing
             return;
         }
 
-        if (type === "no_followup") {
+        if (type === "none") {
             runInAction(() => {
                 this.followUpDate.set(null);
                 this.followUpValue.set("");
@@ -123,9 +128,11 @@ export class NextAppointmentStore {
     populate(consultation: ConsultationRecord) {
         if (consultation.followUpDate) {
             try {
-                this.followUpDate.set(new Date(consultation.followUpDate));
-                // If we have a date, default to "date" mode so it's visible/editable
-                this.followUpType.set("date");
+                // Use dayjs to avoid timezone shifts with date-only strings
+                const date = dayjs(consultation.followUpDate).toDate();
+                this.followUpDate.set(date);
+                // If we have a date, default to "specificDate" mode so it's visible/editable
+                this.followUpType.set("specificDate");
             } catch (e) {
                 this.followUpDate.set(null);
                 this.followUpType.set("");

@@ -87,6 +87,14 @@ export class VisitApptStore {
         return this._noLinkedApptContext;
     }
 
+    /**
+     * Check if the current appointment has an active meeting
+     * Returns true if meetingDetails exists (not null)
+     */
+    get hasActiveMeeting(): boolean {
+        return this._apptDetails?.meetingDetails !== null && this._apptDetails?.meetingDetails !== undefined;
+    }
+
     // Set the appoinment details and update the view state
     // If not unlinkable, then it can not be unlinked from the current visit
     private setApptDetails(apptDetails: ApptDetails, isUnlinkable: boolean) {

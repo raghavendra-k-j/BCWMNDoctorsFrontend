@@ -1,4 +1,3 @@
-import type { JsonObject } from "@/core/types/json";
 import { z } from "zod";
 import { ApptDoctorInfoSchema } from "./appt-doctor-info";
 import { MeetingParticipantSchema } from "./appt-meeting-details";
@@ -37,10 +36,6 @@ export const MeetingDetailsSchema = z.object({
 });
 
 export type MeetingDetails = z.infer<typeof MeetingDetailsSchema>;
-
-export function parseMeetingDetails(json: JsonObject) {
-    return MeetingDetailsSchema.parse(json);
-}
 //#endregion
 
 //#region Meeting Token
@@ -52,10 +47,6 @@ export const MeetingTokenSchema = z.object({
 });
 
 export type MeetingToken = z.infer<typeof MeetingTokenSchema>;
-
-export function parseMeetingToken(json: JsonObject) {
-    return MeetingTokenSchema.parse(json);
-}
 //#endregion
 
 //#region Active Meeting
@@ -66,37 +57,29 @@ export const ActiveMeetingInfoSchema = z.object({
 });
 
 export type ActiveMeetingInfo = z.infer<typeof ActiveMeetingInfoSchema>;
-
-export function parseActiveMeetingInfo(json: JsonObject) {
-    return ActiveMeetingInfoSchema.parse(json);
-}
 //#endregion
 
-//#region Heartbeat / Meeting Status
-export const HeartbeatParticipantSchema = z.object({
+//#region Meeting Status
+export const ParticipantStatusInfoSchema = z.object({
     participantId: z.string(),
     role: z.enum(AttendeeRole).nullable(),
-    presenceLocation: z.enum(PresenceLocation),
+    effectivePresenceLocation: z.enum(PresenceLocation),
     lastActiveAt: z.coerce.date().nullable(),
 });
+export type ParticipantStatusInfo = z.infer<typeof ParticipantStatusInfoSchema>;
 
-export const HeartbeatResponseSchema = z.object({
+export const MeetingStatusResSchema = z.object({
     isStarted: z.boolean(),
     startedAt: z.coerce.date().nullable(),
-    participants: z.array(HeartbeatParticipantSchema),
+    participants: z.array(ParticipantStatusInfoSchema),
     isLiveNow: z.boolean(),
 });
+export type MeetingStatusRes = z.infer<typeof MeetingStatusResSchema>;
 
-export type HeartbeatParticipant = z.infer<typeof HeartbeatParticipantSchema>;
-export type HeartbeatResponse = z.infer<typeof HeartbeatResponseSchema>;
-
-export function parseHeartbeatResponse(json: JsonObject) {
-    return HeartbeatResponseSchema.parse(json);
-}
-
-export interface HeartbeatRequest {
+export type HeartbeatReq = {
     participantId: string;
     password: string;
+    sessionToken: string | null;
     location: PresenceLocation;
 }
 //#endregion

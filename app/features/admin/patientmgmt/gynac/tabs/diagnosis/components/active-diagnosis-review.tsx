@@ -20,7 +20,7 @@ export function ReviewActiveDiagnosis() {
         const fetchActiveDiagnoses = async () => {
             if (!store.currentPatientId) return;
 
-            const result = await GynacService.getActiveDiagnosis(store.currentPatientId);
+            const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
             if (result.isData()) {
                 // Transform API data to table format
                 const transformedData = result.data.map((item: any) => {
@@ -28,6 +28,8 @@ export function ReviewActiveDiagnosis() {
 
                     return {
                         id: `api-${item.visitDiagnosisId}`,
+                        visitDiagnosisId: item.visitDiagnosisId,
+                        diagId: item.diagId || 0,
                         diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                         diagnosisName: item.diagnosisName || item.icdCode || "",
                         icd: item.icdCode || "",
@@ -57,7 +59,7 @@ export function ReviewActiveDiagnosis() {
         };
 
         fetchActiveDiagnoses();
-    }, [store.currentPatientId]);
+    }, [store.currentPatientId, store.currentVisitId]);
 
     const activeColumns: TableWithFormColumn<any>[] = useMemo(() => [
         ...getReadOnlyColumns(),
@@ -84,7 +86,7 @@ export function ReviewActiveDiagnosis() {
                                             <Activity className="w-3.5 h-3.5 text-amber-600" />
                                         </div>
                                         <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
-                                            Review Active Diagnoses
+                                            Review Active Diagnosis
                                         </h3>
                                         <span className="px-2 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-full border border-amber-100">
                                             {allDiagnosesForReview.length}

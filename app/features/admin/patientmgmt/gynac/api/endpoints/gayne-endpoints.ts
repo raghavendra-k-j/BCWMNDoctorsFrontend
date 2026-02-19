@@ -6,7 +6,7 @@ export const getVisitDetailsEndpoint = (patientId: number | string, visitId: num
 export const getPatientDetailsEndpoint = (patientId: string) => `/dev/api/v2/patients/${patientId}`;
 export const getPreviousDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/previousdiagnosis`;
 export const getDiagnosisFlowEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/diagnosis-flow?visitId=${visitId}`;
-export const getActiveDiagnosisEndpoint = (patientId: string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/activediagnosis`;
+export const getActiveDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/activediagnosis`;
 export const getDiagnosisConditionsEndpoint = (applicable: string, type: string) => `/dev/api/conditions/${applicable}/${type}`;
 export const getMenarcheHeightEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/menarche-height/${patientId}/${visitId}?patientId=${patientId}&visitId=${visitId}`;
 export const getVisitSummaryForPrintEndpoint = (patientId: string | number, visitId: string | number) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/visitsummaryforprint`;

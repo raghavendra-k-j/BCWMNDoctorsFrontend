@@ -16,6 +16,7 @@ import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { formatTimeIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 //region Types
 export type PatientFormStoreProps = {
