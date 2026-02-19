@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { formatDate } from '@/core/utils/date-fmt';
 import { cn } from "@/ui/utils/cn";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
+import { SearchInput } from '@/ui/components/search-input/search-input';
+import { FilterCard } from '@/ui/components/filter/card';
+import { CheckboxItem } from '@/ui/components/checkbox/checkbox';
 import type { DiagnosisFlowItem } from '../../../api/model-schema';
 
 const ReadMoreDialog = ({
@@ -58,6 +61,8 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
     const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('all');
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [tempFilterStatus, setTempFilterStatus] = useState('all');
 
     const toggleRow = (id: string) => {
         setExpandedRows(prev => {
@@ -164,35 +169,47 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
       `}</style>
 
             {/* Filters */}
-            <div className="bg-white rounded-lg border border-slate-200 p-4 mb-4">
-                <div className="grid grid-cols-12 gap-4">
-                    <div className="col-span-8">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Search</label>
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                            <input
-                                type="text"
-                                placeholder="Search by diagnosis..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                            />
+            <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex-1 max-w-md">
+                    <SearchInput
+                        placeholder="Search by diagnosis..."
+                        value={searchTerm}
+                        onTextChanged={(val) => setSearchTerm(val)}
+                    />
+                </div>
+                <FilterCard
+                    open={isFilterOpen}
+                    onOpenChange={setIsFilterOpen}
+                    activeFiltersLabel={filterStatus === 'all' ? "Filter Status" : `Status: ${filterStatus}`}
+                    onApply={() => {
+                        setFilterStatus(tempFilterStatus);
+                        setIsFilterOpen(false);
+                    }}
+                    onClear={() => {
+                        setTempFilterStatus('all');
+                        setFilterStatus('all');
+                        setIsFilterOpen(false);
+                    }}
+                >
+                    <div className="space-y-4">
+                        <h4 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+                            Filter by Status
+                        </h4>
+                        <div className="space-y-2">
+                            {['all', 'Active', 'RESOLVED', 'Ruled-Out'].map((status) => (
+                                <CheckboxItem
+                                    key={status}
+                                    id={`status-${status}`}
+                                    label={status === 'all' ? "All Status" : status}
+                                    checked={tempFilterStatus === status}
+                                    onCheckedChange={(checked) => {
+                                        if (checked) setTempFilterStatus(status);
+                                    }}
+                                />
+                            ))}
                         </div>
                     </div>
-                    <div className="col-span-4">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Filter Status</label>
-                        <select
-                            value={filterStatus}
-                            onChange={(e) => setFilterStatus(e.target.value)}
-                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                        >
-                            <option value="all">All Status</option>
-                            <option value="Active">Active</option>
-                            <option value="RESOLVED">Resolved</option>
-                            <option value="Ruled-Out">Ruled-Out</option>
-                        </select>
-                    </div>
-                </div>
+                </FilterCard>
             </div>
 
             {/* Main Table */}
@@ -240,7 +257,7 @@ const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) 
                                     {isExpanded && (
                                         <tr className="bg-slate-50">
                                             <td colSpan={7} className="p-0">
-                                                <div className="px-12 py-4">
+                                                <div className="px-1 py-1">
                                                     <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Visit History</div>
                                                     <div className="bg-white rounded border border-slate-200 overflow-hidden">
                                                         <table className="w-full nested-table">
