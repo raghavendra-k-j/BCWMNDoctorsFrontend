@@ -15,6 +15,7 @@ import type { TimeValue } from "@/core/utils/date-input-format";
 import { formatInputTimeString } from "@/core/utils/date-input-format";
 import { facilityConfig } from "@/core/config/facility-config";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import { formatTimeIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 
 //region Types
 export type PatientFormStoreProps = {
@@ -372,7 +373,7 @@ export class PatientFormStore {
         };
 
         // Determine DOB - use actual DOB if provided, otherwise compute from Age
-        let dobValue = this.dob.value;
+        let dobValue: Date | null = this.dob.value;
         const ageValue = this.age.value ? parseInt(this.age.value) : null;
 
         if (!dobValue && ageValue !== null) {
@@ -385,13 +386,10 @@ export class PatientFormStore {
             hospitalNo: this.hospitalNo.value?.trim() || undefined,
             branch: this.branch.value?.name || "",
             branchId: this.branch.value?.branchId,
-            regDate: (() => {
-                const date = this.registrationDate.value || new Date();
-                return date.toISOString().split('T')[0];
-            })(),
-            regTime: formatInputTimeString(this.registrationTime.value) || "00:00",
+            regDate: formatLocalDateTimeIso(this.registrationDate.value || new Date()),
+            regTime: formatTimeIso(this.registrationTime.value) || "00:00",
             name: this.name.value,
-            dob: dobValue,
+            dob: dobValue ? formatLocalDateTimeIso(dobValue) : null,
             age: ageValue,
 
             // Contact Info
@@ -486,8 +484,24 @@ export class PatientFormStore {
             (patientDetails.branchName && b.name === patientDetails.branchName)
         );
         this.branch.set(selectedBranch || null);
-        if (patientDetails.createdAt) {
+        
+        // Set Registration Date from regDate
+        if (patientDetails.regDate) {
+            this.registrationDate.set(new Date(patientDetails.regDate));
+        } else if (patientDetails.createdAt) {
+            // Fallback to createdAt if regDate is not available
             this.registrationDate.set(patientDetails.createdAt);
+        }
+        
+        // Set Registration Time from regTime
+        if (patientDetails.regTime) {
+            const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
+            this.registrationTime.set({
+                hours: hours,
+                minutes: minutes
+            });
+        } else if (patientDetails.createdAt) {
+            // Fallback to createdAt if regTime is not available
             this.registrationTime.set({
                 hours: patientDetails.createdAt.getHours(),
                 minutes: patientDetails.createdAt.getMinutes()

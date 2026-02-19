@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const PatientUpsertReqSchema = z.object({
   hospitalNo: optionalString,
   name: z.string(),
-  dob: z.date().nullable(),
+  dob: z.string().nullable(),
   age: z.number().nullable().optional(),
   phone: z.string(),
   whatsappNo: optionalString,

@@ -97,14 +97,22 @@ function BasicInformationView() {
                             {/* Registration Date */}
                             <FormDataItem
                                 label="Registration Date"
-                                value={patientDetails.createdAt ? formatDate(patientDetails.createdAt) : '-'}
+                                value={patientDetails.regDate ? formatDate(new Date(patientDetails.regDate)) : '-'}
                                 className="@3xs/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
                             {/* Registration Time */}
                             <FormDataItem
                                 label="Registration Time"
-                                value={patientDetails.createdAt ? formatTime(patientDetails.createdAt) : '-'}
+                                value={
+                                    patientDetails.regTime 
+                                        ? (() => {
+                                            const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
+                                            const timeDate = new Date(1970, 0, 1, hours, minutes);
+                                            return formatTime(timeDate);
+                                        })()
+                                        : '-'
+                                }
                                 className="@3xs/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
