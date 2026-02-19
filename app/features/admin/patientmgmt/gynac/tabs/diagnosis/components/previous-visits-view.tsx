@@ -217,9 +217,9 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                             <tr className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 shadow-sm">
                                 {/* chevron col */}
                                 <th className="w-8 px-2 py-2 border-r border-gray-200" />
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 min-w-[220px]">Diagnosis</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 border-r border-gray-200 w-[100px]">Plan</th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 min-w-[300px]">Advice / Notes</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold  border-r border-gray-200 min-w-[220px]">Diagnosis</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold  border-r border-gray-200 w-[100px]">Plan</th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold  min-w-[300px]">Advice / Notes</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -259,7 +259,6 @@ export function PreviousVisitsView({ diagnoses, lastVisitDiagnoses, isLoading = 
                                                 <span >(V:{row.visitNumber})</span>
 
                                                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                    {/* <span >V:{row.visitNumber}</span> */}
                                                     {row.status && (
                                                         <span className={cn(
                                                             "px-2 py-0.5 text-[10px] font-medium rounded border inline-block",

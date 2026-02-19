@@ -2,8 +2,6 @@
 import { type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { formatDate } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { Eye } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
 
 const ReadMoreDialog = ({
@@ -47,11 +45,11 @@ const ReadMoreDialog = ({
             </div>
             <DialogContent className="max-w-md">
                 <DialogHeader className="border-b pb-3">
-                    <DialogTitle className="text-slate-800 flex items-center gap-2">
+                    <DialogTitle >
                         {title}
                     </DialogTitle>
                 </DialogHeader>
-                <div className="mt-4 text-[13px] leading-relaxed text-slate-600 bg-slate-50 p-4 rounded-lg border border-slate-100 whitespace-pre-wrap max-h-[50vh] overflow-y-auto">
+                <div  >
                     {content}
                 </div>
             </DialogContent>
@@ -70,11 +68,7 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
             const diagnosis = row.diagnosisName || row.diagnosis;
             return (
                 <div className="flex flex-col gap-1 py-1 overflow-hidden">
-                    {/* <ReadMoreDialog
-                        title="Diagnosis Detail"
-                        content={diagnosis}
-                        className="font-bold text-[13px] text-slate-900 leading-snug"
-                    /> */}
+
                     <div className="font-medium text-gray-900">{row.diagnosisName || row.diagnosis}</div>
                     <div className="flex items-center gap-2 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
                         <span className="flex items-center gap-1 px-1.5 py-0.5 bg-slate-100 rounded text-slate-600">
@@ -149,7 +143,7 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
                 <ReadMoreDialog
                     title="Treatment / Plan Detail"
                     content={row.plan}
-                    className="text-[12px] font-bold text-slate-600 leading-snug"
+
                 />
             </div>
         )
@@ -165,7 +159,7 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
                     title="Advice Detail"
                     content={row.notes}
                     lineClamp={1}
-                    className="text-[12px] font-medium text-slate-500 italic leading-relaxed"
+
                 />
             </div>
         )
