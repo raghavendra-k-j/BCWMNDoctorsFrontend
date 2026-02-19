@@ -20,7 +20,7 @@ export function ReviewActiveDiagnosis() {
         const fetchActiveDiagnoses = async () => {
             if (!store.currentPatientId) return;
 
-            const result = await GynacService.getActiveDiagnosis(store.currentPatientId);
+            const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
             if (result.isData()) {
                 // Transform API data to table format
                 const transformedData = result.data.map((item: any) => {
@@ -28,6 +28,8 @@ export function ReviewActiveDiagnosis() {
 
                     return {
                         id: `api-${item.visitDiagnosisId}`,
+                        visitDiagnosisId: item.visitDiagnosisId,
+                        diagId: item.diagId || 0,
                         diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                         diagnosisName: item.diagnosisName || item.icdCode || "",
                         icd: item.icdCode || "",
@@ -57,7 +59,7 @@ export function ReviewActiveDiagnosis() {
         };
 
         fetchActiveDiagnoses();
-    }, [store.currentPatientId]);
+    }, [store.currentPatientId, store.currentVisitId]);
 
     const activeColumns: TableWithFormColumn<any>[] = useMemo(() => [
         ...getReadOnlyColumns(),

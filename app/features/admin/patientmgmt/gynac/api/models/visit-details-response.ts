@@ -28,6 +28,7 @@ export const VisitDetailsResponseSchema = z.object({
 
     diagnosisEntityList: z.array(z.object({
         visitDiagnosisId: z.coerce.number(),
+        diagId: z.coerce.number().nullish(),
         patientId: z.string().nullish(),
         visitId: z.coerce.number(),
         icdCode: z.string().nullish(),
@@ -42,6 +43,7 @@ export const VisitDetailsResponseSchema = z.object({
 
     diagnosisFollowupEntityList: z.array(z.object({
         diagnosisFollowupId: z.coerce.number(),
+        diagId: z.coerce.number().nullish(),
         patientId: z.string().nullish(),
         visitDiagnosisId: z.coerce.number(),
         visitId: z.coerce.number(),

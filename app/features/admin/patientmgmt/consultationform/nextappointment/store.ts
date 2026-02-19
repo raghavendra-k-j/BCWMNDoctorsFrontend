@@ -23,7 +23,7 @@ export class NextAppointmentStore {
     }
 
     private initFields() {
-        this.followUpType = this.form.field<string>("followUpType", "", {
+        this.followUpType = this.form.field<string>("followUpType", "none", {
             validator: composeRules<string>([])
         });
 
@@ -31,7 +31,7 @@ export class NextAppointmentStore {
             validator: GynacValidators.buildFollowUpDateValidator({
                 label: "Follow-up Date",
                 getVisitDate: this.getVisitDate,
-                isRequired: () => this.followUpType.value === "date"
+                isRequired: () => this.followUpType.value === "specificDate"
             })
         });
 
@@ -80,12 +80,12 @@ export class NextAppointmentStore {
         const valueStr = this.followUpValue.value;
         const visitDate = this.getVisitDate();
 
-        if (type === "date") {
+        if (type === "specificDate") {
             // Manual mode, do nothing
             return;
         }
 
-        if (type === "no_followup") {
+        if (type === "none") {
             runInAction(() => {
                 this.followUpDate.set(null);
                 this.followUpValue.set("");

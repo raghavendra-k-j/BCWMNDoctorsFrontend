@@ -6,6 +6,7 @@ export const DiagnosisFlowItemSchema = z.object({
     visitId: z.coerce.number(),
     visitType: z.string().nullish(),
     diagnosisName: z.string().nullish(),
+    diagId: z.coerce.number().nullish(),
     icdCode: z.string().nullish(),
     diagnosisInitialStatus: z.string().nullish(),
     diagnosisTreatment: z.string().nullish(),
@@ -26,7 +27,7 @@ export const DiagnosisFlowItemSchema = z.object({
         diagnosisStatus: z.string().nullish(),
         treatment: z.string().nullish(),
         notes: z.string().nullish()
-    })).optional()
+    })).nullish()
 });
 
 export type DiagnosisFlowItem = z.infer<typeof DiagnosisFlowItemSchema>;

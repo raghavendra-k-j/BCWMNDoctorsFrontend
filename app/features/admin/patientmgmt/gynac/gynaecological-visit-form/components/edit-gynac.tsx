@@ -98,7 +98,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
     if (patientId) {
       store.currentPatientId = patientId;
       store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId);
+      store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
     }
   }, [editData, visitId, store, patientId])
 
