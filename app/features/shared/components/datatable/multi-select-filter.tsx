@@ -140,7 +140,7 @@ export function MultiSelectFilter<T = string>({
                 style={{ maxHeight: 'calc(var(--radix-popover-content-available-height) - 24px)' }}
             >
                 {/* Header */}
-                <div className="px-3 pt-2.5 pb-2 flex-shrink-0">
+                <div className="px-3 pt-2.5 pb-2 shrink-0">
                     <p className="text-sm font-bold text-default">{heading}</p>
                 </div>
 
@@ -151,7 +151,7 @@ export function MultiSelectFilter<T = string>({
                         <div
                             onClick={handleSelectAll}
                             className={cn(
-                                "text-[13px] text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between"
+                                "text-sm-m text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between"
                             )}
                         >
                             <span>Select All</span>
@@ -168,7 +168,7 @@ export function MultiSelectFilter<T = string>({
                     {/* Options Toggle */}
                     <div
                         onClick={() => setIsOptionsExpanded(!isOptionsExpanded)}
-                        className="px-2 pt-2 pb-2 flex items-center justify-between text-[13px] text-default cursor-pointer rounded mx-2 hover:bg-primary-50"
+                        className="px-2 pt-2 pb-2 flex items-center justify-between text-sm-m text-default cursor-pointer rounded mx-2 hover:bg-primary-50"
                     >
                         <span>Options</span>
                         {isOptionsExpanded ? (
@@ -189,7 +189,7 @@ export function MultiSelectFilter<T = string>({
                                             key={option.key}
                                             onClick={() => handleToggleOption(option.key)}
                                             className={cn(
-                                                "text-[13px] text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between",
+                                                "text-sm text-default cursor-pointer rounded px-3 py-2 hover:bg-primary-50 flex items-center justify-between",
                                                 isSelected && "bg-primary-50 text-primary"
                                             )}
                                         >
@@ -199,7 +199,7 @@ export function MultiSelectFilter<T = string>({
                                                     "size-4 rounded border flex items-center justify-center bg-surface",
                                                     isSelected
                                                         ? "border-primary bg-primary"
-                                                        : "border-default"
+                                                        : "border-strong"
                                                 )}
                                             >
                                                 {isSelected && <Check className="size-3 text-surface" />}
@@ -213,7 +213,7 @@ export function MultiSelectFilter<T = string>({
                 </div>
 
                 {/* Footer - Fixed at bottom */}
-                <div className="border-t border-default bg-neutral-50 p-2 flex justify-between flex-shrink-0">
+                <div className="border-t border-default bg-neutral-50 p-2 flex justify-between shrink-0">
                     <Button
                         variant="ghost"
                         size="sm"
