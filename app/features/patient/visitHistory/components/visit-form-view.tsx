@@ -35,7 +35,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("chiefComplaints")}</FormSectionTitle>
+                        <FormSectionTitle>Presenting Complaints</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
                         {renderValue(consultation.complaints)}
