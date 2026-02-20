@@ -166,7 +166,7 @@ export class ApptDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            await this.fetchAndUpdateAppointmentDetails(/* shouldUpdateDataState */ false);
+            await this.fetchAndUpdateAppointmentDetails(true);
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });
