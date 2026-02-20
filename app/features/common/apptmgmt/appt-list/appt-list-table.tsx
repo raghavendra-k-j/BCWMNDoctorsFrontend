@@ -137,7 +137,7 @@ export function ApptListTable(props: ApptListTableProps) {
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-secondary font-semibold">{appt.patientName}</span>
+                            <span className="text-default font-medium">{appt.patientName}</span>
                             <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
                         </div>
                     </div>
@@ -170,7 +170,7 @@ export function ApptListTable(props: ApptListTableProps) {
                                 name={appt.doctorFirstName}
                                 imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
                             <div className="flex flex-col gap-0.5 justify-center">
-                                <span className="text-secondary font-semibold">{doctorFullName}</span>
+                                <span className="text-default font-medium">{doctorFullName}</span>
                                 <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
                             </div>
                         </div>
@@ -194,7 +194,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-secondary font-semibold">{formatDate(appt.slotStartsAt)}</span>
+                        <span className="text-default font-medium">{formatDate(appt.slotStartsAt)}</span>
                         <span className="text-secondary text-sm-m">{formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}</span>
                     </div>
                 ),
@@ -253,7 +253,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-secondary font-semibold">{formatDate(appt.createdAt)}</span>
+                        <span className="text-default font-medium">{formatDate(appt.createdAt)}</span>
                         <span className="text-secondary text-sm-m">{formatTime(appt.createdAt)}</span>
                     </div>
                 ),

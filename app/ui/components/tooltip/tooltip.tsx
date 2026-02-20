@@ -38,23 +38,54 @@ function TooltipTrigger({
 function TooltipContent({
     className,
     sideOffset = 0,
+    collisionPadding = 20,
     children,
+    variant = "dark",
     ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Content> & {
+    variant?: "default" | "light" | "dark"
+    collisionPadding?: number
+}) {
     const container = usePortalContainer()
+
+    const variantStyles = {
+        default: "bg-popover text-popover-foreground border border-border shadow-lg",
+        light: "bg-white text-gray-900 border border-gray-200 shadow-xl",
+        dark: "bg-gray-900 text-white border border-gray-700 shadow-xl",
+    }
+
+    const arrowStyles = {
+        default: "bg-popover fill-popover border border-border",
+        light: "bg-white fill-white border border-gray-200",
+        dark: "bg-gray-900 fill-gray-900 border border-gray-700",
+    }
+
     return (
         <TooltipPrimitive.Portal container={container}>
             <TooltipPrimitive.Content
                 data-slot="tooltip-content"
                 sideOffset={sideOffset}
+                collisionPadding={collisionPadding}
                 className={cn(
-                    "bg-foreground text-background animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance",
+                    "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-md px-3 py-1.5 text-xs text-balance",
+                    "animate-in fade-in-0 zoom-in-95",
+                    "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+                    "data-[side=bottom]:slide-in-from-top-2",
+                    "data-[side=left]:slide-in-from-right-2",
+                    "data-[side=right]:slide-in-from-left-2",
+                    "data-[side=top]:slide-in-from-bottom-2",
+                    variantStyles[variant],
                     className
                 )}
                 {...props}
             >
                 {children}
-                <TooltipPrimitive.Arrow className="bg-foreground fill-foreground z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs" />
+                <TooltipPrimitive.Arrow
+                    className={cn(
+                        "z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs",
+                        arrowStyles[variant]
+                    )}
+                />
             </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
     )
@@ -66,7 +97,10 @@ interface TooltipViewProps
     extends Omit<React.ComponentProps<typeof TooltipPrimitive.Root>, "children"> {
     trigger: React.ReactNode
     content: React.ReactNode
-    contentProps?: Omit<React.ComponentProps<typeof TooltipPrimitive.Content>, "children">
+    contentProps?: Omit<React.ComponentProps<typeof TooltipPrimitive.Content>, "children"> & {
+        variant?: "default" | "light" | "dark"
+        collisionPadding?: number
+    }
 }
 
 function TooltipView({

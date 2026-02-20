@@ -17,6 +17,7 @@ import {
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
+import type { VisitApptStore } from "../components/visit-appt/store";
 
 // Import services
 import {
@@ -25,7 +26,6 @@ import {
   fetchVisitNumber,
   fetchConsultationByVisitId,
   fetchAllConsultations,
-  fetchAppointmentId,
 } from "./services";
 import { getObstetricSummary } from "@/features/common/obs-history/api/services/services";
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
@@ -79,6 +79,7 @@ export class ConsultationFormStore {
   form = new FieldsController();
   sessionStore: SessionStore;
   appStore: AppStore;
+  visitApptStore: VisitApptStore;
 
   // Form Fields
   // Sub-stores
@@ -101,7 +102,6 @@ export class ConsultationFormStore {
   // consultations: ConsultationRecord[] = []; // Converted to computed
   allConsultations: ConsultationRecord[] = [];
   currentPatientId: string | null = null;
-  currentAppointmentId: number | null = null;
   searchQuery: string = "";
 
   // Pagination
@@ -131,10 +131,8 @@ export class ConsultationFormStore {
 
 
   // Load States
-  // Load States
   loadState: DataState<void> = DataState.init();
   visitNumberLoadState: DataState<void> = DataState.init();
-  appointmentLoadState: DataState<void> = DataState.init();
   isCalculatingStatus: boolean = false;
 
   get lastVisitId(): number | null {
@@ -232,13 +230,13 @@ export class ConsultationFormStore {
     return this.filteredConsultations.length;
   }
 
-  constructor(sessionStore: SessionStore, appStore: AppStore) {
+  constructor(sessionStore: SessionStore, appStore: AppStore, visitApptStore: VisitApptStore) {
     this.sessionStore = sessionStore;
     this.appStore = appStore;
+    this.visitApptStore = visitApptStore;
     makeAutoObservable(this, {
       loadState: observable.ref,
       visitNumberLoadState: observable.ref,
-      appointmentLoadState: observable.ref,
       submitState: observable.ref,
       prescriptionModalSaveState: observable.ref,
       selectedItems: observable,
@@ -342,43 +340,6 @@ export class ConsultationFormStore {
     }
   }
 
-  // ============ API: FETCH APPOINTMENT ID (API 6) ============
-
-  async fetchAppointmentIdForPatient(patientId: string): Promise<number | null> {
-    runInAction(() => {
-      this.appointmentLoadState = DataState.loading();
-    });
-
-    const result = await fetchAppointmentId(patientId);
-
-    if (result.isError()) {
-      const appError = toAppError(result.error);
-      runInAction(() => {
-        this.appointmentLoadState = DataState.error(appError);
-      });
-      logger.error("Error fetching appointment ID:", appError);
-      // toast.error("Failed to load appointment details");
-      return null;
-    }
-
-    if (!result.data) {
-      const appError = toAppError(new Error("No appointment data received"));
-      runInAction(() => {
-        this.appointmentLoadState = DataState.error(appError);
-      });
-      // toast.error("Failed to load appointment details");
-      return null;
-    }
-
-    runInAction(() => {
-      this.currentAppointmentId = result.data!.appointmentId;
-      this.appointmentLoadState = DataState.data(undefined);
-    });
-    logger.info("Appointment ID loaded:", this.currentAppointmentId);
-
-    return this.currentAppointmentId;
-  }
-
   // ============ API: LOAD CONSULTATION BY VISIT ID (API 4) ============
 
   async loadConsultationByVisitHistoryId(patientId: string, visitId: number): Promise<void> {
@@ -438,6 +399,13 @@ export class ConsultationFormStore {
       this.populateForm(consultationData);
       this.loadState = DataState.data(undefined);
     });
+
+    logger.debug("Form populated with consultation data:", { consultationData });
+
+    // Load appointment details into visitApptStore if consultation has an appointment
+    if (consultationData.appointmentId && consultationData.appointmentId !== 0) {
+      await this.visitApptStore.onVisitDetailsLoaded(String(consultationData.appointmentId));
+    }
 
     // Load previous visit data for sidebar display
     if (consultationData.visitId > 1) {
@@ -898,7 +866,6 @@ export class ConsultationFormStore {
 
     if (this.currentPatientId) {
       this.fetchVisitNumberForPatient(this.currentPatientId);
-      this.fetchAppointmentIdForPatient(this.currentPatientId);
     }
   }
 
@@ -1212,11 +1179,6 @@ export class ConsultationFormStore {
       return false;
     }
 
-    if (!this.currentAppointmentId && this.currentPatientId) {
-      logger.info("Appointment ID not found, fetching...");
-      await this.fetchAppointmentIdForPatient(this.currentPatientId);
-    }
-
     runInAction(() => {
       this.submitState = DataState.loading();
     });
@@ -1265,10 +1227,15 @@ export class ConsultationFormStore {
     const localFollowUpDate = this.nextAppointment.followUpDate.value ? formatLocalDateIso(this.nextAppointment.followUpDate.value) : undefined;
     logger.debug("=== Local Follow Up Date: ", localFollowUpDate);
 
+    // Use visitApptStore for apptId and completeAppt
+    // When apptId is null, completeAppt should also be null (domain-oriented)
+    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
+
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
       visitId: Number(this.visitForm.visitNumber.value) || 0,
-      appointmentId: this.currentAppointmentId || null,
+      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
@@ -1290,7 +1257,9 @@ export class ConsultationFormStore {
       followUpDate: localFollowUpDate,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
-      investigations: investigations
+      investigations: investigations,
+      apptId: apptId,
+      completeAppt: completeAppt
     };
 
     logger.info("Creating consultation with data:", requestBody);
@@ -1392,11 +1361,16 @@ export class ConsultationFormStore {
       });
     }
 
+    // Use visitApptStore for apptId and completeAppt
+    // When apptId is null, completeAppt should also be null (domain-oriented)
+    const apptId: string | null = this.visitApptStore.optApptDetails?.apptId || null;
+    const completeAppt: boolean | null = apptId ? this.visitApptStore.completeApptOnSave : null;
+
     // Build request body directly from current form state
     const requestBody: UpdateConsultationRequest = {
       visitHistoryId: Number(this.editingConsultationId),
       visitId: Number(this.visitForm.visitNumber.value),
-      appointmentId: this.currentAppointmentId,
+      appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
@@ -1420,7 +1394,9 @@ export class ConsultationFormStore {
         : undefined,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
-      investigations: investigations
+      investigations: investigations,
+      apptId: apptId,
+      completeAppt: completeAppt
     };
 
     logger.info("Updating consultation with data:", requestBody);

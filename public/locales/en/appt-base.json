@@ -57,7 +57,6 @@
         "LATE": "Late Refund",
         "FULL_REFUND": "Full Refund"
     },
-
     "apptStatus": {
         "tentative": "Payment Pending",
         "confirmed": "Appointment Confirmed",
@@ -83,12 +82,12 @@
         "reconcileSuccess": "Payment status verified successfully.",
         "reconcileError": "Failed to verify payment status. Please try again.",
         "refundInitiated": {
-            "patient": "Refund was initiated on {{date}}. It will be credited to your account within 5-7 business days.",
-            "staff": "Refund was initiated on {{date}}. It will be credited to the patient's account within 5-7 business days."
+            "patient": "Your refund was initiated on {{date}} and will be credited back to the same account you used to make the payment. You should receive it within 5–7 business days. If you don't receive it by then, please contact our support team for assistance.",
+            "staff": "A refund was initiated for this patient on {{date}}. It will be credited back to the same card or account they used for the payment within 5–7 business days. If the patient reports not receiving it after this period, please escalate to the payment gateway support team for further investigation."
         },
         "refundProcessedOrOverdue": {
-            "patient": "Refund has been processed to your account. If it was not processed, please contact the support team for further guidance.",
-            "staff": "Refund has been processed to the patient's account. If reported otherwise, please contact the support team for further guidance."
+            "patient": "Your refund has been successfully processed to the same account you used to make the payment. If you haven't received it within 5–7 business days, please contact our support team for assistance.",
+            "staff": "The refund for this patient has been marked as processed to the same card or account they used for the payment. If the patient reports not receiving it, please escalate to the payment gateway support team for further investigation."
         }
     },
     "countdown": {

@@ -7,7 +7,7 @@ import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { NoLinkedApptContext, VisitApptViewState } from "./models";
 
@@ -36,6 +36,9 @@ export class VisitApptStore {
     _isUnlinkable: boolean = false;
     _noLinkedApptContext: NoLinkedApptContext | null = null;
 
+    completeApptOnSave: boolean = true;
+
+
 
     constructor({ patientId, visitInternalCategory, visitId }: { patientId: string, visitInternalCategory: VisitInternalCategory, visitId: string | null }) {
         this.patientId = patientId;
@@ -50,6 +53,8 @@ export class VisitApptStore {
             _apptDetails: observable.ref,
             _isUnlinkable: observable,
             _noLinkedApptContext: observable.ref,
+            completeApptOnSave: observable,
+            setCompleteApptOnSave: action,
         });
     }
 
@@ -61,6 +66,10 @@ export class VisitApptStore {
 
     unmount() {
 
+    }
+
+    setCompleteApptOnSave(complete: boolean) {
+        this.completeApptOnSave = complete;
     }
 
 

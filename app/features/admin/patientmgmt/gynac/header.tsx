@@ -19,12 +19,11 @@ import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/
 
 import "../details/styles.css";
 
-import { VisitSaveButton } from "../components/save-button";
-import { useVisitApptStore } from "../components/visit-appt/store";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
+import { SaveButton } from "@/features/shared/components/button/save-button";
 //#endregion
 
 //#region Button Components
@@ -262,7 +261,6 @@ export function AddEditHeader({
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeTab, setActiveTab] = useState("hopi");
-  const visitApptStore = useVisitApptStore();
 
   return (
     <>
@@ -278,39 +276,13 @@ export function AddEditHeader({
         <div className="flex gap-2">
           {headerActions}
 
-          {/* <SaveButton
+          <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type="submit"
             form={formId}
             loading={isLoading}
             disabled={isLoading}
-          /> */}
-
-            <Observer>
-                {() => {
-                    // If the visit appt store has appoinment details
-                    // but visit info is null, it means user choosed to link the appoinment
-                    // but has not yet linked(persisted in database)
-                    // We should show Save and Complete Consultation button
-                    if(visitApptStore.optApptDetails && visitApptStore.apptDetails.visitInfo == null) {
-                        return (<VisitSaveButton
-                            primaryActionLabel={"Save and Complete Consultation"}
-                            onPrimaryAction={() => {}}
-                            options={[{
-                                label: "End Meeting",
-                                onClick: () => {},
-                            }]}
-                        />);
-                    }
-                    // Otherwise, show regular save button without options
-                    return (<VisitSaveButton
-                        primaryActionLabel={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
-                        onPrimaryAction={() => {}}
-                        options={[]}
-                    />);
-                }}
-            </Observer>
-
+          />
 
         </div>
       </AdminPageHeaderBar>

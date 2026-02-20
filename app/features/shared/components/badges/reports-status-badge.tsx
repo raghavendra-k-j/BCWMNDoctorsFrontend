@@ -35,7 +35,7 @@ export function ReportsStatusBadge({
     return (
         <Badge
             variant="outline"
-            className={cn(STATUS_COLORS[medicalRecordsStatus], className)}
+            className={cn("border-none", STATUS_COLORS[medicalRecordsStatus], className)}
             asChild={asChild}
         >
             {t(`reportUploadStatuses.${translationKey}`)}

@@ -198,8 +198,8 @@ function PaymentStatusMessage({ message }: { message: string | null }) {
 function RefundProgressMessageView({ message }: { message: string | null }) {
     if (!message) return null;
     return (
-        <div className="px-4 py-3 bg-amber-50">
-            <p className="text-sm text-amber-900 border-l-2 border-amber-500 pl-3 py-1">
+        <div className="bg-amber-50">
+            <p className="p-4 text-sm text-amber-900 border-l-4 border-amber-500">
                 {message}
             </p>
         </div>
