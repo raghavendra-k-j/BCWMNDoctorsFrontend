@@ -1,11 +1,10 @@
 import React, { useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { UploadFileStore } from "./store";
 import { UploadFileContext } from "./context";
+import { UploadFileStore } from "./store";
 import { UploadReportView } from "./view";
 
-import { useTranslation } from "react-i18next";
 import { patientNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
 
 interface CommonUploadReportPageProps {
     id: string;

@@ -428,9 +428,10 @@ export class GynacFormStore {
             branchId: branchId,
             patientId: this.parentStore.currentPatientId,
             apptId: apptId,
+            completeAppt: this.parentStore.completeAppt,
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
-            visitType: "Gyane",
+            visitType: "Gynae",
             visitCategory: this.visitCategory.value,
             visitDate: this.visitDate.value ? dayjs(this.visitDate.value).format("YYYY-MM-DD") : undefined,
             visitTime: this.visitTime.value,
@@ -456,7 +457,16 @@ export class GynacFormStore {
             cervicalScreeningType: this.cervicalScreeningType.value,
             cervicalScreeningDate: this.cervicalScreeningLastDate.value ? dayjs(this.cervicalScreeningLastDate.value).format('YYYY-MM-DD') : undefined,
             cervicalScreeningResult: this.cervicalScreeningResult.value,
-            lmp: this.lmp.value ? dayjs(this.lmp.value).format('YYYY-MM-DD') : undefined,
+            lmp: (() => {
+                const val = this.lmp.value;
+                if (!val) return undefined;
+                const d = dayjs(val, "DD-MM-YYYY", true);
+                if (d.isValid()) return d.format("YYYY-MM-DD");
+                // Check if already valid ISO
+                const iso = dayjs(val);
+                if (iso.isValid()) return iso.format("YYYY-MM-DD");
+                return undefined;
+            })(),
             menopauseAttainedYear: this.menopauseAttainedYear.value || undefined,
             para: this.para.value ? parseInt(this.para.value) : undefined,
             contraception: this.contraception.value,
@@ -482,7 +492,7 @@ export class GynacFormStore {
         return ExaminationReqSchema.parse({
             visitExaminationId: this.parentStore.visitExaminationId || null,
             visitId: this.parentStore.currentVisitId || null,
-            visitType: "Gyane",
+            visitType: "Gynae",
             patientId: this.parentStore.currentPatientId,
             height: this.height.value ? parseFloat(this.height.value) : undefined,
             weight: this.weight.value ? parseFloat(this.weight.value) : undefined,

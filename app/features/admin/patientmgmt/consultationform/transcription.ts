@@ -43,13 +43,13 @@ Available form fields and their valid values:
 
 **Follow-up Details:**
 - followUpValue: string (number)
-- followUpType: one of ["days", "weeks", "date", "no_followup"] (if "date", followUpValue is not needed, use followUpDate)
+- followUpType: one of ["none", "days", "weeks", "specificDate"] (use specificDate for manual date mentioned)
 - followUpDate: date string in YYYY-MM-DD format (if specific date mentioned)
-- followUpMode: one of ["In-person", "Online"]
+- followUpMode: one of ["In-Person", "Online"]
 - followUpInstructions: string
 
 Example response:
-{"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
+{"PresentingComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }
@@ -156,16 +156,30 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
     }
 
     // Follow-up Details
-    if (data.followUpType) store.nextAppointment.followUpType.set(data.followUpType);
+    if (data.followUpType) {
+        let type = data.followUpType;
+        if (type === "date") type = "specificDate";
+        if (type === "no_followup") type = "none";
+        store.nextAppointment.followUpType.set(type);
+    }
     if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
-    if (data.followUpMode) store.nextAppointment.nextVisitMode.set(data.followUpMode);
+    if (data.followUpMode) {
+        let mode = data.followUpMode;
+        // Map prompt values/variations to exact UI values "In-Person"/"Online"
+        if (mode.toLowerCase().includes("in-person") || mode.toLowerCase().includes("in person")) {
+            mode = "In-Person";
+        } else if (mode.toLowerCase().includes("online")) {
+            mode = "Online";
+        }
+        store.nextAppointment.nextVisitMode.set(mode);
+    }
     if (data.followUpInstructions) store.nextAppointment.instructionsForNextVisit.set(data.followUpInstructions);
 
     if (data.followUpDate) {
         const fuDate = dayjs(data.followUpDate);
         if (fuDate.isValid()) {
             store.nextAppointment.followUpDate.set(fuDate.toDate());
-            store.nextAppointment.followUpType.set("date");
+            store.nextAppointment.followUpType.set("specificDate");
         }
     }
 }

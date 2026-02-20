@@ -146,7 +146,7 @@ function DoctorItemView({
     const { t } = useTranslation([apptMgmtNamespace]);
     const doctor = item.doctor;
     const slots = item.slots;
-    const fullName = formatFullName(doctor.firstName, doctor.lastName);
+    const fullName = formatFullName(doctor.firstName, doctor.lastName, doctor.salutation);
 
     return (
         <Observer>
@@ -163,7 +163,7 @@ function DoctorItemView({
                         <div className="flex flex-row gap-3 items-center">
                             <Avatar
                                 id={doctor.doctorId}
-                                name={fullName}
+                                name={doctor.firstName}
                                 imageUrl={doctor.profilePictureUrl && serverFileUrl(doctor.profilePictureUrl)}
                                 sizeClass="size-12"
                                 textSizeClass="text-base"

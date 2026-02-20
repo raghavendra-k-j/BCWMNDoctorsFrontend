@@ -1,124 +1,86 @@
 import { logger } from "@/core/utils/logger";
 import { makeObservable, observable, runInAction } from "mobx";
-import { MEETING_CONST } from "../constants";
+import { MEETING_CONST, MEETING_ERROR_CODES } from "../constants";
 import { PostCallReason } from "../models";
 import type { CallRoomStore } from "./store";
 
-
 /**
  * MeetingHealthStore handles health monitoring for the call room.
- * Responsibilities:
- * - Alone detection (warning when user is alone for too long)
- * - Health check polling
- * - Auto-leave when alone for extended period
- * 
- * Note: Session heartbeat is now handled by HeartbeatStore (in zone-store).
+ * - Alone detection
+ * - Heartbeat error detection (session token invalid/expired)
  */
 export class MeetingHealthStore {
-
     callRoomStore: CallRoomStore;
 
-    /** Whether the no participants warning modal is open */
+    // Observable State
     isNoParticipantsWarningModalOpen: boolean = false;
 
-    private _healthCheckInterval: ReturnType<typeof setInterval> | null = null;
-
-    /** Timestamp when user became alone, null if not alone */
+    // Private State
+    private _healthCheckIntervalId: ReturnType<typeof setInterval> | null = null;
     private _aloneStartTime: number | null = null;
-    /** Whether the warning modal has been shown for current alone period */
     private _aloneWarningShown: boolean = false;
+    private _hasHandledHeartbeatError: boolean = false;
 
     constructor({ callRoomStore }: { callRoomStore: CallRoomStore }) {
         this.callRoomStore = callRoomStore;
-
         makeObservable(this, {
             isNoParticipantsWarningModalOpen: observable,
         });
     }
 
-
-    //#region Common Getters
+    //#region Getters
     private get participants() {
-        return this.callRoomStore.participants;
+        return this.callRoomStore.participantStore.participants;
     }
 
     private get meetingZone() {
         return this.callRoomStore.meetingZone;
     }
-
-    private get heartbeatStore() {
-        return this.meetingZone.heartbeatStore;
-    }
     //#endregion
 
-
     //#region Health Check Polling
-    /**
-     * Starts the health check polling interval.
-     * Runs checks every HEALTH_CHECK_INTERVAL_MS to detect issues like being alone.
-     */
     startHealthCheckPolling() {
         this.stopHealthCheckPolling();
-        
+        this._hasHandledHeartbeatError = false;
+
         logger.debug("Starting health check polling");
-        this._healthCheckInterval = setInterval(() => {
+        this._healthCheckIntervalId = setInterval(() => {
             this.runHealthChecks();
         }, MEETING_CONST.HEARTBEAT_INTERVAL);
     }
 
-    /**
-     * Stops the health check polling interval.
-     */
     stopHealthCheckPolling() {
-        if (this._healthCheckInterval) {
-            clearInterval(this._healthCheckInterval);
-            this._healthCheckInterval = null;
+        if (this._healthCheckIntervalId) {
+            clearInterval(this._healthCheckIntervalId);
+            this._healthCheckIntervalId = null;
         }
     }
 
-    /**
-     * Runs all health checks. Extensible pattern - add new checks here.
-     */
     private runHealthChecks() {
-        try {
-            this.checkAloneStatus();
-            this.checkHeartbeatHealth();
-        } catch (error) {
-            logger.error("Error running health checks", error);
-        }
+        this.checkAloneStatus();
+        this.checkHeartbeatHealth();
     }
     //#endregion
 
-
     //#region Alone Detection
-    /**
-     * Checks if user has been alone for too long.
-     * Shows warning at ALONE_WARNING_TIME, auto-leaves at ALONE_AUTO_LEAVE_TIME.
-     */
     private checkAloneStatus() {
         const participantCount = this.participants.length;
-        
-        // If not alone, nothing to check
-        if (participantCount > 1) {
-            return;
-        }
-        
-        // If alone but no start time, initialize it
+
+        if (participantCount > 1) return;
+
         if (this._aloneStartTime === null) {
             this._aloneStartTime = Date.now();
             return;
         }
-        
+
         const aloneTime = Date.now() - this._aloneStartTime;
-        
-        // Check for auto-leave
+
         if (aloneTime >= MEETING_CONST.ALONE_AUTO_LEAVE_TIME) {
             logger.info(`User alone for ${aloneTime}ms, auto-leaving meeting`);
-            this.leaveNoParticipants();
+            this.leaveMeetingSinceNoParticipants();
             return;
         }
-        
-        // Check for warning
+
         if (aloneTime >= MEETING_CONST.ALONE_WARNING_TIME && !this._aloneWarningShown) {
             logger.info(`User alone for ${aloneTime}ms, showing warning`);
             runInAction(() => {
@@ -128,63 +90,42 @@ export class MeetingHealthStore {
         }
     }
 
-    /**
-     * Called when participant count changes (join/leave events).
-     * Resets alone detection state if no longer alone.
-     */
     onParticipantCountChanged() {
         const participantCount = this.participants.length;
-        
         if (participantCount > 1) {
-            // No longer alone - reset state
             this._aloneStartTime = null;
             this._aloneWarningShown = false;
             runInAction(() => {
                 this.isNoParticipantsWarningModalOpen = false;
             });
         } else if (participantCount === 1 && this._aloneStartTime === null) {
-            // Became alone - start tracking
             this._aloneStartTime = Date.now();
         }
     }
 
-    /**
-     * User clicked "Leave Meeting" in the no participants warning modal.
-     */
-    async leaveNoParticipants() {
+    async leaveMeetingSinceNoParticipants() {
         runInAction(() => {
             this.isNoParticipantsWarningModalOpen = false;
         });
-        
-        // Use leave() which handles host vs non-host logic
         await this.callRoomStore.leave();
-        
-        // Navigate to post-call with the specific reason
         this.meetingZone.enterPostCall(PostCallReason.NO_PARTICIPANTS);
     }
 
-    /**
-     * User clicked "Keep Waiting" in the no participants warning modal.
-     */
     dismissNoParticipantsWarning() {
         runInAction(() => {
             this.isNoParticipantsWarningModalOpen = false;
         });
-        // Timer continues, but warning won't show again until next alone period
     }
+    //#endregion
 
-    /**
-     * Checks the heartbeat health.
-     * If the heartbeat has persistent errors, it may indicate session issues.
-     * The actual heartbeat sending is handled by HeartbeatStore.
-     */
-    private checkHeartbeatHealth() {
-        // HeartbeatStore handles the actual heartbeat sending.
-        // Here we just monitor if there are persistent errors.
-        if (this.heartbeatStore.hasError) {
-            logger.warn("Heartbeat has errors - connection may be unstable");
-            // Note: We don't auto-leave on heartbeat errors as they could be transient.
-            // The server will handle session cleanup if needed.
+    //#region Heartbeat Error Detection
+    private async checkHeartbeatHealth() {
+        if (this._hasHandledHeartbeatError) return;
+        const error = this.meetingZone.heartbeatStore.appError;
+        if (error?.code === MEETING_ERROR_CODES.MEETING_SESSION_TOKEN_NOT_FOUND) {
+            this._hasHandledHeartbeatError = true;
+            await this.callRoomStore.leave({ shouldEndMeeting: false });
+            this.meetingZone.enterPostCall(PostCallReason.JOINED_ANOTHER_SESSION);
         }
     }
     //#endregion

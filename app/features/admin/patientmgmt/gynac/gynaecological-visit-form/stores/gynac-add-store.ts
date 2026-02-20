@@ -10,7 +10,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
-import type { MedicalHistoryDataStore } from "../../../medical-history/data-provider";
+import type { MedicalHistoryDataStore } from "../../../medical-history/store";
 import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
 import type { DiagnosisReq } from "../../api/models/diagnosis-req";
 import type { ExaminationReq } from "../../api/models/examination-req";
@@ -58,6 +58,7 @@ export class GynacAddStore {
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
+  completeAppt: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -87,9 +88,11 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
+      completeAppt: observable,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
+      setCompleteAppt: action,
     });
 
     this.setupChangeTracking();
@@ -183,6 +186,15 @@ export class GynacAddStore {
       // console.log("Validation Errors:", errors); // Keep for debugging if needed
       toast.error(`Please correct the following errors:\n${errorMessages}`);
       return;
+    }
+
+    // Validate diagnosis rows - ensure all added rows have a diagnosis name
+    if (this.diagnosisStore.diagnosisRows.length > 0) {
+      const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
+      if (hasEmptyDiagnosis) {
+        toast.error("Please select a diagnosis name for all added rows before saving.");
+        return;
+      }
     }
 
 
@@ -284,6 +296,12 @@ export class GynacAddStore {
   };
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
 
+  //region completeAppt Management
+  setCompleteAppt(value: boolean) {
+    this.completeAppt = value;
+  }
+  //endregion
+
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {
     return [
@@ -303,7 +321,7 @@ export class GynacAddStore {
       scans: this.scans.value,
       patientId: this.currentPatientId,
       visitId: this.currentVisitId || null,
-      visitType: "Gyane"
+      visitType: "Gynae"
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }

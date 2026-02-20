@@ -3,8 +3,9 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import type { LocalAudioTrack, LocalVideoTrack } from "@zoom/videosdk";
 import ZoomVideo from "@zoom/videosdk";
-import { computed, makeObservable, observable, runInAction } from "mobx";
+import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { AutoCheckStep } from "./models";
 import type { PreCallStore } from "./store";
 
@@ -38,10 +39,20 @@ export class DeviceSetupStore {
     speakerTestCompleted: boolean = false;
     private _speakerTestUnsubscribe: (() => void) | null = null;
 
+    // Initial Preferences from localStorage (for auto-turn on after permission sync)
+    private _initialCameraPref: boolean = true;
+    private _initialMicPref: boolean = true;
+
+    // Lifecycle
     private isMounted: boolean = false;
+    private disposers: (() => void)[] = [];
 
     constructor({ preCallStore }: { preCallStore: PreCallStore }) {
         this.preCallStore = preCallStore;
+
+        this._initialCameraPref = getCameraPref();
+        this._initialMicPref = getMicPref();
+
         makeObservable(this, {
             isMicOn: observable,
             isVideoOn: observable,
@@ -71,6 +82,31 @@ export class DeviceSetupStore {
         logger.debug("DeviceSetupStore mounting");
         this.isMounted = true;
         this.runAutoCheck();
+
+        // Set up permission state observers to auto-turn on camera/mic when permission is granted
+        this.disposers.push(
+            reaction(
+                () => this.meetingZone.isCameraPermissionGranted,
+                (isGranted, wasGranted) => {
+                    if (!wasGranted && isGranted && this._initialCameraPref && !this.isVideoOn) {
+                        logger.debug("Camera permission granted, turning on based on preference");
+                        this.startVideo().catch(err => logger.warn("Failed to auto-start video", err));
+                    }
+                },
+                { fireImmediately: false }
+            ),
+            reaction(
+                () => this.meetingZone.isMicrophonePermissionGranted,
+                (isGranted, wasGranted) => {
+                    if (!wasGranted && isGranted && this._initialMicPref && !this.isMicOn) {
+                        logger.debug("Microphone permission granted, turning on based on preference");
+                        this.startMic().catch(err => logger.warn("Failed to auto-start mic", err));
+                    }
+                },
+                { fireImmediately: false }
+            )
+        );
+
         logger.debug("DeviceSetupStore mounted");
     }
 
@@ -82,6 +118,9 @@ export class DeviceSetupStore {
         logger.debug("DeviceSetupStore unmounting");
         this.isMounted = false;
         this.stopAutoCheck();
+        // Dispose permission observers
+        this.disposers.forEach(dispose => dispose());
+        this.disposers = [];
         logger.debug("DeviceSetupStore unmounted");
     }
 
@@ -135,9 +174,33 @@ export class DeviceSetupStore {
 
             logger.debug("Auto check: All steps completed successfully");
             runInAction(() => this.autoCheckStep = AutoCheckStep.COMPLETED);
+
+            // Auto-turn on camera/mic based on saved preferences after permission check
+            await this.maybeStartDevicesBasedOnPrefs();
         } catch (error) {
             logger.error("Auto check failed", error);
             runInAction(() => this.autoCheckStep = AutoCheckStep.COMPLETED);
+        }
+    }
+
+    /**
+     * Auto-turns on camera and microphone based on saved preferences.
+     * Only runs if permission is granted and the saved preference is true.
+     */
+    private async maybeStartDevicesBasedOnPrefs(): Promise<void> {
+        try {
+            // Auto-turn on camera if permission granted and pref is true
+            if (this._initialCameraPref && this.meetingZone.isCameraPermissionGranted && !this.isVideoOn) {
+                logger.debug("Auto-turning on camera based on saved preference");
+                await this.startVideo();
+            }
+            // Auto-turn on mic if permission granted and pref is true
+            if (this._initialMicPref && this.meetingZone.isMicrophonePermissionGranted && !this.isMicOn) {
+                logger.debug("Auto-turning on microphone based on saved preference");
+                await this.startMic();
+            }
+        } catch (error) {
+            logger.warn("Failed to auto-start devices based on preferences", error);
         }
     }
 
@@ -224,6 +287,7 @@ export class DeviceSetupStore {
                 this.videoToggleState = DataState.data(undefined);
                 this.isVideoOn = true;
             });
+            saveCameraPref(true);
         }
         catch (error) {
             logger.error("Failed to start video", error);
@@ -249,6 +313,7 @@ export class DeviceSetupStore {
                 this.videoToggleState = DataState.data(undefined);
                 this.isVideoOn = false;
             });
+            saveCameraPref(false);
         }
         catch (error) {
             logger.error("Failed to stop video", error);
@@ -294,6 +359,7 @@ export class DeviceSetupStore {
                 this.micToggleState = DataState.data(undefined);
                 this.isMicOn = true;
             });
+            saveMicPref(true);
         }
         catch (error) {
             logger.error("Failed to start mic", error);
@@ -319,6 +385,7 @@ export class DeviceSetupStore {
                 this.micToggleState = DataState.data(undefined);
                 this.isMicOn = false;
             });
+            saveMicPref(false);
         }
         catch (error) {
             logger.error("Failed to stop mic", error);

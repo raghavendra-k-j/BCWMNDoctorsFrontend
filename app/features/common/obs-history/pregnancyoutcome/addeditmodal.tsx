@@ -20,7 +20,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "../context";
-import { AlertTriangle, Trash, TrashIcon } from "lucide-react";
+import { AlertTriangle, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
@@ -134,7 +134,7 @@ export function AddObstetricHistoryDrawer({
       id: "actions",
       header: "DEL",
       width: "8.5%",
-      headerRenderFn: () => <div className="text-center font-bold text-[10px]">DEL</div>,
+      headerRenderFn: () => <div className="text-center font-bold text-[10px]">DELETE</div>,
       cellRender: (risk) => (
         <div className="flex justify-center">
           <button

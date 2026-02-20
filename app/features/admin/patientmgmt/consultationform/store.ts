@@ -31,6 +31,7 @@ import { getObstetricSummary } from "@/features/common/obs-history/api/services/
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
 // Import models
 import type {
@@ -48,9 +49,11 @@ import { runInAction } from "mobx";
 import { GynacService } from "../gynac/api/services/services";
 import {
   calculateGestationalAge,
-  calculateGestationalAgeFromEDD
+  calculateGestationalAgeFromEDD,
+  calculatePostnatalAge
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
+import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 
 // ============ INTERFACES ============
 
@@ -117,6 +120,8 @@ export class ConsultationFormStore {
     lmpDate: string | null;
     eddDate: string | null;
     scanEDD: string | null;
+    endDate: string | null;
+    outCome: string | null;
   } | null = null;
   pregnancyLoadState: DataState<void> = DataState.init();
 
@@ -130,6 +135,7 @@ export class ConsultationFormStore {
   loadState: DataState<void> = DataState.init();
   visitNumberLoadState: DataState<void> = DataState.init();
   appointmentLoadState: DataState<void> = DataState.init();
+  isCalculatingStatus: boolean = false;
 
   get lastVisitId(): number | null {
     const currentVisitNumber = parseInt(this.visitForm.visitNumber.value);
@@ -264,12 +270,26 @@ export class ConsultationFormStore {
       }
     );
 
-    // Update Gestational Age in status if visitDate changes in Add Mode
+    // Update Gestational/Postnatal Age in status if visitDate changes in Add Mode
     reaction(
       () => this.visitForm.visitDate.value,
       () => {
         if (this.isAddMode) {
-          this.prefillGestationalAgeInStatus();
+          this.updateVisitStatusBasedOnCategory();
+        }
+      }
+    );
+
+    // Update status when visit category (ANC/PNC) changes
+    reaction(
+      () => this.visitForm.visitCategory.value,
+      (category: string) => {
+        if (this.isAddMode) {
+          this.updateVisitStatusBasedOnCategory(true); // Force update on explicit change
+        }
+
+        if (category?.toLowerCase() === "others") {
+          this.visitForm.status.set("");
         }
       }
     );
@@ -427,7 +447,7 @@ export class ConsultationFormStore {
 
   // ============ API: LOAD ALL CONSULTATIONS (API 5) ============
 
-  async loadConsultations(patientId: string, visitType: string = "Anc"): Promise<void> {
+  async loadConsultations(patientId: string, visitType: string = "Anc,Pnc,Others"): Promise<void> {
     this.currentPatientId = patientId;
     runInAction(() => {
       this.loadState = DataState.loading();
@@ -493,11 +513,13 @@ export class ConsultationFormStore {
             lmpDate: data.lmpDate || null,
             eddDate: data.eddDate || null,
             scanEDD: data.scanEDD || null,
+            endDate: data.endDate || null,
+            outCome: data.outCome || null,
           };
           this.pregnancyLoadState = DataState.data(undefined);
 
           if (this.isAddMode) {
-            this.prefillGestationalAgeInStatus();
+            this.updateVisitStatusBasedOnCategory();
           }
         } else {
           this.pregnancyData = null;
@@ -838,15 +860,8 @@ export class ConsultationFormStore {
         this.appStore.logoPath
       );
 
-      // Print
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.write(html);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.print();
-        },);
-      }
+      // Print using iframe
+      printWithIframe(html);
     } catch (error) {
       console.error("Batch print error", error);
       toast.error("An error occurred while printing");
@@ -1106,15 +1121,8 @@ export class ConsultationFormStore {
         this.appStore.logoPath
       );
 
-      // 4. Print
-      const printWindow = window.open("", "_blank");
-      if (printWindow) {
-        printWindow.document.write(html);
-        printWindow.document.close();
-        setTimeout(() => {
-          printWindow.print();
-        }, 1000);
-      }
+      // 4. Print using iframe
+      printWithIframe(html);
     } catch (error) {
       console.error("Print error", error);
       toast.error("An error occurred while printing");
@@ -1124,7 +1132,27 @@ export class ConsultationFormStore {
 
 
 
-  prefillGestationalAgeInStatus() {
+  /**
+   * Main entry point for updating visit status based on ANC/PNC category
+   */
+  async updateVisitStatusBasedOnCategory(force: boolean = false) {
+    const category = this.visitForm.visitCategory.value?.toLowerCase() || "";
+    runInAction(() => { this.isCalculatingStatus = true; });
+    try {
+      if (category === "anc") {
+        this.prefillGestationalAgeInStatus(force);
+      } else if (category === "pnc") {
+        this.prefillPostnatalAgeInStatus(force);
+      }
+    } finally {
+      // Small delay to make it visible and ensure all sets are processed
+      setTimeout(() => {
+        runInAction(() => { this.isCalculatingStatus = false; });
+      }, 300);
+    }
+  }
+
+  prefillGestationalAgeInStatus(force: boolean = false) {
     if (!this.pregnancyData) return;
 
     // Prefill only if status is empty OR it's already a GA string
@@ -1132,7 +1160,7 @@ export class ConsultationFormStore {
     const currentStatus = this.visitForm.status.value.trim();
     const isGAPattern = /^\d+w\s\d+d$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
 
-    if (!isGAPattern) return;
+    if (!isGAPattern && !force) return;
 
     const visitDate = this.visitForm.visitDate.value || new Date();
     let ga = "";
@@ -1149,6 +1177,27 @@ export class ConsultationFormStore {
 
     if (ga && ga !== "-" && ga !== "") {
       this.visitForm.status.set(ga);
+    }
+  }
+
+  prefillPostnatalAgeInStatus(force: boolean = false) {
+    if (!this.pregnancyData) return;
+
+    // Prefill only if status is empty OR it's already a postnatal string
+    const currentStatus = this.visitForm.status.value.trim();
+    const isPostnatalPattern = /postnatal$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
+
+    if (!isPostnatalPattern && !force) return;
+
+    const visitDate = this.visitForm.visitDate.value || new Date();
+    const { endDate, outCome } = this.pregnancyData;
+
+    // Only calculate if outcome is Delivery
+    if (outCome?.toLowerCase() === "delivery" && endDate) {
+      const pncAge = calculatePostnatalAge(endDate, visitDate);
+      if (pncAge && pncAge !== "-") {
+        this.visitForm.status.set(pncAge);
+      }
     }
   }
 
@@ -1212,6 +1261,10 @@ export class ConsultationFormStore {
       });
     }
 
+    logger.debug("=== Follow Up Date: ", this.nextAppointment.followUpDate.value?.toString());
+    const localFollowUpDate = this.nextAppointment.followUpDate.value ? formatLocalDateIso(this.nextAppointment.followUpDate.value) : undefined;
+    logger.debug("=== Local Follow Up Date: ", localFollowUpDate);
+
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
       visitId: Number(this.visitForm.visitNumber.value) || 0,
@@ -1220,7 +1273,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0,
-      visitDate: new Date().toISOString(),
+      visitDate: formatLocalDateTimeIso(this.visitForm.visitDate.value || new Date()),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1234,9 +1287,7 @@ export class ConsultationFormStore {
       followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
       paymentStatus: "Pending",
       paymentAmount: 0,
-      followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
-        : "",
+      followUpDate: localFollowUpDate,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations
@@ -1350,7 +1401,7 @@ export class ConsultationFormStore {
       visitType: this.visitForm.visitCategory.value || "",
       patientId: this.currentPatientId || "",
       doctorId: this.visitForm.seenByUserId || 0, // Backend will set this from session
-      visitDate: new Date().toISOString(),
+      visitDate: formatLocalDateTimeIso(this.visitForm.visitDate.value || new Date()),
       symptoms: this.visitForm.symptoms.value,
       diagnosis: this.visitForm.diagnosis.value,
       complaints: this.visitForm.chiefComplaints.value,
@@ -1365,8 +1416,8 @@ export class ConsultationFormStore {
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
-        ? new Date(this.nextAppointment.followUpDate.value).toISOString().split('T')[0]
-        : "",
+        ? formatLocalDateIso(this.nextAppointment.followUpDate.value)
+        : undefined,
       patientStatus: this.visitForm.status.value || undefined,
       prescriptions: prescriptions,
       investigations: investigations

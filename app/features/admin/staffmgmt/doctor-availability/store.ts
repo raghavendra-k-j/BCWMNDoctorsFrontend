@@ -1,7 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorAvailabilityReq, QueryDoctorAvailabilityRes } from "@/domain/availability/models/query-doctor-availability-models";
-import { deleteDoctorAvailability, queryDoctorAvailabilities } from "@/domain/availability/services/doctor-availability-service";
+import { queryDoctorAvailabilities } from "@/domain/availability/services/doctor-availability-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
 import { toast } from "@/ui/components/toast";
@@ -140,29 +140,5 @@ export class DoctorAvailabilityStore {
     closeUpsertDrawer() {
         this.isUpsertDrawerOpen = false;
         this.upsertAvailabilityId = null;
-    }
-
-    async deleteAvailability(id: number) {
-        try {
-            runInAction(() => {
-                this.isDeleteInProgress = true;
-            });
-            await deleteDoctorAvailability(id).then(res => res.getOrThrow());
-            toast.success("Availability deleted successfully");
-            this.closeDeleteConfirmation();
-            this.loadAvailabilityList();
-        }
-        catch (error) {
-            const appError = AppError.fromAny(error);
-            logger.error("Failed to delete doctor availability", error);
-            toast.error(appError.message, {
-                description: appError.description,
-            });
-        }
-        finally {
-            runInAction(() => {
-                this.isDeleteInProgress = false;
-            });
-        }
     }
 }

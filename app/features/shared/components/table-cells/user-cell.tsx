@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 interface AdminUserTableCellProps {
     id: StaffId;
     name: string;
+    profileAvatarName: string;
     className?: string;
     asChild?: boolean;
     secondaryText?: ReactNode;
@@ -17,6 +18,7 @@ interface AdminUserTableCellProps {
 export function AdminUserTableCell({
     id,
     name,
+    profileAvatarName,
     className,
     asChild,
     secondaryText,
@@ -33,9 +35,9 @@ export function AdminUserTableCell({
             {...props}
         >
             <Avatar
-                id={id.toString()}
+                id={id}
                 imageUrl={profileUrl}
-                name={name}
+                name={profileAvatarName}
                 sizeClass="size-7 shrink-0"
             />
             <div className="flex flex-col">

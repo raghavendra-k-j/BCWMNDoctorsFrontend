@@ -5,7 +5,7 @@ import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useParams } from "react-router";
-import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/data-provider";
+import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/store";
 import { MedicalHistoryView } from "../../medical-history/view";
 import { PregnancyMedicalHistoryContext, PregnancyMedicalHistoryStore, usePregnancyMedicalHistoryStore } from "./store";
 import { useSessionStore } from "@/features/session/context";

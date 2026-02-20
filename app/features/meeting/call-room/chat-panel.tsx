@@ -54,7 +54,7 @@ function ChatHeader() {
         if (isRefreshing) return;
         try {
             setIsRefreshing(true);
-            await callRoomStore.syncMessages();
+            await callRoomStore.chatStore.syncMessages();
         } catch (error) {
             console.error("Failed to refresh messages:", error);
         } finally {
@@ -104,26 +104,26 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
 
     // Auto-scroll to bottom when new messages arrive
     useEffect(() => {
-        if (callRoomStore.messages.length > messagesLengthRef.current) {
+        if (callRoomStore.chatStore.messages.length > messagesLengthRef.current) {
             messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-            messagesLengthRef.current = callRoomStore.messages.length;
+            messagesLengthRef.current = callRoomStore.chatStore.messages.length;
         }
-    }, [callRoomStore.messages.length, messagesEndRef]);
+    }, [callRoomStore.chatStore.messages.length, messagesEndRef]);
 
     return (
         <CallRoomPanelBody className="flex flex-col gap-4 p-4">
             <Observer>
                 {() => (
                     <>
-                        {callRoomStore.messages.length === 0 ? (
+                        {callRoomStore.chatStore.messages.length === 0 ? (
                             <ChatEmptyState t={t} />
                         ) : (
                             <>
-                                {callRoomStore.messages.map((msg, index) => (
+                                {callRoomStore.chatStore.messages.map((msg, index) => (
                                     <ChatMessageItem
                                         key={msg.id || index}
                                         message={msg}
-                                        isCurrentUser={msg.sender.userId === callRoomStore.currentParticipantId}
+                                        isCurrentUser={msg.sender.userId === callRoomStore.participantStore.currentParticipantId}
                                     />
                                 ))}
                             </>
@@ -156,7 +156,7 @@ function ChatInput({ onMessageSent }: { onMessageSent: () => void }) {
             setMessageInput("");
             
             // Sync messages and then trigger scroll
-            await callRoomStore.syncMessages();
+            await callRoomStore.chatStore.syncMessages();
             onMessageSent();
         } catch (error) {
             console.error("Failed to send message:", error);

@@ -2,7 +2,7 @@ import { makeObservable, observable, action } from "mobx";
 
 export interface DiagnosisRow {
     id: string;
-    visitDiagnosisId?: number; // Added
+    visitDiagnosisId?: number;
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
@@ -13,6 +13,7 @@ export interface DiagnosisRow {
     newNotes?: string;
     newStatus?: 'CLINICAL' | 'CONFIRMED';
     action?: string;
+    diagId?: number; // Added
 }
 
 export class GynacDiagnosisStore {
@@ -39,15 +40,18 @@ export class GynacDiagnosisStore {
         });
     }
 
-    addDiagnosisRow(diagnosis = "", icd = "") {
+    addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
             visitDiagnosisId: 0,
+            diagId: diagId,
             diagnosis,
+            diagnosisName: diagnosis,
             icd,
             status: 'CLINICAL',
             plan: "",
-            notes: ""
+            notes: "",
+
         });
     }
 
@@ -60,6 +64,10 @@ export class GynacDiagnosisStore {
         if (row) {
             if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
             (row as any)[field] = value;
+            // Sync diagnosisName if diagnosis is updated
+            if (field === 'diagnosis') {
+                row.diagnosisName = value;
+            }
         }
     }
 
@@ -92,14 +100,16 @@ export class GynacDiagnosisStore {
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
-            visitType: "Gyane",
+            diagId: row.diagId || 0,
+            visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
             diagnosisFinalStatus: "Active", // Default for new diagnosis
             diagnosisFinalVisitId: null,
-            notes: row.notes
+            notes: row.notes,
+
         }));
     }
 
@@ -111,7 +121,7 @@ export class GynacDiagnosisStore {
                 patientId,
                 visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
                 visitId: visitId || null,
-                visitType: "Gyane",
+                visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
                 diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
                     ? 'RESOLVED'

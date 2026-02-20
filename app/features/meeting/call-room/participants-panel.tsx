@@ -1,10 +1,13 @@
+import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Mic, MicOff, MoreVertical, Pin, PinOff, UserMinus, Video, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useState } from "react";
 import { MeetingButton } from "../components/button";
 import { PopoverMenu, type PopoverMenuItem } from "../components/popover-menu";
+import { ConfirmationModal, SimpleModalIcon } from "../components/simple-modal";
 import type { MeetingParticipant } from "../core/modals";
 import { OpenedCallPanel } from "./models";
 import {
@@ -37,7 +40,7 @@ export function ParticipantsPanel() {
                 <Observer>
                     {() => (
                         <CallRoomPanelHeaderTitle>
-                            {t("participants.title")} ({callRoomStore.participants.length})
+                            {t("participants.title")} ({callRoomStore.participantStore.participants.length})
                         </CallRoomPanelHeaderTitle>
                     )}
                 </Observer>
@@ -50,7 +53,7 @@ export function ParticipantsPanel() {
                 <Observer>
                     {() => (
                         <div className="flex flex-col gap-2">
-                            {callRoomStore.participants.map((participant) => (
+                            {callRoomStore.participantStore.participants.map((participant) => (
                                 <ParticipantItem
                                     key={participant.id}
                                     participant={participant}
@@ -73,9 +76,11 @@ function ParticipantItem({
     callRoomStore: CallRoomStore;
 }) {
     const { t } = callRoomStore;
-    const participantManageStore = callRoomStore.participantManageStore;
-    const isCurrentUser = participant.id === callRoomStore.currentParticipantId;
-    const profilePictureUrl = callRoomStore.getProfilePictureUrl(participant.userIdentity);
+    const participantStore = callRoomStore.participantStore;
+    const isCurrentUser = participant.id === participantStore.currentParticipantId;
+    const profilePictureUrl = callRoomStore.meetingStore.getProfilePictureUrl(participant.userIdentity);
+    const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
+    const [participantToRemove, setParticipantToRemove] = useState<MeetingParticipant | null>(null);
 
     return (
         <div className="flex items-center gap-3 p-3 rounded-xl bg-(--meeting-panel-surface-bg)">
@@ -105,7 +110,7 @@ function ParticipantItem({
             <div className="shrink-0">
                 <Observer>
                     {() => {
-                        const canRemove = participantManageStore.canRemoveParticipants;
+                        const canRemove = participantStore.canRemoveParticipants;
                         const isPinned = callRoomStore.spotlightStore.isUserPinned(participant.id);
 
                         const menuItems: PopoverMenuItem[] = [];
@@ -122,9 +127,12 @@ function ParticipantItem({
                             menuItems.push({
                                 icon: UserMinus,
                                 label: t("participants.actions.remove"),
-                                onClick: () => participantManageStore.removeUser(participant.id),
+                                onClick: () => {
+                                    setParticipantToRemove(participant);
+                                    setRemoveConfirmOpen(true);
+                                },
                                 variant: "destructive",
-                                disabled: participantManageStore.removeUserState.get(participant.id)?.isLoading
+                                disabled: participantStore.removeUserState.get(participant.id)?.isLoading
                             });
                         }
 
@@ -146,6 +154,29 @@ function ParticipantItem({
                     }}
                 </Observer>
             </div>
+
+            {removeConfirmOpen && (
+                <ConfirmationModal
+                    icon={
+                        <SimpleModalIcon
+                            icon={<UserMinus className="size-8" aria-hidden />}
+                            className="bg-destructive/10 text-destructive border border-destructive/20"
+                        />
+                    }
+                    title={t("participants.removeConfirmation.title")}
+                    description={t("participants.removeConfirmation.description")}
+                    confirmButtonLabel={t("actions.remove", { ns: baseNamespace })}
+                    cancelButtonLabel={t("actions.cancel", { ns: baseNamespace })}
+                    onConfirm={() => {
+                        if (participantToRemove) {
+                            participantStore.removeUser(participantToRemove.id);
+                        }
+                        setRemoveConfirmOpen(false);
+                    }}
+                    onCancel={() => setRemoveConfirmOpen(false)}
+                    variant="destructive"
+                />
+            )}
         </div>
     );
 }

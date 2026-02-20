@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import {
     buildVisitNumberValidator,
     buildVisitTypeValidator,
+    buildVisitCategoryValidator,
     buildRisksconsultValidator,
     buildChiefComplaintsValidator,
     buildSymptomsValidator,
@@ -57,11 +58,11 @@ export class VisitFormStore {
         });
 
         this.visitType = this.form.field<string>("visitType", "", {
-            validator: buildVisitTypeValidator({ label: "Visit Type" })
+            validator: buildVisitTypeValidator({ label: "Visit Category" })
         });
 
         this.visitCategory = this.form.field<string>("visitCategory", "", {
-            // Optional field, no validator needed
+            validator: buildVisitCategoryValidator({ label: "Visit Type" })
         });
 
         this.status = this.form.field<string>("status", "", {
@@ -124,7 +125,9 @@ export class VisitFormStore {
 
         // Populate Date and Time from consultation record
         if (consultation.visitDate) {
-            this.visitDate.set(new Date(consultation.visitDate));
+            // Use dayjs to avoid timezone shifts with date-only strings
+            const date = dayjs(consultation.visitDate).toDate();
+            this.visitDate.set(date);
         }
 
         if (consultation.visitTime) {
@@ -133,7 +136,7 @@ export class VisitFormStore {
             const formattedTime = dayjs(`2000-01-01 ${time24}`).format("hh:mm A");
             this.visitTime.set(formattedTime);
         } else if (consultation.visitDate) {
-            this.visitTime.set(dayjs(new Date(consultation.visitDate)).format("hh:mm A"));
+            this.visitTime.set(dayjs(dayjs(consultation.visitDate)).format("hh:mm A"));
         }
 
         this.visitType.set(consultation.visitCategory || "");
@@ -146,11 +149,7 @@ export class VisitFormStore {
         this.risks.set(consultation.risks || "");
         this.planOfManagement.set(consultation.planOfManagement || "");
         this.doctorNotes.set(consultation.doctorPrivateNotes || "");
-        // Prescriptions text field is usually not populated if using the list, but if there's a field on record:
-        // ConsultationRecord doesn't seem to have a flat prescriptions string based on populateForm in store.ts
-        // store.ts line 762: this.prescriptions.set(""); in resetForm. 
-        // It is NOT populated in populateForm line 693... wait. 
-        // It seems missing from populateForm. I will keep it empty for now or matches implementation.
+
     }
 
     reset() {
@@ -162,6 +161,7 @@ export class VisitFormStore {
         this.visitTime.set(dayjs(now).format("hh:mm A"));
 
         this.visitType.set("");
+        this.visitCategory.set("");
         this.status.set("");
         this.seenBy.set(this.sessionStore.adminUser.fullName);
         this.chiefComplaints.set("");

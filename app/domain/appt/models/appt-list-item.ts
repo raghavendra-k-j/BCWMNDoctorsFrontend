@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "./appt-derived-statuses";
 import { ApptPaymentStatus } from "./appt-payment-status";
 import { ApptStatus } from "./appt-status";
-import { MedicalRecordsStatus, computeMedicalRecordsStatus } from "./medical-records-status";
+import { computeMedicalRecordsStatus } from "./medical-records-status";
 
 const ApptListItemBaseSchema = z.object({
     apptId: z.coerce.string(),

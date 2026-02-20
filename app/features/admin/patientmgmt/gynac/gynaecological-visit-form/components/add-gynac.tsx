@@ -16,7 +16,7 @@ import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
 import { useVisitApptStore } from "../../../components/visit-appt/store";
-import { useMedicalHistoryDataStore } from "../../../medical-history/data-provider";
+import { useMedicalHistoryDataStore } from "../../../medical-history/store";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
@@ -152,13 +152,19 @@ function PageInner({ onBack }: AncAddPageProps) {
                 }
                 isLoading={store.submitState.isLoading}
                 headerActions={
-                  <RecordButton
-                    prompt={() => generateFormFillingPrompt(
-                      store.activeDiagnoses.map(d => d.diagnosis),
-                      store.branchOptions.map(b => (b as any).name || (b as any).branchName)
-                    )}
-                    onResult={handleTranscription}
-                  />
+                  <Observer>
+                    {() =>
+                      !store.medicalHistoryStore.isMounted ? (
+                        <RecordButton
+                          prompt={() => generateFormFillingPrompt(
+                            store.activeDiagnoses.map((d) => d.diagnosis),
+                            store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
+                          )}
+                          onResult={handleTranscription}
+                        />
+                      ) : null
+                    }
+                  </Observer>
                 }
                 hopiContent={
                   <>

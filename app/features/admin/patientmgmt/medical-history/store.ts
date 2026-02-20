@@ -3,6 +3,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { MedicalHistoryCategory, type MedicalHistoryMaster } from "@/domain/medical-history/models/medical-history-master";
 import type { PatientMedicalHistory, PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
+import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
@@ -55,6 +56,8 @@ export class MedicalHistoryDataStore {
     drugAllergiesStore: SharedMedicalHistoryStore;
     prescriptionStore: PrescriptionDataStore;
 
+    isMounted: boolean = false;
+
     constructor() {
         this.pastMedicalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY,
@@ -72,7 +75,23 @@ export class MedicalHistoryDataStore {
             category: MedicalHistoryCategory.DRUG_ALLERGIES,
         });
         this.prescriptionStore = new PrescriptionDataStore();
+        makeObservable(this, {
+            isMounted: observable.ref,
+        });
     }
+
+    mount() {
+        runInAction(() => {
+            this.isMounted = true;
+        });
+    }
+
+    unmount() {
+        runInAction(() => {
+            this.isMounted = false;
+        });
+    }
+
 
     setDataProvider(dataProvider: AllMedicalHistoryDataProvider) {
         this.pastMedicalHistoryStore.setDataProvider(dataProvider.pastHistoryProvider);

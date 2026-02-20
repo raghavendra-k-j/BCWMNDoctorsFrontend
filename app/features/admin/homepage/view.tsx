@@ -13,6 +13,9 @@ export function AdminHomePageView() {
     return (
         <AdminHomePageContext.Provider value={store}>
             <AdminContainer>
+                <div className="bg-yellow-50 border-b border-yellow-200 text-yellow-800 px-6 py-2 text-sm font-bold">
+                    🚀 Coming Soon: Dashboard features arriving in the next release
+                </div>
                 <div className="p-6 space-y-6">
                     <GreetingView />
                 </div>

@@ -16,9 +16,11 @@ import { Activity, History } from "lucide-react";
 import { PreviousVisitsView } from "./diagnosis/components/previous-visits-view";
 import { GynacService } from "../api/services/services";
 import type { PreviousDiagnosisItem, DiagnosisFlowItem } from "../api/model-schema";
+
 //Diagnosis Tabs Components
 import { ReviewActiveDiagnosis } from "./diagnosis/components/active-diagnosis-review";
 import { CurrentDiagnosis } from "./diagnosis/components/current-diagnosis";
+import DiagnosisHistoryTable from "./diagnosis/components/table-view-history";
 export function DiagnosisView() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -45,17 +47,12 @@ export function DiagnosisView() {
 
                 if (historyFlowResult.isData()) {
                     setPreviousDiagnosisData(historyFlowResult.data);
-                } else {
-                    console.error("Failed to fetch diagnosis flow:", historyFlowResult.error);
                 }
 
                 if (lastVisitResult.isData()) {
                     setLastVisitData(lastVisitResult.data);
-                } else {
-                    console.error("Failed to fetch last visit diagnosis:", lastVisitResult.error);
                 }
             } catch (error) {
-                console.error("Error fetching diagnosis data", error);
                 toast.error("Failed to load diagnosis data");
             } finally {
                 setIsLoadingPreviousDiagnosis(false);
@@ -78,14 +75,20 @@ export function DiagnosisView() {
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
                                 {t("management.diagnosis.current_encounter", "Current Encounter")}
                             </SquareTabTrigger>
-                            {previousDiagnosisData.length > 0 && (
+                            {/* {previousDiagnosisData.length > 0 && (
                                 <SquareTabTrigger value="previous" className="uppercase">
                                     <History className="w-4 h-4 mr-2 text-orange-500" />
                                     {t("management.diagnosis.previous_visits", "Previous Visits ")}
                                     <span className="ml-1">({previousDiagnosisData.length})</span>
                                 </SquareTabTrigger>
-                            )}
 
+                            )} */}
+                            {previousDiagnosisData.length > 0 && (
+                                <SquareTabTrigger value="history" className="uppercase">
+                                    <History className=" text-orange-500" />
+                                    <span >History</span>
+                                </SquareTabTrigger>
+                            )}
                         </SquareTabList>
 
                         <SquareTabContent value="current" className="p-4 bg-gray-50/50">
@@ -94,59 +97,82 @@ export function DiagnosisView() {
                                 <CurrentDiagnosis />
                             </div>
                         </SquareTabContent>
-                        <SquareTabContent value="previous" className="p-0">
-                            <Observer>
-                                {() => {
-                                    // Transform Diagnosis Flow data for Previous History (Left side)
-                                    const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
-                                        const rootRow = {
-                                            id: `api-${item.visitDiagnosisId}`,
+
+                        {previousDiagnosisData.length > 0 && (
+                            <SquareTabContent value="history" className="p-0">
+                                <DiagnosisHistoryTable
+                                    data={previousDiagnosisData}
+                                    isLoading={isLoadingPreviousDiagnosis}
+                                />
+                            </SquareTabContent>
+                        )}
+
+                        {/* {previousDiagnosisData.length > 0 && (
+                            <SquareTabContent value="previous" className="p-0">
+                                <Observer>
+                                    {() => {
+                                        // Transform Diagnosis Flow data for Previous History (Left side)
+                                        const transformedHistoryDiagnoses = previousDiagnosisData.flatMap((item: DiagnosisFlowItem) => {
+                                            const rootRow = {
+                                                id: `api-${item.visitDiagnosisId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: item.initialOrigin || item.diagnosisInitialStatus || "CLINICAL",
+                                                plan: item.diagnosisTreatment || "",
+                                                notes: item.notes || "",
+                                                action: item.status || " Active",
+                                                visitNumber: item.visitId
+                                            };
+
+                                            const followUpsFromDetails = (item.followUpChildDetails || []).map((fu: any) => ({
+                                                id: `fu-${fu.diagnosisFollowupId || fu.visitDiagnosisId}`,
+                                                diagnosis: fu.diagnosisName || item.diagnosisName || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: fu.origin || "CLINICAL",
+                                                plan: fu.treatment || "",
+                                                notes: fu.notes || "",
+                                                action: fu.diagnosisStatus || " Active",
+                                                visitNumber: fu.finalVisitId
+                                            }));
+
+                                            const followUpsFromLegacy = (item.followUps || []).map((fu) => ({
+                                                id: `fu-${fu.diagnosisFollowupId}`,
+                                                diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                                                icd: item.icdCode || "",
+                                                status: fu.initialOrigin || "CLINICAL",
+                                                plan: fu.treatment || "",
+                                                notes: fu.notes || "",
+                                                action: fu.diagnosisStatus || " Active",
+                                                visitNumber: fu.visitId
+                                            }));
+
+                                            return [rootRow, ...followUpsFromDetails, ...followUpsFromLegacy];
+                                        });
+
+                                        // Transform Last Visit data for Last Visit (Right side)
+                                        const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
+                                            id: `api-last-${item.visitDiagnosisId}`,
                                             diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                                             icd: item.icdCode || "",
                                             status: item.diagnosisInitialStatus || "CLINICAL",
                                             plan: item.diagnosisTreatment || "",
                                             notes: item.notes || "",
-                                            action: " Active",
+                                            action: item.diagnosisFinalStatus?.toLowerCase() || "active",
                                             visitNumber: item.visitId
-                                        };
-
-                                        const followUpRows = (item.followUps || []).map((fu) => ({
-                                            id: `fu-${fu.diagnosisFollowupId}`,
-                                            diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                            icd: item.icdCode || "",
-                                            status: fu.initialOrigin || "CLINICAL",
-                                            plan: fu.treatment || "",
-                                            notes: fu.notes || "",
-                                            action: fu.diagnosisStatus || " Active",
-                                            visitNumber: fu.visitId
                                         }));
 
-                                        return [rootRow, ...followUpRows];
-                                    });
-
-                                    // Transform Last Visit data for Last Visit (Right side)
-                                    const transformedLastVisitDiagnoses = lastVisitData.map((item) => ({
-                                        id: `api-last-${item.visitDiagnosisId}`,
-                                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                                        icd: item.icdCode || "",
-                                        status: item.diagnosisInitialStatus || "CLINICAL",
-                                        plan: item.diagnosisTreatment || "",
-                                        notes: item.notes || "",
-                                        action: item.diagnosisFinalStatus?.toLowerCase() || "active",
-                                        visitNumber: item.visitId
-                                    }));
-
-                                    return (
-                                        //Previous Visits View:-Display data from bakend all time visits diagonsis
-                                        <PreviousVisitsView
-                                            diagnoses={transformedHistoryDiagnoses}
-                                            lastVisitDiagnoses={transformedLastVisitDiagnoses}
-                                            isLoading={isLoadingPreviousDiagnosis}
-                                        />
-                                    );
-                                }}
-                            </Observer>
-                        </SquareTabContent>
+                                        return (
+                                            //Previous Visits View:-Display data from bakend all time visits diagonsis
+                                            <PreviousVisitsView
+                                                diagnoses={transformedHistoryDiagnoses}
+                                                lastVisitDiagnoses={transformedLastVisitDiagnoses}
+                                                isLoading={isLoadingPreviousDiagnosis}
+                                            />
+                                        );
+                                    }}
+                                </Observer>
+                            </SquareTabContent>
+                        )} */}
                     </SquareTab>
                 </FormSectionContent>
             </FormCardSection>

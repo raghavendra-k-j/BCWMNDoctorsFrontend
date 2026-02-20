@@ -2,7 +2,7 @@ import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import { calculateAge } from "@/domain/common/utils/calender-util";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 import { patientManagementNamespace } from "@/i18n/namespaces";
@@ -16,7 +16,7 @@ export function PatientProfileReadView() {
     const store = usePatientDetailsStore();
     const patientDetails = store.patientDetails;
     return (
-        <AdminScrollableContainer key={store.initDataState.instanceId} className="p-6">
+        <AdminContainer scrollable key={store.initDataState.instanceId} className="p-6">
             <FormCard className="divide-y divide-default">
                 <BasicInformationView />
                 <AddressInformationView />
@@ -24,7 +24,7 @@ export function PatientProfileReadView() {
                 <MedicalInformationView />
                 <EmergencyContactView />
             </FormCard>
-        </AdminScrollableContainer>
+        </AdminContainer>
     );
 }
 
@@ -97,14 +97,22 @@ function BasicInformationView() {
                             {/* Registration Date */}
                             <FormDataItem
                                 label="Registration Date"
-                                value={patientDetails.createdAt ? formatDate(patientDetails.createdAt) : '-'}
+                                value={patientDetails.regDate ? formatDate(new Date(patientDetails.regDate)) : '-'}
                                 className="@3xs/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
                             {/* Registration Time */}
                             <FormDataItem
                                 label="Registration Time"
-                                value={patientDetails.createdAt ? formatTime(patientDetails.createdAt) : '-'}
+                                value={
+                                    patientDetails.regTime 
+                                        ? (() => {
+                                            const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
+                                            const timeDate = new Date(1970, 0, 1, hours, minutes);
+                                            return formatTime(timeDate);
+                                        })()
+                                        : '-'
+                                }
                                 className="@3xs/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 

@@ -14,7 +14,7 @@ export function MhTable({ children }: { children: ReactNode }) {
 
 export function MhThead({ children }: { children: ReactNode }) {
     return (
-        <thead>
+        <thead className="sticky top-0 z-10 shadow-sm">
             {children}
         </thead>
     );
@@ -30,9 +30,9 @@ export function MhTbody({ children }: { children: ReactNode }) {
 //#endregion
 
 //#region MhTh
-export function MhTh({ children, className }: { children: ReactNode, className?: string }) {
+export function MhTh({ children, className, style }: { children: ReactNode, className?: string, style?: React.CSSProperties }) {
     return (
-        <th className={cn("border-b border-default text-left text-sm font-semibold text-default px-3 py-3", className)}>
+        <th className={cn("border-b border-default text-left text-sm font-semibold text-default px-3 py-2 bg-gray-100", className)} style={style}>
             {children}
         </th>
     );
@@ -50,9 +50,9 @@ export function MhTr({ children, className }: { children: ReactNode; className?:
 //#endregion
 
 //#region MhTd
-export function MhTd({ children, className, onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
+export function MhTd({ children, className, onClick, style }: { children: ReactNode; className?: string; onClick?: () => void; style?: React.CSSProperties }) {
     return (
-        <td className={cn("border-b border-default text-xs text-default px-2 py-2", className)} onClick={onClick}>
+        <td className={cn("border-b border-default text-xs text-default px-2 py-2", className)} onClick={onClick} style={style}>
             {children}
         </td>
     );

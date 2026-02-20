@@ -15,17 +15,15 @@ export const QueryApptListReqSchema = PagedReqSchema.extend({
 
     // Entity ID filters
     patientIds: z.array(z.string()).nullable(),
-    doctorIds: z.array(z.number()).nullable(),
-    createdByIds: z.array(z.number()).nullable(),
-    clinicalCategoryIds: z.array(z.number()).nullable(),
-    apptTypeIds: z.array(z.number()).nullable(),
+    doctorIds: z.array(z.string()).nullable(),
+    createdByIds: z.array(z.string()).nullable(),
+    clinicalCategoryIds: z.array(z.string()).nullable(),
+    apptTypeIds: z.array(z.string()).nullable(),
 
     // Medical records status filter
     medicalRecordsStatuses: z.array(z.string()).nullable(),
 
     // Date filters
-    apptDateFrom: z.date().nullable(),
-    apptDateTo: z.date().nullable(),
     apptDateTimeFrom: z.date().nullable(),
     apptDateTimeTo: z.date().nullable(),
     createdFrom: z.date().nullable(),

@@ -16,7 +16,9 @@ import { fmtPrescriptionDuration } from "./utils";
 //#region Main Component
 export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionDataStore, emptyMessage?: string }) {
     useEffect(() => {
-        store.loadData();
+        if (!store.loadState.isLoaded) {
+            store.loadData();
+        }
     }, [store]);
 
     return (
@@ -32,7 +34,7 @@ export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionD
                         <PrescriptionUpsertModel
                             existingPrescription={store.editingPrescription}
                             onClose={() => store.closeUpsertModal()}
-                            onSave={(data: PrescriptionEditable) => store.upsertPrescription(data)}
+                            onSave={(data: PrescriptionEditable, isEdit: boolean) => store.upsertPrescription(data, isEdit)}
                         />
                     );
                 }}
@@ -103,37 +105,38 @@ function PrescriptionContent({ emptyMessage }: { emptyMessage?: string }) {
                 return <ActionCell actions={actions} />;
             },
             width: { kind: "fixed", value: 80 },
+            sticky: "right",
         },
     ], []);
 
     return (
         <Observer>
-            {() => (
-                <DataTable
-                    columns={columns}
-                    isInit={() => store.loadState.isInit}
-                    isLoading={() => store.loadState.isLoading}
-                    isError={() => store.loadState.isError}
-                    isLoaded={() => store.loadState.isLoaded}
-                    getError={() => store.loadState.error}
-                    getData={() => store.editableList}
-                    emptyRenderFn={() => <DataTableEmpty description={emptyMessage || "No data found"} />}
-                    loadingRenderFn={() => <DataTableLoader />}
-                    errorRenderFn={(error) => {
-                        const appError = toAppError(error);
-                        return (
-                            <DataTableError
-                                message={appError.message}
-                                description={appError.description}
-                                retryOptions={{
-                                    label: t("actions.retry", { ns: baseNamespace }),
-                                    onRetry: () => store.loadData(),
-                                }}
-                            />
-                        );
-                    }}
-                />
-            )}
+            {() => {
+                return (
+                    <DataTable
+                        columns={columns}
+                        isInit={() => store.loadState.isInit}
+                        isLoading={() => store.loadState.isLoading}
+                        isError={() => store.loadState.isError}
+                        isLoaded={() => store.loadState.isLoaded}
+                        getError={() => store.loadState.error}
+                        getData={() => store.editableList}
+                        emptyRenderFn={() => <DataTableEmpty description={emptyMessage || "No data found"} />}
+                        loadingRenderFn={() => <DataTableLoader />}
+                        errorRenderFn={(error) => {
+                            const appError = toAppError(error);
+                            return (
+                                <DataTableError
+                                    message={appError.message}
+                                    description={appError.description}
+                                    retryOptions={{
+                                        label: t("actions.retry", { ns: baseNamespace }),
+                                        onRetry: () => store.loadData(),
+                                    }} />
+                            );
+                        }} />
+                );
+            }}
         </Observer>
     );
 }

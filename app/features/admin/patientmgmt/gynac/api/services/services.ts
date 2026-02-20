@@ -117,13 +117,21 @@ export class GynacService {
     ): Promise<ResEither<AppError, PreviousDiagnosisResponse>> {
         try {
             const url = getPreviousDiagnosisEndpoint(patientId, visitId);
+            console.log('[GynacService] getPreviousDiagnosis URL:', url);
             const response = await api.client.get(url);
+            console.log('[GynacService] getPreviousDiagnosis raw response:', response.data);
 
             // Validate and parse the response
             const previousDiagnosis = PreviousDiagnosisResponseSchema.parse(response.data);
+            console.log('[GynacService] getPreviousDiagnosis parsed successfully:', previousDiagnosis);
 
             return ResEither.data(previousDiagnosis);
         } catch (e) {
+            console.error('[GynacService] getPreviousDiagnosis error:', e);
+            if (e instanceof Error) {
+                console.error('[GynacService] Error message:', e.message);
+                console.error('[GynacService] Error stack:', e.stack);
+            }
             return ResEither.error(AppError.fromAny(e));
         }
     }
@@ -133,22 +141,31 @@ export class GynacService {
     ): Promise<ResEither<AppError, DiagnosisFlowResponse>> {
         try {
             const url = getDiagnosisFlowEndpoint(patientId, visitId);
+            console.log('[GynacService] getDiagnosisFlow URL:', url);
             const response = await api.client.get(url);
+            console.log('[GynacService] getDiagnosisFlow raw response:', response.data);
 
             // Validate and parse the response
             const previousDiagnosis = DiagnosisFlowResponseSchema.parse(response.data);
+            console.log('[GynacService] getDiagnosisFlow parsed successfully:', previousDiagnosis);
 
             return ResEither.data(previousDiagnosis);
         } catch (e) {
+            console.error('[GynacService] getDiagnosisFlow error:', e);
+            if (e instanceof Error) {
+                console.error('[GynacService] Error message:', e.message);
+                console.error('[GynacService] Error stack:', e.stack);
+            }
             return ResEither.error(AppError.fromAny(e));
         }
     }
 
     static async getActiveDiagnosis(
-        patientId: string
+        patientId: string,
+        visitId: number | string
     ): Promise<ResEither<AppError, ActiveDiagnosisResponse>> {
         try {
-            const url = getActiveDiagnosisEndpoint(patientId);
+            const url = getActiveDiagnosisEndpoint(patientId, visitId);
             const response = await api.client.get(url);
 
             // Validate and parse the response using the dedicated schema

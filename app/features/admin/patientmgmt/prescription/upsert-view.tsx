@@ -24,7 +24,7 @@ import { buildPrescriptionPrompt } from "./utils";
 interface PrescriptionUpsertModelProps {
     existingPrescription: PrescriptionEditable | null;
     onClose: () => void;
-    onSave: (data: PrescriptionEditable) => void;
+    onSave: (data: PrescriptionEditable, isEdit: boolean) => void;
 }
 
 //#region Main Component

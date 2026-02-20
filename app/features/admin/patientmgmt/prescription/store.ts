@@ -70,9 +70,23 @@ export class PrescriptionDataStore {
 
     setEditModalOpen(prescription: PrescriptionEditable | null) {
         runInAction(() => {
-            this.editingPrescription = prescription;
+            // Create a deep copy to avoid mutating the item in editableList during editing
+            this.editingPrescription = prescription ? this.clonePrescription(prescription) : null;
             this.isUpsertModalOpen = true;
         });
+    }
+
+    private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
+        const clone = new PrescriptionEditable();
+        clone.prescriptionId = p.prescriptionId;
+        clone.medicineName = p.medicineName;
+        clone.dose = p.dose;
+        clone.frequency = p.frequency;
+        clone.duration = p.duration;
+        clone.durationUnit = p.durationUnit;
+        clone.intakeTime = p.intakeTime;
+        clone.instructions = p.instructions;
+        return clone;
     }
 
     openAddModal() {
@@ -95,19 +109,20 @@ export class PrescriptionDataStore {
         });
     }
 
-    upsertPrescription(prescription: PrescriptionEditable): void {
-        if (prescription.prescriptionId == null) {
+    upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
+        if (isEdit) {
+            if (prescription.prescriptionId != null) {
+                const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
+                if (index !== -1) {
+                    runInAction(() => {
+                        this.editableList[index] = prescription;
+                    });
+                }
+            }
+        } else {
             runInAction(() => {
                 this.editableList.push(prescription);
             });
-        }
-        else {
-            const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
-            if (index !== -1) {
-                runInAction(() => {
-                    this.editableList[index] = prescription;
-                });
-            }
         }
         this.closeUpsertModal();
     }

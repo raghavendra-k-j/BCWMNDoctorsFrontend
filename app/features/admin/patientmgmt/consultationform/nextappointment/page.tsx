@@ -21,10 +21,10 @@ function FollowUpSectionContent() {
     const store = useConsultationFormStore();
 
     const followUpOptions = [
-        { value: "no_followup", label: "No Follow-up Required" },
+        { value: "none", label: "No Follow-up Required" },
         { value: "days", label: "Days" },
         { value: "weeks", label: "Weeks" },
-        { value: "date", label: "Specific Date" }
+        { value: "specificDate", label: "Specific Date" }
     ];
 
     return (
@@ -49,7 +49,7 @@ function FollowUpSectionContent() {
                                                 e.preventDefault();
                                                 e.stopPropagation();
                                                 store.nextAppointment.followUpType.set(option.value);
-                                                if (option.value === "no_followup") {
+                                                if (option.value === "none") {
                                                     store.nextAppointment.followUpValue.set("");
                                                     store.nextAppointment.followUpDate.set(null);
                                                 }
@@ -101,7 +101,7 @@ function FollowUpSectionContent() {
                                         </Field>
                                     </div>
                                 );
-                            } else if (store.nextAppointment.followUpType.value === "date") {
+                            } else if (store.nextAppointment.followUpType.value === "specificDate") {
                                 return (
                                     <div className="grid grid-cols-12 gap-6">
                                         <DateFormField
@@ -120,7 +120,7 @@ function FollowUpSectionContent() {
                     {/* Row 1.5: Next Follow up Mode */}
                     <Observer>
                         {() => {
-                            if (store.nextAppointment.followUpType.value !== "no_followup" && store.nextAppointment.followUpType.value !== "") {
+                            if (store.nextAppointment.followUpType.value !== "none" && store.nextAppointment.followUpType.value !== "") {
                                 return (
                                     <div className="flex flex-col gap-2">
                                         <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
@@ -129,9 +129,9 @@ function FollowUpSectionContent() {
                                                 <input
                                                     type="radio"
                                                     name="nextVisitMode"
-                                                    value="in_person"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "in_person"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("in_person")}
+                                                    value="In-Person"
+                                                    checked={store.nextAppointment.nextVisitMode.value === "In-Person"}
+                                                    onChange={() => store.nextAppointment.nextVisitMode.set("In-Person")}
                                                     className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                 />
                                                 <span className="text-sm text-gray-700">In-person</span>
@@ -140,9 +140,9 @@ function FollowUpSectionContent() {
                                                 <input
                                                     type="radio"
                                                     name="nextVisitMode"
-                                                    value="online"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "online"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("online")}
+                                                    value="Online"
+                                                    checked={store.nextAppointment.nextVisitMode.value === "Online"}
+                                                    onChange={() => store.nextAppointment.nextVisitMode.set("Online")}
                                                     className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                 />
                                                 <span className="text-sm text-gray-700">Online</span>
@@ -157,7 +157,7 @@ function FollowUpSectionContent() {
                     {/* Row 3: Instructions for Next Visit */}
                     <Observer>
                         {() => {
-                            if (store.nextAppointment.followUpType.value !== "no_followup" && store.nextAppointment.followUpType.value !== "") {
+                            if (store.nextAppointment.followUpType.value !== "none" && store.nextAppointment.followUpType.value !== "") {
                                 return (
                                     <TextareaFormField
                                         id="input-instructions-next-visit"

@@ -141,10 +141,10 @@ Available form fields and their valid values:
   - dateOccurred: string (Approximate date or year)
 
 **Follow-up Details:**
-- followUpOption: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
-- numberOfDays: string (number of days/weeks)
+- followUpUnit: one of [${FollowUpOption.values.map(o => `"${o.value}"`).join(', ')}]
+- followUpValue: string (number of days/weeks)
 - followUpDate: date string in YYYY-MM-DD format
-- nextVisitMode: one of ["in_person", "online"]
+- nextVisitMode: one of ["In-person", "Online"]
 - instructionsForNextVisit: string
 
 Example response:
@@ -289,8 +289,8 @@ export interface GynacFormFieldValues {
     notes?: string;
     dateOccurred?: string;
   }[];
-  followUpOption?: string;
-  numberOfDays?: string;
+  followUpUnit?: string;
+  followUpValue?: string;
   followUpDate?: string;
   nextVisitMode?: string;
   instructionsForNextVisit?: string;
@@ -617,17 +617,21 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   }
 
   // Follow-up Details
-  if (data.followUpOption) store.followUpOption.set(data.followUpOption);
-  if (data.numberOfDays) store.numberOfDays.set(data.numberOfDays);
+  if (data.followUpUnit) store.followUpUnit.set(data.followUpUnit);
+  if (data.followUpValue) store.followUpValue.set(data.followUpValue);
   if (data.followUpDate) {
     const fuDate = dayjs(data.followUpDate);
     if (fuDate.isValid()) {
       store.followUpDate.set(fuDate.toDate());
-      // Auto-set option to specificDate if a date was dictated but no option was specified
-      if (!data.followUpOption) store.followUpOption.set("specificDate");
+      // Auto-set unit to specificDate if a date was dictated but no unit was specified
+      if (!data.followUpUnit) store.followUpUnit.set("specificDate");
     }
   }
-  if (data.nextVisitMode) store.nextVisitMode.set(data.nextVisitMode);
+  if (data.nextVisitMode) {
+    // Normalize to capitalization used in domain (In-Person / Online)
+    const mode = data.nextVisitMode.toLowerCase().includes("person") ? "In-Person" : "Online";
+    store.nextVisitMode.set(mode);
+  }
   if (data.instructionsForNextVisit) store.instructionsForNextVisit.set(data.instructionsForNextVisit);
 }
 
