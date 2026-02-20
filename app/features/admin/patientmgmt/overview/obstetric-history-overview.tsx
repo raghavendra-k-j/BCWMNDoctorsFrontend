@@ -5,7 +5,7 @@ import { ObstetricHistoryStore } from "@/features/common/obs-history/pregnancyou
 import { ObstetricHistoryContext } from "@/features/common/obs-history/context";
 import { ObstetricHistorySection } from "@/features/common/obs-history/pregnancyoutcome/obs-history";
 import { usePatientDetailsStore } from "../details/context";
-import { Observer } from "mobx-react-lite";
+import { Observer, observer } from "mobx-react-lite";
 import { cn } from "@/ui/utils/cn";
 
 function CountPill({
@@ -35,6 +35,31 @@ function CountPill({
     );
 }
 
+export const ObstetricSummaryBadges = observer(({
+    obsSummaryStore
+}: {
+    obsSummaryStore: any
+}) => {
+    const s = obsSummaryStore;
+    const hasData = s.gravida.value || s.para.value || s.totalAbortions.value ||
+        s.totalLivingChildren.value || s.totalEctopic.value || s.totalMiscarriages.value;
+
+    if (!hasData) return null;
+
+    return (
+        <div className="flex items-center gap-1 bg-white/50 p-0.5 rounded-lg border border-slate-200/50 shadow-inner">
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold">
+                {s.gravida.value && <span className="text-green-600">G{s.gravida.value}</span>}
+                {s.para.value && <span className="text-blue-600">P{s.para.value}</span>}
+                {s.totalAbortions.value && <span className="text-red-600">A{s.totalAbortions.value}</span>}
+                {s.totalLivingChildren.value && <span className="text-yellow-600">L{s.totalLivingChildren.value}</span>}
+                {s.totalEctopic.value && <span className="text-purple-600">E{s.totalEctopic.value}</span>}
+                {s.totalMiscarriages.value && <span className="text-orange-600">M{s.totalMiscarriages.value}</span>}
+            </div>
+        </div>
+    );
+});
+
 export const ObstetricHistoryOverview = () => {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const patientDetailsStore = usePatientDetailsStore();
@@ -52,57 +77,12 @@ export const ObstetricHistoryOverview = () => {
         <ObstetricHistoryContext.Provider value={store}>
             <div className="flex flex-col gap-6">
                 <Observer>
-                    {() => {
-                        const s = store.obsSummaryStore;
-                        return (
-                            <div className="grid grid-cols-6 gap-2 px-2.5 py-2">
-                                <CountPill
-                                    countLabel="G"
-                                    countValue={s.gravida.value}
-                                    bgColor="bg-green-50"
-                                    fgColor="text-green-700"
-                                    borderColor="border-green-200"
-                                />
-                                <CountPill
-                                    countLabel="P"
-                                    countValue={s.para.value}
-                                    bgColor="bg-blue-50"
-                                    fgColor="text-blue-700"
-                                    borderColor="border-blue-200"
-                                />
-                                <CountPill
-                                    countLabel="A"
-                                    countValue={s.totalAbortions.value}
-                                    bgColor="bg-red-50"
-                                    fgColor="text-red-700"
-                                    borderColor="border-red-200"
-                                />
-                                <CountPill
-                                    countLabel="L"
-                                    countValue={s.totalLivingChildren.value}
-                                    bgColor="bg-yellow-50"
-                                    fgColor="text-yellow-700"
-                                    borderColor="border-yellow-200"
-                                />
-                                <CountPill
-                                    countLabel="E"
-                                    countValue={s.totalEctopic.value}
-                                    bgColor="bg-purple-50"
-                                    fgColor="text-purple-700"
-                                    borderColor="border-purple-200"
-                                />
-                                <CountPill
-                                    countLabel="M"
-                                    countValue={s.totalMiscarriages.value}
-                                    bgColor="bg-orange-50"
-                                    fgColor="text-orange-700"
-                                    borderColor="border-orange-200"
-                                />
-                            </div>
-                        );
-                    }}
+                    {() => (
+                        <div className="flex flex-col gap-6">
+                            <ObstetricHistorySection readonly={true} />
+                        </div>
+                    )}
                 </Observer>
-                <ObstetricHistorySection readonly={true} />
             </div>
         </ObstetricHistoryContext.Provider>
     );
