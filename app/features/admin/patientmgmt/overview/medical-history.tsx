@@ -232,9 +232,9 @@ const MedicalHistoryTable = ({
                             No {title.toLowerCase()} recorded
                         </div>
                     ) : (
-                        <Table >
-                            <TableHeader>
-                                <TableRow>
+                        <Table className="w-full">
+                            <TableHeader className="bg-transparent">
+                                <TableRow className="border-b bg-transparent hover:bg-transparent">
                                     <TableHead className="w-auto text-primary font-bold">Disease / Condition</TableHead>
                                     <TableHead className=" text-primary font-bold">Plan of Mgmt</TableHead>
                                 </TableRow>
