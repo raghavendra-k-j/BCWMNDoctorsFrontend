@@ -11,7 +11,7 @@ import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
-import { Calendar } from "lucide-react";
+import { Calendar, SlidersHorizontal } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,9 @@ import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
+import { ApptAdvancedFilterDrawer } from "./filter";
+import { Button } from "@/ui/components/button";
+import { Badge } from "@/ui/components/badge";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -131,6 +134,8 @@ export default function ApptListPage() {
                     ) : null}
                 </Observer>
 
+                <ApptAdvancedFilterDrawer />
+
             </AdminMain>
         </ApptListContext.Provider>
     );
@@ -236,14 +241,30 @@ function ApptFiltersBar() {
                 });
 
                 return (
-                    <div className="overflow-x-auto snap-x scrollbar-hide">
-                        <div className="flex items-center gap-3 px-3 py-2 border-b border-default min-w-max sm:min-w-0">
-                            <ApptStatusTabs
-                                tabs={tabs}
-                                activeTab={store.activeTabStatus}
-                                onTabChange={(status) => store.changeActiveTabStatus(status)}
-                            />
+                    <div className="flex items-center border-b border-default pr-3">
+                        <div className="overflow-x-auto snap-x scrollbar-hide flex-1">
+                            <div className="flex items-center gap-3 px-3 py-2 min-w-max sm:min-w-0">
+                                <ApptStatusTabs
+                                    tabs={tabs}
+                                    activeTab={store.activeTabStatus}
+                                    onTabChange={(status) => store.changeActiveTabStatus(status)}
+                                />
+                            </div>
                         </div>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="shrink-0 gap-2 h-9"
+                            onClick={() => store.setAdvancedFilterDrawerOpen(true)}
+                        >
+                            <SlidersHorizontal className="size-4" />
+                            <span className="hidden sm:inline">Advance Filter</span>
+                            {store.filterCount > 0 && (
+                                <Badge variant="secondary" className="px-1.5 py-0 h-5 min-w-[20px] justify-center">
+                                    {store.filterCount}
+                                </Badge>
+                            )}
+                        </Button>
                     </div>
                 );
             }}

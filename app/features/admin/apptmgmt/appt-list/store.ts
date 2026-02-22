@@ -72,6 +72,7 @@ export class ApptListStore {
     cancelDialogOpen: boolean = false;
     rescheduleDialogOpen: boolean = false;
     selectedApptId: string | null = null;
+    advancedFilterDrawerOpen: boolean = false;
 
     // State: Tabs
     activeTabStatus: ApptStaffListTabStatus = ApptStaffListTabStatus.ALL;
@@ -109,6 +110,7 @@ export class ApptListStore {
             changeDateFilter: action,
             changePaymentStatusFilter: action,
             changeMedicalRecordsStatusFilter: action,
+            clearAllFilters: action,
             hasSearchOrFilters: computed,
             statusCounts: computed,
 
@@ -121,6 +123,8 @@ export class ApptListStore {
             selectedApptId: observable,
             setApptCancelDialogOpen: action,
             setApptRescheduleDialogOpen: action,
+            advancedFilterDrawerOpen: observable,
+            setAdvancedFilterDrawerOpen: action,
 
             // Tabs
             activeTabStatus: observable,
@@ -152,14 +156,18 @@ export class ApptListStore {
     }
 
     get hasSearchOrFilters() {
-        return (
-            !!this.searchQuery ||
-            this.apptDerivedStatuses.length > 0 ||
-            this.apptDerivedPaymentStatuses.length > 0 ||
-            this.medicalRecordsStatuses.length > 0 ||
-            this.apptDateRange !== null ||
-            this.createdDateRange !== null
-        );
+        return this.filterCount > 0;
+    }
+
+    get filterCount() {
+        let count = 0;
+        if (this.searchQuery) count++;
+        if (this.apptDerivedStatuses.length > 0) count++;
+        if (this.apptDerivedPaymentStatuses.length > 0) count++;
+        if (this.medicalRecordsStatuses.length > 0) count++;
+        if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
+        if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
+        return count;
     }
 
     /**
@@ -261,6 +269,17 @@ export class ApptListStore {
      */
     changeMedicalRecordsStatusFilter(statuses: MedicalRecordsStatus[] | null) {
         this.medicalRecordsStatuses = statuses ?? [];
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    clearAllFilters() {
+        this.searchQuery = "";
+        this.apptDateRange = null;
+        this.createdDateRange = null;
+        this.apptDerivedStatuses = [];
+        this.apptDerivedPaymentStatuses = [];
+        this.medicalRecordsStatuses = [];
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -392,6 +411,10 @@ export class ApptListStore {
     onAppointmentRescheduled() {
         this.setApptRescheduleDialogOpen(null);
         this.loadAppts();
+    }
+
+    setAdvancedFilterDrawerOpen(open: boolean) {
+        this.advancedFilterDrawerOpen = open;
     }
     //#endregion
 
