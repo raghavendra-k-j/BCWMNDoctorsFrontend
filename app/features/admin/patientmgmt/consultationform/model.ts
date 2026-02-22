@@ -303,7 +303,7 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
 export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
-    appointmentId: number | null;
+    appointmentId: string | null;
     visitCategory: string;
     visitType: string;
     patientId: string;
@@ -326,6 +326,8 @@ export interface CreateConsultationRequest {
     patientStatus?: string;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];
+    apptId: string | null;
+    completeAppt: boolean | null;
 }
 
 export interface UpdateConsultationRequest extends CreateConsultationRequest {

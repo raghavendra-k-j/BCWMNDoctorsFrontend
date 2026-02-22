@@ -1,6 +1,6 @@
 //#region Imports
 import dayjs from "dayjs";
-import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, PhoneOff, Printer, Stethoscope } from "lucide-react";
+import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, Printer, Stethoscope } from "lucide-react";
 import { observer, Observer } from "mobx-react-lite";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,6 @@ import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-h
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { SaveButton } from "@/features/shared/components/button/save-button";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -24,6 +23,7 @@ import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
+import { SaveButton } from "@/features/shared/components/button/save-button";
 //#endregion
 
 //#region Button Components
@@ -283,6 +283,7 @@ export function AddEditHeader({
             loading={isLoading}
             disabled={isLoading}
           />
+
         </div>
       </AdminPageHeaderBar>
 

@@ -265,14 +265,14 @@ function ChatMessageItem({
             )}>
                 {/* Sender Name (Only for others) */}
                 {!isCurrentUser && (
-                    <span className="text-[11px] font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block truncate w-full">
+                    <span className="text-xs-m font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block truncate w-full">
                         {message.sender.name}
                     </span>
                 )}
 
                 {/* Message Bubble */}
                 <div className={cn(
-                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm break-words whitespace-pre-wrap break-all`,
+                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm wrap-break-word whitespace-pre-wrap break-all`,
                     // break-words + whitespace-pre-wrap handles normal text.
                     // break-all forces wrapping for long continuous strings (like URLs or gibberish) that would otherwise overflow.
                     isCurrentUser

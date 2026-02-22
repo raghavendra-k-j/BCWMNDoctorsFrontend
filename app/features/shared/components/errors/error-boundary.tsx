@@ -2,6 +2,7 @@ import { Button } from "@/ui/components/button/button";
 import { AlertCircle, ChevronDown, Copy } from "lucide-react";
 import { useState } from "react";
 import { isRouteErrorResponse, Link } from "react-router";
+import { FacilitySetupForm } from "@/features/shared/components/facility-setup";
 
 interface ErrorBoundaryProps {
     error: unknown;
@@ -216,6 +217,7 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
     let technicalMessage = "";
     let statusCode: number | null = null;
     let stack: string | undefined;
+    let isFacilityNotConfigured = false;
 
     if (isRouteErrorResponse(error)) {
         statusCode = error.status;
@@ -223,9 +225,7 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
             case 404:
                 // Check for facility not configured based on the response data text
                 if (typeof error.data === "string" && error.data.includes("Facility not configured")) {
-                    title = "Facility not configured";
-                    userMessage = "Facility not configured";
-                    technicalMessage = "404 - Facility Not Configured";
+                    isFacilityNotConfigured = true;
                 } else {
                     title = "Page not found";
                     userMessage = "Page not found";
@@ -249,6 +249,20 @@ export function AppErrorBoundary({ error }: { error: unknown }) {
     } else if (error instanceof Error) {
         technicalMessage = error.message;
         stack = error.stack;
+    }
+
+    // Show facility setup form when facility is not configured
+    if (isFacilityNotConfigured) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen bg-background">
+                <div className="mb-6 text-center">
+                    <AlertCircle className="h-12 w-12 text-secondary mx-auto mb-4" strokeWidth={1.5} />
+                    <h1 className="text-xl font-bold text-strong mb-2">Facility not configured</h1>
+                    <p className="text-sm text-secondary">Please set up your facility to continue</p>
+                </div>
+                <FacilitySetupForm />
+            </div>
+        );
     }
 
     return (

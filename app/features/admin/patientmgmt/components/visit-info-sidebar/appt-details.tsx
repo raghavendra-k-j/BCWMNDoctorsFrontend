@@ -1,22 +1,24 @@
 import { AppError } from '@/core/error/app-error';
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
-import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { getFileTypeFromUrl, type FileType } from '@/core/utils/file-utils';
+import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
+import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
+import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
+import { viewLabReport } from '@/domain/patients/labrecords/services/lab_record_service';
 import { Badge } from '@/ui/components/badge/badge';
 import { Button } from "@/ui/components/button";
+import { Checkbox } from '@/ui/components/checkbox';
 import { Input } from "@/ui/components/input";
+import { errorToast, successToast } from '@/ui/components/toast';
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
-import { AlertCircle, Calendar, Clock, FileText, Image, Link2, RotateCcw, Search, Unlink2 } from "lucide-react";
+import { AlertCircle, Calendar, CheckIcon, Clock, FileText, HelpCircle, Image, Link2, Link2Off, RotateCcw, Search, Unlink2, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { NoLinkedApptContext, VisitApptViewState } from "../visit-appt/models";
 import { useVisitApptStore } from "../visit-appt/store";
 import { VISDataItem, VISPrimarySection } from "./sidebar";
-import { errorToast, successToast } from '@/ui/components/toast';
-import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
-import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
-import { viewLabReport } from '@/domain/patients/labrecords/services/lab_record_service';
+import { ApptStatus } from '@/domain/appt/models/appt-status';
 
 //#region Helper Functions
 
@@ -298,7 +300,7 @@ function UnlinkButton() {
                 >
                     <Unlink2 className="size-3.5" />
                 </Button>
-                
+
             }
             content={isUnlinking ? "Unlinking..." : "Unlink appointment"}
         />
@@ -500,18 +502,121 @@ function MedicalRecordsListView({ apptId }: { apptId: string }) {
     );
 }
 
+/**
+ * Renders the checkbox for marking appointment as complete with tooltip explanation
+ */
+
+// Tooltip item component for displaying consequence items
+interface TooltipItemProps {
+    icon: React.ComponentType<{ className?: string }>;
+    iconBgColor: string;
+    iconColor: string;
+    description: string;
+}
+
+function TooltipItem({ icon: Icon, iconBgColor, iconColor, description }: TooltipItemProps) {
+    return (
+        <div className="flex flex-row items-center gap-2.5">
+            <div className={`flex items-center justify-center size-6 rounded-full ${iconBgColor} shrink-0`}>
+                <Icon className={`size-3 ${iconColor}`} />
+            </div>
+            <div className="flex-1 text-sm text-pretty">{description}</div>
+        </div>
+    );
+}
+
+function CompleteAppointmentCheckbox() {
+    const visitApptStore = useVisitApptStore();
+    const isAlreadyCompleted = visitApptStore.optApptDetails?.status === ApptStatus.COMPLETED;
+
+    if (isAlreadyCompleted) {
+        return null;
+    }
+
+    const tooltipContent = (
+        <div className='shadow-sm'>
+            {/* Header */}
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-default">
+                <HelpCircle className="size-4 text-warning" />
+                <span className="text-sm font-semibold text-default">
+                    Mark Appointment as Completed on Save
+                </span>
+            </div>
+
+            {/* Description */}
+            <div className="px-4 py-2 border-b border-default">
+                <p className="text-xs text-secondary leading-relaxed">
+                    When this option is enabled and you save the visit:
+                </p>
+            </div>
+
+            {/* Consequences List */}
+            <div className="px-4 py-3">
+                <div className="space-y-3">
+                    <TooltipItem
+                        icon={CheckIcon}
+                        iconBgColor="bg-green-100"
+                        iconColor="text-green-700"
+                        description="The appointment will be marked as completed"
+                    />
+                    <TooltipItem
+                        icon={VideoOff}
+                        iconBgColor="bg-blue-100"
+                        iconColor="text-blue-700"
+                        description="The ongoing video meeting will end immediately"
+                    />
+                    <TooltipItem
+                        icon={Link2Off}
+                        iconBgColor="bg-red-100"
+                        iconColor="text-red-700"
+                        description="The meeting link becomes permanently inactive"
+                    />
+                </div>
+            </div>
+        </div>
+    );
+
+    const labelClassName = "select-none text-xs font-medium cursor-pointer leading-none " +
+        "peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex flex-row items-center gap-1";
+
+    return (
+        <div className="bg-neutral-50 border border-neutral-200 ps-2 py-2 rounded-sm flex items-center gap-3">
+            <Observer>
+                {() => (<Checkbox
+                    checked={visitApptStore.completeApptOnSave}
+                    id="complete-appointment-checkbox"
+                    onCheckedChange={(e) => visitApptStore.setCompleteApptOnSave(e === true)}
+                />)}
+            </Observer>
+            <label htmlFor="complete-appointment-checkbox" className={labelClassName}>
+                Mark Appointment as Completed on Save
+                <TooltipView
+                    trigger={<HelpCircle className="size-3 ms-1 text-secondary" />}
+                    content={tooltipContent}
+                    contentProps={{
+                        variant: "light",
+                        className: "p-0 w-full max-w-sm",
+                    }}
+                />
+            </label>
+        </div>
+    );
+}
+
 // Renders the details of the linked appointment including ID, time, and clinical info
 function ApptDetailsView() {
     const visitApptStore = useVisitApptStore();
 
     return (
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col">
+            <CompleteAppointmentCheckbox />
             <Observer>
                 {() => {
                     const appt = visitApptStore.apptDetails;
                     return (
                         <>
-                            <div className="flex flex-col gap-3">
+                            <div className="flex flex-col gap-3 px-4 pt-3">
+
                                 <VISDataItem
                                     label="Appointment Id"
                                     value={formatHashedId(appt.apptId)}

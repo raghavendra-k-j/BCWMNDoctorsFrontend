@@ -44,6 +44,7 @@ import { PregnancyDataInline } from "./pregnancy-data-inline";
 import { useAppStore } from "@/features/app-shell/context";
 import VisitApptContextProvider from "../components/visit-appt/view";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { useVisitApptStore } from "../components/visit-appt/store";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -53,20 +54,39 @@ const buildConsultationFormAddRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form/add`;
 };
 
-// Main component
+// Main component - wraps with VisitApptContextProvider
 export default function ConsultationFormPage() {
   const { patientId } = useParams<{ patientId: string }>();
+  if (!patientId) {
+    throw new Error("Patient ID is required");
+  }
+
+  return (
+    <VisitApptContextProvider
+      patientId={patientId}
+      visitInternalCategory={VisitInternalCategory.ANC_PNC}
+      visitId={null}
+    >
+      <ConsultationFormPageInner patientId={patientId} />
+    </VisitApptContextProvider>
+  );
+}
+
+// Inner component - creates store where visitApptStore is available
+function ConsultationFormPageInner({ patientId }: { patientId: string }) {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
   const appStore = useAppStore();
+  const visitApptStore = useVisitApptStore();
 
+  // Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new ConsultationFormStore(sessionStore, appStore);
+    storeRef.current = new ConsultationFormStore(sessionStore, appStore, visitApptStore);
   }
 
   useEffect(() => {
-    if (!patientId || !storeRef.current) return;
+    if (!storeRef.current) return;
 
     const store = storeRef.current;
     const isAddRoute = location.pathname.endsWith('/add');
