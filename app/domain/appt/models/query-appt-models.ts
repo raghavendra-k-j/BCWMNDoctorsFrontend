@@ -3,6 +3,7 @@ import { PagedReqSchema } from '@/domain/common/models/paged-req';
 import { PagedRes } from '@/domain/common/models/paged-res';
 import { SortCriteriaSchema } from '@/domain/common/models/sort-criteria';
 import { z } from 'zod';
+import { formatLocalDateTimeIso, formatLocalDateIso } from '@/core/utils/date-fmt';
 
 
 export const QueryApptListReqSchema = PagedReqSchema.extend({
@@ -24,16 +25,16 @@ export const QueryApptListReqSchema = PagedReqSchema.extend({
     medicalRecordsStatuses: z.array(z.string()).nullable(),
 
     // Date filters
-    apptDateTimeFrom: z.date().nullable(),
-    apptDateTimeTo: z.date().nullable(),
-    createdFrom: z.date().nullable(),
-    createdTo: z.date().nullable(),
+    apptDateTimeFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
+    apptDateTimeTo: z.date().transform(formatLocalDateTimeIso).nullable(),
+    createdFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
+    createdTo: z.date().transform(formatLocalDateTimeIso).nullable(),
 
     // Sort parameters
     sortCriteria: z.array(SortCriteriaSchema).nullable(),
 });
 
-export type QueryApptListReq = z.infer<typeof QueryApptListReqSchema>;
+export type QueryApptListReq = z.input<typeof QueryApptListReqSchema>;
 
 //#region Appointment List Response
 export const ApptStatusCountsSchema = z.object({
