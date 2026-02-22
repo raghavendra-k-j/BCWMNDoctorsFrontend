@@ -137,7 +137,7 @@ function DraggableWindowFrame({
             {() => (<Rnd
                 ref={rndRef}
                 bounds="window"
-                className="z-[1000]"
+                className="z-1000"
                 style={{
                     transition: 'width 0.2s ease, height 0.2s ease, transform 0.2s ease',
                 }}
