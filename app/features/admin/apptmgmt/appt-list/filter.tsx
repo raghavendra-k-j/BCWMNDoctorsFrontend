@@ -14,20 +14,20 @@ function FilterSection({
     isLast = false
 }: {
     label: string;
-    count: number;
+    count?: number;
     children: React.ReactNode;
     isLast?: boolean;
 }) {
     return (
         <>
             <div className="p-4 flex flex-col gap-3">
-                <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-extrabold text-neutral-500 uppercase tracking-widest">
+                <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-secondary uppercase tracking-widest">
                         {label}
                     </span>
 
-                    {count > 0 && (
-                        <span className="bg-primary-50 text-primary-700 rounded-full px-2 py-0.5 text-[10px] font-bold">
+                    {typeof count === "number" && count > 0 && (
+                        <span className="bg-primary-50 text-primary-700 rounded-full px-2 py-0.5 font-bold">
                             {count}
                         </span>
                     )}
@@ -46,10 +46,6 @@ function FilterSection({
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
 
-    const handleReset = () => {
-        store.clearAllFilters();
-    };
-
     return (
         <Observer>
             {() => (
@@ -57,8 +53,7 @@ export function ApptAdvancedFilterDrawer() {
                     isOpen={store.advancedFilterDrawerOpen}
                     onClose={() => store.setAdvancedFilterDrawerOpen(false)}
                     title="Advanced Filters"
-                    showFooter={true}
-                    onReset={handleReset}
+                    onReset={()=> store.clearAllFilters()}
                     resetLabel="Reset All"
                     onApply={() => store.setAdvancedFilterDrawerOpen(false)}
                     applyLabel="Apply Filters"
@@ -68,17 +63,11 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Appointment Date Section ─── */}
                         <FilterSection
                             label="Appointment Date"
-                            count={
-                                store.apptDateRange?.startDate ||
-                                    store.apptDateRange?.endDate
-                                    ? 1
-                                    : 0
-                            }
                         >
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* From Date */}
                                 <div className="space-y-1.5">
-                                    <Label className="text-[10px] font-bold text-neutral-400 uppercase ml-1">
+                                    <Label className="text-xs text-secondary">
                                         From Date
                                     </Label>
                                     <DateInput
@@ -99,7 +88,7 @@ export function ApptAdvancedFilterDrawer() {
 
                                 {/* To Date */}
                                 <div className="space-y-1.5">
-                                    <Label className="text-[10px] font-bold text-neutral-400 uppercase ml-1">
+                                    <Label className="text-xs text-secondary">
                                         To Date
                                     </Label>
                                     <DateInput
@@ -123,18 +112,12 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Created Date Section ─── */}
                         <FilterSection
                             label="Created Date"
-                            count={
-                                store.createdDateRange?.startDate ||
-                                    store.createdDateRange?.endDate
-                                    ? 1
-                                    : 0
-                            }
                             isLast
                         >
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* From Date */}
                                 <div className="space-y-1.5">
-                                    <Label className="text-[10px] font-bold text-neutral-400 uppercase ml-1">
+                                    <Label className="text-xs text-secondary">
                                         From Date
                                     </Label>
                                     <DateInput
@@ -155,7 +138,7 @@ export function ApptAdvancedFilterDrawer() {
 
                                 {/* To Date */}
                                 <div className="space-y-1.5">
-                                    <Label className="text-[10px] font-bold text-neutral-400 uppercase ml-1">
+                                    <Label className="text-xs text-secondary">
                                         To Date
                                     </Label>
                                     <DateInput

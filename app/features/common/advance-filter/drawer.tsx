@@ -16,7 +16,7 @@ interface FilterDrawerProps {
     children?: React.ReactNode;
 
     // Optional Footer Controls
-    showFooter?: boolean;
+    //showFooter?: boolean;
     onReset?: () => void;
     onApply?: () => void;
     resetLabel?: string;
@@ -28,7 +28,7 @@ export function FilterDrawer({
     onClose,
     title,
     children,
-    showFooter = false,
+    //showFooter = false,
     onReset,
     onApply,
     resetLabel = "Reset",
@@ -66,8 +66,8 @@ export function FilterDrawer({
 
 
                 {/* Optional Footer */}
-                {showFooter && (
-                    <DrawerFooter className="bg-white border-t border-neutral-200 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shrink-0">
+                
+                    <DrawerFooter className="bg-white border-t border-neutral-200 px-4 py-4  shrink-0">
                         <div className="flex gap-3">
                             {onReset && (
                                 <Button
@@ -90,7 +90,7 @@ export function FilterDrawer({
                             )}
                         </div>
                     </DrawerFooter>
-                )}
+                
             </DrawerContent>
         </Drawer>
     );
