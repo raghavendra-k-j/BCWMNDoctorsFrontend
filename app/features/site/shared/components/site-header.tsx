@@ -53,8 +53,8 @@ export const SiteHeader = observer(function SiteHeader() {
   ];
 
   const LOGIN_LINKS: NavLinkItem[] = [
-    { label: t('nav.patient.login'), href: patientLoginRoute, type: "route" },
-    { label: t('nav.admin.login'), href: adminLoginRoute, type: "route" },
+    { label: t('nav.patientLogin'), href: patientLoginRoute, type: "route" },
+    { label: t('nav.staffLogin'), href: adminLoginRoute, type: "route" },
   ];
 
   return (
