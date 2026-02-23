@@ -133,6 +133,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "visit_date",
+                    width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "V Date",
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
@@ -205,11 +206,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "follow_up_date",
+                    width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "FU Date",
                     cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
                 {
                     id: "seen_by",
+                    width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "Seenby",
                     cellRenderFn: (a) => a.seen_by,
                 },

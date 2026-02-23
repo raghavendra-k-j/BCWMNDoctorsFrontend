@@ -40,8 +40,8 @@ export class GynacOption {
 }
 
 export class YesNo extends GynacOption {
-    static YES = new YesNo({ value: "yes", label: "Yes" });
-    static NO = new YesNo({ value: "no", label: "No" });
+    static YES = new YesNo({ value: "Yes", label: "Yes" });
+    static NO = new YesNo({ value: "No", label: "No" });
 
     static readonly values = [YesNo.YES, YesNo.NO];
     private static readonly _optionsMap = new Map<string, YesNo>(

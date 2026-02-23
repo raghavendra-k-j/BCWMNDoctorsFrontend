@@ -141,8 +141,8 @@ export function HOPiFormContent() {
                                     options={options}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => VisitCategory.getLabel(value)}
-                                    // disabled={isSpecialCategory}
-                                    disabled
+                                // disabled={isSpecialCategory}
+                                // disabled
 
                                 />
                             );
@@ -215,7 +215,7 @@ export function HOPiFormContent() {
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
                     <Observer>{() => {
-                        const isDone = store.formStore.cervicalScreeningDone.value === "yes";
+                        const isDone = store.formStore.cervicalScreeningDone.value === "Yes";
                         const hasType = !!store.formStore.cervicalScreeningType.value;
 
                         return (

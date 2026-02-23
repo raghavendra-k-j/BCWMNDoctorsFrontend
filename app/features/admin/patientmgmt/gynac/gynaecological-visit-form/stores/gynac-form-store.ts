@@ -143,13 +143,13 @@ export class GynacFormStore {
 
         this.cervicalScreeningDone = this.form.field<string | null>("cervicalScreeningDone", null);
         this.cervicalScreeningType = this.form.field<string | null>("cervicalScreeningType", null, {
-            validator: GynacValidators.buildCervicalScreeningTypeValidator({ isRequired: () => this.cervicalScreeningDone.value === "yes" })
+            validator: GynacValidators.buildCervicalScreeningTypeValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
         this.cervicalScreeningLastDate = this.form.field<Date | null>("cervicalScreeningLastDate", null, {
-            validator: GynacValidators.buildCervicalScreeningLastDateValidator({ isRequired: () => this.cervicalScreeningDone.value === "yes" })
+            validator: GynacValidators.buildCervicalScreeningLastDateValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
         this.cervicalScreeningResult = this.form.field<string | null>("cervicalScreeningResult", null, {
-            validator: GynacValidators.buildCervicalScreeningResultValidator({ isRequired: () => this.cervicalScreeningDone.value === "yes" })
+            validator: GynacValidators.buildCervicalScreeningResultValidator({ isRequired: () => this.cervicalScreeningDone.value === "Yes" })
         });
         this.previousSmear = this.form.field<string>("previousSmear", "");
         this.menstrualCycles = this.form.field<string>("menstrualCycles", "");
@@ -249,7 +249,7 @@ export class GynacFormStore {
         reaction(
             () => this.cervicalScreeningDone.value,
             (done) => {
-                if (done !== "yes") {
+                if (done !== "Yes") {
                     runInAction(() => {
                         this.cervicalScreeningType.set(null);
                         this.cervicalScreeningLastDate.set(null);

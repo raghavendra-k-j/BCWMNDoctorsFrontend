@@ -86,7 +86,7 @@ function VisitDetailsSection({ data }: { data: any }) {
 // Cervical Cancer Screening Section
 function CervicalScreeningSection({ data }: { data: any }) {
     const gynae = data.gynaecologyEntity;
-    const screeningDone = gynae?.cervicalScreeningDone === "yes";
+    const screeningDone = gynae?.cervicalScreeningDone === "Yes";
     const hasScreeningType = !!gynae?.cervicalScreeningType;
 
     return (
