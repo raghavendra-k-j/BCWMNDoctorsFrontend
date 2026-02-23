@@ -54,6 +54,7 @@ export function PatientOverviewPage() {
                                     obsStore={obsStore}
                                     allExpanded={allExpanded}
                                     onToggleAll={toggleAll}
+                                    pregnancyRisks={pregnancyRisks}
                                 />
                             )}
 

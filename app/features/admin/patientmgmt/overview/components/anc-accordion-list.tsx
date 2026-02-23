@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { observer, useLocalObservable } from "mobx-react-lite";
 import { ProfileRiskTags } from "./profile-risk-tags";
-import { ObstetricHistoryOverview } from "../obstetric-history-overview";
+import { ObstetricHistoryOverview, getProcessedComplications } from "../obstetric-history-overview";
+import { getObstetricHistory } from "@/features/common/obs-history/api/services/services";
 import { AncPncVisitRisksOverview } from "../anc-pnc-view";
 import { MedicalHistoryOverview, MedicalHistoryRecordCount } from "../medical-history";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
@@ -72,24 +73,48 @@ export const AncAccordionList = observer(({
         if (!store.loaded) return <span className="opacity-50 animate-pulse">...</span>;
         return <>{store.count}</>;
     });
+
+    const ObstetricHistoryRiskCount = observer(({
+        patientId,
+    }: {
+        patientId: string;
+    }) => {
+        const store = useLocalObservable(() => ({
+            count: 0,
+            loaded: false,
+
+            async load() {
+                const res = await getObstetricHistory(patientId);
+
+                if (res.isData()) {
+                    let totalRisks = 0;
+                    res.getData().forEach((row: any) => {
+                        const comps = getProcessedComplications(row.risks, row.remarks, row);
+                        totalRisks += comps.length;
+                    });
+                    this.count = totalRisks;
+                } else {
+                    this.count = 0;
+                }
+
+                this.loaded = true;
+            },
+        }));
+
+        useEffect(() => {
+            if (patientId) store.load();
+        }, [patientId, store]);
+
+        if (!store.loaded) return <span className="opacity-50 animate-pulse">...</span>;
+        return <>{store.count}</>;
+    });
     const accordionItems: AccordionItemConfig[] = [
-        {
-            title: "PROFILE RISKS",
-            key: "profile",
-            count: pregnancyRisks.length,
-            icon: AlertCircle,
-            dotColor: "bg-blue-500",
-            labelColor: "text-blue-600",
-            content: (
-                <div className="px-4 py-3 bg-white border-t border-slate-50">
-                    <ProfileRiskTags risks={pregnancyRisks} />
-                </div>
-            ),
-        },
         {
             title: "OBSTETRIC HISTORY RISKS",
             key: "obs",
-            count: 2,
+            count: (
+                <ObstetricHistoryRiskCount patientId={patientId} />
+            ),
             icon: Baby,
             dotColor: "bg-emerald-500",
             labelColor: "text-emerald-600",

@@ -72,7 +72,7 @@ export const ObstetricSummaryBadges = observer(({
     );
 });
 
-function getProcessedComplications(risks: string | null, remarks: string | null, originalApiData?: any): Array<{ name: string; isRisk: boolean; management: string }> {
+export function getProcessedComplications(risks: string | null, remarks: string | null, originalApiData?: any): Array<{ name: string; isRisk: boolean; management: string }> {
     if (originalApiData?.risks && Array.isArray(originalApiData.risks) && originalApiData.risks.length > 0) {
         return originalApiData.risks.map((r: any) => ({
             name: r.complication,
@@ -152,10 +152,10 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="w-[150px] text-primary font-bold">Pregnancy No.</TableHead>
-                            <TableHead className="min-w-[200px] text-primary font-bold">Complication</TableHead>
-                            <TableHead className="w-[150px] text-primary font-bold text-center">Marked As Risk?</TableHead>
-                            <TableHead className="min-w-[250px] text-primary font-bold">Plan of Management</TableHead>
+                            <TableHead className="text-primary font-bold">P No.</TableHead>
+                            <TableHead className="text-primary font-bold">Complication</TableHead>
+                            {/* <TableHead className="w-[150px] text-primary font-bold text-center">Marked As Risk</TableHead> */}
+                            <TableHead className="text-primary font-bold">Plan of Management</TableHead>
                         </TableRow>
                     </TableHeader>
 
@@ -166,11 +166,11 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
                                     {riskItem.pregnancyNo} {riskItem.year !== "-" && riskItem.year ? `(${riskItem.year})` : ""}
                                 </TableCell>
                                 <TableCell className="align-top">
-                                    <div className="text-destructive font-semibold text-sm leading-relaxed whitespace-pre-wrap">
+                                    <div className="text-sm leading-relaxed whitespace-pre-wrap">
                                         {riskItem.complication}
                                     </div>
                                 </TableCell>
-                                <TableCell className="align-top text-center">
+                                {/* <TableCell className="align-top text-center">
                                     <span className={cn(
                                         "px-2 py-0.5 text-[10px] font-bold border rounded-none uppercase inline-flex",
                                         riskItem.isRisk
@@ -179,7 +179,7 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
                                     )}>
                                         {riskItem.isRisk ? "YES" : "NO"}
                                     </span>
-                                </TableCell>
+                                </TableCell> */}
                                 <TableCell className="align-top text-default italic whitespace-normal break-words">
                                     {riskItem.management || "-"}
                                 </TableCell>
