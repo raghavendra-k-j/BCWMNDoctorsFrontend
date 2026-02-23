@@ -21,6 +21,12 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import type { NavigateFunction } from "react-router";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import { queryPatients } from "@/domain/patientmgmt/services/patients-service";
+import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { queryStaff } from "@/domain/usermgmt/services/staffs-service";
+import type { QueryStaffReq } from "@/domain/usermgmt/models/query-staff-models";
 
 //#region Context, Hooks and Types
 export const ApptListContext = createContext<ApptListStore | null>(null);
@@ -69,11 +75,23 @@ export class ApptListStore {
     medicalRecordsStatuses: MedicalRecordsStatus[] = [];
     clinicalCategoryFilters: string[] = [];
     apptTypeFilters: string[] = [];
+    patientIds: string[] = [];
+    doctorIds: string[] = [];
 
     // State: Master Data
     apptTypes: ApptType[] = [];
     clinicalCategories: ClinicalCategory[] = [];
+    patients: PatientListItem[] = [];
+    doctors: StaffListItem[] = [];
     masterDataState: DataState<void> = DataState.init();
+    patientSearchQuery: string = "";
+    doctorSearchQuery: string = "";
+    patientPage: number = 0;
+    doctorPage: number = 0;
+    patientTotalCount: number = 0;
+    doctorTotalCount: number = 0;
+    isPatientsLoading: boolean = false;
+    isDoctorsLoading: boolean = false;
 
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
@@ -119,12 +137,16 @@ export class ApptListStore {
             medicalRecordsStatuses: observable.shallow,
             clinicalCategoryFilters: observable.shallow,
             apptTypeFilters: observable.shallow,
+            patientIds: observable.shallow,
+            doctorIds: observable.shallow,
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
             changeMedicalRecordsStatusFilter: action,
             changeClinicalCategoryFilter: action,
             changeApptTypeFilter: action,
+            changePatientFilter: action,
+            changeDoctorFilter: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
             statusCounts: computed,
@@ -132,7 +154,24 @@ export class ApptListStore {
             // Master Data
             apptTypes: observable.shallow,
             clinicalCategories: observable.shallow,
+            patients: observable.shallow,
+            doctors: observable.shallow,
             masterDataState: observable.ref,
+            patientSearchQuery: observable,
+            doctorSearchQuery: observable,
+            changePatientSearchQuery: action,
+            changeDoctorSearchQuery: action,
+            loadPatients: action,
+            loadDoctors: action,
+
+            patientPage: observable,
+            doctorPage: observable,
+            patientTotalCount: observable,
+            doctorTotalCount: observable,
+            isPatientsLoading: observable,
+            isDoctorsLoading: observable,
+            changePatientPage: action,
+            changeDoctorPage: action,
 
             // Data
             apptsListState: observable.ref,
@@ -190,6 +229,8 @@ export class ApptListStore {
         if (this.medicalRecordsStatuses.length > 0) count++;
         if (this.clinicalCategoryFilters.length > 0) count++;
         if (this.apptTypeFilters.length > 0) count++;
+        if (this.patientIds.length > 0) count++;
+        if (this.doctorIds.length > 0) count++;
         if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
         if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
         return count;
@@ -326,6 +367,46 @@ export class ApptListStore {
         this.loadAppts();
     }
 
+    /**
+     * Change patient filter.
+     */
+    changePatientFilter(patientIds: string[]) {
+        this.patientIds = patientIds;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changePatientPage(page: number) {
+        this.patientPage = page;
+        this.loadPatients();
+    }
+
+    changePatientSearchQuery(query: string) {
+        this.patientSearchQuery = query;
+        this.patientPage = 0;
+        this.loadPatients();
+    }
+
+    /**
+     * Change doctor filter.
+     */
+    changeDoctorFilter(doctorIds: string[]) {
+        this.doctorIds = doctorIds;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changeDoctorPage(page: number) {
+        this.doctorPage = page;
+        this.loadDoctors();
+    }
+
+    changeDoctorSearchQuery(query: string) {
+        this.doctorSearchQuery = query;
+        this.doctorPage = 0;
+        this.loadDoctors();
+    }
+
     clearAllFilters() {
         this.searchQuery = "";
         this.apptDateRange = null;
@@ -335,6 +416,8 @@ export class ApptListStore {
         this.medicalRecordsStatuses = [];
         this.clinicalCategoryFilters = [];
         this.apptTypeFilters = [];
+        this.patientIds = [];
+        this.doctorIds = [];
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -405,6 +488,11 @@ export class ApptListStore {
 
             // If current user is a doctor, filter appointments for that doctor only
             const isAdminDoctor = this.actor.sessionRole.type.isDoctor;
+            const doctorIdFilter = isAdminDoctor
+                ? [this.actor.staffId]
+                : this.doctorIds.length > 0
+                    ? this.doctorIds
+                    : null;
 
             const req: QueryApptListReq = {
                 query: this.searchQuery,
@@ -413,8 +501,8 @@ export class ApptListStore {
                 derivedStatuses: mappedStatusFilters,
                 derivedPaymentStatuses: this.apptDerivedPaymentStatuses.length > 0 ? this.apptDerivedPaymentStatuses : null,
                 sortCriteria: this.buildSortCriteria(),
-                patientIds: null,
-                doctorIds: isAdminDoctor ? [this.actor.staffId] : null,
+                patientIds: this.patientIds.length > 0 ? this.patientIds : null,
+                doctorIds: doctorIdFilter,
                 createdByIds: null,
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
@@ -454,12 +542,59 @@ export class ApptListStore {
                 this.clinicalCategories = clinicalCategoriesRes.getOrThrow();
                 this.masterDataState = DataState.data(undefined);
             });
+
+            // Load patients and doctors for filter selectors
+            await Promise.all([this.loadPatients(), this.loadDoctors()]);
         } catch (error) {
             logger.error("Error loading master data for filters", error);
             const appError = toAppError(error);
             runInAction(() => {
                 this.masterDataState = DataState.error(appError);
             });
+        }
+    }
+
+    async loadPatients() {
+        try {
+            runInAction(() => { this.isPatientsLoading = true; });
+            const req: QueryPatientsReq = {
+                pageNumber: this.patientPage,
+                pageSize: 5,
+                searchQuery: this.patientSearchQuery,
+                isActive: true,
+                hasRisks: null,
+            };
+            const res = (await queryPatients(req)).getOrThrow();
+            runInAction(() => {
+                this.patients = res.content;
+                this.patientTotalCount = res.totalElements;
+            });
+        } catch (error) {
+            logger.error("Error loading patients for filter", error);
+        } finally {
+            runInAction(() => { this.isPatientsLoading = false; });
+        }
+    }
+
+    async loadDoctors() {
+        try {
+            runInAction(() => { this.isDoctorsLoading = true; });
+            const req: QueryStaffReq = {
+                pageNumber: this.doctorPage,
+                pageSize: 5,
+                searchQuery: this.doctorSearchQuery,
+                isActive: true,
+                roleIds: ["2"], // All staff roles
+            };
+            const res = (await queryStaff(req)).getOrThrow();
+            runInAction(() => {
+                this.doctors = res.content;
+                this.doctorTotalCount = res.totalElements;
+            });
+        } catch (error) {
+            logger.error("Error loading doctors for filter", error);
+        } finally {
+            runInAction(() => { this.isDoctorsLoading = false; });
         }
     }
     //#endregion

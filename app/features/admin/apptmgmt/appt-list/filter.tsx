@@ -1,5 +1,6 @@
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { PillGroup, toggleItem } from "@/features/common/advance-filter/pill-group";
+import { ListSelector, type ListItem } from "@/features/common/advance-filter/list-selector";
 import { Observer } from "mobx-react-lite";
 import { useApptListStore } from "./store";
 import { DateInput } from "@/ui/components/date-input/date-input";
@@ -223,6 +224,58 @@ export function ApptAdvancedFilterDrawer() {
                                     />
                                 </div>
                             </div>
+                        </FilterSection>
+
+                        {/* ─── Patient ─── */}
+                        <FilterSection
+                            label="Patient"
+                            count={store.patientIds.length}
+                        >
+                            <ListSelector
+                                items={store.patients.map((patient) => ({
+                                    id: patient.patientId,
+                                    label: `${patient.name}`,
+                                }))}
+                                selected={store.patientIds}
+                                onToggle={(id) =>
+                                    store.changePatientFilter(
+                                        toggleItem(store.patientIds, id)
+                                    )
+                                }
+                                placeholder="Search patients..."
+                                totalCount={store.patientTotalCount}
+                                currentPage={store.patientPage}
+                                pageSize={10}
+                                onPageChange={(page) => store.changePatientPage(page)}
+                                onSearchChange={(query) => store.changePatientSearchQuery(query)}
+                                isLoading={store.isPatientsLoading}
+                            />
+                        </FilterSection>
+
+                        {/* ─── Doctor ─── */}
+                        <FilterSection
+                            label="Doctor"
+                            count={store.doctorIds.length}
+                        >
+                            <ListSelector
+                                items={store.doctors.map((doctor) => ({
+                                    id: doctor.staffId,
+                                    label: `${doctor.firstName} ${doctor.lastName || ""}`.trim(),
+                                }))}
+                                selected={store.doctorIds}
+                                onToggle={(id) =>
+                                    store.changeDoctorFilter(
+                                        toggleItem(store.doctorIds, id)
+                                    )
+                                }
+                                placeholder="Search doctors..."
+                                totalCount={store.doctorTotalCount}
+                                currentPage={store.doctorPage}
+                                pageSize={10}
+                                onPageChange={(page) => store.changeDoctorPage(page)}
+                                onSearchChange={(query) => store.changeDoctorSearchQuery(query)}
+                                isLoading={store.isDoctorsLoading}
+                            />
                         </FilterSection>
                         {/* ─── Clinical Category ─── */}
                         <FilterSection
