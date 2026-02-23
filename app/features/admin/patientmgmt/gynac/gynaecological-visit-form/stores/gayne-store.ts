@@ -321,7 +321,7 @@ export class GynecologyStore {
 
             menarche: this.menarcheAge.value ? parseInt(this.menarcheAge.value) : undefined,
             flow: this.flow.value,
-            cycleLength: this.cycleLength.value ? parseInt(this.cycleLength.value) : undefined,
+            cycleLength: this.cycleLength.value || undefined,
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
 

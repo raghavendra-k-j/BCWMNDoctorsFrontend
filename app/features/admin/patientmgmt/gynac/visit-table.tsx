@@ -128,29 +128,25 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "visit_number",
+                    width: { kind: "fixed", value: 60 },
                     headerRenderFn: () => "#",
                     cellRenderFn: (a) => a.id,
                 },
                 {
                     id: "visit_date",
-                    width: { kind: "flex", min: 200 },
+                    width: { kind: "flex", min: 120 },
+
                     headerRenderFn: () => "V Date",
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
-                // {
-                //     id: "visit_type",
-                //     headerRenderFn: () => "Visit Type",
-                //     cellRenderFn: (a) => a.visit_type,
-                // },
                 {
-                    id: "visit_category",
-                    headerRenderFn: () => "V Category",
-                    cellRenderFn: (a) => a.visit_category || "-",
-                },
-                {
-                    id: "consultation_mode",
-                    headerRenderFn: () => "V Mode",
-                    cellRenderFn: (a) => a.consultation_mode || "-",
+                    id: "visit_details",
+                    headerRenderFn: () => "Visit Details",
+                    width: { kind: "flex", min: 150 },
+                    cellRenderFn: (a) =>
+                        a.visit_category || a.consultation_mode
+                            ? `${a.visit_category ?? "-"} | ${a.consultation_mode ?? "-"}`
+                            : "-",
                 },
 
                 {
@@ -206,13 +202,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 },
                 {
                     id: "follow_up_date",
-                    width: { kind: "flex", min: 200 },
+                    width: { kind: "flex", min: 120 },
                     headerRenderFn: () => "FU Date",
                     cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
                 {
                     id: "seen_by",
-                    width: { kind: "flex", min: 200 },
+                    width: { kind: "flex", min: 120 },
                     headerRenderFn: () => "Seenby",
                     cellRenderFn: (a) => a.seen_by,
                 },
@@ -227,7 +223,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
             cols.push({
                 id: "Action",
                 sticky: 'right',
-                width: { kind: "flex", min: 120 },
+                width: { kind: "flex", min: 0 },
                 headerRenderFn: () => "Action",
                 cellRenderFn: (anc) => (
                     <Observer>

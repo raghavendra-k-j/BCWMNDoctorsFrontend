@@ -5,9 +5,8 @@ import { ApptDetails } from "../../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../../components/visit-info-sidebar/sidebar";
 import { usegyaneStore } from "../gynaecological-visit-form/context";
 import { CalendarDays, FileText, HeartPulse, History, MoreHorizontal } from "lucide-react";
-import { formatDate } from '@/core/utils/date-fmt';
+import { formatDate, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-
 //#region Helper Components
 
 // Displays a loading spinner with a message
@@ -45,7 +44,7 @@ function VisitDetailsSection({ data }: { data: any }) {
                 />
                 <VISDataItem
                     label="Time"
-                    value={header.visitTime || "-"}
+                    value={formatTimeFromString(header.visitTime)}
                 />
             </div>
 
@@ -130,7 +129,7 @@ function MenstrualDetailsSection({ data }: { data: any }) {
 
     // Determine which fields to show based on menstrual status
     const isReproductive = menstrualStatus === "Reproductive";
-    const isPostMenarche = menstrualStatus === "post Menarche";
+    const isPostMenarche = menstrualStatus === "Post Menarche";
     const showMenstrualDetails = isReproductive || isPostMenarche;
     const showParaContraception = isReproductive || isPostMenarche;
 
@@ -195,7 +194,7 @@ function MenstrualDetailsSection({ data }: { data: any }) {
             {isReproductive && (
                 <VISDataItem
                     label="LMP"
-                    value={gynae?.lmp || "-"}
+                    value={gynae?.lmp ? formatDate(gynae.lmp) : "-"}
                 />
             )}
 

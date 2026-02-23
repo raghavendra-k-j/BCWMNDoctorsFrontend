@@ -1,7 +1,7 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
 
@@ -111,30 +111,7 @@ export class GynacService {
         }
     }
 
-    static async getPreviousDiagnosis(
-        patientId: string,
-        visitId: number | string
-    ): Promise<ResEither<AppError, PreviousDiagnosisResponse>> {
-        try {
-            const url = getPreviousDiagnosisEndpoint(patientId, visitId);
-            console.log('[GynacService] getPreviousDiagnosis URL:', url);
-            const response = await api.client.get(url);
-            console.log('[GynacService] getPreviousDiagnosis raw response:', response.data);
 
-            // Validate and parse the response
-            const previousDiagnosis = PreviousDiagnosisResponseSchema.parse(response.data);
-            console.log('[GynacService] getPreviousDiagnosis parsed successfully:', previousDiagnosis);
-
-            return ResEither.data(previousDiagnosis);
-        } catch (e) {
-            console.error('[GynacService] getPreviousDiagnosis error:', e);
-            if (e instanceof Error) {
-                console.error('[GynacService] Error message:', e.message);
-                console.error('[GynacService] Error stack:', e.stack);
-            }
-            return ResEither.error(AppError.fromAny(e));
-        }
-    }
     static async getDiagnosisFlow(
         patientId: string,
         visitId: number | string
