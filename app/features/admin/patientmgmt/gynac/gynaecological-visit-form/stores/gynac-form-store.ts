@@ -473,7 +473,7 @@ export class GynacFormStore {
             menstrualPattern: this.menstrualPattern.value,
             menarche: this.menarcheAge.value ? parseInt(this.menarcheAge.value) : undefined,
             flow: this.flow.value,
-            cycleLength: this.cycleLength.value ? parseInt(this.cycleLength.value) : undefined,
+            cycleLength: this.cycleLength.value || undefined,
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
             painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
