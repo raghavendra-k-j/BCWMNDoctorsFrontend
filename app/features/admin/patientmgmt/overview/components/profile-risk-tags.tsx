@@ -6,19 +6,21 @@ interface ProfileRiskTagsProps {
     emptyMessage?: string;
 }
 
-export function ProfileRiskTags({ risks, emptyMessage = "No profile risks identified" }: ProfileRiskTagsProps) {
-    if (risks.length === 0) {
-        return (
-            <div className="p-2 text-secondary italic text-sm text-center">
-                {emptyMessage}
-            </div>
-        );
+export function ProfileRiskTags({
+    risks,
+    emptyMessage = "No profile risks identified"
+}: ProfileRiskTagsProps) {
+
+    // 🚫 Hide whole profile section if no risks
+    if (!risks || risks.length === 0) {
+        return null;
     }
 
     return (
         <div className="flex flex-wrap gap-2">
             {risks.map((risk, index) => {
                 const isRh = risk.includes("Rh");
+
                 return (
                     <div
                         key={index}

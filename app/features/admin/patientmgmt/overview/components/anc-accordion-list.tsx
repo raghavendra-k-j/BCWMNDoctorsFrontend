@@ -1,14 +1,26 @@
+"use client";
+
+import { useEffect, } from "react";
 import {
-    AlertCircle, Baby, AlertTriangle,
-    History, Scissors, Users, User, ClipboardList,
+    AlertTriangle,
+    History,
+    Scissors,
+    Users,
+    User,
+    AlertCircle,
+    AlertCircle as AlertIcon,
+    Baby,
+    ClipboardList,
 } from "lucide-react";
+import { observer, useLocalObservable } from "mobx-react-lite";
+import { ProfileRiskTags } from "./profile-risk-tags";
 import { ObstetricHistoryOverview } from "../obstetric-history-overview";
 import { AncPncVisitRisksOverview } from "../anc-pnc-view";
-import { ProfileRiskTags } from "./profile-risk-tags";
-import { AncAccordionItem, type AccordionItemConfig } from "./anc-accordion-item";
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
 import { MedicalHistoryOverview, MedicalHistoryRecordCount } from "../medical-history";
+import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { AncAccordionItem, type AccordionItemConfig } from "./anc-accordion-item";
+import { fetchAllConsultations } from "../../consultationform/services";
 
 interface AncAccordionListProps {
     patientId: string;
@@ -17,14 +29,49 @@ interface AncAccordionListProps {
     onToggleItem: (key: string) => void;
 }
 
-export function AncAccordionList({
+export const AncAccordionList = observer(({
     patientId,
     pregnancyRisks,
     expandedItems,
     onToggleItem,
-}: AncAccordionListProps) {
+}: AncAccordionListProps) => {
     const ancVisitCategories = [VisitInternalCategory.ANC_PNC];
+    const AncVisitRiskCount = observer(({
+        patientId,
+    }: {
+        patientId: string;
+    }) => {
+        const store = useLocalObservable(() => ({
+            count: 0,
+            loaded: false,
 
+            async load() {
+                const res = await fetchAllConsultations(
+                    patientId,
+                    VisitInternalCategory.ANC_PNC.value
+                );
+
+                if (res.isData()) {
+                    const filtered = res
+                        .getData()
+                        .filter(v => v.risks && v.risks.trim() !== "");
+
+                    this.count = filtered.length;
+                } else {
+                    this.count = 0;
+                }
+
+                this.loaded = true;
+            },
+        }));
+
+        useEffect(() => {
+            if (patientId) store.load();
+        }, [patientId, store]);
+
+        if (!store.loaded) return <span className="opacity-50 animate-pulse">...</span>;
+        return <>{store.count}</>;
+    });
     const accordionItems: AccordionItemConfig[] = [
         {
             title: "PROFILE RISKS",
@@ -170,7 +217,9 @@ export function AncAccordionList({
         {
             title: "ANC VISIT-WISE RISKS",
             key: "visit",
-            count: 4,
+            count: (
+                <AncVisitRiskCount patientId={patientId} />
+            ),
             icon: ClipboardList,
             dotColor: "bg-indigo-500",
             labelColor: "text-indigo-600",
@@ -179,19 +228,26 @@ export function AncAccordionList({
                     <AncPncVisitRisksOverview />
                 </div>
             ),
-        },
+        }
     ];
 
     return (
-        <div className="flex flex-col gap-1 px-3 py-2 lg:px-4 lg:py-3 bg-slate-50/50 min-h-full">
-            {accordionItems.map((item) => (
-                <AncAccordionItem
-                    key={item.key}
-                    item={item}
-                    isOpen={!!expandedItems[item.key]}
-                    onToggle={() => onToggleItem(item.key)}
-                />
-            ))}
+        <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto p-4 lg:p-6">
+                <div className="max-w-6xl mx-auto flex flex-col gap-6">
+                    <div className="flex flex-col gap-3">
+                        {accordionItems.map((item) => (
+                            <AncAccordionItem
+                                key={item.key}
+                                item={item}
+                                isOpen={!!expandedItems[item.key]}
+                                onToggle={() => onToggleItem(item.key)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </div>
         </div>
     );
-}
+});

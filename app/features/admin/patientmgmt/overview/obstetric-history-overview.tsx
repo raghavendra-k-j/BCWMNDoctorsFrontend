@@ -7,6 +7,18 @@ import { ObstetricHistorySection } from "@/features/common/obs-history/pregnancy
 import { usePatientDetailsStore } from "../details/context";
 import { Observer, observer } from "mobx-react-lite";
 import { cn } from "@/ui/utils/cn";
+import {
+    DetailPanelCard,
+    DetailPanelContent,
+} from "@/features/shared/components/card/detail-panel-card";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/ui/components/table";
 
 function CountPill({
     countLabel,
@@ -60,6 +72,126 @@ export const ObstetricSummaryBadges = observer(({
     );
 });
 
+function getProcessedComplications(risks: string | null, remarks: string | null, originalApiData?: any): Array<{ name: string; isRisk: boolean; management: string }> {
+    if (originalApiData?.risks && Array.isArray(originalApiData.risks) && originalApiData.risks.length > 0) {
+        return originalApiData.risks.map((r: any) => ({
+            name: r.complication,
+            isRisk: r.isRisk !== undefined ? r.isRisk : true,
+            management: r.planOfmanagement || "-"
+        }));
+    }
+
+    const riskSet = new Set((risks || "").split(",").map(s => s.trim()).filter(Boolean));
+    const complications: Array<{ name: string; isRisk: boolean; management: string }> = [];
+
+    const remarksToParse = String(originalApiData?.remarks || remarks || "");
+    const remarksParts = remarksToParse.split("; ");
+    remarksParts.forEach(part => {
+        if (part.includes(": Plan:")) {
+            const [name, rest] = part.split(": Plan:");
+            const riskName = name.replace("Comp: ", "").trim();
+            complications.push({
+                name: riskName,
+                isRisk: riskSet.has(riskName),
+                management: rest.trim()
+            });
+            riskSet.delete(riskName);
+        } else if (part.includes("Comp:") && !part.includes("Plan:")) {
+            const riskName = part.replace("Comp: ", "").trim();
+            if (riskSet.has(riskName)) {
+                complications.push({
+                    name: riskName,
+                    isRisk: true,
+                    management: "-"
+                });
+                riskSet.delete(riskName);
+            }
+        }
+    });
+
+    if (riskSet.size > 0) {
+        riskSet.forEach(risk => {
+            complications.push({ name: risk, isRisk: true, management: "-" });
+        });
+    }
+
+    return complications;
+}
+
+export const ObstetricComplicationsTable = observer(({ store }: { store: ObstetricHistoryStore }) => {
+    if (!store.loadState.isLoaded) return null;
+
+    const allComplications: Array<{
+        pregnancyNo: string | number;
+        year: string;
+        complication: string;
+        isRisk: boolean;
+        management: string;
+    }> = [];
+
+    store.ObstetricHistory.forEach(row => {
+        const comps = getProcessedComplications(row.risks.value, row.remarks.value, row.originalApiData);
+        comps.forEach((rc) => {
+            allComplications.push({
+                pregnancyNo: row.pregnancyNo.value || "-",
+                year: row.pregnancyYear.value || "-",
+                complication: rc.name,
+                isRisk: rc.isRisk,
+                management: rc.management
+            });
+        });
+    });
+
+    if (allComplications.length === 0) {
+        return null;
+    }
+
+    return (
+        <DetailPanelCard className="w-full flex flex-col overflow-hidden h-auto border-none shadow-none bg-transparent rounded-none">
+            <DetailPanelContent className="p-0 flex-1 overflow-x-auto overflow-y-auto max-h-[600px]">
+                <Table className="w-full">
+                    <TableHeader className="bg-transparent">
+                        <TableRow className="border-b bg-transparent hover:bg-transparent">
+                            <TableHead className="w-[150px] text-primary font-bold">Pregnancy No.</TableHead>
+                            <TableHead className="min-w-[200px] text-primary font-bold">Complication</TableHead>
+                            <TableHead className="w-[150px] text-primary font-bold text-center">Marked As Risk?</TableHead>
+                            <TableHead className="min-w-[250px] text-primary font-bold">Plan of Management</TableHead>
+                        </TableRow>
+                    </TableHeader>
+
+                    <TableBody>
+                        {allComplications.map((riskItem, idx) => (
+                            <TableRow key={idx}>
+                                <TableCell className="align-top font-semibold whitespace-nowrap">
+                                    {riskItem.pregnancyNo} {riskItem.year !== "-" && riskItem.year ? `(${riskItem.year})` : ""}
+                                </TableCell>
+                                <TableCell className="align-top">
+                                    <div className="text-destructive font-semibold text-sm leading-relaxed whitespace-pre-wrap">
+                                        {riskItem.complication}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="align-top text-center">
+                                    <span className={cn(
+                                        "px-2 py-0.5 text-[10px] font-bold border rounded-none uppercase inline-flex",
+                                        riskItem.isRisk
+                                            ? "bg-green-100 text-green-700 border-green-300"
+                                            : "bg-gray-100 text-gray-500 border-gray-200"
+                                    )}>
+                                        {riskItem.isRisk ? "YES" : "NO"}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="align-top text-default italic whitespace-normal break-words">
+                                    {riskItem.management || "-"}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </DetailPanelContent>
+        </DetailPanelCard>
+    );
+});
+
 export const ObstetricHistoryOverview = () => {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const patientDetailsStore = usePatientDetailsStore();
@@ -75,11 +207,11 @@ export const ObstetricHistoryOverview = () => {
 
     return (
         <ObstetricHistoryContext.Provider value={store}>
-            <div className="flex flex-col gap-6">
+            <div >
                 <Observer>
                     {() => (
-                        <div className="flex flex-col gap-6">
-                            <ObstetricHistorySection readonly={true} />
+                        <div >
+                            <ObstetricComplicationsTable store={store} />
                         </div>
                     )}
                 </Observer>

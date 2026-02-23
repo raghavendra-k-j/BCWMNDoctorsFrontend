@@ -216,6 +216,12 @@ const MedicalHistoryTable = ({
     state: DataState<PatientMedicalHistory[]>;
     renderMode?: "card" | "flat";
 }) => {
+
+    // 🚫 Do not render anything if loaded and no data
+    if (state.isLoaded && state.value.length === 0) {
+        return null;
+    }
+
     const renderContent = () => (
         <>
             {state.isLoading && (
@@ -226,42 +232,41 @@ const MedicalHistoryTable = ({
             )}
 
             {state.isLoaded && (
-                <>
-                    {state.value.length === 0 ? (
-                        <div className="p-6 text-center text-secondary italic text-sm">
-                            No {title.toLowerCase()} recorded
-                        </div>
-                    ) : (
-                        <Table className="w-full">
-                            <TableHeader className="bg-transparent">
-                                <TableRow className="border-b bg-transparent hover:bg-transparent">
-                                    <TableHead className="w-auto text-primary font-bold">Disease / Condition</TableHead>
-                                    <TableHead className=" text-primary font-bold">Plan of Mgmt</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {state.value.map((record) => (
-                                    <TableRow key={record.medicalHistoryDataId}>
-                                        <TableCell className="font-semibold align-top">
-                                            <div className="flex flex-col gap-1">
-                                                <span className="text-strong">{record.name}</span>
-                                                {record.meddSelectedOption.length > 0 && (
-                                                    <span className="text-sm text-secondary">
-                                                        {record.meddSelectedOption.join(", ")}
-                                                    </span>
-                                                )}
+                <Table className="w-full">
+                    <TableHeader className="bg-transparent">
+                        <TableRow className="border-b bg-transparent hover:bg-transparent">
+                            <TableHead className="w-auto text-primary font-bold">
+                                Conditions
+                            </TableHead>
+                            <TableHead className="w-auto text-primary font-bold">
+                                Options
+                            </TableHead>
+                            <TableHead className="text-primary font-bold">
+                                Plan of Mgmt
+                            </TableHead>
+                        </TableRow>
+                    </TableHeader>
 
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="align-top text-default italic whitespace-normal break-words">
-                                            {record.meddPlanOfManagement || "-"}
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-                </>
+                    <TableBody>
+                        {state.value.map((record) => (
+                            <TableRow key={record.medicalHistoryDataId}>
+                                <TableCell className="font-semibold align-top">
+                                    <span className="text-strong">{record.name}</span>
+                                </TableCell>
+
+                                <TableCell className="align-top">
+                                    {record.meddSelectedOption?.length > 0
+                                        ? record.meddSelectedOption.join(", ")
+                                        : "-"}
+                                </TableCell>
+
+                                <TableCell className="align-top text-default italic whitespace-normal break-words">
+                                    {record.meddPlanOfManagement || "-"}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             )}
 
             {state.isError && (
@@ -275,6 +280,7 @@ const MedicalHistoryTable = ({
     if (renderMode === "flat") {
         return renderContent();
     }
+
     return (
         <DetailPanelCard className="@container/history w-full flex flex-col overflow-hidden h-auto">
             <DetailPanelHeader>
