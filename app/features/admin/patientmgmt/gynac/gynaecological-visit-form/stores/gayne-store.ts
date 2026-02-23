@@ -100,7 +100,7 @@ export class GynecologyStore {
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
-            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "post Menarche" })
+            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "Post Menarche" })
         });
         this.lmp = this.form.field<string>("lmp", "", {
             validator: (value) => {
@@ -208,7 +208,7 @@ export class GynecologyStore {
                     if (status !== "Reproductive") {
                         this.lmp.set("");
                     }
-                    if (status !== "post Menarche") {
+                    if (status !== "Post Menarche") {
                         this.menopauseAttainedYear.set("");
                     }
                     if (status === "Pre-Menarche" || !status) {

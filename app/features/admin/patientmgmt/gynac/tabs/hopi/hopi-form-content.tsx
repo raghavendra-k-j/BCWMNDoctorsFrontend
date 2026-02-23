@@ -294,8 +294,8 @@ export function HOPiFormContent() {
                         <Observer>{() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showLmp = menstrualStatus === "Reproductive";
-                            const showMenopauseYear = menstrualStatus === "post Menarche";
-                            const showParaAndContraception = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                            const showMenopauseYear = menstrualStatus === "Post Menarche";
+                            const showParaAndContraception = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menarche";
 
                             // For Pre-Menarche or no selection, show nothing
                             if (!showParaAndContraception) {
@@ -319,6 +319,7 @@ export function HOPiFormContent() {
                                             required
                                             field={store.formStore.menopauseAttainedYear}
                                             placeholder="e.g. 2020"
+                                            inputFormatters={[digitsOnlyFormatter()]}
                                         />
                                     )}
 
@@ -351,7 +352,7 @@ export function HOPiFormContent() {
                             // Show menstrual pattern fields only for Reproductive and post Menarche
                             // Hide when Pre-Menarche or nothing is selected
                             const menstrualStatus = store.formStore.menstrualStatus.value;
-                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menarche";
 
                             if (!showMenstrualDetails) {
                                 return null;
@@ -395,7 +396,6 @@ export function HOPiFormContent() {
                                         className="col-span-12 md:col-span-6 xl:col-span-4"
                                         label={t("menstrual.details.cycle.length")}
                                         required
-                                        inputFormatters={[digitsOnlyFormatter()]}
                                         field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
                                     />
@@ -421,7 +421,7 @@ export function HOPiFormContent() {
                                     />
                                     <Observer>
                                         {() => {
-                                            if (store.formStore.painWithPeriods.value !== "yes") {
+                                            if (store.formStore.painWithPeriods.value !== "Yes") {
                                                 return null
                                             }
 
