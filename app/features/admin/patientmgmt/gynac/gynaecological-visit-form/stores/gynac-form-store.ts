@@ -179,12 +179,12 @@ export class GynacFormStore {
 
         // Presenting Complaints Additional
         this.micturition = this.form.field<string | null>("micturition", null);
-        this.micturitionComments = this.form.field<string>("micturitionComments", "");
+        this.micturitionComments = this.form.field<string>("micturitionComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Micturition comments" }) });
         this.bowels = this.form.field<string | null>("bowels", null);
-        this.bowelsComments = this.form.field<string>("bowelsComments", "");
+        this.bowelsComments = this.form.field<string>("bowelsComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Bowels comments" }) });
         this.complaints = this.form.field<string>("complaints", "", { validator: GynacValidators.buildComplaintsValidator() });
         this.recentWeightChange = this.form.field<string | null>("recentWeightChange", "");
-        this.recentWeightChangeComments = this.form.field<string>("recentWeightChangeComments", "");
+        this.recentWeightChangeComments = this.form.field<string>("recentWeightChangeComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Weight change comments" }) });
 
         // Physical Examinations
         this.height = this.form.field<string>("height", "", { validator: GynacValidators.buildHeightValidator() });

@@ -216,6 +216,12 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     headerRenderFn: () => "Seenby",
                     cellRenderFn: (a) => a.seen_by,
                 },
+                {
+                    id: "complaints",
+                    width: { kind: "flex", min: 200 },
+                    headerRenderFn: () => "complaints",
+                    cellRenderFn: (a) => a.complaints,
+                },
             ];
 
             cols.push({
