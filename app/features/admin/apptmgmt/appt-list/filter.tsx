@@ -13,7 +13,7 @@ import {
     reportUploadStatusUIConfigs,
 } from "@/features/common/apptmgmt/components/status-ui-config";
 import { cn } from "@/ui/utils/cn";
-import { FilterSection } from "@/features/common/advance-filter/FilterSection";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
@@ -41,12 +41,7 @@ export function ApptAdvancedFilterDrawer() {
                         >
                             <div className="flex flex-wrap gap-2">
                                 {(
-                                    [
-                                        ApptDerivedUserStatus.PAYMENT_PENDING,
-                                        ApptDerivedUserStatus.CONFIRMED,
-                                        ApptDerivedUserStatus.COMPLETED,
-                                        ApptDerivedUserStatus.CANCELLED,
-                                    ] as ApptDerivedUserStatus[]
+                                    Object.values(ApptDerivedUserStatus) as ApptDerivedUserStatus[]
                                 ).map((userStatus) => {
                                     const config = apptStatusUIConfigs[userStatus];
                                     const isSelected = store.apptUserStatusFilters.includes(userStatus);
@@ -73,7 +68,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             "ring-2",
                                                             config.borderClassName.replace("border-", "ring-")
                                                         )
-                                                        : "bg-transparent text-neutral-700 border-neutral-300 hover:bg-neutral-100"
+                                                        : "bg-surface text-secondary border-default"
                                                 )}
                                             >
                                                 {config.label}
@@ -91,13 +86,7 @@ export function ApptAdvancedFilterDrawer() {
                         >
                             <div className="flex flex-wrap gap-2">
                                 {(
-                                    [
-                                        ApptDerivedPaymentStatus.NO_CHARGE,
-                                        ApptDerivedPaymentStatus.PENDING,
-                                        ApptDerivedPaymentStatus.PAID,
-                                        ApptDerivedPaymentStatus.CANCELLED,
-                                        ApptDerivedPaymentStatus.REFUNDED,
-                                    ] as ApptDerivedPaymentStatus[]
+                                    Object.values(ApptDerivedPaymentStatus) as ApptDerivedPaymentStatus[]
                                 ).map((status) => {
                                     const config = apptPaymentStatusUIConfigs[status];
                                     const isSelected = store.apptDerivedPaymentStatuses.includes(status);
@@ -124,7 +113,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             "ring-2",
                                                             config.borderClassName.replace("border-", "ring-")
                                                         )
-                                                        : "bg-transparent text-neutral-700 border-neutral-300 hover:bg-neutral-100"
+                                                        : "bg-surface text-secondary border-default"
                                                 )}
                                             >
                                                 {config.label}
@@ -235,40 +224,75 @@ export function ApptAdvancedFilterDrawer() {
                                 </div>
                             </div>
                         </FilterSection>
+                        {/* ─── Clinical Category ─── */}
                         <FilterSection
                             label="Clinical Category"
                             count={store.clinicalCategoryFilters.length}
                         >
-                            <PillGroup
-                                options={store.clinicalCategories.map((c) => ({
-                                    id: c.clinicalCategoryId,
-                                    label: c.name,
-                                }))}
-                                selected={store.clinicalCategoryFilters}
-                                onToggle={(id) =>
-                                    store.changeClinicalCategoryFilter(
-                                        toggleItem(store.clinicalCategoryFilters, id)
-                                    )
-                                }
-                            />
+                            <div className="flex flex-wrap gap-2">
+                                {store.clinicalCategories.map((category) => {
+                                    const isSelected = store.clinicalCategoryFilters.includes(category.clinicalCategoryId);
+
+                                    return (
+                                        <button
+                                            key={category.clinicalCategoryId}
+                                            type="button"
+                                            onClick={() =>
+                                                store.changeClinicalCategoryFilter(
+                                                    toggleItem(store.clinicalCategoryFilters, category.clinicalCategoryId)
+                                                )
+                                            }
+                                            className="focus:outline-none"
+                                        >
+                                            <span
+                                                className={cn(
+                                                    "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
+                                                    isSelected
+                                                        ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        : "bg-surface text-secondary border-default"
+                                                )}
+                                            >
+                                                {category.name}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </FilterSection>
                         {/* ─── Appointment Type ─── */}
                         <FilterSection
                             label="Appointment Type"
                             count={store.apptTypeFilters.length}
                         >
-                            <PillGroup
-                                options={store.apptTypes.map((t) => ({
-                                    id: t.apptTypeId,
-                                    label: t.name,
-                                }))}
-                                selected={store.apptTypeFilters}
-                                onToggle={(id) =>
-                                    store.changeApptTypeFilter(
-                                        toggleItem(store.apptTypeFilters, id)
-                                    )
-                                }
-                            />
+                            <div className="flex flex-wrap gap-2">
+                                {store.apptTypes.map((apptType) => {
+                                    const isSelected = store.apptTypeFilters.includes(apptType.apptTypeId);
+
+                                    return (
+                                        <button
+                                            key={apptType.apptTypeId}
+                                            type="button"
+                                            onClick={() =>
+                                                store.changeApptTypeFilter(
+                                                    toggleItem(store.apptTypeFilters, apptType.apptTypeId)
+                                                )
+                                            }
+                                            className="focus:outline-none"
+                                        >
+                                            <span
+                                                className={cn(
+                                                    "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
+                                                    isSelected
+                                                        ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        : "bg-surface text-secondary border-default"
+                                                )}
+                                            >
+                                                {apptType.name}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </FilterSection>
                         {/* ─── Medical Reports ─── */}
                         <FilterSection
@@ -277,11 +301,7 @@ export function ApptAdvancedFilterDrawer() {
                         >
                             <div className="flex flex-wrap gap-2">
                                 {(
-                                    [
-                                        MedicalRecordsStatus.NO,
-                                        MedicalRecordsStatus.UPLOADED,
-                                        MedicalRecordsStatus.PENDING,
-                                    ] as MedicalRecordsStatus[]
+                                    Object.values(MedicalRecordsStatus) as MedicalRecordsStatus[]
                                 ).map((status) => {
                                     const config = reportUploadStatusUIConfigs[status];
                                     const isSelected = store.medicalRecordsStatuses.includes(status);
@@ -306,7 +326,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             config.badgeFgClassName,
                                                             "border-current ring-2 ring-current/30"
                                                         )
-                                                        : "bg-transparent text-neutral-700 border-neutral-300 hover:bg-neutral-100"
+                                                        : "bg-surface text-secondary border-default"
                                                 )}
                                             >
                                                 {config.label}
