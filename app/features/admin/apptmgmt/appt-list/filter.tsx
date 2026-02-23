@@ -1,5 +1,5 @@
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
-import { FilterBadge } from "@/features/common/advance-filter/filter-badge";
+import { PillGroup, toggleItem } from "@/features/common/advance-filter/pill-group";
 import { Observer } from "mobx-react-lite";
 import { useApptListStore } from "./store";
 import { DateInput } from "@/ui/components/date-input/date-input";
@@ -13,92 +13,7 @@ import {
     reportUploadStatusUIConfigs,
 } from "@/features/common/apptmgmt/components/status-ui-config";
 import { cn } from "@/ui/utils/cn";
-
-// ─── Static Filter Options ───────────────────────────────────────────────────
-
-const CLINICAL_CATEGORIES = ["GYNE", "Antenatal", "Postnatal", "General"];
-const APPOINTMENT_TYPES = ["First Time", "Follow Up", "Reports Review"];
-
-// ─── Reusable pill toggle helper ─────────────────────────────────────────────
-
-function toggleItem<T>(arr: T[], item: T): T[] {
-    return arr.includes(item) ? arr.filter((v) => v !== item) : [...arr, item];
-}
-
-// ─── FilterSection ───────────────────────────────────────────────────────────
-
-function FilterSection({
-    label,
-    count,
-    children,
-}: {
-    label: string;
-    count?: number;
-    children: React.ReactNode;
-}) {
-    return (
-        <>
-            <div className="p-4 flex flex-col gap-3 border-b border-default last:border-b-0 last:pb-0">
-                <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-secondary uppercase tracking-widest">
-                        {label}
-                    </span>
-
-                    {typeof count === "number" && count > 0 && (
-                        <span className="bg-primary-50 text-primary-700 rounded-full px-2 py-0.5 text-[10px] font-bold">
-                            {count}
-                        </span>
-                    )}
-                </div>
-
-                {children}
-            </div>
-        </>
-    );
-}
-
-// ─── Pill group for plain string options ─────────────────────────────────────
-
-function PillGroup({
-    options,
-    selected,
-    onToggle,
-}: {
-    options: string[];
-    selected: string[];
-    onToggle: (value: string) => void;
-}) {
-    return (
-        <div className="flex flex-wrap gap-2">
-            {options.map((opt) => {
-                const isSelected = selected.includes(opt);
-                return (
-                    <button
-                        key={opt}
-                        type="button"
-                        onClick={() => onToggle(opt)}
-                        className="focus:outline-none"
-                    >
-                        <FilterBadge
-                            variant={isSelected ? "primary" : "outline"}
-                            size="md"
-                            rounded
-                            active={isSelected}
-                            className={cn(
-                                "cursor-pointer select-none transition-all duration-150",
-                                isSelected
-                                    ? "ring-2 ring-primary/30"
-                                    : "hover:bg-neutral-100"
-                            )}
-                        >
-                            {opt}
-                        </FilterBadge>
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
+import { FilterSection } from "@/features/common/advance-filter/FilterSection";
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
@@ -222,7 +137,7 @@ export function ApptAdvancedFilterDrawer() {
 
 
 
-                        
+
                         {/* ─── Appointment Date Section ─── */}
                         <FilterSection
                             label="Appointment Date"
@@ -325,11 +240,14 @@ export function ApptAdvancedFilterDrawer() {
                             count={store.clinicalCategoryFilters.length}
                         >
                             <PillGroup
-                                options={CLINICAL_CATEGORIES}
+                                options={store.clinicalCategories.map((c) => ({
+                                    id: c.clinicalCategoryId,
+                                    label: c.name,
+                                }))}
                                 selected={store.clinicalCategoryFilters}
-                                onToggle={(val) =>
+                                onToggle={(id) =>
                                     store.changeClinicalCategoryFilter(
-                                        toggleItem(store.clinicalCategoryFilters, val)
+                                        toggleItem(store.clinicalCategoryFilters, id)
                                     )
                                 }
                             />
@@ -340,11 +258,14 @@ export function ApptAdvancedFilterDrawer() {
                             count={store.apptTypeFilters.length}
                         >
                             <PillGroup
-                                options={APPOINTMENT_TYPES}
+                                options={store.apptTypes.map((t) => ({
+                                    id: t.apptTypeId,
+                                    label: t.name,
+                                }))}
                                 selected={store.apptTypeFilters}
-                                onToggle={(val) =>
+                                onToggle={(id) =>
                                     store.changeApptTypeFilter(
-                                        toggleItem(store.apptTypeFilters, val)
+                                        toggleItem(store.apptTypeFilters, id)
                                     )
                                 }
                             />

@@ -17,6 +17,9 @@ import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import type { NavigateFunction } from "react-router";
 
 //#region Context, Hooks and Types
@@ -66,6 +69,11 @@ export class ApptListStore {
     medicalRecordsStatuses: MedicalRecordsStatus[] = [];
     clinicalCategoryFilters: string[] = [];
     apptTypeFilters: string[] = [];
+
+    // State: Master Data
+    apptTypes: ApptType[] = [];
+    clinicalCategories: ClinicalCategory[] = [];
+    masterDataState: DataState<void> = DataState.init();
 
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
@@ -121,6 +129,11 @@ export class ApptListStore {
             hasSearchOrFilters: computed,
             statusCounts: computed,
 
+            // Master Data
+            apptTypes: observable.shallow,
+            clinicalCategories: observable.shallow,
+            masterDataState: observable.ref,
+
             // Data
             apptsListState: observable.ref,
 
@@ -145,6 +158,9 @@ export class ApptListStore {
     mount() {
         if (this.apptsListState.isInit) {
             this.loadAppts();
+        }
+        if (this.masterDataState.isInit) {
+            this.loadMasterData();
         }
     }
 
@@ -400,8 +416,8 @@ export class ApptListStore {
                 patientIds: null,
                 doctorIds: isAdminDoctor ? [this.actor.staffId] : null,
                 createdByIds: null,
-                clinicalCategoryIds: null,
-                apptTypeIds: null,
+                clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
+                apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
                 apptDateTimeFrom: this.apptDateRange?.startDate ?? null,
                 apptDateTimeTo: this.apptDateRange?.endDate ?? null,
@@ -418,6 +434,31 @@ export class ApptListStore {
             const appError = toAppError(error);
             runInAction(() => {
                 this.apptsListState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
+    //#region Actions: Master Data Loading
+    async loadMasterData() {
+        try {
+            runInAction(() => {
+                this.masterDataState = DataState.loading();
+            });
+            const [apptTypesRes, clinicalCategoriesRes] = await Promise.all([
+                getApptTypes(),
+                getClinicalCategories(),
+            ]);
+            runInAction(() => {
+                this.apptTypes = apptTypesRes.getOrThrow();
+                this.clinicalCategories = clinicalCategoriesRes.getOrThrow();
+                this.masterDataState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Error loading master data for filters", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.masterDataState = DataState.error(appError);
             });
         }
     }
