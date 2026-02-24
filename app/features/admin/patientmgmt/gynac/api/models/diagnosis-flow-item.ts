@@ -12,7 +12,7 @@ export const DiagnosisFlowItemSchema = z.object({
     icdCode: z.string().nullish(),
     // Keep these for backward compatibility if used in other places
     diagnosisInitialStatus: z.string().nullish(),
-    diagnosisTreatment: z.string().nullish(),
+    treatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(),
     notes: z.string().nullish(),
     followUpChildDetails: z.array(z.object({

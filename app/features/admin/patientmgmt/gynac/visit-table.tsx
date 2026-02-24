@@ -33,7 +33,7 @@ export type VisitTableItem = {
     weight: number;
     bp: string;
     seen_by: string;
-    complaints: string;
+    presentComplaints: string;
     follow_up_date?: string;
     visit_time?: string;
     risks?: string;
@@ -152,7 +152,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "complaints",
                     width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "complaints",
-                    cellRenderFn: (a) => a.complaints,
+                    cellRenderFn: (a) => a.presentComplaints,
                 },
 
                 {

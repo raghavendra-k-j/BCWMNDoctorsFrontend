@@ -90,8 +90,8 @@ function transformData(data: DiagnosisFlowItem[]): TransformedDiagnosis[] {
             date: formatDateDisplay(item.visitDate),
             status: item.status,
             origin: item.initialOrigin,
-            treatment: '-',
-            notes: '-',
+            treatment: item.treatment,
+            notes: item.notes,
         };
 
         const followUpVisits: VisitRow[] = Array.isArray(item.followUpChildDetails)

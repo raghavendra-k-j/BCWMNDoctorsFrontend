@@ -343,7 +343,7 @@ export class GynacFormStore {
             this.menstrualPattern.set(gyn.menstrualPattern || "");
             this.menarcheAge.set(gyn.menarche?.toString() || "");
             this.flow.set(gyn.flow || "");
-            this.cycleLength.set(gyn.cycleLength?.toString() || "");
+            this.cycleLength.set(gyn.cycleLength ?? "");
             this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
             this.painWithPeriods.set(gyn.painWithPeriods || "");
             this.durationOfPain.set(gyn.painDuration ? Array(gyn.painDuration).fill("Day") : []);
