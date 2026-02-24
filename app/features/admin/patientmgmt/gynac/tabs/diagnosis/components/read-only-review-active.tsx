@@ -25,7 +25,7 @@ const ReadMoreDialog = ({
 
     return (
         <Dialog>
-            <div className="flex items-center gap-1 overflow-hidden w-full">
+            <div className="flex items-start gap-1 w-full">
                 <span className={cn(
                     "leading-none",
                     className
@@ -139,11 +139,10 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         width: "180px",
         minWidth: 150,
         cellRender: (row) => (
-            <div className="flex items-center h-full overflow-hidden">
+            <div className="flex items-start h-full">
                 <ReadMoreDialog
                     title="Treatment / Plan Detail"
                     content={row.plan}
-
                 />
             </div>
         )
@@ -154,12 +153,11 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         width: "220px",
         minWidth: 180,
         cellRender: (row) => (
-            <div className="flex items-center h-full overflow-hidden">
+            <div className="flex items-start h-full">
                 <ReadMoreDialog
                     title="Advice Detail"
                     content={row.notes}
                     lineClamp={1}
-
                 />
             </div>
         )

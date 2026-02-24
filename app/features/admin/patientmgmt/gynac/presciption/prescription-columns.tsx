@@ -69,6 +69,7 @@ export function usePrescriptionColumns({
             },
             {
                 id: "actions",
+                width: { kind: "fixed", value: 30 },
                 headerRenderFn: () => t("columns.actions"),
                 cellRenderFn: (row: PrescriptionRow) => {
                     // Find the actual index in the array

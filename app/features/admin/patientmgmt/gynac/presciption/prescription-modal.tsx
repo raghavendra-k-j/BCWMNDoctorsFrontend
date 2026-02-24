@@ -419,7 +419,6 @@ export function AddPrescriptionDrawer({
                           >
                             {/* Left accent column: Rx label + number */}
                             <div className="flex flex-col items-center justify-center w-11 flex-shrink-0 bg-primary/[0.06] border-r border-border gap-0.5 py-3">
-                              <span className="text-[8px] font-extrabold text-primary/40 uppercase tracking-widest leading-none">Rx</span>
                               <span className="text-xl font-black text-primary leading-none tabular-nums">{idx + 1}</span>
                             </div>
 

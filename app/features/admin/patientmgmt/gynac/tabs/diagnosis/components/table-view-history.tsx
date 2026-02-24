@@ -142,7 +142,7 @@ const ReadMoreDialog = memo(({ title, content, className }: ReadMoreDialogProps)
 
     return (
         <Dialog>
-            <div className="flex items-center gap-1 overflow-hidden w-full">
+            <div className="flex items-start gap-1 w-full">
                 <span className={cn('leading-none', className)}>{displayContent}</span>
                 {isLong && (
                     <DialogTrigger asChild>

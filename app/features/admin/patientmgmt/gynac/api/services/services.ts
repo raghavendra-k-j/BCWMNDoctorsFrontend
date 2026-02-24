@@ -1,5 +1,6 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
 import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
 import {
@@ -33,7 +34,7 @@ export class GynacService {
             const data = PatientDetailsSchema.parse(response.data);
             return ResEither.data(data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -47,7 +48,7 @@ export class GynacService {
 
             return ResEither.data(visitNumber);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -57,7 +58,7 @@ export class GynacService {
             const response = await api.client.post(url, data);
             return ResEither.data(response.data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -71,7 +72,7 @@ export class GynacService {
             const response = await api.client.post(url, data);
             return ResEither.data(response.data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -90,7 +91,7 @@ export class GynacService {
 
             return ResEither.data(visitHistory);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -107,7 +108,7 @@ export class GynacService {
 
             return ResEither.data(visitDetails);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -133,7 +134,7 @@ export class GynacService {
                 console.error('[GynacService] Error message:', e.message);
                 console.error('[GynacService] Error stack:', e.stack);
             }
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -150,7 +151,7 @@ export class GynacService {
 
             return ResEither.data(activeDiagnosis);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -167,7 +168,7 @@ export class GynacService {
 
             return ResEither.data(menarcheHeightData);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -181,7 +182,7 @@ export class GynacService {
             const data = VisitSummaryPrintSchema.parse(response.data);
             return ResEither.data(data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 }
