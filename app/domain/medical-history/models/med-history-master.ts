@@ -1,14 +1,14 @@
 import { z } from "zod";
+import { ActorInfoSchema } from "../../common/models/actor-info";
 import { MedicalHistoryCategorySchema } from "./med-history-category";
 import { MedicalHistoryInputTypeSchema } from "./med-history-input-type";
-import { ActorInfoSchema } from "../../common/models/actor-info";
 
 export const MedHistoryMasterOptionItemSchema = z.object({
     medHistoryMasterOptionId: z.coerce.string(),
     name: z.string(),
     displayOrder: z.number(),
     isActive: z.boolean(),
-    createdAt: z.string().transform((val) => new Date(val))
+    createdAt: z.string().transform((val) => new Date(val)),
 });
 export type MedHistoryMasterOptionItem = z.infer<typeof MedHistoryMasterOptionItemSchema>;
 
@@ -21,7 +21,7 @@ export const MedHistoryMasterListItemSchema = z.object({
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),
-    createdAt: z.string().transform((val) => new Date(val))
+    createdAt: z.string().transform((val) => new Date(val)),
 });
 export type MedHistoryMasterListItem = z.infer<typeof MedHistoryMasterListItemSchema>;
 
@@ -31,6 +31,7 @@ export const MedHistoryMasterOptionDetailsSchema = z.object({
     name: z.string(),
     displayOrder: z.number(),
     isActive: z.boolean(),
+    usageCount: z.number(),
 });
 export type MedHistoryMasterOptionDetails = z.infer<typeof MedHistoryMasterOptionDetailsSchema>;
 
@@ -49,6 +50,7 @@ export const MedHistoryMasterDetailsSchema = z.object({
     updatedAt: z.string().transform((val) => new Date(val)),
     creator: ActorInfoSchema.optional(),
     updater: ActorInfoSchema.optional(),
+    usageCount: z.number(),
 });
 export type MedHistoryMasterDetails = z.infer<typeof MedHistoryMasterDetailsSchema>;
 
