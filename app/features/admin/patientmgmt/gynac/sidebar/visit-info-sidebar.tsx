@@ -50,7 +50,7 @@ function VisitDetailsSection({ data }: { data: any }) {
 
             <VISDataItem
                 label="Seen By"
-                value={header.seenBy || "-"}
+                value={header.doctorName || "-"}
             />
 
             <div className="grid grid-cols-2 gap-3">

@@ -213,11 +213,11 @@ export class PainDuration extends GynacOption {
 }
 
 export class MedicineTiming extends GynacOption {
-    static BEFORE_MEAL = new MedicineTiming({ value: "before_meal", label: "Before Meal" });
-    static AFTER_MEAL = new MedicineTiming({ value: "after_meal", label: "After Meal" });
-    static WITH_MEAL = new MedicineTiming({ value: "with_meal", label: "With Meal" });
-    static EMPTY_STOMACH = new MedicineTiming({ value: "empty_stomach", label: "Empty Stomach" });
-    static ANYTIME = new MedicineTiming({ value: "anytime", label: "Anytime" });
+    static BEFORE_MEAL = new MedicineTiming({ value: "Before Meal", label: "Before Meal" });
+    static AFTER_MEAL = new MedicineTiming({ value: "After Meal", label: "After Meal" });
+    static WITH_MEAL = new MedicineTiming({ value: "With Meal", label: "With Meal" });
+    static EMPTY_STOMACH = new MedicineTiming({ value: "Empty Stomach", label: "Empty Stomach" });
+    static ANYTIME = new MedicineTiming({ value: "Anytime", label: "Anytime" });
 
     static readonly values = [
         MedicineTiming.BEFORE_MEAL,

@@ -80,10 +80,10 @@ export type MedicineIntakeTimingOption = typeof MedicineIntakeTimingOptions[numb
 //#region MedicineDurationUnit
 //Code Review: COMPLETED
 export const MedicineDurationUnitOptions = [
-    { value: "day", label: "Day" },
-    { value: "week", label: "Week" },
-    { value: "month", label: "Month" },
-    { value: "year", label: "Year" },
+    { value: "day", label: "Days" },
+    { value: "week", label: "Weeks" },
+    { value: "month", label: "Months" },
+    { value: "year", label: "Years" },
 ];
 export type MedicineDurationUnitOption = typeof MedicineDurationUnitOptions[number];
 

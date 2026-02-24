@@ -31,17 +31,29 @@ export function printWithIframe(htmlContent: string): void {
     iframeDoc.write(htmlContent);
     iframeDoc.close();
 
+    // Try to extract title from HTML
+    const titleMatch = htmlContent.match(/<title>([\s\S]*?)<\/title>/i);
+    const printTitle = titleMatch ? titleMatch[1].trim() : null;
+
     // Wait for content to load, then print
     iframe.onload = () => {
         try {
             // Small delay to ensure styles are loaded (especially Tailwind CDN)
             setTimeout(() => {
+                const originalTitle = document.title;
+                if (printTitle) {
+                    document.title = printTitle;
+                }
+
                 iframe.contentWindow?.print();
 
                 // Clean up iframe after print dialog closes
                 // Note: We can't reliably detect when print dialog closes,
                 // so we use a reasonable timeout
                 setTimeout(() => {
+                    if (printTitle) {
+                        document.title = originalTitle;
+                    }
                     if (iframe.parentNode) {
                         document.body.removeChild(iframe);
                     }

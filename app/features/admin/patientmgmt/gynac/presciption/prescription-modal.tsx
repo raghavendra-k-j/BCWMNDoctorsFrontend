@@ -23,7 +23,6 @@ import {
 } from '@/ui/input-formatters'
 import { MedicineTiming } from '@/domain/common/models/gyanerecord'
 import { RecordButton, type TranscribeResult } from '@/features/transcribe'
-import { Mic } from 'lucide-react'
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
 
