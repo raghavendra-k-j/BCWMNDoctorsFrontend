@@ -64,6 +64,8 @@ export class ApptListStore {
     createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
 
     // State: Filters
+    startDateValue: Date | null = null;
+    endDateValue: Date | null = null;
     apptDateRange: DateRange | null = null;
     createdDateRange: DateRange | null = null;
     apptUserStatusFilters: ApptDerivedUserStatus[] = [];

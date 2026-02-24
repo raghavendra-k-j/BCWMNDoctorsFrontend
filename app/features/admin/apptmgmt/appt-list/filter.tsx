@@ -154,15 +154,31 @@ export function ApptAdvancedFilterDrawer() {
                                     </Label>
                                     <DateInput
                                         className="w-full"
-                                        value={store.apptDateRange?.startDate}
+                                        value={store.startDateValue}
                                         onDateChange={(date) => {
-                                            store.changeDateFilter('apptDate', {
-                                                dateRange: {
-                                                    startDate: date as any,
-                                                    endDate: (store.apptDateRange?.endDate || date) as any
-                                                },
-                                                sort: store.apptDateSort
-                                            });
+                                            store.startDateValue = date;
+                                            if (store.endDateValue == null && store.startDateValue != null) {
+                                                // to end of the day
+                                                store.endDateValue = new Date(store.startDateValue.getFullYear(), store.startDateValue.getMonth(), store.startDateValue.getDate(), 23, 59, 59);
+                                            }
+
+                                            // if (store.endDateValue && store.startDateValue) {
+                                            //     store.changeDateFilter('apptDate', {
+                                            //         dateRange: {
+                                            //             startDate: store.startDateValue,
+                                            //             endDate: store.endDateValue
+                                            //         },
+                                            //         sort: store.apptDateSort
+                                            //     });
+                                            // }
+
+                                            // store.changeDateFilter('apptDate', {
+                                            //     dateRange: {
+                                            //         startDate: date as any,
+                                            //         endDate: (store.apptDateRange?.endDate || date) as any
+                                            //     },
+                                            //     sort: store.apptDateSort
+                                            // });
                                         }}
                                         placeholder="Pick start date"
                                     />
