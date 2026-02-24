@@ -13,10 +13,9 @@ import {
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Edit, Printer, Eye, CalendarPlus, AlertTriangle, Repeat, CheckCircle2 } from "lucide-react";
+import { Edit, Printer, Eye, AlertTriangle, Repeat } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useState } from "react";
-
 import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
 import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { useSessionStore } from "@/features/session/context";
@@ -33,7 +32,7 @@ export type VisitTableItem = {
     weight: number;
     bp: string;
     seen_by: string;
-    presentComplaints: string;
+    complaints: string;
     follow_up_date?: string;
     visit_time?: string;
     risks?: string;
@@ -51,7 +50,6 @@ export interface IVisitTableStore {
     currentPage: number;
     pageSize: number;
     totalItems: number;
-
     selectAllItems: () => void;
     clearSelection: () => void;
     toggleItemSelection: (id: number) => void;
@@ -151,8 +149,8 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 {
                     id: "complaints",
                     width: { kind: "flex", min: 200 },
-                    headerRenderFn: () => "complaints",
-                    cellRenderFn: (a) => a.presentComplaints,
+                    headerRenderFn: () => "Present Complaints",
+                    cellRenderFn: (a) => a.complaints,
                 },
 
                 {
