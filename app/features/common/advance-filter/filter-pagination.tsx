@@ -93,7 +93,7 @@ export function FilterPagination(props: FilterPaginationProps) {
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 rounded-md hover:bg-white border border-transparent hover:border-slate-200 disabled:opacity-30"
-                        disabled={currentPage >= totalPages - 1}
+                        disabled={currentPage >= totalPages - 1 || totalPages <= 1}
                         onClick={() => onPageChange(currentPage + 1)}
                     >
                         <ChevronRight className="size-3 text-slate-600" />
@@ -104,7 +104,7 @@ export function FilterPagination(props: FilterPaginationProps) {
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 rounded-md hover:bg-white border border-transparent hover:border-slate-200 disabled:opacity-30"
-                        disabled={currentPage >= totalPages - 1}
+                        disabled={currentPage >= totalPages - 1 || totalPages <= 1}
                         onClick={() => onPageChange(totalPages - 1)}
                     >
                         <ChevronsRight className="size-3 text-slate-600" />

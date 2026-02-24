@@ -1,3 +1,4 @@
+import type { TimeValue } from "@/core/utils/date-input-format";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
@@ -77,6 +78,9 @@ export class ApptListStore {
     apptTypeFilters: string[] = [];
     patientIds: string[] = [];
     doctorIds: string[] = [];
+    useApptTime: boolean = false;
+    apptStartTime: TimeValue | null = null;
+    apptEndTime: TimeValue | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];
@@ -139,6 +143,9 @@ export class ApptListStore {
             apptTypeFilters: observable.shallow,
             patientIds: observable.shallow,
             doctorIds: observable.shallow,
+            useApptTime: observable,
+            apptStartTime: observable.shallow,
+            apptEndTime: observable.shallow,
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
@@ -147,6 +154,9 @@ export class ApptListStore {
             changeApptTypeFilter: action,
             changePatientFilter: action,
             changeDoctorFilter: action,
+            toggleUseApptTime: action,
+            changeApptStartTime: action,
+            changeApptEndTime: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
             statusCounts: computed,
@@ -407,6 +417,28 @@ export class ApptListStore {
         this.loadDoctors();
     }
 
+    toggleUseApptTime() {
+        this.useApptTime = !this.useApptTime;
+        if (this.useApptTime) {
+            if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
+            if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
+        }
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changeApptStartTime(time: TimeValue | null) {
+        this.apptStartTime = time;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changeApptEndTime(time: TimeValue | null) {
+        this.apptEndTime = time;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
     clearAllFilters() {
         this.searchQuery = "";
         this.apptDateRange = null;
@@ -418,6 +450,9 @@ export class ApptListStore {
         this.apptTypeFilters = [];
         this.patientIds = [];
         this.doctorIds = [];
+        this.useApptTime = false;
+        this.apptStartTime = null;
+        this.apptEndTime = null;
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -507,8 +542,8 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.apptDateRange?.startDate ?? null,
-                apptDateTimeTo: this.apptDateRange?.endDate ?? null,
+                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime),
+                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime),
                 createdFrom: this.createdDateRange?.startDate ?? null,
                 createdTo: this.createdDateRange?.endDate ?? null,
             };
@@ -647,6 +682,14 @@ export class ApptListStore {
 
     navigateToUploadReport(apptId: string) {
         this.navigate(buildRouteUrl(adminAppointmentReportUploadRoute, { pathParams: { apptId: apptId } }));
+    }
+    private getCombinedDateTime(date: Date | undefined | null, time: TimeValue | null): Date | null {
+        if (!date) return null;
+        if (!this.useApptTime || !time) return date;
+
+        const combined = new Date(date);
+        combined.setHours(time.hours, time.minutes, 0, 0);
+        return combined;
     }
     //#endregion
 }

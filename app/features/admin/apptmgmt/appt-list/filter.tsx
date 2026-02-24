@@ -15,6 +15,8 @@ import {
 } from "@/features/common/apptmgmt/components/status-ui-config";
 import { cn } from "@/ui/utils/cn";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
+import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
+import { TimeInput } from "@/ui/components/time-input/time-input";
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
@@ -131,6 +133,15 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Appointment Date Section ─── */}
                         <FilterSection
                             label="Appointment Date"
+                            showtime={
+                                <CheckboxItem
+                                    id="use-appt-time"
+                                    label="Set time"
+                                    checked={store.useApptTime}
+                                    onCheckedChange={() => store.toggleUseApptTime()}
+                                    className="scale-90"
+                                />
+                            }
                         >
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* From Date */}
@@ -175,6 +186,29 @@ export function ApptAdvancedFilterDrawer() {
                                     />
                                 </div>
                             </div>
+
+                            {store.useApptTime && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <div className="space-y-1.5">
+                                        <Label className="text-xs text-secondary">
+                                            From Time
+                                        </Label>
+                                        <TimeInput
+                                            value={store.apptStartTime}
+                                            onTimeChange={(time) => store.changeApptStartTime(time)}
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-xs text-secondary">
+                                            To Time
+                                        </Label>
+                                        <TimeInput
+                                            value={store.apptEndTime}
+                                            onTimeChange={(time) => store.changeApptEndTime(time)}
+                                        />
+                                    </div>
+                                </div>
+                            )}
                         </FilterSection>
 
                         {/* ─── Created Date Section ─── */}
@@ -245,7 +279,7 @@ export function ApptAdvancedFilterDrawer() {
                                 placeholder="Search patients..."
                                 totalCount={store.patientTotalCount}
                                 currentPage={store.patientPage}
-                                pageSize={10}
+                                pageSize={5}
                                 onPageChange={(page) => store.changePatientPage(page)}
                                 onSearchChange={(query) => store.changePatientSearchQuery(query)}
                                 isLoading={store.isPatientsLoading}
@@ -271,7 +305,7 @@ export function ApptAdvancedFilterDrawer() {
                                 placeholder="Search doctors..."
                                 totalCount={store.doctorTotalCount}
                                 currentPage={store.doctorPage}
-                                pageSize={10}
+                                pageSize={5}
                                 onPageChange={(page) => store.changeDoctorPage(page)}
                                 onSearchChange={(query) => store.changeDoctorSearchQuery(query)}
                                 isLoading={store.isDoctorsLoading}
