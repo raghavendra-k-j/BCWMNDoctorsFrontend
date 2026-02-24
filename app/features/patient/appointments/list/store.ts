@@ -1,6 +1,7 @@
+import type { TimeValue } from "@/core/utils/date-input-format";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "@/domain/appt/models/appt-derived-statuses";
+import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { ApptPatientListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
@@ -17,6 +18,9 @@ import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 
 //#region Context, Hooks and Types
 export const ApptListContext = createContext<ApptListStore | null>(null);
@@ -54,13 +58,33 @@ export class ApptListStore {
     createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
 
     // State: Filters
+    startDateValue: Date | null = null;
+    endDateValue: Date | null = null;
+    createdStartDateValue: Date | null = null;
+    createdEndDateValue: Date | null = null;
     apptDateRange: DateRange | null = null;
     createdDateRange: DateRange | null = null;
+    apptUserStatusFilters: ApptDerivedUserStatus[] = [];
     apptDerivedPaymentStatuses: ApptDerivedPaymentStatus[] = [];
     medicalRecordsStatuses: MedicalRecordsStatus[] = [];
+    clinicalCategoryFilters: string[] = [];
+    apptTypeFilters: string[] = [];
+    doctorIdFilters: string[] = [];
+
+    useApptTime: boolean = false;
+    apptStartTime: TimeValue | null = null;
+    apptEndTime: TimeValue | null = null;
+
+    // State: Master Data
+    apptTypes: ApptType[] = [];
+    clinicalCategories: ClinicalCategory[] = [];
+    masterDataState: DataState<void> = DataState.init();
 
     // State: Data
     apptsListState: DataState<ApptListPagedRes<ApptListItem>> = DataState.init();
+
+    // State: Dialogs
+    advancedFilterDrawerOpen: boolean = false;
 
     // State: Tabs
     activeTabStatus: ApptPatientListTabStatus = ApptPatientListTabStatus.ALL;
@@ -89,18 +113,49 @@ export class ApptListStore {
             changeSort: action,
 
             // Filters
+            startDateValue: observable,
+            endDateValue: observable,
+            createdStartDateValue: observable,
+            createdEndDateValue: observable,
             apptDateRange: observable,
             createdDateRange: observable,
+            apptUserStatusFilters: observable.shallow,
             apptDerivedPaymentStatuses: observable.shallow,
             medicalRecordsStatuses: observable.shallow,
+            clinicalCategoryFilters: observable.shallow,
+            apptTypeFilters: observable.shallow,
+            doctorIdFilters: observable.shallow,
+
+            useApptTime: observable,
+            apptStartTime: observable.shallow,
+            apptEndTime: observable.shallow,
+
             changeDateFilter: action,
+            changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
             changeMedicalRecordsStatusFilter: action,
+            changeClinicalCategoryFilter: action,
+            changeApptTypeFilter: action,
+            changeDoctorFilter: action,
+
+            toggleUseApptTime: action,
+            changeApptStartTime: action,
+            changeApptEndTime: action,
+            clearAllFilters: action,
             hasSearchOrFilters: computed,
             statusCounts: computed,
 
+            // Master Data
+            apptTypes: observable.shallow,
+            clinicalCategories: observable.shallow,
+            masterDataState: observable.ref,
+
             // Data
             apptsListState: observable.ref,
+
+            // Dialogs
+            advancedFilterDrawerOpen: observable,
+            setAdvancedFilterDrawerOpen: action,
 
             // Tabs
             activeTabStatus: observable,
@@ -115,6 +170,9 @@ export class ApptListStore {
         if (this.apptsListState.isInit) {
             this.loadAppts();
         }
+        if (this.masterDataState.isInit) {
+            this.loadMasterData();
+        }
     }
 
     unmount() {
@@ -128,13 +186,22 @@ export class ApptListStore {
     }
 
     get hasSearchOrFilters() {
-        return (
-            !!this.searchQuery ||
-            this.apptDerivedPaymentStatuses.length > 0 ||
-            this.medicalRecordsStatuses.length > 0 ||
-            this.apptDateRange !== null ||
-            this.createdDateRange !== null
-        );
+        return this.filterCount > 0;
+    }
+
+    get filterCount() {
+        let count = 0;
+        if (this.searchQuery) count++;
+        if (this.apptUserStatusFilters.length > 0) count++;
+        if (this.apptDerivedPaymentStatuses.length > 0) count++;
+        if (this.medicalRecordsStatuses.length > 0) count++;
+        if (this.clinicalCategoryFilters.length > 0) count++;
+        if (this.apptTypeFilters.length > 0) count++;
+
+        if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
+        if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
+        if (this.doctorIdFilters.length > 0) count++;
+        return count;
     }
 
     /**
@@ -220,6 +287,15 @@ export class ApptListStore {
     }
 
     /**
+     * Change appointment user-status filter.
+     */
+    changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[]) {
+        this.apptUserStatusFilters = statuses;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
      * Change payment status filter.
      */
     changePaymentStatusFilter(statuses: ApptDerivedPaymentStatus[] | null) {
@@ -233,6 +309,77 @@ export class ApptListStore {
      */
     changeMedicalRecordsStatusFilter(statuses: MedicalRecordsStatus[] | null) {
         this.medicalRecordsStatuses = statuses ?? [];
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change clinical category filter (display names used as labels).
+     */
+    changeClinicalCategoryFilter(categories: string[]) {
+        this.clinicalCategoryFilters = categories;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change appointment type filter (display names used as labels).
+     */
+    changeApptTypeFilter(types: string[]) {
+        this.apptTypeFilters = types;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    /**
+     * Change doctor filter (IDs).
+     */
+    changeDoctorFilter(ids: string[]) {
+        this.doctorIdFilters = ids;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    toggleUseApptTime() {
+        this.useApptTime = !this.useApptTime;
+        if (this.useApptTime) {
+            if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
+            if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
+        }
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changeApptStartTime(time: TimeValue | null) {
+        this.apptStartTime = time;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    changeApptEndTime(time: TimeValue | null) {
+        this.apptEndTime = time;
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadAppts();
+    }
+
+    clearAllFilters() {
+        this.searchQuery = "";
+        this.startDateValue = null;
+        this.endDateValue = null;
+        this.createdStartDateValue = null;
+        this.createdEndDateValue = null;
+        this.apptDateRange = null;
+        this.createdDateRange = null;
+        this.apptUserStatusFilters = [];
+        this.apptDerivedPaymentStatuses = [];
+        this.medicalRecordsStatuses = [];
+        this.clinicalCategoryFilters = [];
+        this.apptTypeFilters = [];
+        this.doctorIdFilters = [];
+
+        this.useApptTime = false;
+        this.apptStartTime = null;
+        this.apptEndTime = null;
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -288,6 +435,15 @@ export class ApptListStore {
                         mappedStatusFilters = [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED];
                         break;
                 }
+            } else if (this.apptUserStatusFilters.length > 0) {
+                // Map user-facing status to API derived status
+                const userToDerived: Record<ApptDerivedUserStatus, ApptDerivedStatus[]> = {
+                    [ApptDerivedUserStatus.PAYMENT_PENDING]: [ApptDerivedStatus.PAYMENT_PENDING],
+                    [ApptDerivedUserStatus.CONFIRMED]: [ApptDerivedStatus.CONFIRMED],
+                    [ApptDerivedUserStatus.COMPLETED]: [ApptDerivedStatus.COMPLETED],
+                    [ApptDerivedUserStatus.CANCELLED]: [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED],
+                };
+                mappedStatusFilters = this.apptUserStatusFilters.flatMap((s) => userToDerived[s]);
             }
 
             const req: QueryApptListReq = {
@@ -298,13 +454,13 @@ export class ApptListStore {
                 derivedPaymentStatuses: this.apptDerivedPaymentStatuses.length > 0 ? this.apptDerivedPaymentStatuses : null,
                 sortCriteria: this.buildSortCriteria(),
                 patientIds: [this.patientId],
-                doctorIds: null,
+                doctorIds: this.doctorIdFilters.length > 0 ? this.doctorIdFilters : null,
                 createdByIds: null,
-                clinicalCategoryIds: null,
-                apptTypeIds: null,
+                clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
+                apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.apptDateRange?.startDate ?? null,
-                apptDateTimeTo: this.apptDateRange?.endDate ?? null,
+                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime),
+                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime),
                 createdFrom: this.createdDateRange?.startDate ?? null,
                 createdTo: this.createdDateRange?.endDate ?? null,
             };
@@ -323,6 +479,31 @@ export class ApptListStore {
     }
     //#endregion
 
+    //#region Actions: Master Data Loading
+    async loadMasterData() {
+        try {
+            runInAction(() => {
+                this.masterDataState = DataState.loading();
+            });
+            const [apptTypesRes, clinicalCategoriesRes] = await Promise.all([
+                getApptTypes(),
+                getClinicalCategories(),
+            ]);
+            runInAction(() => {
+                this.apptTypes = apptTypesRes.getOrThrow();
+                this.clinicalCategories = clinicalCategoriesRes.getOrThrow();
+                this.masterDataState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Error loading master data for filters", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.masterDataState = DataState.error(appError);
+            });
+        }
+    }
+    //#endregion
+
     //#region Actions: Navigation
     navigateToAppointmentDetails(apptId: string) {
         this.navigate(buildRouteUrl(patientAppointmentDetailsRoute, { pathParams: { apptId } }));
@@ -330,6 +511,19 @@ export class ApptListStore {
 
     navigateToUploadReport(apptId: string) {
         this.navigate(buildRouteUrl(PatientUploadReportsRoute, { pathParams: { apptId: apptId } }));
+    }
+
+    setAdvancedFilterDrawerOpen(open: boolean) {
+        this.advancedFilterDrawerOpen = open;
+    }
+
+    private getCombinedDateTime(date: Date | undefined | null, time: TimeValue | null): Date | null {
+        if (!date) return null;
+        if (!this.useApptTime || !time) return date;
+
+        const combined = new Date(date);
+        combined.setHours(time.hours, time.minutes, 0, 0);
+        return combined;
     }
     //#endregion
 }
