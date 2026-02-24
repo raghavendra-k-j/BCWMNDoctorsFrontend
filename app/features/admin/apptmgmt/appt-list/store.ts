@@ -66,6 +66,8 @@ export class ApptListStore {
     // State: Filters
     startDateValue: Date | null = null;
     endDateValue: Date | null = null;
+    createdStartDateValue: Date | null = null;
+    createdEndDateValue: Date | null = null;
     apptDateRange: DateRange | null = null;
     createdDateRange: DateRange | null = null;
     apptUserStatusFilters: ApptDerivedUserStatus[] = [];
@@ -121,6 +123,10 @@ export class ApptListStore {
             changeSort: action,
 
             // Filters
+            startDateValue: observable,
+            endDateValue: observable,
+            createdStartDateValue: observable,
+            createdEndDateValue: observable,
             apptDateRange: observable,
             createdDateRange: observable,
             apptUserStatusFilters: observable.shallow,
@@ -395,6 +401,10 @@ export class ApptListStore {
 
     clearAllFilters() {
         this.searchQuery = "";
+        this.startDateValue = null;
+        this.endDateValue = null;
+        this.createdStartDateValue = null;
+        this.createdEndDateValue = null;
         this.apptDateRange = null;
         this.createdDateRange = null;
         this.apptUserStatusFilters = [];

@@ -157,28 +157,51 @@ export function ApptAdvancedFilterDrawer() {
                                         value={store.startDateValue}
                                         onDateChange={(date) => {
                                             store.startDateValue = date;
+
+                                            // Auto-fill end date to end-of-day when it's not yet set
                                             if (store.endDateValue == null && store.startDateValue != null) {
-                                                // to end of the day
-                                                store.endDateValue = new Date(store.startDateValue.getFullYear(), store.startDateValue.getMonth(), store.startDateValue.getDate(), 23, 59, 59);
+                                                store.endDateValue = new Date(
+                                                    store.startDateValue.getFullYear(),
+                                                    store.startDateValue.getMonth(),
+                                                    store.startDateValue.getDate(),
+                                                    23, 59, 59, 999
+                                                );
                                             }
 
-                                            // if (store.endDateValue && store.startDateValue) {
-                                            //     store.changeDateFilter('apptDate', {
-                                            //         dateRange: {
-                                            //             startDate: store.startDateValue,
-                                            //             endDate: store.endDateValue
-                                            //         },
-                                            //         sort: store.apptDateSort
-                                            //     });
-                                            // }
+                                            if (store.startDateValue && store.endDateValue) {
+                                                let startDateTime = new Date(store.startDateValue);
+                                                let endDateTime = new Date(store.endDateValue);
 
-                                            // store.changeDateFilter('apptDate', {
-                                            //     dateRange: {
-                                            //         startDate: date as any,
-                                            //         endDate: (store.apptDateRange?.endDate || date) as any
-                                            //     },
-                                            //     sort: store.apptDateSort
-                                            // });
+                                                // Apply time if enabled, otherwise default to start/end of day
+                                                if (store.useApptTime && store.apptStartTime) {
+                                                    startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
+                                                } else {
+                                                    startDateTime.setHours(0, 0, 0, 0);
+                                                }
+
+                                                if (store.useApptTime && store.apptEndTime) {
+                                                    endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
+                                                } else {
+                                                    endDateTime.setHours(23, 59, 59, 999);
+                                                }
+
+                                                // Swap if start is after end
+                                                const dateRange = startDateTime > endDateTime
+                                                    ? { startDate: endDateTime, endDate: startDateTime }
+                                                    : { startDate: startDateTime, endDate: endDateTime };
+
+                                                store.changeDateFilter('apptDate', {
+                                                    dateRange,
+                                                    sort: store.apptDateSort,
+                                                });
+                                            } else if (!store.startDateValue) {
+                                                // Cleared start date — clear the filter
+                                                store.endDateValue = null;
+                                                store.changeDateFilter('apptDate', {
+                                                    dateRange: null,
+                                                    sort: store.apptDateSort,
+                                                });
+                                            }
                                         }}
                                         placeholder="Pick start date"
                                     />
@@ -191,15 +214,43 @@ export function ApptAdvancedFilterDrawer() {
                                     </Label>
                                     <DateInput
                                         className="w-full"
-                                        value={store.apptDateRange?.endDate}
+                                        value={store.endDateValue}
                                         onDateChange={(date) => {
-                                            store.changeDateFilter('apptDate', {
-                                                dateRange: {
-                                                    startDate: store.apptDateRange?.startDate as any,
-                                                    endDate: (date || store.apptDateRange?.startDate) as any
-                                                },
-                                                sort: store.apptDateSort
-                                            });
+                                            store.endDateValue = date;
+
+                                            if (store.startDateValue && store.endDateValue) {
+                                                let startDateTime = new Date(store.startDateValue);
+                                                let endDateTime = new Date(store.endDateValue);
+
+                                                // Apply time if enabled, otherwise default to start/end of day
+                                                if (store.useApptTime && store.apptStartTime) {
+                                                    startDateTime.setHours(store.apptStartTime.hours, store.apptStartTime.minutes, 0, 0);
+                                                } else {
+                                                    startDateTime.setHours(0, 0, 0, 0);
+                                                }
+
+                                                if (store.useApptTime && store.apptEndTime) {
+                                                    endDateTime.setHours(store.apptEndTime.hours, store.apptEndTime.minutes, 0, 0);
+                                                } else {
+                                                    endDateTime.setHours(23, 59, 59, 999);
+                                                }
+
+                                                // Swap if start is after end
+                                                const dateRange = startDateTime > endDateTime
+                                                    ? { startDate: endDateTime, endDate: startDateTime }
+                                                    : { startDate: startDateTime, endDate: endDateTime };
+
+                                                store.changeDateFilter('apptDate', {
+                                                    dateRange,
+                                                    sort: store.apptDateSort,
+                                                });
+                                            } else if (!store.endDateValue) {
+                                                // Cleared end date — clear the filter
+                                                store.changeDateFilter('apptDate', {
+                                                    dateRange: null,
+                                                    sort: store.apptDateSort,
+                                                });
+                                            }
                                         }}
                                         placeholder="Pick end date"
                                     />
@@ -242,15 +293,45 @@ export function ApptAdvancedFilterDrawer() {
                                     </Label>
                                     <DateInput
                                         className="w-full"
-                                        value={store.createdDateRange?.startDate}
+                                        value={store.createdStartDateValue}
                                         onDateChange={(date) => {
-                                            store.changeDateFilter('created', {
-                                                dateRange: {
-                                                    startDate: date as any,
-                                                    endDate: (store.createdDateRange?.endDate || date) as any
-                                                },
-                                                sort: store.createdDateSort
-                                            });
+                                            store.createdStartDateValue = date;
+
+                                            // Auto-fill end date to end-of-day when it's not yet set
+                                            if (store.createdEndDateValue == null && store.createdStartDateValue != null) {
+                                                store.createdEndDateValue = new Date(
+                                                    store.createdStartDateValue.getFullYear(),
+                                                    store.createdStartDateValue.getMonth(),
+                                                    store.createdStartDateValue.getDate(),
+                                                    23, 59, 59, 999
+                                                );
+                                            }
+
+                                            if (store.createdStartDateValue && store.createdEndDateValue) {
+                                                let startDateTime = new Date(store.createdStartDateValue);
+                                                let endDateTime = new Date(store.createdEndDateValue);
+
+                                                // Default to start/end of day for created date (no time input for this field)
+                                                startDateTime.setHours(0, 0, 0, 0);
+                                                endDateTime.setHours(23, 59, 59, 999);
+
+                                                // Swap if start is after end
+                                                const dateRange = startDateTime > endDateTime
+                                                    ? { startDate: endDateTime, endDate: startDateTime }
+                                                    : { startDate: startDateTime, endDate: endDateTime };
+
+                                                store.changeDateFilter('created', {
+                                                    dateRange,
+                                                    sort: store.createdDateSort,
+                                                });
+                                            } else if (!store.createdStartDateValue) {
+                                                // Cleared start date — clear the filter
+                                                store.createdEndDateValue = null;
+                                                store.changeDateFilter('created', {
+                                                    dateRange: null,
+                                                    sort: store.createdDateSort,
+                                                });
+                                            }
                                         }}
                                         placeholder="Pick start date"
                                     />
@@ -263,15 +344,34 @@ export function ApptAdvancedFilterDrawer() {
                                     </Label>
                                     <DateInput
                                         className="w-full"
-                                        value={store.createdDateRange?.endDate}
+                                        value={store.createdEndDateValue}
                                         onDateChange={(date) => {
-                                            store.changeDateFilter('created', {
-                                                dateRange: {
-                                                    startDate: store.createdDateRange?.startDate as any,
-                                                    endDate: (date || store.createdDateRange?.startDate) as any
-                                                },
-                                                sort: store.createdDateSort
-                                            });
+                                            store.createdEndDateValue = date;
+
+                                            if (store.createdStartDateValue && store.createdEndDateValue) {
+                                                let startDateTime = new Date(store.createdStartDateValue);
+                                                let endDateTime = new Date(store.createdEndDateValue);
+
+                                                // Default to start/end of day
+                                                startDateTime.setHours(0, 0, 0, 0);
+                                                endDateTime.setHours(23, 59, 59, 999);
+
+                                                // Swap if start is after end
+                                                const dateRange = startDateTime > endDateTime
+                                                    ? { startDate: endDateTime, endDate: startDateTime }
+                                                    : { startDate: startDateTime, endDate: endDateTime };
+
+                                                store.changeDateFilter('created', {
+                                                    dateRange,
+                                                    sort: store.createdDateSort,
+                                                });
+                                            } else if (!store.createdEndDateValue) {
+                                                // Cleared end date — clear the filter
+                                                store.changeDateFilter('created', {
+                                                    dateRange: null,
+                                                    sort: store.createdDateSort,
+                                                });
+                                            }
                                         }}
                                         placeholder="Pick end date"
                                     />
