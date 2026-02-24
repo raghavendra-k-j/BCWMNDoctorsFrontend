@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { toast } from "@/ui/components/toast";
+import { toast, errorToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -354,10 +354,13 @@ export class CurrentPregnancyStore {
             });
         } catch (error: any) {
             logger.error(" Load failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.loadState = DataState.error(toAppError(error));
+                this.loadState = DataState.error(appError);
             });
-            toast.error("Failed to load pregnancy data");
+            errorToast(appError.message, {
+                description: appError.description,
+            });
         }
     }
 
@@ -486,10 +489,13 @@ export class CurrentPregnancyStore {
             return true;
         } catch (error: any) {
             logger.error(" Create failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.submitState = DataState.error(toAppError(error));
+                this.submitState = DataState.error(appError);
             });
-            toast.error(toAppError(error).message);
+            errorToast(appError.message, {
+                description: appError.description,
+            });
             return false;
         }
     }
@@ -561,10 +567,13 @@ export class CurrentPregnancyStore {
             return true;
         } catch (error: any) {
             logger.error(" Update failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.submitState = DataState.error(toAppError(error));
+                this.submitState = DataState.error(appError);
             });
-            toast.error(toAppError(error).message);
+            errorToast(appError.message, {
+                description: appError.description,
+            });
             return false;
         }
     }

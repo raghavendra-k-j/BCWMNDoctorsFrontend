@@ -1,5 +1,6 @@
 
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
@@ -213,8 +214,11 @@ export class GynacAddStore {
       const savedCurrentMedications = (await createPrescriptions({ prescriptions: medicalHistory.currentMedications }));
     }
     catch (error) {
-      logger.debug("Failed to save medical history", error);
-      errorToast("Failed to save medical history");
+      logger.error("Failed to save medical history:", error);
+      const appError = toAppError(error);
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return;
     }
 
@@ -238,13 +242,15 @@ export class GynacAddStore {
       this.markAsSaved();
       onSuccess();
     } catch (error) {
+      logger.error("Error submitting gynac visit:", error);
+      const appError = toAppError(error);
       runInAction(() => {
-        this.submitState = DataState.error(AppError.fromAny(error));
+        this.submitState = DataState.error(appError);
         this.isSubmitting = false;
       });
-      const errorMessage = this.submitState.error?.message || "Failed to save gynac visit";
-      toast.error(errorMessage);
-      console.error("Gynac form submission error:", error);
+      errorToast(appError.message, {
+        description: appError.description,
+      });
     }
   }
 
