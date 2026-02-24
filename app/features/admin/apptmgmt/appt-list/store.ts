@@ -77,6 +77,12 @@ export class ApptListStore {
     apptTypeFilters: string[] = [];
     patientIdFilters: string[] = [];
     doctorIdFilters: string[] = [];
+    doctorPageNumber: number = DEFAULT_PAGE_NUMBER;
+    doctorPageSize: number = 10;
+    doctorTotalItems: number = 0;
+    patientPageNumber: number = DEFAULT_PAGE_NUMBER;
+    patientPageSize: number = 10;
+    patientTotalItems: number = 0;
 
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
@@ -148,6 +154,18 @@ export class ApptListStore {
             changeApptTypeFilter: action,
             changePatientFilter: action,
             changeDoctorFilter: action,
+            doctorPageNumber: observable,
+            doctorPageSize: observable,
+            doctorTotalItems: observable,
+            changeDoctorPageNumber: action,
+            changeDoctorPageSize: action,
+            setDoctorTotalItems: action,
+            patientPageNumber: observable,
+            patientPageSize: observable,
+            patientTotalItems: observable,
+            changePatientPageNumber: action,
+            changePatientPageSize: action,
+            setPatientTotalItems: action,
 
             toggleUseApptTime: action,
             changeApptStartTime: action,
@@ -373,6 +391,32 @@ export class ApptListStore {
         this.doctorIdFilters = ids;
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
+    }
+
+    changeDoctorPageNumber(pageNumber: number) {
+        this.doctorPageNumber = pageNumber;
+    }
+
+    changeDoctorPageSize(pageSize: number) {
+        this.doctorPageSize = pageSize;
+        this.doctorPageNumber = DEFAULT_PAGE_NUMBER;
+    }
+
+    setDoctorTotalItems(total: number) {
+        this.doctorTotalItems = total;
+    }
+
+    changePatientPageNumber(pageNumber: number) {
+        this.patientPageNumber = pageNumber;
+    }
+
+    changePatientPageSize(pageSize: number) {
+        this.patientPageSize = pageSize;
+        this.patientPageNumber = DEFAULT_PAGE_NUMBER;
+    }
+
+    setPatientTotalItems(total: number) {
+        this.patientTotalItems = total;
     }
 
 

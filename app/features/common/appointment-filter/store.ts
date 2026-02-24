@@ -5,7 +5,11 @@ import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
-export async function loadDoctors(): Promise<StaffListItem[]> {
+export async function loadDoctors(
+    pageNumber: number = DEFAULT_PAGE_NUMBER,
+    pageSize: number = DEFAULT_PAGE_SIZE,
+    searchQuery: string = ''
+): Promise<{ content: StaffListItem[]; totalElements: number }> {
     const rolesRes = (await lookupRoles({
         searchQuery: null,
         isActive: true,
@@ -14,26 +18,30 @@ export async function loadDoctors(): Promise<StaffListItem[]> {
 
     const roleIds = rolesRes.map(r => r.roleId);
 
-    if (roleIds.length === 0) return [];
+    if (roleIds.length === 0) return { content: [], totalElements: 0 };
 
     const staffRes = (await queryStaff({
-        pageNumber: DEFAULT_PAGE_NUMBER,
-        pageSize: DEFAULT_PAGE_SIZE,
-        searchQuery: '',
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+        searchQuery: searchQuery,
         isActive: true,
         roleIds: roleIds,
     })).getOrThrow();
 
-    return staffRes.content;
+    return { content: staffRes.content, totalElements: staffRes.totalElements };
 }
 
-export async function loadPatients(): Promise<PatientListItem[]> {
+export async function loadPatients(
+    pageNumber: number = DEFAULT_PAGE_NUMBER,
+    pageSize: number = DEFAULT_PAGE_SIZE,
+    searchQuery: string = ''
+): Promise<{ content: PatientListItem[]; totalElements: number }> {
     const patientRes = (await queryPatients({
-        pageNumber: DEFAULT_PAGE_NUMBER,
-        pageSize: DEFAULT_PAGE_SIZE,
-        searchQuery: '',
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+        searchQuery: searchQuery,
         isActive: true,
     })).getOrThrow();
 
-    return patientRes.content;
+    return { content: patientRes.content, totalElements: patientRes.totalElements };
 }

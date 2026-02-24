@@ -383,11 +383,21 @@ export function ApptAdvancedFilterDrawer() {
                             <PersonSelector<StaffListItem>
                                 title="Select Doctors"
                                 placeholder="Search doctors..."
-                                loadOptions={loadDoctors}
+                                loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                    store.setDoctorTotalItems(res.totalElements);
+                                    return res.content;
+                                })}
                                 selectedIds={store.doctorIdFilters}
                                 onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
                                 getKey={(d) => d.staffId}
                                 getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                pagination={{
+                                    currentPage: store.doctorPageNumber,
+                                    pageSize: store.doctorPageSize,
+                                    totalItems: store.doctorTotalItems,
+                                    onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                    onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                }}
                             />
                         </FilterSection>
 

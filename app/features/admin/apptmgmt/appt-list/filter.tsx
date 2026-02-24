@@ -387,11 +387,21 @@ export function ApptAdvancedFilterDrawer() {
                             <PersonSelector<PatientListItem>
                                 title="Select Patients"
                                 placeholder="Search patients..."
-                                loadOptions={loadPatients}
+                                loadOptions={(query) => loadPatients(store.patientPageNumber, store.patientPageSize, query).then(res => {
+                                    store.setPatientTotalItems(res.totalElements);
+                                    return res.content;
+                                })}
                                 selectedIds={store.patientIdFilters}
                                 onSelectionChange={(ids) => store.changePatientFilter(ids)}
                                 getKey={(p) => p.patientId}
                                 getLabel={(p) => p.name}
+                                pagination={{
+                                    currentPage: store.patientPageNumber,
+                                    pageSize: store.patientPageSize,
+                                    totalItems: store.patientTotalItems,
+                                    onPageChange: (page) => store.changePatientPageNumber(page),
+                                    onPageSizeChange: (size) => store.changePatientPageSize(size),
+                                }}
                             />
                         </FilterSection>
 
@@ -403,11 +413,21 @@ export function ApptAdvancedFilterDrawer() {
                             <PersonSelector<StaffListItem>
                                 title="Select Doctors"
                                 placeholder="Search doctors..."
-                                loadOptions={loadDoctors}
+                                loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                    store.setDoctorTotalItems(res.totalElements);
+                                    return res.content;
+                                })}
                                 selectedIds={store.doctorIdFilters}
                                 onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
                                 getKey={(d) => d.staffId}
                                 getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                pagination={{
+                                    currentPage: store.doctorPageNumber,
+                                    pageSize: store.doctorPageSize,
+                                    totalItems: store.doctorTotalItems,
+                                    onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                    onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                }}
                             />
                         </FilterSection>
 

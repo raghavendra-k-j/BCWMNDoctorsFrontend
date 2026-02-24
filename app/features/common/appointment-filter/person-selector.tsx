@@ -4,14 +4,23 @@ import { Button } from "@/ui/components/button";
 import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 
+import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
+
 export interface PersonSelectorProps<T> {
     title: string;
     placeholder: string;
-    loadOptions: () => Promise<T[]>;
+    loadOptions: (query: string) => Promise<T[]>;
     selectedIds: string[];
     onSelectionChange: (ids: string[]) => void;
     getKey: (item: T) => string;
     getLabel: (item: T) => string;
+    pagination?: {
+        currentPage: number;
+        pageSize: number;
+        totalItems: number;
+        onPageChange: (page: number) => void;
+        onPageSizeChange: (size: number) => void;
+    };
 }
 
 export function PersonSelector<T>({
@@ -22,6 +31,7 @@ export function PersonSelector<T>({
     onSelectionChange,
     getKey,
     getLabel,
+    pagination,
 }: PersonSelectorProps<T>) {
     const selectedKeysSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
@@ -34,6 +44,19 @@ export function PersonSelector<T>({
             searchKey={getLabel}
             heading={title}
             searchPlaceholder={placeholder}
+            currentPage={pagination?.currentPage}
+            pageSize={pagination?.pageSize}
+            footer={
+                pagination ? (
+                    <DataTableFooterMobile
+                        currentPage={pagination.currentPage + 1}
+                        pageSize={pagination.pageSize}
+                        totalItems={pagination.totalItems}
+                        onPageChange={(page) => pagination.onPageChange(page - 1)}
+                        onPageSizeChange={pagination.onPageSizeChange}
+                    />
+                ) : null
+            }
             trigger={
                 <Button
                     variant="outline"

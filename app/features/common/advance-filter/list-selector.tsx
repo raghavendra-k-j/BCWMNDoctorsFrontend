@@ -1,7 +1,7 @@
 import { cn } from "@/ui/utils/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { Check, Search, Minus } from "lucide-react"
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Check, Search } from "lucide-react"
+import { useEffect, useMemo, useState, type ReactNode, useCallback } from "react"
 import { Button } from "@/ui/components/button/button"
 import { Center } from "@/ui/components/center/center"
 import { Spinner } from "@/ui/components/spinner"
@@ -9,7 +9,7 @@ import { Spinner } from "@/ui/components/spinner"
 export type AsyncMultipleSelectListItemKey = string | number
 
 export interface AsyncMultipleSelectListProps<T = any> {
-    loadOptions: () => Promise<T[]>
+    loadOptions: (query: string) => Promise<T[]>
     selectedOptionKeys: Set<AsyncMultipleSelectListItemKey>
     onOptionsConfirmed?: (keys: Set<AsyncMultipleSelectListItemKey>) => void
     onSelectionChange?: (keys: Set<AsyncMultipleSelectListItemKey>) => void
@@ -20,6 +20,10 @@ export interface AsyncMultipleSelectListProps<T = any> {
     noResultsMessage?: string
     trigger: ReactNode
     scrollAreaClassName?: string
+    footer?: ReactNode
+    onOpenChange?: (open: boolean) => void
+    currentPage?: number
+    pageSize?: number
     heading?: ReactNode
     errorRenderer?: (error: Error, retry: () => void) => ReactNode
 }
@@ -36,6 +40,10 @@ export function AsyncMultipleSelectList<T = any>({
     noResultsMessage = "No results found",
     trigger,
     scrollAreaClassName,
+    footer,
+    onOpenChange: onOpenChangeProp,
+    currentPage,
+    pageSize,
     heading,
     errorRenderer,
 }: AsyncMultipleSelectListProps<T>) {
@@ -49,11 +57,7 @@ export function AsyncMultipleSelectList<T = any>({
     const [error, setError] = useState<Error | null>(null)
     const [isLoaded, setIsLoaded] = useState(false)
 
-    const filteredOptions = useMemo(() => {
-        if (!searchQuery.trim() || !searchKey) return options
-        const query = searchQuery.trim().toLowerCase()
-        return options.filter(opt => searchKey(opt).toLowerCase().includes(query))
-    }, [options, searchQuery, searchKey])
+    const filteredOptions = options;
 
     const selectionState = useMemo(() => {
         const allKeys = filteredOptions.map(opt => keyExtractor(opt))
@@ -64,14 +68,16 @@ export function AsyncMultipleSelectList<T = any>({
         return 'some'
     }, [filteredOptions, activeKeys, keyExtractor])
 
-    const loadData = async () => {
-        if (isLoading || isLoaded) return
+    const loadData = useCallback(async (force = false, query = searchQuery) => {
+        // We use the force flag to bypass isLoaded check, 
+        // but we still want to avoid parallel loads.
+        if (isLoading || (isLoaded && !force)) return
 
         setIsLoading(true)
         setError(null)
 
         try {
-            const data = await loadOptions()
+            const data = await loadOptions(query)
             setOptions(data)
             setIsLoaded(true)
         } catch (err) {
@@ -79,19 +85,30 @@ export function AsyncMultipleSelectList<T = any>({
         } finally {
             setIsLoading(false)
         }
-    }
+    }, [isLoaded, isLoading, loadOptions, searchQuery])
 
     const retry = () => {
         setIsLoaded(false)
         setError(null)
-        loadData()
+        loadData(true)
     }
 
+    // Effect for handling isOpen, currentPage, and pageSize changes
     useEffect(() => {
-        if (!isLoaded && !isLoading) {
-            loadData()
+        if (isOpen) {
+            loadData(true);
         }
-    }, [])
+    }, [isOpen, currentPage, pageSize, loadOptions]);
+
+    // Effect for debounced search
+    useEffect(() => {
+        if (isOpen && isLoaded) {
+            const timer = setTimeout(() => {
+                loadData(true, searchQuery);
+            }, 300);
+            return () => clearTimeout(timer);
+        }
+    }, [searchQuery, isOpen, isLoaded, loadOptions]);
 
     const toggle = (key: AsyncMultipleSelectListItemKey) => {
         const next = new Set(activeKeys)
@@ -100,34 +117,11 @@ export function AsyncMultipleSelectList<T = any>({
         onSelectionChange?.(next)
     }
 
-    const toggleSelectAll = () => {
-        const next = new Set(activeKeys)
-        if (selectionState === 'all') {
-            filteredOptions.forEach(opt => next.delete(keyExtractor(opt)))
-        } else {
-            filteredOptions.forEach(opt => next.add(keyExtractor(opt)))
-        }
-        setActiveKeys(next)
-        onSelectionChange?.(next)
-    }
-
-    const confirm = () => {
-        onOptionsConfirmed?.(activeKeys)
-        setIsOpen(false)
-    }
-
-    const cancel = () => {
-        setActiveKeys(selectedOptionKeys)
-        setIsOpen(false)
-    }
-
     const handleOpenChange = (open: boolean) => {
         setIsOpen(open)
+        onOpenChangeProp?.(open)
         if (open) {
             setSearchQuery("")
-            if (!isLoaded && !isLoading) {
-                loadData()
-            }
         }
     }
 
@@ -135,11 +129,6 @@ export function AsyncMultipleSelectList<T = any>({
         setActiveKeys(selectedOptionKeys)
     }, [selectedOptionKeys])
 
-    useEffect(() => {
-        if (!isLoaded && !isLoading) {
-            loadData()
-        }
-    }, [])
     return (
         <Popover open={isOpen} onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
@@ -195,8 +184,11 @@ export function AsyncMultipleSelectList<T = any>({
                             )}
                         </div>
 
-                        
-                        
+                        {footer && (
+                            <div className="border-t border-default">
+                                {footer}
+                            </div>
+                        )}
                     </>
                 )}
             </PopoverContent>
