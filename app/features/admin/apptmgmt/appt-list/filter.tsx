@@ -1,6 +1,5 @@
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { PillGroup, toggleItem } from "@/features/common/advance-filter/pill-group";
-import { ListSelector, type ListItem } from "@/features/common/advance-filter/list-selector";
 import { Observer } from "mobx-react-lite";
 import { useApptListStore } from "./store";
 import { DateInput } from "@/ui/components/date-input/date-input";
@@ -17,6 +16,10 @@ import { cn } from "@/ui/utils/cn";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { TimeInput } from "@/ui/components/time-input/time-input";
+import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
+import { loadDoctors, loadPatients } from "@/features/common/appointment-filter/store";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
@@ -260,57 +263,39 @@ export function ApptAdvancedFilterDrawer() {
                             </div>
                         </FilterSection>
 
-                        {/* ─── Patient ─── */}
+                        {/* ─── Patient Filter ─── */}
                         <FilterSection
                             label="Patient"
-                            count={store.patientIds.length}
+                            count={store.patientIdFilters.length}
                         >
-                            <ListSelector
-                                items={store.patients.map((patient) => ({
-                                    id: patient.patientId,
-                                    label: `${patient.name}`,
-                                }))}
-                                selected={store.patientIds}
-                                onToggle={(id) =>
-                                    store.changePatientFilter(
-                                        toggleItem(store.patientIds, id)
-                                    )
-                                }
+                            <PersonSelector<PatientListItem>
+                                title="Select Patients"
                                 placeholder="Search patients..."
-                                totalCount={store.patientTotalCount}
-                                currentPage={store.patientPage}
-                                pageSize={5}
-                                onPageChange={(page) => store.changePatientPage(page)}
-                                onSearchChange={(query) => store.changePatientSearchQuery(query)}
-                                isLoading={store.isPatientsLoading}
+                                loadOptions={loadPatients}
+                                selectedIds={store.patientIdFilters}
+                                onSelectionChange={(ids) => store.changePatientFilter(ids)}
+                                getKey={(p) => p.patientId}
+                                getLabel={(p) => p.name}
                             />
                         </FilterSection>
 
-                        {/* ─── Doctor ─── */}
+                        {/* ─── Doctor Filter ─── */}
                         <FilterSection
                             label="Doctor"
-                            count={store.doctorIds.length}
+                            count={store.doctorIdFilters.length}
                         >
-                            <ListSelector
-                                items={store.doctors.map((doctor) => ({
-                                    id: doctor.staffId,
-                                    label: `${doctor.firstName} ${doctor.lastName || ""}`.trim(),
-                                }))}
-                                selected={store.doctorIds}
-                                onToggle={(id) =>
-                                    store.changeDoctorFilter(
-                                        toggleItem(store.doctorIds, id)
-                                    )
-                                }
+                            <PersonSelector<StaffListItem>
+                                title="Select Doctors"
                                 placeholder="Search doctors..."
-                                totalCount={store.doctorTotalCount}
-                                currentPage={store.doctorPage}
-                                pageSize={5}
-                                onPageChange={(page) => store.changeDoctorPage(page)}
-                                onSearchChange={(query) => store.changeDoctorSearchQuery(query)}
-                                isLoading={store.isDoctorsLoading}
+                                loadOptions={loadDoctors}
+                                selectedIds={store.doctorIdFilters}
+                                onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
+                                getKey={(d) => d.staffId}
+                                getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                             />
                         </FilterSection>
+
+
                         {/* ─── Clinical Category ─── */}
                         <FilterSection
                             label="Clinical Category"

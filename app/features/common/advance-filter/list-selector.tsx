@@ -1,159 +1,230 @@
-import { useState, useMemo } from "react";
 import { cn } from "@/ui/utils/cn";
-import { FilterPagination } from "./filter-pagination";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
-import { SearchInput } from "@/ui/components/search-input/search-input";
-import { MultipleSelectListItem } from "@/ui/components/select-list/multiple-select-list";
-import { Badge } from "@/ui/components/badge/badge";
-import { ChevronDown, X, Loader2 } from "lucide-react";
-import { ScrollArea } from "@/ui/components/scroll-area/scroll-area";
+import { Check, Search, Minus } from "lucide-react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Button } from "@/ui/components/button/button"
+import { Center } from "@/ui/components/center/center"
+import { Spinner } from "@/ui/components/spinner"
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+export type AsyncMultipleSelectListItemKey = string | number
 
-export interface ListItem {
-    id: string;
-    label: string;
+export interface AsyncMultipleSelectListProps<T = any> {
+    loadOptions: () => Promise<T[]>
+    selectedOptionKeys: Set<AsyncMultipleSelectListItemKey>
+    onOptionsConfirmed?: (keys: Set<AsyncMultipleSelectListItemKey>) => void
+    onSelectionChange?: (keys: Set<AsyncMultipleSelectListItemKey>) => void
+    keyExtractor: (value: T) => AsyncMultipleSelectListItemKey
+    itemRenderer: (value: T, isSelected: boolean, toggle: () => void) => ReactNode
+    searchKey?: (option: T) => string
+    searchPlaceholder?: string
+    noResultsMessage?: string
+    trigger: ReactNode
+    scrollAreaClassName?: string
+    heading?: ReactNode
+    errorRenderer?: (error: Error, retry: () => void) => ReactNode
 }
 
-export interface ListSelectorProps {
-    items: ListItem[];
-    selected: string[];
-    onToggle: (id: string) => void;
-    placeholder?: string;
-    totalCount?: number;
-    currentPage?: number;
-    pageSize?: number;
-    onPageChange?: (page: number) => void;
-    onSearchChange?: (query: string) => void;
-    isLoading?: boolean;
-}
+export function AsyncMultipleSelectList<T = any>({
+    loadOptions,
+    selectedOptionKeys,
+    onOptionsConfirmed,
+    onSelectionChange,
+    keyExtractor,
+    itemRenderer,
+    searchKey,
+    searchPlaceholder = "Search...",
+    noResultsMessage = "No results found",
+    trigger,
+    scrollAreaClassName,
+    heading,
+    errorRenderer,
+}: AsyncMultipleSelectListProps<T>) {
+    const [isOpen, setIsOpen] = useState(false)
+    const [activeKeys, setActiveKeys] = useState(selectedOptionKeys)
+    const [searchQuery, setSearchQuery] = useState("")
 
-// ─── ListSelector Component ────────────────────────────────────────────────
+    // Async state
+    const [options, setOptions] = useState<T[]>([])
+    const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<Error | null>(null)
+    const [isLoaded, setIsLoaded] = useState(false)
 
-export function ListSelector({
-    items,
-    selected,
-    onToggle,
-    placeholder = "Search...",
-    totalCount,
-    currentPage = 0,
-    pageSize = 10,
-    onPageChange,
-    onSearchChange,
-    isLoading = false,
-}: ListSelectorProps) {
-    const [open, setOpen] = useState(false);
-    const [search, setSearch] = useState("");
+    const filteredOptions = useMemo(() => {
+        if (!searchQuery.trim() || !searchKey) return options
+        const query = searchQuery.trim().toLowerCase()
+        return options.filter(opt => searchKey(opt).toLowerCase().includes(query))
+    }, [options, searchQuery, searchKey])
 
-    // Handle search change with optional callback
-    const handleSearchChange = (query: string) => {
-        setSearch(query);
-        onSearchChange?.(query);
-    };
+    const selectionState = useMemo(() => {
+        const allKeys = filteredOptions.map(opt => keyExtractor(opt))
+        const selectedCount = allKeys.filter(key => activeKeys.has(key)).length
 
-    const filteredItems = useMemo(() => {
-        // If onSearchChange is provided, we assume the items are already filtered by the server
-        if (onSearchChange) return items;
-        if (!search.trim()) return items;
-        const lower = search.toLowerCase();
-        return items.filter((item) =>
-            item.label.toLowerCase().includes(lower) || item.id.toLowerCase().includes(lower)
-        );
-    }, [items, search, onSearchChange]);
+        if (selectedCount === 0) return 'none'
+        if (selectedCount === allKeys.length) return 'all'
+        return 'some'
+    }, [filteredOptions, activeKeys, keyExtractor])
 
-    const totalPages = totalCount ? Math.ceil(totalCount / pageSize) : 0;
+    const loadData = async () => {
+        if (isLoading || isLoaded) return
 
-    const getLabel = (id: string): string => {
-        return items.find((item) => item.id === id)?.label || id;
-    };
+        setIsLoading(true)
+        setError(null)
 
+        try {
+            const data = await loadOptions()
+            setOptions(data)
+            setIsLoaded(true)
+        } catch (err) {
+            setError(err as Error)
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    const retry = () => {
+        setIsLoaded(false)
+        setError(null)
+        loadData()
+    }
+
+    useEffect(() => {
+        if (!isLoaded && !isLoading) {
+            loadData()
+        }
+    }, [])
+
+    const toggle = (key: AsyncMultipleSelectListItemKey) => {
+        const next = new Set(activeKeys)
+        next.has(key) ? next.delete(key) : next.add(key)
+        setActiveKeys(next)
+        onSelectionChange?.(next)
+    }
+
+    const toggleSelectAll = () => {
+        const next = new Set(activeKeys)
+        if (selectionState === 'all') {
+            filteredOptions.forEach(opt => next.delete(keyExtractor(opt)))
+        } else {
+            filteredOptions.forEach(opt => next.add(keyExtractor(opt)))
+        }
+        setActiveKeys(next)
+        onSelectionChange?.(next)
+    }
+
+    const confirm = () => {
+        onOptionsConfirmed?.(activeKeys)
+        setIsOpen(false)
+    }
+
+    const cancel = () => {
+        setActiveKeys(selectedOptionKeys)
+        setIsOpen(false)
+    }
+
+    const handleOpenChange = (open: boolean) => {
+        setIsOpen(open)
+        if (open) {
+            setSearchQuery("")
+            if (!isLoaded && !isLoading) {
+                loadData()
+            }
+        }
+    }
+
+    useEffect(() => {
+        setActiveKeys(selectedOptionKeys)
+    }, [selectedOptionKeys])
+
+    useEffect(() => {
+        if (!isLoaded && !isLoading) {
+            loadData()
+        }
+    }, [])
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <div
-                    className={cn(
-                        "flex min-h-10 w-full items-center justify-between rounded-md border border-neutral-300 bg-surface px-3 py-2 text-sm",
-                        "hover:border-primary transition-colors cursor-pointer",
-                        open && "ring-2 ring-primary/20 border-primary"
-                    )}
-                >
-                    <div className="flex flex-wrap gap-1.5 items-center">
-                        {selected.length === 0 ? (
-                            <span className="text-secondary">{placeholder}</span>
-                        ) : (
-                            selected.map((id) => (
-                                <Badge
-                                    key={id}
-                                    variant="secondary"
-                                    className="bg-primary/10 text-primary border-primary/20 pr-1 gap-1 h-7"
-                                >
-                                    {getLabel(id)}
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onToggle(id);
-                                        }}
-                                        className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
-                                    >
-                                        <X className="size-3" />
-                                    </button>
-                                </Badge>
-                            ))
-                        )}
-                    </div>
-                    <ChevronDown className={cn("size-4 text-tertiary transition-transform ml-2 shrink-0", open && "rotate-180")} />
-                </div>
-            </PopoverTrigger>
-            <PopoverContent
-                className="p-0 min-w-[300px]"
-                align="start"
-                sideOffset={8}
-            >
-                <div className="p-2 border-b border-neutral-100">
-                    <SearchInput
-                        value={search}
-                        onTextChanged={handleSearchChange}
-                        placeholder={placeholder}
-                        className="shadow-none"
-                    />
-                </div>
+        <Popover open={isOpen} onOpenChange={handleOpenChange}>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px]">
+                {isLoading && (
+                    <Center className="py-8">
+                        <Spinner />
+                    </Center>
+                )}
 
-                <ScrollArea className="max-h-70">
-                    <div className="p-1">
-                        {isLoading ? (
-                            <div className="flex items-center justify-center p-8 text-secondary">
-                                <Loader2 className="size-5 mr-2" />
-                                <span className="text-sm">Loading...</span>
-                            </div>
-                        ) : filteredItems.length === 0 ? (
-                            <div className="p-8 text-center text-sm text-secondary">
-                                No results found
-                            </div>
+                {error && (
+                    <Center className="py-4 px-2">
+                        {errorRenderer ? (
+                            errorRenderer(error, retry)
                         ) : (
-                            filteredItems.map((item) => (
-                                <MultipleSelectListItem
-                                    key={item.id}
-                                    label={item.label}
-                                    isSelected={selected.includes(item.id)}
-                                    onToggle={() => onToggle(item.id)}
+                            <div className="text-center">
+                                <p className="text-sm text-red-600 mb-2">Failed to load options</p>
+                                <Button size="sm" variant="outline" onClick={retry}>
+                                    Retry
+                                </Button>
+                            </div>
+                        )}
+                    </Center>
+                )}
+
+                {isLoaded && !error && (
+                    <>
+                        {heading && (
+                            <div className="px-3 py-2 border-b border-default">
+                                <div className="text-sm font-medium text-default">{heading}</div>
+                            </div>
+                        )}
+
+                        {searchKey && (
+                            <div className="flex items-center border-b border-neutral-200 px-3 py-1 gap-2">
+                                <Search className="text-secondary" size={18} />
+                                <input
+                                    type="search"
+                                    value={searchQuery}
+                                    onChange={e => setSearchQuery(e.target.value)}
+                                    placeholder={searchPlaceholder}
+                                    className="pl-3 pr-2 py-1 text-sm w-full border-0 bg-transparent outline-none"
                                 />
-                            ))
+                            </div>
                         )}
-                    </div>
-                </ScrollArea>
 
-                {onPageChange && (totalCount || 0) > 0 && (
-                    <FilterPagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={onPageChange}
-                        totalCount={totalCount}
-                        pageSize={pageSize}
-                        className="bg-surface border-t border-default"
-                    />
+                        <div className={cn("w-full overflow-y-auto p-1 max-h-60", scrollAreaClassName)}>
+                            {filteredOptions.map(opt =>
+                                itemRenderer(opt, activeKeys.has(keyExtractor(opt)), () => toggle(keyExtractor(opt)))
+                            )}
+                            {filteredOptions.length === 0 && searchQuery.trim() && (
+                                <div className="text-center text-secondary text-sm py-4">{noResultsMessage}</div>
+                            )}
+                        </div>
+
+                        
+                        
+                    </>
                 )}
             </PopoverContent>
         </Popover>
-    );
+    )
+}
+
+export function AsyncMultipleSelectListItem({
+    label,
+    isSelected,
+    onToggle
+}: {
+    label: ReactNode
+    isSelected: boolean
+    onToggle: () => void
+}) {
+    return (
+        <div
+            className="cursor-pointer hover:bg-primary-50 px-2 py-1.5 rounded select-none flex items-center gap-4 text-default text-base-m"
+            onClick={onToggle}
+        >
+            <div className={cn(
+                "size-4 flex items-center justify-center shrink-0 rounded-sm",
+                isSelected ? "bg-primary border-primary" : "border border-neutral-300"
+            )}>
+                {isSelected && <Check strokeWidth={3} className="size-3.5 text-white" />}
+            </div>
+            {label}
+        </div>
+    )
 }
