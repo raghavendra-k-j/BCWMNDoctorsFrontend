@@ -8,12 +8,14 @@ import { MedHistoryMasterUpsertReqSchema, QueryMedHistoryReqSchema, type MedHist
 import {
     createMedHistoryMasterEndpoint,
     deactivateMedHistoryMasterEndpoint,
+    getMaxDisplayOrderEndpoint,
     getMedHistoryMasterDetailsEndpoint,
     queryMedHistoryMastersEndpoint,
     updateMedHistoryMasterEndpoint,
 } from '@/features/shared/endpoints/med-history-endpoints';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
+import type { MedicalHistoryCategory } from '../models/med-history-category';
 
 // Creates a new medical history master
 export async function createMedHistoryMaster(req: MedHistoryMasterUpsertReq): Promise<ResEither<AppError, MedHistoryMasterDetails>> {
@@ -83,6 +85,20 @@ export async function getMedHistoryMasterDetails(medHistoryMasterId: string): Pr
     }
     catch (error) {
         logger.error('Error fetching medical history master details:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Retrieves the maximum display order for a category
+export async function getMaxDisplayOrder(category: MedicalHistoryCategory): Promise<ResEither<AppError, number>> {
+    try {
+        const response = await api.client.get(getMaxDisplayOrderEndpoint(category.value));
+        const maxOrder = Number(response.data);
+        return ResEither.data(maxOrder);
+    }
+    catch (error) {
+        logger.error('Error fetching max display order:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

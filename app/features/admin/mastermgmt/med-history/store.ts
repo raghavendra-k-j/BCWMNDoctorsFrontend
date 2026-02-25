@@ -62,6 +62,10 @@ export class MedHistoryMasterListStore {
     // Dialog State
     deactivatingItem: MedHistoryMasterListItem | null = null;
 
+    // Upsert Modal State
+    upsertModalOpen: boolean = false;
+    editingItemId: string | null = null;
+
     private debouncedLoadList: DebouncedFn | null = null;
 
     constructor({ sessionStore, t }: MedHistoryMasterListStoreProps) {
@@ -89,6 +93,10 @@ export class MedHistoryMasterListStore {
 
             // Dialog State
             deactivatingItem: observable.ref,
+
+            // Upsert Modal State
+            upsertModalOpen: observable,
+            editingItemId: observable,
         });
     }
 
@@ -261,6 +269,35 @@ export class MedHistoryMasterListStore {
             this.loadList();
         }
     }
+
+
+    //region Upsert Modal
+    openCreateModal() {
+        runInAction(() => {
+            this.editingItemId = null;
+            this.upsertModalOpen = true;
+        });
+    }
+
+    openEditModal(item: MedHistoryMasterListItem) {
+        runInAction(() => {
+            this.editingItemId = item.medHistoryMasterId;
+            this.upsertModalOpen = true;
+        });
+    }
+
+    closeUpsertModal() {
+        runInAction(() => {
+            this.upsertModalOpen = false;
+            this.editingItemId = null;
+        });
+    }
+
+    onUpsertSaved() {
+        this.closeUpsertModal();
+        this.loadList();
+    }
+    //endregion
     //endregion
 }
 //endregion

@@ -18,6 +18,7 @@ export const MedHistoryMasterListItemSchema = z.object({
     name: z.string(),
     inputType: MedicalHistoryInputTypeSchema,
     options: z.array(MedHistoryMasterOptionItemSchema),
+    selectOptionLabel: z.string().nullable().default("Select Option"),
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),
@@ -48,8 +49,8 @@ export const MedHistoryMasterDetailsSchema = z.object({
     inactiveReason: z.string().nullable(),
     createdAt: z.string().transform((val) => new Date(val)),
     updatedAt: z.string().transform((val) => new Date(val)),
-    creator: ActorInfoSchema.optional(),
-    updater: ActorInfoSchema.optional(),
+    creator: ActorInfoSchema.nullable().optional(),
+    updater: ActorInfoSchema.nullable().optional(),
     usageCount: z.number(),
 });
 export type MedHistoryMasterDetails = z.infer<typeof MedHistoryMasterDetailsSchema>;

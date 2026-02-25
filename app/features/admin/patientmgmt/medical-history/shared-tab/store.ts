@@ -1,13 +1,13 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
+import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
 import type { TranscribeResult } from "@/features/transcribe";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MedicalHistoryDataProvider } from "../store";
 import { findNoDataItem, MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
+import type { MedicalHistoryDataProvider } from "../store";
 import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
 import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";
 
