@@ -136,63 +136,70 @@ export function AsyncMultipleSelectList<T = any>({
         <Popover open={isOpen} onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
             <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px]">
-                {isLoading && (
-                    <Center className="py-8">
-                        <Spinner />
-                    </Center>
+                {heading && (
+                    <div className="px-3 py-2 border-b border-default">
+                        <div className="text-sm font-medium text-default">{heading}</div>
+                    </div>
                 )}
 
-                {error && (
-                    <Center className="py-4 px-2">
-                        {errorRenderer ? (
-                            errorRenderer(error, retry)
-                        ) : (
-                            <div className="text-center">
-                                <p className="text-sm text-red-600 mb-2">Failed to load options</p>
-                                <Button size="sm" variant="outline" onClick={retry}>
-                                    Retry
-                                </Button>
-                            </div>
-                        )}
-                    </Center>
+                {searchKey && (
+                    <div className="flex items-center border-b border-neutral-200 px-3 py-1 gap-2">
+                        <Search className="text-secondary" size={18} />
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={e => setSearchQuery(e.target.value)}
+                            placeholder={searchPlaceholder}
+                            className="pl-3 pr-2 py-1 text-sm w-full border-0 bg-transparent outline-none"
+                        />
+                    </div>
                 )}
 
-                {isLoaded && !error && (
-                    <>
-                        {heading && (
-                            <div className="px-3 py-2 border-b border-default">
-                                <div className="text-sm font-medium text-default">{heading}</div>
-                            </div>
-                        )}
+                <div className={cn("w-full overflow-y-auto p-1 max-h-60 min-h-[100px] flex flex-col justify-center", scrollAreaClassName)}>
+                    {isLoading && !isLoaded && (
+                        <Center className="py-8 w-full">
+                            <Spinner />
+                        </Center>
+                    )}
 
-                        {searchKey && (
-                            <div className="flex items-center border-b border-neutral-200 px-3 py-1 gap-2">
-                                <Search className="text-secondary" size={18} />
-                                <input
-                                    type="search"
-                                    value={searchQuery}
-                                    onChange={e => setSearchQuery(e.target.value)}
-                                    placeholder={searchPlaceholder}
-                                    className="pl-3 pr-2 py-1 text-sm w-full border-0 bg-transparent outline-none"
-                                />
-                            </div>
-                        )}
-
-                        <div className={cn("w-full overflow-y-auto p-1 max-h-60", scrollAreaClassName)}>
-                            {filteredOptions.map(opt =>
-                                itemRenderer(opt, activeKeys.has(keyExtractor(opt)), () => toggle(keyExtractor(opt)))
+                    {error && (
+                        <Center className="py-4 px-2 w-full">
+                            {errorRenderer ? (
+                                errorRenderer(error, retry)
+                            ) : (
+                                <div className="text-center">
+                                    <p className="text-sm text-red-600 mb-2">Failed to load options</p>
+                                    <Button size="sm" variant="outline" onClick={retry}>
+                                        Retry
+                                    </Button>
+                                </div>
                             )}
-                            {filteredOptions.length === 0 && searchQuery.trim() && (
-                                <div className="text-center text-secondary text-sm py-4">{noResultsMessage}</div>
+                        </Center>
+                    )}
+
+                    {isLoaded && !error && (
+                        <div className="flex flex-col w-full h-full">
+                            {filteredOptions.length > 0 ? (
+                                filteredOptions.map(opt => (
+                                    <div key={keyExtractor(opt)}>
+                                        {itemRenderer(opt, activeKeys.has(keyExtractor(opt)), () => toggle(keyExtractor(opt)))}
+                                    </div>
+                                ))
+                            ) : (
+                                searchQuery.trim() && (
+                                    <div className="text-center text-secondary text-sm py-8 w-full">
+                                        {noResultsMessage}
+                                    </div>
+                                )
                             )}
                         </div>
+                    )}
+                </div>
 
-                        {footer && (
-                            <div className="border-t border-default">
-                                {footer}
-                            </div>
-                        )}
-                    </>
+                {footer && (
+                    <div className="border-t border-default">
+                        {footer}
+                    </div>
                 )}
             </PopoverContent>
         </Popover>
