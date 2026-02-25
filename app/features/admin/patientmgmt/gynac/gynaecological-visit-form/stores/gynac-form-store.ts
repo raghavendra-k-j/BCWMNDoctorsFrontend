@@ -347,8 +347,8 @@ export class GynacFormStore {
             this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
             this.painWithPeriods.set(gyn.painWithPeriods || "");
             this.durationOfPain.set(gyn.painDuration ? Array(gyn.painDuration).fill("Day") : []);
-            this.interMenstrualBleeding.set(gyn.interMenstrualSpotting ? "yes" : "no");
-            this.postCoitalBleeding.set(gyn.postcoitalBleeding ? "yes" : "no");
+            this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
+            this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
             this.micturition.set(gyn.micturition || null);
             this.micturitionComments.set(gyn.micturitionComments || "");
             this.bowels.set(gyn.bowels || null);
@@ -477,8 +477,8 @@ export class GynacFormStore {
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
             painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
-            interMenstrualSpotting: this.interMenstrualBleeding.value === "yes",
-            postcoitalBleeding: this.postCoitalBleeding.value === "yes",
+            interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
+            postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
             micturition: this.micturition.value,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,

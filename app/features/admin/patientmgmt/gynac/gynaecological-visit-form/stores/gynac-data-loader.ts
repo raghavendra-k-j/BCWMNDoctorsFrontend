@@ -181,8 +181,8 @@ export class GynacDataLoader {
                         this.store.formStore.durationOfPain.set(days);
                     }
 
-                    this.store.formStore.interMenstrualBleeding.set(gyn.interMenstrualSpotting ? "yes" : "no");
-                    this.store.formStore.postCoitalBleeding.set(gyn.postcoitalBleeding ? "yes" : "no");
+                    this.store.formStore.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
+                    this.store.formStore.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
 
                     this.store.formStore.micturition.set(gyn.micturition || null);
                     this.store.formStore.micturitionComments.set(gyn.micturitionComments || "");
