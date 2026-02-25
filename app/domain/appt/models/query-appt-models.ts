@@ -45,6 +45,12 @@ export const ApptStatusCountsSchema = z.object({
     completed: z.number(),
 });
 
+export const DateCountsSchema = z.object({
+    today: z.number(),
+    upcoming: z.number(),
+    past: z.number(),
+});
+
 export enum ApptStaffListTabStatus {
     ALL = "All",
     PENDING_PAYMENT = "Pending Payment",
@@ -56,25 +62,28 @@ export enum ApptStaffListTabStatus {
 export enum ApptPatientListTabStatus {
     ALL = "All",
     PENDING_PAYMENT = "Pending Payment",
-    CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
     CANCELLED = "Cancelled"
 }
 
 export type ApptStatusCounts = z.infer<typeof ApptStatusCountsSchema>;
+export type DateCounts = z.infer<typeof DateCountsSchema>;
 
 export class ApptListPagedRes<T> extends PagedRes<T> {
     statusCounts: ApptStatusCounts;
+    dateCounts: DateCounts;
 
-    constructor({ content, totalElements, pageNumber, pageSize, statusCounts }: {
+    constructor({ content, totalElements, pageNumber, pageSize, statusCounts, dateCounts }: {
         content: T[];
         totalElements: number;
         pageNumber: number;
         pageSize: number;
         statusCounts: ApptStatusCounts;
+        dateCounts: DateCounts;
     }) {
         super({ content, totalElements, pageNumber, pageSize });
         this.statusCounts = statusCounts;
+        this.dateCounts = dateCounts;
     }
 
     static fromJsonWithCounts<T>(json: JsonObject, parser: (item: JsonObject) => T): ApptListPagedRes<T> {
@@ -83,7 +92,8 @@ export class ApptListPagedRes<T> extends PagedRes<T> {
             totalElements: json.totalElements,
             pageNumber: json.pageNumber,
             pageSize: json.pageSize,
-            statusCounts: ApptStatusCountsSchema.parse(json.statusCounts)
+            statusCounts: ApptStatusCountsSchema.parse(json.statusCounts),
+            dateCounts: DateCountsSchema.parse(json.dateCounts ?? { today: 0, upcoming: 0, past: 0 })
         });
     }
 }

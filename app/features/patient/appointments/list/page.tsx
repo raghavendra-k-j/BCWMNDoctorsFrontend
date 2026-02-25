@@ -1,6 +1,6 @@
 import { useSessionStore } from "@/features/session/context";
 import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
-import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
@@ -110,9 +110,9 @@ function ApptPageHeader() {
                 <PatientAppBarLeading>
                     <Calendar className="size-4" />
                     <PatientAppBarTitle>
-                        {t('appointments.title', { 
-                            ns: apptMgmtNamespace, 
-                            defaultValue: 'Appointments' 
+                        {t('appointments.title', {
+                            ns: apptMgmtNamespace,
+                            defaultValue: 'Appointments'
                         })}
                     </PatientAppBarTitle>
                 </PatientAppBarLeading>
@@ -198,7 +198,7 @@ function ApptFiltersBar() {
     return (
         <Observer>
             {() => {
-                const tabs: StatusTabOption<ApptPatientListTabStatus>[] = [
+                const tabs: FilterTabOption<ApptPatientListTabStatus>[] = [
                     { label: "All", value: ApptPatientListTabStatus.ALL },
                     { label: "Pending Payment", value: ApptPatientListTabStatus.PENDING_PAYMENT },
                     { label: "Confirmed", value: ApptPatientListTabStatus.CONFIRMED },
@@ -218,7 +218,7 @@ function ApptFiltersBar() {
                     <div className="flex items-center border-b border-default pr-3">
                         <div className="overflow-x-auto snap-x scrollbar-hide flex-1">
                             <div className="flex items-center gap-3 px-3 py-2 min-w-max sm:min-w-0">
-                                <ApptStatusTabs
+                                <FilterTabs
                                     tabs={tabs}
                                     activeTab={store.activeTabStatus}
                                     onTabChange={(status) => store.changeActiveTabStatus(status)}

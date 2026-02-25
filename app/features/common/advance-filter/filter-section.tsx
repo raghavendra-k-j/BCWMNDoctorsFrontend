@@ -5,7 +5,7 @@ export function FilterSection({
     showtime,
     children,
 }: {
-    label: string;
+    label?: string;
     count?: number;
     showtime?: React.ReactNode;
     children: React.ReactNode;
@@ -15,9 +15,11 @@ export function FilterSection({
             <div className="p-4 flex flex-col gap-3 border-b border-default last:border-b-0 last:pb-0">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
+                        {typeof label === "string" && (
                         <span className="text-xs font-bold text-secondary uppercase tracking-widest">
                             {label}
                         </span>
+                        )}
                         {showtime}
                     </div>
 

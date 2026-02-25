@@ -117,10 +117,26 @@ export function AsyncMultipleSelectList<T = any>({
         const next = new Set(activeKeys)
         next.has(key) ? next.delete(key) : next.add(key)
         setActiveKeys(next)
-        onSelectionChange?.(next)
+    }
+
+    const confirmSelection = () => {
+        onSelectionChange?.(activeKeys)
+        onOptionsConfirmed?.(activeKeys)
+        setIsOpen(false)
+    }
+
+    const cancelSelection = () => {
+        setActiveKeys(selectedOptionKeys)
+        setIsOpen(false)
     }
 
     const handleOpenChange = (open: boolean) => {
+        if (!open) {
+            // Reset active keys when closing without confirm if needed? 
+            // Or just rely on the click outside behavior.
+            // Usually click outside should cancel.
+            setActiveKeys(selectedOptionKeys)
+        }
         setIsOpen(open)
         onOpenChangeProp?.(open)
         if (open) {
@@ -194,6 +210,25 @@ export function AsyncMultipleSelectList<T = any>({
                             )}
                         </div>
                     )}
+                </div>
+
+                <div className="px-2 py-2 border-t border-default flex justify-end gap-2 bg-neutral-50/50">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={cancelSelection}
+                        className="h-8 text-xs"
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="default"
+                        size="sm"
+                        onClick={confirmSelection}
+                        className="h-8 text-xs bg-primary hover:bg-primary/90"
+                    >
+                        Apply
+                    </Button>
                 </div>
 
                 {footer && (

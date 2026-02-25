@@ -58,7 +58,7 @@ export function PersonSelector<T>({
             currentPage={pagination?.currentPage}
             pageSize={pagination?.pageSize}
             onDataLoaded={handleDataLoaded}
-            footer={
+            /* footer={
                 pagination ? (
                     <DataTableFooterMobile
                         currentPage={pagination.currentPage + 1}
@@ -68,7 +68,7 @@ export function PersonSelector<T>({
                         onPageSizeChange={pagination.onPageSizeChange}
                     />
                 ) : null
-            }
+            } */
             trigger={
                 <Button
                     variant="outline"

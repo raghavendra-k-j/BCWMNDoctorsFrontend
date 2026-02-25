@@ -18,13 +18,19 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
-import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 import { ApptAdvancedFilterDrawer } from "./filter";
 import { Button } from "@/ui/components/button";
 import { Badge } from "@/ui/components/badge";
+import { SearchInput } from "@/ui/components/search-input/search-input";
+import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
+import { loadDoctors } from "@/features/common/appointment-filter/store";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -156,17 +162,54 @@ function ApptPageHeader() {
                 />
             </AdminTitleGroup>
 
-            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+            <div className="flex-1 flex justify-center items-center gap-2 ">
+                <Observer>
+                    {() => (
+                        <>
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) => store.changeSelectedDateFilter(type)}
+                                counts={store.dateCounts}
+                            />
 
-                {/* ✅ Advance Filter Button moved here */}
+                            <div className="h-8 w-px bg-default hidden sm:block" />
+
+                            <div className="min-w-[200px] hidden md:block">
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                        store.setDoctorTotalItems(res.totalElements);
+                                        return res.content;
+                                    })}
+                                    selectedIds={store.doctorIdFilters}
+                                    onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
+                                    getKey={(d) => d.staffId}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                    }}
+                                />
+                            </div>
+                        </>
+                    )}
+                </Observer>
+            </div>
+
+
+            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
                 <Button
                     variant="outline"
                     size="sm"
-                    className="gap-2 h-9"
+                    className="h-9"
                     onClick={() => store.setAdvancedFilterDrawerOpen(true)}
                 >
                     <SlidersHorizontal className="size-4" />
-                    <span className="hidden sm:inline">Advance Filter</span>
+                    <span className="hidden sm:inline"></span>
                     {store.filterCount > 0 && (
                         <Badge
                             variant="secondary"
@@ -187,6 +230,7 @@ function ApptPageHeader() {
         </AdminPageHeaderBar>
     );
 }
+
 
 function ApptFiltersBar() {
     const store = useApptListStore();
@@ -246,7 +290,7 @@ function ApptFiltersBar() {
     return (
         <Observer>
             {() => {
-                const tabs: StatusTabOption<ApptStaffListTabStatus>[] = [
+                const tabs: FilterTabOption<ApptStaffListTabStatus>[] = [
                     { label: "All", value: ApptStaffListTabStatus.ALL },
                     { label: "Pending Payment", value: ApptStaffListTabStatus.PENDING_PAYMENT },
                     { label: "Confirmed", value: ApptStaffListTabStatus.CONFIRMED },
@@ -266,12 +310,20 @@ function ApptFiltersBar() {
                     <div className="flex items-center border-b border-default pr-3">
                         <div className="overflow-x-auto snap-x scrollbar-hide flex-1">
                             <div className="flex items-center gap-3 px-3 py-2 min-w-max sm:min-w-0">
-                                <ApptStatusTabs
+                                <FilterTabs
                                     tabs={tabs}
                                     activeTab={store.activeTabStatus}
                                     onTabChange={(status) => store.changeActiveTabStatus(status)}
                                 />
                             </div>
+                        </div>
+
+                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                            <SearchInput
+                                placeholder="Search By Appointment Id..."
+                                value={store.searchQuery}
+                                onTextChanged={(query) => store.changeSearchQuery(query)}
+                            />
                         </div>
                         {/* <Button
                             variant="outline"
