@@ -146,6 +146,7 @@ function ApptPageHeader() {
     const { t } = store;
     const isDoctor = store.actor.sessionRole.type.isDoctor;
     const titleKey = isDoctor ? "apptsList.myApptsPageTitle" : "apptsList.allApptsPageTitle";
+
     return (
         <AdminPageHeaderBar>
             <AdminTitleGroup>
@@ -154,7 +155,28 @@ function ApptPageHeader() {
                     icon={Calendar}
                 />
             </AdminTitleGroup>
+
             <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+
+                {/* ✅ Advance Filter Button moved here */}
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 h-9"
+                    onClick={() => store.setAdvancedFilterDrawerOpen(true)}
+                >
+                    <SlidersHorizontal className="size-4" />
+                    <span className="hidden sm:inline">Advance Filter</span>
+                    {store.filterCount > 0 && (
+                        <Badge
+                            variant="secondary"
+                            className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                        >
+                            {store.filterCount}
+                        </Badge>
+                    )}
+                </Button>
+
                 {canCreateAppt(store.actor.sessionRole) && (
                     <CreateButton
                         onClick={() => store.navigate(adminNewAppointmentRoute)}
@@ -251,7 +273,7 @@ function ApptFiltersBar() {
                                 />
                             </div>
                         </div>
-                        <Button
+                        {/* <Button
                             variant="outline"
                             size="sm"
                             className="shrink-0 gap-2 h-9"
@@ -264,7 +286,7 @@ function ApptFiltersBar() {
                                     {store.filterCount}
                                 </Badge>
                             )}
-                        </Button>
+                        </Button> */}
                     </div>
                 );
             }}

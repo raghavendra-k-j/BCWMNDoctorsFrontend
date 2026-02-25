@@ -102,14 +102,39 @@ export default function PatientApptListPage() {
 
 function ApptPageHeader() {
     const { t } = useTranslation([patientNamespace, apptMgmtNamespace]);
+    const store = useApptListStore();
 
     return (
         <PatientPageAppBar
             leading={
                 <PatientAppBarLeading>
                     <Calendar className="size-4" />
-                    <PatientAppBarTitle>{t('appointments.title', { ns: apptMgmtNamespace, defaultValue: 'Appointments' })}</PatientAppBarTitle>
+                    <PatientAppBarTitle>
+                        {t('appointments.title', { 
+                            ns: apptMgmtNamespace, 
+                            defaultValue: 'Appointments' 
+                        })}
+                    </PatientAppBarTitle>
                 </PatientAppBarLeading>
+            }
+            trailing={
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 h-9"
+                    onClick={() => store.setAdvancedFilterDrawerOpen(true)}
+                >
+                    <SlidersHorizontal className="size-4" />
+                    <span className="hidden sm:inline">Advance Filter</span>
+                    {store.filterCount > 0 && (
+                        <Badge
+                            variant="secondary"
+                            className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                        >
+                            {store.filterCount}
+                        </Badge>
+                    )}
+                </Button>
             }
         />
     );
@@ -200,7 +225,7 @@ function ApptFiltersBar() {
                                 />
                             </div>
                         </div>
-                        <Button
+                        {/* <Button
                             variant="outline"
                             size="sm"
                             className="shrink-0 gap-2 h-9"
@@ -213,7 +238,7 @@ function ApptFiltersBar() {
                                     {store.filterCount}
                                 </Badge>
                             )}
-                        </Button>
+                        </Button> */}
                     </div>
                 );
             }}
