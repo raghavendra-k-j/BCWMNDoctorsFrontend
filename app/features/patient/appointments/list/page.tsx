@@ -17,6 +17,11 @@ import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 import { Button } from "@/ui/components/button";
 import { Badge } from "@/ui/components/badge";
 import { ApptAdvancedFilterDrawer } from "./filters";
+import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
+import { loadDoctors } from "@/features/common/appointment-filter/store";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { SearchInput } from "@/ui/components/search-input/search-input";
 
 export default function PatientApptListPage() {
     const navigate = useNavigate();
@@ -117,26 +122,70 @@ function ApptPageHeader() {
                     </PatientAppBarTitle>
                 </PatientAppBarLeading>
             }
-            trailing={
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2 h-9"
-                    onClick={() => store.setAdvancedFilterDrawerOpen(true)}
-                >
-                    <SlidersHorizontal className="size-4" />
-                    <span className="hidden sm:inline">Advance Filter</span>
-                    {store.filterCount > 0 && (
-                        <Badge
-                            variant="secondary"
-                            className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
-                        >
-                            {store.filterCount}
-                        </Badge>
+            className="gap-4"
+        >
+            <div className="flex-1 flex justify-center items-center gap-2 ">
+                <Observer>
+                    {() => (
+                        <>
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) => store.changeSelectedDateFilter(type)}
+                            />
+
+                            <div className="h-8 w-px bg-default hidden sm:block" />
+
+                            <div className="min-w-[200px] hidden md:block">
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                        store.setDoctorTotalItems(res.totalElements);
+                                        return res.content;
+                                    })}
+                                    selectedIds={store.doctorIdFilters}
+                                    onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
+                                    getKey={(d) => d.staffId}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    displayMode={store.doctorIdFilters.length > 0 ? 'count' : 'list'}
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                    }}
+                                />
+                            </div>
+                        </>
                     )}
-                </Button>
-            }
-        />
+                </Observer>
+            </div>
+
+            <div className="flex items-center gap-2">
+                <Observer>
+                    {() => (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2 h-9"
+                            onClick={() => store.setAdvancedFilterDrawerOpen(true)}
+                        >
+                            <SlidersHorizontal className="size-4" />
+                            <span className="hidden sm:inline">Advance Filter</span>
+                            {store.filterCount > 0 && (
+                                <Badge
+                                    variant="secondary"
+                                    className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                                >
+                                    {store.filterCount}
+                                </Badge>
+                            )}
+                        </Button>
+                    )}
+                </Observer>
+            </div>
+        </PatientPageAppBar>
     );
 }
 
@@ -225,20 +274,14 @@ function ApptFiltersBar() {
                                 />
                             </div>
                         </div>
-                        {/* <Button
-                            variant="outline"
-                            size="sm"
-                            className="shrink-0 gap-2 h-9"
-                            onClick={() => store.setAdvancedFilterDrawerOpen(true)}
-                        >
-                            <SlidersHorizontal className="size-4" />
-                            <span className="hidden sm:inline">Advance Filter</span>
-                            {store.filterCount > 0 && (
-                                <Badge variant="secondary" className="px-1.5 py-0 h-5 min-w-[20px] justify-center">
-                                    {store.filterCount}
-                                </Badge>
-                            )}
-                        </Button> */}
+
+                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                            <SearchInput
+                                placeholder="Search By Appointment Id..."
+                                value={store.searchQuery}
+                                onTextChanged={(query) => store.changeSearchQuery(query)}
+                            />
+                        </div>
                     </div>
                 );
             }}

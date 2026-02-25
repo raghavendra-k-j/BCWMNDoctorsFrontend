@@ -3,8 +3,8 @@ import { TooltipView } from "@/ui/components/tooltip";
 import { type LucideIcon } from "lucide-react";
 
 /** Base container for patient page app bar with bg, border, and padding. */
-export function PatientPageBaseAppBar({ className, children }: { 
-    className?: string; 
+export function PatientPageBaseAppBar({ className, children }: {
+    className?: string;
     children?: React.ReactNode;
 }) {
     return (
@@ -18,17 +18,17 @@ export function PatientPageBaseAppBar({ className, children }: {
 }
 
 /** Ghost-style icon button for app bar actions with optional tooltip. */
-export function PatientAppBarButton({ 
-    icon: Icon, 
-    onClick, 
+export function PatientAppBarButton({
+    icon: Icon,
+    onClick,
     tooltip,
-    ariaLabel, 
-    className 
-}: { 
-    icon: LucideIcon; 
-    onClick?: () => void; 
+    ariaLabel,
+    className
+}: {
+    icon: LucideIcon;
+    onClick?: () => void;
     tooltip?: string;
-    ariaLabel?: string; 
+    ariaLabel?: string;
     className?: string;
 }) {
     const button = (
@@ -57,8 +57,8 @@ export function PatientAppBarButton({
 }
 
 /** Title component with h1 styling for app bar. */
-export function PatientAppBarTitle({ children, className }: { 
-    children?: React.ReactNode; 
+export function PatientAppBarTitle({ children, className }: {
+    children?: React.ReactNode;
     className?: string;
 }) {
     return (
@@ -69,8 +69,8 @@ export function PatientAppBarTitle({ children, className }: {
 }
 
 /** Leading section container (back button + title) with gap-4 spacing. */
-export function PatientAppBarLeading({ children, className }: { 
-    children?: React.ReactNode; 
+export function PatientAppBarLeading({ children, className }: {
+    children?: React.ReactNode;
     className?: string;
 }) {
     return (
@@ -81,8 +81,8 @@ export function PatientAppBarLeading({ children, className }: {
 }
 
 /** Trailing section container for action buttons. */
-export function PatientAppBarTrailing({ children, className }: { 
-    children?: React.ReactNode; 
+export function PatientAppBarTrailing({ children, className }: {
+    children?: React.ReactNode;
     className?: string;
 }) {
     return (
@@ -92,15 +92,17 @@ export function PatientAppBarTrailing({ children, className }: {
     );
 }
 
-/** Complete patient page app bar with leading and trailing slots. */
-export function PatientPageAppBar({ leading, trailing, className }: { 
-    leading?: React.ReactNode; 
-    trailing?: React.ReactNode; 
+/** Complete patient page app bar with leading, trailing, and children slots. */
+export function PatientPageAppBar({ leading, trailing, children, className }: {
+    leading?: React.ReactNode;
+    trailing?: React.ReactNode;
+    children?: React.ReactNode;
     className?: string;
 }) {
     return (
         <PatientPageBaseAppBar className={className}>
             {leading}
+            {children}
             {trailing}
         </PatientPageBaseAppBar>
     );

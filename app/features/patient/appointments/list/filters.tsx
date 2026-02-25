@@ -13,6 +13,7 @@ import {
     reportUploadStatusUIConfigs,
 } from "@/features/common/apptmgmt/components/status-ui-config";
 import { cn } from "@/ui/utils/cn";
+import { runInAction } from "mobx";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { TimeInput } from "@/ui/components/time-input/time-input";
@@ -24,17 +25,52 @@ import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
+    const [snapshot, setSnapshot] = React.useState<any>(null);
+
+    React.useEffect(() => {
+        if (store.advancedFilterDrawerOpen) {
+            setSnapshot({
+                apptUserStatusFilters: [...store.apptUserStatusFilters],
+                apptDerivedPaymentStatuses: [...store.apptDerivedPaymentStatuses],
+                startDateValue: store.startDateValue,
+                endDateValue: store.endDateValue,
+                apptStartTime: store.apptStartTime ? { ...store.apptStartTime } : null,
+                apptEndTime: store.apptEndTime ? { ...store.apptEndTime } : null,
+                useApptTime: store.useApptTime,
+                createdStartDateValue: store.createdStartDateValue,
+                createdEndDateValue: store.createdEndDateValue,
+                apptDateRange: store.apptDateRange ? { ...store.apptDateRange } : null,
+                createdDateRange: store.createdDateRange ? { ...store.createdDateRange } : null,
+                doctorIdFilters: [...store.doctorIdFilters],
+                clinicalCategoryFilters: [...store.clinicalCategoryFilters],
+                apptTypeFilters: [...store.apptTypeFilters],
+                medicalRecordsStatuses: [...store.medicalRecordsStatuses],
+            });
+        } else {
+            setSnapshot(null);
+        }
+    }, [store.advancedFilterDrawerOpen]);
 
     return (
         <Observer>
             {() => (
                 <FilterDrawer
                     isOpen={store.advancedFilterDrawerOpen}
-                    onClose={() => store.setAdvancedFilterDrawerOpen(false)}
+                    onClose={() => {
+                        if (snapshot) {
+                            runInAction(() => {
+                                Object.assign(store, snapshot);
+                            });
+                        }
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     title="Advanced Filters"
-                    onReset={() => store.clearAllFilters()}
+                    onReset={() => store.clearAllFilters(false)}
                     resetLabel="Reset All"
-                    onApply={() => store.setAdvancedFilterDrawerOpen(false)}
+                    onApply={() => {
+                        store.loadAppts();
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     applyLabel="Apply Filters"
                 >
                     <div className="space-y-6 pb-20">
@@ -57,7 +93,8 @@ export function ApptAdvancedFilterDrawer() {
                                             type="button"
                                             onClick={() =>
                                                 store.changeApptUserStatusFilter(
-                                                    toggleItem(store.apptUserStatusFilters, userStatus)
+                                                    toggleItem(store.apptUserStatusFilters, userStatus),
+                                                    false
                                                 )
                                             }
                                             className="focus:outline-none"
@@ -102,7 +139,8 @@ export function ApptAdvancedFilterDrawer() {
                                             type="button"
                                             onClick={() =>
                                                 store.changePaymentStatusFilter(
-                                                    toggleItem(store.apptDerivedPaymentStatuses, status)
+                                                    toggleItem(store.apptDerivedPaymentStatuses, status),
+                                                    false
                                                 )
                                             }
                                             className="focus:outline-none"
@@ -137,7 +175,7 @@ export function ApptAdvancedFilterDrawer() {
                                     id="use-appt-time"
                                     label="Set time"
                                     checked={store.useApptTime}
-                                    onCheckedChange={() => store.toggleUseApptTime()}
+                                    onCheckedChange={() => store.toggleUseApptTime(false)}
                                     className="scale-90"
                                 />
                             }
@@ -189,14 +227,14 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.changeDateFilter('apptDate', {
                                                     dateRange,
                                                     sort: store.apptDateSort,
-                                                });
+                                                }, false);
                                             } else if (!store.startDateValue) {
                                                 // Cleared start date — clear the filter
                                                 store.endDateValue = null;
                                                 store.changeDateFilter('apptDate', {
                                                     dateRange: null,
                                                     sort: store.apptDateSort,
-                                                });
+                                                }, false);
                                             }
                                         }}
                                         placeholder="Pick start date"
@@ -239,13 +277,13 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.changeDateFilter('apptDate', {
                                                     dateRange,
                                                     sort: store.apptDateSort,
-                                                });
+                                                }, false);
                                             } else if (!store.endDateValue) {
                                                 // Cleared end date — clear the filter
                                                 store.changeDateFilter('apptDate', {
                                                     dateRange: null,
                                                     sort: store.apptDateSort,
-                                                });
+                                                }, false);
                                             }
                                         }}
                                         placeholder="Pick end date"
@@ -261,7 +299,7 @@ export function ApptAdvancedFilterDrawer() {
                                         </Label>
                                         <TimeInput
                                             value={store.apptStartTime}
-                                            onTimeChange={(time) => store.changeApptStartTime(time)}
+                                            onTimeChange={(time) => store.changeApptStartTime(time, false)}
                                         />
                                     </div>
                                     <div className="space-y-1.5">
@@ -270,7 +308,7 @@ export function ApptAdvancedFilterDrawer() {
                                         </Label>
                                         <TimeInput
                                             value={store.apptEndTime}
-                                            onTimeChange={(time) => store.changeApptEndTime(time)}
+                                            onTimeChange={(time) => store.changeApptEndTime(time, false)}
                                         />
                                     </div>
                                 </div>
@@ -319,14 +357,14 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.changeDateFilter('created', {
                                                     dateRange,
                                                     sort: store.createdDateSort,
-                                                });
+                                                }, false);
                                             } else if (!store.createdStartDateValue) {
                                                 // Cleared start date — clear the filter
                                                 store.createdEndDateValue = null;
                                                 store.changeDateFilter('created', {
                                                     dateRange: null,
                                                     sort: store.createdDateSort,
-                                                });
+                                                }, false);
                                             }
                                         }}
                                         placeholder="Pick start date"
@@ -360,13 +398,13 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.changeDateFilter('created', {
                                                     dateRange,
                                                     sort: store.createdDateSort,
-                                                });
+                                                }, false);
                                             } else if (!store.createdEndDateValue) {
                                                 // Cleared end date — clear the filter
                                                 store.changeDateFilter('created', {
                                                     dateRange: null,
                                                     sort: store.createdDateSort,
-                                                });
+                                                }, false);
                                             }
                                         }}
                                         placeholder="Pick end date"
@@ -388,7 +426,7 @@ export function ApptAdvancedFilterDrawer() {
                                     return res.content;
                                 })}
                                 selectedIds={store.doctorIdFilters}
-                                onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
+                                onSelectionChange={(ids) => store.changeDoctorFilter(ids, false)}
                                 getKey={(d) => d.staffId}
                                 getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                                 pagination={{
@@ -417,7 +455,8 @@ export function ApptAdvancedFilterDrawer() {
                                             type="button"
                                             onClick={() =>
                                                 store.changeClinicalCategoryFilter(
-                                                    toggleItem(store.clinicalCategoryFilters, category.clinicalCategoryId)
+                                                    toggleItem(store.clinicalCategoryFilters, category.clinicalCategoryId),
+                                                    false
                                                 )
                                             }
                                             className="focus:outline-none"
@@ -452,7 +491,8 @@ export function ApptAdvancedFilterDrawer() {
                                             type="button"
                                             onClick={() =>
                                                 store.changeApptTypeFilter(
-                                                    toggleItem(store.apptTypeFilters, apptType.apptTypeId)
+                                                    toggleItem(store.apptTypeFilters, apptType.apptTypeId),
+                                                    false
                                                 )
                                             }
                                             className="focus:outline-none"
@@ -490,7 +530,8 @@ export function ApptAdvancedFilterDrawer() {
                                             type="button"
                                             onClick={() =>
                                                 store.changeMedicalRecordsStatusFilter(
-                                                    toggleItem(store.medicalRecordsStatuses, status)
+                                                    toggleItem(store.medicalRecordsStatuses, status),
+                                                    false
                                                 )
                                             }
                                             className="focus:outline-none"

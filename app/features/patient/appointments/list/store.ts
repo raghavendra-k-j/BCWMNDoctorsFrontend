@@ -21,6 +21,7 @@ import type { NavigateFunction } from "react-router";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
+import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 
 //#region Context, Hooks and Types
 export const ApptListContext = createContext<ApptListStore | null>(null);
@@ -91,6 +92,7 @@ export class ApptListStore {
 
     // State: Tabs
     activeTabStatus: ApptPatientListTabStatus = ApptPatientListTabStatus.ALL;
+    selectedDateFilter: DateFilterType | null = null;
 
     private debounceLoadAppts: () => void;
 
@@ -169,6 +171,8 @@ export class ApptListStore {
             // Tabs
             activeTabStatus: observable,
             changeActiveTabStatus: action,
+            selectedDateFilter: observable,
+            changeSelectedDateFilter: action,
         });
 
         this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
@@ -272,7 +276,8 @@ export class ApptListStore {
      */
     changeDateFilter(
         column: 'apptDate' | 'created',
-        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null
+        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null,
+        load: boolean = true
     ) {
         if (column === 'apptDate') {
             if (result === null) {
@@ -291,62 +296,76 @@ export class ApptListStore {
                 this.createdDateSort = result.sort;
             }
         }
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change appointment user-status filter.
      */
-    changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[]) {
+    changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[], load: boolean = true) {
         this.apptUserStatusFilters = statuses;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change payment status filter.
      */
-    changePaymentStatusFilter(statuses: ApptDerivedPaymentStatus[] | null) {
+    changePaymentStatusFilter(statuses: ApptDerivedPaymentStatus[] | null, load: boolean = true) {
         this.apptDerivedPaymentStatuses = statuses ?? [];
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change medical records status filter.
      */
-    changeMedicalRecordsStatusFilter(statuses: MedicalRecordsStatus[] | null) {
+    changeMedicalRecordsStatusFilter(statuses: MedicalRecordsStatus[] | null, load: boolean = true) {
         this.medicalRecordsStatuses = statuses ?? [];
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change clinical category filter (display names used as labels).
      */
-    changeClinicalCategoryFilter(categories: string[]) {
+    changeClinicalCategoryFilter(categories: string[], load: boolean = true) {
         this.clinicalCategoryFilters = categories;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change appointment type filter (display names used as labels).
      */
-    changeApptTypeFilter(types: string[]) {
+    changeApptTypeFilter(types: string[], load: boolean = true) {
         this.apptTypeFilters = types;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     /**
      * Change doctor filter (IDs).
      */
-    changeDoctorFilter(ids: string[]) {
+    changeDoctorFilter(ids: string[], load: boolean = true) {
         this.doctorIdFilters = ids;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
     changeDoctorPageNumber(pageNumber: number) {
@@ -362,29 +381,68 @@ export class ApptListStore {
         this.doctorTotalItems = total;
     }
 
-    toggleUseApptTime() {
+    toggleUseApptTime(load: boolean = true) {
         this.useApptTime = !this.useApptTime;
         if (this.useApptTime) {
             if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
             if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
         }
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
-    changeApptStartTime(time: TimeValue | null) {
+    changeApptStartTime(time: TimeValue | null, load: boolean = true) {
         this.apptStartTime = time;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
 
-    changeApptEndTime(time: TimeValue | null) {
+    changeApptEndTime(time: TimeValue | null, load: boolean = true) {
         this.apptEndTime = time;
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
+    }
+
+    changeSelectedDateFilter(type: DateFilterType) {
+        this.selectedDateFilter = type === this.selectedDateFilter ? null : type;
+
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+        if (this.selectedDateFilter === DateFilterType.TODAY) {
+            this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
+            this.startDateValue = todayStart;
+            this.endDateValue = todayEnd;
+        } else if (this.selectedDateFilter === DateFilterType.UPCOMING) {
+            const tomorrowStart = new Date(todayStart);
+            tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+            this.apptDateRange = { startDate: tomorrowStart, endDate: null as any };
+            this.startDateValue = tomorrowStart;
+            this.endDateValue = null;
+        } else if (this.selectedDateFilter === DateFilterType.PAST) {
+            const yesterdayEnd = new Date(todayStart);
+            yesterdayEnd.setMilliseconds(-1);
+            this.apptDateRange = { startDate: null as any, endDate: yesterdayEnd };
+            this.startDateValue = null;
+            this.endDateValue = yesterdayEnd;
+        } else {
+            this.apptDateRange = null;
+            this.startDateValue = null;
+            this.endDateValue = null;
+        }
+
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
 
-    clearAllFilters() {
+    clearAllFilters(load: boolean = true) {
         this.searchQuery = "";
         this.startDateValue = null;
         this.endDateValue = null;
@@ -398,12 +456,15 @@ export class ApptListStore {
         this.clinicalCategoryFilters = [];
         this.apptTypeFilters = [];
         this.doctorIdFilters = [];
+        this.selectedDateFilter = null;
 
         this.useApptTime = false;
         this.apptStartTime = null;
         this.apptEndTime = null;
-        this.currentPage = DEFAULT_PAGE_NUMBER;
-        this.loadAppts();
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
     }
     //#endregion
 

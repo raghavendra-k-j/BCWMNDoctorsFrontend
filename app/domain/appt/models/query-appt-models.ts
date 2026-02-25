@@ -61,6 +61,7 @@ export enum ApptStaffListTabStatus {
 
 export enum ApptPatientListTabStatus {
     ALL = "All",
+    CONFIRMED = "Confirmed",
     PENDING_PAYMENT = "Pending Payment",
     COMPLETED = "Completed",
     CANCELLED = "Cancelled"
