@@ -26,6 +26,7 @@ export interface AsyncMultipleSelectListProps<T = any> {
     pageSize?: number
     heading?: ReactNode
     errorRenderer?: (error: Error, retry: () => void) => ReactNode
+    onDataLoaded?: (data: T[]) => void
 }
 
 export function AsyncMultipleSelectList<T = any>({
@@ -46,6 +47,7 @@ export function AsyncMultipleSelectList<T = any>({
     pageSize,
     heading,
     errorRenderer,
+    onDataLoaded,
 }: AsyncMultipleSelectListProps<T>) {
     const [isOpen, setIsOpen] = useState(false)
     const [activeKeys, setActiveKeys] = useState(selectedOptionKeys)
@@ -79,6 +81,7 @@ export function AsyncMultipleSelectList<T = any>({
         try {
             const data = await loadOptions(query)
             setOptions(data)
+            onDataLoaded?.(data)
             setIsLoaded(true)
         } catch (err) {
             setError(err as Error)

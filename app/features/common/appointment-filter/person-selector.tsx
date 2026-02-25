@@ -34,6 +34,17 @@ export function PersonSelector<T>({
     pagination,
 }: PersonSelectorProps<T>) {
     const selectedKeysSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+    const [labelCache, setLabelCache] = React.useState<Record<string, string>>({});
+
+    const handleDataLoaded = (items: T[]) => {
+        setLabelCache(prev => {
+            const newCache = { ...prev };
+            items.forEach(item => {
+                newCache[getKey(item)] = getLabel(item);
+            });
+            return newCache;
+        });
+    };
 
     return (
         <AsyncMultipleSelectList<T>
@@ -46,6 +57,7 @@ export function PersonSelector<T>({
             searchPlaceholder={placeholder}
             currentPage={pagination?.currentPage}
             pageSize={pagination?.pageSize}
+            onDataLoaded={handleDataLoaded}
             footer={
                 pagination ? (
                     <DataTableFooterMobile
@@ -61,22 +73,37 @@ export function PersonSelector<T>({
                 <Button
                     variant="outline"
                     className={cn(
-                        "w-full justify-between font-normal h-auto py-2 px-3 min-h-[40px]",
+                        "w-full justify-between font-normal h-auto py-2 px-3 min-h-[40px] items-start",
                         selectedIds.length > 0 ? "border-primary ring-1 ring-primary/20" : "border-default"
                     )}
                 >
-                    <div className="flex flex-wrap gap-1 items-center overflow-hidden">
+                    <div className="flex flex-wrap gap-1.5 items-center">
                         {selectedIds.length === 0 ? (
-                            <span className="text-secondary">{placeholder}</span>
+                            <span className="text-secondary py-0.5">{placeholder}</span>
                         ) : (
-                            <div className="flex flex-wrap gap-1">
-                                <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-xs font-medium">
-                                    {selectedIds.length} Selected
+                            selectedIds.map(id => (
+                                <span
+                                    key={id}
+                                    className="bg-primary/10 text-primary pl-2 pr-1 py-0.5 rounded-md text-[11px] font-medium flex items-center gap-1 border border-primary/20 hover:bg-primary/20 transition-colors"
+                                >
+                                    <span className="max-w-[150px] truncate">
+                                        {labelCache[id] || "Selected"}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onSelectionChange(selectedIds.filter(sid => sid !== id));
+                                        }}
+                                        className="hover:bg-primary/30 rounded-full p-0.5 transition-colors shrink-0"
+                                    >
+                                        <X size={12} strokeWidth={2.5} />
+                                    </button>
                                 </span>
-                            </div>
+                            ))
                         )}
                     </div>
-                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
+                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2 mt-1.5" />
                 </Button>
             }
             itemRenderer={(item, isSelected, toggle) => (
