@@ -267,26 +267,7 @@ export class ApptListStore {
         };
     }
 
-    /**
-     * Gets counts for date filters (Today, Upcoming, Past)
-     * Note: Current API doesn't return these directly. 
-     * This is a placeholder for future backend support or fetching logic.
-     */
-    get dateCounts(): Partial<Record<DateFilterType, number>> {
-        if (this.apptsListState.isLoaded && this.apptsListState.value) {
-            const counts = this.apptsListState.value.dateCounts;
-            return {
-                [DateFilterType.TODAY]: counts.today,
-                [DateFilterType.UPCOMING]: counts.upcoming,
-                [DateFilterType.PAST]: counts.past,
-            };
-        }
-        return {
-            [DateFilterType.TODAY]: 0,
-            [DateFilterType.UPCOMING]: 0,
-            [DateFilterType.PAST]: 0,
-        };
-    }
+   
     //#endregion
 
     //#region Actions: Search & Pagination

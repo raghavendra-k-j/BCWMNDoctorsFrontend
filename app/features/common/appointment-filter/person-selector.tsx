@@ -14,6 +14,7 @@ export interface PersonSelectorProps<T> {
     onSelectionChange: (ids: string[]) => void;
     getKey: (item: T) => string;
     getLabel: (item: T) => string;
+    displayMode?: 'list' | 'count';
     pagination?: {
         currentPage: number;
         pageSize: number;
@@ -31,6 +32,7 @@ export function PersonSelector<T>({
     onSelectionChange,
     getKey,
     getLabel,
+    displayMode = 'list',
     pagination,
 }: PersonSelectorProps<T>) {
     const selectedKeysSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -80,6 +82,8 @@ export function PersonSelector<T>({
                     <div className="flex flex-wrap gap-1.5 items-center">
                         {selectedIds.length === 0 ? (
                             <span className="text-secondary py-0.5">{placeholder}</span>
+                        ) : displayMode === 'count' ? (
+                            <span className="text-primary font-medium py-0.5">{selectedIds.length} selected</span>
                         ) : (
                             selectedIds.map(id => (
                                 <span

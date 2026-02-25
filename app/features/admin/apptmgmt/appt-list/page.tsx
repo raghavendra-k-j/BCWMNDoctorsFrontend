@@ -169,7 +169,6 @@ function ApptPageHeader() {
                             <DateFilterTabs
                                 activeTab={store.selectedDateFilter}
                                 onTabChange={(type) => store.changeSelectedDateFilter(type)}
-                                counts={store.dateCounts}
                             />
 
                             <div className="h-8 w-px bg-default hidden sm:block" />
@@ -186,6 +185,7 @@ function ApptPageHeader() {
                                     onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    displayMode={store.doctorIdFilters.length > 0 ? 'count' : 'list'}
                                     pagination={{
                                         currentPage: store.doctorPageNumber,
                                         pageSize: store.doctorPageSize,
