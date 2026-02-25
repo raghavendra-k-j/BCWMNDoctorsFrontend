@@ -76,6 +76,29 @@ export async function queryMedHistoryMasters(req: QueryMedHistoryReq): Promise<R
     }
 }
 
+// Queries medical history masters by category
+export async function queryMedHistoryMastersByCategory(category: MedicalHistoryCategory): Promise<ResEither<AppError, MedHistoryMasterListItem[]>> {
+    try {
+        const req: QueryMedHistoryReq = {
+            categories: [category.value],
+            isActive: true,
+            pageNumber: 0,
+            pageSize: 10000, // TODO: (Fix) Page number limit has to be removed
+            sortCriteria: [],
+        };
+        const parsedReq = QueryMedHistoryReqSchema.parse(req);
+        const response = await api.client.post(queryMedHistoryMastersEndpoint(), parsedReq);
+        const result = PagedRes.fromJson(response.data, MedHistoryMasterListItemSchema.parse);
+        return ResEither.data(result.content);
+    }
+    catch (error) {
+        logger.error('Error querying medical history masters:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+
 // Retrieves details for a specific medical history master
 export async function getMedHistoryMasterDetails(medHistoryMasterId: string): Promise<ResEither<AppError, MedHistoryMasterDetails>> {
     try {

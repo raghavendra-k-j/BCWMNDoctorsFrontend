@@ -1,11 +1,13 @@
 import type { AppError } from "@/core/error/app-error";
+import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
@@ -14,7 +16,23 @@ import { SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedica
 import { MhTable, MhTbody, MhTd, MhTh, MhThead, MhTr } from "./table";
 import { TableFooter } from "./table-footer";
 
-export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMedicalHistoryStore; tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+export function SharedMedicalHistoryView({
+    store, 
+    tabConfig,
+    showHeader = true
+}: { 
+    store: SharedMedicalHistoryStore; 
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+    showHeader?: boolean;
+}) {
+    
+    useEffect(() => {
+        store.mount();
+        return () => {
+            store.unmount();
+        };
+    }, [store]);
+    
     return (
         <SharedMedicalHistoryContext.Provider value={store}>
             <Observer>
@@ -35,7 +53,7 @@ export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMe
                             return <ErrorView appError={appError!} />;
                         }
                         case DataStatus.LOADED: {
-                            return <TableContainer tabConfig={tabConfig} />;
+                            return <TableContainer tabConfig={tabConfig} showHeader={showHeader} />;
                         }
                         default:
                             return null;
@@ -110,18 +128,20 @@ function QuestionRow() {
 }
 
 
-function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig<MedicalHistoryTab>, showHeader: boolean }) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-
-
     return (
         <div className="flex flex-col flex-1 h-full">
             <Observer>
                 {() => {
-                    const selectedCount = store.visibleEditableData.filter(item => item.selectedOptions.length > 0).length;
+                    const selectedCount = store.editableData.filter(item => item.selectedOptionIds.length > 0).length;
                     const badgeText = selectedCount > 0 ? `${selectedCount}` : undefined;
+                    
+                    if (!showHeader) {
+                        return null;
+                    }
+
                     return (
                         <MedHistoryTitleBar
                             icon={tabConfig.icon}
@@ -133,7 +153,7 @@ function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHist
                             rightContent={
                                 store.showTable ? (
                                     <RecordButton
-                                        key={store.category.internalValue}
+                                        key={store.category.value}
                                         prompt={() => store.getTranscriptionPrompt()}
                                         onResult={(e) => store.handleTranscriptionResult(e)}
                                     />
@@ -175,7 +195,7 @@ function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTM
             <TableHeader />
             <Observer>
                 {() => (<MhTbody>
-                    {store.visibleEditableData.map((item) => {
+                    {store.editableData.map((item) => {
                         return (
                             <TableRow key={item.medicalHistoryMasterId} item={item} />
                         );
@@ -220,21 +240,23 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
                     <MhTd>
                         <Observer>
                             {() => {
-                                if (item.inputType === "Free Text") {
+                                if (item.inputType === MedicalHistoryInputType.FREE_TEXT) {
                                     return (
                                         <TextInput
-                                            value={item.selectedOptions[0] ?? ""}
-                                            onChange={(value) => item.setSelectedOptions(value)}
+                                            value={item.selectedOptionIds[0] ?? ""}
+                                            onChange={(value) => item.setValue(value)}
                                             placeholder="Enter text"
                                         />
                                     );
                                 }
-                                const isMultiSelect = item.inputType === "Multi Select";
+                                const isMultiSelect = item.inputType === MedicalHistoryInputType.MULTI_SELECT;
                                 return (
-                                    <Select
-                                        options={item.options}
-                                        value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
-                                        onChange={(value) => item.setSelectedOptions(value)}
+                                    <Select<MedHistoryMasterOptionItem>
+                                        options={item.masterOptions}
+                                        value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
+                                        onChange={(value) => item.setValue(value)}
+                                        getLabel={(opt) => opt.name}
+                                        getValue={(opt) => opt.medHistoryMasterOptionId}
                                         placeholder="Select"
                                         multiple={isMultiSelect}
                                     />

@@ -1,0 +1,87 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import type { PatientMedHistorySummaryList } from "@/domain/medical-history/models/patient-med-history";
+import { DataState } from "@/ui/utils/data-state";
+import { makeObservable, observable, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import type { MedicalHistoryDataProvider } from "../../store";
+
+//#region Context and Hooks
+export const VisitScopedListStoreContext = createContext<VisitScopedListStore | null>(null);
+export const useVisitScopedListStore = () => {
+    const store = useContext(VisitScopedListStoreContext);
+    if (!store) {
+        throw new Error("useVisitScopedListStore must be used within a VisitScopedListStoreContext.Provider");
+    }
+    return store;
+};
+//#endregion
+
+//#region Store
+export class VisitScopedListStore {
+
+    dataState: DataState<PatientMedHistorySummaryList[]> = DataState.init();
+    private _dataProvider: MedicalHistoryDataProvider | null = null;
+
+    constructor() {
+        makeObservable<VisitScopedListStore>(this, {
+            dataState: observable.ref,
+        });
+    }
+
+    setDataProvider(dataProvider: MedicalHistoryDataProvider) {
+        this._dataProvider = dataProvider;
+    }
+
+    mount() {
+        if (this.dataState.isInit) {
+            this.loadData();
+        }
+    }
+
+    unmount() {
+
+    }
+
+    get listData() {
+        return this.dataState.value;
+    }
+
+    async loadData() {
+        // If Data provider is not initialized, return init state
+        if(this._dataProvider == null) {
+            logger.debug("Data provider is not initialized");
+            runInAction(() => {
+                this.dataState = DataState.loading();
+            });
+            return;
+        }
+
+        // If loadVisitsMedHistorySummaryList is not implemented, return loading state
+        if(!this._dataProvider.loadVisitsMedHistorySummaryList) {
+            logger.debug("Data Provider does not have loadVisitsMedHistorySummaryList method");
+            runInAction(() => {
+                this.dataState = DataState.loading();
+            });
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.dataState = DataState.loading();
+            });
+            const result = (await this._dataProvider.loadVisitsMedHistorySummaryList()).getOrThrow();
+            runInAction(() => {
+                this.dataState = DataState.data(result);
+            });
+            logger.debug("Data Loaded Successfully", result);
+        }
+        catch (error) {
+            logger.error("Failed to load visit med history summary list", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.dataState = DataState.error(appError);
+            });
+        }
+    }
+}
+//#endregion

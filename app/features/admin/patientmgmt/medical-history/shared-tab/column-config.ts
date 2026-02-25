@@ -1,4 +1,4 @@
-import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
+import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 
 export interface ColumnConfig {
     nameColumnLabel: string;

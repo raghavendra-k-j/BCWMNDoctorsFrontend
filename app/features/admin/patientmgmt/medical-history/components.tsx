@@ -16,10 +16,12 @@ export function NavTabItem<T = string>({
     tab,
     isActive,
     onClick,
+    className,
 }: {
     tab: NavTabItemConfig<T>;
     isActive: boolean;
     onClick: () => void;
+    className?: string;
 }) {
     return (
         <button type="button"
@@ -28,7 +30,8 @@ export function NavTabItem<T = string>({
                 "px-3 py-2 text-sm font-medium transition-all cursor-pointer flex items-center gap-2 text-left w-full",
                 isActive
                     ? "bg-primary text-white"
-                    : "bg-transparent text-secondary hover:bg-neutral-200"
+                    : "bg-transparent text-secondary hover:bg-neutral-200",
+                className
             )}
         >
             <tab.icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : tab.iconFg)} />

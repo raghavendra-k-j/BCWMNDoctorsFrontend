@@ -1,6 +1,7 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { z } from "zod";
-import { MedicalHistoryCategory, MedicalHistoryOptionsSchema } from "./medical-history-master";
+import { MedicalHistoryCategory } from "./med-history-category";
+import { MedicalHistoryOptionsSchema } from "./medical-history-master";
 
 export const PatientMedicalHistorySaveReqSchema = z.object({
     medicalHistoryDataId: z.coerce.string().nullable(),
@@ -22,7 +23,7 @@ export type PatientMedicalHistorySaveReq = z.infer<typeof PatientMedicalHistoryS
 export const PatientMedicalHistorySchema = z.object({
     medicalHistoryDataId: z.coerce.string(),
     patientId: z.string(),
-    visitType: z.string().transform((val) => VisitInternalCategory.requireFromMedicalHistoryInternalValue(val)),
+    visitType: z.string().transform((val) => VisitInternalCategory.requireFromValue(val)),
     medicalHistoryMasterId: z.coerce.string(),
     category: z.string().transform((val) => MedicalHistoryCategory.requireFromValue(val)),
     name: z.string(),

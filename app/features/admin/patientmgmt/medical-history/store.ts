@@ -1,7 +1,10 @@
 import type { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
-import { MedicalHistoryCategory, type MedicalHistoryMaster } from "@/domain/medical-history/models/medical-history-master";
-import type { PatientMedicalHistory, PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
+import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
+import type { MedHistoryMasterListItem } from "@/domain/medical-history/models/med-history-master";
+import type { PatientMedHistoryRes, PatientMedHistorySummaryList } from "@/domain/medical-history/models/patient-med-history";
+import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -38,11 +41,13 @@ export type AllMedicalHistoryDataProvider = {
     currentMedicationsProvider: PrescriptionDataProvider;
 }
 
-export type MasterDataLoader = () => Promise<ResEither<AppError, MedicalHistoryMaster[]>>;
-export type PatientDataLoader = () => Promise<ResEither<AppError, PatientMedicalHistory[]>>;
+export type MasterDataLoader = () => Promise<ResEither<AppError, MedHistoryMasterListItem[]>>;
+export type PatientDataLoader = () => Promise<ResEither<AppError, PatientMedHistoryRes>>;
+export type VisitsMedHistorySummaryListLoader = () => Promise<ResEither<AppError, PatientMedHistorySummaryList[]>>;
 export interface MedicalHistoryDataProvider {
     readonly loadMasterData: MasterDataLoader;
     readonly loadPatientData: PatientDataLoader;
+    readonly loadVisitsMedHistorySummaryList?: VisitsMedHistorySummaryListLoader | null;
 }
 //#endregion
 
@@ -57,8 +62,10 @@ export class MedicalHistoryDataStore {
     prescriptionStore: PrescriptionDataStore;
 
     isMounted: boolean = false;
+    visitCategory: VisitInternalCategory;
 
-    constructor() {
+    constructor({ visitCategory }: { visitCategory: VisitInternalCategory }) {
+        this.visitCategory = visitCategory;
         this.pastMedicalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY,
         });
@@ -91,7 +98,6 @@ export class MedicalHistoryDataStore {
             this.isMounted = false;
         });
     }
-
 
     setDataProvider(dataProvider: AllMedicalHistoryDataProvider) {
         this.pastMedicalHistoryStore.setDataProvider(dataProvider.pastHistoryProvider);

@@ -31,15 +31,3 @@ export const MedicalHistoryMasterSchema = z.object({
 });
 
 export type MedicalHistoryMaster = z.infer<typeof MedicalHistoryMasterSchema>;
-
-export function isNoDataItem(master: MedicalHistoryMaster, category: MedicalHistoryCategory): boolean {
-    return master.name === category.noDataName;
-}
-
-export function filterNoDataItems(masters: MedicalHistoryMaster[], category: MedicalHistoryCategory): MedicalHistoryMaster[] {
-    return masters.filter(master => !isNoDataItem(master, category));
-}
-
-export function findNoDataItem(masters: MedicalHistoryMaster[], category: MedicalHistoryCategory): MedicalHistoryMaster | undefined {
-    return masters.find(master => isNoDataItem(master, category));
-}

@@ -10,4 +10,5 @@ export const getMaxDisplayOrderEndpoint = (category: string) => `dev/api/med-his
 //#region Patient Medical History Endpoints
 export const batchUpsertPatientMedHistoryEndpoint = () => `dev/api/patient-med-history/batch-upsert`;
 export const queryPatientMedHistoryEndpoint = () => `dev/api/patient-med-history/query`;
+export const patientMedHistoryVisitSummaryEndpoint = () => `dev/api/patient-med-history/visit-summary`;
 //#endregion

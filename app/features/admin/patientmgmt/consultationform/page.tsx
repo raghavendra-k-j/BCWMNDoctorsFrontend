@@ -64,7 +64,7 @@ export default function ConsultationFormPage() {
   return (
     <VisitApptContextProvider
       patientId={patientId}
-      visitInternalCategory={VisitInternalCategory.ANC_PNC}
+      visitInternalCategory={VisitInternalCategory.OBSTETRICS}
       visitId={null}
     >
       <ConsultationFormPageInner patientId={patientId} />
@@ -372,7 +372,7 @@ function PageInner() {
                 <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
                   <VisitApptContextProvider
                     patientId={store.currentPatientId || ""}
-                    visitInternalCategory={VisitInternalCategory.ANC_PNC}
+                    visitInternalCategory={VisitInternalCategory.OBSTETRICS}
                     visitId={store.editingConsultationId || null}
                   >
                     <ConsultationFormContent />

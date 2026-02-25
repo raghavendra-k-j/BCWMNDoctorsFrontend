@@ -4,22 +4,20 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { filterNoDataItems, findNoDataItem, isNoDataItem, MedicalHistoryCategory, MedicalHistoryMasterSchema, type MedicalHistoryMaster } from "../models/medical-history-master";
+import type { MedicalHistoryCategory } from "../models/med-history-category";
+import { MedicalHistoryMasterSchema, type MedicalHistoryMaster } from "../models/medical-history-master";
 import { PatientMedicalHistorySchema, type PatientMedicalHistory, type PatientMedicalHistorySaveReq } from "../models/patient-medical-history";
-
-// Re-export utility functions for consumer convenience
-export { filterNoDataItems, findNoDataItem, isNoDataItem };
 
 // Endpoints
 export const medicalHistoryMasterEndpoint = (category: string) => `dev/api/patient/medicalhistorymaster/${category}`;
-export const getPatientMedicalHistoryEndpoint = (visitCategory: VisitInternalCategory, medicalHistoryCategory: MedicalHistoryCategory, patientId: string) => `dev/api/patient/medicalhistorydata/${patientId}/0/${visitCategory.medicalHistoryInternalValue}/${medicalHistoryCategory.internalValue}`;
+export const getPatientMedicalHistoryEndpoint = (visitCategory: VisitInternalCategory, medicalHistoryCategory: MedicalHistoryCategory, patientId: string) => `dev/api/patient/medicalhistorydata/${patientId}/0/${visitCategory.value}/${medicalHistoryCategory.value}`;
 export const createPatientMedicalHistoryEndpoint = () => `dev/api/patient/medicalhistorydata`;
-export const updatePatientMedicalHistoryEndpoint = (visitCategory: VisitInternalCategory, medicalHistoryCategory: MedicalHistoryCategory, patientId: string) => `dev/api/patient/medicalhistorydata/${patientId}/0/${visitCategory.medicalHistoryInternalValue}/${medicalHistoryCategory.internalValue}`;
+export const updatePatientMedicalHistoryEndpoint = (visitCategory: VisitInternalCategory, medicalHistoryCategory: MedicalHistoryCategory, patientId: string) => `dev/api/patient/medicalhistorydata/${patientId}/0/${visitCategory.value}/${medicalHistoryCategory.value}`;
 
 // Fetches the medical history master by category
 export async function getMedicalHistoryMasterByCategory(category: MedicalHistoryCategory): Promise<ResEither<AppError, MedicalHistoryMaster[]>> {
     try {
-        const response = await api.client.get(medicalHistoryMasterEndpoint(category.internalValue));
+        const response = await api.client.get(medicalHistoryMasterEndpoint(category.value));
         return ResEither.data(MedicalHistoryMasterSchema.array().parse(response.data));
     }
     catch (e) {

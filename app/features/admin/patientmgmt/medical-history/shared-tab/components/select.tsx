@@ -1,34 +1,38 @@
 "use client";
 
-import { Check, ChevronDown, X } from "lucide-react";
-import { cn } from "@/ui/utils/cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover";
+import { cn } from "@/ui/utils/cn";
+import { Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 
-interface SelectProps {
-    options: string[];
+interface SelectProps<T = string> {
+    options: T[];
     value: string | string[];
     onChange: (value: string | string[]) => void;
+    getLabel: (option: T) => string;
+    getValue: (option: T) => string;
     placeholder?: string;
     disabled?: boolean;
     multiple?: boolean;
 }
 
-interface SelectContextValue {
+interface SelectContextValue<T> {
     value: string | string[];
     multiple: boolean;
-    onSelectOption: (option: string) => void;
-    isSelected: (option: string) => boolean;
+    onSelectOption: (option: T) => void;
+    isSelected: (option: T) => boolean;
+    getLabel: (option: T) => string;
+    getValue: (option: T) => string;
 }
 
-const SelectContext = React.createContext<SelectContextValue | null>(null);
+const SelectContext = React.createContext<SelectContextValue<any> | null>(null);
 
-function useSelectContext() {
+function useSelectContext<T>(): SelectContextValue<T> {
     const context = React.useContext(SelectContext);
     if (!context) {
         throw new Error("Select components must be used within Select");
     }
-    return context;
+    return context as SelectContextValue<T>;
 }
 
 //#region SelectTrigger
@@ -78,25 +82,34 @@ function SelectTrigger({ children, disabled, open, onOpenChange, className }: Se
 }
 
 //#region SelectValue
-interface SelectValueProps {
+interface SelectValueProps<T> {
+    options: T[];
     placeholder?: string;
     multiple?: boolean;
     value: string | string[];
-    onRemoveTag?: (option: string, e: React.MouseEvent) => void;
+    onRemoveTag?: (option: T, e: React.MouseEvent) => void;
     disabled?: boolean;
+    getLabel: (option: T) => string;
+    getValue: (option: T) => string;
 }
 
-function SelectValue({ placeholder, multiple, value, onRemoveTag, disabled }: SelectValueProps) {
+function SelectValue<T>({ options, placeholder, multiple, value, onRemoveTag, disabled, getLabel, getValue }: SelectValueProps<T>) {
     const values = Array.isArray(value) ? value : [];
+
+    const getDisplayLabel = React.useCallback((id: string): string => {
+        const option = options.find(opt => getValue(opt) === id);
+        return option ? getLabel(option) : id;
+    }, [options, getLabel, getValue]);
+
     const displayValue = React.useMemo(() => {
         if (multiple) {
             if (values.length === 0) return placeholder || "Select...";
-            if (values.length === 1) return values[0];
+            if (values.length === 1) return getDisplayLabel(values[0]);
             return `${values.length} selected`;
         }
         const singleValue = typeof value === "string" ? value : "";
-        return singleValue || (placeholder || "Select...");
-    }, [value, multiple, values.length, placeholder]);
+        return singleValue ? getDisplayLabel(singleValue) : (placeholder || "Select...");
+    }, [value, multiple, values, placeholder, getDisplayLabel]);
 
     return (
         <span className={displayValue === (placeholder || "Select...") ? "text-muted-foreground" : ""}>
@@ -106,15 +119,15 @@ function SelectValue({ placeholder, multiple, value, onRemoveTag, disabled }: Se
 }
 
 //#region SelectContent
-interface SelectContentProps {
+interface SelectContentProps<T> {
     children: React.ReactNode;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    filteredOptions: string[];
+    filteredOptions: T[];
     className?: string;
 }
 
-function SelectContent({ children, open, onOpenChange, filteredOptions, className }: SelectContentProps) {
+function SelectContent<T>({ children, open, onOpenChange, filteredOptions, className }: SelectContentProps<T>) {
     return (
         <PopoverContent
             align="start"
@@ -139,18 +152,19 @@ function SelectContent({ children, open, onOpenChange, filteredOptions, classNam
 }
 
 //#region SelectItem
-interface SelectItemProps {
-    option: string;
+interface SelectItemProps<T> {
+    option: T;
     className?: string;
 }
 
-function SelectItem({ option, className }: SelectItemProps) {
-    const { isSelected, onSelectOption, multiple } = useSelectContext();
+function SelectItem<T>({ option, className }: SelectItemProps<T>) {
+    const { isSelected, onSelectOption, multiple, getLabel, getValue } = useSelectContext<T>();
     const selected = isSelected(option);
+    const label = getLabel(option);
 
     return (
         <button
-            key={option}
+            key={getValue(option)}
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
@@ -164,7 +178,7 @@ function SelectItem({ option, className }: SelectItemProps) {
                 className
             )}
         >
-            <span className="truncate flex-1">{option}</span>
+            <span className="truncate flex-1">{label}</span>
             {multiple ? (
                 <div className={cn(
                     "shrink-0 w-4 h-4 rounded-sm border-2 flex items-center justify-center transition-colors",
@@ -180,18 +194,19 @@ function SelectItem({ option, className }: SelectItemProps) {
 }
 
 //#region SelectRadioItem
-interface SelectRadioItemProps extends SelectItemProps {
-    option: string;
+interface SelectRadioItemProps<T> {
+    option: T;
     className?: string;
 }
 
-function SelectRadioItem({ option, className }: SelectRadioItemProps) {
-    const { isSelected, onSelectOption } = useSelectContext();
+function SelectRadioItem<T>({ option, className }: SelectRadioItemProps<T>) {
+    const { isSelected, onSelectOption, getLabel, getValue } = useSelectContext<T>();
     const selected = isSelected(option);
+    const label = getLabel(option);
 
     return (
         <button
-            key={option}
+            key={getValue(option)}
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
@@ -205,7 +220,7 @@ function SelectRadioItem({ option, className }: SelectRadioItemProps) {
                 className
             )}
         >
-            <span className="truncate flex-1">{option}</span>
+            <span className="truncate flex-1">{label}</span>
             <div className={cn(
                 "shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors",
                 selected ? "border-primary-600" : "border-gray-300"
@@ -217,45 +232,50 @@ function SelectRadioItem({ option, className }: SelectRadioItemProps) {
 }
 
 //#region Main Select Component
-export function Select({ options, value, onChange, placeholder, disabled, multiple = false }: SelectProps) {
+export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false }: SelectProps<T>) {
     const [open, setOpen] = React.useState(false);
 
-    const handleSelectOption = React.useCallback((option: string) => {
+    const handleSelectOption = React.useCallback((option: T) => {
+        const optionValue = getValue(option);
         if (multiple) {
             const values = Array.isArray(value) ? value : [];
-            if (values.includes(option)) {
-                onChange(values.filter(v => v !== option));
+            if (values.includes(optionValue)) {
+                onChange(values.filter(v => v !== optionValue));
             } else {
-                onChange([...values, option]);
+                onChange([...values, optionValue]);
             }
         } else {
-            onChange(option);
+            onChange(optionValue);
             setOpen(false);
         }
-    }, [multiple, value, onChange]);
+    }, [multiple, value, onChange, getValue]);
 
-    const handleRemoveTag = React.useCallback((option: string, e: React.MouseEvent) => {
+    const handleRemoveTag = React.useCallback((option: T, e: React.MouseEvent) => {
         e.stopPropagation();
         if (multiple) {
             const values = Array.isArray(value) ? value : [];
-            onChange(values.filter(v => v !== option));
+            const optionValue = getValue(option);
+            onChange(values.filter(v => v !== optionValue));
         }
-    }, [multiple, value, onChange]);
+    }, [multiple, value, onChange, getValue]);
 
-    const isSelected = React.useCallback((option: string) => {
+    const isSelected = React.useCallback((option: T) => {
+        const optionValue = getValue(option);
         if (multiple) {
             const values = Array.isArray(value) ? value : [];
-            return values.includes(option);
+            return values.includes(optionValue);
         }
-        return value === option;
-    }, [multiple, value]);
+        return value === optionValue;
+    }, [multiple, value, getValue]);
 
     const contextValue = React.useMemo(() => ({
         value,
         multiple,
         onSelectOption: handleSelectOption,
-        isSelected
-    }), [value, multiple, handleSelectOption, isSelected]);
+        isSelected,
+        getLabel,
+        getValue
+    }), [value, multiple, handleSelectOption, isSelected, getLabel, getValue]);
 
     const filteredOptions = options; // Can add search/filter logic here
 
@@ -264,21 +284,24 @@ export function Select({ options, value, onChange, placeholder, disabled, multip
             <Popover open={open} onOpenChange={setOpen}>
                 <SelectTrigger disabled={disabled} open={open} onOpenChange={setOpen}>
                     <SelectValue
+                        options={options}
                         placeholder={placeholder}
                         multiple={multiple}
                         value={value}
                         onRemoveTag={handleRemoveTag}
                         disabled={disabled}
+                        getLabel={getLabel}
+                        getValue={getValue}
                     />
                 </SelectTrigger>
                 <SelectContent open={open} onOpenChange={setOpen} filteredOptions={filteredOptions}>
                     {multiple ? (
                         filteredOptions.map((option) => (
-                            <SelectItem key={option} option={option} />
+                            <SelectItem key={getValue(option)} option={option} />
                         ))
                     ) : (
                         filteredOptions.map((option) => (
-                            <SelectRadioItem key={option} option={option} />
+                            <SelectRadioItem key={getValue(option)} option={option} />
                         ))
                     )}
                 </SelectContent>
@@ -287,4 +310,4 @@ export function Select({ options, value, onChange, placeholder, disabled, multip
     );
 }
 
-export { SelectTrigger, SelectValue, SelectContent, SelectItem, SelectRadioItem };
+export { SelectContent, SelectItem, SelectRadioItem, SelectTrigger, SelectValue };

@@ -24,7 +24,7 @@ export const usePregnancyMedicalHistoryStore = () => {
 export class PregnancyMedicalHistoryStore {
 
     patientId: string;
-    visitCategory: VisitInternalCategory = VisitInternalCategory.ANC_PNC;
+    visitCategory: VisitInternalCategory = VisitInternalCategory.OBSTETRICS;
     medicalHistoryDataStore: MedicalHistoryDataStore;
     sessionStore: SessionStore;
     saveState: DataState<void> = DataState.init();
@@ -44,6 +44,8 @@ export class PregnancyMedicalHistoryStore {
         this.medicalHistoryDataStore.setDataProvider(buildDataProviders({
             patientId: patientId,
             visitCategory: this.visitCategory,
+            visitId: null,
+            pregnancyEpisodeId: "1",
         }));
         makeObservable(this, {
             saveState: observable.ref,
@@ -58,7 +60,7 @@ export class PregnancyMedicalHistoryStore {
             });
             const medicalHistoryData = this.medicalHistoryDataStore.getData({
                 patientId: this.patientId,
-                visitType: this.visitCategory.medicalHistoryInternalValue,
+                visitType: this.visitCategory.value,
                 visitId: "0",
                 doctorId: this.sessionStore.adminUser.userId,
             });

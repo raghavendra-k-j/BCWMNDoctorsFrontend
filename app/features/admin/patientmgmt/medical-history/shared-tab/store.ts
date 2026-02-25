@@ -6,7 +6,7 @@ import type { TranscribeResult } from "@/features/transcribe";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { findNoDataItem, MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
+import { MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
 import type { MedicalHistoryDataProvider } from "../store";
 import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
 import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";
@@ -23,18 +23,19 @@ export function useSharedMedicalHistoryStore() {
 //#endregion
 
 
-
 //#region Store
 export class SharedMedicalHistoryStore {
 
     readonly category: MedicalHistoryCategory;
     readonly columnConfig: ColumnConfig;
     private readonly _editableData: MedicalHistoryEditable[] = [];
-    private _noDataItem: MedicalHistoryEditable | null = null;
-    private _noDataAnswer: "Yes" | "No" | null = null;
-
+    
+    noDataAnswer: "Yes" | "No" | null = null;
+    
     initDataState: DataState<void> = DataState.init();
+
     private _dataProvider: MedicalHistoryDataProvider | null = null;
+    private _isMounted: boolean = false;
 
     constructor({
         category,
@@ -43,24 +44,41 @@ export class SharedMedicalHistoryStore {
     }) {
         this.category = category;
         this.columnConfig = getColumnConfigForCategory(category);
-        makeObservable<SharedMedicalHistoryStore, "_editableData" | "_noDataItem" | "_noDataAnswer">(this, {
+        makeObservable<SharedMedicalHistoryStore, "_editableData" | "_isMounted">(this, {
             initDataState: observable.ref,
             _editableData: observable.ref,
-            _noDataItem: observable.ref,
-            _noDataAnswer: observable.ref,
+            _isMounted: observable,
+            noDataAnswer: observable,
             editableData: computed,
-            visibleEditableData: computed,
-            searchableItems: computed,
-            showTable: computed,
             setEditableData: action,
             setNoDataAnswer: action,
             addItem: action,
+            mount: action,
+            unmount: action,
         });
     }
 
     setDataProvider(dataProvider: MedicalHistoryDataProvider) {
         this._dataProvider = dataProvider;
+    }
+
+    mount() {
+        if (this._isMounted) {
+            return;
+        }
+        this._isMounted = true;
         this.loadInitData();
+    }
+
+    unmount() {
+        this._isMounted = false;
+        // Optionally clear data to free memory
+        // this.setEditableData([]);
+        // this.initDataState = DataState.init();
+    }
+
+    get isMounted() {
+        return this._isMounted;
     }
 
     get isDataProviderReady() {
@@ -78,99 +96,53 @@ export class SharedMedicalHistoryStore {
         return this._editableData;
     }
 
-    /** Items that are visible in the table (displayDefault=true, has patient data, or manually added). Excludes noDataItem. */
-    get visibleEditableData(): MedicalHistoryEditable[] {
-        const items = this._editableData.filter((item) => item.isVisible && !item.isNoDataItem);
-        const defaultItems = items.filter((item) => !item.manuallyAdded);
-        const manuallyAddedItems = items.filter((item) => item.manuallyAdded);
-        return [...defaultItems, ...manuallyAddedItems];
+    get visibleEditableData() {
+        return this._editableData.filter(item => item.isSelected);
     }
 
-    /** Hidden items available for searching and adding via the footer search bar. */
-    get searchableItems(): MedicalHistoryEditable[] {
-        return this._editableData.filter((item) => !item.isVisible && !item.isNoDataItem);
+    get showTable() {
+        return this.noDataAnswer === "Yes";
     }
 
-    get optNoDataItem(): MedicalHistoryEditable | null {
-        return this._noDataItem;
+    setNoDataAnswer(value: "Yes" | "No") {
+        this.noDataAnswer = value;
     }
 
-    get noDataItem(): MedicalHistoryEditable {
-        if (!this._noDataItem) {
-            throw new Error("No data item not set");
-        }
-        return this._noDataItem;
-    }
-
-    get noDataAnswer(): "Yes" | "No" | null {
-        return this._noDataAnswer;
-    }
-
-    get showTable(): boolean {
-        return this._noDataAnswer === "Yes";
-    }
-
-    setNoDataAnswer(answer: "Yes" | "No") {
-        this._noDataAnswer = answer;
-        if (this._noDataItem) {
-            this._noDataItem.setSelectedOptions([answer]);
-        }
-
-        // When "No" is selected, clear all other item data
-        if (answer === "No") {
-            this._editableData.forEach((item) => {
-                if (!item.isNoDataItem) {
-                    item.setSelectedOptions([]);
-                    item.setSince("");
-                    item.setNotes("");
-                    item.setPlanOfManagement("");
-                    if (item.isRisk.isTrue) {
-                        item.toggleRisk(); // Reset to false
-                    }
-                }
-            });
-        }
-    }
-
-    /** Makes a hidden item visible in the table (used by the footer search bar). */
     addItem(item: MedicalHistoryEditable) {
-        item.setVisible(true);
-        item.setManuallyAdded(true);
+        this._editableData.push(item);
     }
-
 
     getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {
         const reqArray: PatientMedicalHistorySaveReq[] = [];
-        this._editableData.forEach((item) => {
-            // Skip items that have no prior patient data and are not currently selected.
-            // - Items with prior data (patientMedicalHistoryId != null) must always be sent
-            //   so the backend can track removals/updates.
-            // - Newly selected items (isSelected = true) must be sent as new data.
-            // - Unselected items with no prior data are skipped to avoid unnecessary storage.
-            if (item.patientMedicalHistoryId == null && !item.isSelected) {
-                return;
-            }
-            reqArray.push({
-                medicalHistoryDataId: item.patientMedicalHistoryId,
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-                medicalHistoryMasterId: item.medicalHistoryMasterId,
-                category: this.category.internalValue,
-                name: item.name,
-                meddSelectedOption: item.selectedOptions.join(","),
-                meddSince: item.since,
-                meddIsRisk: item.isRisk.isTrue,
-                meddNotes: item.notes,
-                meddPlanOfManagement: item.planOfManagement
-            });
-        });
+        // this._editableData.forEach((item) => {
+        //     // Skip items that have no prior patient data and are not currently selected.
+        //     // - Items with prior data (patientMedicalHistoryId != null) must always be sent
+        //     //   so the backend can track removals/updates.
+        //     // - Newly selected items (isSelected = true) must be sent as new data.
+        //     // - Unselected items with no prior data are skipped to avoid unnecessary storage.
+        //     if (item.patientMedicalHistoryId == null && !item.isSelected) {
+        //         return;
+        //     }
+        //     reqArray.push({
+        //         medicalHistoryDataId: item.patientMedicalHistoryId,
+        //         patientId: patientId,
+        //         visitType: visitType,
+        //         visitId: visitId,
+        //         medicalHistoryMasterId: item.medicalHistoryMasterId,
+        //         category: this.category.internalValue,
+        //         name: item.name,
+        //         meddSelectedOption: item.selectedOptionIds.join(","),
+        //         meddSince: item.since,
+        //         meddIsRisk: item.isRisk.isTrue,
+        //         meddNotes: item.notes,
+        //         meddPlanOfManagement: item.planOfManagement
+        //     });
+        // });
         return reqArray;
     }
 
     setEditableData(value: MedicalHistoryEditable[]) {
-        this._editableData.splice(0, this._editableData.length);
-        this._editableData.push(...value);
+        this._editableData.splice(0, this._editableData.length, ...value);
     }
 
     async loadInitData() {
@@ -181,15 +153,14 @@ export class SharedMedicalHistoryStore {
             const masterDataResult = (await this.dataProvider.loadMasterData()).getOrThrow();
             const patientDataResult = (await this.dataProvider.loadPatientData()).getOrThrow();
             runInAction(() => {
-                const editableData = prepareEditableData(masterDataResult, patientDataResult, this.category);
-                const nonEditableItem = findNoDataItem(editableData);
+                const editableData = prepareEditableData(masterDataResult, patientDataResult.items, this.category);
                 this.setEditableData(editableData);
-                this._noDataItem = nonEditableItem;
-                // Initialize noDataAnswer from prior patient data
-                if (nonEditableItem && nonEditableItem.selectedOptions.length > 0) {
-                    const selected = nonEditableItem.selectedOptions[0];
-                    this._noDataAnswer = selected === "Yes" || selected === "No" ? selected : null;
-                }
+                
+                // Initialize noDataAnswer based on data presence
+                // If any item is selected (meaning it has data), default to "Yes", otherwise "No"
+                const hasData = editableData.some(item => item.isSelected);
+                this.noDataAnswer = hasData ? "Yes" : "No";
+                
                 this.initDataState = DataState.data(undefined);
             });
         }

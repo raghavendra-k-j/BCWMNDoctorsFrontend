@@ -25,6 +25,27 @@ export const PatientMedHistoryUpsertReqSchema = z.object({
 
 export type PatientMedHistoryUpsertReq = z.infer<typeof PatientMedHistoryUpsertReqSchema>;
 
+
+export const PatientMedHistorySummaryListReqSchema = z.object({
+    patientId: z.coerce.string(),
+    category: z.string(),
+});
+
+export type PatientMedHistorySummaryListReq = z.infer<typeof PatientMedHistorySummaryListReqSchema>;
+
+
+export const PatientMedHistorySummaryListSchema = z.object({
+    visitId: z.coerce.number(),
+    visitNo: z.coerce.number(),
+    visitDate: z.coerce.string(),
+    medHistoryNames: z.array(z.coerce.string()).nullable(),
+    risksCount: z.coerce.number(),
+});
+
+export type PatientMedHistorySummaryList = z.infer<typeof PatientMedHistorySummaryListSchema>;
+
+
+
 export const PatientMedHistoryItemSchema = z.object({
     patientMedHistoryId: z.coerce.string().nullable(),
     medHistoryMasterId: z.coerce.string(),

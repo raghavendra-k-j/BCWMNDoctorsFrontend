@@ -1,3 +1,5 @@
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { useSessionStore } from "@/features/session/context";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -8,7 +10,6 @@ import { useParams } from "react-router";
 import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../medical-history/store";
 import { MedicalHistoryView } from "../../medical-history/view";
 import { PregnancyMedicalHistoryContext, PregnancyMedicalHistoryStore, usePregnancyMedicalHistoryStore } from "./store";
-import { useSessionStore } from "@/features/session/context";
 
 export default function PregnancyMedicalHistory() {
     const params = useParams<{ patientId: string }>();
@@ -17,11 +18,13 @@ export default function PregnancyMedicalHistory() {
         throw new Error("Invalid patient ID");
     }
     const patientId = params.patientId;
-    const medicalHistoryDataStore = useMemo(() => new MedicalHistoryDataStore(), []);
+    const medicalHistoryDataStore = useMemo(() => new MedicalHistoryDataStore({
+        visitCategory: VisitInternalCategory.OBSTETRICS
+    }), []);
 
     const store = useMemo(() => new PregnancyMedicalHistoryStore({
-        patientId,
-        medicalHistoryDataStore,
+        patientId: patientId,
+        medicalHistoryDataStore: medicalHistoryDataStore,
         sessionStore: sessionStore,
     }), [patientId, medicalHistoryDataStore, sessionStore]);
 

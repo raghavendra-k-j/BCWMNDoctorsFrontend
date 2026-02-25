@@ -40,7 +40,7 @@ function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
     const json: MasterDataPromptJson[] = editableData.map((item) => ({
         id: item.medicalHistoryMasterId,
         name: item.name,
-        options: item.options,
+        options: item.masterOptions,
         isMultiSelect: item.inputType === "Multi Select",
         isFreeText: item.inputType === "Free Text"
     }));
@@ -144,7 +144,7 @@ export function handleTranscriptionResult(
                 if (editableItem.inputType === "Free Text") {
                     editableItem.setSelectedOptions(options);
                 } else {
-                    const validOptions = options.filter((opt: string) => editableItem.options.includes(opt));
+                    const validOptions = options.filter((opt: string) => editableItem.masterOptions.includes(opt));
                     if (validOptions.length > 0) {
                         editableItem.setSelectedOptions(validOptions);
                     } else {
@@ -152,7 +152,7 @@ export function handleTranscriptionResult(
                     }
                 }
                 // Only apply other fields if at least one option is selected
-                if (editableItem.selectedOptions.length === 0) continue;
+                if (editableItem.selectedOptionIds.length === 0) continue;
                 if (item.since != null && columnConfig.showSinceColumn) {
                     editableItem.setSince(item.since);
                 }

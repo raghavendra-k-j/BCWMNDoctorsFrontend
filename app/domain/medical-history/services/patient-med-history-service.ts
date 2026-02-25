@@ -1,12 +1,16 @@
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
-import { batchUpsertPatientMedHistoryEndpoint, queryPatientMedHistoryEndpoint } from '@/features/shared/endpoints/med-history-endpoints';
+import { batchUpsertPatientMedHistoryEndpoint, patientMedHistoryVisitSummaryEndpoint, queryPatientMedHistoryEndpoint } from '@/features/shared/endpoints/med-history-endpoints';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import {
     type PatientMedHistoryRes,
     PatientMedHistoryResSchema,
+    type PatientMedHistorySummaryList,
+    type PatientMedHistorySummaryListReq,
+    PatientMedHistorySummaryListReqSchema,
+    PatientMedHistorySummaryListSchema,
     type PatientMedHistoryUpsertReq,
     PatientMedHistoryUpsertReqSchema,
     type QueryPatientMedHistoryReq,
@@ -39,6 +43,21 @@ export async function queryPatientMedHistory(req: QueryPatientMedHistoryReq): Pr
     }
     catch (error) {
         logger.error('Error querying patient medical history:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Queries patient medical history summary grouped by visit
+export async function queryPatientMedHistoryVisitSummary(req: PatientMedHistorySummaryListReq): Promise<ResEither<AppError, PatientMedHistorySummaryList[]>> {
+    try {
+        const parsedReq = PatientMedHistorySummaryListReqSchema.parse(req);
+        const response = await api.client.post(patientMedHistoryVisitSummaryEndpoint(), parsedReq);
+        const results = response.data.map((item: unknown) => PatientMedHistorySummaryListSchema.parse(item));
+        return ResEither.data(results);
+    }
+    catch (error) {
+        logger.error('Error querying patient medical history visit summary:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

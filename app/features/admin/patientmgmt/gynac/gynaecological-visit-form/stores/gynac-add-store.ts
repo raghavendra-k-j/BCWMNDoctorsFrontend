@@ -199,7 +199,7 @@ export class GynacAddStore {
       const medicalHistory = this.medicalHistoryStore.getData({
         patientId: this.currentPatientId,
         visitId: "0",
-        visitType: VisitInternalCategory.GYNAE.medicalHistoryInternalValue,
+        visitType: VisitInternalCategory.GYNAE.value,
         doctorId: this.sessionStore.adminUser.userId,
       });
       const allMedicalHistory = [
