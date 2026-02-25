@@ -4,11 +4,6 @@ import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import type { GynacDiagnosisStore, DiagnosisRow } from "../store/gynac-diagnosis-store";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
-import { Maximize2 } from "lucide-react";
-
-
-
 export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
     {
         id: "edit_origin",

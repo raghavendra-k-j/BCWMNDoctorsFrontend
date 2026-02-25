@@ -1,4 +1,3 @@
-
 import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
 import {
@@ -22,9 +21,8 @@ import { useSessionStore } from "@/features/session/context";
 import { canCreateGynaeVisit, canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import type { DataState } from "@/ui/utils/data-state";
 import dayjs from "dayjs";
+import TruncatedCell from "@/features/shared/components/datatable/truncatedcell";
 
-// Define the shape of a VisitItem (duplicated from store for now to avoid circular deps if store imports this, 
-// strictly it should be in a shared types file)
 export type VisitTableItem = {
     id: number;
     visit_type: string;
@@ -42,7 +40,6 @@ export type VisitTableItem = {
     visit_category?: string;
 };
 
-// Interface for the store that this table expects
 export interface IVisitTableStore {
     paginatedAppointments: VisitTableItem[];
     selectedItems: Set<number>;
@@ -72,21 +69,18 @@ interface VisitTableProps {
     onTriage?: (id: number) => void;
 }
 
+
+
 export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitTableProps) {
     const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
+
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser?.sessionRole;
     const canEdit = sessionRole ? canEditGynaeVisit(sessionRole) : false;
-    const canCreate = sessionRole ? canCreateGynaeVisit(sessionRole) : false;
     const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
 
-    // Helper function to truncate text to 30 characters
-    const truncateText = (text: string, maxLength: number = 20) => {
-        if (!text) return "";
-        const trimmed = text.trim();
-        if (trimmed.length <= maxLength) return trimmed;
-        return { text: trimmed.substring(0, maxLength), isTruncated: true };
-    };
+    // Shorthand so every column just calls: showMore("Title", text)
+    const showMore = (title: string, content: string) => setModalData({ title, content });
 
     const columns = useMemo<ColumnDef<VisitTableItem>[]>(
         () => {
@@ -116,9 +110,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                             {() => (
                                 <Checkbox
                                     checked={store.selectedItems.has(anc.id)}
-                                    onCheckedChange={() =>
-                                        store.toggleItemSelection(anc.id)
-                                    }
+                                    onCheckedChange={() => store.toggleItemSelection(anc.id)}
                                 />
                             )}
                         </Observer>
@@ -133,7 +125,6 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                 {
                     id: "visit_date",
                     width: { kind: "flex", min: 120 },
-
                     headerRenderFn: () => "V Date",
                     cellRenderFn: (a) => dayjs(a.visit_date).format(facilityConfig.dateFormat),
                 },
@@ -141,87 +132,62 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     id: "visit_details",
                     headerRenderFn: () => "Visit Details",
                     width: { kind: "flex", min: 150 },
-                    cellRenderFn: (a) =>
-                        a.visit_category || a.consultation_mode
+                    cellRenderFn: (a) => {
+                        const text = a.visit_category || a.consultation_mode
                             ? `${a.visit_category ?? "-"} | ${a.consultation_mode ?? "-"}`
-                            : "-",
+                            : "-";
+                        return <TruncatedCell text={text} maxLength={20} onMore={showMore} modalTitle="Visit Details" />;
+                    },
                 },
                 {
                     id: "complaints",
                     width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "Present Complaints",
-                    cellRenderFn: (a) => a.complaints,
+                    cellRenderFn: (a) => (
+                        <TruncatedCell text={a.complaints} maxLength={30} onMore={showMore} modalTitle="Present Complaints" />
+                    ),
                 },
-
                 {
                     id: "Labs",
                     headerRenderFn: () => "Labs",
                     cellRenderFn: (a) => {
-                        const labs = a.labs || [];
-                        if (labs.length === 0) return "-";
-
-                        // Filter out empty strings if any
-                        const validLabs = labs.filter(l => l && l.trim() !== "");
-                        if (validLabs.length === 0) return "-";
-
-                        const text = validLabs.join(", ");
-                        const result = truncateText(text);
-                        if (typeof result === "string") return result || "-";
-                        return (
-                            <span>
-                                {result.text}
-                                <span
-                                    className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-                                    onClick={() => setModalData({ title: "Labs", content: text })}
-                                >
-                                    ...more
-                                </span>
-                            </span>
-                        );
+                        const text = (a.labs ?? []).filter(Boolean).join(", ");
+                        return <TruncatedCell text={text} onMore={showMore} modalTitle="Labs" />;
                     },
                 },
                 {
                     id: "Scans",
                     headerRenderFn: () => "Scans",
                     cellRenderFn: (a) => {
-                        const scans = a.scans || [];
-                        const validScans = scans.filter(s => s && s.trim() !== "");
-                        if (validScans.length === 0) return "-";
-
-                        const text = validScans.join(", ");
-                        const result = truncateText(text);
-                        if (typeof result === "string") return result || "-";
-                        return (
-                            <span>
-                                {result.text}
-                                <span
-                                    className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-                                    onClick={() => setModalData({ title: "Scans", content: text })}
-                                >
-                                    ...more
-                                </span>
-                            </span>
-                        );
+                        const text = (a.scans ?? []).filter(Boolean).join(", ");
+                        return <TruncatedCell text={text} onMore={showMore} modalTitle="Scans" />;
                     },
                 },
                 {
                     id: "follow_up_date",
                     width: { kind: "flex", min: 120 },
                     headerRenderFn: () => "FU Date",
-                    cellRenderFn: (a) => a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
+                    cellRenderFn: (a) =>
+                        a.follow_up_date ? dayjs(a.follow_up_date).format(facilityConfig.dateFormat) : "-",
                 },
                 {
                     id: "seen_by",
-                    width: { kind: "flex", min: 120 },
-                    headerRenderFn: () => "Seenby",
-                    cellRenderFn: (a) => a.seen_by,
+                    width: { kind: "fixed", value: 120 },
+                    headerRenderFn: () => "Seen By",
+                    cellRenderFn: (a) => (
+                        <span
+                            className="block whitespace-nowrap overflow-hidden text-ellipsis"
+                            title={a.seen_by}
+                        >
+                            {a.seen_by}
+                        </span>
+                    ),
                 },
-
             ];
 
             cols.push({
                 id: "Action",
-                sticky: 'right',
+                sticky: "right",
                 width: { kind: "flex", min: 0 },
                 headerRenderFn: () => "Action",
                 cellRenderFn: (anc) => (
@@ -229,28 +195,24 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         {() => (
                             <ActionCell
                                 actions={[
-                                    // Only show Edit if mode is admin and onEdit is provided AND user has permission
                                     ...(mode === "admin" && onEdit && canEdit ? [{
                                         label: "Edit",
                                         icon: Edit,
                                         onClick: () => onEdit(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
-                                    // Only show View if mode is patient
                                     ...(mode === "patient" ? [{
                                         label: "View",
                                         icon: Eye,
                                         onClick: () => store.viewVisit(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
-
                                     ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
                                         label: "Print",
                                         icon: Printer,
                                         onClick: () => store.printSingleVisit(anc.id),
                                         disabled: store.selectedItems.size > 0,
                                     }] : []),
-                                    // Only show Follow-up if mode is admin and onFollowUp is provided
                                     ...(mode === "admin" && onFollowUp ? [{
                                         label: "Follow-up",
                                         icon: Repeat,
@@ -341,10 +303,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                     <h2 className="text-lg font-bold mb-3">{modalData.title}</h2>
                                     <p className="text-gray-700 mb-6 whitespace-pre-wrap">{modalData.content}</p>
                                     <div className="flex justify-end">
-                                        <Button
-                                            onClick={() => setModalData(null)}
-                                            variant="outline"
-                                        >
+                                        <Button onClick={() => setModalData(null)} variant="outline">
                                             Close
                                         </Button>
                                     </div>

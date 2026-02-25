@@ -1,5 +1,5 @@
 
-import { Clock } from "lucide-react";
+import { Clock, Microscope } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ApptDetails } from "../../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../../components/visit-info-sidebar/sidebar";
@@ -259,6 +259,46 @@ function OtherDetailsSection({ data }: { data: any }) {
     );
 }
 
+
+
+//InvestigationsSection
+function InvestigationsSection({ data }: { data: any }) {
+    const investigations = data.investigationHistoryEntity || [];
+
+    if (investigations.length === 0) {
+        return (
+            <div className="flex flex-col gap-3 py-4">
+                <VISDataItem label="Labs" value="-" />
+                <VISDataItem label="Scans" value="-" />
+            </div>
+        );
+    }
+
+    // Combine all tests and scans from the array
+    const allLabs = investigations
+        .map((inv: any) => inv.test)
+        .filter((val: string) => val && val.trim() !== '')
+        .join(', ') || '-';
+
+    const allScans = investigations
+        .map((inv: any) => inv.scans)
+        .filter((val: string) => val && val.trim() !== '')
+        .join(', ') || '-';
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Labs"
+                value={allLabs}
+            />
+
+            <VISDataItem
+                label="Scans"
+                value={allScans}
+            />
+        </div>
+    );
+}
 //#endregion
 
 //#region Last Visit Information Component
@@ -349,6 +389,16 @@ function LastVisitInformation() {
                             borderLeft="border-emerald-300"
                         >
                             <OtherDetailsSection data={prevData} />
+                        </VISSecondarySection>
+                        <VISSecondarySection
+                            title="Investigations"
+                            defaultOpen={true}
+                            icon={Microscope}
+                            headerBg="bg-blue-50/50"
+                            headerFg="text-blue-700"
+                            borderLeft="border-blue-300"
+                        >
+                            <InvestigationsSection data={prevData} />
                         </VISSecondarySection>
                     </VISPrimarySection>
                 );

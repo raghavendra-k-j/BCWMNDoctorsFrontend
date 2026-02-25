@@ -5,7 +5,6 @@ import { api } from "@/infra/api/api";
 import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
-
     type CreateGynacVisitReq,
     type VisitHistoryFilterReq,
     PaginatedVisitHistoryResponseSchema,
@@ -14,11 +13,8 @@ import {
     type VisitDetailsResponse,
     PatientDetailsSchema,
     type PatientDetails,
-    PreviousDiagnosisResponseSchema,
-    type PreviousDiagnosisResponse,
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
-    VisitItemSchema,
     MenarcheHeightResponseSchema,
     type MenarcheHeightResponse,
     VisitSummaryPrintSchema,
@@ -84,9 +80,6 @@ export class GynacService {
         try {
             const url = getVisitHistoryEndpoint(patientId, visitType);
             const response = await api.client.post(url, filters);
-            // const response = await api.client.get(url, { params: filters });
-            // Validate and parse the response
-
             const visitHistory = PaginatedVisitHistoryResponseSchema.parse(response.data);
 
             return ResEither.data(visitHistory);

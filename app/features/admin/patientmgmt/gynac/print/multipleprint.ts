@@ -241,7 +241,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
             }
                     </div>
                     <div class="text-right">
-                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">${seenBy}</div>
                         <div class="text-[10px] text-gray-600 mt-0.5">${visit.docQualification || '-'}</div>
                         <div class="text-[10px] text-gray-600">Reg. No: ${visit.docRegistrationNo || '-'}</div>
                     </div>

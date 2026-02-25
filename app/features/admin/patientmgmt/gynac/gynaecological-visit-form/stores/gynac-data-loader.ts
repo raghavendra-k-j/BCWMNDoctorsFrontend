@@ -61,13 +61,18 @@ export class GynacDataLoader {
                 runInAction(() => {
                     // Populating Active Diagnosis Map
                     this.store.diagnosisStore.activeDiagnoses = result.getData().map((item: any) => {
-                        const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const initialOrigin = (item.origin || item.diagnosisInitialStatus) as 'CLINICAL' | 'CONFIRMED' | undefined;
                         const rowId = `api-${item.visitDiagnosisId}`;
 
                         // Store the visitDiagnosisId in the map
                         if (item.visitDiagnosisId) {
                             this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, item.visitDiagnosisId);
                         }
+
+                        let mappedAction = undefined;
+                        if (item.diagnosisStatus === 'RESOLVED') mappedAction = 'Resolved';
+                        else if (item.diagnosisStatus === 'Ruled-Out' || item.diagnosisStatus === 'RULED_OUT') mappedAction = 'Ruled-Out';
+                        else if (item.diagnosisStatus === 'ACTIVE') mappedAction = 'Maintain Active';
 
                         return {
                             id: rowId,
@@ -76,14 +81,14 @@ export class GynacDataLoader {
                             diagnosis: item.diagnosisName || item.icdCode || " ",
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || "",
-                            status: diagnosisInitialStatus || "CLINICAL",
-                            plan: item.diagnosisTreatment || "",
+                            status: initialOrigin || "CLINICAL",
+                            plan: item.treatment || item.diagnosisTreatment || "",
                             notes: item.notes || "",
                             // Fields for actions (ReviewActiveDiagnosisActions)
-                            action: "", // Default
-                            newStatus: diagnosisInitialStatus || "CLINICAL",
-                            newPlan: undefined,
-                            newNotes: undefined,
+                            action: mappedAction,
+                            newStatus: initialOrigin || "CLINICAL",
+                            newPlan: item.treatment || item.diagnosisTreatment || undefined,
+                            newNotes: item.notes || undefined,
                             visitNumber: item.visitId
                         };
                     });
@@ -259,22 +264,27 @@ export class GynacDataLoader {
                             this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
                         }
 
-                        const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const initialOrigin = (d.origin || d.initialOrigin) as 'CLINICAL' | 'CONFIRMED' | undefined;
+
+                        let mappedAction = undefined;
+                        if (d.diagnosisStatus === 'RESOLVED') mappedAction = 'Resolved';
+                        else if (d.diagnosisStatus === 'Ruled-Out') mappedAction = 'Ruled-Out';
+                        else if (d.diagnosisStatus === 'ACTIVE') mappedAction = 'Maintain Active';
 
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagnosis: (d as any).diagnosisName || "", // diagnosisName from API or fallback
-                            diagnosisName: (d as any).diagnosisName || "",
+                            diagnosis: d.diagnosisName || d.diagnosis || "", // diagnosisName from API or fallback
+                            diagnosisName: d.diagnosisName || d.diagnosis || "",
                             icd: "",
                             status: "CLINICAL",
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             visitDate: new Date(), // Placeholder
-                            action: d.diagnosisStatus || undefined,
+                            action: mappedAction,
                             newStatus: initialOrigin || "CLINICAL",
-                            newPlan: undefined,
-                            newNotes: undefined
+                            newPlan: d.treatment || undefined,
+                            newNotes: d.notes || undefined
                         };
                     });
                 }
