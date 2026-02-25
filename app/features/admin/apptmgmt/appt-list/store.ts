@@ -1,6 +1,7 @@
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { toast } from "sonner";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
@@ -90,6 +91,12 @@ export class ApptListStore {
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
 
+    // Error States
+    apptDateError: string | null = null;
+    createdDateError: string | null = null;
+    doctorFilterError: string | null = null;
+    patientFilterError: string | null = null;
+
     // State: Master Data
     apptTypes: ApptType[] = [];
     clinicalCategories: ClinicalCategory[] = [];
@@ -150,6 +157,11 @@ export class ApptListStore {
             useApptTime: observable,
             apptStartTime: observable.shallow,
             apptEndTime: observable.shallow,
+
+            apptDateError: observable,
+            createdDateError: observable,
+            doctorFilterError: observable,
+            patientFilterError: observable,
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
@@ -205,6 +217,10 @@ export class ApptListStore {
 
 
         this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
+    }
+
+    private hasValidationErrors(): boolean {
+        return !!(this.apptDateError || this.createdDateError || this.doctorFilterError || this.patientFilterError);
     }
 
     //#region Lifecycle
@@ -267,7 +283,7 @@ export class ApptListStore {
         };
     }
 
-   
+
     //#endregion
 
     //#region Actions: Search & Pagination
@@ -530,6 +546,12 @@ export class ApptListStore {
         this.useApptTime = false;
         this.apptStartTime = null;
         this.apptEndTime = null;
+
+        this.apptDateError = null;
+        this.createdDateError = null;
+        this.doctorFilterError = null;
+        this.patientFilterError = null;
+
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -566,7 +588,11 @@ export class ApptListStore {
         }
     }
 
-    async loadAppts() {
+    async loadAppts(): Promise<boolean> {
+        if (this.hasValidationErrors()) {
+            toast.error("Please fix validation errors before applying filters");
+            return false;
+        }
         try {
             runInAction(() => {
                 this.apptsListState = DataState.loading();
@@ -628,6 +654,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.data(apptListRes);
             });
+            return true;
         }
         catch (error) {
             logger.error("Error loading appointments", error);
@@ -635,6 +662,7 @@ export class ApptListStore {
             runInAction(() => {
                 this.apptsListState = DataState.error(appError);
             });
+            return false;
         }
     }
     //#endregion

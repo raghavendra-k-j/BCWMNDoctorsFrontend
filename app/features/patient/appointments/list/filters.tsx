@@ -20,6 +20,9 @@ import { TimeInput } from "@/ui/components/time-input/time-input";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { toast } from "sonner";
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
@@ -67,9 +70,11 @@ export function ApptAdvancedFilterDrawer() {
                     title="Advanced Filters"
                     onReset={() => store.clearAllFilters(false)}
                     resetLabel="Reset All"
-                    onApply={() => {
-                        store.loadAppts();
-                        store.setAdvancedFilterDrawerOpen(false);
+                    onApply={async () => {
+                        const success = await store.loadAppts();
+                        if (success) {
+                            store.setAdvancedFilterDrawerOpen(false);
+                        }
                     }}
                     applyLabel="Apply Filters"
                 >
@@ -236,9 +241,16 @@ export function ApptAdvancedFilterDrawer() {
                                                     sort: store.apptDateSort,
                                                 }, false);
                                             }
+
+                                            runInAction(() => {
+                                                store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                            });
                                         }}
                                         placeholder="Pick start date"
                                     />
+                                    {store.apptDateError && (
+                                        <p className="text-[11px] text-destructive mt-1">{store.apptDateError}</p>
+                                    )}
                                 </div>
 
                                 {/* To Date */}
@@ -285,9 +297,16 @@ export function ApptAdvancedFilterDrawer() {
                                                     sort: store.apptDateSort,
                                                 }, false);
                                             }
+
+                                            runInAction(() => {
+                                                store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                            });
                                         }}
                                         placeholder="Pick end date"
                                     />
+                                    {store.apptDateError && (
+                                        <p className="text-[11px] text-destructive mt-1">{store.apptDateError}</p>
+                                    )}
                                 </div>
                             </div>
 
@@ -366,9 +385,16 @@ export function ApptAdvancedFilterDrawer() {
                                                     sort: store.createdDateSort,
                                                 }, false);
                                             }
+
+                                            runInAction(() => {
+                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                            });
                                         }}
                                         placeholder="Pick start date"
                                     />
+                                    {store.createdDateError && (
+                                        <p className="text-[11px] text-destructive mt-1">{store.createdDateError}</p>
+                                    )}
                                 </div>
 
                                 {/* To Date */}
@@ -406,9 +432,16 @@ export function ApptAdvancedFilterDrawer() {
                                                     sort: store.createdDateSort,
                                                 }, false);
                                             }
+
+                                            runInAction(() => {
+                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                            });
                                         }}
                                         placeholder="Pick end date"
                                     />
+                                    {store.createdDateError && (
+                                        <p className="text-[11px] text-destructive mt-1">{store.createdDateError}</p>
+                                    )}
                                 </div>
                             </div>
                         </FilterSection>
@@ -426,7 +459,16 @@ export function ApptAdvancedFilterDrawer() {
                                     return res.content;
                                 })}
                                 selectedIds={store.doctorIdFilters}
-                                onSelectionChange={(ids) => store.changeDoctorFilter(ids, false)}
+                                onSelectionChange={(ids) => {
+                                    runInAction(() => {
+                                        store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
+                                    });
+                                    if (store.doctorFilterError) {
+                                        toast.error(store.doctorFilterError);
+                                    } else {
+                                        store.changeDoctorFilter(ids, false);
+                                    }
+                                }}
                                 getKey={(d) => d.staffId}
                                 getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                                 pagination={{
@@ -437,6 +479,9 @@ export function ApptAdvancedFilterDrawer() {
                                     onPageSizeChange: (size) => store.changeDoctorPageSize(size),
                                 }}
                             />
+                            {store.doctorFilterError && (
+                                <p className="text-[11px] text-destructive mt-1">{store.doctorFilterError}</p>
+                            )}
                         </FilterSection>
 
 

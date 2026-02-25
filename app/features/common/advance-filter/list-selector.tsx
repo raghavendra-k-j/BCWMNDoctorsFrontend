@@ -171,7 +171,7 @@ export function AsyncMultipleSelectList<T = any>({
                     </div>
                 )}
 
-                <div className={cn("w-full overflow-y-auto p-1 max-h-60 min-h-[100px] flex flex-col justify-center", scrollAreaClassName)}>
+                <div className={cn("w-full overflow-y-auto p-1 max-h-60 min-h-[100px] flex flex-col", scrollAreaClassName)}>
                     {isLoading && !isLoaded && (
                         <Center className="py-8 w-full">
                             <Spinner />

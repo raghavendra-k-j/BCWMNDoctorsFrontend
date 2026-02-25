@@ -31,6 +31,10 @@ import { SearchInput } from "@/ui/components/search-input/search-input";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { toast } from "sonner";
+import { runInAction } from "mobx";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -151,7 +155,9 @@ function ApptPageHeader() {
     const store = useApptListStore();
     const { t } = store;
     const isDoctor = store.actor.sessionRole.type.isDoctor;
-    const titleKey = isDoctor ? "apptsList.myApptsPageTitle" : "apptsList.allApptsPageTitle";
+    const titleKey = isDoctor
+        ? "apptsList.myApptsPageTitle"
+        : "apptsList.allApptsPageTitle";
 
     return (
         <AdminPageHeaderBar>
@@ -162,36 +168,77 @@ function ApptPageHeader() {
                 />
             </AdminTitleGroup>
 
-            <div className="flex-1 flex justify-center items-center gap-2 ">
+            {/* Hidden on mobile, visible from md and above */}
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
                 <Observer>
                     {() => (
                         <>
                             <DateFilterTabs
                                 activeTab={store.selectedDateFilter}
-                                onTabChange={(type) => store.changeSelectedDateFilter(type)}
+                                onTabChange={(type) =>
+                                    store.changeSelectedDateFilter(type)
+                                }
                             />
 
-                            <div className="h-8 w-px bg-default hidden sm:block" />
+                            <div className="h-8 w-px bg-default" />
 
-                            <div className="min-w-[200px] hidden md:block">
+                            <div className="min-w-[200px]">
                                 <PersonSelector<StaffListItem>
                                     title="Select Doctors"
                                     placeholder="Search doctors..."
-                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
-                                        store.setDoctorTotalItems(res.totalElements);
-                                        return res.content;
-                                    })}
+                                    loadOptions={(query) =>
+                                        loadDoctors(
+                                            store.doctorPageNumber,
+                                            store.doctorPageSize,
+                                            query
+                                        ).then((res) => {
+                                            store.setDoctorTotalItems(
+                                                res.totalElements
+                                            );
+                                            return res.content;
+                                        })
+                                    }
                                     selectedIds={store.doctorIdFilters}
-                                    onSelectionChange={(ids) => store.changeDoctorFilter(ids)}
+                                    onSelectionChange={(ids) => {
+                                        runInAction(() => {
+                                            store.doctorFilterError =
+                                                validatePersonSelectorLength(
+                                                    ids,
+                                                    PERSON_SELECTOR_MAX_LENGTH
+                                                );
+                                        });
+
+                                        if (store.doctorFilterError) {
+                                            toast.error(
+                                                store.doctorFilterError
+                                            );
+                                        } else {
+                                            store.changeDoctorFilter(ids);
+                                        }
+                                    }}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
-                                    displayMode={store.doctorIdFilters.length > 0 ? 'count' : 'list'}
+                                    getLabel={(d) =>
+                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                    }
+                                    displayMode={
+                                        store.doctorIdFilters.length > 0
+                                            ? "count"
+                                            : "list"
+                                    }
                                     pagination={{
-                                        currentPage: store.doctorPageNumber,
+                                        currentPage:
+                                            store.doctorPageNumber,
                                         pageSize: store.doctorPageSize,
-                                        totalItems: store.doctorTotalItems,
-                                        onPageChange: (page) => store.changeDoctorPageNumber(page),
-                                        onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                        totalItems:
+                                            store.doctorTotalItems,
+                                        onPageChange: (page) =>
+                                            store.changeDoctorPageNumber(
+                                                page
+                                            ),
+                                        onPageSizeChange: (size) =>
+                                            store.changeDoctorPageSize(
+                                                size
+                                            ),
                                     }}
                                 />
                             </div>
@@ -200,16 +247,16 @@ function ApptPageHeader() {
                 </Observer>
             </div>
 
-
             <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
                 <Button
                     variant="outline"
                     size="sm"
                     className="h-9"
-                    onClick={() => store.setAdvancedFilterDrawerOpen(true)}
+                    onClick={() =>
+                        store.setAdvancedFilterDrawerOpen(true)
+                    }
                 >
                     <SlidersHorizontal className="size-4" />
-                    <span className="hidden sm:inline"></span>
                     {store.filterCount > 0 && (
                         <Badge
                             variant="secondary"
@@ -222,15 +269,18 @@ function ApptPageHeader() {
 
                 {canCreateAppt(store.actor.sessionRole) && (
                     <CreateButton
-                        onClick={() => store.navigate(adminNewAppointmentRoute)}
-                        text={t("actions.newAppt", { ns: apptMgmtNamespace })}
+                        onClick={() =>
+                            store.navigate(adminNewAppointmentRoute)
+                        }
+                        text={t("actions.newAppt", {
+                            ns: apptMgmtNamespace,
+                        })}
                     />
                 )}
             </AdminActionsGroup>
         </AdminPageHeaderBar>
     );
 }
-
 
 function ApptFiltersBar() {
     const store = useApptListStore();
