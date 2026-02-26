@@ -44,7 +44,7 @@ export function DiagnosisSearchCell({ value, conditions, onUpdate, onSelect }: D
                     <PopoverTrigger asChild>
                         <div>
                             <SearchInput
-                                placeholder="Search… (e.g., PCOS)"
+                                placeholder="Search… (e.g., Menopause)"
                                 value={value}
                                 onTextChanged={handleTextChange}
                                 className="h-9 text-sm"

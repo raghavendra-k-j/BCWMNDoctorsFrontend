@@ -134,7 +134,7 @@ function FollowUpSectionContent() {
                                                     onChange={() => store.nextAppointment.nextVisitMode.set("In-Person")}
                                                     className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                 />
-                                                <span className="text-sm text-gray-700">In-person</span>
+                                                <span className="text-sm text-gray-700">In-Person</span>
                                             </label>
                                             <label className="flex items-center gap-2 cursor-pointer">
                                                 <input

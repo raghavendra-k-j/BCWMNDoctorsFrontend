@@ -111,9 +111,9 @@ export function getMedicineIntakeTimingOptions(): MedicineIntakeTiming[] {
 // Get medicine duration unit options
 export function getMedicineDurationUnitOptions():MedicineDurationUnitOptions[]  {
     return [
-        { value: "day", label: "Day" },
-        { value: "week", label: "Week" },
-        { value: "month", label: "Month" },
-        { value: "year", label: "Year" },
+        { value: "day", label: "Days" },
+        { value: "week", label: "Weeks" },
+        { value: "month", label: "Months" },
+        { value: "year", label: "Years" },
     ] as const;
 }

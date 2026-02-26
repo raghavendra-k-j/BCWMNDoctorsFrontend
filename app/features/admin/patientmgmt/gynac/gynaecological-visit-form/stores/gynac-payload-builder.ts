@@ -127,7 +127,13 @@ export class GynacPayloadBuilder {
             icdCode: row.icd,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            diagnosisFinalStatus: row.action === 'Resolved' ? 'RESOLVED' : 'ACTIVE',
+            // Do not hardcode "ACTIVE" as final status on create.
+            // Only send a value when user has explicitly chosen a terminal state.
+            diagnosisFinalStatus: row.action === 'Resolved'
+                ? 'RESOLVED'
+                : row.action === 'Ruled-Out'
+                    ? 'RULED_OUT'
+                    : undefined,
             diagnosisFinalVisitId: null,
             diagnosisResolvedDate: row.action === 'Resolved' ? new Date().toISOString().split('T')[0] : undefined,
             notes: row.notes
@@ -136,9 +142,12 @@ export class GynacPayloadBuilder {
 
     get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
         return this.store.activeDiagnoses.map(row => {
-            const existingFollowupId = this.store.diagnosisStore.diagnosisFollowupIds.get(row.id) || null;
-            // Get visitDiagnosisId from the map (populated from active diagnosis API) or from the row itself
+            // diagnosisFollowupId is mapped from visit-details GET by visitDiagnosisId (not row.id)
             const visitDiagnosisId = this.store.diagnosisStore.activeDiagnosisVisitIds.get(row.id) || row.visitDiagnosisId || null;
+            const existingFollowupId =
+                visitDiagnosisId !== null && visitDiagnosisId !== undefined
+                    ? (this.store.diagnosisStore.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
+                    : null;
 
             return {
                 diagnosisFollowupId: existingFollowupId,
@@ -146,7 +155,12 @@ export class GynacPayloadBuilder {
                 visitDiagnosisId: visitDiagnosisId,
                 visitId: this.store.currentVisitId || null,
                 initialOrigin: row.newStatus || null,
-                diagnosisStatus: row.action === 'Resolved' ? 'RESOLVED' : 'ACTIVE',
+                // Do not hardcode "ACTIVE" for follow-ups; only send when selection implies a change.
+                diagnosisStatus: row.action === 'Resolved'
+                    ? 'RESOLVED'
+                    : row.action === 'Ruled-Out'
+                        ? 'Ruled-Out'
+                        : undefined,
                 treatment: row.newPlan || "",
                 notes: row.newNotes || "",
                 visitType: "Gynae"

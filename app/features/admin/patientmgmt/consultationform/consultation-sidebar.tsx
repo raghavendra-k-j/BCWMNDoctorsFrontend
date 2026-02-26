@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from '@/core/utils/date-fmt';
+import { formatDate, formatTime, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -40,7 +40,7 @@ function VisitDetailsSection({ data }: { data: any }) {
                 />
                 <VISDataItem
                     label="Time"
-                    value={data.visitDate ? formatTime(data.visitDate) : "-"}
+                    value={formatTimeFromString(data.visitTime)}
                 />
             </div>
 

@@ -1,10 +1,10 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getPreviousDiagnosisEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
 import {
     VisitNumberResponseSchema,
-
     type CreateGynacVisitReq,
     type VisitHistoryFilterReq,
     PaginatedVisitHistoryResponseSchema,
@@ -13,11 +13,8 @@ import {
     type VisitDetailsResponse,
     PatientDetailsSchema,
     type PatientDetails,
-    PreviousDiagnosisResponseSchema,
-    type PreviousDiagnosisResponse,
     DiagnosisFlowResponseSchema,
     type DiagnosisFlowResponse,
-    VisitItemSchema,
     MenarcheHeightResponseSchema,
     type MenarcheHeightResponse,
     VisitSummaryPrintSchema,
@@ -33,7 +30,7 @@ export class GynacService {
             const data = PatientDetailsSchema.parse(response.data);
             return ResEither.data(data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -47,7 +44,7 @@ export class GynacService {
 
             return ResEither.data(visitNumber);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -57,7 +54,7 @@ export class GynacService {
             const response = await api.client.post(url, data);
             return ResEither.data(response.data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -71,7 +68,7 @@ export class GynacService {
             const response = await api.client.post(url, data);
             return ResEither.data(response.data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -83,14 +80,11 @@ export class GynacService {
         try {
             const url = getVisitHistoryEndpoint(patientId, visitType);
             const response = await api.client.post(url, filters);
-            // const response = await api.client.get(url, { params: filters });
-            // Validate and parse the response
-
             const visitHistory = PaginatedVisitHistoryResponseSchema.parse(response.data);
 
             return ResEither.data(visitHistory);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -107,34 +101,11 @@ export class GynacService {
 
             return ResEither.data(visitDetails);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
-    static async getPreviousDiagnosis(
-        patientId: string,
-        visitId: number | string
-    ): Promise<ResEither<AppError, PreviousDiagnosisResponse>> {
-        try {
-            const url = getPreviousDiagnosisEndpoint(patientId, visitId);
-            console.log('[GynacService] getPreviousDiagnosis URL:', url);
-            const response = await api.client.get(url);
-            console.log('[GynacService] getPreviousDiagnosis raw response:', response.data);
 
-            // Validate and parse the response
-            const previousDiagnosis = PreviousDiagnosisResponseSchema.parse(response.data);
-            console.log('[GynacService] getPreviousDiagnosis parsed successfully:', previousDiagnosis);
-
-            return ResEither.data(previousDiagnosis);
-        } catch (e) {
-            console.error('[GynacService] getPreviousDiagnosis error:', e);
-            if (e instanceof Error) {
-                console.error('[GynacService] Error message:', e.message);
-                console.error('[GynacService] Error stack:', e.stack);
-            }
-            return ResEither.error(AppError.fromAny(e));
-        }
-    }
     static async getDiagnosisFlow(
         patientId: string,
         visitId: number | string
@@ -156,7 +127,7 @@ export class GynacService {
                 console.error('[GynacService] Error message:', e.message);
                 console.error('[GynacService] Error stack:', e.stack);
             }
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -173,7 +144,7 @@ export class GynacService {
 
             return ResEither.data(activeDiagnosis);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -190,7 +161,7 @@ export class GynacService {
 
             return ResEither.data(menarcheHeightData);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 
@@ -204,7 +175,7 @@ export class GynacService {
             const data = VisitSummaryPrintSchema.parse(response.data);
             return ResEither.data(data);
         } catch (e) {
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 }

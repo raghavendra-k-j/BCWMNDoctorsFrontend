@@ -90,7 +90,7 @@ export const VisitDetailsResponseSchema = z.object({
         menstrualPattern: z.string().nullish(),
         menarche: z.coerce.number().nullish(),
         flow: z.string().nullish(),
-        cycleLength: z.coerce.number().nullish(),
+        cycleLength: z.string().nullish(),
         bleedingDuration: z.coerce.number().nullish(),
         painWithPeriods: z.string().nullish(),
         painDuration: z.coerce.number().nullish(),

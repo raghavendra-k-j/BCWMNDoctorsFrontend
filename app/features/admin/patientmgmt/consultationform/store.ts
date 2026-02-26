@@ -3,7 +3,7 @@ import type { FieldState } from "@/ui/forms/field-state";
 import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
-import { composeRules } from "@/core/validation/validator";
+
 import { toast } from "sonner";
 import {
   buildMedicineNameValidator,

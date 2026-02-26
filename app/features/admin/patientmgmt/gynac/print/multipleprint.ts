@@ -1,4 +1,4 @@
-import dayjs from "dayjs";
+import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 import type { VisitSummaryPrint, PatientDetails } from "../api/model-schema";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
@@ -7,11 +7,11 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
     // Hardcoded fallback data for hospital/clinic information
     const HOSPITAL_NAME = "WMN HEALTHCARE";
     const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
-    const DEFAULT_DOCTOR_NAME = "Dr. Consultant";
 
-    const formatDate = (dateString: string | null | undefined): string => {
+
+    const formatDateDisplay = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD-MM-YYYY');
+        return formatDate(new Date(dateString));
     };
 
     const formatTiming = (timing: string | null | undefined): string => {
@@ -22,31 +22,28 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
     const formatVisitTime = (time: string | null | undefined): string => {
         if (!time) return '-';
         if (time.toLowerCase() === 'string') return '-';
-        // Handle formats like "14:30:00" or just "14:30"
-        const t = time.includes('T') ? time : `2000-01-01T${time}`;
-        const d = dayjs(t);
-        return d.isValid() ? d.format('h:mm A') : time;
+        return formatTimeFromString(time);
     };
 
     const visitsHTML = visits.map((visit, index) => {
-        const seenBy = visit.docName || currentUserFullName || DEFAULT_DOCTOR_NAME;
+        const seenBy = visit.docName || currentUserFullName || "-";
         const doctorSignatureUrl = serverFileUrlSafe(visit.docSignature);
 
         // Use patient info from visit object if available, else fallback to patientDetails
-        const pName = visit.name || patientDetails?.name || 'Patient Name';
-        const pAge = visit.age ? `${visit.age}y` : (patientDetails?.age ? `${patientDetails.age}y` : 'N/A');
+        const pName = visit.name || patientDetails?.name || "-";
+        const pAge = visit.age ? `${visit.age}y` : (patientDetails?.age ? `${patientDetails.age}y` : "-");
         const pGender = "Female";
-        const pId = visit.patientId || patientDetails?.patientId || 'N/A';
-        const pPhone = visit.phone || patientDetails?.mobile || patientDetails?.phone || '-';
+        const pId = visit.patientId || patientDetails?.patientId || "-";
+        const pPhone = visit.phone || patientDetails?.mobile || patientDetails?.phone || "-";
 
         // Complaints processing
         const complaintsContent = visit.presentComplaints
             ? visit.presentComplaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
-            : '<span class="text-gray-500 italic">-</span>';
+            : '<span class="text-gray-500">-</span>';
 
         // Investigations
-        const labTestsContent = visit.labs || '<span class="text-gray-500 italic">-</span>';
-        const scansContent = visit.scans || '<span class="text-gray-500 italic">-</span>';
+        const labTestsContent = visit.labs || '<span class="text-gray-500">-</span>';
+        const scansContent = visit.scans || '<span class="text-gray-500">-</span>';
 
         return `
         <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'page-break mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}" style="${index > 0 ? 'page-break-before: always;' : ''}">
@@ -57,7 +54,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                     <div class="flex flex-col relative z-10 w-1/3">
                         <div class="text-left flex flex-col gap-0.5">
                             <div class="text-[10px] text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-bold">${seenBy}</span></div>
-                            <div class="text-[10px] text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${formatVisitTime(visit.visitTime)}</div>
+                            <div class="text-[10px] text-black"><span class="font-bold">Date:</span> ${formatDateDisplay(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${formatVisitTime(visit.visitTime)}</div>
                             <div class="text-[10px] text-black"><span class="font-bold">Mode:</span> ${visit.consultationMode || '-'}</div>
                             <div class="text-[10px] text-black"><span class="font-bold">Type:</span> Gynae</div>
                             
@@ -205,7 +202,7 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                         <tr class="border-b border-gray-200">
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
-                                ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
+                                ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
                              </td>
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
@@ -240,12 +237,12 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
                     <div class="mb-1 flex justify-end">
                         ${doctorSignatureUrl
                 ? `<img src="${doctorSignatureUrl}" class="h-12 object-contain" alt="Dr Signature" />`
-                : `<span class="text-3xl text-gray-400 italic" style="font-family: 'Brush Script MT', cursive; transform: rotate(-5deg);">${seenBy}</span>`
+                : ""
             }
                     </div>
                     <div class="text-right">
-                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
-                        <div class="text-[10px] text-gray-600 mt-0.5">${visit.docQualification || 'MBBS, MD (OBG)'}</div>
+                        <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">${seenBy}</div>
+                        <div class="text-[10px] text-gray-600 mt-0.5">${visit.docQualification || '-'}</div>
                         <div class="text-[10px] text-gray-600">Reg. No: ${visit.docRegistrationNo || '-'}</div>
                     </div>
                 </div>
@@ -254,12 +251,14 @@ export function generateVisitPrintHTML(visits: VisitSummaryPrint[], patientDetai
         `;
     }).join('');
 
+    const documentTitle = `Gynaecology_Visit-${printDateFull}`;
+
     return `
         <!DOCTYPE html>
         <html>
             <head>
                 <meta charset="UTF-8">
-                <title>Consultation Visits - ${printDateFull}</title>
+                <title>${documentTitle}</title>
                 <script src="https://cdn.tailwindcss.com"></script>
                 <style>
                     @page { margin: 0; size: A4; }

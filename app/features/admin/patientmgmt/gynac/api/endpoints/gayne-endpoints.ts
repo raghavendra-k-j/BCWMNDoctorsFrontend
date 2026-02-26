@@ -4,7 +4,6 @@ export const updateVisitEndpoint = (patientId: string, visitId: string) => `/dev
 export const getVisitHistoryEndpoint = (patientId: number | string, visitType: string) => `/dev/api/patient/gynaecologicalvisit/history/${patientId}/${visitType}`;
 export const getVisitDetailsEndpoint = (patientId: number | string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}`;
 export const getPatientDetailsEndpoint = (patientId: string) => `/dev/api/v2/patients/${patientId}`;
-export const getPreviousDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/previousdiagnosis`;
 export const getDiagnosisFlowEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/diagnosis-flow?visitId=${visitId}`;
 export const getActiveDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/activediagnosis`;
 export const getDiagnosisConditionsEndpoint = (applicable: string, type: string) => `/dev/api/conditions/${applicable}/${type}`;

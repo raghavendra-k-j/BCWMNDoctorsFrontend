@@ -1,9 +1,9 @@
 
-import dayjs from "dayjs";
 import type { ConsultationRecord } from "./model";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { ObstetricSummaryResponse } from "@/features/common/obs-history/api/model/obs-summary-response";
+import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -30,9 +30,9 @@ export function generateConsultationPrintHTML(
     currentUserFullName: string,
     logoUrl?: string
 ) {
-    const formatDate = (dateString: string | null | undefined): string => {
+    const formatDateDisplay = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD-MM-YYYY');
+        return formatDate(new Date(dateString));
     };
 
     const formatTiming = (timing: string | null | undefined): string => {
@@ -41,12 +41,12 @@ export function generateConsultationPrintHTML(
     };
 
     // Format patient details
-    const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
+    const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || '-'}`.trim();
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
     const gender = "Female";
     const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
     const patientInfo = `${age} / ${gender} ${bloodGroup}`.trim();
-    const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
+    const dob = patientDetails?.dob ? formatDateDisplay(patientDetails.dob) : '-';
 
     // Format Obs Summary for Header
     let obsSummaryString = '';
@@ -89,13 +89,13 @@ export function generateConsultationPrintHTML(
                         <!-- Visit Information (Left Aligned) -->
                         <div class="text-left flex flex-col gap-0.5">
                             <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
-                            <div class="text-xs text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${visit.visitTime ? dayjs(`2000-01-01 ${visit.visitTime}`).format("hh:mm A") : "-"}</div>
+                            <div class="text-xs text-black"><span class="font-bold">Date:</span> ${formatDateDisplay(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${formatTimeFromString(visit.visitTime)}</div>
                             <div class="text-xs text-black"><span class="font-bold">Category:</span> ${visit.visitCategory || '-'}</div>
                             <div class="text-xs text-black"><span class="font-bold">Type:</span> ${visit.visitType || '-'}</div>
                             <div class="text-xs text-black">
                                 <span class="font-bold">Obs Score:</span> ${obsSummaryString || '-'}
-                                ${visit.lmp ? `<span class="ml-2"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</span>` : ''}
-                                ${visit.scanEdd ? `<span class="ml-2"><span class="font-bold">EDD:</span> ${formatDate(visit.scanEdd)}</span>` : ''}
+                                ${visit.lmp ? `<span class="ml-2"><span class="font-bold">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
+                                ${visit.scanEdd ? `<span class="ml-2"><span class="font-bold">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
                                 <span class="ml-2"><span class="font-bold">Status:</span> ${visit.patientStatus || '-'}</span>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ export function generateConsultationPrintHTML(
                         <tr class="border-b border-gray-200">
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
-                                ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
+                                ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
                              </td>
                              <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Follow Up In</td>
                              <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">

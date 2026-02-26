@@ -1,5 +1,6 @@
 
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { SessionStore } from "@/features/session/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
@@ -23,6 +24,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
+import { errorToast } from "@/ui/components/toast";
 
 export type { DiagnosisRow };
 
@@ -206,13 +208,15 @@ export class GynacAddStore {
       this.markAsSaved();
       onSuccess();
     } catch (error) {
+      logger.error("Error submitting gynac visit:", error);
+      const appError = toAppError(error);
       runInAction(() => {
-        this.submitState = DataState.error(AppError.fromAny(error));
+        this.submitState = DataState.error(appError);
         this.isSubmitting = false;
       });
-      const errorMessage = this.submitState.error?.message || "Failed to save gynac visit";
-      toast.error(errorMessage);
-      console.error("Gynac form submission error:", error);
+      errorToast(appError.message, {
+        description: appError.description,
+      });
     }
   }
 
