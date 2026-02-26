@@ -6,12 +6,12 @@ export interface DiagnosisRow {
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
-    status: 'CLINICAL' | 'CONFIRMED';
+    status: 'CLINICAL' | 'CONFIRMED' | '';
     plan: string;
     notes: string;
     newPlan?: string;
     newNotes?: string;
-    newStatus?: 'CLINICAL' | 'CONFIRMED';
+    newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagId?: number; // Added
 }
@@ -48,7 +48,7 @@ export class GynacDiagnosisStore {
             diagnosis,
             diagnosisName: diagnosis,
             icd,
-            status: 'CLINICAL',
+            status: '' as any,
             plan: "",
             notes: "",
 
@@ -59,15 +59,12 @@ export class GynacDiagnosisStore {
         this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
     }
 
+    // AFTER
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
-            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== '')) return;
             (row as any)[field] = value;
-            // Sync diagnosisName if diagnosis is updated
-            if (field === 'diagnosis') {
-                row.diagnosisName = value;
-            }
         }
     }
 
