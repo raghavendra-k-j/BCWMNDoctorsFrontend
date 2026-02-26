@@ -22,7 +22,7 @@ import type { NavigateFunction } from "react-router";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange, validatePersonSelectorLength, validateTimeFilterRange } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 
 //#region Context, Hooks and Types
@@ -83,7 +83,6 @@ export class ApptListStore {
 
     // Error States
     apptDateError: string | null = null;
-    apptTimeError: string | null = null;
     createdDateError: string | null = null;
     doctorFilterError: string | null = null;
 
@@ -191,7 +190,7 @@ export class ApptListStore {
     }
 
     private hasValidationErrors(): boolean {
-        return !!(this.apptDateError || this.apptTimeError || this.createdDateError || this.doctorFilterError);
+        return !!(this.apptDateError || this.createdDateError || this.doctorFilterError);
     }
 
     //#region Lifecycle
@@ -402,9 +401,6 @@ export class ApptListStore {
         if (this.useApptTime) {
             if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
             if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
-            this.apptTimeError = validateTimeFilterRange(this.apptStartTime, this.apptEndTime);
-        } else {
-            this.apptTimeError = null;
         }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
@@ -414,7 +410,6 @@ export class ApptListStore {
 
     changeApptStartTime(time: TimeValue | null, load: boolean = true) {
         this.apptStartTime = time;
-        this.apptTimeError = validateTimeFilterRange(this.apptStartTime, this.apptEndTime);
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -423,7 +418,6 @@ export class ApptListStore {
 
     changeApptEndTime(time: TimeValue | null, load: boolean = true) {
         this.apptEndTime = time;
-        this.apptTimeError = validateTimeFilterRange(this.apptStartTime, this.apptEndTime);
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -484,7 +478,6 @@ export class ApptListStore {
         this.apptEndTime = null;
 
         this.apptDateError = null;
-        this.apptTimeError = null;
         this.createdDateError = null;
         this.doctorFilterError = null;
         if (load) {

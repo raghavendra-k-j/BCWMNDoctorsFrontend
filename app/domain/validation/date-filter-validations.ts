@@ -14,14 +14,3 @@ export const validatePersonSelectorLength = (selectedIds: string[], maxLength: n
     }
     return null;
 };
-export const validateTimeFilterRange = (startTime: { hours: number; minutes: number } | null, endTime: { hours: number; minutes: number } | null) => {
-
-    if (startTime && endTime) {
-        const startTotalMinutes = startTime.hours * 60 + startTime.minutes;
-        const endTotalMinutes = endTime.hours * 60 + endTime.minutes;
-        if (startTotalMinutes > endTotalMinutes) {
-            return "Start time greater than end time";
-        }
-    }
-    return null;
-};
