@@ -136,9 +136,12 @@ export class GynacPayloadBuilder {
 
     get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] {
         return this.store.activeDiagnoses.map(row => {
-            const existingFollowupId = this.store.diagnosisStore.diagnosisFollowupIds.get(row.id) || null;
-            // Get visitDiagnosisId from the map (populated from active diagnosis API) or from the row itself
+            // diagnosisFollowupId is mapped from visit-details GET by visitDiagnosisId (not row.id)
             const visitDiagnosisId = this.store.diagnosisStore.activeDiagnosisVisitIds.get(row.id) || row.visitDiagnosisId || null;
+            const existingFollowupId =
+                visitDiagnosisId !== null && visitDiagnosisId !== undefined
+                    ? (this.store.diagnosisStore.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
+                    : null;
 
             return {
                 diagnosisFollowupId: existingFollowupId,

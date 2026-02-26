@@ -23,7 +23,7 @@ export class GynacDiagnosisStore {
 
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
-    diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+    diagnosisFollowupIds: Map<number, number> = new Map(); // visitDiagnosisId -> diagnosisFollowupId (from visit-details GET)
     activeDiagnosisVisitIds: Map<string, number> = new Map(); // active diagnosis row id -> visitDiagnosisId (from active diagnosis api)
 
     constructor() {
@@ -114,12 +114,18 @@ export class GynacDiagnosisStore {
     }
 
     getFollowUpPayload(patientId: string, visitId: number) {
-        return this.activeDiagnoses
-            .filter(d => d.action && d.action !== "No Action")
-            .map(d => ({
-                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
+        // Always send follow-up payload for every active diagnosis row.
+        return this.activeDiagnoses.map(d => {
+            const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
+            const diagnosisFollowupId =
+                visitDiagnosisId !== null && visitDiagnosisId !== undefined
+                    ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
+                    : null;
+
+            return {
+                diagnosisFollowupId,
                 patientId,
-                visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
+                visitDiagnosisId,
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
@@ -130,7 +136,8 @@ export class GynacDiagnosisStore {
                         : 'ACTIVE',
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
-            }));
+            };
+        });
     }
     //endregion
     //endregion
