@@ -183,6 +183,7 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Appointment Date Section ─── */}
                         <FilterSection
                             label="Appointment Date"
+                            count={(store.startDateValue || store.endDateValue) ? 1 : 0}
                             showtime={
                                 <CheckboxItem
                                     id="use-appt-time"
@@ -336,6 +337,7 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Created Date Section ─── */}
                         <FilterSection
                             label="Created Date"
+                            count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
                         >
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* From Date */}
@@ -547,7 +549,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
@@ -583,7 +585,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
