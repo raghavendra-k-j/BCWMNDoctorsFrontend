@@ -293,7 +293,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* Description */}
-                                <div className="col-span-2">
+                                <div className="col-span-2 space-y-2">
                                     <Label>{store.t("description_optional_label", { ns: patientNamespace })}</Label>
                                     <Textarea
                                         rows={3}
