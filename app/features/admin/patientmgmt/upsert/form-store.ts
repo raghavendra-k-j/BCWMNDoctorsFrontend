@@ -143,7 +143,30 @@ export class PatientFormStore {
         const now = new Date();
         const initialTimeValue: TimeValue = { hours: now.getHours(), minutes: now.getMinutes() };
         this.registrationTime = this.form.field<TimeValue | null>("registrationTime", initialTimeValue, {
-            validator: (val) => !val ? this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" }) : null
+            validator: (val) => {
+                if (!val) return this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" });
+
+                // If registration date is today, time cannot be in the future
+                const regDate = this.registrationDate.value;
+                if (regDate) {
+                    const now = new Date();
+                    const selectedDate = new Date(regDate);
+                    const isToday =
+                        selectedDate.getFullYear() === now.getFullYear() &&
+                        selectedDate.getMonth() === now.getMonth() &&
+                        selectedDate.getDate() === now.getDate();
+
+                    if (isToday) {
+                        const selectedMinutes = val.hours * 60 + val.minutes;
+                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                        if (selectedMinutes > currentMinutes) {
+                            return this.t('field_registration_time_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration time cannot be in the future" });
+                        }
+                    }
+                }
+
+                return null;
+            }
         });
 
         this.patientId = this.form.field<string>("patientId", "");
@@ -212,12 +235,15 @@ export class PatientFormStore {
         });
         this.maritalStatus = this.form.field<string | null>("maritalStatus", null);
 
-        // Address
+        // Address (all fields optional)
         this.addressLine1 = this.form.field<string>("addressLine1", "", {
-            validator: buildAddressLine1Validator({
-                label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
-            }),
-            // REMOVE: validateOn: 'blur'
+            validator: (val) => {
+                if (!val?.trim()) return null;
+                return buildAddressLine1Validator({
+                    label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
+                    required: () => false,
+                })(val);
+            },
         });
         this.addressLine2 = this.form.field<string>("addressLine2", "", {
             validator: buildAddressLine2Validator({
@@ -225,16 +251,16 @@ export class PatientFormStore {
             }),
         });
         this.city = this.form.field<string>("city", "", {
-            validator: buildCityValidator({}),
+            validator: (val) => !val?.trim() ? null : buildCityValidator({ required: () => false })(val),
         });
         this.state = this.form.field<string>("state", "", {
-            validator: buildStateValidator(),
+            validator: (val) => !val?.trim() ? null : buildStateValidator({ required: () => false })(val),
         });
         this.country = this.form.field<string>("country", "", {
-            validator: buildCountryValidator(),
+            validator: (val) => !val?.trim() ? null : buildCountryValidator({ required: () => false })(val),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator(),
+            validator: buildPincodeValidator({ required: () => false }),
         });
 
         // Husband Details
@@ -315,10 +341,10 @@ export class PatientFormStore {
             if (this.parentStore.isSelfRegistration) {
                 const errors: Record<string, string> = {};
                 if (!this.authorize.value) {
-                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
+                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
                 }
                 if (!this.agree.value) {
-                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
+                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
                 }
                 return Object.keys(errors).length ? errors : null;
             }
