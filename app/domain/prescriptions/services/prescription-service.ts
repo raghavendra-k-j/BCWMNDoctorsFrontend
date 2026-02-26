@@ -6,34 +6,25 @@ import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import {
     PrescriptionDetailsSchema,
-    PrescriptionUpsertPolicySchema,
     type PrescriptionDetails,
-    type PrescriptionDetailsSaveReq,
-    type PrescriptionUpsertPolicy,
-    type VisitCurrentMedicationsSummary,
-    VisitCurrentMedicationsSummarySchema
 } from "../models/prescription";
+import {
+    PrescriptionSummarySchema,
+    type PrescriptionSummary
+} from "../models/prescription-summary";
+import {
+    PrescriptionUpsertPolicySchema,
+    type PrescriptionDetailsSaveReq,
+    type PrescriptionUpsertPolicy
+} from "../models/prescription-upsert";
+import {
+    getPrescriptionsEndpoint,
+    getPrescriptionSummaryEndpoint,
+    updatePrescriptionsEndpoint
+} from "./endpoints";
 
-// Endpoints
-export const createPrescriptionsEndpoint = `dev/api/patient/medicalhistorydata/currentmedication`;
-export const updatePrescriptionsEndpoint = ({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: string; }) => `dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-export const getPrescriptionsEndpoint = ({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: string; }) => `dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-
-// Create prescriptions and return saved list from server
-export async function createPrescriptions({ prescriptions }: { prescriptions: PrescriptionDetailsSaveReq[]; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
-    try {
-        const response = await api.client.post(createPrescriptionsEndpoint, prescriptions);
-        return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
-    }
-    catch (e) {
-        logger.error("Create Prescriptions", e);
-        const apiError = parseApiError(e);
-        return ResEither.error(apiError);
-    }
-}
-
-// Update existing current medication
-export async function updatePrescriptions({
+// Upsert prescriptions
+export async function upsertPrescriptions({
     patientId,
     visitId,
     visitType,
@@ -45,28 +36,29 @@ export async function updatePrescriptions({
     prescriptions: PrescriptionDetailsSaveReq[];
 }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
-        const response = await api.client.post(updatePrescriptionsEndpoint({ patientId, visitId, visitType: visitType.medicalHistoryInternalValue }), prescriptions);
+        const endpoint = updatePrescriptionsEndpoint({
+            patientId: patientId,
+            visitId: visitId,
+            visitType: visitType.value
+        });
+        const response = await api.client.post(endpoint, prescriptions);
         return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
     }
     catch (e) {
-        logger.error("Update Prescriptions", e);
+        logger.error("Upsert Prescriptions", e);
         const apiError = parseApiError(e);
         return ResEither.error(apiError);
     }
 }
 
-// Get current medications
-export async function getPrescriptions({
-    patientId,
-    visitId,
-    visitType
-}: {
-    patientId: string;
-    visitId: string;
-    visitType: VisitInternalCategory;
-}): Promise<ResEither<AppError, PrescriptionDetails[]>> {
+// Get prescriptions by patient/visit
+export async function getPrescriptions({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: VisitInternalCategory; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
-        const response = await api.client.get(getPrescriptionsEndpoint({ patientId, visitId, visitType: visitType.medicalHistoryInternalValue }));
+        const response = await api.client.get(getPrescriptionsEndpoint({
+            patientId: patientId,
+            visitId: visitId,
+            visitType: visitType.value
+        }));
         return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
     }
     catch (e) {
@@ -76,7 +68,21 @@ export async function getPrescriptions({
     }
 }
 
+// Get prescription summary by patient
+export async function getPrescriptionSummaryByPatient({ patientId }: { patientId: string; }): Promise<ResEither<AppError, PrescriptionSummary[]>> {
+    try {
+        const response = await api.client.get(getPrescriptionSummaryEndpoint({ patientId }));
+        const results = response.data.map((item: unknown) => PrescriptionSummarySchema.parse(item));
+        return ResEither.data(results);
+    }
+    catch (e) {
+        logger.error("Get Prescription Summary by Patient", e);
+        const apiError = parseApiError(e);
+        return ResEither.error(apiError);
+    }
+}
 
+// Get upsert policy
 export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
     return PrescriptionUpsertPolicySchema.parse({
         medicineNameMinLength: 2,
@@ -88,33 +94,3 @@ export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
         instructionsMaxLength: 500,
     });
 }
-
-//#region Visit Summary
-export const visitCurrentMedicationsSummaryEndpoint = (
-    patientId: string,
-    visitType: string
-) => `dev/api/patient/medicalhistorydata/${patientId}/${visitType}/current-medications-summary`;
-
-export async function getVisitCurrentMedicationsSummary({
-    patientId,
-    visitType
-}: {
-    patientId: string;
-    visitType: VisitInternalCategory;
-}): Promise<ResEither<AppError, VisitCurrentMedicationsSummary[]>> {
-    try {
-        const response = await api.client.get(
-            visitCurrentMedicationsSummaryEndpoint(patientId, visitType.medicalHistoryInternalValue)
-        );
-        const results = response.data.map((item: unknown) =>
-            VisitCurrentMedicationsSummarySchema.parse(item)
-        );
-        return ResEither.data(results);
-    }
-    catch (e) {
-        logger.error("Get Visit Current Medications Summary", e);
-        const apiError = parseApiError(e);
-        return ResEither.error(apiError);
-    }
-}
-//#endregion
