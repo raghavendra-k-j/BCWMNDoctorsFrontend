@@ -122,13 +122,12 @@ export const APPT_PAYMENT_STATUS_REFUNDED_UI: ApptPaymentStatusUIConfig = {
     value: ApptPaymentDerivedUserStatus.REFUNDED,
 };
 
-export const apptPaymentStatusUIConfigs: Record<ApptDerivedPaymentStatus, ApptPaymentStatusUIConfig> = {
-    [ApptDerivedPaymentStatus.NO_CHARGE]: APPT_PAYMENT_STATUS_NO_CHARGE_UI,
-    [ApptDerivedPaymentStatus.PENDING]: APPT_PAYMENT_STATUS_PENDING_UI,
-    [ApptDerivedPaymentStatus.PAID]: APPT_PAYMENT_STATUS_PAID_UI,
-    [ApptDerivedPaymentStatus.CANCELLED]: APPT_PAYMENT_STATUS_CANCELLED_UI,
-    [ApptDerivedPaymentStatus.REFUNDED]: APPT_PAYMENT_STATUS_REFUNDED_UI,
-    [ApptDerivedPaymentStatus.RESERVATION_EXPIRED]: APPT_PAYMENT_STATUS_CANCELLED_UI,
+export const apptPaymentStatusUIConfigs: Record<ApptPaymentDerivedUserStatus, ApptPaymentStatusUIConfig> = {
+    [ApptPaymentDerivedUserStatus.NO_CHARGE]: APPT_PAYMENT_STATUS_NO_CHARGE_UI,
+    [ApptPaymentDerivedUserStatus.PENDING]: APPT_PAYMENT_STATUS_PENDING_UI,
+    [ApptPaymentDerivedUserStatus.PAID]: APPT_PAYMENT_STATUS_PAID_UI,
+    [ApptPaymentDerivedUserStatus.CANCELLED]: APPT_PAYMENT_STATUS_CANCELLED_UI,
+    [ApptPaymentDerivedUserStatus.REFUNDED]: APPT_PAYMENT_STATUS_REFUNDED_UI,
 };
 
 // #region Report upload status

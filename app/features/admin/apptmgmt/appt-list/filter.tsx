@@ -5,7 +5,7 @@ import { useApptListStore } from "./store";
 import { DateInput } from "@/ui/components/date-input/date-input";
 import { Label } from "@/ui/components/label";
 import React from "react";
-import { ApptDerivedPaymentStatus, ApptDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
+import { ApptDerivedPaymentStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import {
     apptStatusUIConfigs,
@@ -49,6 +49,11 @@ export function ApptAdvancedFilterDrawer() {
                 clinicalCategoryFilters: [...store.clinicalCategoryFilters],
                 apptTypeFilters: [...store.apptTypeFilters],
                 medicalRecordsStatuses: [...store.medicalRecordsStatuses],
+                apptDateError: store.apptDateError,
+                apptTimeError: store.apptTimeError,
+                createdDateError: store.createdDateError,
+                doctorFilterError: store.doctorFilterError,
+                patientFilterError: store.patientFilterError,
             });
         } else {
             setSnapshot(null);
@@ -134,7 +139,7 @@ export function ApptAdvancedFilterDrawer() {
                         >
                             <div className="flex flex-wrap gap-2">
                                 {(
-                                    Object.values(ApptDerivedPaymentStatus) as ApptDerivedPaymentStatus[]
+                                    Object.values(ApptPaymentDerivedUserStatus) as ApptPaymentDerivedUserStatus[]
                                 ).map((status) => {
                                     const config = apptPaymentStatusUIConfigs[status];
                                     const isSelected = store.apptDerivedPaymentStatuses.includes(status);
@@ -332,6 +337,9 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     </div>
                                 </div>
+                            )}
+                            {store.useApptTime && store.apptTimeError && (
+                                <p className="text-[11px] text-destructive">{store.apptTimeError}</p>
                             )}
                         </FilterSection>
 
