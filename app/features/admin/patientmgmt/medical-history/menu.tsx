@@ -12,7 +12,7 @@ import { MedicalHistoryTab } from "./models";
 
 export const TABS: NavTabItemConfig<MedicalHistoryTab>[] = [
     {
-        id: MedicalHistoryTab.PAST_HISTORY,
+        id: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
         label: "Past Medical History",
         icon: History,
         iconFg: "text-red-600",

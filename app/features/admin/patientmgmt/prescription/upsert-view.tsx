@@ -31,7 +31,10 @@ interface PrescriptionUpsertModelProps {
     onSave: (data: PrescriptionEditable, isEdit: boolean) => void;
 }
 
-//#region Main Component
+/**
+ * Entry point dialog for capturing or modifying patient medication instructions.
+ * Wraps local mutable state context over the presentation form markup.
+ */
 export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave }: PrescriptionUpsertModelProps) {
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace,])
     const store = useMemo(() => new PrescriptionUpsertStore({
@@ -66,7 +69,10 @@ export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave 
 }
 //#endregion
 
-//#region Header
+/**
+ * Renders the top title bar alongside the intelligent voice transcription control.
+ * Modulates the header text string based on active creation vs. edit workflow.
+ */
 function Header({ onClose }: { onClose: () => void }) {
     const store = usePrescriptionUpsertStore();
     return (
@@ -86,7 +92,10 @@ function Header({ onClose }: { onClose: () => void }) {
 }
 //#endregion
 
-//#region Body
+/**
+ * Lays out the interactive input grid binding directly to the MobX store fields.
+ * Distributes vertical spacing and input boundaries for complex dosage data entry.
+ */
 function FormContent() {
     const store = usePrescriptionUpsertStore();
     return (
@@ -179,7 +188,10 @@ function FormContent() {
 }
 //#endregion
 
-//#region Footer
+/**
+ * Anchors the primary terminal actions for the prescription drafting lifecycle.
+ * Manages the transition out of the modal through either saving or cancellation.
+ */
 function Footer() {
     const store = usePrescriptionUpsertStore();
     return (

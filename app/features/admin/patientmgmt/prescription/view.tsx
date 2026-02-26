@@ -13,7 +13,10 @@ import { PrescriptionDataContext, PrescriptionDataStore, usePrescriptionDataStor
 import { PrescriptionUpsertModel } from "./upsert-view";
 import { fmtPrescriptionDuration } from "./utils";
 
-//#region Main Component
+/**
+ * Coordinates the full prescription data grid and its isolated editing sub-views.
+ * Mounts the central store context required by descendant read and modification operations.
+ */
 export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionDataStore, emptyMessage?: string }) {
     useEffect(() => {
         if (!store.loadState.isLoaded) {
@@ -44,7 +47,10 @@ export function PrescriptionView({ store, emptyMessage }: { store: PrescriptionD
 }
 //#endregion
 
-//#region Content
+/**
+ * Constructs the declarative column schema and data rendering logic for the primary table.
+ * Translates localized string keys and raw duration metrics into patient-facing UI readouts.
+ */
 function PrescriptionContent({ emptyMessage }: { emptyMessage?: string }) {
     const store = usePrescriptionDataStore();
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);

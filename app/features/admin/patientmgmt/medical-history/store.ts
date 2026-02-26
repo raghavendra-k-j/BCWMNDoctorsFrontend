@@ -9,6 +9,7 @@ import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/p
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
+import { MedicalHistoryTab } from "./models";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
 
 //#region Context and Hooks
@@ -22,37 +23,12 @@ export const useMedicalHistoryDataStore = () => {
 }
 //#endregion
 
-//#region Types
-export type AllMedicalHistoryData = {
-    pastHistory: PatientMedHistoryUpsertReq;
-    surgicalHistory: PatientMedHistoryUpsertReq;
-    familyHistory: PatientMedHistoryUpsertReq;
-    personalHistory: PatientMedHistoryUpsertReq;
-    drugAllergies: PatientMedHistoryUpsertReq;
-    currentMedications: PrescriptionDetailsSaveReq[];
-}
-
-export type AllMedicalHistoryDataProvider = {
-    pastHistoryProvider: MedicalHistoryDataProvider;
-    surgicalHistoryProvider: MedicalHistoryDataProvider;
-    familyHistoryProvider: MedicalHistoryDataProvider;
-    personalHistoryProvider: MedicalHistoryDataProvider;
-    drugAllergiesProvider: MedicalHistoryDataProvider;
-    currentMedicationsProvider: PrescriptionDataProvider;
-}
-
-export type MasterDataLoader = () => Promise<ResEither<AppError, MedHistoryMasterListItem[]>>;
-export type PatientDataLoader = () => Promise<ResEither<AppError, PatientMedHistoryRes>>;
-export type VisitCategoryMedHistorySummaryLoader = () => Promise<ResEither<AppError, VisitCategoryMedHistorySummary[]>>;
-export interface MedicalHistoryDataProvider {
-    readonly loadMasterData: MasterDataLoader;
-    readonly loadPatientData: PatientDataLoader;
-    readonly loadVisitCategoryMedHistorySummary?: VisitCategoryMedHistorySummaryLoader | null;
-}
-//#endregion
-
 //#region Store
 export class MedicalHistoryDataStore {
+
+    visitCategory: VisitInternalCategory;
+    isMounted: boolean = false;
+    private _activeTab: MedicalHistoryTab = MedicalHistoryTab.PAST_MEDICAL_HISTORY;
 
     pastMedicalHistoryStore: SharedMedicalHistoryStore;
     surgicalHistoryStore: SharedMedicalHistoryStore;
@@ -61,8 +37,7 @@ export class MedicalHistoryDataStore {
     drugAllergiesStore: SharedMedicalHistoryStore;
     prescriptionStore: PrescriptionDataStore;
 
-    visitCategory: VisitInternalCategory;
-    isMounted: boolean = false;
+    
 
     constructor({ visitCategory }: { visitCategory: VisitInternalCategory }) {
         this.visitCategory = visitCategory;
@@ -82,8 +57,9 @@ export class MedicalHistoryDataStore {
             category: MedicalHistoryCategory.DRUG_ALLERGIES,
         });
         this.prescriptionStore = new PrescriptionDataStore();
-        makeObservable(this, {
+        makeObservable<MedicalHistoryDataStore, "_activeTab">(this, {
             isMounted: observable,
+            _activeTab: observable.ref,
         });
     }
 
@@ -96,6 +72,17 @@ export class MedicalHistoryDataStore {
     unmount() {
         runInAction(() => {
             this.isMounted = false;
+        });
+    }
+
+    get activeTab() {
+        return this._activeTab;
+    }
+
+
+    setActiveTab(tab: MedicalHistoryTab) {
+        runInAction(() => {
+            this._activeTab = tab;
         });
     }
 

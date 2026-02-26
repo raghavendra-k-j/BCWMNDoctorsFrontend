@@ -1,21 +1,20 @@
 import { useState } from "react";
 import { CurrentMedicationsView } from "./current-medications";
+import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
 import { MedicalHistoryTab } from "./models";
-import { OverviewTab } from "./overview/view";
 import type { SharedMedicalHistoryStore } from "./shared-tab/store";
 import { SharedMedicalHistoryView } from "./shared-tab/view";
 import { VisitScopedView } from "./shared-tab/visit-scoped/view";
 import type { MedicalHistoryDataStore } from "./store";
 import { isVisitScopedTab } from "./utils";
-import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 
-export function MedicalHistoryView({
-    dataStore,
-}: {
+export type MedHistoryViewProps = {
     dataStore: MedicalHistoryDataStore;
-}) {
-    const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_HISTORY);
+}
+
+export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
+    const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
     return (
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar
@@ -45,9 +44,7 @@ function MedicalHistoryTabContent({
     };
 
     switch (activeTab) {
-        case MedicalHistoryTab.OVERVIEW:
-            return (<OverviewTab />);
-        case MedicalHistoryTab.PAST_HISTORY:
+        case MedicalHistoryTab.PAST_MEDICAL_HISTORY:
             return renderSharedHistoryView(dataStore.pastMedicalHistoryStore);
         case MedicalHistoryTab.SURGICAL_HISTORY:
             return renderSharedHistoryView(dataStore.surgicalHistoryStore);

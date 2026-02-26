@@ -1,16 +1,19 @@
 import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { z } from "zod";
 
-//#region Formatters
+/**
+ * Combines numerical duration with its temporal unit for presentation formatting.
+ * Handles null values gracefully to support partial prescription data.
+ */
 export function fmtPrescriptionDuration(duration: string | null, durationUnit: string | null): string {
     if (!duration || !durationUnit) {
         return "";
     }
     return `${duration} ${durationUnit}`;
 }
-//#endregion
 
-//#region Transcription
+// Transcription
+// Code Review: COMPLETED
 const TIMING_VALUES = getMedicineIntakeTimingOptions().map((o) => o.value) as [string, ...string[]];
 const UNIT_VALUES = getMedicineDurationUnitOptions().map((o) => o.value) as [string, ...string[]];
 export const PrescriptionTranscriptionSchema = z.object({
@@ -27,6 +30,10 @@ export const PrescriptionTranscriptionSchema = z.object({
 
 export type PrescriptionTranscribedData = z.infer<typeof PrescriptionTranscriptionSchema>;
 
+/**
+ * Constructs a rigid prompt template for the AI extraction service.
+ * Enforces JSON output schema boundaries to ensure reliable deserialization.
+ */
 export function buildPrescriptionPrompt(): string {
     return `
 Extracts prescription into this exact JSON structure:
@@ -45,4 +52,3 @@ Note:
 - If any value is not specified or unclear leave it as null
 `;
 }
-//#endregion

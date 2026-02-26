@@ -2,12 +2,10 @@ import { action, makeObservable, observable } from "mobx";
 export type { MedicineDurationUnitOptions } from "@/domain/prescriptions/models/medicine-duration-unit";
 export type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 
-//#region PrescriptionEditable
-/*
-* Data Model to hold the editable prescription data
-* Used for temporarily holding the data before save and editing
-* Code Review: COMPLETED
-*/
+/**
+ * Isolates local mutations of prescription data during interactive editing sessions.
+ * Decouples draft state from the central persistence flow until validation succeeds.
+ */
 export class PrescriptionEditable {
     prescriptionId: string | null = null;
     medicineName: string = "";
@@ -40,9 +38,11 @@ export class PrescriptionEditable {
         });
     }
 
+
     setMedicineName(value: string) {
         this.medicineName = value;
     }
+
 
     setDose(value: string) {
         this.dose = value;
@@ -64,6 +64,7 @@ export class PrescriptionEditable {
         this.intakeTime = value;
     }
 
+    
     setInstructions(value: string) {
         this.instructions = value;
     }
@@ -78,4 +79,3 @@ export class PrescriptionEditable {
         this.instructions = "";
     }
 }
-//#endregion

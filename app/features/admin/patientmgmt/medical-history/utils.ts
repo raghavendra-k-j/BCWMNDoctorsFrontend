@@ -33,7 +33,7 @@ export function buildDataProviders({
                 visitCategory: visitCategory,
             }),
             visitId: getResolvedVisitIdForDataLoading({
-                tab: MedicalHistoryTab.PAST_HISTORY,
+                tab: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
                 visitCategory: visitCategory,
                 visitId: visitId,
             }),

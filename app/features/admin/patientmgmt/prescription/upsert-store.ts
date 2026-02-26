@@ -19,6 +19,11 @@ import { PrescriptionTranscriptionSchema } from "./utils";
 //#region Context and Hooks
 //Code Review: COMPLETED
 export const PrescriptionUpsertContext = createContext<PrescriptionUpsertStore | null>(null);
+
+/**
+ * Accesses the localized store driving the prescription data entry dialog.
+ * Requires consumption strictly within the corresponding provider hierarchy.
+ */
 export function usePrescriptionUpsertStore() {
     const context = useContext(PrescriptionUpsertContext);
     if (!context) {
@@ -29,7 +34,10 @@ export function usePrescriptionUpsertStore() {
 //#endregion
 
 //#region Store
-//Code Review: COMPLETED
+/**
+ * Encapsulates the volatile form state required during prescription creation or editing.
+ * Orchestrates validation rules, transcription parsing, and save delegation.
+ */
 export class PrescriptionUpsertStore {
 
     readonly t: TFunction;
@@ -52,6 +60,10 @@ export class PrescriptionUpsertStore {
     // Observable properties
     mode: "create" | "edit" = "create";
 
+    /**
+     * Bootstraps the form controller with provided context and UI dependencies.
+     * Establishes reactive field bounds and internal policy constraints upfront.
+     */
     constructor({
         existingPrescription,
         t,
@@ -74,6 +86,10 @@ export class PrescriptionUpsertStore {
         });
     }
 
+    /**
+     * Constructs the granular validation schema per individual interactive field.
+     * Enforces domain policy limits to preempt erroneous persistence attempts.
+     */
     private initFields(): void {
         this.medicineName = this.form.field<string>("medicineName", "", {
             validator: composeRules<string>([
@@ -107,6 +123,10 @@ export class PrescriptionUpsertStore {
         this.form.captureInitialState();
     }
 
+    /**
+     * Resolves the operational mode upon component mounting based on injected data.
+     * Branches UI flow into either blank creation or pre-populated editing.
+     */
     async mount() {
         const editing = this.existingPrescription !== null;
         if (editing) {
@@ -118,6 +138,10 @@ export class PrescriptionUpsertStore {
         }
     }
 
+    /**
+     * Hydrates the form controllers with data sourced from an existing record.
+     * Maps underlying data structures back into required interactive select options.
+     */
     populateForm(prescription: PrescriptionEditable): void {
         this.medicineName.set(prescription.medicineName);
         this.dose.set(prescription.dose);
@@ -130,6 +154,10 @@ export class PrescriptionUpsertStore {
         this.instructions.set(prescription.instructions);
     }
 
+    /**
+     * Flushes all active user inputs to return the form to a pristine state.
+     * Prepares the component for a fresh sequential data entry flow.
+     */
     resetForm(): void {
         this.medicineName.reset("");
         this.dose.reset("");
@@ -142,6 +170,10 @@ export class PrescriptionUpsertStore {
 
 
 
+    /**
+     * Packages the validated form contents into a persistable domain instance.
+     * Emits the finalized payload via the configured callback for global handling.
+     */
     async savePrescription(): Promise<void> {
         if (!this.form.validateForm()) return;
         try {
@@ -177,6 +209,10 @@ export class PrescriptionUpsertStore {
         }
     }
 
+    /**
+     * Extracts structured JSON from voice logic and routes to valid form fields.
+     * Discards malformed audio transcription structures gracefully with user alerts.
+     */
     applyPrescriptionTranscription(transcriptionResult: TranscribeResult) {
         try {
             const data = PrescriptionTranscriptionSchema.parse(transcriptionResult.data);
