@@ -191,8 +191,8 @@ export function ApptAdvancedFilterDrawer() {
                             <div className={cn(store.useApptTime ? "space-y-4" : "grid grid-cols-1 sm:grid-cols-2 gap-3")}>
                                 {/* Start Range */}
                                 <div className="space-y-1.5 font-sans">
-                                    <Label className="text-sm font-medium text-secondary">
-                                        {store.useApptTime ? "Start" : "From Date"}
+                                    <Label className="text-xs font-medium text-secondary">
+                                        Start Range
                                     </Label>
                                     <div className="flex gap-2">
                                         <DateInput
@@ -263,7 +263,7 @@ export function ApptAdvancedFilterDrawer() {
                                         )}
                                     </div>
                                     {store.apptDateError && (
-                                        <p className="text-sm text-destructive mt-1">{store.apptDateError}</p>
+                                        <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
                                     )}
                                 </div>
 
@@ -271,8 +271,8 @@ export function ApptAdvancedFilterDrawer() {
 
                                 {/* End Range */}
                                 <div className="space-y-1.5 font-sans">
-                                    <Label className="text-sm font-medium text-secondary">
-                                        {store.useApptTime ? "End" : "To Date"}
+                                    <Label className="text-xs font-medium text-secondary">
+                                        End Range
                                     </Label>
                                     <div className="flex gap-2">
                                         <DateInput
@@ -343,7 +343,7 @@ export function ApptAdvancedFilterDrawer() {
                                 {/* From Date */}
                                 <div className="space-y-1.5">
                                     <Label className="text-xs text-secondary">
-                                        From Date
+                                        Start Range
                                     </Label>
                                     <DateInput
                                         className="w-full"
@@ -394,14 +394,14 @@ export function ApptAdvancedFilterDrawer() {
                                         placeholder="Pick start date"
                                     />
                                     {store.createdDateError && (
-                                        <p className="text-sm text-destructive mt-1">{store.createdDateError}</p>
+                                        <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
                                     )}
                                 </div>
 
                                 {/* To Date */}
                                 <div className="space-y-1.5">
                                     <Label className="text-xs text-secondary">
-                                        To Date
+                                        End Range
                                     </Label>
                                     <DateInput
                                         className="w-full"
@@ -440,9 +440,7 @@ export function ApptAdvancedFilterDrawer() {
                                         }}
                                         placeholder="Pick end date"
                                     />
-                                    {store.createdDateError && (
-                                        <p className="text-sm text-destructive mt-1">{store.createdDateError}</p>
-                                    )}
+                                    
                                 </div>
                             </div>
                         </FilterSection>
@@ -481,7 +479,7 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                             />
                             {store.doctorFilterError && (
-                                <p className="text-[11px] text-destructive mt-1">{store.doctorFilterError}</p>
+                                <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
                             )}
                         </FilterSection>
 
