@@ -31,7 +31,7 @@ export const PatientMenuList = observer(() => {
             <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
             <NavLinkItem to="/patient/new-appointment" label="New Appointment" icon={CalendarPlus} />
             <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
-            <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
+            <NavLinkItem to="/patient/lab-records" label="Medical Records History" icon={FlaskConical} />
             <NavLinkItem to="/patient/gynaecology-records" label="Gynaecology Records" icon={FileText} />
 
             {/* ANC/PNC visits group */}
