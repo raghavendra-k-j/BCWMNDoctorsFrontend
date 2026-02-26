@@ -325,7 +325,7 @@ export class GynacDataLoader {
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             action: mappedAction,
-                            newStatus: initialOrigin || "CLINICAL",
+                            newStatus: initialOrigin || undefined,
                             newPlan: d.treatment || undefined,
                             newNotes: d.notes || undefined
                         };
@@ -440,7 +440,7 @@ export class GynacDataLoader {
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: initialOrigin || diagnosisStatus || "",
+                            newStatus: undefined,
                             visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
                             action: undefined
                         };
@@ -467,7 +467,7 @@ export class GynacDataLoader {
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: diagnosisInitialStatus || "",
+                            newStatus: undefined,
                             visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
                             action: undefined
                         };
