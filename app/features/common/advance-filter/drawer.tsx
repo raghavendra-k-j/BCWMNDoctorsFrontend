@@ -45,7 +45,7 @@ export function FilterDrawer({
                 className="md:!w-[420px] md:!max-w-[420px] !h-full flex flex-col"
             >
                 {/* Header */}
-                <DrawerHeader className="bg-primary text-white !flex-row !items-center justify-between shrink-0 shadow-lg">
+                <DrawerHeader className="bg-primary h-[50px] text-white !flex-row !items-center justify-between shrink-0 shadow-lg">
                     <DrawerTitle className="text-white font-bold text-base leading-none">
                         {title}
                     </DrawerTitle>

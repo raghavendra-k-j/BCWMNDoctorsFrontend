@@ -20,7 +20,9 @@ export function FilterSection({
                             {label}
                         </span>
                         )}
+                        <span className="text-xs text-secondary ">
                         {showtime}
+                        </span>
                     </div>
 
                     {typeof count === "number" && count > 0 && (

@@ -81,7 +81,7 @@ export function ApptAdvancedFilterDrawer() {
                     }}
                     applyLabel="Apply Filters"
                 >
-                    <div className="space-y-6 pb-20">
+                    
 
                         {/* ─── Appointment Status ─── */}
                         <FilterSection
@@ -599,9 +599,6 @@ export function ApptAdvancedFilterDrawer() {
                                 })}
                             </div>
                         </FilterSection>
-
-
-                    </div>
                 </FilterDrawer>
             )}
         </Observer>
