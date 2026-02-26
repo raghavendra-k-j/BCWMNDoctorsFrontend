@@ -1,7 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
-import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions } from '@/domain/appt/models/appt-derived-statuses';
+import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions, ApptPaymentDerivedUserStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { MedicalRecordsStatus, medicalRecordsStatusFilterOptions } from '@/domain/appt/models/medical-records-status';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
@@ -61,8 +61,8 @@ export interface ApptListTableProps {
     onCreatedDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
 
     // Payment status filter props
-    paymentStatusFilter?: ApptDerivedPaymentStatus[];
-    onPaymentStatusFilterChange: (statuses: ApptDerivedPaymentStatus[] | null) => void;
+    paymentStatusFilter?: ApptPaymentDerivedUserStatus[];
+    onPaymentStatusFilterChange: (statuses: ApptPaymentDerivedUserStatus[] | null) => void;
 
     // Medical records status filter props
     medicalRecordsStatusFilter?: MedicalRecordsStatus[];
@@ -211,7 +211,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'derivedPaymentStatus',
                 headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <MultiSelectFilter<ApptDerivedPaymentStatus>
+                    <MultiSelectFilter<ApptPaymentDerivedUserStatus>
                         heading="Payment Status"
                         options={apptPaymentStatusFilterOptions}
                         value={paymentStatusFilter}

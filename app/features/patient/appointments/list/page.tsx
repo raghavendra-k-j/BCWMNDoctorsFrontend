@@ -1,12 +1,12 @@
 import { useSessionStore } from "@/features/session/context";
 import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
-import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DateRangeSortValue } from "@/features/shared/components/datatable";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { PatientPageAppBar, PatientAppBarLeading, PatientAppBarTitle } from "@/features/shared/components/patient-containers/page-appbar";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
-import { Calendar } from "lucide-react";
+import { Calendar, SlidersHorizontal } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,18 @@ import { useNavigate } from "react-router";
 
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
+import { Button } from "@/ui/components/button";
+import { Badge } from "@/ui/components/badge";
+import { ApptAdvancedFilterDrawer } from "./filters";
+import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
+import { loadDoctors } from "@/features/common/appointment-filter/store";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { SearchInput } from "@/ui/components/search-input/search-input";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { toast } from "sonner";
+import { runInAction } from "mobx";
 
 export default function PatientApptListPage() {
     const navigate = useNavigate();
@@ -91,6 +103,7 @@ export default function PatientApptListPage() {
                         }}
                     </Observer>
                 </DataTableContainer>
+                <ApptAdvancedFilterDrawer />
             </PatientPageContainer>
         </ApptListContext.Provider>
     );
@@ -98,19 +111,132 @@ export default function PatientApptListPage() {
 
 function ApptPageHeader() {
     const { t } = useTranslation([patientNamespace, apptMgmtNamespace]);
+    const store = useApptListStore();
 
     return (
         <PatientPageAppBar
             leading={
                 <PatientAppBarLeading>
-                    <Calendar className="size-4"/>
-                    <PatientAppBarTitle>{t('appointments.title', { ns: apptMgmtNamespace, defaultValue: 'Appointments' })}</PatientAppBarTitle>
+                    <Calendar className="size-4" />
+                    <PatientAppBarTitle>
+                        {t('appointments.title', {
+                            ns: apptMgmtNamespace,
+                            defaultValue: 'Appointments'
+                        })}
+                    </PatientAppBarTitle>
                 </PatientAppBarLeading>
             }
-        />
+            className="gap-4"
+        >
+            {/* Hidden on mobile, visible from md and above */}
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
+                <Observer>
+                    {() => (
+                        <>
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) =>
+                                    store.changeSelectedDateFilter(type)
+                                }
+                            />
+
+                            <div className="h-8 w-px bg-default" />
+
+                            <div className="relative min-w-[200px]">
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) =>
+                                        loadDoctors(
+                                            store.doctorPageNumber,
+                                            store.doctorPageSize,
+                                            query
+                                        ).then((res) => {
+                                            store.setDoctorTotalItems(res.totalElements);
+                                            return res.content;
+                                        })
+                                    }
+                                    selectedIds={store.doctorIdFilters}
+                                    onSelectionChange={(ids) => {
+                                        runInAction(() => {
+                                            store.doctorFilterError =
+                                                validatePersonSelectorLength(
+                                                    ids,
+                                                    PERSON_SELECTOR_MAX_LENGTH
+                                                );
+                                        });
+
+                                        if (store.doctorFilterError) {
+                                            toast.error(store.doctorFilterError);
+                                        } else {
+                                            store.changeDoctorFilter(ids);
+                                        }
+                                    }}
+                                    getKey={(d) => d.staffId}
+                                    getLabel={(d) =>
+                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                    }
+                                    displayMode={
+                                        store.doctorIdFilters.length > 0
+                                            ? "count"
+                                            : "list"
+                                    }
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) =>
+                                            store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) =>
+                                            store.changeDoctorPageSize(size),
+                                    }}
+                                />
+
+                                {store.doctorFilterError && (
+                                    <div className="absolute top-full left-0 mt-1">
+                                        <p className="text-[11px] text-destructive whitespace-nowrap bg-white px-2 py-0.5 rounded shadow-sm border border-destructive/20">
+                                            {store.doctorFilterError}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    )}
+                </Observer>
+            </div>
+
+            {/* Actions section (visible on all screen sizes) */}
+            <div className="flex items-center gap-2">
+                <Observer>
+                    {() => (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2 h-9"
+                            onClick={() =>
+                                store.setAdvancedFilterDrawerOpen(true)
+                            }
+                        >
+                            <SlidersHorizontal className="size-4" />
+                            <span className="hidden sm:inline">
+                                Advance Filter
+                            </span>
+
+                            {store.filterCount > 0 && (
+                                <Badge
+                                    variant="secondary"
+                                    className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                                >
+                                    {store.filterCount}
+                                </Badge>
+                            )}
+                        </Button>
+                    )}
+                </Observer>
+            </div>
+        </PatientPageAppBar>
     );
 }
-
 function ApptFiltersBar() {
     const store = useApptListStore();
 
@@ -169,7 +295,7 @@ function ApptFiltersBar() {
     return (
         <Observer>
             {() => {
-                const tabs: StatusTabOption<ApptPatientListTabStatus>[] = [
+                const tabs: FilterTabOption<ApptPatientListTabStatus>[] = [
                     { label: "All", value: ApptPatientListTabStatus.ALL },
                     { label: "Pending Payment", value: ApptPatientListTabStatus.PENDING_PAYMENT },
                     { label: "Confirmed", value: ApptPatientListTabStatus.CONFIRMED },
@@ -186,12 +312,22 @@ function ApptFiltersBar() {
                 });
 
                 return (
-                    <div className="overflow-x-auto snap-x scrollbar-hide">
-                        <div className="flex items-center gap-3 px-3 py-2 border-b border-default min-w-max sm:min-w-0">
-                            <ApptStatusTabs
-                                tabs={tabs}
-                                activeTab={store.activeTabStatus}
-                                onTabChange={(status) => store.changeActiveTabStatus(status)}
+                    <div className="flex items-center border-b border-default pr-3">
+                        <div className="overflow-x-auto snap-x scrollbar-hide flex-1">
+                            <div className="flex items-center gap-3 px-3 py-2 min-w-max sm:min-w-0">
+                                <FilterTabs
+                                    tabs={tabs}
+                                    activeTab={store.activeTabStatus}
+                                    onTabChange={(status) => store.changeActiveTabStatus(status)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                            <SearchInput
+                                placeholder="Search By Appointment Id..."
+                                value={store.searchQuery}
+                                onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
                         </div>
                     </div>
