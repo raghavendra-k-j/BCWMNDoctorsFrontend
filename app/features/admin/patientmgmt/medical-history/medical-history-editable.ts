@@ -11,6 +11,7 @@ export class MedicalHistoryEditable {
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
     readonly masterOptions: MedHistoryMasterOptionItem[];
+    readonly selectOptionLabel: string | null;
     readonly displayDefault: boolean;
     readonly displayOrder: number;
     readonly createdAt: Date | null;
@@ -21,6 +22,7 @@ export class MedicalHistoryEditable {
     isRisk: Bool3;
     notes: string;
     planOfManagement: string;
+    isManuallyAdded: boolean;
 
     constructor({
         patientMedicalHistoryId,
@@ -28,6 +30,7 @@ export class MedicalHistoryEditable {
         name,
         inputType,
         masterOptions,
+        selectOptionLabel,
         displayDefault,
         displayOrder,
         createdAt,
@@ -43,6 +46,7 @@ export class MedicalHistoryEditable {
         name: string;
         inputType: MedicalHistoryInputType;
         masterOptions: MedHistoryMasterOptionItem[];
+        selectOptionLabel: string | null;
         displayDefault: boolean;
         displayOrder: number;
         createdAt: Date | null;
@@ -58,6 +62,7 @@ export class MedicalHistoryEditable {
         this.name = name;
         this.inputType = inputType;
         this.masterOptions = masterOptions;
+        this.selectOptionLabel = selectOptionLabel;
         this.displayDefault = displayDefault;
         this.displayOrder = displayOrder;
         this.createdAt = createdAt;
@@ -67,6 +72,7 @@ export class MedicalHistoryEditable {
         this.isRisk = Bool3.fromBoolean(isRisk);
         this.notes = notes;
         this.planOfManagement = planOfManagement;
+        this.isManuallyAdded = false;
         makeObservable(this, {
             selectedOptionIds: observable.shallow,
             textValue: observable.ref,
@@ -74,6 +80,7 @@ export class MedicalHistoryEditable {
             isRisk: observable.ref,
             notes: observable.ref,
             planOfManagement: observable.ref,
+            isManuallyAdded: observable.ref,
             isSelected: computed,
         });
     }
@@ -90,6 +97,12 @@ export class MedicalHistoryEditable {
 
     toggleRisk() {
         this.isRisk = this.isRisk.toggle();
+    }
+
+    markAsManuallyAdded() {
+        runInAction(() => {
+            this.isManuallyAdded = true;
+        });
     }
 
     static fromMasterAndPatient(master: MedHistoryMasterListItem, patient: PatientMedHistoryItem | null, category: MedicalHistoryCategory) {
@@ -112,6 +125,7 @@ export class MedicalHistoryEditable {
             name: master.name,
             inputType: master.inputType,
             masterOptions: master.options,
+            selectOptionLabel: master.selectOptionLabel,
             displayDefault: master.displayDefault,
             displayOrder: master.displayOrder,
             createdAt: patient?.createdAt ?? null,
@@ -143,16 +157,39 @@ export class MedicalHistoryEditable {
         });
     }
 
+    clearData(): void {
+        runInAction(() => {
+            this.textValue = "";
+            this.selectedOptionIds = [];
+            this.since = "";
+            this.notes = "";
+            this.planOfManagement = "";
+            this.isRisk = Bool3.fromBoolean(false);
+        });
+    }
+
     setValue(value: string | string[]): void {
         runInAction(() => {
             if (this.inputType === MedicalHistoryInputType.FREE_TEXT) {
                 this.setTextValue(value as string);
             }
-            else if (this.inputType === MedicalHistoryInputType.SINGLE_SELECT || this.inputType === MedicalHistoryInputType.MULTI_SELECT) {
-                this.setSelectedOptions(value as string[]);
+            else if (this.inputType === MedicalHistoryInputType.SINGLE_SELECT) {
+                // onChange fires with a plain string for single-select; wrap it in an array
+                this.setSelectedOptions(typeof value === "string" ? (value ? [value] : []) : value);
+            }
+            else if (this.inputType === MedicalHistoryInputType.MULTI_SELECT) {
+                this.setSelectedOptions(Array.isArray(value) ? value : []);
             }
             else {
                 throw new Error(`Invalid input type: ${this.inputType}`);
+            }
+
+            // Clear dependent fields if the item is no longer selected
+            if (!this.isSelected) {
+                this.since = "";
+                this.notes = "";
+                this.planOfManagement = "";
+                this.isRisk = Bool3.fromBoolean(false);
             }
         });
     }

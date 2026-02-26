@@ -1,4 +1,3 @@
-import { PatientMedicalHistorySaveReqSchema } from "@/domain/medical-history/models/patient-medical-history";
 import { z } from "zod";
 import { DiagnosisFollowUpReqSchema } from "./diagnosis-followup-schema";
 import { DiagnosisReqSchema } from "./diagnosis-req";
@@ -7,6 +6,7 @@ import { GynaecologyReqSchema } from "./gynaecology-req";
 import { InvestigationReqSchema } from "./investigation-req";
 import { PrescriptionReqSchema } from "./prescription-req";
 import { VisitHeaderReqSchema } from "./visit-header-req";
+import { PatientMedHistoryUpsertReqSchema } from "@/domain/medical-history/models/patient-med-history-upsert";
 
 export const CreateGynacVisitReqSchema = z.object({
     apptId: z.string().optional(),
@@ -17,7 +17,7 @@ export const CreateGynacVisitReqSchema = z.object({
     investigationReqList: z.array(InvestigationReqSchema).optional(),
     diagnosisReqList: z.array(DiagnosisReqSchema).optional(),
     diagnosisFollowUpReqList: z.array(DiagnosisFollowUpReqSchema).optional(),
-    medicalHistoryDataList: z.array(PatientMedicalHistorySaveReqSchema).optional()
+    medicalHistoryReqs: z.array(PatientMedHistoryUpsertReqSchema).optional()
 }).passthrough();
 
 export type CreateGynacVisitReq = z.infer<typeof CreateGynacVisitReqSchema>;

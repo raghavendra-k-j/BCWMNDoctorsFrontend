@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
-import type { PatientMedHistorySummaryList } from "@/domain/medical-history/models/patient-med-history";
+import type { VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
@@ -40,7 +40,7 @@ export function VisitScopedListView({ dataProvider }: VisitScopedListViewProps) 
 //#region Inner View
 function ViewInner() {
     const store = useVisitScopedListStore();
-    const columns = useMemo((): ColumnDef<PatientMedHistorySummaryList>[] => [
+    const columns = useMemo((): ColumnDef<VisitCategoryMedHistorySummary>[] => [
         {
             id: "visitDate",
             headerRenderFn: () => "Visit Date",

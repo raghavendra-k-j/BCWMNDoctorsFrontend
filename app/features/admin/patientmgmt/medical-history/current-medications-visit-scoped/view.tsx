@@ -1,0 +1,177 @@
+import { Button } from "@/ui/components/button";
+import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
+import { FilePen, ListChecks, Plus } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useMemo } from "react";
+import { PrescriptionView } from "../../prescription/view";
+import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../components";
+import type { MedicalHistoryDataStore } from "../store";
+import type { MedicalHistoryTab } from "../models";
+import type { VisitScopedCurrentMedicationsDataProvider } from "./list/store";
+import { VisitScopedCurrentMedicationsListView } from "./list/view";
+import { CurrentMedicationsTabStore, CurrentMedicationsTab, type CurrentMedicationsTabConfig } from "./store";
+
+const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
+    {
+        id: CurrentMedicationsTab.UPSERT,
+        label: "Add",
+        icon: FilePen,
+        iconFg: "text-teal-600",
+        badgeBg: "bg-teal-100",
+        badgeFg: "text-teal-700",
+    },
+    {
+        id: CurrentMedicationsTab.LIST,
+        label: "List",
+        icon: ListChecks,
+        iconFg: "text-indigo-600",
+        badgeBg: "bg-indigo-100",
+        badgeFg: "text-indigo-700",
+    },
+];
+
+export function VisitScopedCurrentMedicationsView({
+    dataStore,
+    tabConfig,
+}: {
+    dataStore: MedicalHistoryDataStore;
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+}) {
+    const scopedStore = useMemo(() => new CurrentMedicationsTabStore(), []);
+    return (
+        <CurrentMedicationsTabContext.Provider value={scopedStore}>
+            <ViewInner
+                dataStore={dataStore}
+                tabConfig={tabConfig}
+            />
+        </CurrentMedicationsTabContext.Provider>
+    );
+}
+
+function ViewInner({
+    dataStore,
+    tabConfig,
+}: {
+    dataStore: MedicalHistoryDataStore;
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+}) {
+    return (
+        <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
+            <Header
+                dataStore={dataStore}
+                tabConfig={tabConfig}
+            />
+            <TabList />
+            <MainContent
+                dataStore={dataStore}
+            />
+        </div>
+    );
+}
+
+function Header({
+    dataStore,
+    tabConfig,
+}: {
+    dataStore: MedicalHistoryDataStore;
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+}) {
+    const scopedStore = useCurrentMedicationsTab();
+    const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
+
+    return (
+        <Observer>
+            {() => {
+                const isUpsertTab = scopedStore.activeTab === CurrentMedicationsTab.UPSERT;
+                let badgeText: string | undefined;
+
+                if (isUpsertTab) {
+                    const count = dataStore.prescriptionStore.editableList.length;
+                    badgeText = count > 0 ? `${count}` : undefined;
+                }
+
+                return (
+                    <MedHistoryTitleBar
+                        icon={tabConfig.icon}
+                        iconFg={tabConfig.iconFg}
+                        label={tabConfig.label}
+                        badge={badgeText}
+                        badgeBg={tabConfig.badgeBg}
+                        badgeFg={tabConfig.badgeFg}
+                        rightContent={
+                            isUpsertTab ? (
+                                <Button
+                                    size={"sm"}
+                                    onClick={() => dataStore.prescriptionStore.setEditModalOpen(null)}
+                                >
+                                    <Plus className="w-4 h-4 mr-1" />
+                                    {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
+                                </Button>
+                            ) : null
+                        }
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
+
+function TabList() {
+    const store = useCurrentMedicationsTab();
+    return (
+        <div className="flex flex-row bg-surface">
+            <Observer>
+                {() => (
+                    <>
+                        {MEDICATIONS_TABS.map((tab) => (
+                            <NavTabItem
+                                key={tab.id}
+                                tab={tab}
+                                isActive={store.activeTab === tab.id}
+                                onClick={() => store.setActiveTab(tab.id)}
+                                className="w-auto"
+                            />
+                        ))}
+                    </>
+                )}
+            </Observer>
+        </div>
+    );
+}
+
+function MainContent({
+    dataStore,
+}: {
+    dataStore: MedicalHistoryDataStore;
+}) {
+    const store = useCurrentMedicationsTab();
+    const emptyMessage = "No current medications found.";
+
+    return (
+        <div className="flex-1 overflow-auto">
+            <div className="w-full h-full">
+                <Observer>
+                    {() => {
+                        if (store.activeTab === CurrentMedicationsTab.UPSERT) {
+                            return (
+                                <PrescriptionView
+                                    store={dataStore.prescriptionStore}
+                                    emptyMessage={emptyMessage}
+                                />
+                            );
+                        }
+                        if (store.activeTab === CurrentMedicationsTab.LIST) {
+                            return (
+                                <VisitScopedCurrentMedicationsListView
+                                    dataProvider={dataStore.currentMedicationsVisitSummaryProvider}
+                                />
+                            );
+                        }
+                        return null;
+                    }}
+                </Observer>
+            </div>
+        </div>
+    );
+}

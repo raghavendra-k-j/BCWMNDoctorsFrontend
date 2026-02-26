@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { SearchablePagedReqSchema } from "../../common/models/paged-req";
 import { SortCriteriaSchema } from "../../common/models/sort-criteria";
 
 export const MedHistoryMasterOptionUpsertReqSchema = z.object({
@@ -21,9 +20,13 @@ export const MedHistoryMasterUpsertReqSchema = z.object({
 });
 export type MedHistoryMasterUpsertReq = z.infer<typeof MedHistoryMasterUpsertReqSchema>;
 
-export const QueryMedHistoryReqSchema = SearchablePagedReqSchema.extend({
+export const QueryMedHistoryReqSchema = z.object({
     categories: z.array(z.string()).optional(),
     isActive: z.boolean().optional(),
     sortCriteria: z.array(SortCriteriaSchema).nullable().optional(),
+    ignorePagination: z.boolean().optional(),
+    searchQuery: z.string().nullable().optional(),
+    pageNumber: z.number().nullable().optional(),
+    pageSize: z.number().nullable().optional(),
 });
 export type QueryMedHistoryReq = z.infer<typeof QueryMedHistoryReqSchema>;

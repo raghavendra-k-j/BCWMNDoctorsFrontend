@@ -61,3 +61,13 @@ export const PrescriptionUpsertPolicySchema = z.object({
     instructionsMaxLength: z.number(),
 });
 export type PrescriptionUpsertPolicy = z.infer<typeof PrescriptionUpsertPolicySchema>;
+
+//#region Visit Summary Models
+export const VisitCurrentMedicationsSummarySchema = z.object({
+    visitId: z.coerce.string(),
+    visitNo: z.coerce.number(),
+    visitDate: z.coerce.date(),
+    medicationsCount: z.coerce.number(),
+});
+export type VisitCurrentMedicationsSummary = z.infer<typeof VisitCurrentMedicationsSummarySchema>;
+//#endregion

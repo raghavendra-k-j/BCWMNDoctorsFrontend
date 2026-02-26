@@ -14,6 +14,7 @@ interface SelectProps<T = string> {
     placeholder?: string;
     disabled?: boolean;
     multiple?: boolean;
+    clearOptionLabel?: string | null;
 }
 
 interface SelectContextValue<T> {
@@ -232,7 +233,7 @@ function SelectRadioItem<T>({ option, className }: SelectRadioItemProps<T>) {
 }
 
 //#region Main Select Component
-export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false }: SelectProps<T>) {
+export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false, clearOptionLabel }: SelectProps<T>) {
     const [open, setOpen] = React.useState(false);
 
     const handleSelectOption = React.useCallback((option: T) => {
@@ -249,6 +250,11 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
             setOpen(false);
         }
     }, [multiple, value, onChange, getValue]);
+
+    const handleClear = React.useCallback(() => {
+        onChange(multiple ? [] : "");
+        setOpen(false);
+    }, [multiple, onChange]);
 
     const handleRemoveTag = React.useCallback((option: T, e: React.MouseEvent) => {
         e.stopPropagation();
@@ -277,7 +283,8 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
         getValue
     }), [value, multiple, handleSelectOption, isSelected, getLabel, getValue]);
 
-    const filteredOptions = options; // Can add search/filter logic here
+    const filteredOptions = options;
+    const hasValue = multiple ? (Array.isArray(value) && value.length > 0) : !!value;
 
     return (
         <SelectContext.Provider value={contextValue}>
@@ -295,6 +302,26 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
                     />
                 </SelectTrigger>
                 <SelectContent open={open} onOpenChange={setOpen} filteredOptions={filteredOptions}>
+                    {clearOptionLabel && (
+                        <button
+                            type="button"
+                            onClick={handleClear}
+                            className={cn(
+                                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                                "flex items-center justify-between gap-2",
+                                "hover:bg-(--dropdown-item-hover-bg) focus:outline-none",
+                                !hasValue && "bg-primary-50"
+                            )}
+                        >
+                            <span className="truncate flex-1">{clearOptionLabel}</span>
+                            <div className={cn(
+                                "shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors",
+                                !hasValue ? "border-primary-600" : "border-gray-300"
+                            )}>
+                                {!hasValue && <div className="w-2 h-2 rounded-full bg-primary-600" />}
+                            </div>
+                        </button>
+                    )}
                     {multiple ? (
                         filteredOptions.map((option) => (
                             <SelectItem key={getValue(option)} option={option} />
@@ -311,3 +338,4 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
 }
 
 export { SelectContent, SelectItem, SelectRadioItem, SelectTrigger, SelectValue };
+

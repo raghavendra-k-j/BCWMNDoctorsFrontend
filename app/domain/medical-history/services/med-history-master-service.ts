@@ -81,10 +81,7 @@ export async function queryMedHistoryMastersByCategory(category: MedicalHistoryC
     try {
         const req: QueryMedHistoryReq = {
             categories: [category.value],
-            isActive: true,
-            pageNumber: 0,
-            pageSize: 10000, // TODO: (Fix) Page number limit has to be removed
-            sortCriteria: [],
+            ignorePagination: true,
         };
         const parsedReq = QueryMedHistoryReqSchema.parse(req);
         const response = await api.client.post(queryMedHistoryMastersEndpoint(), parsedReq);

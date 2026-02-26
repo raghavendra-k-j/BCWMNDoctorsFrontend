@@ -8,6 +8,7 @@ import { SharedMedicalHistoryView } from "./shared-tab/view";
 import { VisitScopedView } from "./shared-tab/visit-scoped/view";
 import type { MedicalHistoryDataStore } from "./store";
 import { isVisitScopedTab } from "./utils";
+import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 
 export function MedicalHistoryView({
     dataStore,
@@ -55,10 +56,10 @@ function MedicalHistoryTabContent({
         case MedicalHistoryTab.PERSONAL_HISTORY:
             return renderSharedHistoryView(dataStore.personalHistoryStore);
         case MedicalHistoryTab.CURRENT_MEDICATIONS:
-            return (<CurrentMedicationsView
-                dataStore={dataStore}
-                tabConfig={tabConfig!}
-            />);
+            if (isVisitScoped) {
+                return <VisitScopedCurrentMedicationsView dataStore={dataStore} tabConfig={tabConfig!} />;
+            }
+            return <CurrentMedicationsView dataStore={dataStore} tabConfig={tabConfig!} />;
         case MedicalHistoryTab.DRUG_ALLERGIES:
             return renderSharedHistoryView(dataStore.drugAllergiesStore);
         default:

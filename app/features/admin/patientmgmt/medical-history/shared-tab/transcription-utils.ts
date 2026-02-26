@@ -1,4 +1,5 @@
 import { logger } from "@/core/utils/logger";
+import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { TranscribeResult } from "@/features/transcribe";
 import { showApplyTranscriptionError } from "@/features/transcribe/toast";
 import { runInAction } from "mobx";
@@ -40,9 +41,9 @@ function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
     const json: MasterDataPromptJson[] = editableData.map((item) => ({
         id: item.medicalHistoryMasterId,
         name: item.name,
-        options: item.masterOptions,
-        isMultiSelect: item.inputType === "Multi Select",
-        isFreeText: item.inputType === "Free Text"
+        options: item.masterOptions.map(o => o.name),
+        isMultiSelect: item.inputType === MedicalHistoryInputType.MULTI_SELECT,
+        isFreeText: item.inputType === MedicalHistoryInputType.FREE_TEXT
     }));
     return JSON.stringify(json);
 }
@@ -116,12 +117,8 @@ export function handleTranscriptionResult(
             // Clear existing data if flag is set (but preserve NoDataItem)
             if (responseData.clearExistingData) {
                 for (const item of editableData) {
-                    // Skip NoDataItem - don't clear it
-                    if (item.isNoDataItem) {
-                        continue;
-                    }
-                    // Clear all fields
-                    item.setSelectedOptions([]);
+                    // Clear all fields via public setValue
+                    item.setValue(item.inputType === MedicalHistoryInputType.MULTI_SELECT ? [] : "");
                     item.setSince("");
                     item.setNotes("");
                     item.setPlanOfManagement("");
@@ -129,7 +126,7 @@ export function handleTranscriptionResult(
                         item.toggleRisk(); // Reset to false
                     }
                 }
-                logger.debug("Medical History Transcription: Cleared existing data (preserved NoDataItem)");
+                logger.debug("Medical History Transcription: Cleared existing data");
             }
 
             // Apply new items from transcription
@@ -141,14 +138,16 @@ export function handleTranscriptionResult(
                 }
                 // Apply selected options
                 const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
-                if (editableItem.inputType === "Free Text") {
-                    editableItem.setSelectedOptions(options);
+                if (editableItem.inputType === MedicalHistoryInputType.FREE_TEXT) {
+                    editableItem.setValue(options.join(""));
                 } else {
-                    const validOptions = options.filter((opt: string) => editableItem.masterOptions.includes(opt));
+                    // masterOptions is MedHistoryMasterOptionItem[]; match by option name
+                    const validOptionNames = editableItem.masterOptions.map(o => o.name);
+                    const validOptions = options.filter((opt: string) => validOptionNames.includes(opt));
                     if (validOptions.length > 0) {
-                        editableItem.setSelectedOptions(validOptions);
+                        editableItem.setValue(validOptions);
                     } else {
-                        editableItem.setSelectedOptions([]);
+                        editableItem.setValue(editableItem.inputType === MedicalHistoryInputType.MULTI_SELECT ? [] : "");
                     }
                 }
                 // Only apply other fields if at least one option is selected

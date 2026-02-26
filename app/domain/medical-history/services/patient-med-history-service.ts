@@ -1,21 +1,18 @@
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
-import { batchUpsertPatientMedHistoryEndpoint, patientMedHistoryVisitSummaryEndpoint, queryPatientMedHistoryEndpoint } from '@/features/shared/endpoints/med-history-endpoints';
+import { batchUpsertPatientMedHistoryEndpoint, patientVisitCategorySummaryEndpoint, queryPatientMedHistoryEndpoint } from '@/features/shared/endpoints/med-history-endpoints';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import {
     type PatientMedHistoryRes,
     PatientMedHistoryResSchema,
-    type PatientMedHistorySummaryList,
-    type PatientMedHistorySummaryListReq,
-    PatientMedHistorySummaryListReqSchema,
-    PatientMedHistorySummaryListSchema,
-    type PatientMedHistoryUpsertReq,
-    PatientMedHistoryUpsertReqSchema,
     type QueryPatientMedHistoryReq,
     QueryPatientMedHistoryReqSchema,
+    type VisitCategoryMedHistorySummary,
+    VisitCategoryMedHistorySummarySchema
 } from '../models/patient-med-history';
+import { type PatientMedHistoryUpsertReq, PatientMedHistoryUpsertReqSchema } from '../models/patient-med-history-upsert';
 
 // Batch upserts patient medical history records across multiple categories
 // Returns updated records for all categories involved in the request
@@ -49,11 +46,18 @@ export async function queryPatientMedHistory(req: QueryPatientMedHistoryReq): Pr
 }
 
 // Queries patient medical history summary grouped by visit
-export async function queryPatientMedHistoryVisitSummary(req: PatientMedHistorySummaryListReq): Promise<ResEither<AppError, PatientMedHistorySummaryList[]>> {
+export async function queryVisitCategoryMedHistorySummary({ 
+    patientId,
+    visitCategory,
+    medHistoryCategory
+}: {
+    patientId: string,
+    visitCategory: string,
+    medHistoryCategory: string
+}): Promise<ResEither<AppError, VisitCategoryMedHistorySummary[]>> {
     try {
-        const parsedReq = PatientMedHistorySummaryListReqSchema.parse(req);
-        const response = await api.client.post(patientMedHistoryVisitSummaryEndpoint(), parsedReq);
-        const results = response.data.map((item: unknown) => PatientMedHistorySummaryListSchema.parse(item));
+        const response = await api.client.get(patientVisitCategorySummaryEndpoint(patientId, visitCategory, medHistoryCategory));
+        const results = response.data.map((item: unknown) => VisitCategoryMedHistorySummarySchema.parse(item));
         return ResEither.data(results);
     }
     catch (error) {

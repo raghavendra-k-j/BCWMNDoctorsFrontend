@@ -2,7 +2,6 @@ import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-categ
 import { useMemo } from "react";
 import VisitApptContextProvider from "../../../components/visit-appt/view";
 import { MedicalHistoryDataContext, MedicalHistoryDataStore } from "../../../medical-history/store";
-import { buildDataProviders } from "../../../medical-history/utils";
 
 export function GynaeDataProvider({
     children,
@@ -17,12 +16,6 @@ export function GynaeDataProvider({
         const store = new MedicalHistoryDataStore({
             visitCategory: VisitInternalCategory.GYNAE,
         });
-        store.setDataProvider(buildDataProviders({
-            patientId: patientId,
-            visitCategory: VisitInternalCategory.GYNAE,
-            pregnancyEpisodeId: null,
-            visitId: visitId,
-        }));
         return store;
     }, [patientId]);
     return (

@@ -4,7 +4,15 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import { PrescriptionDetailsSchema, PrescriptionUpsertPolicySchema, type PrescriptionDetails, type PrescriptionDetailsSaveReq, type PrescriptionUpsertPolicy } from "../models/prescription";
+import {
+    PrescriptionDetailsSchema,
+    PrescriptionUpsertPolicySchema,
+    type PrescriptionDetails,
+    type PrescriptionDetailsSaveReq,
+    type PrescriptionUpsertPolicy,
+    type VisitCurrentMedicationsSummary,
+    VisitCurrentMedicationsSummarySchema
+} from "../models/prescription";
 
 // Endpoints
 export const createPrescriptionsEndpoint = `dev/api/patient/medicalhistorydata/currentmedication`;
@@ -80,3 +88,33 @@ export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
         instructionsMaxLength: 500,
     });
 }
+
+//#region Visit Summary
+export const visitCurrentMedicationsSummaryEndpoint = (
+    patientId: string,
+    visitType: string
+) => `dev/api/patient/medicalhistorydata/${patientId}/${visitType}/current-medications-summary`;
+
+export async function getVisitCurrentMedicationsSummary({
+    patientId,
+    visitType
+}: {
+    patientId: string;
+    visitType: VisitInternalCategory;
+}): Promise<ResEither<AppError, VisitCurrentMedicationsSummary[]>> {
+    try {
+        const response = await api.client.get(
+            visitCurrentMedicationsSummaryEndpoint(patientId, visitType.medicalHistoryInternalValue)
+        );
+        const results = response.data.map((item: unknown) =>
+            VisitCurrentMedicationsSummarySchema.parse(item)
+        );
+        return ResEither.data(results);
+    }
+    catch (e) {
+        logger.error("Get Visit Current Medications Summary", e);
+        const apiError = parseApiError(e);
+        return ResEither.error(apiError);
+    }
+}
+//#endregion

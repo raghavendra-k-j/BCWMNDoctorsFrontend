@@ -1,11 +1,12 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { queryMedHistoryMastersByCategory } from "@/domain/medical-history/services/med-history-master-service";
-import { queryPatientMedHistory, queryPatientMedHistoryVisitSummary } from "@/domain/medical-history/services/patient-med-history-service";
-import { getPrescriptions } from "@/domain/prescriptions/services/prescription-service";
+import { queryPatientMedHistory, queryVisitCategoryMedHistorySummary } from "@/domain/medical-history/services/patient-med-history-service";
+import { getPrescriptions, getVisitCurrentMedicationsSummary } from "@/domain/prescriptions/services/prescription-service";
 import type { PrescriptionDataProvider } from "../prescription/store";
 import { MedicalHistoryTab } from "./models";
 import type { AllMedicalHistoryDataProvider, MedicalHistoryDataProvider } from "./store";
+import type { VisitScopedCurrentMedicationsDataProvider } from "./current-medications-visit-scoped/list/store";
 
 /**
  * Build the data providers for the medical history
@@ -21,14 +22,21 @@ export function buildDataProviders({
     visitId: string | null,
     pregnancyEpisodeId: string | null,
 }): AllMedicalHistoryDataProvider {
-
+    
     const pastHistoryProvider: MedicalHistoryDataProvider = {
         loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.PAST_MEDICAL_HISTORY),
         loadPatientData: () => queryPatientMedHistory({
             patientId: patientId,
             visitCategory: visitCategory.value,
-            pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId: visitId,
+            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
+                pregnancyEpisodeId: pregnancyEpisodeId,
+                visitCategory: visitCategory,
+            }),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.PAST_HISTORY,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY.value,
         })
     };
@@ -38,8 +46,15 @@ export function buildDataProviders({
         loadPatientData: () => queryPatientMedHistory({
             patientId: patientId,
             visitCategory: visitCategory.value,
-            pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId: visitId,
+            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
+                pregnancyEpisodeId: pregnancyEpisodeId,
+                visitCategory: visitCategory,
+            }),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.SURGICAL_HISTORY,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             category: MedicalHistoryCategory.SURGICAL_HISTORY.value,
         })
     };
@@ -49,8 +64,15 @@ export function buildDataProviders({
         loadPatientData: () => queryPatientMedHistory({
             patientId: patientId,
             visitCategory: visitCategory.value,
-            pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId: visitId,
+            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
+                pregnancyEpisodeId: pregnancyEpisodeId,
+                visitCategory: visitCategory,
+            }),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.FAMILY_HISTORY,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             category: MedicalHistoryCategory.FAMILY_HISTORY.value,
         })
     };
@@ -60,13 +82,21 @@ export function buildDataProviders({
         loadPatientData: () => queryPatientMedHistory({
             patientId: patientId,
             visitCategory: visitCategory.value,
-            pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId: visitId,
+            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
+                pregnancyEpisodeId: pregnancyEpisodeId,
+                visitCategory: visitCategory,
+            }),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.PERSONAL_HISTORY,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             category: MedicalHistoryCategory.PERSONAL_HISTORY.value,
         }),
-        loadVisitsMedHistorySummaryList: () => queryPatientMedHistoryVisitSummary({
+        loadVisitCategoryMedHistorySummary: () => queryVisitCategoryMedHistorySummary({
             patientId: patientId,
-            category: MedicalHistoryCategory.PERSONAL_HISTORY.value,
+            visitCategory: visitCategory.value,
+            medHistoryCategory: MedicalHistoryCategory.PERSONAL_HISTORY.value,
         }),
     };
 
@@ -75,8 +105,15 @@ export function buildDataProviders({
         loadPatientData: () => queryPatientMedHistory({
             patientId: patientId,
             visitCategory: visitCategory.value,
-            pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId: visitId,
+            pregnancyEpisodeId: getResolvedPregnancyEpisodeIdForPatientDataLoading({
+                pregnancyEpisodeId: pregnancyEpisodeId,
+                visitCategory: visitCategory,
+            }),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.DRUG_ALLERGIES,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             category: MedicalHistoryCategory.DRUG_ALLERGIES.value,
         })
     };
@@ -84,10 +121,20 @@ export function buildDataProviders({
     const currentMedicationsProvider: PrescriptionDataProvider = {
         loadPrescriptions: () => getPrescriptions({
             patientId: patientId,
-            visitId: "0",
+            visitId: getResolvedVisitIdForDataLoading(MedicalHistoryTab.CURRENT_MEDICATIONS, visitCategory, visitId),
             visitType: visitCategory,
         })
     };
+
+    const currentMedicationsVisitSummaryProvider: VisitScopedCurrentMedicationsDataProvider | null =
+        (visitCategory === VisitInternalCategory.GYNAE)
+            ? {
+                loadVisitCurrentMedicationsSummary: () => getVisitCurrentMedicationsSummary({
+                    patientId: patientId,
+                    visitType: visitCategory,
+                }),
+            }
+            : null;
 
     return {
         pastHistoryProvider: pastHistoryProvider,
@@ -96,6 +143,7 @@ export function buildDataProviders({
         personalHistoryProvider: personalHistoryProvider,
         drugAllergiesProvider: drugAllergiesProvider,
         currentMedicationsProvider: currentMedicationsProvider,
+        currentMedicationsVisitSummaryProvider: currentMedicationsVisitSummaryProvider,
     };
 }
 
@@ -111,4 +159,51 @@ export function isVisitScopedTab(tab: MedicalHistoryTab, visitCategory: VisitInt
         return true;
     }
     return false;
+}
+
+
+function getResolvedVisitIdForDataLoading({
+    tab,
+    visitCategory,
+    visitId,
+}: {
+    tab: MedicalHistoryTab;
+    visitCategory: VisitInternalCategory;
+    visitId: string | null;
+}) {
+    //For OBSTETRICS visit, everthing is visitCategory scoped
+    if(visitCategory === VisitInternalCategory.OBSTETRICS) {
+        // If visit id is provided, throw error for clarity
+        if(visitId) {
+            throw new Error("Visit id is not required for obstetrics visit");
+        }
+        return null;
+    }
+    //For GYNAE visit, except personal history and current medications, everything is visit scoped
+    if(visitCategory === VisitInternalCategory.GYNAE) {
+        if(tab === MedicalHistoryTab.PERSONAL_HISTORY || tab === MedicalHistoryTab.CURRENT_MEDICATIONS) {
+            return visitId;
+        }
+        return null;
+    }
+    throw new Error("Invalid visit category");
+}
+
+
+function getResolvedPregnancyEpisodeIdForPatientDataLoading({
+    pregnancyEpisodeId,
+    visitCategory,
+}: {
+    pregnancyEpisodeId: string | null;
+    visitCategory: VisitInternalCategory;
+}) {
+    // For obstetrics visit, everthing is pregnancyEpisodeId scoped
+    if(visitCategory === VisitInternalCategory.OBSTETRICS) {
+        if(!pregnancyEpisodeId) {
+            throw new Error("Pregnancy episode id is required for obstetrics visit");
+        }
+        return pregnancyEpisodeId;
+    }
+    // For gynae visit, no pregnancyEpisodeId is associated
+    return null;
 }

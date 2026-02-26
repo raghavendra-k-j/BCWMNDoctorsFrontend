@@ -3,12 +3,13 @@ import { ActorInfoSchema } from "../../common/models/actor-info";
 import { MedicalHistoryCategorySchema } from "./med-history-category";
 import { MedicalHistoryInputTypeSchema } from "./med-history-input-type";
 
+//#region MedHistoryMasterItem
 export const MedHistoryMasterOptionItemSchema = z.object({
     medHistoryMasterOptionId: z.coerce.string(),
     name: z.string(),
     displayOrder: z.number(),
     isActive: z.boolean(),
-    createdAt: z.string().transform((val) => new Date(val)),
+    createdAt: z.coerce.date(),
 });
 export type MedHistoryMasterOptionItem = z.infer<typeof MedHistoryMasterOptionItemSchema>;
 
@@ -22,10 +23,12 @@ export const MedHistoryMasterListItemSchema = z.object({
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),
-    createdAt: z.string().transform((val) => new Date(val)),
+    createdAt: z.coerce.date(),
 });
 export type MedHistoryMasterListItem = z.infer<typeof MedHistoryMasterListItemSchema>;
+//#endregion
 
+//#region MedHistoryMasterDetails
 export const MedHistoryMasterOptionDetailsSchema = z.object({
     medHistoryMasterOptionId: z.coerce.string(),
     medHistoryMasterId: z.coerce.string(),
@@ -45,13 +48,14 @@ export const MedHistoryMasterDetailsSchema = z.object({
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),
-    inactivatedAt: z.string().transform((val) => new Date(val)).nullable(),
+    inactivatedAt: z.coerce.date().nullable(),
     inactiveReason: z.string().nullable(),
-    createdAt: z.string().transform((val) => new Date(val)),
-    updatedAt: z.string().transform((val) => new Date(val)),
+    createdAt: z.coerce.date(),
+    updatedAt: z.coerce.date(),
     creator: ActorInfoSchema.nullable().optional(),
     updater: ActorInfoSchema.nullable().optional(),
     usageCount: z.number(),
 });
 export type MedHistoryMasterDetails = z.infer<typeof MedHistoryMasterDetailsSchema>;
+//#endregion
 

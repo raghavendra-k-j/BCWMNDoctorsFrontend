@@ -2,6 +2,9 @@
 import * as GynacValidators from "@/domain/validation/gynac-validations";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
+import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
+import type { SharedMedicalHistoryStore } from "@/features/admin/patientmgmt/medical-history/shared-tab/store";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import dayjs from "dayjs";
 import { action, makeObservable, reaction, runInAction } from "mobx";
 
@@ -298,7 +301,6 @@ export class GynacFormStore {
 
         this.parentStore.clearAllDiagnoses();
         this.parentStore.prescriptionStore.clearPrescriptions();
-        this.parentStore.clearMedicalHistoryData();
         this.form.captureInitialState();
     }
 
@@ -393,6 +395,7 @@ export class GynacFormStore {
             investigationReqList: this.parentStore.investigationReqListPayload,
             diagnosisReqList: this.parentStore.diagnosisReqListPayload,
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
+            medicalHistoryReqs: this.getMedicalHistoryReqsPayload(),
         };
         return payload;
     }
@@ -511,6 +514,32 @@ export class GynacFormStore {
             uterus: this.uterus.value || null,
             adnexa: this.adnexa.value || null
         });
+    }
+
+    private getMedicalHistoryReqsPayload(): PatientMedHistoryUpsertReq[] {
+        const commonParams = {
+            patientId: this.parentStore.currentPatientId,
+            visitType: VisitInternalCategory.GYNAE.value,
+            pregnancyEpisodeId: null,
+            doctorId: this.parentStore.sessionStore.adminUser.userId,
+        };
+
+        const buildReq = (store: SharedMedicalHistoryStore, visitId: string | null): PatientMedHistoryUpsertReq => ({
+            ...commonParams,
+            visitId: visitId,
+            category: store.category.value,
+            items: store.getUpsertItems(),
+        });
+
+        // PERSONAL_HISTORY is visit-specific (requires visitId)
+        // Other categories are patient-level (visitId should be null)
+        return [
+            buildReq(this.parentStore.medicalHistoryStore.pastMedicalHistoryStore, null),
+            buildReq(this.parentStore.medicalHistoryStore.surgicalHistoryStore, null),
+            buildReq(this.parentStore.medicalHistoryStore.familyHistoryStore, null),
+            buildReq(this.parentStore.medicalHistoryStore.personalHistoryStore, this.parentStore.currentVisitId?.toString() || null),
+            buildReq(this.parentStore.medicalHistoryStore.drugAllergiesStore, null),
+        ];
     }
     //endregion
 

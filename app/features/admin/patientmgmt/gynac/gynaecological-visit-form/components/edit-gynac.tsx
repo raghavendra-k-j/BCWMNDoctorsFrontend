@@ -85,21 +85,28 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
 
   useEffect(() => {
-    // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
-    if (editData) {
-      store.loadEditData(editData)
-    } else if (visitId && patientId) {
-      // Fetch from API
-      store.loadVisitData(patientId, visitId);
-    } else {
-      store.resetForm()
-    }
+    const loadData = async () => {
+      // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
+      if (editData) {
+        store.loadEditData(editData);
+      } else if (visitId && patientId) {
+        // Fetch from API
+        await store.loadVisitData(patientId, visitId);
+      } else {
+        store.resetForm();
+      }
 
-    if (patientId) {
-      store.currentPatientId = patientId;
-      store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
-    }
+      if (patientId) {
+        store.currentPatientId = patientId;
+        store.loadBranchOptions();
+        store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
+      }
+
+      // Setup medical history data provider after visit data is loaded
+      store.setupMedicalHistoryDataProvider();
+    };
+
+    loadData();
   }, [editData, visitId, store, patientId])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

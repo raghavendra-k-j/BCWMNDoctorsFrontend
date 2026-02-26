@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { PatientMedHistorySummaryList } from "@/domain/medical-history/models/patient-med-history";
+import type { VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -20,7 +20,7 @@ export const useVisitScopedListStore = () => {
 //#region Store
 export class VisitScopedListStore {
 
-    dataState: DataState<PatientMedHistorySummaryList[]> = DataState.init();
+    dataState: DataState<VisitCategoryMedHistorySummary[]> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
 
     constructor() {
@@ -58,7 +58,7 @@ export class VisitScopedListStore {
         }
 
         // If loadVisitsMedHistorySummaryList is not implemented, return loading state
-        if(!this._dataProvider.loadVisitsMedHistorySummaryList) {
+        if(!this._dataProvider.loadVisitCategoryMedHistorySummary) {
             logger.debug("Data Provider does not have loadVisitsMedHistorySummaryList method");
             runInAction(() => {
                 this.dataState = DataState.loading();
@@ -69,7 +69,7 @@ export class VisitScopedListStore {
             runInAction(() => {
                 this.dataState = DataState.loading();
             });
-            const result = (await this._dataProvider.loadVisitsMedHistorySummaryList()).getOrThrow();
+            const result = (await this._dataProvider.loadVisitCategoryMedHistorySummary()).getOrThrow();
             runInAction(() => {
                 this.dataState = DataState.data(result);
             });
