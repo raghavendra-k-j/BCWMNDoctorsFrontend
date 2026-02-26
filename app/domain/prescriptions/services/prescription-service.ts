@@ -4,6 +4,8 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import type { MedicineDurationUnitOptions } from "../models/medicine-duration-unit";
+import type { MedicineIntakeTiming } from "../models/medicine-intake-timing";
 import {
     PrescriptionDetailsSchema,
     type PrescriptionDetails,
@@ -31,14 +33,14 @@ export async function upsertPrescriptions({
     prescriptions
 }: {
     patientId: string;
-    visitId: string;
+    visitId: string | null;
     visitType: VisitInternalCategory;
     prescriptions: PrescriptionDetailsSaveReq[];
 }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
         const endpoint = updatePrescriptionsEndpoint({
             patientId: patientId,
-            visitId: visitId,
+            visitId: visitId == null ? "0" : visitId,
             visitType: visitType.value
         });
         const response = await api.client.post(endpoint, prescriptions);
@@ -52,11 +54,11 @@ export async function upsertPrescriptions({
 }
 
 // Get prescriptions by patient/visit
-export async function getPrescriptions({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: VisitInternalCategory; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
+export async function getPrescriptions({ patientId, visitId, visitType }: { patientId: string; visitId: string | null; visitType: VisitInternalCategory; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
         const response = await api.client.get(getPrescriptionsEndpoint({
             patientId: patientId,
-            visitId: visitId,
+            visitId: visitId == null ? "0" : visitId,
             visitType: visitType.value
         }));
         return ResEither.data(PrescriptionDetailsSchema.array().parse(response.data));
@@ -93,4 +95,25 @@ export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
         durationMaxLength: 100,
         instructionsMaxLength: 500,
     });
+}
+
+// Get medicine intake timing options
+export function getMedicineIntakeTimingOptions(): MedicineIntakeTiming[] {
+    return [
+        { value: "before_meal", label: "Before Meal" },
+        { value: "after_meal", label: "After Meal" },
+        { value: "with_meal", label: "With Meal" },
+        { value: "empty_stomach", label: "Empty Stomach" },
+        { value: "anytime", label: "Anytime" },
+    ] as const;
+}
+
+// Get medicine duration unit options
+export function getMedicineDurationUnitOptions():MedicineDurationUnitOptions[]  {
+    return [
+        { value: "day", label: "Day" },
+        { value: "week", label: "Week" },
+        { value: "month", label: "Month" },
+        { value: "year", label: "Year" },
+    ] as const;
 }

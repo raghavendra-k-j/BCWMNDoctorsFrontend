@@ -1,6 +1,5 @@
+import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { z } from "zod";
-import { MedicineDurationUnitOptions, MedicineIntakeTimingOptions } from "./models";
-
 
 //#region Formatters
 export function fmtPrescriptionDuration(duration: string | null, durationUnit: string | null): string {
@@ -12,8 +11,8 @@ export function fmtPrescriptionDuration(duration: string | null, durationUnit: s
 //#endregion
 
 //#region Transcription
-const TIMING_VALUES = MedicineIntakeTimingOptions.map((o) => o.value) as [string, ...string[]];
-const UNIT_VALUES = MedicineDurationUnitOptions.map((o) => o.value) as [string, ...string[]];
+const TIMING_VALUES = getMedicineIntakeTimingOptions().map((o) => o.value) as [string, ...string[]];
+const UNIT_VALUES = getMedicineDurationUnitOptions().map((o) => o.value) as [string, ...string[]];
 export const PrescriptionTranscriptionSchema = z.object({
     medicineName: z.coerce.string().nullable().catch(null),
     dose: z.coerce.string().nullable().catch(null),
@@ -30,7 +29,7 @@ export type PrescriptionTranscribedData = z.infer<typeof PrescriptionTranscripti
 
 export function buildPrescriptionPrompt(): string {
     return `
-Extract the prescription into this exact JSON structure:
+Extracts prescription into this exact JSON structure:
 {
     "medicineName": "string | null",
     "dose": "string | null",

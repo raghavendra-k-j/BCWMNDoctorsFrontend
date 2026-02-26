@@ -2,7 +2,9 @@ import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { ResEither } from "@/core/utils/res-either";
-import type { PrescriptionDetails, PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
+import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
+import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
+import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -19,8 +21,10 @@ export const usePrescriptionDataStore = () => {
     }
     return store;
 }
+
 export interface PrescriptionDataProvider {
     loadPrescriptions: () => Promise<ResEither<AppError, PrescriptionDetails[]>>;
+    visitsPrescriptionSummary?: () => Promise<ResEither<AppError, PrescriptionSummary[]>>;
 }
 //#endregion
 
@@ -137,8 +141,6 @@ export class PrescriptionDataStore {
     get isDataProviderReady() {
         return this._dataProvider !== null;
     }
-
-
 
     async loadData() {
         try {

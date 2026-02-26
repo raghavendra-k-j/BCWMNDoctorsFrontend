@@ -1,8 +1,11 @@
 import { action, makeObservable, observable } from "mobx";
+export type { MedicineDurationUnitOptions } from "@/domain/prescriptions/models/medicine-duration-unit";
+export type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 
+//#region PrescriptionEditable
 /*
 * Data Model to hold the editable prescription data
-* Used by temporarily holding the data before save and editing
+* Used for temporarily holding the data before save and editing
 * Code Review: COMPLETED
 */
 export class PrescriptionEditable {
@@ -17,6 +20,7 @@ export class PrescriptionEditable {
 
     constructor() {
         makeObservable(this, {
+            // Observables
             medicineName: observable,
             dose: observable,
             frequency: observable,
@@ -24,6 +28,8 @@ export class PrescriptionEditable {
             durationUnit: observable,
             intakeTime: observable,
             instructions: observable,
+
+            // Actions
             setMedicineName: action,
             setDose: action,
             setFrequency: action,
@@ -61,30 +67,15 @@ export class PrescriptionEditable {
     setInstructions(value: string) {
         this.instructions = value;
     }
+
+    reset() {
+        this.medicineName = "";
+        this.dose = "";
+        this.frequency = "";
+        this.duration = "";
+        this.durationUnit = "";
+        this.intakeTime = "";
+        this.instructions = "";
+    }
 }
-
-
-//#region MedicineIntakeTiming
-//Code Review: COMPLETED
-export const MedicineIntakeTimingOptions = [
-    { value: "before_meal", label: "Before Meal" },
-    { value: "after_meal", label: "After Meal" },
-    { value: "with_meal", label: "With Meal" },
-    { value: "empty_stomach", label: "Empty Stomach" },
-    { value: "anytime", label: "Anytime" },
-];
-
-export type MedicineIntakeTimingOption = typeof MedicineIntakeTimingOptions[number];
-//#endregion
-
-//#region MedicineDurationUnit
-//Code Review: COMPLETED
-export const MedicineDurationUnitOptions = [
-    { value: "day", label: "Day" },
-    { value: "week", label: "Week" },
-    { value: "month", label: "Month" },
-    { value: "year", label: "Year" },
-];
-export type MedicineDurationUnitOption = typeof MedicineDurationUnitOptions[number];
-
 //#endregion

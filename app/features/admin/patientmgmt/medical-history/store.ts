@@ -5,12 +5,11 @@ import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-hist
 import type { MedHistoryMasterListItem } from "@/domain/medical-history/models/med-history-master";
 import type { PatientMedHistoryRes, VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
-import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
+import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
-import type { VisitScopedCurrentMedicationsDataProvider } from "./current-medications-visit-scoped/list/store";
 
 //#region Context and Hooks
 export const MedicalHistoryDataContext = createContext<MedicalHistoryDataStore | null>(null);
@@ -40,7 +39,6 @@ export type AllMedicalHistoryDataProvider = {
     personalHistoryProvider: MedicalHistoryDataProvider;
     drugAllergiesProvider: MedicalHistoryDataProvider;
     currentMedicationsProvider: PrescriptionDataProvider;
-    currentMedicationsVisitSummaryProvider: VisitScopedCurrentMedicationsDataProvider | null;
 }
 
 export type MasterDataLoader = () => Promise<ResEither<AppError, MedHistoryMasterListItem[]>>;
@@ -62,10 +60,9 @@ export class MedicalHistoryDataStore {
     personalHistoryStore: SharedMedicalHistoryStore;
     drugAllergiesStore: SharedMedicalHistoryStore;
     prescriptionStore: PrescriptionDataStore;
-    currentMedicationsVisitSummaryProvider: VisitScopedCurrentMedicationsDataProvider | null = null;
 
-    isMounted: boolean = false;
     visitCategory: VisitInternalCategory;
+    isMounted: boolean = false;
 
     constructor({ visitCategory }: { visitCategory: VisitInternalCategory }) {
         this.visitCategory = visitCategory;
@@ -86,8 +83,7 @@ export class MedicalHistoryDataStore {
         });
         this.prescriptionStore = new PrescriptionDataStore();
         makeObservable(this, {
-            isMounted: observable.ref,
-            currentMedicationsVisitSummaryProvider: observable.ref,
+            isMounted: observable,
         });
     }
 
@@ -110,15 +106,26 @@ export class MedicalHistoryDataStore {
         this.personalHistoryStore.setDataProvider(dataProvider.personalHistoryProvider);
         this.drugAllergiesStore.setDataProvider(dataProvider.drugAllergiesProvider);
         this.prescriptionStore.setDataProvider(dataProvider.currentMedicationsProvider);
-        this.currentMedicationsVisitSummaryProvider = dataProvider.currentMedicationsVisitSummaryProvider;
     }
 
-    getData({ patientId, visitType, visitId, pregnancyEpisodeId, doctorId }: { patientId: string, visitType: string, visitId: string | null, pregnancyEpisodeId: string | null, doctorId: string }): AllMedicalHistoryData {
+    getData({ 
+        patientId, 
+        visitType, 
+        visitId, 
+        pregnancyEpisodeId,
+        doctorId 
+    }: { 
+        patientId: string, 
+        visitType: string,
+        visitId: string | null,
+        pregnancyEpisodeId: string | null,
+        doctorId: string
+    }): AllMedicalHistoryData {
         const buildReq = (store: SharedMedicalHistoryStore): PatientMedHistoryUpsertReq => ({
-            patientId,
+            patientId: patientId,
             visitCategory: visitType,
             pregnancyEpisodeId: pregnancyEpisodeId,
-            visitId,
+            visitId: visitId,
             category: store.category.value,
             items: store.getUpsertItems(),
         });

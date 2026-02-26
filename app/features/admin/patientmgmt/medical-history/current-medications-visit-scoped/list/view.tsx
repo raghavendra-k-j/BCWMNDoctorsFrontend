@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
-import type { VisitCurrentMedicationsSummary } from "@/domain/prescriptions/models/prescription";
+import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
@@ -39,12 +39,12 @@ export function VisitScopedCurrentMedicationsListView({ dataProvider }: VisitSco
 //#region Inner View
 function ViewInner() {
     const store = useVisitScopedCurrentMedicationsListStore();
-    const columns = useMemo((): ColumnDef<VisitCurrentMedicationsSummary>[] => [
+    const columns = useMemo((): ColumnDef<PrescriptionSummary>[] => [
         {
             id: "visitDate",
             headerRenderFn: () => "Visit Date",
             cellRenderFn: (row) => (
-                <span className="text-default font-medium">{formatDate(new Date(row.visitDate))}</span>
+                <span className="text-default font-medium">{formatDate(row.visitDate)}</span>
             ),
             width: { kind: "auto", whitespace: "nowrap" },
         },
@@ -60,11 +60,11 @@ function ViewInner() {
             id: "medicationsCount",
             headerRenderFn: () => "Medications",
             cellRenderFn: (row) => {
-                if (row.medicationsCount > 0) {
+                if (row.medicationNames.length > 0) {
                     return (
                         <span className="inline-flex items-center gap-1 font-medium text-teal-600">
                             <Pill className="w-4 h-4" />
-                            {row.medicationsCount}
+                            {row.medicationNames.length}
                         </span>
                     );
                 }

@@ -2,11 +2,11 @@ import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-categ
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { queryMedHistoryMastersByCategory } from "@/domain/medical-history/services/med-history-master-service";
 import { queryPatientMedHistory, queryVisitCategoryMedHistorySummary } from "@/domain/medical-history/services/patient-med-history-service";
-import { getPrescriptions, getVisitCurrentMedicationsSummary } from "@/domain/prescriptions/services/prescription-service";
+import { getPrescriptions, getPrescriptionSummaryByPatient } from "@/domain/prescriptions/services/prescription-service";
 import type { PrescriptionDataProvider } from "../prescription/store";
 import { MedicalHistoryTab } from "./models";
 import type { AllMedicalHistoryDataProvider, MedicalHistoryDataProvider } from "./store";
-import type { VisitScopedCurrentMedicationsDataProvider } from "./current-medications-visit-scoped/list/store";
+
 
 /**
  * Build the data providers for the medical history
@@ -115,26 +115,21 @@ export function buildDataProviders({
                 visitId: visitId,
             }),
             category: MedicalHistoryCategory.DRUG_ALLERGIES.value,
-        })
+        }),
     };
 
     const currentMedicationsProvider: PrescriptionDataProvider = {
         loadPrescriptions: () => getPrescriptions({
             patientId: patientId,
-            visitId: getResolvedVisitIdForDataLoading(MedicalHistoryTab.CURRENT_MEDICATIONS, visitCategory, visitId),
+            visitId: getResolvedVisitIdForDataLoading({
+                tab: MedicalHistoryTab.CURRENT_MEDICATIONS,
+                visitCategory: visitCategory,
+                visitId: visitId,
+            }),
             visitType: visitCategory,
-        })
+        }),
+        visitsPrescriptionSummary: () => getPrescriptionSummaryByPatient({ patientId: patientId }),
     };
-
-    const currentMedicationsVisitSummaryProvider: VisitScopedCurrentMedicationsDataProvider | null =
-        (visitCategory === VisitInternalCategory.GYNAE)
-            ? {
-                loadVisitCurrentMedicationsSummary: () => getVisitCurrentMedicationsSummary({
-                    patientId: patientId,
-                    visitType: visitCategory,
-                }),
-            }
-            : null;
 
     return {
         pastHistoryProvider: pastHistoryProvider,
@@ -143,7 +138,6 @@ export function buildDataProviders({
         personalHistoryProvider: personalHistoryProvider,
         drugAllergiesProvider: drugAllergiesProvider,
         currentMedicationsProvider: currentMedicationsProvider,
-        currentMedicationsVisitSummaryProvider: currentMedicationsVisitSummaryProvider,
     };
 }
 

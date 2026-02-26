@@ -1,10 +1,10 @@
-import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { VisitCurrentMedicationsSummary } from "@/domain/prescriptions/models/prescription";
+import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import type { VisitScopedCurrentMedicationsDataProvider } from "../store";
 
 //#region Context and Hooks
 export const VisitScopedCurrentMedicationsListStoreContext = createContext<VisitScopedCurrentMedicationsListStore | null>(null);
@@ -17,16 +17,10 @@ export const useVisitScopedCurrentMedicationsListStore = () => {
 };
 //#endregion
 
-//#region Types
-export interface VisitScopedCurrentMedicationsDataProvider {
-    readonly loadVisitCurrentMedicationsSummary: () => Promise<{ getOrThrow: () => VisitCurrentMedicationsSummary[] }>;
-}
-//#endregion
-
 //#region Store
 export class VisitScopedCurrentMedicationsListStore {
 
-    dataState: DataState<VisitCurrentMedicationsSummary[]> = DataState.init();
+    dataState: DataState<PrescriptionSummary[]> = DataState.init();
     private _dataProvider: VisitScopedCurrentMedicationsDataProvider | null = null;
 
     constructor() {

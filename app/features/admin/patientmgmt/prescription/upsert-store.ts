@@ -3,8 +3,8 @@ import { logger } from "@/core/utils/logger";
 import { required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
-import type { PrescriptionUpsertPolicy } from "@/domain/prescriptions/models/prescription";
-import { getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
+import type { PrescriptionUpsertPolicy } from "@/domain/prescriptions/models/prescription-upsert";
+import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions, getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
 import type { TranscribeResult } from "@/features/transcribe";
 import { showApplyTranscriptionError } from "@/features/transcribe/toast";
 import { errorToast } from "@/ui/components/toast";
@@ -13,7 +13,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { TFunction } from "i18next";
 import { makeObservable, observable } from "mobx";
 import { createContext, useContext } from "react";
-import { MedicineDurationUnitOptions, MedicineIntakeTimingOptions, PrescriptionEditable, type MedicineDurationUnitOption, type MedicineIntakeTimingOption } from "./models";
+import { PrescriptionEditable } from "./models";
 import { PrescriptionTranscriptionSchema } from "./utils";
 
 //#region Context and Hooks
@@ -43,10 +43,10 @@ export class PrescriptionUpsertStore {
     existingPrescription: PrescriptionEditable | null = null;
     medicineName!: FieldState<string>;
     dose!: FieldState<string>;
-    medicineIntakeTime!: FieldState<MedicineIntakeTimingOption | null>;
+    medicineIntakeTime!: FieldState<ReturnType<typeof getMedicineIntakeTimingOptions>[number] | null>;
     frequency!: FieldState<string>;
     duration!: FieldState<string>;
-    durationUnit!: FieldState<MedicineDurationUnitOption | null>;
+    durationUnit!: FieldState<ReturnType<typeof getMedicineDurationUnitOptions>[number] | null>;
     instructions!: FieldState<string>;
 
     // Observable properties
@@ -87,7 +87,7 @@ export class PrescriptionUpsertStore {
                 max(this.upsertPolicy.doseMaxLength, "Dose must be at most {{max}} characters"),
             ]),
         });
-        this.medicineIntakeTime = this.form.field<MedicineIntakeTimingOption | null>("medicineIntakeTime", null);
+        this.medicineIntakeTime = this.form.field<ReturnType<typeof getMedicineIntakeTimingOptions>[number] | null>("medicineIntakeTime", null);
         this.frequency = this.form.field<string>("frequency", "", {
             validator: composeRules<string>([
                 max(this.upsertPolicy.frequencyMaxLength, "Frequency must be at most {{max}} characters"),
@@ -98,7 +98,7 @@ export class PrescriptionUpsertStore {
                 max(this.upsertPolicy.durationMaxLength, "Duration must be at most {{max}} characters"),
             ]),
         });
-        this.durationUnit = this.form.field<MedicineDurationUnitOption | null>("durationUnit", null);
+        this.durationUnit = this.form.field<ReturnType<typeof getMedicineDurationUnitOptions>[number] | null>("durationUnit", null);
         this.instructions = this.form.field<string>("instructions", "", {
             validator: composeRules<string>([
                 max(this.upsertPolicy.instructionsMaxLength, "Instructions must be at most {{max}} characters"),
@@ -121,11 +121,11 @@ export class PrescriptionUpsertStore {
     populateForm(prescription: PrescriptionEditable): void {
         this.medicineName.set(prescription.medicineName);
         this.dose.set(prescription.dose);
-        const intakeTime = MedicineIntakeTimingOptions.find((opt) => opt.value === prescription.intakeTime) || null;
+        const intakeTime = getMedicineIntakeTimingOptions().find((opt) => opt.value === prescription.intakeTime) ?? null;
         this.medicineIntakeTime.set(intakeTime);
         this.frequency.set(prescription.frequency);
         this.duration.set(prescription.duration);
-        const durationUnit = MedicineDurationUnitOptions.find((opt) => opt.value === prescription.durationUnit) || null;
+        const durationUnit = getMedicineDurationUnitOptions().find((opt) => opt.value === prescription.durationUnit) ?? null;
         this.durationUnit.set(durationUnit);
         this.instructions.set(prescription.instructions);
     }
@@ -136,7 +136,7 @@ export class PrescriptionUpsertStore {
         this.medicineIntakeTime.reset(null);
         this.frequency.reset("");
         this.duration.reset("");
-        this.durationUnit.reset(MedicineDurationUnitOptions[0]);
+        this.durationUnit.reset(getMedicineDurationUnitOptions()[0]);
         this.instructions.reset("");
     }
 
@@ -184,11 +184,11 @@ export class PrescriptionUpsertStore {
             if (data.dose) this.dose.set(data.dose);
             if (data.frequency) this.frequency.set(data.frequency);
             if (data.duration && data.duration.unit && data.duration.value) {
-                const durationUnit = MedicineDurationUnitOptions.find((opt) => opt.value === data.duration?.unit) || null;
+                const durationUnit = getMedicineDurationUnitOptions().find((opt) => opt.value === data.duration?.unit) ?? null;
                 this.duration.set(data.duration.value);
                 this.durationUnit.set(durationUnit);
             }
-            if (data.medicineTiming) this.medicineIntakeTime.set(MedicineIntakeTimingOptions.find((opt) => opt.value === data.medicineTiming) || null);
+            if (data.medicineTiming) this.medicineIntakeTime.set(getMedicineIntakeTimingOptions().find((opt) => opt.value === data.medicineTiming) ?? null);
             if (data.instructions) this.instructions.set(data.instructions);
         }
         catch (e) {

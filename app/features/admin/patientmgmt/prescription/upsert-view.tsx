@@ -1,3 +1,4 @@
+import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { RecordButton } from "@/features/transcribe";
 import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -17,9 +18,12 @@ import { digitsOnlyFormatter, sentenceTextFormatter } from "@/ui/input-formatter
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { MedicineDurationUnitOptions, MedicineIntakeTimingOptions, PrescriptionEditable, type MedicineDurationUnitOption, type MedicineIntakeTimingOption } from "./models";
+import { PrescriptionEditable } from "./models";
 import { PrescriptionUpsertContext, PrescriptionUpsertStore, usePrescriptionUpsertStore } from "./upsert-store";
 import { buildPrescriptionPrompt } from "./utils";
+
+type MedicineIntakeTimingOption = ReturnType<typeof getMedicineIntakeTimingOptions>[number];
+type MedicineDurationUnitOption = ReturnType<typeof getMedicineDurationUnitOptions>[number];
 
 interface PrescriptionUpsertModelProps {
     existingPrescription: PrescriptionEditable | null;
@@ -118,7 +122,7 @@ function FormContent() {
                         label={store.t("fields.medicineIntakeTime.label")}
                         placeholder={store.t("fields.medicineIntakeTime.placeholder")}
                         field={store.medicineIntakeTime}
-                        options={MedicineIntakeTimingOptions}
+                        options={getMedicineIntakeTimingOptions()}
                         optionValue={(opt) => opt != null ? opt.value : null}
                         optionLabel={(opt) => opt != null ? opt.label : null}
                     />
@@ -152,7 +156,7 @@ function FormContent() {
                         label={store.t("fields.durationUnit.label")}
                         placeholder={store.t("fields.durationUnit.placeholder")}
                         field={store.durationUnit}
-                        options={MedicineDurationUnitOptions}
+                        options={getMedicineDurationUnitOptions()}
                         optionValue={(opt) => opt != null ? opt.value : null}
                         optionLabel={(opt) => opt != null ? opt.label : null}
                     />

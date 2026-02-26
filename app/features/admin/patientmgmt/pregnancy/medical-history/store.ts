@@ -3,7 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
 import { batchUpsertPatientMedHistory } from "@/domain/medical-history/services/patient-med-history-service";
-import { createPrescriptions } from "@/domain/prescriptions/services/prescription-service";
+import { upsertPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -73,7 +73,14 @@ export class PregnancyMedicalHistoryStore {
                 medicalHistoryData.drugAllergies,
             ];
             const medicalHistorySaveResult = (await batchUpsertPatientMedHistory(allMedicalHistoryData)).getOrThrow();
-            const prescriptionSaveResult = (await createPrescriptions({ prescriptions: medicalHistoryData.currentMedications })).getOrThrow();
+
+            const prescriptionSaveResult = (await upsertPrescriptions({
+                prescriptions: medicalHistoryData.currentMedications,
+                patientId: this.patientId,
+                visitId: "0",
+                visitType: this.visitCategory,
+            })).getOrThrow();
+
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });

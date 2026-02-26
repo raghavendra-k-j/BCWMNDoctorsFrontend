@@ -1,16 +1,15 @@
-import { Button } from "@/ui/components/button";
 import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
-import { useTranslation } from "react-i18next";
+import { Button } from "@/ui/components/button";
 import { FilePen, ListChecks, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { PrescriptionView } from "../../prescription/view";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../components";
-import type { MedicalHistoryDataStore } from "../store";
 import type { MedicalHistoryTab } from "../models";
-import type { VisitScopedCurrentMedicationsDataProvider } from "./list/store";
+import type { MedicalHistoryDataStore } from "../store";
 import { VisitScopedCurrentMedicationsListView } from "./list/view";
-import { CurrentMedicationsTabStore, CurrentMedicationsTab, type CurrentMedicationsTabConfig } from "./store";
+import { CurrentMedicationsTab, CurrentMedicationsTabContext, CurrentMedicationsTabStore, useCurrentMedicationsTab } from "./store";
 
 const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
     {
@@ -164,7 +163,13 @@ function MainContent({
                         if (store.activeTab === CurrentMedicationsTab.LIST) {
                             return (
                                 <VisitScopedCurrentMedicationsListView
-                                    dataProvider={dataStore.currentMedicationsVisitSummaryProvider}
+                                    dataProvider={{
+                                        loadVisitCurrentMedicationsSummary: () => {
+                                            const provider = dataStore.prescriptionStore.dataProvider.visitsPrescriptionSummary;
+                                            if (!provider) throw new Error("visitsPrescriptionSummary is not available");
+                                            return provider();
+                                        }
+                                    }}
                                 />
                             );
                         }
