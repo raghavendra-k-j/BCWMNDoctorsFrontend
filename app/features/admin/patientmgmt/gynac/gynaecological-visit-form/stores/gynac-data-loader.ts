@@ -285,7 +285,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: d.diagnosisInitialStatus || "CLINICAL",
+                            status: d.diagnosisInitialStatus || "",
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             action: d.diagnosisFinalStatus === 'RESOLVED' ? 'Resolved' : 'Maintain Active'
@@ -307,7 +307,7 @@ export class GynacDataLoader {
                             this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
                         }
 
-                        const initialOrigin = (d.origin || d.initialOrigin) as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const initialOrigin = (d.origin || d.initialOrigin) as '' | '' | undefined;
 
                         let mappedAction = undefined;
                         if (d.diagnosisStatus === 'RESOLVED') mappedAction = 'Resolved';
@@ -435,19 +435,19 @@ export class GynacDataLoader {
                             diagId: d.diagId || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
-                            status: diagnosisStatus || "CLINICAL",
+                            status: diagnosisStatus || "",
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: initialOrigin || diagnosisStatus || "CLINICAL",
+                            newStatus: initialOrigin || diagnosisStatus || "",
                             visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
                             action: undefined
                         };
                     });
 
                     const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => {
-                        const diagnosisInitialStatus = d.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const diagnosisInitialStatus = d.diagnosisInitialStatus as '' | '' | undefined;
                         const rowId = `active-new-${index + 1}`;
 
                         // Store visitDiagnosisId in the map for payload building
@@ -462,12 +462,12 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: diagnosisInitialStatus || "CLINICAL",
+                            status: diagnosisInitialStatus || "",
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: diagnosisInitialStatus || "CLINICAL",
+                            newStatus: diagnosisInitialStatus || "",
                             visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
                             action: undefined
                         };

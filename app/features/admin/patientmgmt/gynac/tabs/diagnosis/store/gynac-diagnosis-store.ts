@@ -106,7 +106,8 @@ export class GynacDiagnosisStore {
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            diagnosisFinalStatus: "Active", // Default for new diagnosis
+            // Let backend decide default final status; only send when explicitly set elsewhere.
+            diagnosisFinalStatus: undefined,
             diagnosisFinalVisitId: null,
             notes: row.notes,
 
@@ -115,12 +116,23 @@ export class GynacDiagnosisStore {
 
     getFollowUpPayload(patientId: string, visitId: number) {
         // Always send follow-up payload for every active diagnosis row.
+        // Do NOT hardcode "ACTIVE" as diagnosisStatus; only send explicit
+        // statuses when user has selected a terminal state.
         return this.activeDiagnoses.map(d => {
             const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
             const diagnosisFollowupId =
                 visitDiagnosisId !== null && visitDiagnosisId !== undefined
                     ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
                     : null;
+
+            let diagnosisStatus: string | undefined;
+            if (d.action && d.action.toLowerCase().includes('resolved')) {
+                diagnosisStatus = 'RESOLVED';
+            } else if (d.action && d.action.toLowerCase().includes('ruled')) {
+                diagnosisStatus = 'Ruled-Out';
+            } else {
+                diagnosisStatus = undefined;
+            }
 
             return {
                 diagnosisFollowupId,
@@ -129,11 +141,7 @@ export class GynacDiagnosisStore {
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
-                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
-                    ? 'RESOLVED'
-                    : (d.action && d.action.toLowerCase().includes('ruled'))
-                        ? 'Ruled-Out'
-                        : 'ACTIVE',
+                diagnosisStatus,
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
             };
