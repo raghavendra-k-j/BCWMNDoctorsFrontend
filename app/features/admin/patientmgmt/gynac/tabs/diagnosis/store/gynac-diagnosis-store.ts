@@ -6,7 +6,7 @@ export interface DiagnosisRow {
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
-    status: 'CLINICAL' | 'CONFIRMED' | '';
+    status: 'CLINICAL' | 'CONFIRMED' | null;
     plan: string;
     notes: string;
     newPlan?: string;
@@ -48,7 +48,7 @@ export class GynacDiagnosisStore {
             diagnosis,
             diagnosisName: diagnosis,
             icd,
-            status: '' as any,
+            status: null,
             plan: "",
             notes: "",
 
@@ -63,7 +63,7 @@ export class GynacDiagnosisStore {
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
-            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== '')) return;
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== null)) return;
             (row as any)[field] = value;
         }
     }
@@ -90,8 +90,8 @@ export class GynacDiagnosisStore {
             }
         }
     }
-    //region Payload Methods
-    //region Payload Methods
+
+    //payload for new diagnosis
     getDiagnosisPayload(patientId: string, visitId: number) {
         return this.diagnosisRows.map(row => ({
             visitDiagnosisId: row.visitDiagnosisId || null,
@@ -103,8 +103,8 @@ export class GynacDiagnosisStore {
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            // Let backend decide default final status; only send when explicitly set elsewhere.
-            diagnosisFinalStatus: undefined,
+            //removed the ids active
+            diagnosisFinalStatus: "", // Default for new diagnosis
             diagnosisFinalVisitId: null,
             notes: row.notes,
 
@@ -138,7 +138,13 @@ export class GynacDiagnosisStore {
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
-                diagnosisStatus,
+                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
+                    ? 'RESOLVED'
+                    : (d.action && d.action.toLowerCase().includes('ruled'))
+                        ? 'Ruled-Out'
+                        : (d.action && d.action.toLowerCase().includes('active'))
+                            ? 'ACTIVE'
+                            : null,
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
             };

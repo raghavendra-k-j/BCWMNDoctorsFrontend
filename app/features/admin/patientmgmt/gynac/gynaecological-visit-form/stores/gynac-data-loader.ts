@@ -69,6 +69,11 @@ export class GynacDataLoader {
                     sample: result.data?.[0]
                 });
                 runInAction(() => {
+                    const apiData = result.getData();
+                    if (!apiData || apiData.length === 0) {
+                        return; // Do not overwrite existing data if backend returns empty array
+                    }
+
                     // Merge Active Diagnosis API data into existing rows (if any),
                     // keyed by visitDiagnosisId. This keeps follow-up state
                     // (action/newStatus/newPlan/newNotes) while refreshing
@@ -80,7 +85,7 @@ export class GynacDataLoader {
                         }
                     });
 
-                    const merged: DiagnosisRow[] = result.getData().map((item: any, index: number) => {
+                    const merged: DiagnosisRow[] = apiData.map((item: any, index: number) => {
                         const initialOrigin = (item.origin || item.diagnosisInitialStatus) as 'CLINICAL' | 'CONFIRMED' | undefined;
                         const visitDiagnosisId = item.visitDiagnosisId as number | undefined;
                         const existing = visitDiagnosisId !== undefined ? existingByVisitId.get(visitDiagnosisId) : undefined;
@@ -104,7 +109,7 @@ export class GynacDataLoader {
                             diagnosis: baseDiagnosis,
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || existing?.icd || "",
-                            status: existing?.status ?? (initialOrigin || "CLINICAL"),
+                            status: existing?.status ?? (initialOrigin || null),
                             plan: existing?.plan ?? basePlan,
                             notes: existing?.notes ?? baseNotes,
                             // Preserve Update Review state if it exists; otherwise start empty (Add mode).
@@ -285,7 +290,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: d.diagnosisInitialStatus || "",
+                            status: d.diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             action: d.diagnosisFinalStatus === 'RESOLVED' ? 'Resolved' : 'Maintain Active'
@@ -321,7 +326,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.diagnosis || "", // diagnosisName from API or fallback
                             diagnosisName: d.diagnosisName || d.diagnosis || "",
                             icd: "",
-                            status: initialOrigin || "CLINICAL",
+                            status: initialOrigin || null,
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             action: mappedAction,
@@ -435,7 +440,7 @@ export class GynacDataLoader {
                             diagId: d.diagId || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
-                            status: diagnosisStatus || "",
+                            status: diagnosisStatus || null,
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             newPlan: "",
@@ -462,7 +467,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: diagnosisInitialStatus || "",
+                            status: diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             newPlan: "",

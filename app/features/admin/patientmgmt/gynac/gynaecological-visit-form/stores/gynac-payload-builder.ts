@@ -127,13 +127,7 @@ export class GynacPayloadBuilder {
             icdCode: row.icd,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            // Do not hardcode "ACTIVE" as final status on create.
-            // Only send a value when user has explicitly chosen a terminal state.
-            diagnosisFinalStatus: row.action === 'Resolved'
-                ? 'RESOLVED'
-                : row.action === 'Ruled-Out'
-                    ? 'RULED_OUT'
-                    : undefined,
+            diagnosisFinalStatus: row.action || null,
             diagnosisFinalVisitId: null,
             diagnosisResolvedDate: row.action === 'Resolved' ? new Date().toISOString().split('T')[0] : undefined,
             notes: row.notes
@@ -155,12 +149,7 @@ export class GynacPayloadBuilder {
                 visitDiagnosisId: visitDiagnosisId,
                 visitId: this.store.currentVisitId || null,
                 initialOrigin: row.newStatus || null,
-                // Do not hardcode "ACTIVE" for follow-ups; only send when selection implies a change.
-                diagnosisStatus: row.action === 'Resolved'
-                    ? 'RESOLVED'
-                    : row.action === 'Ruled-Out'
-                        ? 'Ruled-Out'
-                        : undefined,
+                diagnosisStatus: row.action || null,
                 treatment: row.newPlan || "",
                 notes: row.newNotes || "",
                 visitType: "Gynae"

@@ -29,6 +29,11 @@ export function ReviewActiveDiagnosis() {
                     count: result.data?.length ?? 0,
                     sample: result.data?.[0]
                 });
+                if (!result.data || result.data.length === 0) {
+                    setExistingInfoMap(new Map());
+                    return;
+                }
+
                 // Transform API data to table format
                 const transformedData = result.data.map((item: any) => {
                     const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
@@ -39,7 +44,7 @@ export function ReviewActiveDiagnosis() {
                         diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                         diagnosisName: item.diagnosisName || item.icdCode || "",
                         icd: item.icdCode || "",
-                        status: diagnosisInitialStatus || "CLINICAL",
+                        status: diagnosisInitialStatus || null,
                         plan: item.diagnosisTreatment || "",
                         notes: item.notes || "",
                         visitNumber: item.visitId
@@ -83,16 +88,14 @@ export function ReviewActiveDiagnosis() {
                     const existing = existingInfoMap.get(visitDiagnosisId);
                     if (!existing) return row;
 
-                    const mergedRow = {
-                        ...row,
-                        diagnosis: existing.diagnosis,
-                        diagnosisName: existing.diagnosisName,
-                        icd: existing.icd,
-                        status: existing.status,
-                        plan: existing.plan,
-                        notes: existing.notes,
-                        visitNumber: existing.visitNumber
-                    };
+                    const mergedRow = { ...row };
+                    if (existing.diagnosis) mergedRow.diagnosis = existing.diagnosis;
+                    if (existing.diagnosisName) mergedRow.diagnosisName = existing.diagnosisName;
+                    if (existing.icd) mergedRow.icd = existing.icd;
+                    if (existing.status) mergedRow.status = existing.status;
+                    if (existing.plan) mergedRow.plan = existing.plan;
+                    if (existing.notes) mergedRow.notes = existing.notes;
+                    if (existing.visitNumber) mergedRow.visitNumber = existing.visitNumber;
 
                     return mergedRow;
                 });

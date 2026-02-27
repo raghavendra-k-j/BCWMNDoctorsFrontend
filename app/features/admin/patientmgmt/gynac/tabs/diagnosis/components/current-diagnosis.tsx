@@ -99,7 +99,7 @@ export function CurrentDiagnosis() {
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
-                                    : "hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Clinical
