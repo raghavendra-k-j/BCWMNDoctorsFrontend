@@ -256,7 +256,7 @@ export class MedHistoryUpsertStore {
     private buildUpsertReq(): MedHistoryMasterUpsertReq {
         const hasOptions = this.showOptions;
         return {
-            category: this.category.value!,
+            category: this.category.value!.value,
             name: this.name.value.trim(),
             inputType: this.inputType.value!,
             options: hasOptions ? this.optionsStore.toUpsertReq() : null,
