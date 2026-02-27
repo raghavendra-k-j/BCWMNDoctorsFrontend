@@ -12,6 +12,7 @@ import { baseNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
+import { StaffListRouteType } from '../route-type';
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { StaffFormStore } from "./form-store";
@@ -33,6 +34,7 @@ export type StaffUpsertStoreParams = {
     onStaffDetailsLoaded?: (staffDetails: StaffDetails) => void;
     t: TFunction;
     sessionStore: SessionStore;
+    defaultRouteType?: StaffListRouteType;
 };
 //endregion
 
@@ -44,6 +46,7 @@ export class StaffUpsertStore {
     isUpdate: boolean;
     t: TFunction;
     sessionStore: SessionStore;
+    defaultRouteType?: StaffListRouteType;
 
 
     // Form Store
@@ -64,7 +67,7 @@ export class StaffUpsertStore {
     // Policy
     private _upsertPolicy: StaffUpsertPolicy | null = null;
 
-    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t, sessionStore }: StaffUpsertStoreParams) {
+    constructor({ staffDetails, onSave, onStaffDetailsLoaded, t, sessionStore, defaultRouteType }: StaffUpsertStoreParams) {
         // Input Properties
         this._staffDetails = staffDetails;
         this.onSave = onSave;
@@ -73,6 +76,7 @@ export class StaffUpsertStore {
         this.isUpdate = !!staffDetails;
         this.t = t;
         this.sessionStore = sessionStore;
+        this.defaultRouteType = defaultRouteType;
         this.formStore = new StaffFormStore({ parentStore: this });
 
         makeObservable<StaffUpsertStore, "_staffDetails" | "_upsertPolicy">(this, {
@@ -112,17 +116,24 @@ export class StaffUpsertStore {
             if (this.isUpdate) {
                 details = (await getStaffDetailsById(this._staffDetails!.staffId)).getOrThrow();
             }
-            runInAction(() => { 
+            runInAction(() => {
                 this._upsertPolicy = policy;
-                this.roles = roles; 
-                this._staffDetails = details; 
+                this.roles = roles;
+                this._staffDetails = details;
                 this.formStore.initFields();
                 if (details) {
                     this.formStore.populateForm(details);
                 } else {
+                    // Pre-select doctor role if requested
+                    if (this.defaultRouteType === StaffListRouteType.DOCTORS) {
+                        const doctorRole = roles.find(r => r.type.isDoctor);
+                        if (doctorRole) {
+                            this.formStore.role.set(doctorRole);
+                        }
+                    }
                     this.formStore.populateForm(null);
                 }
-                this.onStaffDetailsLoaded?.(details!); 
+                this.onStaffDetailsLoaded?.(details!);
             });
             runInAction(() => this.initDataLoadState = DataState.data(undefined));
         }
