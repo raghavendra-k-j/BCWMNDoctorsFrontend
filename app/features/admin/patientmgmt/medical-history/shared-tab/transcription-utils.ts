@@ -1,7 +1,7 @@
 import { logger } from "@/core/utils/logger";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { TranscribeResult } from "@/features/transcribe";
-import { showApplyTranscriptionError } from "@/features/transcribe/toast";
+import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 import { runInAction } from "mobx";
 import { z } from "zod";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
@@ -138,20 +138,24 @@ export function handleTranscriptionResult(
                 }
                 // Apply selected options
                 const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
+                let hasValue = false;
                 if (editableItem.inputType === MedicalHistoryInputType.FREE_TEXT) {
-                    editableItem.setValue(options.join(""));
+                    const freeTextValue = options.join("");
+                    editableItem.setValue(freeTextValue);
+                    hasValue = freeTextValue.length > 0;
                 } else {
                     // masterOptions is MedHistoryMasterOptionItem[]; match by option name
                     const validOptionNames = editableItem.masterOptions.map(o => o.name);
                     const validOptions = options.filter((opt: string) => validOptionNames.includes(opt));
                     if (validOptions.length > 0) {
                         editableItem.setValue(validOptions);
+                        hasValue = true;
                     } else {
                         editableItem.setValue(editableItem.inputType === MedicalHistoryInputType.MULTI_SELECT ? [] : "");
                     }
                 }
-                // Only apply other fields if at least one option is selected
-                if (editableItem.selectedOptionIds.length === 0) continue;
+                // Only apply other fields if at least one option is selected or has free text value
+                if (!hasValue && editableItem.selectedOptionIds.length === 0) continue;
                 if (item.since != null && columnConfig.showSinceColumn) {
                     editableItem.setSince(item.since);
                 }
@@ -169,6 +173,10 @@ export function handleTranscriptionResult(
             }
         });
         logger.debug(`Medical History Transcription: Successfully applied ${responseData.items.length} items from transcription (clearExistingData: ${responseData.clearExistingData})`);
+        // Show success toast if items were applied or data was cleared
+        if (responseData.items.length > 0 || responseData.clearExistingData) {
+            showApplyTranscriptionSuccess();
+        }
         return true;
     } catch (error) {
         logger.error("Medical History Transcription: Failed to apply transcription", error);

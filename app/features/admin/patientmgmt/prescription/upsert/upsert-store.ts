@@ -203,6 +203,8 @@ export class PrescriptionUpsertStore {
             isCreateMode: this.mode === PrescriptionUpsertMode.CREATE,
             addToQueue: (p, i) => this.addToQueue(p, i),
             markQueueItemInvalid: (queueIndex, errors) => this.markQueueItemInvalid(queueIndex, errors),
+            clearForm: () => this.clearForm(),
+            clearQueue: () => this.clearQueue(),
         });
     }
 
@@ -301,6 +303,33 @@ export class PrescriptionUpsertStore {
             this.selectedQueueIndex = null;
             this.existingPrescription = null;
             this.formStore.resetForm();
+        });
+    }
+
+    // Clear all queue items
+    clearQueue() {
+        runInAction(() => {
+            this.prescriptionQueue = [];
+            this.invalidQueueIndexes = new Set();
+            this.queueItemErrors = new Map();
+            // If currently editing from queue, reset form state
+            if (this.selectedQueueIndex !== null) {
+                this.selectedQueueIndex = null;
+                this.existingPrescription = null;
+                this.formStore.resetForm();
+            }
+        });
+    }
+
+    // Clear current form
+    clearForm() {
+        runInAction(() => {
+            this.formStore.resetForm();
+            // If editing from queue, deselect
+            if (this.selectedQueueIndex !== null) {
+                this.selectedQueueIndex = null;
+                this.existingPrescription = null;
+            }
         });
     }
 

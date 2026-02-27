@@ -202,14 +202,19 @@ function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTM
 
     const handleItemAdded = () => {
         // Scroll to bottom of the table container when a new item is added
-        if (scrollContainerRef.current) {
-            setTimeout(() => {
-                scrollContainerRef.current?.scrollTo({
-                    top: scrollContainerRef.current.scrollHeight,
-                    behavior: 'smooth'
-                });
-            }, 150);
-        }
+        // Use double requestAnimationFrame to ensure:
+        // 1. First RAF: React has committed changes to DOM
+        // 2. Second RAF: Browser has painted, scrollHeight is accurate
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (scrollContainerRef.current) {
+                    scrollContainerRef.current.scrollTo({
+                        top: scrollContainerRef.current.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
     };
 
     return (

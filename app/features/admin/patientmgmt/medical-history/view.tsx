@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
 import { getTabConfig, MedicalHistorySidebar } from "./menu";
@@ -15,6 +15,12 @@ export type MedHistoryViewProps = {
 
 export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
+    useEffect(() => {
+        dataStore.mount();
+        return () => {
+            dataStore.unmount();
+        };
+    }, [dataStore]);
     return (
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar

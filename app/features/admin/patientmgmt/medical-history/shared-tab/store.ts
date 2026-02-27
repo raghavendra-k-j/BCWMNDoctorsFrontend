@@ -66,7 +66,9 @@ export class SharedMedicalHistoryStore {
     }
 
     mount() {
-        this.loadInitData();
+        if(this.initDataState.isInit) {
+            this.loadInitData();
+        }
     }
 
     unmount() {

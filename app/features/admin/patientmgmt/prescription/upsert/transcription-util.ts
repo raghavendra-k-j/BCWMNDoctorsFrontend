@@ -1,7 +1,7 @@
 import { logger } from "@/core/utils/logger";
 import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions, getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
 import type { TranscribeResult } from "@/features/transcribe";
-import { showApplyTranscriptionError } from "@/features/transcribe/toast";
+import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 import { z } from "zod";
 import type { MedicineDurationUnitOptions } from "../models";
 import { PrescriptionEditable } from "../models";
@@ -36,6 +36,8 @@ export const PrescriptionTrascriptionItemSchema = z.object({
 
 export const PrescriptionTranscriptionSchema = z.object({
     prescriptions: z.array(PrescriptionTrascriptionItemSchema).default([]),
+    clearForm: z.boolean().default(false).catch(false),
+    clearQueue: z.boolean().default(false).catch(false),
 });
 
 export type PrescriptionTranscription = z.infer<typeof PrescriptionTranscriptionSchema>;
@@ -97,10 +99,13 @@ export function validatePrescriptionTranscriptionItem(
  * Parses transcription result and returns validated prescription data.
  * Code Review: COMPLETED
  */
-export function parsePrescriptionTranscription(transcriptionResult: TranscribeResult): PrescriptionTrascriptionItem[] {
+export function parsePrescriptionTranscription(transcriptionResult: TranscribeResult): PrescriptionTranscription {
     const data = PrescriptionTranscriptionSchema.parse(transcriptionResult.data);
-    const prescriptions = data.prescriptions ?? [];
-    return prescriptions;
+    return {
+        prescriptions: data.prescriptions ?? [],
+        clearForm: data.clearForm ?? false,
+        clearQueue: data.clearQueue ?? false,
+    };
 }
 
 /**
@@ -123,13 +128,19 @@ Extract multiple prescriptions into this exact JSON structure:
             },
             "instructions": "string | null"
         }
-    ]
+    ],
+    "clearForm": "boolean - set to true if user wants to clear/reset the current form (e.g., 'clear form', 'reset', 'clear current', 'clear everything')",
+    "clearQueue": "boolean - set to true if user wants to clear all queue items (e.g., 'clear queue', 'clear all queue items', 'clear everything')"
 }
 Note:
 - Extract all prescriptions mentioned in the speech into the array
 - If only one prescription is mentioned, still wrap it in the array
 - If any value is not specified or unclear leave it as null, do not make assumptions
 - Each prescription in the array should be a separate medication
+- If user says "clear everything" or "clear all", set both clearForm and clearQueue to true
+- If user says "clear form" or "clear current" or "reset form", set clearForm to true
+- If user says "clear queue" or "clear all queue items", set clearQueue to true
+- Default clearForm and clearQueue to false if not mentioned
 `;
 }
 
@@ -144,6 +155,8 @@ export type ApplyPrescriptionTranscriptionDeps = {
     isCreateMode: boolean;
     addToQueue: (prescription: PrescriptionEditable, queueIndex: number | null) => number;
     markQueueItemInvalid: (queueIndex: number, errors: Record<string, string>) => void;
+    clearForm: () => void;
+    clearQueue: () => void;
 };
 
 /**
@@ -155,8 +168,24 @@ export function applyPrescriptionTranscription(
     deps: ApplyPrescriptionTranscriptionDeps
 ): void {
     try {
-        const prescriptions = parsePrescriptionTranscription(transcriptionResult);
+        const data = parsePrescriptionTranscription(transcriptionResult);
+        const { prescriptions, clearForm, clearQueue } = data;
+
+        // Handle clear actions first
+        if (clearQueue) {
+            deps.clearQueue();
+        }
+        if (clearForm) {
+            deps.clearForm();
+        }
+
+        // If no prescriptions to process, return early
         if (prescriptions.length === 0) {
+            // If only clear commands were given, that's fine - don't show error
+            if (clearForm || clearQueue) {
+                showApplyTranscriptionSuccess();
+                return;
+            }
             showApplyTranscriptionError(null, { message: "No prescriptions found in transcription" });
             return;
         }
@@ -164,6 +193,7 @@ export function applyPrescriptionTranscription(
         // Single prescription: populate form (existing behavior)
         if (prescriptions.length === 1) {
             deps.populateFormFromTranscription(prescriptions[0]);
+            showApplyTranscriptionSuccess();
             return;
         }
 
@@ -197,9 +227,11 @@ export function applyPrescriptionTranscription(
                     deps.markQueueItemInvalid(queueIndex, validation.errors);
                 }
             }
+            showApplyTranscriptionSuccess({ message: `Added ${prescriptions.length} prescriptions to queue` });
         } else {
             // In edit mode with multiple prescriptions, just populate form with first
             deps.populateFormFromTranscription(prescriptions[0]);
+            showApplyTranscriptionSuccess();
         }
     }
     catch (e) {
