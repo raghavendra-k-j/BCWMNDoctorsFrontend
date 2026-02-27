@@ -1,6 +1,9 @@
 import type { Time } from "@/domain/common/types/time";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import { facilityConfig } from "../config/facility-config";
+
+dayjs.extend(customParseFormat);
 
 export function formatDate(date: Date): string {
     return dayjs(date).format(facilityConfig.dateFormat);
