@@ -24,7 +24,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { errorToast } from "@/ui/components/toast";
+import { errorToast, successToast } from "@/ui/components/toast";
 
 export type { DiagnosisRow };
 
@@ -176,7 +176,7 @@ export class GynacAddStore {
         .map(([field, error]) => `${field}: ${error}`)
         .join("\n");
       // console.log("Validation Errors:", errors); // Keep for debugging if needed
-      toast.error(`Please correct the following errors:\n${errorMessages}`);
+      errorToast(`Please correct the following errors:\n${errorMessages}`);
       return;
     }
 
@@ -184,7 +184,7 @@ export class GynacAddStore {
     if (this.diagnosisStore.diagnosisRows.length > 0) {
       const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
       if (hasEmptyDiagnosis) {
-        toast.error("Please select a diagnosis name for all added rows before saving.");
+        errorToast("Please select a diagnosis name for all added rows before saving.");
         return;
       }
     }
@@ -204,7 +204,7 @@ export class GynacAddStore {
       }
       if (result.isError()) throw result.getError();
       runInAction(() => this.submitState = DataState.data(undefined));
-      toast.success(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
+      successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
       onSuccess();
     } catch (error) {
