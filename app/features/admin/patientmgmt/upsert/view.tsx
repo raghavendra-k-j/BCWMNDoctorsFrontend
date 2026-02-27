@@ -241,17 +241,23 @@ function BasicInformation() {
                                 </Field>
                             </div>
 
-                            <DateFormField
-                                id="input-dob"
-                                label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.dob}
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                            />
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
+                                <DateFormField
+                                    id="input-dob"
+                                    label={t('field_dob_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.dob}
+                                />
+                                <Observer>
+                                    {() => store.formStore.dobWarning ? (
+                                        <p className="text-sm text-orange-500">{store.formStore.dobWarning}</p>
+                                    ) : null}
+                                </Observer>
+                            </div>
 
                             <TextFormField
                                 id="input-age"
-                                label={t('field_age_label', { ns: patientManagementNamespace })}
+                                label={<span className="whitespace-nowrap">{t('field_age_label', { ns: patientManagementNamespace })}</span>}
                                 placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.age}
                                 inputFormatters={[digitsOnlyFormatter()]}
@@ -401,6 +407,7 @@ function AddressInformation() {
                         label={t('field_address_line1_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_address_line1_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.addressLine1}
+                        required
                         inputFormatters={[addressFormatter()]}
                         className="@2xl:col-span-12 @5xl:col-span-6 @md:col-span-6"
                     />
@@ -417,6 +424,7 @@ function AddressInformation() {
                         label={t('field_city_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_city_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.city}
+                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6  @5xl:col-span-3 @md:col-span-6"
                     />
@@ -425,6 +433,7 @@ function AddressInformation() {
                         label={t('field_state_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_state_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.state}
+                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
@@ -433,6 +442,7 @@ function AddressInformation() {
                         label={t('field_country_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_country_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.country}
+                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
@@ -441,8 +451,8 @@ function AddressInformation() {
                         label={t('field_pincode_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_pincode_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.pincode}
+                        required
                         inputFormatters={[digitsOnlyFormatter()]}
-                        maxLength={6}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
                 </div>

@@ -109,17 +109,22 @@ function Step1BasicInfo() {
             />
 
             <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-8">
+                <div className="col-span-8 flex flex-col gap-1">
                     <DateFormField
                         id="reg-dob"
                         label="Date of Birth"
                         field={store.formStore.dob}
                     />
+                    <Observer>
+                        {() => store.formStore.dobWarning ? (
+                            <p className="text-sm text-orange-500">{store.formStore.dobWarning}</p>
+                        ) : null}
+                    </Observer>
                 </div>
                 <div className="col-span-4">
                     <TextFormField
                         id="reg-age"
-                        label="Age"
+                        label="Age (in years)"
                         placeholder="Age"
                         field={store.formStore.age}
                         required

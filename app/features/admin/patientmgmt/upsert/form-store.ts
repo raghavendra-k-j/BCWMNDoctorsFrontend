@@ -185,6 +185,7 @@ export class PatientFormStore {
                 // If DOB is provided, validate it
                 return buildPatientDobValidator({
                     isUpdate: this.parentStore.isUpdate,
+                    minAgeYears: 0,
                     //createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
                 })(value);
             },
@@ -235,15 +236,12 @@ export class PatientFormStore {
         });
         this.maritalStatus = this.form.field<string | null>("maritalStatus", null);
 
-        // Address (all fields optional)
+        // Address
         this.addressLine1 = this.form.field<string>("addressLine1", "", {
-            validator: (val) => {
-                if (!val?.trim()) return null;
-                return buildAddressLine1Validator({
-                    label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
-                    required: () => false,
-                })(val);
-            },
+            validator: buildAddressLine1Validator({
+                label: this.t('field_address_line1_label', { ns: patientManagementNamespace }),
+            }),
+            // REMOVE: validateOn: 'blur'
         });
         this.addressLine2 = this.form.field<string>("addressLine2", "", {
             validator: buildAddressLine2Validator({
@@ -251,16 +249,16 @@ export class PatientFormStore {
             }),
         });
         this.city = this.form.field<string>("city", "", {
-            validator: (val) => !val?.trim() ? null : buildCityValidator({ required: () => false })(val),
+            validator: buildCityValidator({}),
         });
         this.state = this.form.field<string>("state", "", {
-            validator: (val) => !val?.trim() ? null : buildStateValidator({ required: () => false })(val),
+            validator: buildStateValidator(),
         });
         this.country = this.form.field<string>("country", "", {
-            validator: (val) => !val?.trim() ? null : buildCountryValidator({ required: () => false })(val),
+            validator: buildCountryValidator(),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator({ required: () => false }),
+            validator: buildPincodeValidator(),
         });
 
         // Husband Details
@@ -394,6 +392,33 @@ export class PatientFormStore {
                 }
             }
         );
+    }
+    //endregion
+
+    //region Age Warning
+    get dobWarning(): string | null {
+        const dob = this.dob.value;
+        const ageStr = this.age.value;
+
+        // Don't show warning if DOB is today or in the future
+        if (dob) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dobDate = new Date(dob);
+            dobDate.setHours(0, 0, 0, 0);
+            if (dobDate >= today) return null;
+        }
+
+        const age = parseInt(ageStr);
+        if (isNaN(age) || age < 0) return null;
+
+        if (age < 5) {
+            return "Age is below 5 years. Please verify. OB-GYN registration may not be applicable for this age group.";
+        }
+        if (age < 10) {
+            return "Age is below 10 years. Please verify before proceeding.";
+        }
+        return null;
     }
     //endregion
 
