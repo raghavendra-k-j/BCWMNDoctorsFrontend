@@ -4,9 +4,13 @@ import type { VisitCategoryMedHistorySummary } from "@/domain/medical-history/mo
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AlertTriangle } from "lucide-react";
+import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
+import { Button } from "@/ui/components/button";
+import { AlertTriangle, Eye } from "lucide-react";
+import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
-import type { MedicalHistoryDataProvider } from "../../store";
+import type { MedicalHistoryDataProvider } from "../../../models";
+import { VisitMedHistoryViewDialog } from "../view/view-dialog";
 import {
     useVisitScopedListStore,
     VisitScopedListStore,
@@ -50,21 +54,15 @@ function ViewInner() {
             width: { kind: "auto", whitespace: "nowrap" },
         },
         {
-            id: "visitNumber",
-            headerRenderFn: () => "Visit Number",
-            cellRenderFn: (row) => (
-                <span className="text-default">{row.visitNo}</span>
-            ),
-            width: { kind: "auto", whitespace: "nowrap" },
-        },
-        {
             id: "medicalHistory",
             headerRenderFn: () => "Medical History",
-            cellRenderFn: (row) => {
-                const names = row.medHistoryNames?.join(", ") ?? "—";
-                return <span className="text-default">{names}</span>;
-            },
-            width: { kind: "auto" },
+            cellRenderFn: (row) => (
+                <OverflowCell
+                    text={row.medHistoryNames?.join(", ") ?? "—"}
+                    label="Medical History"
+                />
+            ),
+            width: { kind: "auto", whitespace: "nowrap", max: 400 },
         },
         {
             id: "risksCount",
@@ -82,7 +80,26 @@ function ViewInner() {
             },
             width: { kind: "auto", whitespace: "nowrap" },
         },
-    ], []);
+        {
+            id: "actions",
+            headerRenderFn: () => "",
+            cellRenderFn: (row) => (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        store.openViewDialog(row);
+                    }}
+                >
+                    <Eye className="size-4" />
+                    View
+                </Button>
+            ),
+            width: { kind: "fixed", value: 80 },
+            sticky: "right",
+        },
+    ], [store]);
 
     return (
         <div className="w-full h-full flex flex-col overflow-hidden bg-surface">
@@ -110,6 +127,17 @@ function ViewInner() {
                     />
                 )}
             />
+
+            <Observer>
+                {() => (
+                    <VisitMedHistoryViewDialog
+                        visit={store.selectedVisit}
+                        isOpen={store.isViewDialogOpen}
+                        onClose={() => store.closeViewDialog()}
+                        dataProvider={store.dataProvider.loadVisitMedHistoryDetails!}
+                    />
+                )}
+            </Observer>
         </div>
     );
 }

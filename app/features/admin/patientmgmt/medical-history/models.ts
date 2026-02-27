@@ -1,6 +1,6 @@
 import type { AppError } from "@/core/error/app-error";
 import type { ResEither } from "@/core/utils/res-either";
-import { MedicalHistoryCategory } from "@/domain/admin/medical-history-master/models";
+import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import type { MedHistoryMasterListItem } from "@/domain/medical-history/models/med-history-master";
 import type { PatientMedHistoryRes, VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
@@ -27,7 +27,7 @@ export const tabToCategoryMap: Record<MedicalHistoryTab, MedicalHistoryCategory 
     [MedicalHistoryTab.SURGICAL_HISTORY]: MedicalHistoryCategory.SURGICAL_HISTORY,
     [MedicalHistoryTab.FAMILY_HISTORY]: MedicalHistoryCategory.FAMILY_HISTORY,
     [MedicalHistoryTab.PERSONAL_HISTORY]: MedicalHistoryCategory.PERSONAL_HISTORY,
-    [MedicalHistoryTab.DRUG_ALLERGIES]: MedicalHistoryCategory.DRUG_ALLERGY_HISTORY,
+    [MedicalHistoryTab.DRUG_ALLERGIES]: MedicalHistoryCategory.DRUG_ALLERGIES,
     [MedicalHistoryTab.CURRENT_MEDICATIONS]: null,
 };
 
@@ -61,7 +61,10 @@ export type AllMedicalHistoryDataProvider = {
 export type MasterDataLoader = () => Promise<ResEither<AppError, MedHistoryMasterListItem[]>>;
 export type PatientDataLoader = () => Promise<ResEither<AppError, PatientMedHistoryRes>>;
 export type VisitCategoryMedHistorySummaryLoader = () => Promise<ResEither<AppError, VisitCategoryMedHistorySummary[]>>;
-
+export type VisitMedHistoryDetailsLoader = {
+    loadMasterData: () => Promise<ResEither<AppError, MedHistoryMasterListItem[]>>;
+    loadPatientData: (visitId: string | null) => Promise<ResEither<AppError, PatientMedHistoryRes>>;
+}
 
 // Data Provider Interface
 // Code Review: COMPLETED
@@ -69,4 +72,5 @@ export interface MedicalHistoryDataProvider {
     readonly loadMasterData: MasterDataLoader;
     readonly loadPatientData: PatientDataLoader;
     readonly loadVisitCategoryMedHistorySummary?: VisitCategoryMedHistorySummaryLoader | null;
+    readonly loadVisitMedHistoryDetails?: VisitMedHistoryDetailsLoader | null;
 }

@@ -1,5 +1,6 @@
 import type { AppError } from "@/core/error/app-error";
 import type { ResEither } from "@/core/utils/res-either";
+import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -24,8 +25,8 @@ export interface NavTabItemConfig<T> {
 
 export type VisitScopedCurrentMedicationsDataProvider = {
     readonly loadVisitCurrentMedicationsSummary: () => Promise<ResEither<AppError, PrescriptionSummary[]>>;
+    readonly loadVisitPrescriptions: (visitId: string) => Promise<ResEither<AppError, PrescriptionDetails[]>>;
 }
-
 
 //#region Context and Hooks
 export const CurrentMedicationsTabContext = createContext<CurrentMedicationsTabStore | null>(null);

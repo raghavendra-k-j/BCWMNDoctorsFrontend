@@ -4,7 +4,7 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
-import { VisitScopedListView } from "../list/view";
+import { VisitScopedListView } from "./list/view";
 import type { SharedMedicalHistoryStore } from "../store";
 import { SharedMedicalHistoryView } from "../view";
 import {

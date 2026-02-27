@@ -23,9 +23,15 @@ export class VisitScopedCurrentMedicationsListStore {
     dataState: DataState<PrescriptionSummary[]> = DataState.init();
     private _dataProvider: VisitScopedCurrentMedicationsDataProvider | null = null;
 
+    // View dialog state
+    selectedVisit: PrescriptionSummary | null = null;
+    isViewDialogOpen: boolean = false;
+
     constructor() {
         makeObservable<VisitScopedCurrentMedicationsListStore>(this, {
             dataState: observable.ref,
+            selectedVisit: observable.ref,
+            isViewDialogOpen: observable.ref,
         });
     }
 
@@ -74,6 +80,20 @@ export class VisitScopedCurrentMedicationsListStore {
                 this.dataState = DataState.error(appError);
             });
         }
+    }
+
+    openViewDialog(visit: PrescriptionSummary) {
+        runInAction(() => {
+            this.selectedVisit = visit;
+            this.isViewDialogOpen = true;
+        });
+    }
+
+    closeViewDialog() {
+        runInAction(() => {
+            this.selectedVisit = null;
+            this.isViewDialogOpen = false;
+        });
     }
 }
 //#endregion

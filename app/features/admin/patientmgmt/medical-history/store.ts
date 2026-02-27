@@ -1,15 +1,10 @@
-import type { AppError } from "@/core/error/app-error";
-import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
-import type { MedHistoryMasterListItem } from "@/domain/medical-history/models/med-history-master";
-import type { PatientMedHistoryRes, VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
-import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
-import { MedicalHistoryTab } from "./models";
+import { PrescriptionDataStore } from "../prescription/store";
+import { MedicalHistoryTab, type AllMedicalHistoryData, type AllMedicalHistoryDataProvider } from "./models";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
 
 //#region Context and Hooks
@@ -101,8 +96,8 @@ export class MedicalHistoryDataStore {
         visitId, 
         pregnancyEpisodeId,
         doctorId 
-    }: { 
-        patientId: string, 
+    }: {
+        patientId: string,
         visitType: string,
         visitId: string | null,
         pregnancyEpisodeId: string | null,
@@ -127,7 +122,7 @@ export class MedicalHistoryDataStore {
                 doctorId: doctorId,
                 patientId: patientId,
                 visitId: visitId ?? "",
-                visitType: visitType,
+                visitCategory: visitType,
                 isCurrentMedication: true,
             }),
         }

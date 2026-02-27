@@ -4,8 +4,8 @@ import { ResEither } from "@/core/utils/res-either";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-import type { MedicineDurationUnitOptions } from "../models/medicine-duration-unit";
-import type { MedicineIntakeTiming } from "../models/medicine-intake-timing";
+import { medDurationUnitOptions, medDurationUnitOptionsValueLabelMap, type MedicineDurationUnitOption } from "../models/medicine-duration-unit";
+import { medIntakeTimingOptions, medIntakeTimingOptionsValueLabelMap, type MedicineIntakeTiming } from "../models/medicine-intake-timing";
 import {
     PrescriptionDetailsSchema,
     type PrescriptionDetails,
@@ -97,23 +97,25 @@ export function getPrescriptionUpsertPolicy(): PrescriptionUpsertPolicy {
     });
 }
 
+
 // Get medicine intake timing options
 export function getMedicineIntakeTimingOptions(): MedicineIntakeTiming[] {
-    return [
-        { value: "before_meal", label: "Before Meal" },
-        { value: "after_meal", label: "After Meal" },
-        { value: "with_meal", label: "With Meal" },
-        { value: "empty_stomach", label: "Empty Stomach" },
-        { value: "anytime", label: "Anytime" },
-    ] as const;
+    return medIntakeTimingOptions;
 }
 
 // Get medicine duration unit options
-export function getMedicineDurationUnitOptions():MedicineDurationUnitOptions[]  {
-    return [
-        { value: "day", label: "Days" },
-        { value: "week", label: "Weeks" },
-        { value: "month", label: "Months" },
-        { value: "year", label: "Years" },
-    ] as const;
+export function getMedicineDurationUnitOptions():MedicineDurationUnitOption[]  {
+    return medDurationUnitOptions;
+}
+
+// Get medicine intake timing options label
+export function getMedicineIntakeTimingOptionsLabel(value: string): string | null {
+    const label =  medIntakeTimingOptionsValueLabelMap.get(value);
+    return label ?? null;
+}
+
+// Get medicine duration unit options label
+export function getMedicineDurationUnitOptionsLabel(value: string): string | null {
+    const label =  medDurationUnitOptionsValueLabelMap.get(value);
+    return label ?? null;
 }

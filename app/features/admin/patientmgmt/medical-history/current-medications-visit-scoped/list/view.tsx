@@ -2,15 +2,19 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import type { ColumnDef } from "@/features/shared/components/datatable";
-import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { Pill } from "lucide-react";
+import { DataTable } from "@/features/shared/components/datatable/data-table";
+import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
+import { Button } from "@/ui/components/button";
+import { Eye } from "lucide-react";
+import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import {
     useVisitScopedCurrentMedicationsListStore,
     VisitScopedCurrentMedicationsListStore,
     VisitScopedCurrentMedicationsListStoreContext,
 } from "./store";
+import { VisitMedicationsViewDialog } from "../view/view-dialog";
 
 //#region Props
 export interface VisitScopedCurrentMedicationsListViewProps {
@@ -30,15 +34,16 @@ export function VisitScopedCurrentMedicationsListView({ dataProvider }: VisitSco
 
     return (
         <VisitScopedCurrentMedicationsListStoreContext.Provider value={store}>
-            <ViewInner />
+            <ViewInner dataProvider={dataProvider} />
         </VisitScopedCurrentMedicationsListStoreContext.Provider>
     );
 }
 //#endregion
 
 //#region Inner View
-function ViewInner() {
+function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicationsListViewProps["dataProvider"] }) {
     const store = useVisitScopedCurrentMedicationsListStore();
+
     const columns = useMemo((): ColumnDef<PrescriptionSummary>[] => [
         {
             id: "visitDate",
@@ -46,33 +51,44 @@ function ViewInner() {
             cellRenderFn: (row) => (
                 <span className="text-default font-medium">{formatDate(row.visitDate)}</span>
             ),
-            width: { kind: "auto", whitespace: "nowrap" },
+            width: { kind: "auto", whitespace: "nowrap", max: 260 },
         },
         {
-            id: "visitNumber",
-            headerRenderFn: () => "Visit Number",
-            cellRenderFn: (row) => (
-                <span className="text-default">{row.visitNo}</span>
-            ),
-            width: { kind: "auto", whitespace: "nowrap" },
-        },
-        {
-            id: "medicationsCount",
+            id: "medications",
             headerRenderFn: () => "Medications",
             cellRenderFn: (row) => {
-                if (row.medicationNames.length > 0) {
-                    return (
-                        <span className="inline-flex items-center gap-1 font-medium text-teal-600">
-                            <Pill className="w-4 h-4" />
-                            {row.medicationNames.length}
-                        </span>
-                    );
-                }
-                return <span className="text-default">—</span>;
+                return (<OverflowCell
+                    text={row.medicationNames.join(", ")}
+                    label="Medications"
+                />);
             },
-            width: { kind: "auto", whitespace: "nowrap" },
+            width: { kind: "auto", whitespace: "nowrap", max: 400 },
         },
-    ], []);
+        {
+            id: "actions",
+            headerRenderFn: () => "",
+            cellRenderFn: (row) => (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        store.openViewDialog(row);
+                    }}
+                >
+                    <Eye className="size-4" />
+                    View
+                </Button>
+            ),
+            width: { kind: "fixed", value: 60 },
+            sticky: "right",
+        },
+    ], [store]);
+
+    const loadVisitPrescriptions = async (visitId: string) => {
+        const result = await dataProvider.loadVisitPrescriptions(visitId);
+        return result.getOrThrow();
+    };
 
     return (
         <div className="w-full h-full flex flex-col overflow-hidden bg-surface">
@@ -100,6 +116,17 @@ function ViewInner() {
                     />
                 )}
             />
+
+            <Observer>
+                {() => (
+                    <VisitMedicationsViewDialog
+                        visit={store.selectedVisit}
+                        isOpen={store.isViewDialogOpen}
+                        onClose={() => store.closeViewDialog()}
+                        loadVisitPrescriptions={loadVisitPrescriptions}
+                    />
+                )}
+            </Observer>
         </div>
     );
 }

@@ -8,7 +8,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
-import type { MedicalHistoryDataProvider } from "../store";
+import type { MedicalHistoryDataProvider } from "../models";
 import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
 import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";
 

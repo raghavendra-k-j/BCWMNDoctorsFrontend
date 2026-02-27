@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 interface OverflowCellProps {
     text: string;
+    label?: string;
     className?: string;
 }
 
@@ -16,7 +17,7 @@ interface OverflowCellProps {
  * No character-count thresholds — works reliably for any text, font, or
  * column width.
  */
-export function OverflowCell({ text, className }: OverflowCellProps) {
+export function OverflowCell({ text, label, className }: OverflowCellProps) {
     const spanRef = useRef<HTMLSpanElement>(null);
     const [isOverflowing, setIsOverflowing] = useState(false);
 
@@ -41,8 +42,16 @@ export function OverflowCell({ text, className }: OverflowCellProps) {
         return (
             <TooltipView
                 trigger={inner}
-                content={text}
-                contentProps={{ variant: "light", className: "max-w-xs" }}
+                content={
+                    <div className="font-medium text-sm max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
+                        {label && <span className="text-sm font-bold">{label}</span>}
+                        <span>{text}</span>
+                    </div>
+                }
+                contentProps={{ 
+                    variant: "light", 
+                    className: "max-w-xs " 
+                }}
             />
         );
     }

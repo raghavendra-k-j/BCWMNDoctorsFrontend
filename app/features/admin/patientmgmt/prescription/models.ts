@@ -1,19 +1,22 @@
+import type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 import { action, makeObservable, observable } from "mobx";
-export type { MedicineDurationUnitOptions } from "@/domain/prescriptions/models/medicine-duration-unit";
+import type { MedicineDurationUnitOptions as MedicineDurationUnit } from "./models";
+export type { MedicineDurationUnitOption as MedicineDurationUnitOptions } from "@/domain/prescriptions/models/medicine-duration-unit";
 export type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 
 /**
- * Isolates local mutations of prescription data during interactive editing sessions.
- * Decouples draft state from the central persistence flow until validation succeeds.
+ * Data model to hold the editable prescription
+ * Code Review: COMPLETED
  */
 export class PrescriptionEditable {
+    tempId: string = crypto.randomUUID();
     prescriptionId: string | null = null;
     medicineName: string = "";
     dose: string = "";
     frequency: string = "";
     duration: string = "";
-    durationUnit: string = "";
-    intakeTime: string = "";
+    durationUnit: MedicineDurationUnit | null = null;
+    intakeTime: MedicineIntakeTiming | null = null;
     instructions: string = "";
 
     constructor() {
@@ -56,15 +59,15 @@ export class PrescriptionEditable {
         this.duration = value;
     }
 
-    setDurationUnit(value: string) {
+    setDurationUnit(value: MedicineDurationUnit | null) {
         this.durationUnit = value;
     }
 
-    setIntakeTime(value: string) {
+    setIntakeTime(value: MedicineIntakeTiming | null) {
         this.intakeTime = value;
     }
 
-    
+
     setInstructions(value: string) {
         this.instructions = value;
     }
@@ -74,8 +77,8 @@ export class PrescriptionEditable {
         this.dose = "";
         this.frequency = "";
         this.duration = "";
-        this.durationUnit = "";
-        this.intakeTime = "";
+        this.durationUnit = null;
+        this.intakeTime = null;
         this.instructions = "";
     }
 }

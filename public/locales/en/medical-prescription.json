@@ -2,17 +2,20 @@
     "upsertCurrentMedications": {
         "titleAdd": "Add Current Medication",
         "titleEdit": "Edit Current Medication",
-        "actionSave": "Save Medication",
-        "actionAdd": "Add Medication"
+        "actionUpdate": "Update Medication",
+        "actionAdd": "Add Medication",
+        "actionAddToQueue": "Add to Queue",
+        "actionAddAll": "Add All Medications",
+        "actionUpdateItem": "Update Item"
     },
     "fields": {
         "medicineName": {
             "label": "Medicine Name",
-            "placeholder": "e.g., Paracetamol, Amoxicillin"
+            "placeholder": "e.g., Paracetamol"
         },
         "dose": {
             "label": "Dosage",
-            "placeholder": "e.g., 500mg, 10ml"
+            "placeholder": "e.g., 500mg"
         },
         "medicineIntakeTime": {
             "label": "When to take",
@@ -20,7 +23,7 @@
         },
         "frequency": {
             "label": "Frequency",
-            "placeholder": "eg., 1-0-1 or 1-0-0"
+            "placeholder": "e.g., 1-0-1"
         },
         "duration": {
             "label": "Duration",
@@ -41,9 +44,31 @@
         "whenToTake": "When to take",
         "frequency": "Frequency",
         "duration": "Duration",
-        "instructions": "Instructions"
+        "instructions": "Instructions",
+        "cannotDeleteSaved": "Cannot delete saved prescription",
+        "cannotDeleteSavedDescription": "Only unsaved prescriptions can be removed."
     },
     "messages": {
         "currentMedicationsEmptyState": "No current medications added yet."
+    },
+    "queue": {
+        "title": "Queue",
+        "emptyStateDescription": "Use voice input to quickly add multiple items at once, or fill form manually for each medication.",
+        "remove": "Remove",
+        "labelDose": "Dose",
+        "labelFreq": "Freq",
+        "labelDuration": "For",
+        "unnamedItem": "Unnamed Item",
+        "cannotCommitInvalid": "Cannot commit prescriptions",
+        "fixInvalidItems": "Please fix {{count}} invalid prescription(s) in the queue before committing."
+    },
+    "editing": {
+        "bannerTitle": "Editing from Queue",
+        "cancelEdit": "Cancel",
+        "updateItem": "Update Item"
+    },
+    "viewDialog": {
+        "title": "Medications - Visit on {{date}}",
+        "emptyState": "No medications found for this visit."
     }
 }
