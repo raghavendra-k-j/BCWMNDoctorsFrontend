@@ -58,7 +58,10 @@ export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave,
                         {() => {
                             if (store.isEditingExistingItem) {
                                 return (
-                                    <ActionDialogContent className="max-w-2xl">
+                                    <ActionDialogContent
+                                        className="max-w-2xl"
+                                        onInteractOutside={(e) => e.preventDefault()}
+                                    >
                                         <Header />
                                         <EditModeLayout />
                                         <Footer />
@@ -66,7 +69,10 @@ export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave,
                                 );
                             }
                             return (
-                                <ActionDialogContent className="max-w-5xl">
+                                <ActionDialogContent
+                                    className="max-w-5xl"
+                                    onInteractOutside={(e) => e.preventDefault()}
+                                >
                                     <Header />
                                     <AddModeLayout />
                                     <Footer />

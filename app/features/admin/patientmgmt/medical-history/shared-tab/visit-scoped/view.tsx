@@ -4,9 +4,9 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
-import { VisitScopedListView } from "./list/view";
 import type { SharedMedicalHistoryStore } from "../store";
 import { SharedMedicalHistoryView } from "../view";
+import { VisitScopedListView } from "./list/view";
 import {
     useVisitScopedStore,
     VisitScopedStore,
@@ -22,6 +22,7 @@ const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
         iconFg: "text-blue-600",
         badgeBg: "bg-blue-100",
         badgeFg: "text-blue-700",
+        hideIcon: true,
     },
     {
         id: VisitScopedTab.LIST,
@@ -30,6 +31,7 @@ const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
         iconFg: "text-indigo-600",
         badgeBg: "bg-indigo-100",
         badgeFg: "text-indigo-700",
+        hideIcon: true,
     },
 ];
 
@@ -130,6 +132,7 @@ function TabList() {
                                 isActive={store.activeTab === tab.id}
                                 onClick={() => store.setActiveTab(tab.id)}
                                 className="w-auto"
+                                hideIcon={tab.hideIcon}
                             />
                         ))}
                     </>

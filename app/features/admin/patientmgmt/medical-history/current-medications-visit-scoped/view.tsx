@@ -20,6 +20,7 @@ const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
         iconFg: "text-teal-600",
         badgeBg: "bg-teal-100",
         badgeFg: "text-teal-700",
+        hideIcon: true,
     },
     {
         id: CurrentMedicationsTab.LIST,
@@ -28,6 +29,7 @@ const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
         iconFg: "text-indigo-600",
         badgeBg: "bg-indigo-100",
         badgeFg: "text-indigo-700",
+        hideIcon: true,
     },
 ];
 
@@ -136,6 +138,7 @@ function TabList() {
                                 isActive={store.activeTab === tab.id}
                                 onClick={() => store.setActiveTab(tab.id)}
                                 className="w-auto"
+                                hideIcon={tab.hideIcon}
                             />
                         ))}
                     </>

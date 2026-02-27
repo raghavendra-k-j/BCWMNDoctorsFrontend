@@ -18,11 +18,13 @@ export function NavTabItem<T = string>({
     isActive,
     onClick,
     className,
+    hideIcon = false,
 }: {
     tab: NavTabItemConfig<T>;
     isActive: boolean;
     onClick: () => void;
     className?: string;
+    hideIcon?: boolean;
 }) {
     return (
         <button type="button"
@@ -35,7 +37,7 @@ export function NavTabItem<T = string>({
                 className
             )}
         >
-            <tab.icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : tab.iconFg)} />
+            {!hideIcon && <tab.icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : tab.iconFg)} />}
             <span>{tab.label}</span>
         </button>
     );

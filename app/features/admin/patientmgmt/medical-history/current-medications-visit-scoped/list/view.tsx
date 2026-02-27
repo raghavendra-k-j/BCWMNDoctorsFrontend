@@ -112,7 +112,7 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No current medications found for previous visits."
+                        description="No medications were recorded in the previous visits."
                     />
                 )}
             />
