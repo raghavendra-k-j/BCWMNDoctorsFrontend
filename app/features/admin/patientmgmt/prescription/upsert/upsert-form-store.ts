@@ -1,4 +1,4 @@
-import { required } from "@/core/validation/common";
+import { custom, required } from "@/core/validation/common";
 import { max, min } from "@/core/validation/string";
 import { composeRules } from "@/core/validation/validator";
 import type { MedicineDurationUnitOption } from "@/domain/prescriptions/models/medicine-duration-unit";
@@ -61,7 +61,15 @@ export class PrescriptionUpsertFormStore {
                 max(this.upsertPolicy.durationMaxLength, "Duration must be at most {{max}} characters"),
             ]),
         });
-        this.durationUnit = this.form.field<MedicineDurationUnitOption | null>("durationUnit", null);
+        this.durationUnit = this.form.field<MedicineDurationUnitOption | null>("durationUnit", null, {
+            validator: composeRules<MedicineDurationUnitOption | null>([
+                custom((value) => {
+                    const hasDuration = (this.duration?.value?.trim()?.length ?? 0) > 0;
+                    if (hasDuration && !value) return false;
+                    return true;
+                }, "Duration unit is required when duration is provided")
+            ])
+        });
         this.instructions = this.form.field<string>("instructions", "", {
             validator: composeRules<string>([
                 max(this.upsertPolicy.instructionsMaxLength, "Instructions must be at most {{max}} characters"),

@@ -15,7 +15,7 @@ import { CurrentMedicationsTab, CurrentMedicationsTabContext, CurrentMedications
 const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
     {
         id: CurrentMedicationsTab.UPSERT,
-        label: "Add",
+        label: "Current Visit",
         icon: FilePen,
         iconFg: "text-teal-600",
         badgeBg: "bg-teal-100",
@@ -23,7 +23,7 @@ const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
     },
     {
         id: CurrentMedicationsTab.LIST,
-        label: "List",
+        label: "Previous Visits",
         icon: ListChecks,
         iconFg: "text-indigo-600",
         badgeBg: "bg-indigo-100",

@@ -1,4 +1,4 @@
-import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
 import { makeObservable, observable, runInAction } from "mobx";
@@ -15,6 +15,18 @@ export const useMedicalHistoryDataStore = () => {
         throw new Error("useMedicalHistoryDataStore must be used within MedicalHistoryDataContext.Provider");
     }
     return store;
+}
+//#endregion
+
+//#region Helper Functions
+function getEmptyStateMessage(visitCategory: VisitInternalCategory): string {
+    if (visitCategory === VisitInternalCategory.OBSTETRICS) {
+        return "No current medications recorded for this pregnancy";
+    }
+    if (visitCategory === VisitInternalCategory.GYNAE) {
+        return "No current medications have been added for this visit";
+    }
+    return "";
 }
 //#endregion
 
@@ -51,7 +63,9 @@ export class MedicalHistoryDataStore {
         this.drugAllergiesStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.DRUG_ALLERGIES,
         });
-        this.prescriptionStore = new PrescriptionDataStore();
+        this.prescriptionStore = new PrescriptionDataStore({
+            emptyStateMessage: getEmptyStateMessage(visitCategory)
+        });
         makeObservable<MedicalHistoryDataStore, "_activeTab">(this, {
             isMounted: observable,
             _activeTab: observable.ref,

@@ -13,6 +13,6 @@ export const PrescriptionDetailsSchema = z.object({
     frequency: z.string().nullable(),
     duration: z.string().nullable(),
     instructions: z.string().nullable(),
-    meanTime: z.string().nullable(),
+    medIntakeTiming: z.string().nullable(),
 });
 export type PrescriptionDetails = z.infer<typeof PrescriptionDetailsSchema>;

@@ -46,7 +46,8 @@
         "duration": "Duration",
         "instructions": "Instructions",
         "cannotDeleteSaved": "Cannot delete saved prescription",
-        "cannotDeleteSavedDescription": "Only unsaved prescriptions can be removed."
+        "cannotDeleteSavedDescription": "Only unsaved prescriptions can be removed.",
+        "noDataFound": "No prescriptions found"
     },
     "messages": {
         "currentMedicationsEmptyState": "No current medications added yet."

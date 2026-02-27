@@ -17,7 +17,7 @@ import {
 const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
     {
         id: VisitScopedTab.UPSERT,
-        label: "Add",
+        label: "Current Visit",
         icon: FilePen,
         iconFg: "text-blue-600",
         badgeBg: "bg-blue-100",
@@ -25,7 +25,7 @@ const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
     },
     {
         id: VisitScopedTab.LIST,
-        label: "List",
+        label: "Previous Visits",
         icon: ListChecks,
         iconFg: "text-indigo-600",
         badgeBg: "bg-indigo-100",

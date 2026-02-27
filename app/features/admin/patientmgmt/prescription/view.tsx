@@ -163,6 +163,7 @@ function PrescriptionTable() {
         <>
             <Observer>
                 {() => {
+                    const emptyDescription = store.emptyStateMessage || t("dataListLabels.noDataFound", { ns: medicalPrescriptionNamespace });
                     return (
                         <DataTable
                             onRowClick={(p) => store.openEditModal(p)}
@@ -173,7 +174,7 @@ function PrescriptionTable() {
                             isLoaded={() => store.loadState.isLoaded}
                             getError={() => store.loadState.error}
                             getData={() => store.editableList}
-                            emptyRenderFn={() => <DataTableEmpty description={t("dataListLabels.noDataFound", { ns: medicalPrescriptionNamespace })} />}
+                            emptyRenderFn={() => <DataTableEmpty description={emptyDescription} />}
                             loadingRenderFn={() => <DataTableLoader />}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);

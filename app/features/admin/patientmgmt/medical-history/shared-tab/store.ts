@@ -37,7 +37,8 @@ export class SharedMedicalHistoryStore {
     private readonly _editableData: MedicalHistoryEditable[] = [];
     
     noDataAnswer: NoDataAnswer | null = null;
-    
+    showOnlySelected: boolean = false;
+
     initDataState: DataState<void> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
 
@@ -52,11 +53,14 @@ export class SharedMedicalHistoryStore {
             initDataState: observable.ref,
             _editableData: observable.ref,
             noDataAnswer: observable.ref,
+            showOnlySelected: observable.ref,
             editableData: computed,
             visibleEditableData: computed,
             searchableItems: computed,
+            selectedCount: computed,
             setEditableData: action,
             setNoDataAnswer: action,
+            setShowOnlySelected: action,
             addItem: action,
         });
     }
@@ -95,9 +99,17 @@ export class SharedMedicalHistoryStore {
      * 1. Default items (displayDefault=true) — always shown, sorted by displayOrder
      * 2. Non-default items that have patient data (patientMedicalHistoryId != null) — shown sorted by createdAt
      * 3. Non-default items manually added via the search bar during this session
+     * 4. When showOnlySelected is true, only selected items are shown
      */
     get visibleEditableData() {
-        return this._editableData.filter(item => item.displayDefault || item.isSelected || item.patientMedicalHistoryId != null || item.isManuallyAdded);
+        let items = this._editableData.filter(item => item.displayDefault || item.isSelected || item.patientMedicalHistoryId != null || item.isManuallyAdded);
+
+        // Filter to show only selected items when toggle is on
+        if (this.showOnlySelected) {
+            items = items.filter(item => item.isSelected);
+        }
+
+        return items;
     }
 
     /**
@@ -109,6 +121,14 @@ export class SharedMedicalHistoryStore {
         return this._editableData.filter(item => !item.displayDefault && item.patientMedicalHistoryId == null && !item.isManuallyAdded);
     }
 
+    /**
+     * Count of items that are currently selected.
+     * Uses isSelected which properly handles all input types (FREE_TEXT, SINGLE_SELECT, MULTI_SELECT).
+     */
+    get selectedCount() {
+        return this._editableData.filter(item => item.isSelected).length;
+    }
+
     get showTable() {
         return this.noDataAnswer === NoDataAnswer.YES;
     }
@@ -117,7 +137,13 @@ export class SharedMedicalHistoryStore {
         this.noDataAnswer = value;
         if (value === NoDataAnswer.NO) {
             this._editableData.forEach(item => item.clearData());
+            // Reset the filter when user clicks "No" to avoid confusion
+            this.showOnlySelected = false;
         }
+    }
+
+    setShowOnlySelected(value: boolean) {
+        this.showOnlySelected = value;
     }
 
     addItem(item: MedicalHistoryEditable) {

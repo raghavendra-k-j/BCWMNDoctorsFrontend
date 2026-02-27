@@ -169,7 +169,7 @@ function SelectItem<T>({ option, className }: SelectItemProps<T>) {
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
-                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
                 "flex items-center justify-between gap-2",
                 "hover:bg-(--dropdown-item-hover-bg)",
                 "focus:bg-(--dropdown-item-focus-bg)",
@@ -211,7 +211,7 @@ function SelectRadioItem<T>({ option, className }: SelectRadioItemProps<T>) {
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
-                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
                 "flex items-center justify-between gap-2",
                 "hover:bg-(--dropdown-item-hover-bg)",
                 "focus:bg-(--dropdown-item-focus-bg)",
@@ -307,7 +307,7 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
                             type="button"
                             onClick={handleClear}
                             className={cn(
-                                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
                                 "flex items-center justify-between gap-2",
                                 "hover:bg-(--dropdown-item-hover-bg) focus:outline-none",
                                 !hasValue && "bg-primary-50"

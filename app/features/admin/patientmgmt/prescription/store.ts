@@ -37,13 +37,15 @@ export interface PrescriptionDataProvider {
 // Code Review: COMPLETED
 export class PrescriptionDataStore {
 
+    readonly emptyStateMessage: string;
     editableList: PrescriptionEditable[] = [];
     editingPrescription: PrescriptionEditable | null = null;
     isUpsertModalOpen: boolean = false;
     loadState: DataState<void> = DataState.init();
     private _dataProvider: PrescriptionDataProvider | null = null;
 
-    constructor() {
+    constructor({ emptyStateMessage }: { emptyStateMessage?: string } = {}) {
+        this.emptyStateMessage = emptyStateMessage ?? "";
         makeObservable(this, {
             editableList: observable.shallow,
             editingPrescription: observable.ref,
@@ -91,7 +93,7 @@ export class PrescriptionDataStore {
                 frequency: item.frequency,
                 duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
                 instructions: item.instructions,
-                meanTime: item.intakeTime?.value ?? null,
+                medIntakeTiming: item.intakeTime?.value ?? null,
             });
         });
         return items;
@@ -105,6 +107,7 @@ export class PrescriptionDataStore {
     // Create deep copy of prescription
     private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
         const clone = new PrescriptionEditable();
+        clone.tempId = p.tempId;
         clone.prescriptionId = p.prescriptionId;
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;
@@ -162,17 +165,15 @@ export class PrescriptionDataStore {
     // Update or add prescription and closes the modal
     upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
         if (isEdit) {
-            if (prescription.prescriptionId != null) {
-                const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
-                if (index !== -1) {
-                    runInAction(() => {
-                        this.editableList[index] = prescription;
-                    });
-                }
-                else {
-                    logger.error("Prescription not found", prescription);
-                    throw new Error("Prescription not found");
-                }
+            const index = this.editableList.findIndex(p => p.tempId === prescription.tempId);
+            if (index !== -1) {
+                runInAction(() => {
+                    this.editableList[index] = prescription;
+                });
+            }
+            else {
+                logger.error("Prescription not found", prescription);
+                throw new Error("Prescription not found");
             }
         } else {
             runInAction(() => {
@@ -212,12 +213,17 @@ export class PrescriptionDataStore {
         editable.frequency = p.frequency || "";
         editable.instructions = p.instructions || "";
         const intakeTimeOptions = getMedicineIntakeTimingOptions();
-        editable.intakeTime = intakeTimeOptions.find(opt => opt.value === p.meanTime) ?? null;
+        editable.intakeTime = intakeTimeOptions.find(opt => opt.value === p.medIntakeTiming) ?? null;
         if (p.duration) {
             const parts = p.duration.trim().split(/\s+/);
             editable.duration = parts[0] || "";
+            const unitString = parts[1]?.toLowerCase() || "";
             const durationUnitOptions = getMedicineDurationUnitOptions();
-            editable.durationUnit = durationUnitOptions.find(opt => opt.value === parts[1]) ?? null;
+            editable.durationUnit = durationUnitOptions.find(opt => 
+                opt.value.toLowerCase() === unitString || 
+                opt.label.toLowerCase() === unitString ||
+                opt.label.toLowerCase().startsWith(unitString)
+            ) ?? null;
         } else {
             editable.duration = "";
             editable.durationUnit = null;

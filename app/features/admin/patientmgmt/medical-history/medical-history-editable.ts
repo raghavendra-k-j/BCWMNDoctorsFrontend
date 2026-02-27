@@ -2,7 +2,9 @@ import { Bool3 } from "@/core/utils/bool3";
 import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { MedHistoryMasterListItem, MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
+import type { MedicalHistoryUpsertPolicy } from "@/domain/medical-history/models/med-history-upsert-policy";
 import type { PatientMedHistoryItem } from "@/domain/medical-history/models/patient-med-history";
+import { getMedicalHistoryUpsertPolicy } from "@/domain/medical-history/services/patient-med-history-service";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
@@ -15,6 +17,7 @@ export class MedicalHistoryEditable {
     readonly displayDefault: boolean;
     readonly displayOrder: number;
     readonly createdAt: Date | null;
+    readonly policy: MedicalHistoryUpsertPolicy;
 
     selectedOptionIds: string[];
     textValue: string;
@@ -66,6 +69,7 @@ export class MedicalHistoryEditable {
         this.displayDefault = displayDefault;
         this.displayOrder = displayOrder;
         this.createdAt = createdAt;
+        this.policy = getMedicalHistoryUpsertPolicy();
         this.selectedOptionIds = selectedOptions;
         this.textValue = textValue;
         this.since = since;
@@ -96,7 +100,9 @@ export class MedicalHistoryEditable {
     }
 
     toggleRisk() {
-        this.isRisk = this.isRisk.toggle();
+        runInAction(() => {
+            this.isRisk = this.isRisk.toggle();
+        });
     }
 
     markAsManuallyAdded() {
@@ -141,19 +147,19 @@ export class MedicalHistoryEditable {
 
     setSince(value: string): void {
         runInAction(() => {
-            this.since = value;
+            this.since = value.slice(0, this.policy.sinceMaxLength);
         });
     }
 
     setNotes(value: string): void {
         runInAction(() => {
-            this.notes = value;
+            this.notes = value.slice(0, this.policy.notesMaxLength);
         });
     }
 
     setPlanOfManagement(value: string): void {
         runInAction(() => {
-            this.planOfManagement = value;
+            this.planOfManagement = value.slice(0, this.policy.planOfManagementMaxLength);
         });
     }
 
@@ -196,7 +202,7 @@ export class MedicalHistoryEditable {
 
     private setTextValue(value: string): void {
         runInAction(() => {
-            this.textValue = value;
+            this.textValue = value.slice(0, this.policy.textValueMaxLength);
         });
     }
 

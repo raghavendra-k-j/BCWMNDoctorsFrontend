@@ -9,10 +9,10 @@ export const MedicineDurationUnitOptionsSchema = z.object({
 export type MedicineDurationUnitOption = z.infer<typeof MedicineDurationUnitOptionsSchema>;
 
 export const medDurationUnitOptions: MedicineDurationUnitOption[] = [
-    { value: "day", label: "Days" },
-    { value: "week", label: "Weeks" },
-    { value: "month", label: "Months" },
-    { value: "year", label: "Years" },
+    { value: "Days", label: "Days" },
+    { value: "Weeks", label: "Weeks" },
+    { value: "Months", label: "Months" },
+    { value: "Years", label: "Years" },
 ];
 
 export const medDurationUnitOptionsValueLabelMap = new Map<string, string>();

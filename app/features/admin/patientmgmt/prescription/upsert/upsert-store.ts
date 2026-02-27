@@ -86,20 +86,22 @@ export class PrescriptionUpsertStore {
 
     // Determine the mode of the store based on the existing prescription and queue index
     private determineMode() {
-        const editing = this.existingPrescription !== null;
-        const editingFromQueue = this.selectedQueueIndex !== null;
-        if (editing && !editingFromQueue) {
-            this.mode = PrescriptionUpsertMode.EDIT;
-            this.formStore.populateForm(this.existingPrescription!);
-            this.selectedQueueIndex = null;
-        } else {
-            this.mode = PrescriptionUpsertMode.CREATE;
-            if (editingFromQueue && this.existingPrescription) {
-                this.formStore.populateForm(this.existingPrescription);
+        runInAction(() => {
+            const editing = this.existingPrescription !== null;
+            const editingFromQueue = this.selectedQueueIndex !== null;
+            if (editing && !editingFromQueue) {
+                this.mode = PrescriptionUpsertMode.EDIT;
+                this.formStore.populateForm(this.existingPrescription!);
+                this.selectedQueueIndex = null;
             } else {
-                this.formStore.resetForm();
+                this.mode = PrescriptionUpsertMode.CREATE;
+                if (editingFromQueue && this.existingPrescription) {
+                    this.formStore.populateForm(this.existingPrescription);
+                } else {
+                    this.formStore.resetForm();
+                }
             }
-        }
+        });
     }
 
     get isEditingExistingItem() {
@@ -191,9 +193,11 @@ export class PrescriptionUpsertStore {
     }
 
     private resetFormState() {
-        this.formStore.resetForm();
-        this.selectedQueueIndex = null;
-        this.existingPrescription = null;
+        runInAction(() => {
+            this.formStore.resetForm();
+            this.selectedQueueIndex = null;
+            this.existingPrescription = null;
+        });
     }
 
     // Apply prescription transcription
@@ -372,6 +376,7 @@ export class PrescriptionUpsertStore {
     // Clone prescription
     private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
         const clone = new PrescriptionEditable();
+        clone.tempId = p.tempId;
         clone.prescriptionId = p.prescriptionId;
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;

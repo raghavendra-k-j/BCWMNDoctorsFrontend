@@ -8,11 +8,11 @@ export const MedicineIntakeTimingSchema = z.object({
 export type MedicineIntakeTiming = z.infer<typeof MedicineIntakeTimingSchema>;
 
 export const medIntakeTimingOptions: MedicineIntakeTiming[] = [
-    { value: "before_meal", label: "Before Meal" },
-    { value: "after_meal", label: "After Meal" },
-    { value: "with_meal", label: "With Meal" },
-    { value: "empty_stomach", label: "Empty Stomach" },
-    { value: "anytime", label: "Anytime" },
+    { value: "Before Meal", label: "Before Meal" },
+    { value: "After Meal", label: "After Meal" },
+    { value: "With Meal", label: "With Meal" },
+    { value: "Empty Stomach", label: "Empty Stomach" },
+    { value: "Anytime", label: "Anytime" },
 ];
 
 export const medIntakeTimingOptionsValueLabelMap = new Map<string, string>();

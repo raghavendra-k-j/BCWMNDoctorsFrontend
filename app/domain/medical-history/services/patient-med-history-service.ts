@@ -13,6 +13,7 @@ import {
     VisitCategoryMedHistorySummarySchema
 } from '../models/patient-med-history';
 import { type PatientMedHistoryUpsertReq, PatientMedHistoryUpsertReqSchema } from '../models/patient-med-history-upsert';
+import { type MedicalHistoryUpsertPolicy, MedicalHistoryUpsertPolicySchema } from '../models/med-history-upsert-policy';
 
 // Batch upserts patient medical history records across multiple categories
 // Returns updated records for all categories involved in the request
@@ -46,7 +47,7 @@ export async function queryPatientMedHistory(req: QueryPatientMedHistoryReq): Pr
 }
 
 // Queries patient medical history summary grouped by visit
-export async function queryVisitCategoryMedHistorySummary({ 
+export async function queryVisitCategoryMedHistorySummary({
     patientId,
     visitCategory,
     medHistoryCategory
@@ -65,4 +66,14 @@ export async function queryVisitCategoryMedHistorySummary({
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }
+}
+
+// Get upsert policy for medical history fields
+export function getMedicalHistoryUpsertPolicy(): MedicalHistoryUpsertPolicy {
+    return MedicalHistoryUpsertPolicySchema.parse({
+        textValueMaxLength: 500,
+        sinceMaxLength: 255,
+        notesMaxLength: 500,
+        planOfManagementMaxLength: 500,
+    });
 }

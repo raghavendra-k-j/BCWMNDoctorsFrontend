@@ -138,11 +138,21 @@ function QuestionRow() {
     return (
         <Observer>
             {() => (
-                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
+                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
                     <div className="flex flex-row items-center gap-3">
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
                     </div>
+                    {store.showTable && store.selectedCount > 0 && (
+                        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                            <Checkbox
+                                checked={store.showOnlySelected}
+                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
+                                accentColor="primary"
+                            />
+                            <span className="text-secondary">Show filled only ({store.selectedCount})</span>
+                        </label>
+                    )}
                 </div>
             )}
         </Observer>
@@ -157,9 +167,8 @@ function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig
         <div className="flex flex-col flex-1 h-full">
             <Observer>
                 {() => {
-                    const selectedCount = store.editableData.filter(item => item.selectedOptionIds.length > 0).length;
-                    const badgeText = selectedCount > 0 ? `${selectedCount}` : undefined;
-                    
+                    const badgeText = store.selectedCount > 0 ? `${store.selectedCount}` : undefined;
+
                     if (!showHeader) {
                         return null;
                     }
@@ -343,6 +352,7 @@ function NotesCell({ item }: { item: MedicalHistoryEditable }) {
                     onChange={(value) => item.setNotes(value)}
                     placeholder="Notes"
                     minRows={1}
+                    maxRows={4}
                     disabled={!item.isSelected}
                 />)}
             </Observer>
@@ -377,6 +387,7 @@ function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
                     onChange={(value) => item.setPlanOfManagement(value)}
                     placeholder="Plan of management"
                     minRows={1}
+                    maxRows={4}
                     disabled={!item.isSelected}
                 />)}
             </Observer>
