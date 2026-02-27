@@ -129,14 +129,18 @@ function ViewInner() {
             />
 
             <Observer>
-                {() => (
-                    <VisitMedHistoryViewDialog
-                        visit={store.selectedVisit}
-                        isOpen={store.isViewDialogOpen}
-                        onClose={() => store.closeViewDialog()}
-                        dataProvider={store.dataProvider.loadVisitMedHistoryDetails!}
-                    />
-                )}
+                {() => {
+                    const visitMedHistoryLoader = store.dataProvider?.loadVisitMedHistoryDetails;
+                    if (!visitMedHistoryLoader) return null;
+                    return (
+                        <VisitMedHistoryViewDialog
+                            visit={store.selectedVisit}
+                            isOpen={store.isViewDialogOpen}
+                            onClose={() => store.closeViewDialog()}
+                            dataProvider={visitMedHistoryLoader}
+                        />
+                    );
+                }}
             </Observer>
         </div>
     );
