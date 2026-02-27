@@ -15,8 +15,8 @@ import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { useTranslation } from 'react-i18next'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 import { PlusCircle, ClipboardList, Pencil, X } from 'lucide-react'
-import { toast } from 'sonner'
 import { PrescriptionCard } from './prescriptioncard'
+import { errorToast, successToast } from '@/ui/components/toast'
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -168,7 +168,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     const valid = rawEntries.filter(e => {
       const n = e.medName.trim().toLowerCase()
       if (isDuplicateMedicine(e.medName) || batchNames.has(n)) {
-        toast.error(`"${e.medName}" is already added`); return false
+        errorToast(`"${e.medName}" is already added`); return false
       }
       batchNames.add(n); return true
     })
@@ -214,7 +214,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
   const handleManualAdd = () => {
     const entry = snapshotForm(); if (!entry) { setQueueError('Medicine name is required.'); return }
     setQueueError(null)
-    if (isDuplicateMedicine(entry.medName, editingQueueId)) { toast.error(`"${entry.medName}" is already added`); return }
+    if (isDuplicateMedicine(entry.medName, editingQueueId)) { errorToast(`"${entry.medName}" is already added`); return }
     if (editingQueueId !== null) {
       setQueue(prev => prev.map(q => q.id === editingQueueId ? { ...entry, id: editingQueueId } : q))
       setEditingQueueId(null)
@@ -232,7 +232,10 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
   }
 
   const handleSave = async () => {
-    if (isEditing) { try { if (await store.savePrescriptionModalData(editingIndex)) onClose() } catch (e) { console.error(e) }; return }
+    if (isEditing) {
+      try { if (await store.savePrescriptionModalData(editingIndex)) onClose() } catch (e) { console.error(e) }
+      return
+    }
     if (!queue.length) { setQueueError('Please add at least one prescription before saving.'); return }
     setQueueError(null); setIsSavingAll(true)
     try {
@@ -240,8 +243,12 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         const f = store.prescriptionModalFields; const p = parseDuration(e.duration)
         f.medicineName?.set(e.medName); f.dose?.set(e.dose); f.medIntakeTiming?.set(e.medIntakeTiming)
         f.frequency?.set(e.frequency); f.durationValue?.set(p?.[1] ?? e.duration ?? ''); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days')
-        f.instructions?.set(e.instructions); await store.savePrescriptionModalData(null)
+        f.instructions?.set(e.instructions)
+        // ✅ pass silent=true to suppress individual toasts
+        await store.savePrescriptionModalData(null, true)
       }
+      // ✅ single toast after all saved
+      successToast(`${queue.length} prescription${queue.length > 1 ? 's' : ''} added successfully`)
       setQueue([]); setEditingQueueId(null); onClose()
     } catch (e) { console.error(e) } finally { setIsSavingAll(false) }
   }

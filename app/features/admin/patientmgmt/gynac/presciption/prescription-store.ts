@@ -83,7 +83,6 @@ export class PrescriptionStore {
       duration: this.prescriptionForm.field<string>("duration", "", {
         validator: buildDurationValidator()
       }),
-      // Internal fields for the split UI
       durationValue: this.prescriptionForm.field<string>("durationValue", "", {
         validator: (val) => buildDurationValueValidator(this.prescriptionModalFields.durationUnit?.value)(val)
       }),
@@ -113,7 +112,6 @@ export class PrescriptionStore {
       this.prescriptionModalFields.frequency.set(row.frequency.value);
     }
 
-    // Parse duration into value and unit
     if (this.prescriptionModalFields.duration) {
       const durationStr = row.duration.value;
       this.prescriptionModalFields.duration.set(durationStr);
@@ -186,7 +184,6 @@ export class PrescriptionStore {
       return false;
     }
 
-    // Business Level Validation: Prevent duplicates
     const currentName = this.prescriptionModalFields.medicineName?.value.trim().toLowerCase();
     if (currentName) {
       const isDuplicate = this.prescriptionsList.some((p, index) =>
@@ -202,7 +199,8 @@ export class PrescriptionStore {
     return true;
   }
 
-  async savePrescriptionModalData(editingIndex: number | null = null): Promise<boolean> {
+  // ✅ CHANGE 1: added `silent = false` parameter
+  async savePrescriptionModalData(editingIndex: number | null = null, silent = false): Promise<boolean> {
     if (!this.validatePrescriptionModalForm(editingIndex)) {
       return false;
     }
@@ -264,10 +262,12 @@ export class PrescriptionStore {
       runInAction(() => {
         if (editingIndex !== null && editingIndex >= 0) {
           this.prescriptionsList[editingIndex] = prescriptionRow;
-          successToast("Prescription updated successfully");
+          // ✅ CHANGE 2: wrapped with silent check
+          if (!silent) successToast("Prescription updated successfully");
         } else {
           this.prescriptionsList.push(prescriptionRow);
-          successToast("Prescription added successfully");
+          // ✅ CHANGE 3: wrapped with silent check
+          if (!silent) successToast("Prescription added successfully");
         }
         this.prescriptionModalSaveState = DataState.data(undefined);
       });
@@ -293,7 +293,24 @@ export class PrescriptionStore {
     }
   }
 
-  // Load prescriptions from external data
+  // ✅ CHANGE 4: new saveAllPrescriptions method
+  async saveAllPrescriptions(): Promise<void> {
+    let successCount = 0;
+    let failCount = 0;
+
+    for (const [index] of this.prescriptionsList.entries()) {
+      const ok = await this.savePrescriptionModalData(index, true);
+      if (ok) successCount++;
+      else failCount++;
+    }
+
+    if (failCount === 0) {
+      successToast(`${successCount} prescription(s) saved successfully`);
+    } else {
+      errorToast(`${successCount} saved, ${failCount} failed.`);
+    }
+  }
+
   loadPrescriptions(prescriptions: PrescriptionData[]) {
     this.prescriptionsList = [];
     if (prescriptions && Array.isArray(prescriptions) && prescriptions.length > 0) {
@@ -348,7 +365,6 @@ export class PrescriptionStore {
     }
   }
 
-  // Get prescriptions in API format
   getPrescriptionsForAPI(patientId?: string, visitId?: number | null): PrescriptionData[] {
     return this.prescriptionsList
       .filter(p => p.medicineName.value.trim() !== "")
