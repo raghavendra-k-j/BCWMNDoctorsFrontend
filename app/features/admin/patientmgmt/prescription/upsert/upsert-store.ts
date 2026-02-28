@@ -348,9 +348,20 @@ export class PrescriptionUpsertStore {
         }
 
         runInAction(() => {
-            const itemsToCommit = includeCurrent && currentItem
-                ? [...this.prescriptionQueue, currentItem]
-                : [...this.prescriptionQueue];
+            let itemsToCommit = [...this.prescriptionQueue];
+
+            // If editing from queue and have current item, replace the queue item instead of appending
+            // This prevents duplicates when user clicks "Add All" while editing a queue item
+            if (includeCurrent && currentItem) {
+                if (this.selectedQueueIndex !== null && this.selectedQueueIndex < itemsToCommit.length) {
+                    // Replace the item being edited in the queue with the current form data
+                    itemsToCommit[this.selectedQueueIndex] = currentItem;
+                } else {
+                    // Not editing from queue, just append (normal add new item flow)
+                    itemsToCommit.push(currentItem);
+                }
+            }
+
             this.prescriptionQueue = [];
             this.invalidQueueIndexes = new Set();
             this.queueItemErrors = new Map();
