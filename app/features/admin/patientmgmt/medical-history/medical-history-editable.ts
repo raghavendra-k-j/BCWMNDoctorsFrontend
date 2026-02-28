@@ -86,6 +86,7 @@ export class MedicalHistoryEditable {
             planOfManagement: observable.ref,
             isManuallyAdded: observable.ref,
             isSelected: computed,
+            visibleOptions: computed,
         });
     }
 
@@ -97,6 +98,20 @@ export class MedicalHistoryEditable {
             return this.selectedOptionIds.length > 0;
         }
         throw new Error(`Invalid input type: ${this.inputType}`);
+    }
+
+    /**
+     * Options visible in the select dropdown:
+     * - All ACTIVE options are always shown
+     * - INACTIVE options are only shown if the patient already has them selected
+     *   (so the user can see what was previously chosen, but can't pick new inactive options)
+     */
+    get visibleOptions(): MedHistoryMasterOptionItem[] {
+        if (!this.masterOptions) return [];
+        const selectedSet = new Set(this.selectedOptionIds);
+        return this.masterOptions.filter(opt =>
+            opt.isActive || selectedSet.has(opt.medHistoryMasterOptionId)
+        );
     }
 
     toggleRisk() {
@@ -130,7 +145,7 @@ export class MedicalHistoryEditable {
             medicalHistoryMasterId: master.medHistoryMasterId,
             name: master.name,
             inputType: master.inputType,
-            masterOptions: master.options,
+            masterOptions: master.options ?? [],
             selectOptionLabel: master.selectOptionLabel,
             displayDefault: master.displayDefault,
             displayOrder: master.displayOrder,

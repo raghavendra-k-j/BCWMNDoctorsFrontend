@@ -1,13 +1,11 @@
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
-import { DeactivateEntityReqSchema, type DeactivateEntityReq } from '@/domain/common/models/deactivate-entity-req';
 import { PagedRes } from '@/domain/common/models/paged-res';
 import { MedHistoryMasterDetailsSchema, MedHistoryMasterListItemSchema, type MedHistoryMasterDetails, type MedHistoryMasterListItem } from '@/domain/medical-history/models/med-history-master';
 import { MedHistoryMasterUpsertReqSchema, QueryMedHistoryReqSchema, type MedHistoryMasterUpsertReq, type QueryMedHistoryReq } from '@/domain/medical-history/models/med-history-master-upsert';
 import {
     createMedHistoryMasterEndpoint,
-    deactivateMedHistoryMasterEndpoint,
     getMaxDisplayOrderEndpoint,
     getMedHistoryMasterDetailsEndpoint,
     queryMedHistoryMastersEndpoint,
@@ -47,19 +45,6 @@ export async function updateMedHistoryMaster(medHistoryMasterId: string, req: Me
     }
 }
 
-// Deactivates a medical history master
-export async function deactivateMedHistoryMaster(medHistoryMasterId: string, req: DeactivateEntityReq): Promise<ResEither<AppError, void>> {
-    try {
-        const parsedReq = DeactivateEntityReqSchema.parse(req);
-        await api.client.post(deactivateMedHistoryMasterEndpoint(medHistoryMasterId), parsedReq);
-        return ResEither.data(undefined);
-    }
-    catch (error) {
-        logger.error('Error deactivating medical history master:', error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
 
 // Queries medical history masters with pagination and filtering
 export async function queryMedHistoryMasters(req: QueryMedHistoryReq): Promise<ResEither<AppError, PagedRes<MedHistoryMasterListItem>>> {

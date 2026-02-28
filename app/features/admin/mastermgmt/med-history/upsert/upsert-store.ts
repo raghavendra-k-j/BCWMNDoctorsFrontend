@@ -65,6 +65,7 @@ export class MedHistoryUpsertStore {
     name!: FieldState<string>;
     displayDefault!: FieldState<boolean>;
     displayOrder!: FieldState<string>;
+    isActive!: FieldState<boolean>;
 
     // Sub-stores
     readonly optionsStore = new OptionsStore();
@@ -143,6 +144,8 @@ export class MedHistoryUpsertStore {
             }),
         });
 
+        this.isActive = this.form.field<boolean>("isActive", true);
+
         // Auto-populate display order when category changes (create mode only)
         if (this.isCreate) {
             reaction(
@@ -205,6 +208,7 @@ export class MedHistoryUpsertStore {
         this.name.set(details.name);
         this.displayDefault.set(details.displayDefault);
         this.displayOrder.set(String(details.displayOrder));
+        this.isActive.set(details.isActive);
         this.optionsStore.populateFromDetails(details.options);
         this.form.captureInitialState();
     }
@@ -305,6 +309,7 @@ export class MedHistoryUpsertStore {
             options: hasOptions ? this.optionsStore.toUpsertReq() : null,
             displayDefault: this.displayDefault.value!,
             displayOrder: Number(this.displayOrder.value),
+            isActive: this.isActive.value,
         };
     }
     //endregion

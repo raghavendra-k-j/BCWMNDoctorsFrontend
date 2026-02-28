@@ -10,14 +10,13 @@ import { DataTableContainer } from "@/features/shared/components/containers/data
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
-import { canCreateMedicalHistoryMasterData, canDeleteMedicalHistoryMasterData, canEditMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
+import { canCreateMedicalHistoryMasterData, canEditMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
 import { baseNamespace, medHistoryMasterNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
-import { CircleCheck, CircleX, ClipboardList, Pencil, Plus, ToggleLeft } from "lucide-react";
+import { CircleCheck, CircleX, ClipboardList, Pencil, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -88,27 +87,6 @@ export default function MedHistoryMasterListPage() {
                         }}
                     </Observer>
                 </DataTableContainer>
-
-                {/* Deactivate Modal */}
-                <Observer>
-                    {() => {
-                        if (store.deactivatingItem) {
-                            return (
-                                <DeactivateDialog
-                                    title={t('listPage.deactivate.title')}
-                                    onConfirm={(reason) => store.deactivateItem(store.deactivatingItem!.medHistoryMasterId, reason)}
-                                    onCancel={() => store.setDeactivatingItem(null)}
-                                    successMessage={t('listPage.deactivate.successMessage')}
-                                    onSuccess={() => {
-                                        store.setDeactivatingItem(null);
-                                        store.resetAndLoadList();
-                                    }}
-                                />
-                            );
-                        }
-                        return null;
-                    }}
-                </Observer>
 
                 {/* Upsert Modal */}
                 <Observer>
@@ -224,23 +202,17 @@ function MedHistoryMasterTable() {
             cellRenderFn: (item) => <span>{formatDate(item.createdAt)}</span>,
             width: { kind: 'auto', whitespace: 'nowrap' },
         },
-        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) || canDeleteMedicalHistoryMasterData(store.actor.sessionRole) ? [{
+        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) ? [{
             id: 'actions',
             headerRenderFn: () => '',
             cellRenderFn: (item: MedHistoryMasterListItem) => (
                 <ActionCell
                     actions={[
-                        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) ? [{
+                        {
                             label: t('actions.edit', { ns: baseNamespace }),
                             icon: Pencil,
                             onClick: () => store.openEditModal(item),
-                        }] : []),
-                        ...(canDeleteMedicalHistoryMasterData(store.actor.sessionRole) ? [{
-                            label: t('actions.deactivate', { ns: baseNamespace }),
-                            icon: ToggleLeft,
-                            onClick: () => store.setDeactivatingItem(item),
-                            variant: "destructive" as const,
-                        }] : []),
+                        },
                     ]}
                 />
             ),

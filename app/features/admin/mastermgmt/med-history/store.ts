@@ -1,14 +1,10 @@
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { ResEither } from "@/core/utils/res-either";
-import { DeactivateEntityReqSchema } from "@/domain/common/models/deactivate-entity-req";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { MedHistoryMasterListItem } from "@/domain/medical-history/models/med-history-master";
 import type { QueryMedHistoryReq } from "@/domain/medical-history/models/med-history-master-upsert";
 import {
-    deactivateMedHistoryMaster,
     queryMedHistoryMasters,
 } from "@/domain/medical-history/services/med-history-master-service";
 import type { SessionStore } from "@/features/session/store";
@@ -64,8 +60,7 @@ export class MedHistoryMasterListStore {
     // Data State
     listState: DataState<PagedRes<MedHistoryMasterListItem>> = DataState.init();
 
-    // Dialog State
-    deactivatingItem: MedHistoryMasterListItem | null = null;
+
 
     // Upsert Modal State
     upsertModalOpen: boolean = false;
@@ -103,8 +98,6 @@ export class MedHistoryMasterListStore {
             // Data State
             listState: observable.ref,
 
-            // Dialog State
-            deactivatingItem: observable.ref,
 
             // Upsert Modal State
             upsertModalOpen: observable,
@@ -213,23 +206,7 @@ export class MedHistoryMasterListStore {
         this.loadList();
     }
 
-    setDeactivatingItem(item: MedHistoryMasterListItem | null) {
-        runInAction(() => {
-            this.deactivatingItem = item;
-        });
-    }
 
-    async deactivateItem(id: string, reason: string): Promise<ResEither<AppError, void>> {
-        try {
-            const req = DeactivateEntityReqSchema.parse({ reason });
-            await deactivateMedHistoryMaster(id, req);
-            return ResEither.data(undefined);
-        } catch (error) {
-            logger.error("Error deactivating medical history master", error);
-            const appError = toAppError(error);
-            return ResEither.error(appError);
-        }
-    }
 
     async loadList() {
         try {
@@ -339,7 +316,6 @@ export class MedHistoryMasterListStore {
         this.closeUpsertModal();
         this.loadList();
     }
-    //endregion
     //endregion
 }
 //endregion

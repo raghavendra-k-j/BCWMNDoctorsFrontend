@@ -4,6 +4,7 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { CheckFormField } from "@/ui/components/check-field/check-form-field";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
+import { Observer } from "mobx-react-lite";
 import { useMedHistoryUpsertStore } from "./upsert-store";
 
 
@@ -49,12 +50,23 @@ export function UpsertFormFields() {
                 required
             />
 
-            {/* Display Default */}
-            <CheckFormField
-                id="upsert-display-default"
-                label="Display by Default"
-                field={store.displayDefault}
-            />
+            {/* Display Default & Active Row */}
+            <div className="flex items-center gap-6">
+                <CheckFormField
+                    id="upsert-display-default"
+                    label="Display by Default"
+                    field={store.displayDefault}
+                />
+                <Observer>
+                    {() => store.isEdit ? (
+                        <CheckFormField
+                            id="upsert-is-active"
+                            label="Active"
+                            field={store.isActive}
+                        />
+                    ) : null}
+                </Observer>
+            </div>
 
             {/* Display Order */}
             <TextFormField

@@ -311,7 +311,7 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                     const isMultiSelect = item.inputType === MedicalHistoryInputType.MULTI_SELECT;
                     return (
                         <Select<MedHistoryMasterOptionItem>
-                            options={item.masterOptions}
+                            options={item.visibleOptions}
                             value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
                             onChange={(value) => item.setValue(value)}
                             getLabel={(opt) => opt.name}
