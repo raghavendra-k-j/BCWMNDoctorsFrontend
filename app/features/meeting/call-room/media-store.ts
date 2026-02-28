@@ -2,6 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
+import { isMobileDevice, MobileCameraFacingMode, type MobileCameraFacingModeType } from "../core/device-specs";
 import { getCameraPref, getMicPref, saveCameraPref, saveMicPref } from "../core/local-prefs";
 import { MediaDeviceState } from "../models";
 import type { CallRoomStore } from "./store";
@@ -25,6 +26,7 @@ export class MediaStore {
     videoToggleState: DataState<void> = DataState.init();
     isAudioStreamStarted: boolean = false;
     isVideoStreamStarted: boolean = false;
+    currentFacingMode: MobileCameraFacingModeType = MobileCameraFacingMode.USER;
 
     constructor({ callRoomStore }: { callRoomStore: CallRoomStore }) {
         this.callRoomStore = callRoomStore;
@@ -34,6 +36,7 @@ export class MediaStore {
             videoState: observable.ref,
             micToggleState: observable.ref,
             videoToggleState: observable.ref,
+            currentFacingMode: observable.ref,
         });
     }
 
@@ -146,6 +149,27 @@ export class MediaStore {
                 this.videoToggleState = DataState.error(appError);
             });
         }
+    }
+    //#endregion
+
+
+    //#region Mobile Camera Toggle
+    /**
+     * Toggles between front (user) and back (environment) camera on mobile devices.
+     * Only works when video is ON and on a mobile device.
+     */
+    async toggleMobileCamera(): Promise<void> {
+        if (!isMobileDevice()) return;
+
+        const newFacingMode = this.currentFacingMode === MobileCameraFacingMode.USER
+            ? MobileCameraFacingMode.ENVIRONMENT
+            : MobileCameraFacingMode.USER;
+
+        await this.switchCamera(newFacingMode);
+
+        runInAction(() => {
+            this.currentFacingMode = newFacingMode;
+        });
     }
     //#endregion
 
