@@ -2,6 +2,7 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { MessageSquare, RefreshCw, Send } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { reaction } from "mobx";
 import React, { useEffect, useRef, useState } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { MeetingButton } from "../components/button";
@@ -102,13 +103,19 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
     const { t } = callRoomStore;
     const messagesLengthRef = useRef(0);
 
-    // Auto-scroll to bottom when new messages arrive
+    // Auto-scroll to bottom when new messages arrive using MobX reaction
     useEffect(() => {
-        if (callRoomStore.chatStore.messages.length > messagesLengthRef.current) {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-            messagesLengthRef.current = callRoomStore.chatStore.messages.length;
-        }
-    }, [callRoomStore.chatStore.messages.length, messagesEndRef]);
+        const dispose = reaction(
+            () => callRoomStore.chatStore.messages.length,
+            (length) => {
+                if (length > messagesLengthRef.current) {
+                    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                    messagesLengthRef.current = length;
+                }
+            }
+        );
+        return dispose;
+    }, [callRoomStore.chatStore, messagesEndRef]);
 
     return (
         <CallRoomPanelBody className="flex flex-col gap-4 p-4">
