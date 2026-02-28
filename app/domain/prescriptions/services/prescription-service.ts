@@ -54,7 +54,7 @@ export async function upsertPrescriptions({
 }
 
 // Get prescriptions by patient/visit
-export async function getPrescriptions({ patientId, visitId, visitType }: { patientId: string; visitId: string | null; visitType: VisitInternalCategory; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
+export async function getPrescriptions({ patientId, visitId, visitType, }: { patientId: string; visitId: string | null; visitType: VisitInternalCategory; }): Promise<ResEither<AppError, PrescriptionDetails[]>> {
     try {
         const response = await api.client.get(getPrescriptionsEndpoint({
             patientId: patientId,
@@ -71,9 +71,9 @@ export async function getPrescriptions({ patientId, visitId, visitType }: { pati
 }
 
 // Get prescription summary by patient
-export async function getPrescriptionSummaryByPatient({ patientId }: { patientId: string; }): Promise<ResEither<AppError, PrescriptionSummary[]>> {
+export async function getPrescriptionSummaryByPatient({ patientId, excludeVisitId }: { patientId: string; excludeVisitId: string | null; }): Promise<ResEither<AppError, PrescriptionSummary[]>> {
     try {
-        const response = await api.client.get(getPrescriptionSummaryEndpoint({ patientId }));
+        const response = await api.client.get(getPrescriptionSummaryEndpoint({ patientId, excludeVisitId }));
         const results = response.data.map((item: unknown) => PrescriptionSummarySchema.parse(item));
         return ResEither.data(results);
     }

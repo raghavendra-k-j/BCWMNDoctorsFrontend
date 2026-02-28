@@ -69,7 +69,7 @@
         "updateItem": "Update Item"
     },
     "viewDialog": {
-        "title": "Medications - Visit on {{date}}",
+        "title": "Current Medications",
         "emptyState": "No medications found for this visit."
     }
 }

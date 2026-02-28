@@ -13,12 +13,14 @@ import { MedicalHistoryTab, type AllMedicalHistoryDataProvider, type MedicalHist
 export function buildDataProviders({
     patientId,
     visitCategory,
+    visitHeaderId,
     visitId,
     pregnancyEpisodeId
 }: {
     patientId: string;
     visitCategory: VisitInternalCategory;
-    visitId: string | null,
+    visitHeaderId: string | null;
+    visitId: string | null;
     pregnancyEpisodeId: string | null,
 }): AllMedicalHistoryDataProvider {
 
@@ -34,7 +36,7 @@ export function buildDataProviders({
             visitId: getResolvedVisitIdForDataLoading({
                 tab: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
                 visitCategory: visitCategory,
-                visitId: visitId,
+                visitId: visitHeaderId,
             }),
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY.value,
         })
@@ -52,7 +54,7 @@ export function buildDataProviders({
             visitId: getResolvedVisitIdForDataLoading({
                 tab: MedicalHistoryTab.SURGICAL_HISTORY,
                 visitCategory: visitCategory,
-                visitId: visitId,
+                visitId: visitHeaderId,
             }),
             category: MedicalHistoryCategory.SURGICAL_HISTORY.value,
         })
@@ -70,7 +72,7 @@ export function buildDataProviders({
             visitId: getResolvedVisitIdForDataLoading({
                 tab: MedicalHistoryTab.FAMILY_HISTORY,
                 visitCategory: visitCategory,
-                visitId: visitId,
+                visitId: visitHeaderId,
             }),
             category: MedicalHistoryCategory.FAMILY_HISTORY.value,
         })
@@ -88,7 +90,7 @@ export function buildDataProviders({
             visitId: getResolvedVisitIdForDataLoading({
                 tab: MedicalHistoryTab.PERSONAL_HISTORY,
                 visitCategory: visitCategory,
-                visitId: visitId,
+                visitId: visitHeaderId,
             }),
             category: MedicalHistoryCategory.PERSONAL_HISTORY.value,
         }),
@@ -96,7 +98,7 @@ export function buildDataProviders({
             patientId: patientId,
             visitCategory: visitCategory.value,
             medHistoryCategory: MedicalHistoryCategory.PERSONAL_HISTORY.value,
-            excludeVisitId: visitId ?? undefined,
+            excludeVisitId: visitHeaderId ?? undefined,
         }),
         loadVisitMedHistoryDetails: {
             loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.PERSONAL_HISTORY),
@@ -131,7 +133,7 @@ export function buildDataProviders({
             visitId: getResolvedVisitIdForDataLoading({
                 tab: MedicalHistoryTab.DRUG_ALLERGIES,
                 visitCategory: visitCategory,
-                visitId: visitId,
+                visitId: visitHeaderId,
             }),
             category: MedicalHistoryCategory.DRUG_ALLERGIES.value,
         }),
@@ -147,7 +149,10 @@ export function buildDataProviders({
             }),
             visitType: visitCategory,
         }),
-        visitsPrescriptionSummary: () => getPrescriptionSummaryByPatient({ patientId: patientId }),
+        visitsPrescriptionSummary: () => getPrescriptionSummaryByPatient({ 
+            patientId: patientId,
+            excludeVisitId: visitId,
+        }),
         loadVisitPrescriptions: (visitId: string) => getPrescriptions({
             patientId: patientId,
             visitId: visitId,

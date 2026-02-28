@@ -118,7 +118,7 @@
     }
   },
   "viewDialog": {
-    "title": "Medical History Category - Visit Date: {{date}}, Visit Number: {{visitNo}}",
+    "title": "Medical History Category - Visit Date: {{date}}, Visit Number: #{{visitNo}}",
     "emptyState": "No medical history details found for this visit.",
     "columns": {
       "name": "Name",

@@ -51,7 +51,15 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
             cellRenderFn: (row) => (
                 <span className="text-default font-medium">{formatDate(row.visitDate)}</span>
             ),
-            width: { kind: "auto", whitespace: "nowrap", max: 260 },
+            width: { kind: "auto", whitespace: "nowrap" },
+        },
+        {
+            id: "visitNo",
+            headerRenderFn: () => "Visit Number",
+            cellRenderFn: (row) => (
+                <span className="text-default font-medium">{row.visitNo}</span>
+            ),
+            width: { kind: "auto", whitespace: "nowrap" },
         },
         {
             id: "medications",
@@ -80,7 +88,7 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
                     View
                 </Button>
             ),
-            width: { kind: "fixed", value: 60 },
+            width: { kind: "fixed", value: 80 },
             sticky: "right",
         },
     ], [store]);
@@ -93,6 +101,7 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
     return (
         <div className="w-full h-full flex flex-col overflow-hidden bg-surface">
             <DataTable
+                onRowClick={(row) => store.openViewDialog(row)}
                 columns={columns}
                 isInit={() => store.dataState.isInit}
                 isLoading={() => store.dataState.isLoading}

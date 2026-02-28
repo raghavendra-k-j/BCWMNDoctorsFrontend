@@ -249,7 +249,8 @@ export class GynacAddStore {
     const dataProviders = buildDataProviders({
       patientId: this.currentPatientId,
       visitCategory: VisitInternalCategory.GYNAE,
-      visitId: visitHeaderId,
+      visitHeaderId: visitHeaderId,
+      visitId: this.currentVisitId?.toString() ?? null,
       pregnancyEpisodeId: null,
     });
     this.medicalHistoryStore.setDataProvider(dataProviders);

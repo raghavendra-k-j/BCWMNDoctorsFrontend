@@ -83,7 +83,7 @@ export class VisitMedicationsViewDialogStore {
             runInAction(() => {
                 this.dataState = DataState.loading();
             });
-            const result = await this._dataProvider.loadVisitPrescriptions(String(this._visit.visitId));
+            const result = await this._dataProvider.loadVisitPrescriptions(String(this._visit.visitNo));
             runInAction(() => {
                 this.dataState = DataState.data(result);
             });

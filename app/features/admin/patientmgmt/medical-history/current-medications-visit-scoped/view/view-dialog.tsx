@@ -1,11 +1,13 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import { DataTableEmpty, DataTableError, DataTableLoader } from "@/features/shared/components/datatable/components";
 import { DataTable } from "@/features/shared/components/datatable/data-table";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
+import { Badge } from "@/ui/components/badge";
 import {
     ActionDialog,
     ActionDialogBody,
@@ -28,7 +30,7 @@ export interface VisitMedicationsViewDialogProps {
     visit: PrescriptionSummary | null;
     isOpen: boolean;
     onClose: () => void;
-    loadVisitPrescriptions: (visitId: string) => Promise<import("@/domain/prescriptions/models/prescription").PrescriptionDetails[]>;
+    loadVisitPrescriptions: (visitId: string) => Promise<PrescriptionDetails[]>;
 }
 //#endregion
 
@@ -78,17 +80,20 @@ function DialogInner({
 
     return (
         <ActionDialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-            <ActionDialogContent className="max-w-4xl">
+            <ActionDialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
                 <ActionDialogHeader>
-                    <ActionDialogTitle>
-                        {t("viewDialog.title", {
-                            ns: medicalPrescriptionNamespace,
-                            date: formatDate(visit.visitDate)
-                        })}
+                    <ActionDialogTitle className="flex items-center gap-3">
+                        <span>{t("viewDialog.title", { ns: medicalPrescriptionNamespace })}</span>
+                        <Badge variant="secondary" className="font-bold text-sm bg-indigo-50 text-indigo-700 border-indigo-200">
+                            Visit Date: {formatDate(visit.visitDate)}
+                        </Badge>
+                        <Badge variant="secondary" className="font-bold text-sm bg-blue-50 text-blue-700 border-blue-200">
+                            Visit Number: {visit.visitNo}
+                        </Badge>
                     </ActionDialogTitle>
                     <ActionDialogCloseButton onClose={onClose} />
                 </ActionDialogHeader>
-                <ActionDialogBody className="overflow-auto">
+                <ActionDialogBody className="overflow-hidden flex-1 flex flex-col">
                     <MedicationsTable />
                 </ActionDialogBody>
             </ActionDialogContent>
@@ -102,7 +107,7 @@ function MedicationsTable() {
     const store = useVisitMedicationsViewDialogStore();
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
 
-    const columns = useMemo((): ColumnDef<import("@/domain/prescriptions/models/prescription").PrescriptionDetails>[] => [
+    const columns = useMemo((): ColumnDef<PrescriptionDetails>[] => [
         {
             id: "medicineName",
             headerRenderFn: () => t("dataListLabels.medicineName", { ns: medicalPrescriptionNamespace }),

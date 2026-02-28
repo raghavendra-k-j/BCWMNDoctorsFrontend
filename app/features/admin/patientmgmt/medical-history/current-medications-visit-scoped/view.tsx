@@ -175,7 +175,8 @@ function MainContent({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
                                             const provider = dataStore.prescriptionStore.dataProvider.loadVisitPrescriptions;
                                             if (!provider) throw new Error("loadVisitPrescriptions is not available");
                                             return provider(visitId);
-                                        }
+                                        },
+                                        
                                     }}
                                 />
                             );

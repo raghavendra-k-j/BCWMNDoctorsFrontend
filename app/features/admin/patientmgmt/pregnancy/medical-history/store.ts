@@ -44,6 +44,7 @@ export class PregnancyMedicalHistoryStore {
         this.medicalHistoryDataStore.setDataProvider(buildDataProviders({
             patientId: patientId,
             visitCategory: this.visitCategory,
+            visitHeaderId: null,
             visitId: null,
             pregnancyEpisodeId: "1", //TODO:(RKJ) Fix the pregnancy episode id after fixing the patient details store
         }));
