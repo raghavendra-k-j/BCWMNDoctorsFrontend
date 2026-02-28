@@ -1,9 +1,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
-import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
-import { createPrescriptions } from "@/domain/prescriptions/services/prescription-service";
+import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
+import { batchUpsertPatientMedHistory } from "@/domain/medical-history/services/patient-med-history-service";
+import { upsertPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -24,7 +24,7 @@ export const usePregnancyMedicalHistoryStore = () => {
 export class PregnancyMedicalHistoryStore {
 
     patientId: string;
-    visitCategory: VisitInternalCategory = VisitInternalCategory.ANC_PNC;
+    visitCategory: VisitInternalCategory = VisitInternalCategory.OBSTETRICS;
     medicalHistoryDataStore: MedicalHistoryDataStore;
     sessionStore: SessionStore;
     saveState: DataState<void> = DataState.init();
@@ -44,6 +44,9 @@ export class PregnancyMedicalHistoryStore {
         this.medicalHistoryDataStore.setDataProvider(buildDataProviders({
             patientId: patientId,
             visitCategory: this.visitCategory,
+            visitHeaderId: null,
+            visitId: null,
+            pregnancyEpisodeId: "1", //TODO:(RKJ) Fix the pregnancy episode id after fixing the patient details store
         }));
         makeObservable(this, {
             saveState: observable.ref,
@@ -58,23 +61,32 @@ export class PregnancyMedicalHistoryStore {
             });
             const medicalHistoryData = this.medicalHistoryDataStore.getData({
                 patientId: this.patientId,
-                visitType: this.visitCategory.medicalHistoryInternalValue,
-                visitId: "0",
+                visitType: this.visitCategory.value,
+                visitId: null,
+                pregnancyEpisodeId: "1", //TODO:(RKJ) Fix the pregnancy episode id after fixing the patient details store
                 doctorId: this.sessionStore.adminUser.userId,
             });
-            const allMedicalHistoryData: PatientMedicalHistorySaveReq[] = [
-                ...medicalHistoryData.pastHistory,
-                ...medicalHistoryData.surgicalHistory,
-                ...medicalHistoryData.familyHistory,
-                ...medicalHistoryData.personalHistory,
-                ...medicalHistoryData.drugAllergies,
+            const allMedicalHistoryData: PatientMedHistoryUpsertReq[] = [
+                medicalHistoryData.pastHistory,
+                medicalHistoryData.surgicalHistory,
+                medicalHistoryData.familyHistory,
+                medicalHistoryData.personalHistory,
+                medicalHistoryData.drugAllergies,
             ];
-            const medicalHistorySaveResult = (await createPatientMedicalHistory(allMedicalHistoryData)).getOrThrow();
-            const prescriptionSaveResult = (await createPrescriptions({ prescriptions: medicalHistoryData.currentMedications })).getOrThrow();
+            const medicalHistorySaveResult = (await batchUpsertPatientMedHistory(allMedicalHistoryData)).getOrThrow();
+
+            const prescriptionSaveResult = (await upsertPrescriptions({
+                prescriptions: medicalHistoryData.currentMedications,
+                patientId: this.patientId,
+                visitId: "0",
+                visitType: this.visitCategory,
+            })).getOrThrow();
+
             runInAction(() => {
                 this.saveState = DataState.data(undefined);
             });
             successToast("Medical history saved successfully");
+            await this.medicalHistoryDataStore.reloadAll();
         }
         catch (e) {
             logger.error("Save All", e);

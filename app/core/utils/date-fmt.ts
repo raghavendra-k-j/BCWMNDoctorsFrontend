@@ -95,3 +95,12 @@ export function formatTimeIso(time: Time | null | undefined): string {
     const minutes = String(time.minutes).padStart(2, '0');
     return `${hours}:${minutes}`;
 }
+
+// Formats a backend time string (e.g., "14:30" or "14:30:00") into the
+// facility-configured display format (typically 12-hour with AM/PM).
+// Returns "-" when the input is null/undefined/empty.
+// Uses explicit parsing to avoid timezone or date-related side effects.
+export function formatTimeFromString(time?: string | null): string {
+    if (!time) return "-";
+    return dayjs(time, ["HH:mm", "HH:mm:ss"]).format(facilityConfig.timeFormat);
+}

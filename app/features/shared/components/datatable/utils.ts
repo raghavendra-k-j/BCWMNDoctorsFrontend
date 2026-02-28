@@ -41,6 +41,8 @@ export function getColumnWidthStyles(width?: ColumnWidth): React.CSSProperties {
             }
             if (width.whitespace !== undefined) {
                 styles.whiteSpace = width.whitespace;
+                styles.overflow = "hidden";
+                styles.textOverflow = "ellipsis";
             }
             break;
     }

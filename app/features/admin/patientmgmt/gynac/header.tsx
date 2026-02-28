@@ -19,11 +19,11 @@ import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/
 
 import "../details/styles.css";
 
+import { SaveButton } from "@/features/shared/components/button/save-button";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
-import { SaveButton } from "@/features/shared/components/button/save-button";
 //#endregion
 
 //#region Button Components
@@ -203,7 +203,9 @@ function AddEditTabs({
 
         <SquareTabContent value="medical-history" className="mt-0">
           <form id={formId} onSubmit={onSubmit} className="h-[calc(100vh-180px)] overflow-hidden flex flex-col">
-            <MedicalHistoryView dataStore={store.medicalHistoryStore} />
+            <MedicalHistoryView
+              dataStore={store.medicalHistoryStore}
+            />
           </form>
         </SquareTabContent>
 

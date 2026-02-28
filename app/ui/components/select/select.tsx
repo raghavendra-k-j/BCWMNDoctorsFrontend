@@ -1,7 +1,7 @@
-import { forwardRef } from "react"
-import type { ComponentRef, ComponentPropsWithoutRef } from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
+import type { ComponentPropsWithoutRef, ComponentRef } from "react"
+import { forwardRef } from "react"
 
 import { cn } from "@/ui/utils/cn"
 
@@ -30,6 +30,7 @@ const SelectTrigger = forwardRef<
       focus:ring-(--input-ring-color)
       focus:ring-offset-(--input-ring-offset-color)
       disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
+      cursor-pointer
       [&>span]:line-clamp-1`,
       className
     )}
@@ -130,7 +131,7 @@ const SelectItem = forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-(--dropdown-border-radius) py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-neutral-100 focus:text-default data-disabled:pointer-events-none data-disabled:opacity-50",
+      "relative flex w-full cursor-pointer select-none items-center rounded-(--dropdown-border-radius) py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-neutral-100 focus:text-default data-disabled:pointer-events-none data-disabled:opacity-50",
       className
     )}
     {...props}
@@ -159,14 +160,6 @@ const SelectSeparator = forwardRef<
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName
 
 export {
-  Select,
-  SelectGroup,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
-  SelectLabel,
-  SelectItem,
-  SelectSeparator,
-  SelectScrollUpButton,
-  SelectScrollDownButton,
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue
 }
+

@@ -6,7 +6,6 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import type { PrescriptionRow, PrescriptionStore } from "./prescription-store";
-import { AddPrescriptionModal } from "./prescription-modal";
 import { usePrescriptionColumns } from "./prescription-columns";
 import {
     FormCard,
@@ -17,6 +16,7 @@ import {
 } from "@/features/shared/components/card/form-card";
 import { useTranslation } from "react-i18next";
 import { prescriptionNamespace } from "@/i18n/namespaces";
+import { AddPrescriptionDrawer } from "./prescription-modal";
 
 interface PrescriptionSectionProps {
     store: PrescriptionStore;
@@ -102,7 +102,7 @@ export function PrescriptionSection({
                 </Observer>
             </DataTableContainer>
 
-            <AddPrescriptionModal
+            <AddPrescriptionDrawer
                 store={store}
                 open={showAddModal}
                 onClose={handleModalClose}

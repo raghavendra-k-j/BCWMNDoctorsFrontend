@@ -1,11 +1,10 @@
-import type { AppError } from "@/core/error/app-error";
-import { ResEither } from "@/core/utils/res-either";
-import { MedicalHistoryCategory, type MedicalHistoryMaster } from "@/domain/medical-history/models/medical-history-master";
-import type { PatientMedicalHistory, PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
-import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
+import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models/patient-med-history-upsert";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { type PrescriptionDataProvider, PrescriptionDataStore } from "../prescription/store";
+import { PrescriptionDataStore } from "../prescription/store";
+import { MedicalHistoryTab, type AllMedicalHistoryData, type AllMedicalHistoryDataProvider } from "./models";
 import { SharedMedicalHistoryStore } from "./shared-tab/store";
 
 //#region Context and Hooks
@@ -19,35 +18,24 @@ export const useMedicalHistoryDataStore = () => {
 }
 //#endregion
 
-//#region Types
-export type AllMedicalHistoryData = {
-    pastHistory: PatientMedicalHistorySaveReq[],
-    surgicalHistory: PatientMedicalHistorySaveReq[],
-    familyHistory: PatientMedicalHistorySaveReq[],
-    personalHistory: PatientMedicalHistorySaveReq[],
-    drugAllergies: PatientMedicalHistorySaveReq[],
-    currentMedications: PrescriptionDetailsSaveReq[];
-}
-
-export type AllMedicalHistoryDataProvider = {
-    pastHistoryProvider: MedicalHistoryDataProvider;
-    surgicalHistoryProvider: MedicalHistoryDataProvider;
-    familyHistoryProvider: MedicalHistoryDataProvider;
-    personalHistoryProvider: MedicalHistoryDataProvider;
-    drugAllergiesProvider: MedicalHistoryDataProvider;
-    currentMedicationsProvider: PrescriptionDataProvider;
-}
-
-export type MasterDataLoader = () => Promise<ResEither<AppError, MedicalHistoryMaster[]>>;
-export type PatientDataLoader = () => Promise<ResEither<AppError, PatientMedicalHistory[]>>;
-export interface MedicalHistoryDataProvider {
-    readonly loadMasterData: MasterDataLoader;
-    readonly loadPatientData: PatientDataLoader;
+//#region Helper Functions
+function getEmptyStateMessage(visitCategory: VisitInternalCategory): string {
+    if (visitCategory === VisitInternalCategory.OBSTETRICS) {
+        return "No current medications recorded for this pregnancy";
+    }
+    if (visitCategory === VisitInternalCategory.GYNAE) {
+        return "No current medications have been added for this visit";
+    }
+    return "";
 }
 //#endregion
 
 //#region Store
 export class MedicalHistoryDataStore {
+
+    visitCategory: VisitInternalCategory;
+    isMounted: boolean = false;
+    private _activeTab: MedicalHistoryTab = MedicalHistoryTab.PAST_MEDICAL_HISTORY;
 
     pastMedicalHistoryStore: SharedMedicalHistoryStore;
     surgicalHistoryStore: SharedMedicalHistoryStore;
@@ -56,9 +44,10 @@ export class MedicalHistoryDataStore {
     drugAllergiesStore: SharedMedicalHistoryStore;
     prescriptionStore: PrescriptionDataStore;
 
-    isMounted: boolean = false;
+    
 
-    constructor() {
+    constructor({ visitCategory }: { visitCategory: VisitInternalCategory }) {
+        this.visitCategory = visitCategory;
         this.pastMedicalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY,
         });
@@ -74,9 +63,12 @@ export class MedicalHistoryDataStore {
         this.drugAllergiesStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.DRUG_ALLERGIES,
         });
-        this.prescriptionStore = new PrescriptionDataStore();
-        makeObservable(this, {
-            isMounted: observable.ref,
+        this.prescriptionStore = new PrescriptionDataStore({
+            emptyStateMessage: getEmptyStateMessage(visitCategory)
+        });
+        makeObservable<MedicalHistoryDataStore, "_activeTab">(this, {
+            isMounted: observable,
+            _activeTab: observable.ref,
         });
     }
 
@@ -92,6 +84,16 @@ export class MedicalHistoryDataStore {
         });
     }
 
+    get activeTab() {
+        return this._activeTab;
+    }
+
+
+    setActiveTab(tab: MedicalHistoryTab) {
+        runInAction(() => {
+            this._activeTab = tab;
+        });
+    }
 
     setDataProvider(dataProvider: AllMedicalHistoryDataProvider) {
         this.pastMedicalHistoryStore.setDataProvider(dataProvider.pastHistoryProvider);
@@ -102,41 +104,53 @@ export class MedicalHistoryDataStore {
         this.prescriptionStore.setDataProvider(dataProvider.currentMedicationsProvider);
     }
 
-    getData({ patientId, visitType, visitId, doctorId, }: { patientId: string, visitType: string, visitId: string, doctorId: string }): AllMedicalHistoryData {
-        const data = {
-            pastHistory: this.pastMedicalHistoryStore.getData({
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-            }),
-            surgicalHistory: this.surgicalHistoryStore.getData({
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-            }),
-            familyHistory: this.familyHistoryStore.getData({
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-            }),
-            personalHistory: this.personalHistoryStore.getData({
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-            }),
-            drugAllergies: this.drugAllergiesStore.getData({
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-            }),
+    getData({ 
+        patientId, 
+        visitType, 
+        visitId, 
+        pregnancyEpisodeId,
+        doctorId 
+    }: {
+        patientId: string,
+        visitType: string,
+        visitId: string | null,
+        pregnancyEpisodeId: string | null,
+        doctorId: string
+    }): AllMedicalHistoryData {
+        const buildReq = (store: SharedMedicalHistoryStore): PatientMedHistoryUpsertReq => ({
+            patientId: patientId,
+            visitCategory: visitType,
+            pregnancyEpisodeId: pregnancyEpisodeId,
+            visitId: visitId,
+            category: store.category.value,
+            items: store.getUpsertItems(),
+        });
+
+        const data: AllMedicalHistoryData = {
+            pastHistory: buildReq(this.pastMedicalHistoryStore),
+            surgicalHistory: buildReq(this.surgicalHistoryStore),
+            familyHistory: buildReq(this.familyHistoryStore),
+            personalHistory: buildReq(this.personalHistoryStore),
+            drugAllergies: buildReq(this.drugAllergiesStore),
             currentMedications: this.prescriptionStore.getData({
                 doctorId: doctorId,
                 patientId: patientId,
-                visitId: visitId,
-                visitType: visitType,
+                visitId: visitId ?? "",
+                visitCategory: visitType,
                 isCurrentMedication: true,
             }),
         }
         return data;
+    }
+
+    async reloadAll() {
+        await Promise.all([
+            this.pastMedicalHistoryStore.loadInitData(),
+            this.surgicalHistoryStore.loadInitData(),
+            this.familyHistoryStore.loadInitData(),
+            this.personalHistoryStore.loadInitData(),
+            this.drugAllergiesStore.loadInitData(),
+            this.prescriptionStore.loadData(),
+        ]);
     }
 }

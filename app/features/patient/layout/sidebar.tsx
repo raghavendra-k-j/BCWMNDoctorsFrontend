@@ -20,6 +20,9 @@ export const PatientMenuList = observer(() => {
     const { t } = useTranslation(patientNamespace);
     const sessionStore = useSessionStore();
     const patientId = sessionStore.patientUser.userId;
+    //adding has data to laod gynaecology records
+    const hasGynaecologyRecords =
+        (sessionStore.patientUser?.gynaecologyRecords?.length ?? 0) > 0;
 
     const location = useLocation();
     const [isAncPncOpen, setIsAncPncOpen] = useState(() => {

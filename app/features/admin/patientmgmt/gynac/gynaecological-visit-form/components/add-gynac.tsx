@@ -93,7 +93,9 @@ function PageInner({ onBack }: AncAddPageProps) {
     }
 
     if (patientId) {
-      store.loadAppointmentDetails(patientId, false);
+      store.loadAppointmentDetails(patientId, false).then(() => {
+        store.setupMedicalHistoryDataProvider();
+      });
     }
   }, [store, patientId, searchParams]);
 

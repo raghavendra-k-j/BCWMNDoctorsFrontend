@@ -256,7 +256,7 @@ const adminBranchRoutes = [
 const adminMasterDataRoutes = [
   route(
     "master-data/medical-history",
-    "./features/admin/mastermgmt/medical-history/page.tsx",
+    "./features/admin/mastermgmt/med-history/page.tsx",
   ),
 ];
 

@@ -33,6 +33,7 @@ export class CurrentPatientUser extends CurrentUser {
     public readonly salutation: string | null;
     public readonly name: string;
     public readonly profilePictureUrl: string | null;
+    gynaecologyRecords: any;
 
     constructor({ patientId, salutation, name, profilePictureUrl, ...parentProps }: CurrentPatientUserProps) {
         super(parentProps);

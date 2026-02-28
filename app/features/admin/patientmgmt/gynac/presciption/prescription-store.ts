@@ -2,7 +2,7 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { makeAutoObservable, observable } from "mobx";
-import { toast } from "sonner";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
 import { logger } from "@/core/utils/logger";
@@ -182,7 +182,7 @@ export class PrescriptionStore {
       const errorMessages = Object.entries(errors)
         .map(([field, error]) => `${field}: ${error}`)
         .join("\n");
-      toast.error(`Please fix the following errors:\n${errorMessages}`);
+      errorToast(`Please fix the following errors:\n${errorMessages}`);
       return false;
     }
 
@@ -194,7 +194,7 @@ export class PrescriptionStore {
       );
 
       if (isDuplicate) {
-        toast.error(`"${this.prescriptionModalFields.medicineName?.value}" is already added to the prescription`);
+        errorToast(`"${this.prescriptionModalFields.medicineName?.value}" is already added to the prescription`);
         return false;
       }
     }
@@ -264,10 +264,10 @@ export class PrescriptionStore {
       runInAction(() => {
         if (editingIndex !== null && editingIndex >= 0) {
           this.prescriptionsList[editingIndex] = prescriptionRow;
-          toast.success("Prescription updated successfully");
+          successToast("Prescription updated successfully");
         } else {
           this.prescriptionsList.push(prescriptionRow);
-          toast.success("Prescription added successfully");
+          successToast("Prescription added successfully");
         }
         this.prescriptionModalSaveState = DataState.data(undefined);
       });
@@ -281,7 +281,7 @@ export class PrescriptionStore {
         this.prescriptionModalSaveState = DataState.error(appError);
       });
       logger.error("Failed to save prescription", appError);
-      toast.error("Failed to save prescription. Please try again.");
+      errorToast("Failed to save prescription. Please try again.");
       return false;
     }
   }
@@ -289,7 +289,7 @@ export class PrescriptionStore {
   removePrescription(index: number) {
     if (index >= 0 && index < this.prescriptionsList.length) {
       this.prescriptionsList.splice(index, 1);
-      toast.success("Prescription removed successfully");
+      successToast("Prescription removed successfully");
     }
   }
 

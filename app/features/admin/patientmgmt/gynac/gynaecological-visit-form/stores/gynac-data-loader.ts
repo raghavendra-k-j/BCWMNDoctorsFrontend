@@ -6,6 +6,7 @@ import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
+import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
 export class GynacDataLoader {
     constructor(private store: GynacAddStore) { }
     async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
@@ -40,7 +41,10 @@ export class GynacDataLoader {
                 visitIdForActive = this.store.currentVisitId;
             }
 
-            // Fetch active diagnoses for review (Always fetch for the patient)
+            // Fetch active diagnoses for review (always for the patient).
+            // In Edit mode we merge this data into existing follow-up rows so
+            // Update Review stays intact while Existing Info reflects
+            // the latest active-diagnosis API data.
             await this.loadActiveDiagnoses(patientId, visitIdForActive);
 
             runInAction(() => {
@@ -58,35 +62,77 @@ export class GynacDataLoader {
         try {
             const result = await GynacService.getActiveDiagnosis(patientId, visitId);
             if (result.isData()) {
+                console.log("ActiveDiagnosis API data (for Existing Diagnosis Info)", {
+                    patientId,
+                    visitId,
+                    count: result.data?.length ?? 0,
+                    sample: result.data?.[0]
+                });
                 runInAction(() => {
-                    // Populating Active Diagnosis Map
-                    this.store.diagnosisStore.activeDiagnoses = result.getData().map((item: any) => {
-                        const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
-                        const rowId = `api-${item.visitDiagnosisId}`;
+                    // Merge Active Diagnosis API data into existing rows (if any),
+                    // keyed by visitDiagnosisId. This keeps follow-up state
+                    // (action/newStatus/newPlan/newNotes) while refreshing
+                    // the Existing Info fields from the API.
+                    const existingByVisitId = new Map<number, DiagnosisRow>();
+                    this.store.diagnosisStore.activeDiagnoses.forEach((row) => {
+                        if (row.visitDiagnosisId !== undefined && row.visitDiagnosisId !== null) {
+                            existingByVisitId.set(row.visitDiagnosisId, row);
+                        }
+                    });
 
-                        // Store the visitDiagnosisId in the map
-                        if (item.visitDiagnosisId) {
-                            this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, item.visitDiagnosisId);
+                    const merged: DiagnosisRow[] = result.getData().map((item: any, index: number) => {
+                        const initialOrigin = (item.origin || item.diagnosisInitialStatus) as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const visitDiagnosisId = item.visitDiagnosisId as number | undefined;
+                        const existing = visitDiagnosisId !== undefined ? existingByVisitId.get(visitDiagnosisId) : undefined;
+
+                        const rowId = existing?.id ?? `api-${item.visitDiagnosisId}`;
+
+                        // Store the visitDiagnosisId in the map for payload building
+                        if (visitDiagnosisId !== undefined && visitDiagnosisId !== null) {
+                            this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, visitDiagnosisId);
                         }
 
-                        return {
+                        // Base fields from API (Existing Info)
+                        const baseDiagnosis = item.diagnosisName || item.icdCode || " ";
+                        const basePlan = item.treatment || item.diagnosisTreatment || "";
+                        const baseNotes = item.notes || "";
+
+                        const row: DiagnosisRow = {
                             id: rowId,
-                            visitDiagnosisId: item.visitDiagnosisId,
-                            diagId: item.diagId || 0,
-                            diagnosis: item.diagnosisName || item.icdCode || " ",
+                            visitDiagnosisId: visitDiagnosisId,
+                            diagId: item.diagId || existing?.diagId || 0,
+                            diagnosis: baseDiagnosis,
                             diagnosisName: item.diagnosisName || item.icdCode || "",
-                            icd: item.icdCode || "",
-                            status: diagnosisInitialStatus || "CLINICAL",
-                            plan: item.diagnosisTreatment || "",
-                            notes: item.notes || "",
-                            // Fields for actions (ReviewActiveDiagnosisActions)
-                            action: "", // Default
-                            newStatus: diagnosisInitialStatus || "CLINICAL",
-                            newPlan: undefined,
-                            newNotes: undefined,
-                            visitNumber: item.visitId
+                            icd: item.icdCode || existing?.icd || "",
+                            status: existing?.status ?? (initialOrigin || "CLINICAL"),
+                            plan: existing?.plan ?? basePlan,
+                            notes: existing?.notes ?? baseNotes,
+                            // Preserve Update Review state if it exists; otherwise start empty (Add mode).
+                            action: existing?.action,
+                            newStatus: existing?.newStatus,
+                            newPlan: existing?.newPlan,
+                            newNotes: existing?.newNotes,
                         };
+
+                        if (index === 0) {
+                            console.log("Merged active diagnosis row (Existing + Review state)", {
+                                rowId,
+                                visitDiagnosisId,
+                                diagnosis: row.diagnosis,
+                                status: row.status,
+                                plan: row.plan,
+                                notes: row.notes,
+                                action: row.action,
+                                newStatus: row.newStatus,
+                                newPlan: row.newPlan,
+                                newNotes: row.newNotes
+                            });
+                        }
+
+                        return row;
                     });
+
+                    this.store.diagnosisStore.activeDiagnoses = merged;
                 });
             }
         } catch (error) {
@@ -239,7 +285,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: d.diagnosisInitialStatus || "CLINICAL",
+                            status: d.diagnosisInitialStatus || "",
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             action: d.diagnosisFinalStatus === 'RESOLVED' ? 'Resolved' : 'Maintain Active'
@@ -249,33 +295,49 @@ export class GynacDataLoader {
 
                 // Active Diagnosis (Follow Ups)
                 if (data.diagnosisFollowupEntityList) {
-                    this.store.diagnosisStore.activeDiagnoses = data.diagnosisFollowupEntityList.map((d: any, index: number) => {
+                    this.store.diagnosisStore.activeDiagnoses = data.diagnosisFollowupEntityList.map((d: any, index: number): DiagnosisRow => {
                         const rowId = `active-${index + 1}`;
                         // Store both visitDiagnosisId (link to original) and diagnosisFollowupId (for this visit update)
-                        if (d.diagnosisFollowupId) {
-                            this.store.diagnosisStore.diagnosisFollowupIds.set(rowId, d.diagnosisFollowupId);
+                        // Always map from main visit-details endpoint; avoid truthy check so 0 is not lost.
+                        if (d.visitDiagnosisId !== undefined && d.visitDiagnosisId !== null &&
+                            d.diagnosisFollowupId !== undefined && d.diagnosisFollowupId !== null) {
+                            this.store.diagnosisStore.diagnosisFollowupIds.set(d.visitDiagnosisId, d.diagnosisFollowupId);
                         }
                         if (d.visitDiagnosisId) {
                             this.store.diagnosisStore.activeDiagnosisVisitIds.set(rowId, d.visitDiagnosisId);
                         }
 
-                        const initialOrigin = d.initialOrigin as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const initialOrigin = (d.origin || d.initialOrigin) as '' | '' | undefined;
 
-                        return {
+                        let mappedAction = undefined;
+                        if (d.diagnosisStatus === 'RESOLVED') mappedAction = 'Resolved';
+                        else if (d.diagnosisStatus === 'Ruled-Out') mappedAction = 'Ruled-Out';
+                        else if (d.diagnosisStatus === 'ACTIVE') mappedAction = 'Maintain Active';
+
+                        const row: DiagnosisRow = {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagnosis: (d as any).diagnosisName || "", // diagnosisName from API or fallback
-                            diagnosisName: (d as any).diagnosisName || "",
+                            diagId: d.diagId || 0,
+                            diagnosis: d.diagnosisName || d.diagnosis || "", // diagnosisName from API or fallback
+                            diagnosisName: d.diagnosisName || d.diagnosis || "",
                             icd: "",
-                            status: "CLINICAL",
+                            status: initialOrigin || "CLINICAL",
                             plan: d.treatment || "",
                             notes: d.notes || "",
-                            visitDate: new Date(), // Placeholder
-                            action: d.diagnosisStatus || undefined,
-                            newStatus: initialOrigin || "CLINICAL",
-                            newPlan: undefined,
-                            newNotes: undefined
+                            action: mappedAction,
+                            newStatus: initialOrigin || undefined,
+                            newPlan: d.treatment || undefined,
+                            newNotes: d.notes || undefined
                         };
+
+                        console.log("Loaded follow-up row from visit details", {
+                            rowId,
+                            diagnosisFollowupId: d.diagnosisFollowupId,
+                            visitDiagnosisId: d.visitDiagnosisId,
+                            patientId: this.store.currentPatientId
+                        });
+
+                        return row;
                     });
                 }
 
@@ -373,19 +435,19 @@ export class GynacDataLoader {
                             diagId: d.diagId || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
-                            status: diagnosisStatus || "CLINICAL",
+                            status: diagnosisStatus || "",
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: initialOrigin || diagnosisStatus || "CLINICAL",
+                            newStatus: undefined,
                             visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
                             action: undefined
                         };
                     });
 
                     const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => {
-                        const diagnosisInitialStatus = d.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+                        const diagnosisInitialStatus = d.diagnosisInitialStatus as '' | '' | undefined;
                         const rowId = `active-new-${index + 1}`;
 
                         // Store visitDiagnosisId in the map for payload building
@@ -400,12 +462,12 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: diagnosisInitialStatus || "CLINICAL",
+                            status: diagnosisInitialStatus || "",
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             newPlan: "",
                             newNotes: "",
-                            newStatus: diagnosisInitialStatus || "CLINICAL",
+                            newStatus: undefined,
                             visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
                             action: undefined
                         };

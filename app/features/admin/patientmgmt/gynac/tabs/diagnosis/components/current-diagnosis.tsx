@@ -94,24 +94,24 @@ export function CurrentDiagnosis() {
                     <div className="inline-flex bg-gray-100 rounded-md p-0.5">
                         <button
                             type="button"
-                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', row.status === 'CLINICAL' ? '' : 'CLINICAL')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : "hover:text-gray-600"
                             )}
                         >
                             Clinical
                         </button>
                         <button
                             type="button"
-                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', row.status === 'CONFIRMED' ? '' : 'CONFIRMED')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CONFIRMED'
                                     ? "bg-white text-green-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Confirmed

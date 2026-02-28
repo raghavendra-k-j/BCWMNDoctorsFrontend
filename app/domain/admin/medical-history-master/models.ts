@@ -8,11 +8,11 @@ export const MedicalHistoryCategory = {
 
 export type MedicalHistoryCategory = typeof MedicalHistoryCategory[keyof typeof MedicalHistoryCategory];
 
-export const MedicalHistoryInputType = {
-    SINGLE_SELECT: "Single select",
-    MULTI_SELECT: "Multi select",
-    FREE_TEXT: "Free text",
-} as const;
+// export const MedicalHistoryInputType = {
+//     SINGLE_SELECT: "Single select",
+//     MULTI_SELECT: "Multi select",
+//     FREE_TEXT: "Free text",
+// } as const;
 
 export type MedicalHistoryInputType = typeof MedicalHistoryInputType[keyof typeof MedicalHistoryInputType];
 

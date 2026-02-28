@@ -75,3 +75,6 @@ export const AMOUNT_TO_COLLECT_MAX_LENGTH = 10;
 
 export const INSTRUCTIONS_MIN_LENGTH = 2;
 export const INSTRUCTIONS_MAX_LENGTH = 500;
+
+export const COMMENTS_MIN_LENGTH = 2;
+export const COMMENTS_MAX_LENGTH = 500;

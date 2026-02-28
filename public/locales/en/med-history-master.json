@@ -1,0 +1,21 @@
+{
+  "listPage": {
+    "pageTitle": "Medical History Master",
+    "searchPlaceholder": "Search by name...",
+    "colCategoryLabel": "Category",
+    "colNameLabel": "Name",
+    "colInputTypeLabel": "Input Type",
+    "colOptionsLabel": "Options",
+    "colDisplayDefaultLabel": "Display Default",
+    "colDisplayOrderLabel": "Display Order",
+    "colStatusLabel": "Status",
+    "colCreatedAtLabel": "Created At",
+    "colActionsLabel": "Actions",
+    "emptyMessage": "No medical history items found",
+    "noMatchMessage": "No items found matching your search or filter criteria",
+    "deactivate": {
+      "title": "Deactivate Medical History",
+      "successMessage": "Medical history deactivated successfully"
+    }
+  }
+}

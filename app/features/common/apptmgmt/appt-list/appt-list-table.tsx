@@ -1,22 +1,21 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
+import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions, ApptPaymentDerivedUserStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions } from '@/domain/appt/models/appt-derived-statuses';
 import { MedicalRecordsStatus, medicalRecordsStatusFilterOptions } from '@/domain/appt/models/medical-records-status';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
-import { AscDescSort, AscDescSortValue, DateRangeSelector, DateRangeSortValue, MultiSelectFilter } from '@/features/shared/components/datatable';
-import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, DateRangeSelector, DateRangeSortValue, MultiSelectFilter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { TFunction } from "i18next";
 import { ArrowDownAZ, ArrowDownZA, Edit, RotateCcw, UploadCloud, X } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
@@ -62,8 +61,8 @@ export interface ApptListTableProps {
     onCreatedDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
 
     // Payment status filter props
-    paymentStatusFilter?: ApptDerivedPaymentStatus[];
-    onPaymentStatusFilterChange: (statuses: ApptDerivedPaymentStatus[] | null) => void;
+    paymentStatusFilter?: ApptPaymentDerivedUserStatus[];
+    onPaymentStatusFilterChange: (statuses: ApptPaymentDerivedUserStatus[] | null) => void;
 
     // Medical records status filter props
     medicalRecordsStatusFilter?: MedicalRecordsStatus[];
@@ -212,7 +211,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'derivedPaymentStatus',
                 headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <MultiSelectFilter<ApptDerivedPaymentStatus>
+                    <MultiSelectFilter<ApptPaymentDerivedUserStatus>
                         heading="Payment Status"
                         options={apptPaymentStatusFilterOptions}
                         value={paymentStatusFilter}

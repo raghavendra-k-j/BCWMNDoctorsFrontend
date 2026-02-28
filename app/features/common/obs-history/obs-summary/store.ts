@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import { toast } from "sonner";
+import { toast, errorToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -318,10 +318,13 @@ export class ObsSummaryStore {
             }
         } catch (err: any) {
             logger.error(" Unexpected error loading obstetric summary:", err);
+            const appError = toAppError(err);
             runInAction(() => {
-                this.loadState = DataState.error(toAppError(err));
+                this.loadState = DataState.error(appError);
             });
-            toast.error(this.t("status.load_error", { ns: obstetricHistoryNamespace }));
+            errorToast(appError.message, {
+                description: appError.description,
+            });
         }
     }
 
@@ -378,14 +381,12 @@ export class ObsSummaryStore {
             return true;
         } catch (error: any) {
             logger.error(" Failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.submitState = DataState.error(toAppError(error));
+                this.submitState = DataState.error(appError);
             });
-
-            // Show detailed error message
-            const errorMessage = error?.message || error?.description || this.t("errors.save_failed", { ns: obstetricHistoryNamespace });
-            toast.error(`Failed to save: ${errorMessage}`, {
-                duration: 5000,
+            errorToast(appError.message, {
+                description: appError.description,
             });
             return false;
         }

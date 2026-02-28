@@ -16,7 +16,8 @@ export const GynaecologyReqSchema = z.object({
     menstrualPattern: z.string().nullish(),
     menarche: z.number().nullish(),
     flow: z.string().nullish(),
-    cycleLength: z.number().nullish(),
+    //added optional for testing till backend fix from number to string for cycle length
+    cycleLength: z.string().optional(),
     bleedingDuration: z.number().nullish(),
     painWithPeriods: z.string().nullish(),
     painDuration: z.number().nullish(),

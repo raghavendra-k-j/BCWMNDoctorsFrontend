@@ -2,14 +2,11 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
 import { Edit, Eye, Printer } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import type { ConsultationFormStore, ConsultationRecord } from "./store";
-import { formatDate } from "@/core/utils/date-fmt";
+import type { ConsultationRecord } from "./store";
+import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Observer } from "mobx-react-lite";
 import { useSessionStore } from "@/features/session/context";
-import { generateConsultationPrintHTML } from "./print-utils";
-import dayjs from "dayjs";
-
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
@@ -120,14 +117,13 @@ export function useConsultationColumns({
         headerRenderFn: () => "Visit Date & Time",
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.visitDate) return "-";
-
           const dateStr = formatDate(new Date(row.visitDate));
-          // Use visitTime if available, else empty (do not extract from visitDate)
-          // Convert 24h backend format to 12h for display
-          const timeStr = row.visitTime
-            ? dayjs(`2000-01-01 ${row.visitTime}`).format("hh:mm A")
-            : "";
-          const dateTimeStr = timeStr ? `${dateStr} ${timeStr}` : dateStr;
+          // Use centralized formatter
+          const timeStr = formatTimeFromString(row.visitTime);
+
+          const dateTimeStr = timeStr && timeStr !== "-"
+            ? `${dateStr} ${timeStr}`
+            : dateStr;
 
           return renderTruncatedCell(
             dateTimeStr,
@@ -138,36 +134,7 @@ export function useConsultationColumns({
         },
       },
 
-      // {
-      //   id: "visitDate",
-      //   width: { kind: "flex", min: 160 },
-      //   headerRenderFn: () => "Visit Date",
-      //   cellRenderFn: (row: ConsultationRecord) => {
-      //     const dateStr = formatDate(new Date(row.visitDate));
-      //     return renderTruncatedCell(
-      //       dateStr,
-      //       "Visit Date",
-      //       row.visitId.toString(),
-      //       18
-      //     );
-      //   }
-      // },
-      // {
-      //   id: "visitTime",
-      //   width: { kind: "flex", min: 160 },
-      //   headerRenderFn: () => "Time",
-      //   cellRenderFn: (row: ConsultationRecord) => {
-      //     const timeStr = row.visitDate
-      //       ? new Date(row.visitDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      //       : "-";
-      //     return renderTruncatedCell(
-      //       timeStr,
-      //       "Time",
-      //       row.visitId.toString(),
-      //       18
-      //     );
-      //   }
-      // },
+
       {
         id: "visitCategory",
         width: { kind: "flex", min: 160 },
@@ -294,7 +261,7 @@ export function useConsultationColumns({
       {
         id: "actions",
         sticky: 'right',
-        width: { kind: "flex", min: 120 },
+        width: { kind: "flex", min: 0 },
         headerRenderFn: () => "Actions",
         cellRenderFn: (row: ConsultationRecord) => {
           // Use visitId as the primary identifier (fallback to visitHistoryId if needed)

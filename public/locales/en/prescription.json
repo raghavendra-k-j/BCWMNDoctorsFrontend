@@ -6,7 +6,7 @@
         "dose": "Dose",
         "timing": "Timing",
         "frequency": "Frequency",
-        "duration": "Duration (Days)",
+        "duration": "Duration ",
         "instructions": "Instructions",
         "actions": "Actions",
         "edit": "Edit"

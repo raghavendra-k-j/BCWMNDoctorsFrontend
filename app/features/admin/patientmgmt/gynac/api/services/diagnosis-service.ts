@@ -1,5 +1,6 @@
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
 import { DiagnosisSearchResponseSchema, type DiagnosisCondition } from "../models/diagnosis-search-schema";
 import { getDiagnosisConditionsEndpoint } from "../endpoints/gayne-endpoints";
@@ -16,7 +17,7 @@ export class DiagnosisService {
             return ResEither.data(data);
         } catch (e) {
             console.error("Diagnosis search error", e);
-            return ResEither.error(AppError.fromAny(e));
+            return ResEither.error(parseApiError(e));
         }
     }
 }

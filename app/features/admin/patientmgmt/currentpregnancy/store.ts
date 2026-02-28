@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { toast } from "@/ui/components/toast";
+import { toast, errorToast, successToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -352,12 +352,15 @@ export class CurrentPregnancyStore {
 
                 this.loadState = DataState.data(undefined);
             });
-        } catch (error: any) {
+        } catch (error) {
             logger.error(" Load failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.loadState = DataState.error(toAppError(error));
+                this.loadState = DataState.error(appError);
             });
-            toast.error("Failed to load pregnancy data");
+            errorToast(appError.message, {
+                description: appError.description,
+            });
         }
     }
 
@@ -406,7 +409,7 @@ export class CurrentPregnancyStore {
     validateForm(): boolean {
         const isValid = this.form.validateForm();
         if (!isValid) {
-            toast.error("Please fix the errors before saving");
+            errorToast("Please fix the errors before saving");
         }
         return isValid;
     }
@@ -426,13 +429,27 @@ export class CurrentPregnancyStore {
     // Create new pregnancy
     async createNewPregnancy(): Promise<boolean> {
         if (!this.patientId) {
-            toast.error("Patient ID is missing. Cannot save pregnancy data.");
+            errorToast("Patient ID is missing. Cannot save pregnancy data.");
+            return false;
+        }
+
+        // Check if at least one field has data
+        const hasAnyData =
+            this.lmpDate.value ||
+            this.eddDate.value ||
+            this.scanEddDate.value ||
+            this.pregnancyEndDate.value ||
+            this.pregnancyOutcome.value ||
+            this.modeOfConception.value;
+
+        if (!hasAnyData) {
+            errorToast("Please fill at least one field before saving.");
             return false;
         }
 
         if (!this.validateForm()) return false;
 
-        logger.info(" Creating new pregnancy");
+        logger.info("Creating new pregnancy");
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -450,23 +467,11 @@ export class CurrentPregnancyStore {
                 gestationAge: this.gestationalAge.value || null,
             };
 
-            const result = await createPregnancy(payload);
-
-            if (result.isError()) {
-                throw result.error;
-            }
-
-            const savedData = result.data;
-
-            if (!savedData) {
-                throw new Error("No data returned from create operation");
-            }
+            const savedData = (await createPregnancy(payload)).getOrThrow();
 
             runInAction(() => {
                 this.pregnancyData = savedData;
                 this.patientPregId = savedData.patientPregId ?? 0;
-
-                // Update fields with saved data
                 this.lmpDate.value = this.parseDate(savedData.lmpDate);
                 this.eddDate.value = this.parseDate(savedData.eddDate);
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
@@ -474,22 +479,24 @@ export class CurrentPregnancyStore {
                 this.pregnancyOutcome.value = savedData.outCome || null;
                 this.modeOfConception.value = savedData.conceptionMode || null;
                 this.gestationalAge.value = savedData.gestationAge || "";
-
                 this.mode = "view";
-                this.captureInitialValues(); // Capture after successful save
+                this.captureInitialValues();
                 this.submitState = DataState.data(undefined);
             });
 
-            toast.success("Pregnancy data created successfully");
-            logger.info(" Created successfully, patientPregId:", this.patientPregId);
+            successToast("Pregnancy data created successfully");
+            logger.info("Created successfully, patientPregId:", this.patientPregId);
 
             return true;
-        } catch (error: any) {
-            logger.error(" Create failed:", error);
+        } catch (error) {
+            logger.error("Create failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.submitState = DataState.error(toAppError(error));
+                this.submitState = DataState.error(appError);
             });
-            toast.error(toAppError(error).message);
+            errorToast(appError.message, {
+                description: appError.description,
+            });
             return false;
         }
     }
@@ -497,13 +504,13 @@ export class CurrentPregnancyStore {
     // Update existing pregnancy
     async updateExistingPregnancy(): Promise<boolean> {
         if (!this.patientId) {
-            toast.error("Patient ID is missing. Cannot save.");
+            errorToast("Patient ID is missing. Cannot save.");
             return false;
         }
 
         if (!this.validateForm()) return false;
 
-        logger.info(" Updating pregnancy, ID:", this.patientPregId);
+        logger.info("Updating pregnancy, ID:", this.patientPregId);
 
         runInAction(() => {
             this.submitState = DataState.loading();
@@ -522,26 +529,14 @@ export class CurrentPregnancyStore {
                 gestationAge: this.gestationalAge.value || null,
             };
 
-            const result = await updatePregnancy(
+            const savedData = (await updatePregnancy(
                 this.patientId,
                 this.patientPregId,
                 payload
-            );
-
-            if (result.isError()) {
-                throw result.error;
-            }
-
-            const savedData = result.data;
-
-            if (!savedData) {
-                throw new Error("No data returned from update operation");
-            }
+            )).getOrThrow();
 
             runInAction(() => {
                 this.pregnancyData = savedData;
-
-                // Update fields with saved data
                 this.lmpDate.value = this.parseDate(savedData.lmpDate);
                 this.eddDate.value = this.parseDate(savedData.eddDate);
                 this.scanEddDate.value = this.parseDate(savedData.scanEDD);
@@ -549,22 +544,24 @@ export class CurrentPregnancyStore {
                 this.pregnancyOutcome.value = savedData.outCome || null;
                 this.modeOfConception.value = savedData.conceptionMode || null;
                 this.gestationalAge.value = savedData.gestationAge || "";
-
                 this.mode = "view";
-                this.captureInitialValues(); // Capture after successful save
+                this.captureInitialValues();
                 this.submitState = DataState.data(undefined);
             });
 
-            toast.success("Pregnancy data updated successfully");
-            logger.info(" Updated successfully");
+            successToast("Pregnancy data updated successfully");
+            logger.info("Updated successfully");
 
             return true;
-        } catch (error: any) {
-            logger.error(" Update failed:", error);
+        } catch (error) {
+            logger.error("Update failed:", error);
+            const appError = toAppError(error);
             runInAction(() => {
-                this.submitState = DataState.error(toAppError(error));
+                this.submitState = DataState.error(appError);
             });
-            toast.error(toAppError(error).message);
+            errorToast(appError.message, {
+                description: appError.description,
+            });
             return false;
         }
     }

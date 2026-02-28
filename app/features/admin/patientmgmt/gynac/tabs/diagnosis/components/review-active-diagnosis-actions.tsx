@@ -4,11 +4,6 @@ import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import type { GynacDiagnosisStore, DiagnosisRow } from "../store/gynac-diagnosis-store";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
-import { Maximize2 } from "lucide-react";
-
-
-
 export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
     {
         id: "edit_origin",
@@ -28,7 +23,7 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.newStatus === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Clinical
@@ -40,7 +35,7 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.newStatus === 'CONFIRMED'
                                     ? "bg-white text-green-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Confirmed

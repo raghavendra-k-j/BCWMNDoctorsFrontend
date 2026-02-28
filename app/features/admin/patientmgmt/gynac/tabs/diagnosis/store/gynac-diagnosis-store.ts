@@ -6,12 +6,12 @@ export interface DiagnosisRow {
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
-    status: 'CLINICAL' | 'CONFIRMED';
+    status: 'CLINICAL' | 'CONFIRMED' | '';
     plan: string;
     notes: string;
     newPlan?: string;
     newNotes?: string;
-    newStatus?: 'CLINICAL' | 'CONFIRMED';
+    newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagId?: number; // Added
 }
@@ -23,7 +23,7 @@ export class GynacDiagnosisStore {
 
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
-    diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+    diagnosisFollowupIds: Map<number, number> = new Map(); // visitDiagnosisId -> diagnosisFollowupId (from visit-details GET)
     activeDiagnosisVisitIds: Map<string, number> = new Map(); // active diagnosis row id -> visitDiagnosisId (from active diagnosis api)
 
     constructor() {
@@ -48,7 +48,7 @@ export class GynacDiagnosisStore {
             diagnosis,
             diagnosisName: diagnosis,
             icd,
-            status: 'CLINICAL',
+            status: '' as any,
             plan: "",
             notes: "",
 
@@ -59,15 +59,12 @@ export class GynacDiagnosisStore {
         this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
     }
 
+    // AFTER
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
-            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== '')) return;
             (row as any)[field] = value;
-            // Sync diagnosisName if diagnosis is updated
-            if (field === 'diagnosis') {
-                row.diagnosisName = value;
-            }
         }
     }
 
@@ -106,7 +103,8 @@ export class GynacDiagnosisStore {
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            diagnosisFinalStatus: "Active", // Default for new diagnosis
+            // Let backend decide default final status; only send when explicitly set elsewhere.
+            diagnosisFinalStatus: undefined,
             diagnosisFinalVisitId: null,
             notes: row.notes,
 
@@ -114,23 +112,37 @@ export class GynacDiagnosisStore {
     }
 
     getFollowUpPayload(patientId: string, visitId: number) {
-        return this.activeDiagnoses
-            .filter(d => d.action && d.action !== "No Action")
-            .map(d => ({
-                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
+        // Always send follow-up payload for every active diagnosis row.
+        // Do NOT hardcode "ACTIVE" as diagnosisStatus; only send explicit
+        // statuses when user has selected a terminal state.
+        return this.activeDiagnoses.map(d => {
+            const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
+            const diagnosisFollowupId =
+                visitDiagnosisId !== null && visitDiagnosisId !== undefined
+                    ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
+                    : null;
+
+            let diagnosisStatus: string | undefined;
+            if (d.action && d.action.toLowerCase().includes('resolved')) {
+                diagnosisStatus = 'RESOLVED';
+            } else if (d.action && d.action.toLowerCase().includes('ruled')) {
+                diagnosisStatus = 'Ruled-Out';
+            } else {
+                diagnosisStatus = undefined;
+            }
+
+            return {
+                diagnosisFollowupId,
                 patientId,
-                visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
+                visitDiagnosisId,
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
-                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
-                    ? 'RESOLVED'
-                    : (d.action && d.action.toLowerCase().includes('ruled'))
-                        ? 'Ruled-Out'
-                        : 'ACTIVE',
+                diagnosisStatus,
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
-            }));
+            };
+        });
     }
     //endregion
     //endregion

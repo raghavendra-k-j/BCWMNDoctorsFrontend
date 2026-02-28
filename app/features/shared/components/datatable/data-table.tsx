@@ -63,8 +63,8 @@ function DataTableInner<T = any>() {
                                     style={{ ...widthStyles, ...stickyStyles }}
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span>{col.headerRenderFn()}</span>
-                                        {trailing}
+                                        <span className="min-w-0 truncate">{col.headerRenderFn()}</span>
+                                        <span className="shrink-0">{trailing}</span>
                                     </div>
                                 </TableHead>
                             );
