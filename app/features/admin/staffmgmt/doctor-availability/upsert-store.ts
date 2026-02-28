@@ -79,7 +79,7 @@ export class UpsertDoctorAvailabilityStore {
         this.daysOfWeek.validator = validateDaysOfWeek;
 
         this.form.register("startTime", this.startTime);
-        this.startTime.validator = (value) => validateStartTime(value, this.effectiveFrom.value);
+        this.startTime.validator = (value) => validateStartTime(value, this.effectiveFrom.value, this.effectiveTo.value);
 
         this.form.register("endTime", this.endTime);
         this.endTime.validator = (value) => validateEndTime(value, this.startTime.value);
@@ -118,6 +118,13 @@ export class UpsertDoctorAvailabilityStore {
             () => {
                 if (this.effectiveTo.error) this.effectiveTo.validate();
                 if (this.startTime.error || this.effectiveFrom.value) this.startTime.validate();
+            }
+        );
+
+        reaction(
+            () => this.effectiveTo.value,
+            () => {
+                if (this.startTime.error || this.effectiveTo.value) this.startTime.validate();
             }
         );
     }

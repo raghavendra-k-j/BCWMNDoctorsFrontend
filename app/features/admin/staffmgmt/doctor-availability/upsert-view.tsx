@@ -124,7 +124,7 @@ function Main() {
                             }}
                             selectedOptionKeys={new Set(store.daysOfWeek.value.map((d: DayOfWeek) => d.value))}
                             onOptionsConfirmed={(keys) => {
-                                const selectedDays = Array.from(keys).map(key => DayOfWeek.fromValue(key as string));
+                                const selectedDays = DayOfWeek.values.filter(day => keys.has(day.value));
                                 store.daysOfWeek.value = selectedDays;
                                 store.daysOfWeek.validate();
                             }}
@@ -156,7 +156,7 @@ function Main() {
                         {store.daysOfWeek.value.length > 0 && (
                             <div className="flex gap-1.5 flex-wrap">
                                 {store.daysOfWeek.value.map((day: DayOfWeek) => (
-                                    <Badge key={day.value} variant="secondary">
+                                    <Badge key={day.value} variant="default">
                                         {day.label}
                                     </Badge>
                                 ))}
@@ -289,7 +289,7 @@ function Main() {
 
 
 
-            <Observer>
+            {/* <Observer>
                 {() => (
                     <div className="flex flex-col gap-2">
                         <Label className="text-sm font-medium">
@@ -297,7 +297,7 @@ function Main() {
                         </Label>
 
                         <div className="flex items-center gap-6">
-                            {/* YES checkbox */}
+                            
                             <CheckboxItem
                                 id="generate-holiday-slots-yes"
                                 label="Yes"
@@ -305,7 +305,7 @@ function Main() {
                                 onCheckedChange={() => (store.generateSlotsOnHolidays.value = true)}
                             />
 
-                            {/* NO checkbox */}
+                           
                             <CheckboxItem
                                 id="generate-holiday-slots-no"
                                 label="No"
@@ -321,9 +321,9 @@ function Main() {
                         )}
                     </div>
                 )}
-            </Observer>
+            </Observer> */}
 
-            <div className="flex gap-4">
+            {/* <div className="flex gap-4">
                 <CheckField
                     id="input-is-recurring"
                     label="Recurring Schedule"
@@ -335,7 +335,7 @@ function Main() {
                     label="Active"
                     field={store.isActive}
                 />
-            </div>
+            </div> */}
         </QuickDrawerBody>
     );
 }
@@ -433,7 +433,7 @@ function BreakSlotsSection() {
             updatedBreakSlots.push(newBreakSlot);
         }
 
-        store.breakSlots.value = updatedBreakSlots;
+        store.breakSlots.value = updatedBreakSlots.sort((a, b) => DayOfWeek.values.indexOf(a.dayOfWeek) - DayOfWeek.values.indexOf(b.dayOfWeek));
         resetForm();
     };
 
@@ -466,7 +466,7 @@ function BreakSlotsSection() {
             slots: updatedSlots
         });
 
-        store.breakSlots.value = updatedBreakSlots;
+        store.breakSlots.value = updatedBreakSlots.sort((a, b) => DayOfWeek.values.indexOf(a.dayOfWeek) - DayOfWeek.values.indexOf(b.dayOfWeek));
         resetForm();
     };
 

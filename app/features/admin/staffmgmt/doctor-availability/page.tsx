@@ -62,9 +62,9 @@ export default function DoctorAvailabilityPage() {
                         onOpenChange={(open) => {
                             if (!open) store.closeDeleteConfirmation();
                         }}
-                        title="Confirm Deletion"
-                        description="Are you sure you want to delete this availability entry? This action cannot be undone."
-                        onConfirm={() => store.deleteAvailability(deleteId)}
+                        // title="Confirm Deletion"
+                        // description="Are you sure you want to delete this availability entry? This action cannot be undone."
+                        // onConfirm={() => store.deleteAvailability(deleteId)}
                     />);
                 }}
             </Observer>
@@ -133,7 +133,7 @@ function DoctorAvailabilityTable() {
         },
         {
             id: "slotDuration",
-            headerRenderFn: () => "Slot Duration",
+            headerRenderFn: () => "Consultation Duration",
             cellRenderFn: (item: DoctorAvailability) => (
                 <div className="text-center text-sm">{item.slotDuration} min</div>
             ),

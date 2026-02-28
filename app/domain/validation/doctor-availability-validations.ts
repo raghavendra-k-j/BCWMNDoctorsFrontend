@@ -8,23 +8,27 @@ export function validateDaysOfWeek(value: DayOfWeek[] | null): string | null {
     return null;
 }
 
-export function validateStartTime(value: TimeValue | null, effectiveFrom: Date | null): string | null {
+export function validateStartTime(value: TimeValue | null, effectiveFrom: Date | null, effectiveTo: Date | null): string | null {
     if (!value) {
         return "Start time is required.";
     }
-    if (effectiveFrom) {
-        const now = new Date();
-        const startOfToday = new Date(now);
-        startOfToday.setHours(0, 0, 0, 0);
+    if (effectiveFrom && effectiveTo) {
+        const fromDate = new Date(effectiveFrom);
+        const toDate = new Date(effectiveTo);
+        fromDate.setHours(0, 0, 0, 0);
+        toDate.setHours(0, 0, 0, 0);
 
-        const effectiveDate = new Date(effectiveFrom);
-        effectiveDate.setHours(0, 0, 0, 0);
+        if (fromDate.getTime() === toDate.getTime()) {
+            const now = new Date();
+            const startOfToday = new Date(now);
+            startOfToday.setHours(0, 0, 0, 0);
 
-        if (effectiveDate.getTime() === startOfToday.getTime()) {
-            const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
-            const startTotalMinutes = value.hours * 60 + value.minutes;
-            if (startTotalMinutes <= currentTotalMinutes) {
-                return "Start time must be after the current time for today.";
+            if (fromDate.getTime() === startOfToday.getTime()) {
+                const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+                const startTotalMinutes = value.hours * 60 + value.minutes;
+                if (startTotalMinutes <= currentTotalMinutes) {
+                    return "Start time must be after the current time for today.";
+                }
             }
         }
     }
