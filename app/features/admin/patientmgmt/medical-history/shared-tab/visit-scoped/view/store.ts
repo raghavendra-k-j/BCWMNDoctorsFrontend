@@ -87,11 +87,10 @@ export class VisitMedHistoryViewDialogStore {
             runInAction(() => {
                 this.dataState = DataState.loading();
             });
-            logger.debug("Loading with visitId", this._visit.visitId);
             // Load master data and patient data in parallel
             const [masterDataResult, patientDataResult] = await Promise.all([
                 this._dataProvider.loadMasterData(),
-                this._dataProvider.loadPatientData(this._visit.visitId),
+                this._dataProvider.loadPatientData(this._visit.visitHeaderId),
             ]);
             const masterData = masterDataResult.getOrThrow();
             const patientData = patientDataResult.getOrThrow();

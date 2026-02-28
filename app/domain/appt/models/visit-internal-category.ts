@@ -14,7 +14,7 @@ export class VisitInternalCategory {
 
     static fromValue(value: string | null | undefined): VisitInternalCategory | null {
         if (value === null || value === undefined) return null;
-        const category = Object.values(VisitInternalCategory).find(s => s instanceof VisitInternalCategory && s.value === value) as VisitInternalCategory | undefined;
+        const category = Object.values(VisitInternalCategory).find(s => s instanceof VisitInternalCategory && s.value.toLowerCase() === value.toLowerCase()) as VisitInternalCategory | undefined;
         return category ?? null;
     }
 

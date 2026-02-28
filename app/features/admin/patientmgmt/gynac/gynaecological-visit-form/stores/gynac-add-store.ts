@@ -245,10 +245,11 @@ export class GynacAddStore {
   async loadMenarcheHeight(patientId: string, visitId: number | string) { await this.dataLoader.loadMenarcheHeight(patientId, visitId); }
 
   setupMedicalHistoryDataProvider() {
+    const visitHeaderId = this.isEdit ? this.visitHeaderId!.toString() : null;
     const dataProviders = buildDataProviders({
       patientId: this.currentPatientId,
       visitCategory: VisitInternalCategory.GYNAE,
-      visitId: this.isEdit ? this.currentVisitId.toString() : null,
+      visitId: visitHeaderId,
       pregnancyEpisodeId: null,
     });
     this.medicalHistoryStore.setDataProvider(dataProviders);
@@ -266,8 +267,39 @@ export class GynacAddStore {
 
   //region Payload Proxies (for sub-stores or logic)
   get prescriptionReqListPayload(): PrescriptionReq[] {
-    return this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null);
+    // 1. Get standard prescriptions
+    const standardPrescriptions = this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null);
+
+    // 2. Get current medications from medical history store
+    const currentMedicationsRaw = this.medicalHistoryStore.prescriptionStore.getData({
+        doctorId: this.sessionStore.adminUser?.userId || "",
+        patientId: this.currentPatientId,
+        visitId: this.currentVisitId?.toString() ?? "",
+        visitCategory: VisitInternalCategory.GYNAE.value,
+        isCurrentMedication: true,
+    });
+
+    // 3. Map to PrescriptionReq format
+    const currentMedications: PrescriptionReq[] = currentMedicationsRaw.map(med => ({
+        id: med.id ? parseInt(med.id) : null,
+        patientId: med.patientId ?? undefined,
+        doctorId: med.doctorId ? parseInt(med.doctorId) : null,
+        visitId: med.visitId ? parseInt(med.visitId) : null,
+        visitType: med.visitType,
+        isCurrentMedication: true,
+        medName: med.medName,
+        dose: med.dose,
+        frequency: med.frequency,
+        duration: med.duration,
+        instructions: med.instructions,
+        medIntakeTiming: med.medIntakeTiming
+    }));
+
+    // 4. Merge
+    return [...standardPrescriptions, ...currentMedications];
   }
+
+  
   get investigationReqListPayload(): InvestigationReq[] {
     if (!this.labTest.value && !this.scans.value) return [];
 

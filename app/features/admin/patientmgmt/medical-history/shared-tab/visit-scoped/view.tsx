@@ -1,7 +1,8 @@
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
 import { FilePen, ListChecks } from "lucide-react";
-import { Observer } from "mobx-react-lite";
-import { useMemo } from "react";
+import { observer, Observer } from "mobx-react-lite";
+import { useEffect, useMemo } from "react";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
 import type { SharedMedicalHistoryStore } from "../store";
@@ -35,40 +36,48 @@ const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
     },
 ];
 
-export function VisitScopedView({
-    store,
-    tabConfig,
-}: {
+//#region Props
+export interface VisitScopedViewProps {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
-}) {
-    const scopedStore = useMemo(() => new VisitScopedStore(), []);
+}
+//#endregion
+
+//#region Root
+export const VisitScopedView = observer(({ store, tabConfig }: VisitScopedViewProps) => {
+    const visitScopedStore = useMemo(() => new VisitScopedStore(), []);
+
+    useEffect(() => {
+        visitScopedStore.mount();
+        return () => {
+            visitScopedStore.unmount();
+        };
+    }, [visitScopedStore]);
+
     return (
-        <VisitScopedStoreContext.Provider value={scopedStore}>
-            <ViewInner
-                store={store}
-                tabConfig={tabConfig}
-            />
+        <VisitScopedStoreContext.Provider value={visitScopedStore}>
+            <div className="flex flex-col h-full bg-white relative w-full">
+                <ViewInner sharedStore={store} tabConfig={tabConfig} />
+            </div>
         </VisitScopedStoreContext.Provider>
     );
-}
+});
+//#endregion
 
-function ViewInner({
-    store,
-    tabConfig,
-}: {
-    store: SharedMedicalHistoryStore;
-    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+//#region Inner View
+function ViewInner({ sharedStore, tabConfig }: {
+    sharedStore: SharedMedicalHistoryStore,
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>,
 }) {
     return (
         <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
             <Header
-                store={store}
+                store={sharedStore}
                 tabConfig={tabConfig}
             />
             <TabList />
             <MainContent
-                store={store}
+                store={sharedStore}
                 tabConfig={tabConfig}
             />
         </div>
@@ -155,6 +164,11 @@ function MainContent({
             <div className="w-full h-full">
                 <Observer>
                     {() => {
+                        if (!sharedStore.isDataProviderReady) {
+                            return <div className="flex-1 overflow-auto flex items-center justify-center p-8">
+                                <AdminPageLoader />
+                            </div>;
+                        }
                         if (store.activeTab === VisitScopedTab.UPSERT) {
                             return <SharedMedicalHistoryView
                                 store={sharedStore}
@@ -165,6 +179,8 @@ function MainContent({
                         if (store.activeTab === VisitScopedTab.LIST) {
                             return <VisitScopedListView
                                 dataProvider={sharedStore.dataProvider}
+                                columnConfig={sharedStore.columnConfig}
+                                title={tabConfig.label}
                             />;
                         }
                         return null;

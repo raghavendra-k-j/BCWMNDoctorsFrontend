@@ -19,6 +19,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { VisitMedHistoryDetailsLoader } from "../../../models";
+import type { ColumnConfig } from "../../column-config";
 import {
     VisitMedHistoryViewDialogStore,
     VisitMedHistoryViewDialogStoreContext,
@@ -32,6 +33,8 @@ export interface VisitMedHistoryViewDialogProps {
     isOpen: boolean;
     onClose: () => void;
     dataProvider: VisitMedHistoryDetailsLoader;
+    columnConfig: ColumnConfig;
+    title: string;
 }
 //#endregion
 
@@ -41,6 +44,8 @@ export function VisitMedHistoryViewDialog({
     isOpen,
     onClose,
     dataProvider,
+    columnConfig,
+    title,
 }: VisitMedHistoryViewDialogProps) {
     const store = useMemo(() => new VisitMedHistoryViewDialogStore(), []);
 
@@ -61,7 +66,7 @@ export function VisitMedHistoryViewDialog({
 
     return (
         <VisitMedHistoryViewDialogStoreContext.Provider value={store}>
-            <DialogInner visit={visit} isOpen={isOpen} onClose={onClose} />
+            <DialogInner visit={visit} isOpen={isOpen} onClose={onClose} columnConfig={columnConfig} title={title} />
         </VisitMedHistoryViewDialogStoreContext.Provider>
     );
 }
@@ -72,28 +77,34 @@ function DialogInner({
     visit,
     isOpen,
     onClose,
+    columnConfig,
+    title,
 }: {
     visit: VisitCategoryMedHistorySummary;
     isOpen: boolean;
     onClose: () => void;
+    columnConfig: ColumnConfig;
+    title: string;
 }) {
     const { t } = useTranslation([medicalHistoryNamespace, baseNamespace]);
 
     return (
         <ActionDialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-            <ActionDialogContent className="max-w-4xl">
+            <ActionDialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
                 <ActionDialogHeader>
-                    <ActionDialogTitle>
-                        {t("viewDialog.title", {
-                            ns: medicalHistoryNamespace,
-                            date: formatDate(visit.visitDate),
-                            visitNo: visit.visitNo
-                        })}
+                    <ActionDialogTitle className="flex items-center gap-3">
+                        <span>{title}</span>
+                        <Badge variant="secondary" className="font-bold text-sm bg-indigo-50 text-indigo-700 border-indigo-200">
+                            Visit Date: {formatDate(visit.visitDate)}
+                        </Badge>
+                        <Badge variant="secondary" className="font-bold text-sm bg-blue-50 text-blue-700 border-blue-200">
+                            Visit Number: {visit.visitNo}
+                        </Badge>
                     </ActionDialogTitle>
                     <ActionDialogCloseButton onClose={onClose} />
                 </ActionDialogHeader>
-                <ActionDialogBody className="overflow-auto">
-                    <MedHistoryTable />
+                <ActionDialogBody className="overflow-hidden flex-1 flex flex-col">
+                    <MedHistoryTable columnConfig={columnConfig} />
                 </ActionDialogBody>
             </ActionDialogContent>
         </ActionDialog>
@@ -102,71 +113,103 @@ function DialogInner({
 //#endregion
 
 //#region Medical History Table
-function MedHistoryTable() {
+function MedHistoryTable({ columnConfig }: { columnConfig: ColumnConfig }) {
     const store = useVisitMedHistoryViewDialogStore();
     const { t } = useTranslation([medicalHistoryNamespace, baseNamespace]);
 
-    const columns = useMemo((): ColumnDef<ListTableData>[] => [
-        {
-            id: "name",
-            headerRenderFn: () => t("viewDialog.columns.name", { ns: medicalHistoryNamespace }),
-            cellRenderFn: (row) => (
-                <OverflowCell
-                    text={row.name || "—"}
-                    label={t("viewDialog.columns.name", { ns: medicalHistoryNamespace })}
-                />
-            ),
-            width: { kind: "auto", whitespace: "nowrap", max: 200 },
-        },
-        {
-            id: "since",
-            headerRenderFn: () => t("viewDialog.columns.since", { ns: medicalHistoryNamespace }),
-            cellRenderFn: (row) => (
-                <OverflowCell
-                    text={row.since || "—"}
-                    label={t("viewDialog.columns.since", { ns: medicalHistoryNamespace })}
-                />
-            ),
-            width: { kind: "auto", whitespace: "nowrap", max: 100 },
-        },
-        {
-            id: "notes",
-            headerRenderFn: () => t("viewDialog.columns.notes", { ns: medicalHistoryNamespace }),
-            cellRenderFn: (row) => (
-                <OverflowCell
-                    text={row.notes || "—"}
-                    label={t("viewDialog.columns.notes", { ns: medicalHistoryNamespace })}
-                />
-            ),
-            width: { kind: "auto", whitespace: "nowrap", max: 200 },
-        },
-        {
-            id: "isRisk",
-            headerRenderFn: () => t("viewDialog.columns.risk", { ns: medicalHistoryNamespace }),
-            cellRenderFn: (row) => {
-                if (row.isRisk) {
-                    return (
-                        <Badge variant="destructive">
-                            {t("viewDialog.riskBadge", { ns: medicalHistoryNamespace })}
-                        </Badge>
-                    );
-                }
-                return <span className="text-muted">—</span>;
-            },
-            width: { kind: "auto", whitespace: "nowrap", max: 80 },
-        },
-        {
-            id: "planOfManagement",
-            headerRenderFn: () => t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace }),
-            cellRenderFn: (row) => (
-                <OverflowCell
-                    text={row.planOfManagement || "—"}
-                    label={t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace })}
-                />
-            ),
-            width: { kind: "auto", whitespace: "nowrap", max: 200 },
-        },
-    ], [t]);
+    const columns = useMemo((): ColumnDef<ListTableData>[] => {
+        const cols: ColumnDef<ListTableData>[] = [
+            {
+                id: "name",
+                headerRenderFn: () => columnConfig.nameColumnLabel,
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.name || "—"}
+                        label={columnConfig.nameColumnLabel}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 200 },
+            }
+        ];
+
+        // This effectively handles "Status" or selected options value which store evaluates to "value"
+        if (columnConfig.optionsLabel) {
+            cols.push({
+                id: "value",
+                headerRenderFn: () => columnConfig.optionsLabel!,
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.value || "—"}
+                        label={columnConfig.optionsLabel!}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 200 },
+            });
+        }
+
+        if (columnConfig.showSinceColumn) {
+            const sinceLabel = columnConfig.sinceLabel ?? t("viewDialog.columns.since", { ns: medicalHistoryNamespace });
+            cols.push({
+                id: "since",
+                headerRenderFn: () => sinceLabel,
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.since || "—"}
+                        label={sinceLabel}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 100 },
+            });
+        }
+
+        if (columnConfig.showNotesColumn) {
+            cols.push({
+                id: "notes",
+                headerRenderFn: () => t("viewDialog.columns.notes", { ns: medicalHistoryNamespace }),
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.notes || "—"}
+                        label={t("viewDialog.columns.notes", { ns: medicalHistoryNamespace })}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 200 },
+            });
+        }
+
+        if (columnConfig.showRiskColumn) {
+            cols.push({
+                id: "isRisk",
+                headerRenderFn: () => t("viewDialog.columns.risk", { ns: medicalHistoryNamespace }),
+                cellRenderFn: (row) => {
+                    if (row.isRisk) {
+                        return (
+                            <Badge variant="destructive">
+                                {t("viewDialog.riskBadge", { ns: medicalHistoryNamespace })}
+                            </Badge>
+                        );
+                    }
+                    return <span className="text-muted">—</span>;
+                },
+                width: { kind: "auto", whitespace: "nowrap", max: 80 },
+            });
+        }
+
+        if (columnConfig.showPlanOfManagementColumn) {
+            cols.push({
+                id: "planOfManagement",
+                headerRenderFn: () => t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace }),
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.planOfManagement || "—"}
+                        label={t("viewDialog.columns.planOfManagement", { ns: medicalHistoryNamespace })}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 200 },
+            });
+        }
+
+        return cols;
+    }, [t, columnConfig]);
 
     return (
         <Observer>

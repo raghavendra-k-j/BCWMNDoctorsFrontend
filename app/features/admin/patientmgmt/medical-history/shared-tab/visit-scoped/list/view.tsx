@@ -10,6 +10,7 @@ import { AlertTriangle, Eye } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import type { MedicalHistoryDataProvider } from "../../../models";
+import type { ColumnConfig } from "../../column-config";
 import { VisitMedHistoryViewDialog } from "../view/view-dialog";
 import {
     useVisitScopedListStore,
@@ -20,11 +21,13 @@ import {
 //#region Props
 export interface VisitScopedListViewProps {
     dataProvider: MedicalHistoryDataProvider;
+    columnConfig: ColumnConfig;
+    title: string;
 }
 //#endregion
 
 //#region Root
-export function VisitScopedListView({ dataProvider }: VisitScopedListViewProps) {
+export function VisitScopedListView({ dataProvider, columnConfig, title }: VisitScopedListViewProps) {
     const store = useMemo(() => new VisitScopedListStore(), [dataProvider]);
 
     useEffect(() => {
@@ -35,52 +38,66 @@ export function VisitScopedListView({ dataProvider }: VisitScopedListViewProps) 
 
     return (
         <VisitScopedListStoreContext.Provider value={store}>
-            <ViewInner />
+            <ViewInner columnConfig={columnConfig} title={title} />
         </VisitScopedListStoreContext.Provider>
     );
 }
 //#endregion
 
 //#region Inner View
-function ViewInner() {
+function ViewInner({ columnConfig, title }: { columnConfig: ColumnConfig, title: string }) {
     const store = useVisitScopedListStore();
-    const columns = useMemo((): ColumnDef<VisitCategoryMedHistorySummary>[] => [
-        {
-            id: "visitDate",
-            headerRenderFn: () => "Visit Date",
-            cellRenderFn: (row) => (
-                <span className="text-default font-medium">{formatDate(new Date(row.visitDate))}</span>
-            ),
-            width: { kind: "auto", whitespace: "nowrap" },
-        },
-        {
-            id: "medicalHistory",
-            headerRenderFn: () => "Medical History",
-            cellRenderFn: (row) => (
-                <OverflowCell
-                    text={row.medHistoryNames?.join(", ") ?? "—"}
-                    label="Medical History"
-                />
-            ),
-            width: { kind: "auto", whitespace: "nowrap", max: 400 },
-        },
-        {
-            id: "risksCount",
-            headerRenderFn: () => "Risks Count",
-            cellRenderFn: (row) => {
-                if (row.risksCount > 0) {
-                    return (
-                        <span className="inline-flex items-center gap-1 font-medium text-red-600">
-                            <AlertTriangle className="w-4 h-4" />
-                            {row.risksCount}
-                        </span>
-                    );
-                }
-                return <span className="text-default">—</span>;
+    const columns = useMemo((): ColumnDef<VisitCategoryMedHistorySummary>[] => {
+        const cols: ColumnDef<VisitCategoryMedHistorySummary>[] = [
+            {
+                id: "visitDate",
+                headerRenderFn: () => "Visit Date",
+                cellRenderFn: (row) => (
+                    <span className="text-default font-medium">{formatDate(row.visitDate)}</span>
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
             },
-            width: { kind: "auto", whitespace: "nowrap" },
-        },
-        {
+            {
+                id: "visitNo",
+                headerRenderFn: () => "Visit Number",
+                cellRenderFn: (row) => (
+                    <span className="text-default font-medium">{row.visitNo}</span>
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
+            },
+            {
+                id: "medicalHistory",
+                headerRenderFn: () => columnConfig.visitScopedMedHistoryNamesLabel ?? "Medical History",
+                cellRenderFn: (row) => (
+                    <OverflowCell
+                        text={row.medHistoryNames?.join(", ") ?? "—"}
+                        label={columnConfig.visitScopedMedHistoryNamesLabel ?? "Medical History"}
+                    />
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 400 },
+            }
+        ];
+
+        if (columnConfig.visitScopedShowRisksCountColumn !== false) {
+            cols.push({
+                id: "risksCount",
+                headerRenderFn: () => "Risks Count",
+                cellRenderFn: (row) => {
+                    if (row.risksCount > 0) {
+                        return (
+                            <span className="inline-flex items-center gap-1 font-medium text-red-600">
+                                <AlertTriangle className="w-4 h-4" />
+                                {row.risksCount}
+                            </span>
+                        );
+                    }
+                    return <span className="text-default">—</span>;
+                },
+                width: { kind: "auto", whitespace: "nowrap" },
+            });
+        }
+
+        cols.push({
             id: "actions",
             headerRenderFn: () => "",
             cellRenderFn: (row) => (
@@ -98,12 +115,15 @@ function ViewInner() {
             ),
             width: { kind: "fixed", value: 80 },
             sticky: "right",
-        },
-    ], [store]);
+        });
+
+        return cols;
+    }, [store, columnConfig]);
 
     return (
         <div className="w-full h-full flex flex-col overflow-hidden bg-surface">
             <DataTable
+                onRowClick={(row) => store.openViewDialog(row)}
                 columns={columns}
                 isInit={() => store.dataState.isInit}
                 isLoading={() => store.dataState.isLoading}
@@ -138,6 +158,8 @@ function ViewInner() {
                             isOpen={store.isViewDialogOpen}
                             onClose={() => store.closeViewDialog()}
                             dataProvider={visitMedHistoryLoader}
+                            columnConfig={columnConfig}
+                            title={title}
                         />
                     );
                 }}

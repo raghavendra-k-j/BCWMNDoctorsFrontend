@@ -1,4 +1,3 @@
-import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { queryMedHistoryMastersByCategory } from "@/domain/medical-history/services/med-history-master-service";
@@ -97,11 +96,11 @@ export function buildDataProviders({
             patientId: patientId,
             visitCategory: visitCategory.value,
             medHistoryCategory: MedicalHistoryCategory.PERSONAL_HISTORY.value,
+            excludeVisitId: visitId ?? undefined,
         }),
         loadVisitMedHistoryDetails: {
             loadMasterData: () => queryMedHistoryMastersByCategory(MedicalHistoryCategory.PERSONAL_HISTORY),
             loadPatientData: (visitId: string | null) => {
-                logger.debug("loadVisitMedHistoryDetails.loadPatientData", visitId);
                 return queryPatientMedHistory({
                     patientId: patientId,
                     visitCategory: visitCategory.value,

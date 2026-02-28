@@ -50,14 +50,16 @@ export async function queryPatientMedHistory(req: QueryPatientMedHistoryReq): Pr
 export async function queryVisitCategoryMedHistorySummary({
     patientId,
     visitCategory,
-    medHistoryCategory
+    medHistoryCategory,
+    excludeVisitId
 }: {
     patientId: string,
     visitCategory: string,
-    medHistoryCategory: string
+    medHistoryCategory: string,
+    excludeVisitId?: string
 }): Promise<ResEither<AppError, VisitCategoryMedHistorySummary[]>> {
     try {
-        const response = await api.client.get(patientVisitCategorySummaryEndpoint(patientId, visitCategory, medHistoryCategory));
+        const response = await api.client.get(patientVisitCategorySummaryEndpoint(patientId, visitCategory, medHistoryCategory, excludeVisitId));
         const results = response.data.map((item: unknown) => VisitCategoryMedHistorySummarySchema.parse(item));
         return ResEither.data(results);
     }

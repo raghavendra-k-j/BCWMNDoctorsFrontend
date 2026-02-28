@@ -27,7 +27,10 @@ export class VisitScopedListStore {
     selectedVisit: VisitCategoryMedHistorySummary | null = null;
     isViewDialogOpen: boolean = false;
 
-    constructor() {
+    currentVisitId: string | null = null;
+
+    constructor(currentVisitId: string | null = null) {
+        this.currentVisitId = currentVisitId;
         makeObservable<VisitScopedListStore>(this, {
             dataState: observable.ref,
             selectedVisit: observable.ref,
@@ -51,6 +54,13 @@ export class VisitScopedListStore {
 
     get listData() {
         return this.dataState.value;
+    }
+
+    get visibleData() {
+        if(this.currentVisitId == null) {
+            return this.listData;
+        }
+        return this.listData.filter(v => v.visitHeaderId !== this.currentVisitId);
     }
 
     get dataProvider() {
@@ -81,7 +91,10 @@ export class VisitScopedListStore {
             });
             const result = (await this._dataProvider.loadVisitCategoryMedHistorySummary()).getOrThrow();
             runInAction(() => {
-                this.dataState = DataState.data(result);
+                const filteredResult = this.currentVisitId 
+                    ? result.filter(v => v.visitHeaderId !== this.currentVisitId) 
+                    : result;
+                this.dataState = DataState.data(filteredResult);
             });
             logger.debug("Data Loaded Successfully", result);
         }
