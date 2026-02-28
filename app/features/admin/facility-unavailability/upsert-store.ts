@@ -180,10 +180,6 @@ export class UpsertFacilityUnavailabilityStore {
                     today.setHours(0, 0, 0, 0);
                     const endDateOnly = new Date(value);
                     endDateOnly.setHours(0, 0, 0, 0);
-
-                    if (endDateOnly < today) {
-                        errorToast("Past date is now allowed please enter the future date.");
-                    }
                 }
                 if (this.fromDate.error) this.fromDate.validate();
             }

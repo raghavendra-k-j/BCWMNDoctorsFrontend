@@ -34,8 +34,10 @@ import {
     adminNewPatientRoute,
     adminPatientsListRoute,
     adminRolesListRoute,
+    adminStaffDetailsProfileRoute,
     adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
@@ -55,6 +57,7 @@ import {
     ShieldCheck,
     Sliders,
     Stethoscope,
+    UserCircle,
     UserPlus,
     UsersRound
 } from "lucide-react";
@@ -210,12 +213,12 @@ function useSidebarOptions(sessionRole: StaffSessionRole) {
     const showBranches = canViewBranch(sessionRole);
     const showFacilityUnavailability = canViewFacilityUnavailability(sessionRole);
     const showAppConfiguration = canChangeFacilityAppConfiguration(sessionRole);
-    
-    const showAdministrationSection = 
-        showAllFacilities || 
-        showFacilitySettings || 
-        showBranches || 
-        showFacilityUnavailability || 
+
+    const showAdministrationSection =
+        showAllFacilities ||
+        showFacilitySettings ||
+        showBranches ||
+        showFacilityUnavailability ||
         showAppConfiguration;
 
     return {
@@ -259,7 +262,7 @@ export function AdminSidebar() {
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser.sessionRole;
     const { t } = useTranslation(adminNamespace);
-    
+
     // Compute all display options in one place
     const options = useSidebarOptions(sessionRole);
 
@@ -296,6 +299,14 @@ export function AdminSidebar() {
                                 iconColor="home"
                                 isCollapsed={isCollapsed}
                                 end
+                            />
+
+                            <MenuItem
+                                to={buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: sessionStore.adminUser.staffId } })}
+                                label={t("navmenu.my-profile")}
+                                icon={UserCircle}
+                                iconColor="default"
+                                isCollapsed={isCollapsed}
                             />
 
                             {/* Appointments */}
