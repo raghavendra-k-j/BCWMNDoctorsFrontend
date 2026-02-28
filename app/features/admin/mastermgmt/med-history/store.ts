@@ -56,6 +56,11 @@ export class MedHistoryMasterListStore {
     isActiveSort: SortDirection | null = null;
     createdAtSort: SortDirection = 'DESC';
 
+    // Filters
+    selectedCategories: string[] = [];
+    selectedIsActive: boolean | null = null;
+    selectedDisplayDefault: boolean | null = null;
+
     // Data State
     listState: DataState<PagedRes<MedHistoryMasterListItem>> = DataState.init();
 
@@ -87,6 +92,13 @@ export class MedHistoryMasterListStore {
             createdAtSort: observable,
             changeSort: action,
             clearAllSorts: action,
+
+            // Filters
+            selectedCategories: observable,
+            selectedIsActive: observable,
+            selectedDisplayDefault: observable,
+            setFilters: action,
+            clearFilters: action,
 
             // Data State
             listState: observable.ref,
@@ -132,6 +144,30 @@ export class MedHistoryMasterListStore {
         this.resetPageAndLoad(() => {
             this.searchQuery = query;
         }, true);
+    }
+
+    setFilters(categories: string[], isActive: boolean | null, displayDefault: boolean | null) {
+        runInAction(() => {
+            this.selectedCategories = categories;
+            this.selectedIsActive = isActive;
+            this.selectedDisplayDefault = displayDefault;
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.loadList();
+    }
+
+    clearFilters() {
+        runInAction(() => {
+            this.selectedCategories = [];
+            this.selectedIsActive = null;
+            this.selectedDisplayDefault = null;
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+        });
+        this.loadList();
+    }
+
+    get hasActiveFilters(): boolean {
+        return this.selectedCategories.length > 0 || this.selectedIsActive !== null || this.selectedDisplayDefault !== null;
     }
 
     clearAllSorts() {
@@ -203,7 +239,9 @@ export class MedHistoryMasterListStore {
             const req: QueryMedHistoryReq = {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
-                categories: [],
+                categories: this.selectedCategories.length > 0 ? this.selectedCategories : undefined,
+                isActive: this.selectedIsActive ?? undefined,
+                displayDefault: this.selectedDisplayDefault ?? undefined,
             };
             if (this.searchQuery.trim()) {
                 req.searchQuery = this.searchQuery.trim();
@@ -254,6 +292,10 @@ export class MedHistoryMasterListStore {
             this.displayDefaultSort = null;
             this.isActiveSort = null;
             this.createdAtSort = 'DESC';
+            // Reset filters
+            this.selectedCategories = [];
+            this.selectedIsActive = null;
+            this.selectedDisplayDefault = null;
         });
         await this.loadList();
     }

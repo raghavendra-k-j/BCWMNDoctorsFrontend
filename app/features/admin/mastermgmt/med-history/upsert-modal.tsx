@@ -3,19 +3,14 @@ import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-his
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerTitle,
-} from "@/ui/components/drawer/drawer";
+import { CheckFormField } from "@/ui/components/check-field/check-form-field";
+import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { Skeleton } from "@/ui/components/skeleton";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
-import { Plus, ToggleLeft, ToggleRight, Trash2, X } from "lucide-react";
+import { cn } from "@/ui/utils/cn";
+import { ChevronDown, ChevronUp, Plus, ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import type { OptionItem } from "./options-store";
@@ -46,22 +41,18 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
     }, [store, open]);
 
     return (
-        <Drawer open={open} onOpenChange={(isOpen) => { if (!isOpen) storeProps.onClose(); }} direction="right">
-            <DrawerContent className="sm:max-w-lg">
+        <ActionDialog open={open} onOpenChange={(isOpen) => { if (!isOpen) storeProps.onClose(); }}>
+            <ActionDialogContent className="max-w-2xl min-h-60 max-h-[700px]">
                 <MedHistoryUpsertContext.Provider value={store}>
 
                     {/* Header */}
-                    <DrawerHeader className="flex flex-row items-center justify-between border-b border-default">
-                        <DrawerTitle>{store.title}</DrawerTitle>
-                        <DrawerClose asChild>
-                            <Button variant="ghost" size="sm" className="size-8 p-0" onClick={storeProps.onClose}>
-                                <X className="size-4" />
-                            </Button>
-                        </DrawerClose>
-                    </DrawerHeader>
+                    <ActionDialogHeader>
+                        <ActionDialogTitle>{store.title}</ActionDialogTitle>
+                        <ActionDialogCloseButton onClose={() => storeProps.onClose()} />
+                    </ActionDialogHeader>
 
                     {/* Body */}
-                    <div className="flex-1 overflow-y-auto p-6">
+                    <ActionDialogBody className="p-6">
                         <Observer>
                             {() => {
                                 const state = store.loadState;
@@ -76,10 +67,10 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
                                 return null;
                             }}
                         </Observer>
-                    </div>
+                    </ActionDialogBody>
 
                     {/* Footer */}
-                    <DrawerFooter className="flex-row justify-end border-t border-default">
+                    <ActionDialogFooter>
                         <Button variant="outline" onClick={storeProps.onClose}>Cancel</Button>
                         <Observer>
                             {() => (
@@ -92,11 +83,11 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
                                 </Button>
                             )}
                         </Observer>
-                    </DrawerFooter>
+                    </ActionDialogFooter>
 
                 </MedHistoryUpsertContext.Provider>
-            </DrawerContent>
-        </Drawer>
+            </ActionDialogContent>
+        </ActionDialog>
     );
 }
 //endregion
@@ -125,29 +116,32 @@ function UpsertFormFields() {
     return (
         <div className="grid grid-cols-1 gap-4">
 
-            {/* Category */}
-            <SelectFormField<MedicalHistoryCategory>
-                id="upsert-category"
-                label="Category"
-                placeholder="Select category"
-                field={store.category}
-                options={MedicalHistoryCategory.values}
-                optionValue={(c) => c.value}
-                optionLabel={(c) => c.label}
-                required
-            />
+            {/* Category & Input Type Row */}
+            <div className="grid grid-cols-2 gap-4">
+                {/* Category */}
+                <SelectFormField<MedicalHistoryCategory>
+                    id="upsert-category"
+                    label="Category"
+                    placeholder="Select category"
+                    field={store.category}
+                    options={MedicalHistoryCategory.values}
+                    optionValue={(c) => c.value}
+                    optionLabel={(c) => c.label}
+                    required
+                />
 
-            {/* Input Type */}
-            <SelectFormField<MedicalHistoryInputType>
-                id="upsert-input-type"
-                label="Input Type"
-                placeholder="Select input type"
-                field={store.inputType}
-                options={Object.values(MedicalHistoryInputType)}
-                optionValue={(t) => t}
-                optionLabel={(t) => inputTypeLabel(t)}
-                required
-            />
+                {/* Input Type */}
+                <SelectFormField<MedicalHistoryInputType>
+                    id="upsert-input-type"
+                    label="Input Type"
+                    placeholder="Select input type"
+                    field={store.inputType}
+                    options={Object.values(MedicalHistoryInputType)}
+                    optionValue={(t) => t}
+                    optionLabel={(t) => inputTypeLabel(t)}
+                    required
+                />
+            </div>
 
             {/* Name */}
             <TextFormField
@@ -159,15 +153,10 @@ function UpsertFormFields() {
             />
 
             {/* Display Default */}
-            <SelectFormField<boolean>
+            <CheckFormField
                 id="upsert-display-default"
-                label="Display Default"
-                placeholder="Select"
+                label="Display by Default"
                 field={store.displayDefault}
-                options={[true, false]}
-                optionValue={(v) => v ? "YES" : "NO"}
-                optionLabel={(v) => v ? "Yes" : "No"}
-                required
             />
 
             {/* Display Order */}
@@ -199,38 +188,90 @@ function OptionsSection() {
     const store = useMedHistoryUpsertStore();
     const optionsStore = store.optionsStore;
 
+    const handleAddOption = () => {
+        const success = optionsStore.addOption();
+        // If addOption returns false, there's an empty option - focus it
+        if (!success) {
+            const emptyIndex = optionsStore.firstEmptyOptionIndex;
+            if (emptyIndex >= 0) {
+                const input = document.getElementById(`option-input-${emptyIndex}`);
+                input?.focus();
+            }
+        }
+    };
+
     return (
-        <div className="space-y-3">
+        <div className="space-y-3 pt-2">
             {/* Header */}
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-secondary">Options</h3>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => optionsStore.addOption()}
-                >
-                    <Plus className="size-4 mr-1" />
-                    Add Option
-                </Button>
+                <div className="flex flex-col">
+                    <h3 className="text-sm font-semibold text-secondary">Options</h3>
+                    <span className="text-xs text-muted-foreground">
+                        Define selectable values for this field
+                    </span>
+                </div>
+                <Observer>
+                    {() => {
+                        const hasEmpty = optionsStore.hasEmptyOption;
+                        return (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleAddOption}
+                                disabled={hasEmpty}
+                            >
+                                <Plus className="size-4 mr-1" />
+                                Add Option
+                            </Button>
+                        );
+                    }}
+                </Observer>
             </div>
 
             {/* Options List */}
             <Observer>
                 {() => {
                     const items = optionsStore.items;
+                    const hasEmpty = optionsStore.hasEmptyOption;
+
                     if (items.length === 0) {
                         return (
-                            <div className="text-sm text-muted-foreground text-center py-6 border border-dashed border-default rounded-(--input-radius)">
-                                No options added yet. Click "Add Option" to start.
-                            </div>
+                            <button
+                                type="button"
+                                className="w-full text-center py-8 border-2 border-dashed border-neutral-300 hover:border-primary rounded-lg transition-colors cursor-pointer group"
+                                onClick={handleAddOption}
+                            >
+                                <div className="flex flex-col items-center gap-2">
+                                    <div className="w-10 h-10 rounded-full bg-neutral-100 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+                                        <Plus className="size-5 text-neutral-400 group-hover:text-primary transition-colors" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-medium text-neutral-600 group-hover:text-primary transition-colors">
+                                            Add your first option
+                                        </p>
+                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                            Click here to get started
+                                        </p>
+                                    </div>
+                                </div>
+                            </button>
                         );
                     }
+
                     return (
-                        <div className="space-y-2">
-                            {items.map((item, index) => (
-                                <OptionRow key={`${item.id ?? "new"}-${index}`} item={item} index={index} />
-                            ))}
-                        </div>
+                        <>
+                            {hasEmpty && (
+                                <p className="text-xs text-amber-600 flex items-center gap-1">
+                                    <span className="font-medium">Note:</span>
+                                    Fill in the empty option before adding more
+                                </p>
+                            )}
+                            <div className="space-y-2">
+                                {items.map((item, index) => (
+                                    <OptionRow key={`${item.id ?? "new"}-${index}`} item={item} index={index} />
+                                ))}
+                            </div>
+                        </>
                     );
                 }}
             </Observer>
@@ -265,45 +306,97 @@ function OptionRow({ item, index }: { item: OptionItem; index: number }) {
     const optionsStore = store.optionsStore;
     const isDuplicate = optionsStore.hasDuplicateName(item.name, index);
     const canRemove = optionsStore.canRemoveOption(index);
+    const isEmpty = !item.name.trim() && item.isNew;
+    const totalCount = optionsStore.items.length;
+    const canMoveUp = index > 0;
+    const canMoveDown = index < totalCount - 1;
 
     return (
-        <div className={`flex items-center gap-2 p-2 rounded-(--input-radius) border ${!item.isActive ? "bg-muted/40 opacity-70" : "border-default"} ${isDuplicate ? "border-destructive" : ""}`}>
-
+        <div className={cn(
+            "flex items-center gap-3 p-2.5 rounded-lg border transition-colors",
+            !item.isActive ? "bg-neutral-50 border-neutral-200" : "border-neutral-200 hover:border-neutral-300",
+            isDuplicate && "border-destructive bg-destructive/5",
+            isEmpty && item.isActive && "border-amber-300 bg-amber-50/50"
+        )}>
             {/* Display Order Badge */}
-            <span className="text-xs font-medium text-muted-foreground w-6 text-center shrink-0">
+            <div className="flex items-center justify-center w-7 h-7 rounded-md bg-neutral-100 text-xs font-semibold text-neutral-500 shrink-0">
                 {item.displayOrder}
-            </span>
+            </div>
 
             {/* Name Input */}
             <input
-                className="flex-1 min-w-0 bg-transparent text-sm border-none outline-none placeholder:text-muted-foreground"
+                id={`option-input-${index}`}
+                className="flex-1 min-w-0 bg-transparent text-sm border-none outline-none placeholder:text-muted-foreground focus:ring-0"
                 value={item.name}
-                placeholder={`Option ${index + 1}`}
+                placeholder={`Enter option ${index + 1}...`}
                 onChange={(e) => optionsStore.renameOption(index, e.target.value)}
                 disabled={!item.isActive}
             />
 
+            {/* Empty Warning */}
+            {isEmpty && item.isActive && (
+                <span className="text-xs text-amber-600 font-medium shrink-0">
+                    Required
+                </span>
+            )}
+
             {/* Duplicate Warning */}
             {isDuplicate && (
-                <span className="text-xs text-destructive shrink-0">Duplicate</span>
+                <span className="text-xs text-destructive font-medium shrink-0">
+                    Duplicate
+                </span>
             )}
 
             {/* Status Badge */}
             {!item.isActive && (
-                <span className="text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded shrink-0">
                     Inactive
                 </span>
             )}
 
             {/* Actions */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-0.5 shrink-0">
+                {/* Move Up */}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className={cn(
+                        "size-7 p-0",
+                        canMoveUp
+                            ? "text-neutral-400 hover:text-primary hover:bg-primary/10"
+                            : "text-neutral-200 cursor-not-allowed"
+                    )}
+                    onClick={() => optionsStore.moveOptionUp(index)}
+                    disabled={!canMoveUp}
+                    title="Move up"
+                >
+                    <ChevronUp className="size-4" />
+                </Button>
+
+                {/* Move Down */}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className={cn(
+                        "size-7 p-0",
+                        canMoveDown
+                            ? "text-neutral-400 hover:text-primary hover:bg-primary/10"
+                            : "text-neutral-200 cursor-not-allowed"
+                    )}
+                    onClick={() => optionsStore.moveOptionDown(index)}
+                    disabled={!canMoveDown}
+                    title="Move down"
+                >
+                    <ChevronDown className="size-4" />
+                </Button>
+
                 {/* Activate / Deactivate */}
                 {item.isNew ? null : (
                     item.isActive ? (
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="size-7 p-0 text-amber-600 hover:text-amber-700"
+                            className="size-7 p-0 text-neutral-400 hover:text-amber-600 hover:bg-amber-50"
                             onClick={() => optionsStore.requestDeactivation(index)}
                             title="Deactivate"
                         >
@@ -313,7 +406,7 @@ function OptionRow({ item, index }: { item: OptionItem; index: number }) {
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="size-7 p-0 text-emerald-600 hover:text-emerald-700"
+                            className="size-7 p-0 text-neutral-400 hover:text-emerald-600 hover:bg-emerald-50"
                             onClick={() => optionsStore.activateOption(index)}
                             title="Activate"
                         >
@@ -327,9 +420,9 @@ function OptionRow({ item, index }: { item: OptionItem; index: number }) {
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="size-7 p-0 text-destructive hover:text-destructive"
+                        className="size-7 p-0 text-neutral-400 hover:text-destructive hover:bg-destructive/10"
                         onClick={() => optionsStore.removeOption(index)}
-                        title={item.isNew ? "Remove" : "Delete (no usage)"}
+                        title={item.isNew ? "Remove" : "Delete (not in use)"}
                     >
                         <Trash2 className="size-4" />
                     </Button>

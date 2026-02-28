@@ -21,6 +21,7 @@ import { CircleCheck, CircleX, ClipboardList, Pencil, Plus, ToggleLeft } from "l
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { MedHistoryListFilter } from "./list-filter";
 import { MedHistoryMasterListContext, MedHistoryMasterListStore, useMedHistoryMasterListStore } from "./store";
 import { MedHistoryUpsertModal } from "./upsert-modal";
 
@@ -58,6 +59,7 @@ export default function MedHistoryMasterListPage() {
                             placeholder={t('listPage.searchPlaceholder')}
                             onTextChanged={(text) => store.changeSearchQuery(text)}
                         />
+                        <MedHistoryListFilter />
                         {canCreateMedicalHistoryMasterData(sessionStore.adminUser.sessionRole) && (
                             <Button onClick={() => store.openCreateModal()}>
                                 <Plus className="size-4 mr-1" />
@@ -142,7 +144,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('category', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span>{item.category.label}</span>,
+            cellRenderFn: (item) => <OverflowCell text={item.category.label} />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 200 },
         },
         {
@@ -154,7 +156,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('name', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span className="font-medium text-slate-800">{item.name}</span>,
+            cellRenderFn: (item) => <OverflowCell text={item.name} className="font-medium text-slate-800" />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 250 },
         },
         {
@@ -162,7 +164,7 @@ function MedHistoryMasterTable() {
             headerRenderFn: () => t('listPage.colOptionsLabel'),
             cellRenderFn: (item) => (
                 <OverflowCell
-                    text={item.options.length > 0 ? item.options.map(o => o.name).join(', ') : '-'}
+                    text={item.options && item.options.length > 0 ? item.options.map(o => o.name).join(', ') : '-'}
                 />
             ),
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 300 },

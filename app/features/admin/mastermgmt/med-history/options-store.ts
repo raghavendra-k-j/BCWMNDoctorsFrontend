@@ -35,9 +35,13 @@ export class OptionsStore {
             deactivationConfirm: observable.ref,
             activeItems: computed,
             nextDisplayOrder: computed,
+            hasEmptyOption: computed,
+            firstEmptyOptionIndex: computed,
             addOption: action,
             removeOption: action,
             renameOption: action,
+            moveOptionUp: action,
+            moveOptionDown: action,
             requestDeactivation: action,
             confirmDeactivation: action,
             cancelDeactivation: action,
@@ -56,6 +60,16 @@ export class OptionsStore {
     get nextDisplayOrder(): number {
         if (this.items.length === 0) return 1;
         return Math.max(...this.items.map(item => item.displayOrder)) + 1;
+    }
+
+    /** Returns true if there's an option with an empty name */
+    get hasEmptyOption(): boolean {
+        return this.items.some(item => !item.name.trim());
+    }
+
+    /** Returns the index of the first empty option, or -1 if none */
+    get firstEmptyOptionIndex(): number {
+        return this.items.findIndex(item => !item.name.trim());
     }
     //endregion
 
@@ -115,6 +129,44 @@ export class OptionsStore {
             idx === index ? { ...it, name } : it
         );
     }
+
+    moveOptionUp(index: number): void {
+        if (index <= 0 || index >= this.items.length) return;
+
+        // Swap display orders
+        const currentOrder = this.items[index].displayOrder;
+        const prevOrder = this.items[index - 1].displayOrder;
+
+        this.items = this.items.map((item, idx) => {
+            if (idx === index) return { ...item, displayOrder: prevOrder };
+            if (idx === index - 1) return { ...item, displayOrder: currentOrder };
+            return item;
+        });
+
+        // Swap positions in array
+        const newItems = [...this.items];
+        [newItems[index - 1], newItems[index]] = [newItems[index], newItems[index - 1]];
+        this.items = newItems;
+    }
+
+    moveOptionDown(index: number): void {
+        if (index < 0 || index >= this.items.length - 1) return;
+
+        // Swap display orders
+        const currentOrder = this.items[index].displayOrder;
+        const nextOrder = this.items[index + 1].displayOrder;
+
+        this.items = this.items.map((item, idx) => {
+            if (idx === index) return { ...item, displayOrder: nextOrder };
+            if (idx === index + 1) return { ...item, displayOrder: currentOrder };
+            return item;
+        });
+
+        // Swap positions in array
+        const newItems = [...this.items];
+        [newItems[index], newItems[index + 1]] = [newItems[index + 1], newItems[index]];
+        this.items = newItems;
+    }
     //endregion
 
 
@@ -149,8 +201,8 @@ export class OptionsStore {
 
 
     //region Lifecycle
-    populateFromDetails(options: MedHistoryMasterOptionDetails[]): void {
-        this.items = options.map(opt => ({
+    populateFromDetails(options: MedHistoryMasterOptionDetails[] | null): void {
+        this.items = (options ?? []).map(opt => ({
             id: opt.medHistoryMasterOptionId,
             name: opt.name,
             displayOrder: opt.displayOrder,

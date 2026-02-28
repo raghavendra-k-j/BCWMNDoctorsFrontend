@@ -23,6 +23,7 @@ export type MedHistoryMasterUpsertReq = z.infer<typeof MedHistoryMasterUpsertReq
 export const QueryMedHistoryReqSchema = z.object({
     categories: z.array(z.string()).optional(),
     isActive: z.boolean().optional(),
+    displayDefault: z.boolean().optional(),
     sortCriteria: z.array(SortCriteriaSchema).nullable().optional(),
     ignorePagination: z.boolean().optional(),
     searchQuery: z.string().nullable().optional(),

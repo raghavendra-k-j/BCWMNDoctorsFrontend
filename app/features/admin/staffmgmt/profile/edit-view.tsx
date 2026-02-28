@@ -36,8 +36,7 @@ export function StaffProfileEditView() {
     useEffect(() => {
         upsertStore.loadInitData();
     }, [upsertStore]);
-
-
+    
     if (!canEditStaff(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>

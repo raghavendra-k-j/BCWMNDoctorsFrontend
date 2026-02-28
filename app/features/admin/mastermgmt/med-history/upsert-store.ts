@@ -59,7 +59,7 @@ export class MedHistoryUpsertStore {
     category!: FieldState<MedicalHistoryCategory | null>;
     inputType!: FieldState<MedicalHistoryInputType | null>;
     name!: FieldState<string>;
-    displayDefault!: FieldState<boolean | null>;
+    displayDefault!: FieldState<boolean>;
     displayOrder!: FieldState<string>;
 
     // Sub-stores
@@ -124,9 +124,7 @@ export class MedHistoryUpsertStore {
             }),
         });
 
-        this.displayDefault = this.form.field<boolean | null>("displayDefault", null, {
-            validator: buildNotNullValidator("Display Default is required"),
-        });
+        this.displayDefault = this.form.field<boolean>("displayDefault", false);
 
         this.displayOrder = this.form.field<string>("displayOrder", "", {
             validator: buildStringValidatorFn({
