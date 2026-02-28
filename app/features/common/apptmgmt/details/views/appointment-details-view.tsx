@@ -122,6 +122,8 @@ function MainContentBody({
                     )}>
                         <ApptOverviewCard />
                         <ConsultationDetails
+                            apptId={apptDetails.apptId}
+                            consultationMode={apptDetails.consultationMode}
                             clinicalCategory={apptDetails.clinicalCategory}
                             apptType={apptDetails.apptType}
                             reason={apptDetails.reason}

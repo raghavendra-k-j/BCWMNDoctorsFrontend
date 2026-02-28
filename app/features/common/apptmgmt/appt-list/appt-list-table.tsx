@@ -169,9 +169,9 @@ export function ApptListTable(props: ApptListTableProps) {
                                 id={appt.doctorId}
                                 name={appt.doctorFirstName}
                                 imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
-                            <div className="flex flex-col gap-0.5 justify-center">
-                                <span className="text-default font-medium">{doctorFullName}</span>
-                                <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
+                            <div className="flex flex-col gap-0.5 justify-center min-w-0">
+                                <span className="text-default font-medium truncate">{doctorFullName}</span>
+                                <span className="text-secondary text-sm-m truncate" title={appt.doctorSpeciality ?? undefined}>{appt.doctorSpeciality}</span>
                             </div>
                         </div>
                     );
