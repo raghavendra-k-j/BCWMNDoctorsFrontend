@@ -6,6 +6,8 @@ export const MedHistoryMasterOptionUpsertReqSchema = z.object({
     medHistoryMasterId: z.coerce.string().nullable().optional(),
     name: z.string(),
     displayOrder: z.number(),
+    isActive: z.boolean().nullable().optional(),
+    inactiveReason: z.string().nullable().optional(),
 });
 export type MedHistoryMasterOptionUpsertReq = z.infer<typeof MedHistoryMasterOptionUpsertReqSchema>;
 
@@ -17,6 +19,8 @@ export const MedHistoryMasterUpsertReqSchema = z.object({
     options: z.array(MedHistoryMasterOptionUpsertReqSchema).nullable().optional(),
     displayDefault: z.boolean(),
     displayOrder: z.number(),
+    isActive: z.boolean().nullable().optional(),
+    inactiveReason: z.string().nullable().optional(),
 });
 export type MedHistoryMasterUpsertReq = z.infer<typeof MedHistoryMasterUpsertReqSchema>;
 

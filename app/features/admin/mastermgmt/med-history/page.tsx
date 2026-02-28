@@ -23,7 +23,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { MedHistoryListFilter } from "./list-filter";
 import { MedHistoryMasterListContext, MedHistoryMasterListStore, useMedHistoryMasterListStore } from "./store";
-import { MedHistoryUpsertModal } from "./upsert-modal";
+import { MedHistoryUpsertModal } from "./upsert";
 
 export default function MedHistoryMasterListPage() {
     const sessionStore = useSessionStore();
