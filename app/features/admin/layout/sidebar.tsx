@@ -305,7 +305,7 @@ export function AdminSidebar() {
                                 to={buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: sessionStore.adminUser.staffId } })}
                                 label={t("navmenu.my-profile")}
                                 icon={UserCircle}
-                                iconColor="default"
+                                iconColor="home"
                                 isCollapsed={isCollapsed}
                             />
 
