@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SortCriteriaSchema } from "../../common/models/sort-criteria";
+import { NoOptionPositionSchema } from "./no-option-position";
 
 export const MedHistoryMasterOptionUpsertReqSchema = z.object({
     medHistoryMasterOptionId: z.coerce.string().nullable().optional(),
@@ -17,6 +18,8 @@ export const MedHistoryMasterUpsertReqSchema = z.object({
     name: z.string(),
     inputType: z.string(),
     options: z.array(MedHistoryMasterOptionUpsertReqSchema).nullable().optional(),
+    noOptionLabel: z.string().nullable().optional(),
+    noOptionPosition: NoOptionPositionSchema.nullable().optional(),
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean().nullable().optional(),

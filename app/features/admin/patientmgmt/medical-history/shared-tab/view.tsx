@@ -316,9 +316,10 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                             onChange={(value) => item.setValue(value)}
                             getLabel={(opt) => opt.name}
                             getValue={(opt) => opt.medHistoryMasterOptionId}
-                            placeholder="Select"
+                            placeholder={item.noOptionLabel ?? "Select Option"}
                             multiple={isMultiSelect}
-                            clearOptionLabel={item.selectOptionLabel}
+                            clearOptionLabel={item.noOptionLabel ?? "Select Option"}
+                            clearOptionPosition={item.noOptionPosition ?? "TOP"}
                         />
                     );
                 }}

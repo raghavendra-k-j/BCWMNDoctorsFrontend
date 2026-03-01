@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import type { MedHistoryMasterDetails } from "@/domain/medical-history/models/med-history-master";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import type { MedHistoryMasterUpsertReq } from "@/domain/medical-history/models/med-history-master-upsert";
 import {
     createMedHistoryMaster,
@@ -66,6 +67,8 @@ export class MedHistoryUpsertStore {
     displayDefault!: FieldState<boolean>;
     displayOrder!: FieldState<string>;
     isActive!: FieldState<boolean>;
+    noOptionLabel!: FieldState<string>;
+    noOptionPosition!: FieldState<NoOptionPosition | null>;
 
     // Sub-stores
     readonly optionsStore = new OptionsStore();
@@ -146,6 +149,16 @@ export class MedHistoryUpsertStore {
 
         this.isActive = this.form.field<boolean>("isActive", true);
 
+        this.noOptionLabel = this.form.field<string>("noOptionLabel", "No", {
+            validator: buildStringValidatorFn({
+                label: "No Option Label",
+                required: () => false,
+                maxLength: () => 100,
+            }),
+        });
+
+        this.noOptionPosition = this.form.field<NoOptionPosition | null>("noOptionPosition", NoOptionPosition.BOTTOM);
+
         // Auto-populate display order when category changes (create mode only)
         if (this.isCreate) {
             reaction(
@@ -209,6 +222,8 @@ export class MedHistoryUpsertStore {
         this.displayDefault.set(details.displayDefault);
         this.displayOrder.set(String(details.displayOrder));
         this.isActive.set(details.isActive);
+        this.noOptionLabel.set(details.noOptionLabel ?? "No");
+        this.noOptionPosition.set(details.noOptionPosition ?? NoOptionPosition.BOTTOM);
         this.optionsStore.populateFromDetails(details.options);
         this.form.captureInitialState();
     }
@@ -307,6 +322,8 @@ export class MedHistoryUpsertStore {
             name: this.name.value.trim(),
             inputType: this.inputType.value!,
             options: hasOptions ? this.optionsStore.toUpsertReq() : null,
+            noOptionLabel: hasOptions ? (this.noOptionLabel.value.trim() || "No") : null,
+            noOptionPosition: hasOptions ? this.noOptionPosition.value : null,
             displayDefault: this.displayDefault.value!,
             displayOrder: Number(this.displayOrder.value),
             isActive: this.isActive.value,

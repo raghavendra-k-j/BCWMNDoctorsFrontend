@@ -5,6 +5,7 @@ import type { MedHistoryMasterListItem, MedHistoryMasterOptionItem } from "@/dom
 import type { MedicalHistoryUpsertPolicy } from "@/domain/medical-history/models/med-history-upsert-policy";
 import type { PatientMedHistoryItem } from "@/domain/medical-history/models/patient-med-history";
 import { getMedicalHistoryUpsertPolicy } from "@/domain/medical-history/services/patient-med-history-service";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
@@ -13,7 +14,8 @@ export class MedicalHistoryEditable {
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
     readonly masterOptions: MedHistoryMasterOptionItem[];
-    readonly selectOptionLabel: string | null;
+    readonly noOptionLabel: string | null;
+    readonly noOptionPosition: NoOptionPosition | null;
     readonly displayDefault: boolean;
     readonly displayOrder: number;
     readonly createdAt: Date | null;
@@ -33,7 +35,8 @@ export class MedicalHistoryEditable {
         name,
         inputType,
         masterOptions,
-        selectOptionLabel,
+        noOptionLabel,
+        noOptionPosition,
         displayDefault,
         displayOrder,
         createdAt,
@@ -49,7 +52,8 @@ export class MedicalHistoryEditable {
         name: string;
         inputType: MedicalHistoryInputType;
         masterOptions: MedHistoryMasterOptionItem[];
-        selectOptionLabel: string | null;
+        noOptionLabel: string | null;
+        noOptionPosition: NoOptionPosition | null;
         displayDefault: boolean;
         displayOrder: number;
         createdAt: Date | null;
@@ -65,7 +69,8 @@ export class MedicalHistoryEditable {
         this.name = name;
         this.inputType = inputType;
         this.masterOptions = masterOptions;
-        this.selectOptionLabel = selectOptionLabel;
+        this.noOptionLabel = noOptionLabel;
+        this.noOptionPosition = noOptionPosition;
         this.displayDefault = displayDefault;
         this.displayOrder = displayOrder;
         this.createdAt = createdAt;
@@ -146,7 +151,8 @@ export class MedicalHistoryEditable {
             name: master.name,
             inputType: master.inputType,
             masterOptions: master.options ?? [],
-            selectOptionLabel: master.selectOptionLabel,
+            noOptionLabel: master.noOptionLabel,
+            noOptionPosition: master.noOptionPosition,
             displayDefault: master.displayDefault,
             displayOrder: master.displayOrder,
             createdAt: patient?.createdAt ?? null,

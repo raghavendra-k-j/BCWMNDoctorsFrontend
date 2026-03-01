@@ -1,5 +1,6 @@
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { CheckFormField } from "@/ui/components/check-field/check-form-field";
@@ -77,6 +78,28 @@ export function UpsertFormFields() {
                 required
                 inputFormatters={[digitsOnlyFormatter()]}
             />
+
+            {/* No Option Label & Position — only for select types */}
+            <Observer>
+                {() => store.showOptions ? (
+                    <div className="grid grid-cols-2 gap-4">
+                        <TextFormField
+                            id="upsert-no-option-label"
+                            label="No Option Label"
+                            placeholder="e.g. No, None, N/A"
+                            field={store.noOptionLabel}
+                        />
+                        <SelectFormField<NoOptionPosition>
+                            id="upsert-no-option-position"
+                            label="No Option Position"
+                            field={store.noOptionPosition}
+                            options={Object.values(NoOptionPosition)}
+                            optionValue={(p) => p}
+                            optionLabel={(p) => p === NoOptionPosition.TOP ? "Top" : "Bottom"}
+                        />
+                    </div>
+                ) : null}
+            </Observer>
 
         </div>
     );
