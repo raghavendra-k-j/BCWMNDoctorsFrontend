@@ -102,6 +102,22 @@ function DoctorAvailabilityTable() {
     const store = useDoctorAvailabilityStore();
     const columns = useMemo<ColumnDef<DoctorAvailability>[]>(() => [
         {
+            id: "effectiveFrom",
+            headerRenderFn: () => "Effective From",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
+            ),
+            width: { kind: "fixed", value: 150, min: 150 },
+        },
+        {
+            id: "effectiveTo",
+            headerRenderFn: () => "Effective To",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
+            ),
+            width: { kind: "fixed", value: 150, min: 150 },
+        },
+        {
             id: "days",
             headerRenderFn: () => "Days",
             cellRenderFn: (item: DoctorAvailability) => (
@@ -161,22 +177,7 @@ function DoctorAvailabilityTable() {
             },
             width: { kind: "fixed", value: 120, min: 100 },
         },
-        {
-            id: "effectiveFrom",
-            headerRenderFn: () => "Effective From",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
-            ),
-            width: { kind: "fixed", value: 150, min: 110 },
-        },
-        {
-            id: "effectiveTo",
-            headerRenderFn: () => "Effective To",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
-            ),
-            width: { kind: "fixed", value: 150, min: 110 },
-        },
+        
         {
             id: "recurring",
             headerRenderFn: () => "Recurring",

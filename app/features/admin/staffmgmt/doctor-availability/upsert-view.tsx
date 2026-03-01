@@ -6,6 +6,7 @@ import { DateField } from "@/ui/components/date-field";
 import { CheckField } from "@/ui/components/check-field";
 import { CheckboxItem } from "@/ui/components/checkbox";
 import { TimeValue } from "@/domain/common/models/time-value";
+import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
 import { BreakSlotItem } from "@/domain/availability/models/break-slot-item";
 import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { Observer } from "mobx-react-lite";
@@ -541,7 +542,7 @@ function BreakSlotsSection() {
                                     id="break-day"
                                     label="Day of Week"
                                     field={selectedDay}
-                                    options={DayOfWeek.values}
+                                    options={store.daysOfWeek.value}
                                     placeholder="Select day"
                                     optionValueGetter={(day) => day.value}
                                     optionLabelGetter={(day) => day.label}
@@ -636,9 +637,9 @@ function BreakSlotsSection() {
                                                 <div className="flex-1">
                                                     <div className="text-sm font-medium text-default">{slot.label}</div>
                                                     <div className="text-xs text-secondary">
-                                                        {`${String(slot.startTime.hours).padStart(2, '0')}:${String(slot.startTime.minutes).padStart(2, '0')}`}
+                                                        {formatTimeValue12h(slot.startTime)}
                                                         {' - '}
-                                                        {`${String(slot.endTime.hours).padStart(2, '0')}:${String(slot.endTime.minutes).padStart(2, '0')}`}
+                                                        {formatTimeValue12h(slot.endTime)}
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-1">
