@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 import { PlusCircle, ClipboardList, Pencil, X } from 'lucide-react'
 import { PrescriptionCard } from './prescriptioncard'
-import { errorToast, successToast } from '@/ui/components/toast'
+import { errorToast, infoToast } from '@/ui/components/toast'
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -248,7 +248,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         await store.savePrescriptionModalData(null, true)
       }
       // ✅ single toast after all saved
-      successToast(`${queue.length} prescription${queue.length > 1 ? 's' : ''} added successfully`)
+      infoToast(`${queue.length} prescription${queue.length > 1 ? 's' : ''} added successfully`)
       setQueue([]); setEditingQueueId(null); onClose()
     } catch (e) { console.error(e) } finally { setIsSavingAll(false) }
   }

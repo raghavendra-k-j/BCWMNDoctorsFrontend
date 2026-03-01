@@ -2,7 +2,7 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import { makeAutoObservable, observable } from "mobx";
-import { errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, infoToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
 import { logger } from "@/core/utils/logger";
@@ -263,11 +263,11 @@ export class PrescriptionStore {
         if (editingIndex !== null && editingIndex >= 0) {
           this.prescriptionsList[editingIndex] = prescriptionRow;
           // ✅ CHANGE 2: wrapped with silent check
-          if (!silent) successToast("Prescription updated successfully");
+          if (!silent) infoToast("Prescription updated successfully");
         } else {
           this.prescriptionsList.push(prescriptionRow);
           // ✅ CHANGE 3: wrapped with silent check
-          if (!silent) successToast("Prescription added successfully");
+          if (!silent) infoToast("Prescription added successfully");
         }
         this.prescriptionModalSaveState = DataState.data(undefined);
       });
@@ -289,7 +289,7 @@ export class PrescriptionStore {
   removePrescription(index: number) {
     if (index >= 0 && index < this.prescriptionsList.length) {
       this.prescriptionsList.splice(index, 1);
-      successToast("Prescription removed successfully");
+      infoToast("Prescription removed successfully");
     }
   }
 
