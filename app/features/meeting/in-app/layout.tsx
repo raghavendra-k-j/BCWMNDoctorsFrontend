@@ -84,8 +84,8 @@ function DraggableWindowFrame({
             });
             rnd.updatePosition({ x: 0, y: 0 });
         } else {
-            // Minimized: use constants, positioned in bottom-right corner
-            const x = window.innerWidth - MEETING_CONST.IN_APP_WINDOW_SIZE.DEFAULT_WIDTH - MEETING_CONST.IN_APP_WINDOW_SIZE.EDGE_PADDING;
+            // Minimized: use constants, positioned in bottom-left corner
+            const x = MEETING_CONST.IN_APP_WINDOW_SIZE.EDGE_PADDING;
             const y = Math.max(
                 MEETING_CONST.IN_APP_WINDOW_SIZE.EDGE_PADDING,
                 window.innerHeight - MEETING_CONST.IN_APP_WINDOW_SIZE.DEFAULT_HEIGHT - MEETING_CONST.IN_APP_WINDOW_SIZE.EDGE_PADDING

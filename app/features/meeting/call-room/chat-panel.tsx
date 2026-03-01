@@ -109,8 +109,10 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
             () => callRoomStore.chatStore.messages.length,
             (length) => {
                 if (length > messagesLengthRef.current) {
-                    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
                     messagesLengthRef.current = length;
+                    setTimeout(() => {
+                        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+                    }, 100);
                 }
             }
         );

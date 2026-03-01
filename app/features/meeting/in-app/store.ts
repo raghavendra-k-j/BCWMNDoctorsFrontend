@@ -20,11 +20,13 @@ export type JoinMeetingParams = {
 export class InAppMeetingStore {
     joinParams: JoinMeetingParams | null = null;
     displayMode: DisplayMode = DisplayMode.MAXIMIZED;
+    hasNavigatedToPatientProfile: boolean = false;
 
     constructor() {
         makeObservable(this, {
             joinParams: observable,
             displayMode: observable,
+            hasNavigatedToPatientProfile: observable,
             isMinimized: computed,
             isMaximized: computed,
             isOpen: computed,
@@ -33,6 +35,7 @@ export class InAppMeetingStore {
             toggleMaximize: action,
             close: action,
             joinMeeting: action,
+            markNavigatedToPatientProfile: action,
         });
     }
 
@@ -94,6 +97,10 @@ export class InAppMeetingStore {
         } else {
             this.maximize();
         }
+    }
+
+    markNavigatedToPatientProfile() {
+        this.hasNavigatedToPatientProfile = true;
     }
     //#endregion
 }

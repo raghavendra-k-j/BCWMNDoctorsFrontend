@@ -26,6 +26,7 @@ export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
 export const adminPatientDetailsRoute = "/admin/patients/:patientId";
 export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profile";
+export const buildPatientDetailsProfileRoute = (patientId: string) => `/admin/patients/${patientId}/profile`;
 export const adminPatientDetailsOverviewRoute = "/admin/patients/:patientId/overview";
 //#endregion
 

@@ -23,10 +23,10 @@ export const MEETING_CONST = {
 
     // In-app floating window constants
     IN_APP_WINDOW_SIZE: {
-        MIN_WIDTH: 100,
-        MIN_HEIGHT: 100,
-        DEFAULT_WIDTH: 360,
-        DEFAULT_HEIGHT: 740,
+        MIN_WIDTH: 200,
+        MIN_HEIGHT: 200,
+        DEFAULT_WIDTH: 200,
+        DEFAULT_HEIGHT: 200,
         EDGE_PADDING: 20,
     },
 };
