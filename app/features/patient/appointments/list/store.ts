@@ -276,6 +276,23 @@ export class ApptListStore {
 
     changeActiveTabStatus(status: ApptPatientListTabStatus) {
         this.activeTabStatus = status;
+
+        // Sync with status filters
+        if (status === ApptPatientListTabStatus.ALL) {
+            this.apptUserStatusFilters = [];
+        } else {
+            const tabToUserStatusMap: Partial<Record<ApptPatientListTabStatus, ApptDerivedUserStatus>> = {
+                [ApptPatientListTabStatus.PENDING_PAYMENT]: ApptDerivedUserStatus.PAYMENT_PENDING,
+                [ApptPatientListTabStatus.CONFIRMED]: ApptDerivedUserStatus.CONFIRMED,
+                [ApptPatientListTabStatus.COMPLETED]: ApptDerivedUserStatus.COMPLETED,
+                [ApptPatientListTabStatus.CANCELLED]: ApptDerivedUserStatus.CANCELLED,
+            };
+            const userStatus = tabToUserStatusMap[status];
+            if (userStatus) {
+                this.apptUserStatusFilters = [userStatus];
+            }
+        }
+
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -337,6 +354,20 @@ export class ApptListStore {
      */
     changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[], load: boolean = true) {
         this.apptUserStatusFilters = statuses;
+
+        // Sync with active tab status
+        if (statuses.length === 1) {
+            const userStatusToTabMap: Record<ApptDerivedUserStatus, ApptPatientListTabStatus> = {
+                [ApptDerivedUserStatus.PAYMENT_PENDING]: ApptPatientListTabStatus.PENDING_PAYMENT,
+                [ApptDerivedUserStatus.CONFIRMED]: ApptPatientListTabStatus.CONFIRMED,
+                [ApptDerivedUserStatus.COMPLETED]: ApptPatientListTabStatus.COMPLETED,
+                [ApptDerivedUserStatus.CANCELLED]: ApptPatientListTabStatus.CANCELLED,
+            };
+            this.activeTabStatus = userStatusToTabMap[statuses[0]] ?? ApptPatientListTabStatus.ALL;
+        } else {
+            this.activeTabStatus = ApptPatientListTabStatus.ALL;
+        }
+
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -448,20 +479,20 @@ export class ApptListStore {
 
         if (this.selectedDateFilter === DateFilterType.TODAY) {
             this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
-            this.startDateValue = null;
-            this.endDateValue = null;
+            this.startDateValue = todayStart;
+            this.endDateValue = todayEnd;
         } else if (this.selectedDateFilter === DateFilterType.UPCOMING) {
             const tomorrowStart = new Date(todayStart);
             tomorrowStart.setDate(tomorrowStart.getDate() + 1);
             this.apptDateRange = { startDate: tomorrowStart, endDate: null as any };
-            this.startDateValue = null;
+            this.startDateValue = tomorrowStart;
             this.endDateValue = null;
         } else if (this.selectedDateFilter === DateFilterType.PAST) {
             const yesterdayEnd = new Date(todayStart);
             yesterdayEnd.setMilliseconds(-1);
             this.apptDateRange = { startDate: null as any, endDate: yesterdayEnd };
             this.startDateValue = null;
-            this.endDateValue = null;
+            this.endDateValue = yesterdayEnd;
         } else {
             this.apptDateRange = null;
             this.startDateValue = null;
@@ -481,6 +512,7 @@ export class ApptListStore {
         this.apptDateRange = null;
         this.createdDateRange = null;
         this.apptUserStatusFilters = [];
+        this.activeTabStatus = ApptPatientListTabStatus.ALL;
         this.apptDerivedPaymentStatuses = [];
         this.medicalRecordsStatuses = [];
         this.clinicalCategoryFilters = [];

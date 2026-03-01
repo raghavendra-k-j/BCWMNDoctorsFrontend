@@ -249,6 +249,9 @@ function ApptPageHeader() {
                             }
                         >
                             <SlidersHorizontal className="size-4" />
+                            <span className="hidden sm:inline">
+                                Filters
+                            </span>
                             
 
                             {store.filterCount > 0 && (
