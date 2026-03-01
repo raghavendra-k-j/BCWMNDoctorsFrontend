@@ -1,6 +1,6 @@
 import type { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { Mic, MicOff, RotateCw, ScreenShare, ScreenShareOff, Settings, Users, Video, VideoOff } from "lucide-react";
+import { Mic, MicOff, ScreenShare, ScreenShareOff, Settings, SwitchCamera, Users, Video, VideoOff } from "lucide-react";
 import { MeetingAction } from "./action-button";
 
 //#region Video Toggle Button
@@ -198,7 +198,7 @@ export function SwitchCameraButton({
 
     return (
         <MeetingAction
-            icon={RotateCw}
+            icon={SwitchCamera}
             label={tooltip}
             onClick={disabled ? undefined : onClick}
             variant="default"
