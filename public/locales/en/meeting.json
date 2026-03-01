@@ -34,6 +34,19 @@
         "meetingInfo": "Meeting Info",
         "timerTooltip": "Time remaining in this session"
     },
+    "timer": {
+        "elapsed": "Elapsed",
+        "remaining": "Remaining",
+        "overtime": "Overtime",
+        "tooltipOvertime": "Overtime",
+        "timingInfo": "Timing Info",
+        "date": "Date",
+        "startedAt": "Start Time",
+        "endsAt": "End Time",
+        "scheduledDuration": "Scheduled Duration",
+        "overtimeToastTitle": "Meeting Time Exceeded",
+        "overtimeToastMessage": "The scheduled duration of {{duration}} has been exceeded."
+    },
     "roles": {
         "doctor": "Doctor",
         "patient": "Patient",

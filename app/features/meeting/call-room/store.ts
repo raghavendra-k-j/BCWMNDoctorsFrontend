@@ -19,6 +19,7 @@ import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantStore } from "./participant-store";
 import { SpotlightStore } from "./spotlight-store";
+import { MeetingTimerStore } from "./meeting-timer-store";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -54,6 +55,7 @@ export class CallRoomStore {
     miniPlayerStore: MiniPlayerStore;
     spotlightStore: SpotlightStore;
     eventsManager: MeetingEventsManager;
+    timerStore: MeetingTimerStore;
 
     // Init, Join and Leave States
     clientSetupState: DataState<void> = DataState.init();
@@ -84,6 +86,7 @@ export class CallRoomStore {
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
         this.eventsManager = new MeetingEventsManager({ callRoomStore: this });
+        this.timerStore = new MeetingTimerStore({ callRoomStore: this });
 
         // Only observe high-level lifecycle state
         makeObservable(this, {
@@ -269,6 +272,9 @@ export class CallRoomStore {
 
         // Sync Health
         this.healthStore.startHealthCheckPolling();
+
+        // Start Timer
+        this.timerStore.startMeetingTimer();
     }
     //#endregion
 
@@ -287,6 +293,9 @@ export class CallRoomStore {
         if (this.miniPlayerStore.isInPipMode) {
             this.miniPlayerStore.togglePip();
         }
+
+        // Stop timer
+        this.timerStore.stopMeetingTimer();
     }
     //#endregion
 }

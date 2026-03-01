@@ -405,11 +405,12 @@ video-player-container.remote-screen-share-container {
 }
 
 @keyframes pulse-glow {
+    /* use rgba() with stored RGB so we can vary alpha cleanly */
     0%, 100% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+        box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb), 0.1);
     }
     50% {
-        box-shadow: 0 0 20px 6px rgba(34, 197, 94, 0.5);
+        box-shadow: 0 0 10px 4px rgba(var(--color-primary-rgb), 0.2);
     }
 }
 
@@ -426,5 +427,19 @@ video-player-container.remote-screen-share-container {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/* Overtime Glow - Used for the meeting timer when time is up */
+.animate-overtime-glow {
+    animation: overtime-glow 2s ease-in-out infinite;
+}
+
+@keyframes overtime-glow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 12px 2px rgba(225, 29, 72, 0.4);
     }
 }

@@ -1,18 +1,17 @@
 import { cn } from "@/ui/utils/cn";
 import { Phone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
 import { NoParticipantsWarningModal } from "../components/no-participants-warning-modal";
 import { MeetingPageRoot } from "../components/page-components";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
-import { formatApptTime } from "../ui-utils";
+import { MiniTimer } from "./meeting-timer";
 import { CallRoomAppBar } from "./room-appbar";
 import { CallRoomFooter } from "./room-footer";
 import { CallRoomStreamArea } from "./room-stream-area";
-import { useCallRoomStore, type CallRoomStore } from "./store";
+import { CallRoomStore, useCallRoomStore } from "./store";
 import { ParticipantTile } from "./stream-area/participant-tile";
 
 /*
@@ -101,37 +100,6 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
         </Observer>
     );
 }
-/*
- * Displays the current time for the mini player.
- */
-function MiniTimer() {
-    const callRoomStore = useCallRoomStore();
-    const { endsAt } = callRoomStore.meetingDetails;
-
-    const [currentTime, setCurrentTime] = useState(() => new Date());
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentTime(new Date());
-        }, 1000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const isExpired = currentTime > endsAt;
-    const formattedTime = formatApptTime(currentTime);
-
-    return (
-        <div className={cn(
-            "px-2.5 py-1 rounded-full text-xs font-medium shadow-sm",
-            isExpired
-                ? "bg-rose-500/30 backdrop-blur-md border border-rose-500/40 text-rose-300"
-                : "bg-black/40 backdrop-blur-md border border-white/10 text-white/90"
-        )}>
-            {formattedTime}
-        </div>
-    );
-}
-
 /*
  * Renders mic/video toggle and end-call controls for the mini player.
  */

@@ -1,7 +1,7 @@
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { Mic, X } from "lucide-react";
+import { Mic, Timer, X } from "lucide-react";
 import { toast } from "sonner";
 import type { MeetingChatMessage } from "../core/modals";
 
@@ -148,6 +148,96 @@ function SpeakingWhileMutedToast({
             >
                 {t("toast.speakingWhileMuted.unmute")}
             </button>
+
+            {/* Dismiss Button */}
+            <button
+                onClick={onDismiss}
+                className={cn(
+                    "p-1 rounded-full shrink-0",
+                    "text-(--meeting-text-muted) hover:text-(--meeting-text-secondary)",
+                    "transition-colors duration-150 cursor-pointer"
+                )}
+                aria-label="Dismiss"
+            >
+                <X className="size-4" />
+            </button>
+        </div>
+    );
+}
+
+/**
+ * Toast notification for when meeting time exceeds the scheduled duration.
+ * Only shown to doctors.
+ */
+export function showMeetingOvertimeToast(t: TFunction, duration: string, onEndCall: () => void) {
+    toast.custom(
+        (toastId) => (
+            <MeetingOvertimeToast
+                t={t}
+                duration={duration}
+                onEndCall={() => {
+                    toast.dismiss(toastId);
+                    onEndCall();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            duration: 8000,
+            position: "top-center",
+        }
+    );
+}
+
+function MeetingOvertimeToast({
+    t,
+    duration,
+    onEndCall,
+    onDismiss
+}: {
+    t: TFunction;
+    duration: string;
+    onEndCall: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <div
+            className={cn(
+                "flex items-center gap-3 px-4 py-3 min-w-80 max-w-[calc(100vw-2rem)]",
+                "bg-(--meeting-panel-bg) backdrop-blur-xl",
+                "border border-rose-500/40",
+                "rounded-(--meeting-radius-md)",
+                "shadow-lg"
+            )}
+        >
+            {/* Icon */}
+            <div className="size-8 rounded-full bg-rose-500/20 flex items-center justify-center shrink-0">
+                <Timer className="size-4 text-rose-400" aria-hidden="true" />
+            </div>
+
+            {/* Content & Action */}
+            <div className="flex-1 min-w-0 flex items-center justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t("timer.overtimeToastTitle")}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5 line-clamp-3">
+                        {t("timer.overtimeToastMessage", { duration })}
+                    </p>
+                </div>
+                
+                {/* End Call Button */}
+                <button
+                    onClick={onEndCall}
+                    className={cn(
+                        "px-3 py-1.5 text-sm font-medium rounded-lg shrink-0",
+                        "bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-400 border border-red-500/20",
+                        "transition-colors duration-150 cursor-pointer"
+                    )}
+                >
+                    {t("footer.endCall")}
+                </button>
+            </div>
 
             {/* Dismiss Button */}
             <button

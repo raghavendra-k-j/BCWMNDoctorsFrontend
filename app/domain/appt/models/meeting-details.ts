@@ -44,6 +44,7 @@ export const MeetingTokenSchema = z.object({
     sessionId: z.string(),
     sessionToken: z.string(),
     videoProviderToken: z.string(),
+    sessionStartedAt: z.coerce.date(),
 });
 
 export type MeetingToken = z.infer<typeof MeetingTokenSchema>;
