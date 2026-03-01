@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { logger } from "@/core/utils/logger";
 import type { VisitCategoryMedHistorySummary } from "@/domain/medical-history/models/patient-med-history";
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
@@ -150,18 +151,24 @@ function ViewInner({ columnConfig, title }: { columnConfig: ColumnConfig, title:
 
             <Observer>
                 {() => {
-                    const visitMedHistoryLoader = store.dataProvider?.loadVisitMedHistoryDetails;
-                    if (!visitMedHistoryLoader) return null;
-                    return (
-                        <VisitMedHistoryViewDialog
-                            visit={store.selectedVisit}
-                            isOpen={store.isViewDialogOpen}
-                            onClose={() => store.closeViewDialog()}
-                            dataProvider={visitMedHistoryLoader}
-                            columnConfig={columnConfig}
-                            title={title}
-                        />
-                    );
+                    if (!store.selectedVisit) {
+                        logger.debug("No visit selected, not rendering view dialog");
+                        return null;
+                    }
+                    else {
+                        const visitMedHistoryLoader = store.dataProvider?.loadVisitMedHistoryDetails;
+                        if (!visitMedHistoryLoader) return null;
+                        return (
+                            <VisitMedHistoryViewDialog
+                                visit={store.selectedVisit}
+                                isOpen={store.isViewDialogOpen}
+                                onClose={() => store.closeViewDialog()}
+                                dataProvider={visitMedHistoryLoader}
+                                columnConfig={columnConfig}
+                                title={title}
+                            />
+                        );
+                    }
                 }}
             </Observer>
         </div>
