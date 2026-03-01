@@ -263,8 +263,8 @@ export class ApptListStore {
         if (this.clinicalCategoryFilters.length > 0) count++;
         if (this.apptTypeFilters.length > 0) count++;
 
-        if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
-        if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
+        if (this.startDateValue || this.endDateValue || this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
+        if (this.createdStartDateValue || this.createdEndDateValue || this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
         if (this.patientIdFilters.length > 0) count++;
         if (this.doctorIdFilters.length > 0) count++;
         return count;
