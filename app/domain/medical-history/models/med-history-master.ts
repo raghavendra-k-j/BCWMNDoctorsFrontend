@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ActorInfoSchema } from "../../common/models/actor-info";
 import { MedicalHistoryCategorySchema } from "./med-history-category";
 import { MedicalHistoryInputTypeSchema } from "./med-history-input-type";
+import { NoOptionPositionSchema } from "./no-option-position";
 
 //#region MedHistoryMasterItem
 export const MedHistoryMasterOptionItemSchema = z.object({
@@ -18,8 +19,9 @@ export const MedHistoryMasterListItemSchema = z.object({
     category: MedicalHistoryCategorySchema,
     name: z.string(),
     inputType: MedicalHistoryInputTypeSchema,
-    options: z.array(MedHistoryMasterOptionItemSchema),
-    selectOptionLabel: z.string().nullable().default("Select Option"),
+    options: z.array(MedHistoryMasterOptionItemSchema).nullable(),
+    noOptionLabel: z.string().nullable(),
+    noOptionPosition: NoOptionPositionSchema.nullable(),
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),
@@ -44,7 +46,9 @@ export const MedHistoryMasterDetailsSchema = z.object({
     category: MedicalHistoryCategorySchema,
     name: z.string(),
     inputType: MedicalHistoryInputTypeSchema,
-    options: z.array(MedHistoryMasterOptionDetailsSchema),
+    options: z.array(MedHistoryMasterOptionDetailsSchema).nullable(),
+    noOptionLabel: z.string().nullable(),
+    noOptionPosition: NoOptionPositionSchema.nullable(),
     displayDefault: z.boolean(),
     displayOrder: z.number(),
     isActive: z.boolean(),

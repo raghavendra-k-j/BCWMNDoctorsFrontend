@@ -15,6 +15,7 @@ interface SelectProps<T = string> {
     disabled?: boolean;
     multiple?: boolean;
     clearOptionLabel?: string | null;
+    clearOptionPosition?: "TOP" | "BOTTOM";
 }
 
 interface SelectContextValue<T> {
@@ -169,7 +170,7 @@ function SelectItem<T>({ option, className }: SelectItemProps<T>) {
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
-                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
                 "flex items-center justify-between gap-2",
                 "hover:bg-(--dropdown-item-hover-bg)",
                 "focus:bg-(--dropdown-item-focus-bg)",
@@ -211,7 +212,7 @@ function SelectRadioItem<T>({ option, className }: SelectRadioItemProps<T>) {
             type="button"
             onClick={() => onSelectOption(option)}
             className={cn(
-                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
+                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
                 "flex items-center justify-between gap-2",
                 "hover:bg-(--dropdown-item-hover-bg)",
                 "focus:bg-(--dropdown-item-focus-bg)",
@@ -232,8 +233,33 @@ function SelectRadioItem<T>({ option, className }: SelectRadioItemProps<T>) {
     );
 }
 
+//#region ClearOptionButton
+function ClearOptionButton({ label, hasValue, onClick }: { label: string; hasValue: boolean; onClick: () => void }) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className={cn(
+                "w-full px-2 py-1 text-sm text-left transition-colors cursor-pointer",
+                "flex items-center justify-between gap-2",
+                "hover:bg-(--dropdown-item-hover-bg) focus:outline-none",
+                !hasValue && "bg-primary-50"
+            )}
+        >
+            <span className="truncate flex-1">{label}</span>
+            <div className={cn(
+                "shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors",
+                !hasValue ? "border-primary-600" : "border-gray-300"
+            )}>
+                {!hasValue && <div className="w-2 h-2 rounded-full bg-primary-600" />}
+            </div>
+        </button>
+    );
+}
+//#endregion
+
 //#region Main Select Component
-export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false, clearOptionLabel }: SelectProps<T>) {
+export function Select<T>({ options, value, onChange, getLabel, getValue, placeholder, disabled, multiple = false, clearOptionLabel, clearOptionPosition = "BOTTOM" }: SelectProps<T>) {
     const [open, setOpen] = React.useState(false);
 
     const handleSelectOption = React.useCallback((option: T) => {
@@ -302,25 +328,8 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
                     />
                 </SelectTrigger>
                 <SelectContent open={open} onOpenChange={setOpen} filteredOptions={filteredOptions}>
-                    {clearOptionLabel && (
-                        <button
-                            type="button"
-                            onClick={handleClear}
-                            className={cn(
-                                "w-full px-2 py-1 text-sm text-left transition-colors rounded",
-                                "flex items-center justify-between gap-2",
-                                "hover:bg-(--dropdown-item-hover-bg) focus:outline-none",
-                                !hasValue && "bg-primary-50"
-                            )}
-                        >
-                            <span className="truncate flex-1">{clearOptionLabel}</span>
-                            <div className={cn(
-                                "shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors",
-                                !hasValue ? "border-primary-600" : "border-gray-300"
-                            )}>
-                                {!hasValue && <div className="w-2 h-2 rounded-full bg-primary-600" />}
-                            </div>
-                        </button>
+                    {clearOptionLabel && clearOptionPosition === "TOP" && (
+                        <ClearOptionButton label={clearOptionLabel} hasValue={hasValue} onClick={handleClear} />
                     )}
                     {multiple ? (
                         filteredOptions.map((option) => (
@@ -330,6 +339,9 @@ export function Select<T>({ options, value, onChange, getLabel, getValue, placeh
                         filteredOptions.map((option) => (
                             <SelectRadioItem key={getValue(option)} option={option} />
                         ))
+                    )}
+                    {clearOptionLabel && clearOptionPosition === "BOTTOM" && (
+                        <ClearOptionButton label={clearOptionLabel} hasValue={hasValue} onClick={handleClear} />
                     )}
                 </SelectContent>
             </Popover>

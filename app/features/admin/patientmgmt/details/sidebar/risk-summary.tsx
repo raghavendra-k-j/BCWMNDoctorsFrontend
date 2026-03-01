@@ -13,7 +13,7 @@ interface SummaryHeaderProps {
     fgColor: string;
     badgeBgColor: string;
     badgeFgColor: string;
-    className?: string; 
+    className?: string;
 }
 
 function SummaryHeader({
@@ -69,7 +69,7 @@ interface ViewMoreButtonProps {
 
 function ViewMoreButton({ onClick, label, bgColor, hoverBgColor, textColor }: ViewMoreButtonProps) {
     return (
-        <button 
+        <button
             type="button"
             onClick={onClick}
             className={cn(
@@ -85,12 +85,12 @@ function ViewMoreButton({ onClick, label, bgColor, hoverBgColor, textColor }: Vi
     );
 }
 
-export function AllergiesSummary({ 
-    t, 
+export function AllergiesSummary({
+    t,
     allergies,
     onViewMore
-}: { 
-    t: TFunction; 
+}: {
+    t: TFunction;
     allergies: string[];
     onViewMore: () => void;
 }) {
@@ -120,9 +120,9 @@ export function AllergiesSummary({
                         ))}
                     </div>
                     <div className="bg-amber-50/10 border-b border-amber-100">
-                        <ViewMoreButton 
-                            onClick={onViewMore} 
-                            label={t("actions.viewDetails", {ns: baseNamespace})}
+                        <ViewMoreButton
+                            onClick={onViewMore}
+                            label={t("actions.viewDetails", { ns: baseNamespace })}
                             bgColor="bg-transparent"
                             hoverBgColor="hover:bg-amber-100"
                             textColor="text-amber-800"
@@ -134,11 +134,11 @@ export function AllergiesSummary({
     );
 }
 
-export function RisksSummary({ 
+export function RisksSummary({
     t,
     onViewMore,
     risks
-}: { 
+}: {
     t: TFunction;
     onViewMore: () => void;
     risks: string[];
@@ -161,7 +161,7 @@ export function RisksSummary({
             />
             {isOpen && (
                 <div>
-                     <div className="bg-red-50/10 divide-y divide-red-100 border-y border-red-100">
+                    <div className="bg-red-50/10 divide-y divide-red-100 border-y border-red-100">
                         {risks.map((name, index) => (
                             <div key={index} className="px-2 py-1.5 text-xs font-medium text-red-700">
                                 {name}
@@ -169,12 +169,12 @@ export function RisksSummary({
                         ))}
                     </div>
                     <div className="bg-red-50/10 border-b border-red-100">
-                         <ViewMoreButton 
-                            onClick={onViewMore} 
-                            label={t("actions.viewDetails", {ns: baseNamespace})}
+                        <ViewMoreButton
+                            onClick={onViewMore}
+                            label={t("actions.viewDetails", { ns: baseNamespace })}
                             bgColor="bg-transparent"
                             hoverBgColor="hover:bg-red-100"
-                            textColor="text-red-800" 
+                            textColor="text-red-800"
                         />
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { getDrugAllergies } from "@/domain/medical-history/services/drug-allergies-service";
 import type { ObstetricSummary } from "@/domain/patientmgmt/models/obs-summary";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-service";
@@ -8,10 +9,10 @@ import { canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
-import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
-import { ProfileViewMode } from "../../../common/profile-view/types";
-import { getObstetricSummary } from "../../../common/obs-history/api/services/services";
 import type { ObstetricSummaryResponse } from "../../../common/obs-history/api/model/obs-summary-response";
+import { getObstetricSummary } from "../../../common/obs-history/api/services/services";
+import { ProfileViewMode } from "../../../common/profile-view/types";
+import { getPregnancyByPatientId, type PregnancyDetailsDto } from "../currentpregnancy/service";
 
 export class PatientDetailsStore {
 
@@ -23,6 +24,7 @@ export class PatientDetailsStore {
     _patientDetails: PatientDetails | null = null;
     _currentPregnancy: PregnancyDetailsDto | null = null;
     _obsSummary: ObstetricSummaryResponse | null = null;
+    _drugAllergies: string[] | null = null;
 
     profileViewMode: ProfileViewMode = ProfileViewMode.VIEW;
 
@@ -35,6 +37,7 @@ export class PatientDetailsStore {
             _patientDetails: observable.ref,
             _currentPregnancy: observable.ref,
             _obsSummary: observable.ref,
+            _drugAllergies: observable.ref,
             profileViewMode: observable.ref,
         });
     }
@@ -51,6 +54,7 @@ export class PatientDetailsStore {
         this._patientDetails = null;
         this._currentPregnancy = null;
         this._obsSummary = null;
+        this._drugAllergies = null;
     }
     //#endregion
 
@@ -95,8 +99,7 @@ export class PatientDetailsStore {
     }
 
     getDrugAllergiesSummary(): string[] | null {
-        if (!this._patientDetails) return null;
-        return ["Penicillin", "Aspirin", "Sulfa drugs"];
+        return this._drugAllergies;
     }
 
     getRisksSummary(): string[] | null {
@@ -122,10 +125,24 @@ export class PatientDetailsStore {
             const currentPregnancy = pregnancyResult.isData() ? pregnancyResult.data : null;
             const obsSummary = obsSummaryResult.isData() ? obsSummaryResult.data : null;
 
+            // Fetch drug allergies only if there's an active pregnancy episode
+            let drugAllergies: string[] | null = null;
+            const pregnancyEpisodeId = currentPregnancy?.patientPregId;
+            if (pregnancyEpisodeId != null) {
+                const drugAllergiesResult = await getDrugAllergies(this.patientId, pregnancyEpisodeId);
+                if (drugAllergiesResult.isData()) {
+                    drugAllergies = drugAllergiesResult.getData();
+                } else {
+                    logger.warn("Unable to load drug allergies", drugAllergiesResult.getError());
+                }
+            }
+            logger.debug("Drug Allergies: ", drugAllergies);
+
             runInAction(() => {
                 this._patientDetails = patientDetails;
                 this._currentPregnancy = currentPregnancy;
                 this._obsSummary = obsSummary;
+                this._drugAllergies = drugAllergies;
                 this.initDataState = DataState.data(undefined);
             });
 

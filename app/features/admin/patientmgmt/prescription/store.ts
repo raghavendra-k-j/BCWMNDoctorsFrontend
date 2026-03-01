@@ -1,3 +1,4 @@
+// Code Review: COMPLETED
 import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
@@ -5,11 +6,12 @@ import type { ResEither } from "@/core/utils/res-either";
 import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
+import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PrescriptionEditable } from "./models";
-import { fmtPrescriptionDuration } from "./utils";
+import { fmtPrescriptionDuration } from "./upsert/transcription-util";
 
 //#region Context, Hooks and Types
 //Code Review: COMPLETED
@@ -21,24 +23,29 @@ export const usePrescriptionDataStore = () => {
     }
     return store;
 }
+//#endregion
 
+// Data Loader Interface
+// Code Review: COMPLETED
 export interface PrescriptionDataProvider {
     loadPrescriptions: () => Promise<ResEither<AppError, PrescriptionDetails[]>>;
     visitsPrescriptionSummary?: () => Promise<ResEither<AppError, PrescriptionSummary[]>>;
+    loadVisitPrescriptions?: (visitId: string) => Promise<ResEither<AppError, PrescriptionDetails[]>>;
 }
-//#endregion
 
 //#region Store
-//Code Review: COMPLETED
+// Code Review: COMPLETED
 export class PrescriptionDataStore {
 
+    readonly emptyStateMessage: string;
     editableList: PrescriptionEditable[] = [];
     editingPrescription: PrescriptionEditable | null = null;
     isUpsertModalOpen: boolean = false;
     loadState: DataState<void> = DataState.init();
     private _dataProvider: PrescriptionDataProvider | null = null;
 
-    constructor() {
+    constructor({ emptyStateMessage }: { emptyStateMessage?: string } = {}) {
+        this.emptyStateMessage = emptyStateMessage ?? "";
         makeObservable(this, {
             editableList: observable.shallow,
             editingPrescription: observable.ref,
@@ -47,89 +54,17 @@ export class PrescriptionDataStore {
         });
     }
 
-    getData({ doctorId, patientId, visitId, visitType, isCurrentMedication }: { doctorId: string, patientId: string, visitId: string, visitType: string, isCurrentMedication: boolean }): PrescriptionDetailsSaveReq[] {
-        const items: PrescriptionDetailsSaveReq[] = [];
-        this.editableList.forEach(item => {
-            items.push({
-                id: item.prescriptionId,
-                doctorId: doctorId,
-                patientId: patientId,
-                visitId: visitId,
-                visitType: visitType,
-                isCurrentMedication: isCurrentMedication,
-                medName: item.medicineName,
-                dose: item.dose,
-                frequency: item.frequency,
-                duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
-                instructions: item.instructions,
-                meanTime: item.intakeTime,
-            });
-        });
-        return items;
-    }
 
-    setDataProvider(dataProvider: PrescriptionDataProvider) {
-        this._dataProvider = dataProvider;
-    }
-
-    setEditModalOpen(prescription: PrescriptionEditable | null) {
-        runInAction(() => {
-            // Create a deep copy to avoid mutating the item in editableList during editing
-            this.editingPrescription = prescription ? this.clonePrescription(prescription) : null;
-            this.isUpsertModalOpen = true;
-        });
-    }
-
-    private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
-        const clone = new PrescriptionEditable();
-        clone.prescriptionId = p.prescriptionId;
-        clone.medicineName = p.medicineName;
-        clone.dose = p.dose;
-        clone.frequency = p.frequency;
-        clone.duration = p.duration;
-        clone.durationUnit = p.durationUnit;
-        clone.intakeTime = p.intakeTime;
-        clone.instructions = p.instructions;
-        return clone;
-    }
-
-    openAddModal() {
-        runInAction(() => {
-            this.editingPrescription = null;
-            this.isUpsertModalOpen = true;
-        });
-    }
-
-    closeUpsertModal() {
-        runInAction(() => {
-            this.editingPrescription = null;
-            this.isUpsertModalOpen = false;
-        });
-    }
-
-    deletePrescription(prescription: PrescriptionEditable): void {
-        runInAction(() => {
-            this.editableList = this.editableList.filter(p => p.prescriptionId !== prescription.prescriptionId);
-        });
-    }
-
-    upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
-        if (isEdit) {
-            if (prescription.prescriptionId != null) {
-                const index = this.editableList.findIndex(p => p.prescriptionId === prescription.prescriptionId);
-                if (index !== -1) {
-                    runInAction(() => {
-                        this.editableList[index] = prescription;
-                    });
-                }
-            }
-        } else {
-            runInAction(() => {
-                this.editableList.push(prescription);
-            });
+    mount() {
+        if (this.loadState.isInit) {
+            this.loadData();
         }
-        this.closeUpsertModal();
     }
+
+    unmount() {
+
+    }
+
 
     get dataProvider() {
         if (!this._dataProvider) {
@@ -142,6 +77,113 @@ export class PrescriptionDataStore {
         return this._dataProvider !== null;
     }
 
+    // Converts the editable list to the prescription details save request format
+    getData({ doctorId, patientId, visitId, visitCategory, isCurrentMedication }: { doctorId: string, patientId: string, visitId: string, visitCategory: string, isCurrentMedication: boolean }): PrescriptionDetailsSaveReq[] {
+        const items: PrescriptionDetailsSaveReq[] = [];
+        this.editableList.forEach(item => {
+            items.push({
+                id: item.prescriptionId,
+                doctorId: doctorId,
+                patientId: patientId,
+                visitId: visitId,
+                visitType: visitCategory,
+                isCurrentMedication: isCurrentMedication,
+                medName: item.medicineName,
+                dose: item.dose,
+                frequency: item.frequency,
+                duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
+                instructions: item.instructions,
+                medIntakeTiming: item.intakeTime?.value ?? null,
+            });
+        });
+        return items;
+    }
+
+    // Injects the concrete implementation for network orchestration operations.
+    setDataProvider(dataProvider: PrescriptionDataProvider) {
+        this._dataProvider = dataProvider;
+    }
+
+    // Create deep copy of prescription
+    private clonePrescription(p: PrescriptionEditable): PrescriptionEditable {
+        const clone = new PrescriptionEditable();
+        clone.tempId = p.tempId;
+        clone.prescriptionId = p.prescriptionId;
+        clone.medicineName = p.medicineName;
+        clone.dose = p.dose;
+        clone.frequency = p.frequency;
+        clone.duration = p.duration;
+        clone.durationUnit = p.durationUnit;
+        clone.intakeTime = p.intakeTime;
+        clone.instructions = p.instructions;
+        return clone;
+    }
+
+    // Opens the add modal with a new prescription
+    openAddModal() {
+        runInAction(() => {
+            this.editingPrescription = null;
+            this.isUpsertModalOpen = true;
+        });
+    }
+
+    // Opens the edit modal with the given prescription
+    openEditModal(prescription: PrescriptionEditable) {
+        runInAction(() => {
+            this.editingPrescription = this.clonePrescription(prescription);
+            this.isUpsertModalOpen = true;
+        });
+    }
+
+    // Closes the upsert modal
+    closeUpsertModal() {
+        runInAction(() => {
+            this.editingPrescription = null;
+            this.isUpsertModalOpen = false;
+        });
+    }
+
+    // Commits items from the queue to the main editable list.
+    commitQueueItems(items: PrescriptionEditable[]): void {
+        runInAction(() => {
+            items.forEach(item => {
+                this.editableList.push(item);
+            });
+            this.editingPrescription = null;
+            this.isUpsertModalOpen = false;
+        });
+    }
+
+
+    // Removes the prescription from the editable list
+    deletePrescription(prescription: PrescriptionEditable): void {
+        runInAction(() => {
+            this.editableList = this.editableList.filter(p => p.tempId !== prescription.tempId);
+        });
+    }
+
+    // Update or add prescription and closes the modal
+    upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
+        if (isEdit) {
+            const index = this.editableList.findIndex(p => p.tempId === prescription.tempId);
+            if (index !== -1) {
+                runInAction(() => {
+                    this.editableList[index] = prescription;
+                });
+            }
+            else {
+                logger.error("Prescription not found", prescription);
+                throw new Error("Prescription not found");
+            }
+        } else {
+            runInAction(() => {
+                this.editableList.push(prescription);
+            });
+        }
+        this.closeUpsertModal();
+    }
+
+    // Loads prescriptions from the data provider
     async loadData() {
         try {
             runInAction(() => {
@@ -162,6 +204,7 @@ export class PrescriptionDataStore {
         }
     }
 
+    // Converts raw API transfer objects into the editable models.
     private toEditable(p: PrescriptionDetails): PrescriptionEditable {
         const editable = new PrescriptionEditable();
         editable.prescriptionId = p.prescriptionId || null;
@@ -169,15 +212,23 @@ export class PrescriptionDataStore {
         editable.dose = p.dose || "";
         editable.frequency = p.frequency || "";
         editable.instructions = p.instructions || "";
-        editable.intakeTime = p.meanTime || "";
+        const intakeTimeOptions = getMedicineIntakeTimingOptions();
+        editable.intakeTime = intakeTimeOptions.find(opt => opt.value === p.medIntakeTiming) ?? null;
         if (p.duration) {
             const parts = p.duration.trim().split(/\s+/);
             editable.duration = parts[0] || "";
-            editable.durationUnit = parts[1] || "";
+            const unitString = parts[1]?.toLowerCase() || "";
+            const durationUnitOptions = getMedicineDurationUnitOptions();
+            editable.durationUnit = durationUnitOptions.find(opt => 
+                opt.value.toLowerCase() === unitString || 
+                opt.label.toLowerCase() === unitString ||
+                opt.label.toLowerCase().startsWith(unitString)
+            ) ?? null;
         } else {
             editable.duration = "";
-            editable.durationUnit = "";
+            editable.durationUnit = null;
         }
         return editable;
     }
 }
+//#endregion

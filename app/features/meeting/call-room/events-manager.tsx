@@ -174,7 +174,11 @@ export class MeetingEventsManager {
     //#region Chat Event Handler
     private onChatMessage(payload: MeetingChatMessage) {
         logger.debug("Chat message received:", payload);
-        this.callRoomStore.chatStore.syncMessages();
+
+        // Use addMessage for real-time updates to avoid race conditions
+        // with multiple concurrent syncMessages() API calls
+        this.callRoomStore.chatStore.addMessage(payload);
+
         const isChatPanelOpen = this.callRoomStore.openedPanel === OpenedCallPanel.CHAT;
         const isFromCurrentUser = payload.sender.userId === this.callRoomStore.participantStore.currentParticipantId;
         if (!isFromCurrentUser) {

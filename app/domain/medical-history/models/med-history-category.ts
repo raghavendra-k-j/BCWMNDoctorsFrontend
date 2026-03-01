@@ -15,7 +15,7 @@ export class MedicalHistoryCategory {
     public static readonly PAST_MEDICAL_HISTORY = new MedicalHistoryCategory({
         label: "Past Medical History",
         value: "PAST_MEDICAL_HISTORY",
-        confirmationQuestion: "Does the patient have Past History?",
+        confirmationQuestion: "Does the patient have Past Medical History?",
     });
 
     public static readonly SURGICAL_HISTORY = new MedicalHistoryCategory({

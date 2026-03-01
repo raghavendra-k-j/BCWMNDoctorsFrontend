@@ -10,19 +10,19 @@ import { DataTableContainer } from "@/features/shared/components/containers/data
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
-import { canCreateMedicalHistoryMasterData, canDeleteMedicalHistoryMasterData, canEditMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
+import { canCreateMedicalHistoryMasterData, canEditMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
 import { baseNamespace, medHistoryMasterNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
-import { CircleCheck, CircleX, ClipboardList, Pencil, Plus, ToggleLeft } from "lucide-react";
+import { CircleCheck, CircleX, ClipboardList, Pencil, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { MedHistoryListFilter } from "./list-filter";
 import { MedHistoryMasterListContext, MedHistoryMasterListStore, useMedHistoryMasterListStore } from "./store";
-import { MedHistoryUpsertModal } from "./upsert-modal";
+import { MedHistoryUpsertModal } from "./upsert";
 
 export default function MedHistoryMasterListPage() {
     const sessionStore = useSessionStore();
@@ -58,6 +58,7 @@ export default function MedHistoryMasterListPage() {
                             placeholder={t('listPage.searchPlaceholder')}
                             onTextChanged={(text) => store.changeSearchQuery(text)}
                         />
+                        <MedHistoryListFilter />
                         {canCreateMedicalHistoryMasterData(sessionStore.adminUser.sessionRole) && (
                             <Button onClick={() => store.openCreateModal()}>
                                 <Plus className="size-4 mr-1" />
@@ -86,27 +87,6 @@ export default function MedHistoryMasterListPage() {
                         }}
                     </Observer>
                 </DataTableContainer>
-
-                {/* Deactivate Modal */}
-                <Observer>
-                    {() => {
-                        if (store.deactivatingItem) {
-                            return (
-                                <DeactivateDialog
-                                    title={t('listPage.deactivate.title')}
-                                    onConfirm={(reason) => store.deactivateItem(store.deactivatingItem!.medHistoryMasterId, reason)}
-                                    onCancel={() => store.setDeactivatingItem(null)}
-                                    successMessage={t('listPage.deactivate.successMessage')}
-                                    onSuccess={() => {
-                                        store.setDeactivatingItem(null);
-                                        store.resetAndLoadList();
-                                    }}
-                                />
-                            );
-                        }
-                        return null;
-                    }}
-                </Observer>
 
                 {/* Upsert Modal */}
                 <Observer>
@@ -142,7 +122,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('category', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span>{item.category.label}</span>,
+            cellRenderFn: (item) => <OverflowCell text={item.category.label} />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 200 },
         },
         {
@@ -154,7 +134,7 @@ function MedHistoryMasterTable() {
                     onChange={(v) => store.changeSort('name', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
                 />
             ),
-            cellRenderFn: (item) => <span className="font-medium text-slate-800">{item.name}</span>,
+            cellRenderFn: (item) => <OverflowCell text={item.name} className="font-medium text-slate-800" />,
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 250 },
         },
         {
@@ -162,7 +142,7 @@ function MedHistoryMasterTable() {
             headerRenderFn: () => t('listPage.colOptionsLabel'),
             cellRenderFn: (item) => (
                 <OverflowCell
-                    text={item.options.length > 0 ? item.options.map(o => o.name).join(', ') : '-'}
+                    text={item.options && item.options.length > 0 ? item.options.map(o => o.name).join(', ') : '-'}
                 />
             ),
             width: { kind: 'auto', whitespace: 'nowrap', min: 160, max: 300 },
@@ -222,23 +202,17 @@ function MedHistoryMasterTable() {
             cellRenderFn: (item) => <span>{formatDate(item.createdAt)}</span>,
             width: { kind: 'auto', whitespace: 'nowrap' },
         },
-        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) || canDeleteMedicalHistoryMasterData(store.actor.sessionRole) ? [{
+        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) ? [{
             id: 'actions',
             headerRenderFn: () => '',
             cellRenderFn: (item: MedHistoryMasterListItem) => (
                 <ActionCell
                     actions={[
-                        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) ? [{
+                        {
                             label: t('actions.edit', { ns: baseNamespace }),
                             icon: Pencil,
                             onClick: () => store.openEditModal(item),
-                        }] : []),
-                        ...(canDeleteMedicalHistoryMasterData(store.actor.sessionRole) ? [{
-                            label: t('actions.deactivate', { ns: baseNamespace }),
-                            icon: ToggleLeft,
-                            onClick: () => store.setDeactivatingItem(item),
-                            variant: "destructive" as const,
-                        }] : []),
+                        },
                     ]}
                 />
             ),

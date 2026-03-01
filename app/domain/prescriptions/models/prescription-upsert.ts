@@ -12,7 +12,7 @@ export const PrescriptionDetailsSaveReqSchema = z.object({
     frequency: z.string().nullable(),
     duration: z.string().nullable(),
     instructions: z.string().nullable(),
-    meanTime: z.string().nullable(),
+    medIntakeTiming: z.string().nullable(),
 });
 export type PrescriptionDetailsSaveReq = z.infer<typeof PrescriptionDetailsSaveReqSchema>;
 

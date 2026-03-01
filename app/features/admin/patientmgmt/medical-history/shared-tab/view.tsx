@@ -138,11 +138,21 @@ function QuestionRow() {
     return (
         <Observer>
             {() => (
-                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
+                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
                     <div className="flex flex-row items-center gap-3">
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
                     </div>
+                    {store.showTable && store.selectedCount > 0 && (
+                        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                            <Checkbox
+                                checked={store.showOnlySelected}
+                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
+                                accentColor="primary"
+                            />
+                            <span className="text-secondary">Show filled only ({store.selectedCount})</span>
+                        </label>
+                    )}
                 </div>
             )}
         </Observer>
@@ -157,9 +167,8 @@ function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig
         <div className="flex flex-col flex-1 h-full">
             <Observer>
                 {() => {
-                    const selectedCount = store.editableData.filter(item => item.selectedOptionIds.length > 0).length;
-                    const badgeText = selectedCount > 0 ? `${selectedCount}` : undefined;
-                    
+                    const badgeText = store.selectedCount > 0 ? `${store.selectedCount}` : undefined;
+
                     if (!showHeader) {
                         return null;
                     }
@@ -202,14 +211,19 @@ function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTM
 
     const handleItemAdded = () => {
         // Scroll to bottom of the table container when a new item is added
-        if (scrollContainerRef.current) {
-            setTimeout(() => {
-                scrollContainerRef.current?.scrollTo({
-                    top: scrollContainerRef.current.scrollHeight,
-                    behavior: 'smooth'
-                });
-            }, 150);
-        }
+        // Use double requestAnimationFrame to ensure:
+        // 1. First RAF: React has committed changes to DOM
+        // 2. Second RAF: Browser has painted, scrollHeight is accurate
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (scrollContainerRef.current) {
+                    scrollContainerRef.current.scrollTo({
+                        top: scrollContainerRef.current.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
     };
 
     return (
@@ -297,14 +311,15 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                     const isMultiSelect = item.inputType === MedicalHistoryInputType.MULTI_SELECT;
                     return (
                         <Select<MedHistoryMasterOptionItem>
-                            options={item.masterOptions}
+                            options={item.visibleOptions}
                             value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
                             onChange={(value) => item.setValue(value)}
                             getLabel={(opt) => opt.name}
                             getValue={(opt) => opt.medHistoryMasterOptionId}
-                            placeholder="Select"
+                            placeholder={item.noOptionLabel ?? "Select Option"}
                             multiple={isMultiSelect}
-                            clearOptionLabel={item.selectOptionLabel}
+                            clearOptionLabel={item.noOptionLabel ?? "Select Option"}
+                            clearOptionPosition={item.noOptionPosition ?? "TOP"}
                         />
                     );
                 }}
@@ -338,6 +353,7 @@ function NotesCell({ item }: { item: MedicalHistoryEditable }) {
                     onChange={(value) => item.setNotes(value)}
                     placeholder="Notes"
                     minRows={1}
+                    maxRows={4}
                     disabled={!item.isSelected}
                 />)}
             </Observer>
@@ -372,6 +388,7 @@ function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
                     onChange={(value) => item.setPlanOfManagement(value)}
                     placeholder="Plan of management"
                     minRows={1}
+                    maxRows={4}
                     disabled={!item.isSelected}
                 />)}
             </Observer>

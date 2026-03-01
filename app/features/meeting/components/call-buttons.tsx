@@ -1,6 +1,6 @@
 import type { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { Mic, MicOff, ScreenShare, ScreenShareOff, Settings, Users, Video, VideoOff } from "lucide-react";
+import { Mic, MicOff, RotateCw, ScreenShare, ScreenShareOff, Settings, Users, Video, VideoOff } from "lucide-react";
 import { MeetingAction } from "./action-button";
 
 //#region Video Toggle Button
@@ -174,6 +174,35 @@ export function ScreenShareToggleButton({
             onClick={onClick}
             variant={variant}
             isLoading={actionState.isLoading}
+        />
+    );
+}
+//#endregion
+
+
+//#region Switch Camera Button
+export function SwitchCameraButton({
+    onClick,
+    isFrontCamera,
+    disabled,
+    t
+}: {
+    onClick: () => void;
+    isFrontCamera: boolean;
+    disabled?: boolean;
+    t: TFunction;
+}) {
+    const tooltip = isFrontCamera
+        ? t("controls.camera.switchToBack")
+        : t("controls.camera.switchToFront");
+
+    return (
+        <MeetingAction
+            icon={RotateCw}
+            label={tooltip}
+            onClick={disabled ? undefined : onClick}
+            variant="default"
+            className={disabled ? "opacity-40 cursor-not-allowed pointer-events-none" : undefined}
         />
     );
 }

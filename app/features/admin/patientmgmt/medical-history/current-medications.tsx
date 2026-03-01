@@ -1,6 +1,8 @@
 import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { PrescriptionMetaDataContext, PrescriptionMetaDataStore } from "../prescription/metadata-context";
 import { PrescriptionView } from "../prescription/view";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "./components";
 import type { MedicalHistoryTab } from "./menu";
@@ -11,22 +13,24 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
     const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
+    const prescriptionMetaDataStore = useMemo(() => new PrescriptionMetaDataStore(t), [t]);
     return (
-        <div className="w-full bg-surface flex flex-col h-full overflow-y-auto">
-            <MedHistoryTitleBar
-                icon={tabConfig.icon}
-                iconFg={tabConfig.iconFg}
-                label={tabConfig.label}
-                rightContent={
-                    <Button size={"sm"} onClick={() => dataStore.prescriptionStore.setEditModalOpen(null)}>
-                        {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
-                    </Button>
-                }
-            />
-            <PrescriptionView
-                store={dataStore.prescriptionStore}
-                emptyMessage={t("messages.currentMedicationsEmptyState", { ns: medicalPrescriptionNamespace })}
-            />
-        </div>
+        <PrescriptionMetaDataContext.Provider value={prescriptionMetaDataStore}>
+            <div className="w-full bg-surface flex flex-col h-full overflow-y-auto">
+                <MedHistoryTitleBar
+                    icon={tabConfig.icon}
+                    iconFg={tabConfig.iconFg}
+                    label={tabConfig.label}
+                    rightContent={
+                        <Button size={"sm"} onClick={() => dataStore.prescriptionStore.openAddModal()}>
+                            {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
+                        </Button>
+                    }
+                />
+                <PrescriptionView
+                    store={dataStore.prescriptionStore}
+                />
+            </div>
+        </PrescriptionMetaDataContext.Provider>
     );
 }

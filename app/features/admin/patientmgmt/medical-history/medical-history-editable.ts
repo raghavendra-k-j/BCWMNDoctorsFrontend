@@ -2,7 +2,10 @@ import { Bool3 } from "@/core/utils/bool3";
 import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { MedHistoryMasterListItem, MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
+import type { MedicalHistoryUpsertPolicy } from "@/domain/medical-history/models/med-history-upsert-policy";
 import type { PatientMedHistoryItem } from "@/domain/medical-history/models/patient-med-history";
+import { getMedicalHistoryUpsertPolicy } from "@/domain/medical-history/services/patient-med-history-service";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
@@ -11,10 +14,12 @@ export class MedicalHistoryEditable {
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
     readonly masterOptions: MedHistoryMasterOptionItem[];
-    readonly selectOptionLabel: string | null;
+    readonly noOptionLabel: string | null;
+    readonly noOptionPosition: NoOptionPosition | null;
     readonly displayDefault: boolean;
     readonly displayOrder: number;
     readonly createdAt: Date | null;
+    readonly policy: MedicalHistoryUpsertPolicy;
 
     selectedOptionIds: string[];
     textValue: string;
@@ -30,7 +35,8 @@ export class MedicalHistoryEditable {
         name,
         inputType,
         masterOptions,
-        selectOptionLabel,
+        noOptionLabel,
+        noOptionPosition,
         displayDefault,
         displayOrder,
         createdAt,
@@ -46,7 +52,8 @@ export class MedicalHistoryEditable {
         name: string;
         inputType: MedicalHistoryInputType;
         masterOptions: MedHistoryMasterOptionItem[];
-        selectOptionLabel: string | null;
+        noOptionLabel: string | null;
+        noOptionPosition: NoOptionPosition | null;
         displayDefault: boolean;
         displayOrder: number;
         createdAt: Date | null;
@@ -62,10 +69,12 @@ export class MedicalHistoryEditable {
         this.name = name;
         this.inputType = inputType;
         this.masterOptions = masterOptions;
-        this.selectOptionLabel = selectOptionLabel;
+        this.noOptionLabel = noOptionLabel;
+        this.noOptionPosition = noOptionPosition;
         this.displayDefault = displayDefault;
         this.displayOrder = displayOrder;
         this.createdAt = createdAt;
+        this.policy = getMedicalHistoryUpsertPolicy();
         this.selectedOptionIds = selectedOptions;
         this.textValue = textValue;
         this.since = since;
@@ -82,6 +91,7 @@ export class MedicalHistoryEditable {
             planOfManagement: observable.ref,
             isManuallyAdded: observable.ref,
             isSelected: computed,
+            visibleOptions: computed,
         });
     }
 
@@ -95,8 +105,24 @@ export class MedicalHistoryEditable {
         throw new Error(`Invalid input type: ${this.inputType}`);
     }
 
+    /**
+     * Options visible in the select dropdown:
+     * - All ACTIVE options are always shown
+     * - INACTIVE options are only shown if the patient already has them selected
+     *   (so the user can see what was previously chosen, but can't pick new inactive options)
+     */
+    get visibleOptions(): MedHistoryMasterOptionItem[] {
+        if (!this.masterOptions) return [];
+        const selectedSet = new Set(this.selectedOptionIds);
+        return this.masterOptions.filter(opt =>
+            opt.isActive || selectedSet.has(opt.medHistoryMasterOptionId)
+        );
+    }
+
     toggleRisk() {
-        this.isRisk = this.isRisk.toggle();
+        runInAction(() => {
+            this.isRisk = this.isRisk.toggle();
+        });
     }
 
     markAsManuallyAdded() {
@@ -124,8 +150,9 @@ export class MedicalHistoryEditable {
             medicalHistoryMasterId: master.medHistoryMasterId,
             name: master.name,
             inputType: master.inputType,
-            masterOptions: master.options,
-            selectOptionLabel: master.selectOptionLabel,
+            masterOptions: master.options ?? [],
+            noOptionLabel: master.noOptionLabel,
+            noOptionPosition: master.noOptionPosition,
             displayDefault: master.displayDefault,
             displayOrder: master.displayOrder,
             createdAt: patient?.createdAt ?? null,
@@ -141,19 +168,19 @@ export class MedicalHistoryEditable {
 
     setSince(value: string): void {
         runInAction(() => {
-            this.since = value;
+            this.since = value.slice(0, this.policy.sinceMaxLength);
         });
     }
 
     setNotes(value: string): void {
         runInAction(() => {
-            this.notes = value;
+            this.notes = value.slice(0, this.policy.notesMaxLength);
         });
     }
 
     setPlanOfManagement(value: string): void {
         runInAction(() => {
-            this.planOfManagement = value;
+            this.planOfManagement = value.slice(0, this.policy.planOfManagementMaxLength);
         });
     }
 
@@ -196,7 +223,7 @@ export class MedicalHistoryEditable {
 
     private setTextValue(value: string): void {
         runInAction(() => {
-            this.textValue = value;
+            this.textValue = value.slice(0, this.policy.textValueMaxLength);
         });
     }
 

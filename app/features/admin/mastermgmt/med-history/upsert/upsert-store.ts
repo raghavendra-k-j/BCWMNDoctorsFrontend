@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import type { MedHistoryMasterDetails } from "@/domain/medical-history/models/med-history-master";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import type { MedHistoryMasterUpsertReq } from "@/domain/medical-history/models/med-history-master-upsert";
 import {
     createMedHistoryMaster,
@@ -19,6 +20,10 @@ import type { TFunction } from "i18next";
 import { makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { OptionsStore } from "./options-store";
+import {
+    MEDHIS_DISPLAY_NAME_MIN_LENGTH,
+    MEDHIS_DISPLAY_NAME_MAX_LENGTH,
+} from "@/domain/common/const/medhis-master-const";
 
 
 //region Context and Hook
@@ -59,8 +64,11 @@ export class MedHistoryUpsertStore {
     category!: FieldState<MedicalHistoryCategory | null>;
     inputType!: FieldState<MedicalHistoryInputType | null>;
     name!: FieldState<string>;
-    displayDefault!: FieldState<boolean | null>;
+    displayDefault!: FieldState<boolean>;
     displayOrder!: FieldState<string>;
+    isActive!: FieldState<boolean>;
+    noOptionLabel!: FieldState<string>;
+    noOptionPosition!: FieldState<NoOptionPosition | null>;
 
     // Sub-stores
     readonly optionsStore = new OptionsStore();
@@ -100,6 +108,10 @@ export class MedHistoryUpsertStore {
     get title(): string {
         return this.isCreate ? "Create Medical History Item" : "Edit Medical History Item";
     }
+
+    get details(): MedHistoryMasterDetails | null {
+        return this._details;
+    }
     //endregion
 
 
@@ -119,14 +131,12 @@ export class MedHistoryUpsertStore {
             validator: buildStringValidatorFn({
                 label: "Name",
                 required: () => true,
-                minLength: () => 2,
-                maxLength: () => 100,
+                minLength: () => MEDHIS_DISPLAY_NAME_MIN_LENGTH,
+                maxLength: () => MEDHIS_DISPLAY_NAME_MAX_LENGTH,
             }),
         });
 
-        this.displayDefault = this.form.field<boolean | null>("displayDefault", null, {
-            validator: buildNotNullValidator("Display Default is required"),
-        });
+        this.displayDefault = this.form.field<boolean>("displayDefault", false);
 
         this.displayOrder = this.form.field<string>("displayOrder", "", {
             validator: buildStringValidatorFn({
@@ -136,6 +146,18 @@ export class MedHistoryUpsertStore {
                 maxLength: () => 5,
             }),
         });
+
+        this.isActive = this.form.field<boolean>("isActive", true);
+
+        this.noOptionLabel = this.form.field<string>("noOptionLabel", "No", {
+            validator: buildStringValidatorFn({
+                label: "No Option Label",
+                required: () => false,
+                maxLength: () => 100,
+            }),
+        });
+
+        this.noOptionPosition = this.form.field<NoOptionPosition | null>("noOptionPosition", NoOptionPosition.BOTTOM);
 
         // Auto-populate display order when category changes (create mode only)
         if (this.isCreate) {
@@ -199,34 +221,74 @@ export class MedHistoryUpsertStore {
         this.name.set(details.name);
         this.displayDefault.set(details.displayDefault);
         this.displayOrder.set(String(details.displayOrder));
+        this.isActive.set(details.isActive);
+        this.noOptionLabel.set(details.noOptionLabel ?? "No");
+        this.noOptionPosition.set(details.noOptionPosition ?? NoOptionPosition.BOTTOM);
         this.optionsStore.populateFromDetails(details.options);
         this.form.captureInitialState();
     }
     //endregion
 
 
+    //region Validation
+    /**
+     * Validates the options section before save.
+     * Returns true if valid, false otherwise (and shows error toasts).
+     */
+    private validateOptions(): boolean {
+        if (!this.showOptions) return true;
+
+        const items = this.optionsStore.items;
+
+        // Must have at least one option for select types
+        if (items.length === 0) {
+            errorToast("At least one option is required for select-type fields.");
+            return false;
+        }
+
+        // Check each option
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+
+            // All options must have a name (even inactive ones)
+            if (!item.name.trim()) {
+                errorToast(`Option ${i + 1} name cannot be empty.`);
+                // Focus the input
+                setTimeout(() => {
+                    const input = document.getElementById(`option-input-${i}`);
+                    input?.focus();
+                }, 100);
+                return false;
+            }
+
+            // Check duplicate names among active options only (per API behavior)
+            if (item.isActive && this.optionsStore.hasDuplicateActiveName(item.name, i)) {
+                errorToast(`Duplicate active option name: "${item.name.trim()}"`);
+                return false;
+            }
+        }
+
+        // Must have at least one active option
+        if (this.optionsStore.activeOptionCount === 0) {
+            errorToast("At least one option must be active.");
+            return false;
+        }
+
+        return true;
+    }
+    //endregion
+
+
     //region Save
     async save(): Promise<void> {
-        // Validate form
+        // Validate master form fields
         if (!this.form.validateForm()) {
             errorToast("Please fix the form errors before saving.");
             return;
         }
 
-        // Validate options — no empty names, no duplicates
-        if (this.showOptions) {
-            for (let i = 0; i < this.optionsStore.items.length; i++) {
-                const item = this.optionsStore.items[i];
-                if (!item.name.trim()) {
-                    errorToast(`Option ${i + 1} name cannot be empty.`);
-                    return;
-                }
-                if (this.optionsStore.hasDuplicateName(item.name, i)) {
-                    errorToast(`Duplicate option name: "${item.name.trim()}"`);
-                    return;
-                }
-            }
-        }
+        // Validate options
+        if (!this.validateOptions()) return;
 
         let toastId: ToastId | undefined;
         try {
@@ -256,12 +318,15 @@ export class MedHistoryUpsertStore {
     private buildUpsertReq(): MedHistoryMasterUpsertReq {
         const hasOptions = this.showOptions;
         return {
-            category: this.category.value!,
+            category: this.category.value!.value,
             name: this.name.value.trim(),
             inputType: this.inputType.value!,
             options: hasOptions ? this.optionsStore.toUpsertReq() : null,
+            noOptionLabel: hasOptions ? (this.noOptionLabel.value.trim() || "No") : null,
+            noOptionPosition: hasOptions ? this.noOptionPosition.value : null,
             displayDefault: this.displayDefault.value!,
             displayOrder: Number(this.displayOrder.value),
+            isActive: this.isActive.value,
         };
     }
     //endregion

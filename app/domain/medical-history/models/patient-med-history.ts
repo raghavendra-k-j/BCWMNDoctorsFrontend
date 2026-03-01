@@ -2,7 +2,7 @@ import { z } from "zod";
 
 //#region Visit Summary Query Models
 export const VisitCategoryMedHistorySummarySchema = z.object({
-    visitId: z.coerce.string(),
+    visitHeaderId: z.coerce.string(),
     visitNo: z.coerce.number(),
     visitDate: z.coerce.date(),
     medHistoryNames: z.array(z.coerce.string()).default([]),

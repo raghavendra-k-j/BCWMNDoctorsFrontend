@@ -1,4 +1,4 @@
 export const updatePrescriptionsEndpoint = ({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: string; }) => `dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
 export const getPrescriptionsEndpoint = ({ patientId, visitId, visitType }: { patientId: string; visitId: string; visitType: string; }) => `dev/api/patient/medicalhistorydata/${patientId}/${visitId}/${visitType}`;
-export const getPrescriptionSummaryEndpoint = ({ patientId }: { patientId: string; }) => `dev/api/patient-med-history/prescription-summary/${patientId}`;
+export const getPrescriptionSummaryEndpoint = ({ patientId, excludeVisitId }: { patientId: string; excludeVisitId: string | null; }) => `dev/api/patient-med-history/prescription-summary/${patientId}${excludeVisitId ? `?excludeVisitId=${excludeVisitId}` : ""}`;
 export const visitCurrentMedicationsSummaryEndpoint = (patientId: string, visitType: string) => `dev/api/patient/medicalhistorydata/${patientId}/${visitType}/current-medications-summary`;

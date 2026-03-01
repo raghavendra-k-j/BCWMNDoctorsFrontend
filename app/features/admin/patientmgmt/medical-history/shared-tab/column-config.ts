@@ -8,6 +8,8 @@ export interface ColumnConfig {
     showNotesColumn: boolean;
     showRiskColumn: boolean;
     showPlanOfManagementColumn: boolean;
+    visitScopedMedHistoryNamesLabel?: string;
+    visitScopedShowRisksCountColumn?: boolean;
 }
 
 
@@ -48,6 +50,8 @@ export const getColumnConfigForCategory = (category: MedicalHistoryCategory): Co
             showNotesColumn: true,
             showRiskColumn: false,
             showPlanOfManagementColumn: false,
+            visitScopedMedHistoryNamesLabel: "Habits/Factors",
+            visitScopedShowRisksCountColumn: false,
         };
     }
     if (category === MedicalHistoryCategory.DRUG_ALLERGIES) {

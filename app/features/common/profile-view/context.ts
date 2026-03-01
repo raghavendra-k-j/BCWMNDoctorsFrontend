@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { DataState } from "@/ui/utils/data-state";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
+import type { ObstetricSummary } from "@/domain/patientmgmt/models/obs-summary";
 import type { TFunction } from "i18next";
 
 import { ProfileViewMode } from "./types";
@@ -19,6 +20,9 @@ export interface IPatientDetailsStore {
     enterEditMode: () => void;
     enterViewMode: () => void;
     updatePatientDetails: (details: PatientDetails) => void;
+    getObstetricSummary: () => ObstetricSummary | null;
+    getDrugAllergiesSummary: () => string[] | null;
+    getRisksSummary: () => string[] | null;
 }
 
 export const PatientDetailsContext = createContext<IPatientDetailsStore | null>(null);

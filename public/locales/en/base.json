@@ -1,5 +1,6 @@
 {
     "actions": {
+        "create": "Create",
         "save": "Save",
         "cancel": "Cancel",
         "back": "Back",

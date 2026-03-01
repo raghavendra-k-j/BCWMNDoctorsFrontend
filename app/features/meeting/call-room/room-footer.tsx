@@ -17,10 +17,12 @@ import {
     ParticipantsToggleButton,
     ScreenShareToggleButton,
     SettingsToggleButton,
+    SwitchCameraButton,
     VideoToggleButton
 } from "../components/call-buttons";
 import { PopoverMenu } from "../components/popover-menu";
 import { useMeetingStore } from "../context";
+import { isMobileDevice, MobileCameraFacingMode } from "../core/device-specs";
 import { MediaDeviceState, MeetingViewMode } from "../models";
 import { OpenedCallPanel } from "./models";
 import { useCallRoomStore } from "./store";
@@ -73,6 +75,21 @@ export function CallRoomFooter({ className }: { className?: string }) {
                     </FooterControl>
                 )}
             </Observer>
+
+            {isMobileDevice() && (
+                <Observer>
+                    {() => (
+                        <FooterControl>
+                            <SwitchCameraButton
+                                onClick={() => callRoomStore.mediaStore.toggleMobileCamera()}
+                                isFrontCamera={callRoomStore.mediaStore.currentFacingMode === MobileCameraFacingMode.USER}
+                                disabled={callRoomStore.mediaStore.videoState !== MediaDeviceState.ON}
+                                t={t}
+                            />
+                        </FooterControl>
+                    )}
+                </Observer>
+            )}
 
             {isScreenSharingSupported() && (
                 <Observer>

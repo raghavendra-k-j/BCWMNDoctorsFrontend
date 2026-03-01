@@ -4,6 +4,7 @@ import { FilePen, ListChecks, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { PrescriptionMetaDataContext, PrescriptionMetaDataStore } from "../../prescription/metadata-context";
 import { PrescriptionView } from "../../prescription/view";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryTab } from "../models";
@@ -14,19 +15,21 @@ import { CurrentMedicationsTab, CurrentMedicationsTabContext, CurrentMedications
 const MEDICATIONS_TABS: NavTabItemConfig<CurrentMedicationsTab>[] = [
     {
         id: CurrentMedicationsTab.UPSERT,
-        label: "Add",
+        label: "Current Visit",
         icon: FilePen,
         iconFg: "text-teal-600",
         badgeBg: "bg-teal-100",
         badgeFg: "text-teal-700",
+        hideIcon: true,
     },
     {
         id: CurrentMedicationsTab.LIST,
-        label: "List",
+        label: "Previous Visits",
         icon: ListChecks,
         iconFg: "text-indigo-600",
         badgeBg: "bg-indigo-100",
         badgeFg: "text-indigo-700",
+        hideIcon: true,
     },
 ];
 
@@ -37,14 +40,19 @@ export function VisitScopedCurrentMedicationsView({
     dataStore: MedicalHistoryDataStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
+    const { t } = useTranslation([medicalPrescriptionNamespace, baseNamespace]);
     const scopedStore = useMemo(() => new CurrentMedicationsTabStore(), []);
+    const metaDataStore = useMemo(() => new PrescriptionMetaDataStore(t), [t]);
+
     return (
-        <CurrentMedicationsTabContext.Provider value={scopedStore}>
-            <ViewInner
-                dataStore={dataStore}
-                tabConfig={tabConfig}
-            />
-        </CurrentMedicationsTabContext.Provider>
+        <PrescriptionMetaDataContext.Provider value={metaDataStore}>
+            <CurrentMedicationsTabContext.Provider value={scopedStore}>
+                <ViewInner
+                    dataStore={dataStore}
+                    tabConfig={tabConfig}
+                />
+            </CurrentMedicationsTabContext.Provider>
+        </PrescriptionMetaDataContext.Provider>
     );
 }
 
@@ -56,7 +64,7 @@ function ViewInner({
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
 }) {
     return (
-        <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
+        <div className="bg-surface w-full flex flex-col h-full overflow-hidden divide-y divide-default">
             <Header
                 dataStore={dataStore}
                 tabConfig={tabConfig}
@@ -102,7 +110,7 @@ function Header({
                             isUpsertTab ? (
                                 <Button
                                     size={"sm"}
-                                    onClick={() => dataStore.prescriptionStore.setEditModalOpen(null)}
+                                    onClick={() => dataStore.prescriptionStore.openAddModal()}
                                 >
                                     <Plus className="w-4 h-4 mr-1" />
                                     {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
@@ -130,6 +138,7 @@ function TabList() {
                                 isActive={store.activeTab === tab.id}
                                 onClick={() => store.setActiveTab(tab.id)}
                                 className="w-auto"
+                                hideIcon={tab.hideIcon}
                             />
                         ))}
                     </>
@@ -139,14 +148,8 @@ function TabList() {
     );
 }
 
-function MainContent({
-    dataStore,
-}: {
-    dataStore: MedicalHistoryDataStore;
-}) {
+function MainContent({ dataStore }: { dataStore: MedicalHistoryDataStore; }) {
     const store = useCurrentMedicationsTab();
-    const emptyMessage = "No current medications found.";
-
     return (
         <div className="flex-1 overflow-auto">
             <div className="w-full h-full">
@@ -156,7 +159,6 @@ function MainContent({
                             return (
                                 <PrescriptionView
                                     store={dataStore.prescriptionStore}
-                                    emptyMessage={emptyMessage}
                                 />
                             );
                         }
@@ -168,7 +170,13 @@ function MainContent({
                                             const provider = dataStore.prescriptionStore.dataProvider.visitsPrescriptionSummary;
                                             if (!provider) throw new Error("visitsPrescriptionSummary is not available");
                                             return provider();
-                                        }
+                                        },
+                                        loadVisitPrescriptions: (visitId: string) => {
+                                            const provider = dataStore.prescriptionStore.dataProvider.loadVisitPrescriptions;
+                                            if (!provider) throw new Error("loadVisitPrescriptions is not available");
+                                            return provider(visitId);
+                                        },
+                                        
                                     }}
                                 />
                             );

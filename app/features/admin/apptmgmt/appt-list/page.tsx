@@ -5,7 +5,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { DateRangeSortValue } from "@/features/shared/components/datatable";
+// removed
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
@@ -99,23 +99,9 @@ export default function ApptListPage() {
 
                                     patientNameSort={store.patientNameSort}
                                     doctorNameSort={store.doctorNameSort}
+                                    apptDateSort={store.apptDateSort}
+                                    createdDateSort={store.createdDateSort}
                                     onSortChange={(field, direction) => store.changeSort(field, direction)}
-
-                                    apptDateRange={store.apptDateRange !== null || store.apptDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.apptDateRange, sort: store.apptDateSort }
-                                        : null}
-                                    onApptDateFilterChange={(result) => store.changeDateFilter('apptDate', result)}
-
-                                    createdDateRange={store.createdDateRange !== null || store.createdDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.createdDateRange, sort: store.createdDateSort }
-                                        : null}
-                                    onCreatedDateFilterChange={(result) => store.changeDateFilter('created', result)}
-
-                                    paymentStatusFilter={store.apptDerivedPaymentStatuses.length > 0 ? store.apptDerivedPaymentStatuses : undefined}
-                                    onPaymentStatusFilterChange={(statuses) => store.changePaymentStatusFilter(statuses)}
-
-                                    medicalRecordsStatusFilter={store.medicalRecordsStatuses.length > 0 ? store.medicalRecordsStatuses : undefined}
-                                    onMedicalRecordsStatusFilterChange={(statuses) => store.changeMedicalRecordsStatusFilter(statuses)}
                                 />
                             );
                         }}

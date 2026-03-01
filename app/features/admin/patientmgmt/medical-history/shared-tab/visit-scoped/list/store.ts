@@ -4,7 +4,7 @@ import type { VisitCategoryMedHistorySummary } from "@/domain/medical-history/mo
 import { DataState } from "@/ui/utils/data-state";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MedicalHistoryDataProvider } from "../../store";
+import type { MedicalHistoryDataProvider } from "../../../models";
 
 //#region Context and Hooks
 export const VisitScopedListStoreContext = createContext<VisitScopedListStore | null>(null);
@@ -23,9 +23,18 @@ export class VisitScopedListStore {
     dataState: DataState<VisitCategoryMedHistorySummary[]> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
 
-    constructor() {
+    // View dialog state
+    selectedVisit: VisitCategoryMedHistorySummary | null = null;
+    isViewDialogOpen: boolean = false;
+
+    currentVisitId: string | null = null;
+
+    constructor(currentVisitId: string | null = null) {
+        this.currentVisitId = currentVisitId;
         makeObservable<VisitScopedListStore>(this, {
             dataState: observable.ref,
+            selectedVisit: observable.ref,
+            isViewDialogOpen: observable.ref,
         });
     }
 
@@ -45,6 +54,17 @@ export class VisitScopedListStore {
 
     get listData() {
         return this.dataState.value;
+    }
+
+    get visibleData() {
+        if(this.currentVisitId == null) {
+            return this.listData;
+        }
+        return this.listData.filter(v => v.visitHeaderId !== this.currentVisitId);
+    }
+
+    get dataProvider() {
+        return this._dataProvider;
     }
 
     async loadData() {
@@ -71,7 +91,10 @@ export class VisitScopedListStore {
             });
             const result = (await this._dataProvider.loadVisitCategoryMedHistorySummary()).getOrThrow();
             runInAction(() => {
-                this.dataState = DataState.data(result);
+                const filteredResult = this.currentVisitId 
+                    ? result.filter(v => v.visitHeaderId !== this.currentVisitId) 
+                    : result;
+                this.dataState = DataState.data(filteredResult);
             });
             logger.debug("Data Loaded Successfully", result);
         }
@@ -82,6 +105,21 @@ export class VisitScopedListStore {
                 this.dataState = DataState.error(appError);
             });
         }
+    }
+
+    openViewDialog(visit: VisitCategoryMedHistorySummary) {
+        logger.debug("Opening view dialog for visit", visit);
+        runInAction(() => {
+            this.selectedVisit = visit;
+            this.isViewDialogOpen = true;
+        });
+    }
+
+    closeViewDialog() {
+        runInAction(() => {
+            this.selectedVisit = null;
+            this.isViewDialogOpen = false;
+        });
     }
 }
 //#endregion
