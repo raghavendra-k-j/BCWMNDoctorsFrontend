@@ -81,23 +81,9 @@ export default function PatientApptListPage() {
 
                                     patientNameSort={null}
                                     doctorNameSort={store.doctorNameSort}
-                                    onSortChange={(field, direction) => store.changeSort(field as 'doctorName', direction)}
-
-                                    apptDateRange={store.apptDateRange !== null || store.apptDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.apptDateRange, sort: store.apptDateSort }
-                                        : null}
-                                    onApptDateFilterChange={(result) => store.changeDateFilter('apptDate', result)}
-
-                                    createdDateRange={store.createdDateRange !== null || store.createdDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.createdDateRange, sort: store.createdDateSort }
-                                        : null}
-                                    onCreatedDateFilterChange={(result) => store.changeDateFilter('created', result)}
-
-                                    paymentStatusFilter={store.apptDerivedPaymentStatuses.length > 0 ? store.apptDerivedPaymentStatuses : undefined}
-                                    onPaymentStatusFilterChange={(statuses) => store.changePaymentStatusFilter(statuses)}
-
-                                    medicalRecordsStatusFilter={store.medicalRecordsStatuses.length > 0 ? store.medicalRecordsStatuses : undefined}
-                                    onMedicalRecordsStatusFilterChange={(statuses) => store.changeMedicalRecordsStatusFilter(statuses)}
+                                    apptDateSort={store.apptDateSort}
+                                    createdDateSort={store.createdDateSort}
+                                    onSortChange={(field, direction) => store.changeSort(field as any, direction)}
                                 />
                             );
                         }}
@@ -157,6 +143,10 @@ function ApptPageHeader() {
                                         })
                                     }
                                     selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) =>
+                                        store.updateLabels(labels)
+                                    }
                                     onSelectionChange={(ids) => {
                                         runInAction(() => {
                                             store.doctorFilterError =

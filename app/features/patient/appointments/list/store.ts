@@ -57,8 +57,8 @@ export class ApptListStore {
 
     // State: Sorting
     doctorNameSort: SortDirection | null = null;
-    apptDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
-    createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
+    apptDateSort: SortDirection | null = null;
+    createdDateSort: SortDirection | null = null;
 
     // State: Filters
     startDateValue: Date | null = null;
@@ -80,6 +80,7 @@ export class ApptListStore {
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
+    labelCache: Record<string, string> = {};
 
     // Error States
     apptDateError: string | null = null;
@@ -184,6 +185,8 @@ export class ApptListStore {
             changeActiveTabStatus: action,
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
+            labelCache: observable.shallow,
+            updateLabels: action,
         });
 
         this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
@@ -191,6 +194,10 @@ export class ApptListStore {
 
     private hasValidationErrors(): boolean {
         return !!(this.apptDateError || this.createdDateError || this.doctorFilterError);
+    }
+
+    updateLabels(newLabels: Record<string, string>) {
+        this.labelCache = { ...this.labelCache, ...newLabels };
     }
 
     //#region Lifecycle
@@ -274,12 +281,18 @@ export class ApptListStore {
 
     clearAllSorts() {
         this.doctorNameSort = null;
+        this.apptDateSort = null;
+        this.createdDateSort = null;
     }
 
-    changeSort(field: 'doctorName', direction: SortDirection | null) {
+    changeSort(field: 'doctorName' | 'apptStartsAt' | 'createdAt', direction: SortDirection | null) {
         this.clearAllSorts();
         if (field === 'doctorName') {
             this.doctorNameSort = direction;
+        } else if (field === 'apptStartsAt') {
+            this.apptDateSort = direction;
+        } else if (field === 'createdAt') {
+            this.createdDateSort = direction;
         }
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
@@ -291,24 +304,25 @@ export class ApptListStore {
      */
     changeDateFilter(
         column: 'apptDate' | 'created',
-        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null,
+        result: { dateRange: DateRange | null; sort: SortDirection | null } | null,
         load: boolean = true
     ) {
         if (column === 'apptDate') {
+            this.selectedDateFilter = null;
             if (result === null) {
                 this.apptDateRange = null;
-                this.apptDateSort = DateRangeSortValue.NONE;
+                this.apptDateSort = null;
             } else {
                 this.apptDateRange = result.dateRange;
-                this.apptDateSort = result.sort;
+                this.apptDateSort = result.sort as SortDirection | null;
             }
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
-                this.createdDateSort = DateRangeSortValue.NONE;
+                this.createdDateSort = null;
             } else {
                 this.createdDateRange = result.dateRange;
-                this.createdDateSort = result.sort;
+                this.createdDateSort = result.sort as SortDirection | null;
             }
         }
         if (load) {
@@ -433,20 +447,20 @@ export class ApptListStore {
 
         if (this.selectedDateFilter === DateFilterType.TODAY) {
             this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
-            this.startDateValue = todayStart;
-            this.endDateValue = todayEnd;
+            this.startDateValue = null;
+            this.endDateValue = null;
         } else if (this.selectedDateFilter === DateFilterType.UPCOMING) {
             const tomorrowStart = new Date(todayStart);
             tomorrowStart.setDate(tomorrowStart.getDate() + 1);
             this.apptDateRange = { startDate: tomorrowStart, endDate: null as any };
-            this.startDateValue = tomorrowStart;
+            this.startDateValue = null;
             this.endDateValue = null;
         } else if (this.selectedDateFilter === DateFilterType.PAST) {
             const yesterdayEnd = new Date(todayStart);
             yesterdayEnd.setMilliseconds(-1);
             this.apptDateRange = { startDate: null as any, endDate: yesterdayEnd };
             this.startDateValue = null;
-            this.endDateValue = yesterdayEnd;
+            this.endDateValue = null;
         } else {
             this.apptDateRange = null;
             this.startDateValue = null;
@@ -494,10 +508,10 @@ export class ApptListStore {
         if (this.doctorNameSort) {
             sortCriteria.push({ field: "doctorName", direction: this.doctorNameSort });
         }
-        if (this.apptDateSort !== DateRangeSortValue.NONE) {
+        if (this.apptDateSort) {
             sortCriteria.push({ field: "apptStartsAt", direction: this.apptDateSort as "ASC" | "DESC" });
         }
-        if (this.createdDateSort !== DateRangeSortValue.NONE) {
+        if (this.createdDateSort) {
             sortCriteria.push({ field: "createdAt", direction: this.createdDateSort as "ASC" | "DESC" });
         }
 
@@ -570,8 +584,10 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime),
-                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime),
+                apptDateTimeFrom: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime) : null,
+                apptDateTimeTo: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime) : null,
+                apptDateFrom: !this.useApptTime ? (this.apptDateRange?.startDate ?? null) : null,
+                apptDateTo: !this.useApptTime ? (this.apptDateRange?.endDate ?? null) : null,
                 createdFrom: this.createdDateRange?.startDate ?? null,
                 createdTo: this.createdDateRange?.endDate ?? null,
             };

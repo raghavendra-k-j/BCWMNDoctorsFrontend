@@ -89,6 +89,7 @@ export class ApptListStore {
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
+    labelCache: Record<string, string> = {};
 
     // Error States
     apptDateError: string | null = null;
@@ -212,6 +213,8 @@ export class ApptListStore {
             changeActiveTabStatus: action,
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
+            labelCache: observable.shallow,
+            updateLabels: action,
         });
 
 
@@ -505,20 +508,20 @@ export class ApptListStore {
 
         if (this.selectedDateFilter === DateFilterType.TODAY) {
             this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
-            this.startDateValue = todayStart;
-            this.endDateValue = todayEnd;
+            this.startDateValue = null;
+            this.endDateValue = null;
         } else if (this.selectedDateFilter === DateFilterType.UPCOMING) {
             const tomorrowStart = new Date(todayStart);
             tomorrowStart.setDate(tomorrowStart.getDate() + 1);
             this.apptDateRange = { startDate: tomorrowStart, endDate: null as any };
-            this.startDateValue = tomorrowStart;
+            this.startDateValue = null;
             this.endDateValue = null;
         } else if (this.selectedDateFilter === DateFilterType.PAST) {
             const yesterdayEnd = new Date(todayStart);
             yesterdayEnd.setMilliseconds(-1);
             this.apptDateRange = { startDate: null as any, endDate: yesterdayEnd };
             this.startDateValue = null;
-            this.endDateValue = yesterdayEnd;
+            this.endDateValue = null;
         } else {
             this.apptDateRange = null;
             this.startDateValue = null;
@@ -527,6 +530,10 @@ export class ApptListStore {
 
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
+    }
+
+    updateLabels(newLabels: Record<string, string>) {
+        this.labelCache = { ...this.labelCache, ...newLabels };
     }
 
     clearAllFilters(load: boolean = true) {

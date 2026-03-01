@@ -202,16 +202,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onDateChange={(date) => {
                                             runInAction(() => {
                                                 store.startDateValue = date;
-
-                                                // Auto-fill end date to end-of-day when it's not yet set
-                                                if (store.endDateValue == null && store.startDateValue != null) {
-                                                    store.endDateValue = new Date(
-                                                        store.startDateValue.getFullYear(),
-                                                        store.startDateValue.getMonth(),
-                                                        store.startDateValue.getDate(),
-                                                        23, 59, 59, 999
-                                                    );
-                                                }
                                             });
 
                                             if (store.startDateValue && store.endDateValue) {
@@ -353,16 +343,6 @@ export function ApptAdvancedFilterDrawer() {
                                     onDateChange={(date) => {
                                         store.createdStartDateValue = date;
 
-                                        // Auto-fill end date to end-of-day when it's not yet set
-                                        if (store.createdEndDateValue == null && store.createdStartDateValue != null) {
-                                            store.createdEndDateValue = new Date(
-                                                store.createdStartDateValue.getFullYear(),
-                                                store.createdStartDateValue.getMonth(),
-                                                store.createdStartDateValue.getDate(),
-                                                23, 59, 59, 999
-                                            );
-                                        }
-
                                         if (store.createdStartDateValue && store.createdEndDateValue) {
                                             let startDateTime = new Date(store.createdStartDateValue);
                                             let endDateTime = new Date(store.createdEndDateValue);
@@ -460,13 +440,13 @@ export function ApptAdvancedFilterDrawer() {
                                 return res.content;
                             })}
                             selectedIds={store.doctorIdFilters}
+                            labelCache={store.labelCache}
+                            onLabelsLoaded={(labels) => store.updateLabels(labels)}
                             onSelectionChange={(ids) => {
                                 runInAction(() => {
                                     store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
                                 });
-                                if (store.doctorFilterError) {
-                                    toast.error(store.doctorFilterError);
-                                } else {
+                                if (!store.doctorFilterError) {
                                     store.changeDoctorFilter(ids, false);
                                 }
                             }}
@@ -589,7 +569,9 @@ export function ApptAdvancedFilterDrawer() {
                                                     ? cn(
                                                         config.badgeBgClassName,
                                                         config.badgeFgClassName,
-                                                        "border-current ring-2 ring-current/30"
+                                                        config.borderClassName,
+                                                        "ring-2",
+                                                        config.borderClassName.replace("border-", "ring-")
                                                     )
                                                     : "bg-surface text-secondary border-default"
                                             )}

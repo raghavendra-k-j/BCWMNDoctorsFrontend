@@ -185,6 +185,10 @@ function ApptPageHeader() {
                                         })
                                     }
                                     selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) =>
+                                        store.updateLabels(labels)
+                                    }
                                     onSelectionChange={(ids) => {
                                         runInAction(() => {
                                             store.doctorFilterError =
@@ -243,10 +247,13 @@ function ApptPageHeader() {
                     }
                 >
                     <SlidersHorizontal className="size-4" />
+                    <span className="hidden sm:inline">
+                            Filters
+                            </span>
                     {store.filterCount > 0 && (
                         <Badge
                             variant="secondary"
-                            className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                            className=""
                         >
                             {store.filterCount}
                         </Badge>
