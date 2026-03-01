@@ -651,8 +651,10 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime),
-                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime),
+                apptDateTimeFrom: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime) : null,
+                apptDateTimeTo: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime) : null,
+                apptDateFrom: !this.useApptTime ? (this.apptDateRange?.startDate ?? null) : null,
+                apptDateTo: !this.useApptTime ? (this.apptDateRange?.endDate ?? null) : null,
                 createdFrom: this.createdDateRange?.startDate ?? null,
                 createdTo: this.createdDateRange?.endDate ?? null,
             };

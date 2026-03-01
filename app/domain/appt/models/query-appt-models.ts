@@ -25,6 +25,8 @@ export const QueryApptListReqSchema = PagedReqSchema.extend({
     medicalRecordsStatuses: z.array(z.string()).nullable(),
 
     // Date filters
+    apptDateFrom: z.date().transform(formatLocalDateIso).nullable().optional(),
+    apptDateTo: z.date().transform(formatLocalDateIso).nullable().optional(),
     apptDateTimeFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
     apptDateTimeTo: z.date().transform(formatLocalDateTimeIso).nullable(),
     createdFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
