@@ -1,15 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
-import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions, ApptPaymentDerivedUserStatus } from '@/domain/appt/models/appt-derived-statuses';
+import { ApptPaymentDerivedUserStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { MedicalRecordsStatus, medicalRecordsStatusFilterOptions } from '@/domain/appt/models/medical-records-status';
+import { MedicalRecordsStatus } from '@/domain/appt/models/medical-records-status';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
-import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, DateRangeSelector, DateRangeSortValue, MultiSelectFilter, type ColumnDef } from '@/features/shared/components/datatable';
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, DateRangeSortValue, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtNamespace } from "@/i18n/namespaces";
@@ -52,21 +52,9 @@ export interface ApptListTableProps {
     // Sorting props
     patientNameSort: SortDirection | null;
     doctorNameSort: SortDirection | null;
-    onSortChange: (field: 'patientName' | 'doctorName', direction: SortDirection | null) => void;
-
-    // Date filter props
-    apptDateRange: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null;
-    onApptDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
-    createdDateRange: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null;
-    onCreatedDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
-
-    // Payment status filter props
-    paymentStatusFilter?: ApptPaymentDerivedUserStatus[];
-    onPaymentStatusFilterChange: (statuses: ApptPaymentDerivedUserStatus[] | null) => void;
-
-    // Medical records status filter props
-    medicalRecordsStatusFilter?: MedicalRecordsStatus[];
-    onMedicalRecordsStatusFilterChange: (statuses: MedicalRecordsStatus[] | null) => void;
+    apptDateSort?: SortDirection | null;
+    createdDateSort?: SortDirection | null;
+    onSortChange: (field: 'patientName' | 'doctorName' | 'apptStartsAt' | 'createdAt', direction: SortDirection | null) => void;
 }
 
 export function ApptListTable(props: ApptListTableProps) {
@@ -96,15 +84,9 @@ export function ApptListTable(props: ApptListTableProps) {
         onPageSizeChange,
         patientNameSort,
         doctorNameSort,
+        apptDateSort,
+        createdDateSort,
         onSortChange,
-        apptDateRange,
-        onApptDateFilterChange,
-        createdDateRange,
-        onCreatedDateFilterChange,
-        paymentStatusFilter,
-        onPaymentStatusFilterChange,
-        medicalRecordsStatusFilter,
-        onMedicalRecordsStatusFilterChange,
     } = props;
 
     // Check if any action is visible (based on permissions/config)
@@ -133,6 +115,7 @@ export function ApptListTable(props: ApptListTableProps) {
                         <Avatar
                             id={appt.patientId}
                             name={appt.patientName}
+                            className="shrink-0"
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
@@ -167,6 +150,7 @@ export function ApptListTable(props: ApptListTableProps) {
                             <Avatar
                                 id={appt.doctorId}
                                 name={appt.doctorFirstName}
+                                className="shrink-0"
                                 imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
                             <div className="flex flex-col gap-0.5 justify-center">
                                 <span className="text-default font-medium">{doctorFullName}</span>
@@ -184,11 +168,14 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'apptDateTime',
                 headerRenderFn: () => t("apptListTable.appointmentDate", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <DateRangeSelector
-                        heading="Appointment Date"
-                        sortLabel="Sort By"
-                        value={apptDateRange ?? undefined}
-                        onDateRangeSelected={onApptDateFilterChange}
+                    <AscDescSort
+                        value={apptDateSort === 'ASC' ? AscDescSortValue.ASC : apptDateSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('apptStartsAt', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
                     />
                 ),
                 cellRenderFn: (appt) => (
@@ -210,14 +197,6 @@ export function ApptListTable(props: ApptListTableProps) {
             {
                 id: 'derivedPaymentStatus',
                 headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <MultiSelectFilter<ApptPaymentDerivedUserStatus>
-                        heading="Payment Status"
-                        options={apptPaymentStatusFilterOptions}
-                        value={paymentStatusFilter}
-                        onFilterSelected={onPaymentStatusFilterChange}
-                    />
-                ),
                 cellRenderFn: (appt) => <div className="flex"><ApptPaymentDerivedStatusBadge
                     status={appt.derivedPaymentStatus}
                 /></div>,
@@ -226,14 +205,6 @@ export function ApptListTable(props: ApptListTableProps) {
             {
                 id: 'reports',
                 headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <MultiSelectFilter<MedicalRecordsStatus>
-                        heading="Reports Status"
-                        options={medicalRecordsStatusFilterOptions}
-                        value={medicalRecordsStatusFilter}
-                        onFilterSelected={onMedicalRecordsStatusFilterChange}
-                    />
-                ),
                 cellRenderFn: (appt) => <div className="flex"><ReportsStatusBadge
                     medicalRecordsStatus={appt.medicalRecordsStatus}
                 /></div>,
@@ -243,11 +214,14 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'createdAt',
                 headerRenderFn: () => t("apptListTable.createdAt", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <DateRangeSelector
-                        heading="Created Date"
-                        sortLabel="Sort By"
-                        value={createdDateRange ?? undefined}
-                        onDateRangeSelected={onCreatedDateFilterChange}
+                    <AscDescSort
+                        value={createdDateSort === 'ASC' ? AscDescSortValue.ASC : createdDateSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('createdAt', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
                     />
                 ),
                 cellRenderFn: (appt) => (
@@ -275,7 +249,7 @@ export function ApptListTable(props: ApptListTableProps) {
         }
 
         return cols;
-    }, [t, showDoctorColumn, hasAnyAction, showPatientColumn, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports, patientNameSort, doctorNameSort, onSortChange, apptDateRange, onApptDateFilterChange, createdDateRange, onCreatedDateFilterChange, paymentStatusFilter, onPaymentStatusFilterChange, medicalRecordsStatusFilter, onMedicalRecordsStatusFilterChange]);
+    }, [t, showDoctorColumn, hasAnyAction, showPatientColumn, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports, patientNameSort, doctorNameSort, apptDateSort, createdDateSort, onSortChange]);
 
     return (
         <div className={cn(`

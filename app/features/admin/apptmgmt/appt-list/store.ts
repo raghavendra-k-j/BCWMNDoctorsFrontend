@@ -1,30 +1,28 @@
-import type { TimeValue } from "@/core/utils/date-input-format";
 import { toAppError } from "@/core/error/app-error-factory";
+import type { DateRange } from "@/core/types/date-range";
+import type { TimeValue } from "@/core/utils/date-input-format";
 import { logger } from "@/core/utils/logger";
-import { toast } from "sonner";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
-import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
+import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import { ApptStaffListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
 import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
+import type { ApptType } from "@/domain/common/models/appt-type";
+import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
+import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
+import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { adminAppointmentDetailsRoute, adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from '@/features/shared/utils/debounce';
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { DataState } from "@/ui/utils/data-state";
-import type { DateRange } from "@/core/types/date-range";
-import { DateRangeSortValue } from "@/features/shared/components/datatable";
-import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { ApptType } from "@/domain/common/models/appt-type";
-import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
-import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
 import type { NavigateFunction } from "react-router";
-import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { toast } from "sonner";
 
 
 
@@ -64,8 +62,8 @@ export class ApptListStore {
     // State: Sorting
     patientNameSort: SortDirection | null = null;
     doctorNameSort: SortDirection | null = null;
-    apptDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
-    createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
+    apptDateSort: SortDirection | null = null;
+    createdDateSort: SortDirection | null = null;
 
     // State: Filters
     startDateValue: Date | null = null;
@@ -313,14 +311,20 @@ export class ApptListStore {
     clearAllSorts() {
         this.patientNameSort = null;
         this.doctorNameSort = null;
+        this.apptDateSort = null;
+        this.createdDateSort = null;
     }
 
-    changeSort(field: 'patientName' | 'doctorName', direction: SortDirection | null) {
+    changeSort(field: 'patientName' | 'doctorName' | 'apptStartsAt' | 'createdAt', direction: SortDirection | null) {
         this.clearAllSorts();
         if (field === 'patientName') {
             this.patientNameSort = direction;
         } else if (field === 'doctorName') {
             this.doctorNameSort = direction;
+        } else if (field === 'apptStartsAt') {
+            this.apptDateSort = direction;
+        } else if (field === 'createdAt') {
+            this.createdDateSort = direction;
         }
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
@@ -332,13 +336,13 @@ export class ApptListStore {
      */
     changeDateFilter(
         column: 'apptDate' | 'created',
-        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null,
+        result: { dateRange: DateRange | null; sort: SortDirection | null } | null,
         load: boolean = true
     ) {
         if (column === 'apptDate') {
             if (result === null) {
                 this.apptDateRange = null;
-                this.apptDateSort = DateRangeSortValue.NONE;
+                this.apptDateSort = null;
             } else {
                 this.apptDateRange = result.dateRange;
                 this.apptDateSort = result.sort;
@@ -346,7 +350,7 @@ export class ApptListStore {
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
-                this.createdDateSort = DateRangeSortValue.NONE;
+                this.createdDateSort = null;
             } else {
                 this.createdDateRange = result.dateRange;
                 this.createdDateSort = result.sort;
@@ -570,10 +574,10 @@ export class ApptListStore {
         if (this.doctorNameSort) {
             sortCriteria.push({ field: "doctorName", direction: this.doctorNameSort });
         }
-        if (this.apptDateSort !== DateRangeSortValue.NONE) {
+        if (this.apptDateSort) {
             sortCriteria.push({ field: "apptStartsAt", direction: this.apptDateSort as "ASC" | "DESC" });
         }
-        if (this.createdDateSort !== DateRangeSortValue.NONE) {
+        if (this.createdDateSort) {
             sortCriteria.push({ field: "createdAt", direction: this.createdDateSort as "ASC" | "DESC" });
         }
 
