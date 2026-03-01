@@ -1,5 +1,5 @@
 
-import { Clock, Microscope } from "lucide-react";
+import { Clock, Microscope, Pill } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ApptDetails } from "../../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../../components/visit-info-sidebar/sidebar";
@@ -7,6 +7,7 @@ import { usegyaneStore } from "../gynaecological-visit-form/context";
 import { CalendarDays, FileText, HeartPulse, History, MoreHorizontal } from "lucide-react";
 import { formatDate, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
+import type { VisitDetailsResponse } from "../api/model-schema";
 //#region Helper Components
 
 // Displays a loading spinner with a message
@@ -26,7 +27,7 @@ function LoadingState() {
 //#region Sub-Components for Each Section
 
 // Visit Details Section
-function VisitDetailsSection({ data }: { data: any }) {
+function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const header = data.visitHeaderEntity;
     const gynae = data.gynaecologyEntity;
 
@@ -34,39 +35,39 @@ function VisitDetailsSection({ data }: { data: any }) {
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
                 label="Visit Number"
-                value={formatHashedId(header.visitId?.toString() || "")}
+                value={formatHashedId(header?.visitId?.toString() || "")}
             />
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
                     label="Date"
-                    value={header.visitDate ? formatDate(header.visitDate) : "-"}
+                    value={header?.visitDate ? formatDate(new Date(header.visitDate)) : "-"}
                 />
                 <VISDataItem
                     label="Time"
-                    value={formatTimeFromString(header.visitTime)}
+                    value={formatTimeFromString(header?.visitTime)}
                 />
             </div>
 
             <VISDataItem
                 label="Seen By"
-                value={header.doctorName || "-"}
+                value={header?.doctorName || "-"}
             />
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
                     label="Clinical Category"
-                    value={header.visitCategory || "-"}
+                    value={header?.visitCategory || "-"}
                 />
                 <VISDataItem
                     label="Consultation Mode"
-                    value={header.consultationMode || "-"}
+                    value={header?.consultationMode || "-"}
                 />
             </div>
 
             <VISDataItem
                 label="Branch"
-                value={header.branchName || "-"}
+                value={header?.branchName || "-"}
             />
 
             <VISDataItem
@@ -76,14 +77,14 @@ function VisitDetailsSection({ data }: { data: any }) {
 
             <VISDataItem
                 label="Doctor Private Notes"
-                value={header.doctorPrivateNotes || ""}
+                value={header?.doctorPrivateNotes || ""}
             />
         </div>
     );
 }
 
 // Cervical Cancer Screening Section
-function CervicalScreeningSection({ data }: { data: any }) {
+function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
     const gynae = data.gynaecologyEntity;
     const screeningDone = gynae?.cervicalScreeningDone === "Yes";
     const hasScreeningType = !!gynae?.cervicalScreeningType;
@@ -109,7 +110,7 @@ function CervicalScreeningSection({ data }: { data: any }) {
                 <>
                     <VISDataItem
                         label="Last Date"
-                        value={gynae?.cervicalScreeningDate ? formatDate(gynae.cervicalScreeningDate) : "-"}
+                        value={gynae?.cervicalScreeningDate ? formatDate(new Date(gynae.cervicalScreeningDate)) : "-"}
                     />
 
                     <VISDataItem
@@ -123,7 +124,7 @@ function CervicalScreeningSection({ data }: { data: any }) {
 }
 
 // Menstrual Details Section
-function MenstrualDetailsSection({ data }: { data: any }) {
+function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const gynae = data.gynaecologyEntity;
     const menstrualStatus = gynae?.menstrualStatus;
 
@@ -194,7 +195,7 @@ function MenstrualDetailsSection({ data }: { data: any }) {
             {isReproductive && (
                 <VISDataItem
                     label="LMP"
-                    value={gynae?.lmp ? formatDate(gynae.lmp) : "-"}
+                    value={gynae?.lmp ? formatDate(new Date(gynae.lmp)) : "-"}
                 />
             )}
 
@@ -224,7 +225,7 @@ function MenstrualDetailsSection({ data }: { data: any }) {
 }
 
 // Other Details Section
-function OtherDetailsSection({ data }: { data: any }) {
+function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
     const gynae = data.gynaecologyEntity;
 
     return (
@@ -262,7 +263,7 @@ function OtherDetailsSection({ data }: { data: any }) {
 
 
 //InvestigationsSection
-function InvestigationsSection({ data }: { data: any }) {
+function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
     const investigations = data.investigationHistoryEntity || [];
 
     if (investigations.length === 0) {
@@ -295,6 +296,34 @@ function InvestigationsSection({ data }: { data: any }) {
             <VISDataItem
                 label="Scans"
                 value={allScans}
+            />
+        </div>
+    );
+}
+
+//PrescriptionSection
+function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
+    const prescriptions = data.prescriptionDetailsEntities || [];
+
+    if (prescriptions.length === 0) {
+        return (
+            <div className="flex flex-col gap-3 py-4">
+                <VISDataItem label="Medicine Name" value="-" />
+            </div>
+        );
+    }
+
+    // Combine all medicine names from the array
+    const allMeds = prescriptions
+        .map((p: any) => p.medName?.toUpperCase() || "")
+        .filter((val: string) => val && val.trim() !== '')
+        .join(', ') || '-';
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Medicine Name"
+                value={allMeds}
             />
         </div>
     );
@@ -399,6 +428,16 @@ function LastVisitInformation() {
                             borderLeft="border-blue-300"
                         >
                             <InvestigationsSection data={prevData} />
+                        </VISSecondarySection>
+                        <VISSecondarySection
+                            title="Prescriptions"
+                            defaultOpen={true}
+                            icon={Pill}
+                            headerBg="bg-blue-50/50"
+                            headerFg="text-blue-700"
+                            borderLeft="border-blue-300"
+                        >
+                            <PrescriptionSection data={prevData} />
                         </VISSecondarySection>
                     </VISPrimarySection>
                 );
