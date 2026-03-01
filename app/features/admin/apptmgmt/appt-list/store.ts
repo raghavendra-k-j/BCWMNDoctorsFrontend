@@ -188,6 +188,7 @@ export class ApptListStore {
             changeApptEndTime: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
+            filterCount: computed,
             statusCounts: computed,
 
             // Master Data

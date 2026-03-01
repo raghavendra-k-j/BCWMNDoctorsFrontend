@@ -209,7 +209,7 @@ function ApptPageHeader() {
                         >
                             <SlidersHorizontal className="size-4" />
                             <span className="hidden sm:inline">
-                                Advance Filter
+                                Filters
                             </span>
 
                             {store.filterCount > 0 && (
@@ -315,7 +315,7 @@ function ApptFiltersBar() {
 
                         <div className="ml-4 w-full max-w-[300px] hidden sm:block">
                             <SearchInput
-                                placeholder="Search By Appointment Id..."
+                                placeholder="Appointment Id, Doctor Name"
                                 value={store.searchQuery}
                                 onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
