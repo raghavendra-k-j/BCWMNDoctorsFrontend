@@ -8,17 +8,22 @@ import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { ColumnConfig } from "./column-config";
 
 //#region Types & Schema
+export type MasterDataPromptOptionJson = {
+    optionId: string;
+    optionName: string;
+}
+
 export type MasterDataPromptJson = {
     id: string;
     name: string;
-    options: string[];
-    isMultiSelect: boolean;
-    isFreeText: boolean;
+    inputType: string;
+    options: MasterDataPromptOptionJson[];
 }
 
 export const MedicalHistoryTranscriptionItemSchema = z.object({
     id: z.string(),
     option: z.union([z.string(), z.array(z.string())]).nullable().catch(null),
+    textValue: z.coerce.string().nullable().optional(),
     since: z.coerce.string().nullable().optional(),
     isRisk: z.boolean().nullable().optional(),
     notes: z.coerce.string().nullable().optional(),
@@ -41,9 +46,8 @@ function buildMasterDataPrompt(editableData: MedicalHistoryEditable[]): string {
     const json: MasterDataPromptJson[] = editableData.map((item) => ({
         id: item.medicalHistoryMasterId,
         name: item.name,
-        options: item.masterOptions.map(o => o.name),
-        isMultiSelect: item.inputType === MedicalHistoryInputType.MULTI_SELECT,
-        isFreeText: item.inputType === MedicalHistoryInputType.FREE_TEXT
+        inputType: item.inputType,
+        options: item.masterOptions.map(o => ({ optionId: o.medHistoryMasterOptionId, optionName: o.name })),
     }));
     return JSON.stringify(json);
 }
@@ -69,7 +73,8 @@ ${masterDataString}
     "items": [
         {
             "id": "item_id_from_master_data",
-            "option": ["selected_option"] or ["option1", "option2"] or null,
+            "option": ["optionId_from_master_data"] or ["optionId1", "optionId2"] or null,
+            "textValue": "free text value (only for inputType=FREE_TEXT items, null otherwise)",
             "since": "year or duration (null if not mentioned)",
             "isRisk": true/false (null if not mentioned)",
             "notes": "additional details (null if not mentioned)",
@@ -85,10 +90,11 @@ ${labelMappings || "- All fields use default labels"}
 1. Set clearExistingData to true only if doctor explicitly asks to clear/remove/replace ALL existing data
 2. Only include items explicitly mentioned
 3. ID must match exactly from Master Data
-4. Option must be from the item's options list (except for free text items where option can be any string value)
-5. Use array for multi-select: ["option1", "option2"]
-6. Use array with one element for single-select: ["option1"]
-7. Leave fields as null if not mentioned in dictation
+4. For SINGLE_SELECT and MULTI_SELECT items: use the "option" field with optionId values (NOT optionName). Each option in Master Data has an optionId and optionName — return only the optionId values.
+5. For FREE_TEXT items (inputType="FREE_TEXT"): use the "textValue" field with the actual spoken text. Do NOT put free text in the "option" field — set "option" to null for FREE_TEXT items.
+6. Use array for multi-select: ["optionId1", "optionId2"]
+7. Use array with one element for single-select: ["optionId"]
+8. Leave fields as null if not mentioned in dictation
 
 # Examples of Clear Data Phrases
 - "Clear all existing data and add..."
@@ -136,19 +142,37 @@ export function handleTranscriptionResult(
                     logger.warn(`Medical History Transcription: Could not find editable item for ID: ${item.id}`);
                     continue;
                 }
-                // Apply selected options
-                const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
+                // Apply value based on input type
                 let hasValue = false;
                 if (editableItem.inputType === MedicalHistoryInputType.FREE_TEXT) {
-                    const freeTextValue = options.join("");
+                    // FREE_TEXT: use the dedicated textValue field
+                    const freeTextValue = item.textValue ?? '';
                     editableItem.setValue(freeTextValue);
                     hasValue = freeTextValue.length > 0;
                 } else {
-                    // masterOptions is MedHistoryMasterOptionItem[]; match by option name
-                    const validOptionNames = editableItem.masterOptions.map(o => o.name);
-                    const validOptions = options.filter((opt: string) => validOptionNames.includes(opt));
-                    if (validOptions.length > 0) {
-                        editableItem.setValue(validOptions);
+                    // SINGLE_SELECT / MULTI_SELECT: use the option field with IDs
+                    const options = Array.isArray(item.option) ? item.option : (item.option ? [item.option] : []);
+                    // Resolve each option value to a valid optionId.
+                    // The model should return optionIds, but may sometimes return optionNames.
+                    // We handle both by checking ID first, then falling back to name lookup.
+                    const resolvedIds: string[] = [];
+                    for (const opt of options) {
+                        // Check if it's already a valid option ID
+                        const byId = editableItem.masterOptions.find(o => o.medHistoryMasterOptionId === opt);
+                        if (byId) {
+                            resolvedIds.push(byId.medHistoryMasterOptionId);
+                            continue;
+                        }
+                        // Fallback: match by option name (case-insensitive)
+                        const byName = editableItem.masterOptions.find(o => o.name.toLowerCase() === opt.toLowerCase());
+                        if (byName) {
+                            resolvedIds.push(byName.medHistoryMasterOptionId);
+                        } else {
+                            logger.warn(`Medical History Transcription: Option "${opt}" not found for item "${editableItem.name}" (ID: ${editableItem.medicalHistoryMasterId})`);
+                        }
+                    }
+                    if (resolvedIds.length > 0) {
+                        editableItem.setValue(resolvedIds);
                         hasValue = true;
                     } else {
                         editableItem.setValue(editableItem.inputType === MedicalHistoryInputType.MULTI_SELECT ? [] : "");
