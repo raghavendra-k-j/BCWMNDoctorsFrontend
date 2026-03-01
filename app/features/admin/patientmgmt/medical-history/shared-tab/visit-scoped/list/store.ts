@@ -108,6 +108,7 @@ export class VisitScopedListStore {
     }
 
     openViewDialog(visit: VisitCategoryMedHistorySummary) {
+        logger.debug("Opening view dialog for visit", visit);
         runInAction(() => {
             this.selectedVisit = visit;
             this.isViewDialogOpen = true;
