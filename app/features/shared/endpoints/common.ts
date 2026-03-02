@@ -15,10 +15,6 @@ export const patientTokenLoginEndpoint = "dev/api/auth/patient/token-login";
 
 export const applicationconfigload = `/dev/api/api/config/load`;
 export const applicationconfigsave = `/dev/api/api/config/save`;
-export const networkSpeedTestUploadEndpoint =
-  "/dev/api/network-speed/upload-test";
-export const networkSpeedTestDownloadEndpoint =
-  "/dev/api/network-speed/download-test";
 export const getOnboardingContextDataEndpoint = (token: string) =>
   `/dev/api/onboarding/context/${token}`;
 
