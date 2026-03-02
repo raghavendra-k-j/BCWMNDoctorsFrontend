@@ -21,7 +21,15 @@ class StringYearToDateAdapter {
         return d
     }
 
-    get errorMessage() { return this.source.errorMessage }
+    get errorMessage() {
+        if (this.source.errorMessage) return this.source.errorMessage
+        const year = parseInt(this.source.value)
+        if (!isNaN(year) && year > new Date().getFullYear()) {
+            return "Year cannot be in the future"
+        }
+        return undefined
+    }
+
     get isDisabled() { return this.source.isDisabled }
 
     set(date: Date | null) {

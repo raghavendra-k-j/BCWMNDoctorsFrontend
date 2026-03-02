@@ -127,6 +127,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             placeholder={t("field_lmp_date_placeholder")}
                             field={store.lmpDate}
                             disabled={disabled}
+
                         />
 
                         <DateFormField
