@@ -363,7 +363,7 @@ export function ApptAdvancedFilterDrawer() {
                     {/* ─── Created Date Section ─── */}
                     <FilterSection
                         label="Created Date"
-                        count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
+                        //count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
                     >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {/* From Date */}
