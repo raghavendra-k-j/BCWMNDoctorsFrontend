@@ -56,7 +56,7 @@ export function ObstetricHistoryView({ patientId, readonly = false }: { patientI
         <AdminScrollableContainer>
           <Observer>
             {() => (
-              <div className={cn("space-y-5 p-5")}>
+              <div className={cn("space-y-4 p-3 sm:p-5")}>
                 <ObstetricSummarySection readonly={readonly} />
                 <ObstetricHistorySection readonly={readonly} />
               </div>

@@ -226,7 +226,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                 );
               }
               return (
-                <div className="flex gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                   <TextFormField
                     label={t("fields.gravida.label")}
                     field={summaryStore.gravida}
