@@ -1,7 +1,4 @@
 export const validateDateFilterRange = (startDate: Date | null, endDate: Date | null) => {
-    if (endDate && !startDate) {
-        return "Start date cannot be empty";
-    }
     if (startDate && endDate && startDate > endDate) {
         return "Start date cannot be greater than end date";
     }

@@ -14,41 +14,41 @@ export type ApptStatusUIConfig = {
 
 //#region Status Configurations
 const APPT_STATUS_PENDING_PAYMENT_UI: ApptStatusUIConfig = {
-    bgClassName: "bg-warning-100/50",
-    fgClassName: "text-warning-700",
-    borderClassName: "border-warning-200",
-    hoverBgClassName: "hover:bg-warning-100/50",
-    hoverFgClassName: "hover:text-warning-700",
+    bgClassName: "bg-amber-50",
+    fgClassName: "text-amber-700",
+    borderClassName: "border-amber-200",
+    hoverBgClassName: "hover:bg-amber-50",
+    hoverFgClassName: "hover:text-amber-700",
     label: "Pending Payment",
     value: ApptDerivedUserStatus.PAYMENT_PENDING,
 };
 
 const APPT_STATUS_CONFIRMED_UI: ApptStatusUIConfig = {
-    bgClassName: "bg-primary-100/50",
-    fgClassName: "text-primary-700",
-    borderClassName: "border-primary-200",
-    hoverBgClassName: "hover:bg-primary-100/50",
-    hoverFgClassName: "hover:text-primary-700",
+    bgClassName: "bg-blue-50",
+    fgClassName: "text-blue-700",
+    borderClassName: "border-blue-200",
+    hoverBgClassName: "hover:bg-blue-50",
+    hoverFgClassName: "hover:text-blue-700",
     label: "Confirmed",
     value: ApptDerivedUserStatus.CONFIRMED,
 };
 
 const APPT_STATUS_COMPLETED_UI: ApptStatusUIConfig = {
-    bgClassName: "bg-success-100/50",
-    fgClassName: "text-success-700",
-    borderClassName: "border-success-200",
-    hoverBgClassName: "hover:bg-success-100/50",
-    hoverFgClassName: "hover:text-success-700",
+    bgClassName: "bg-emerald-50",
+    fgClassName: "text-emerald-700",
+    borderClassName: "border-emerald-200",
+    hoverBgClassName: "hover:bg-emerald-50",
+    hoverFgClassName: "hover:text-emerald-700",
     label: "Completed",
     value: ApptDerivedUserStatus.COMPLETED,
 };
 
 const APPT_STATUS_CANCELLED_UI: ApptStatusUIConfig = {
-    bgClassName: "bg-destructive-100/50",
-    fgClassName: "text-destructive-700",
-    borderClassName: "border-destructive-200",
-    hoverBgClassName: "hover:bg-destructive-100/50",
-    hoverFgClassName: "hover:text-destructive-700",
+    bgClassName: "bg-red-50",
+    fgClassName: "text-red-700",
+    borderClassName: "border-red-200",
+    hoverBgClassName: "hover:bg-red-50",
+    hoverFgClassName: "hover:text-red-700",
     label: "Cancelled",
     value: ApptDerivedUserStatus.CANCELLED,
 };
@@ -73,51 +73,51 @@ export type ApptPaymentStatusUIConfig = {
 };
 
 export const APPT_PAYMENT_STATUS_NO_CHARGE_UI: ApptPaymentStatusUIConfig = {
-    badgeBgClassName: "bg-neutral-100/50",
-    badgeFgClassName: "text-neutral-700",
-    borderClassName: "border-neutral-200",
-    hoverBgClassName: "hover:bg-neutral-100/50",
-    hoverFgClassName: "hover:text-neutral-700",
+    badgeBgClassName: "bg-slate-100",
+    badgeFgClassName: "text-slate-700",
+    borderClassName: "border-slate-200",
+    hoverBgClassName: "hover:bg-slate-100",
+    hoverFgClassName: "hover:text-slate-700",
     label: "No Charge",
     value: ApptPaymentDerivedUserStatus.NO_CHARGE,
 };
 
 export const APPT_PAYMENT_STATUS_PENDING_UI: ApptPaymentStatusUIConfig = {
-    badgeBgClassName: "bg-warning-100/50",
-    badgeFgClassName: "text-warning-700",
-    borderClassName: "border-warning-200",
-    hoverBgClassName: "hover:bg-warning-100/50",
-    hoverFgClassName: "hover:text-warning-700",
+    badgeBgClassName: "bg-amber-50",
+    badgeFgClassName: "text-amber-700",
+    borderClassName: "border-amber-200",
+    hoverBgClassName: "hover:bg-amber-50",
+    hoverFgClassName: "hover:text-amber-700",
     label: "Pending Payment",
     value: ApptPaymentDerivedUserStatus.PENDING,
 };
 
 export const APPT_PAYMENT_STATUS_PAID_UI: ApptPaymentStatusUIConfig = {
-    badgeBgClassName: "bg-success-100/50",
-    badgeFgClassName: "text-success-700",
-    borderClassName: "border-success-200",
-    hoverBgClassName: "hover:bg-success-100/50",
-    hoverFgClassName: "hover:text-success-700",
+    badgeBgClassName: "bg-emerald-50",
+    badgeFgClassName: "text-emerald-700",
+    borderClassName: "border-emerald-200",
+    hoverBgClassName: "hover:bg-emerald-50",
+    hoverFgClassName: "hover:text-emerald-700",
     label: "Paid",
     value: ApptPaymentDerivedUserStatus.PAID,
 };
 
 export const APPT_PAYMENT_STATUS_CANCELLED_UI: ApptPaymentStatusUIConfig = {
-    badgeBgClassName: "bg-destructive-100/50",
-    badgeFgClassName: "text-destructive-700",
-    borderClassName: "border-destructive-200",
-    hoverBgClassName: "hover:bg-destructive-100/50",
-    hoverFgClassName: "hover:text-destructive-700",
+    badgeBgClassName: "bg-red-50",
+    badgeFgClassName: "text-red-700",
+    borderClassName: "border-red-200",
+    hoverBgClassName: "hover:bg-red-50",
+    hoverFgClassName: "hover:text-red-700",
     label: "Cancelled",
     value: ApptPaymentDerivedUserStatus.CANCELLED,
 };
 
 export const APPT_PAYMENT_STATUS_REFUNDED_UI: ApptPaymentStatusUIConfig = {
-    badgeBgClassName: "bg-info-100/50",
-    badgeFgClassName: "text-info-700",
-    borderClassName: "border-info-200",
-    hoverBgClassName: "hover:bg-info-100/50",
-    hoverFgClassName: "hover:text-info-700",
+    badgeBgClassName: "bg-purple-50",
+    badgeFgClassName: "text-purple-700",
+    borderClassName: "border-purple-200",
+    hoverBgClassName: "hover:bg-purple-50",
+    hoverFgClassName: "hover:text-purple-700",
     label: "Refunded",
     value: ApptPaymentDerivedUserStatus.REFUNDED,
 };
@@ -134,6 +134,7 @@ export const apptPaymentStatusUIConfigs: Record<ApptPaymentDerivedUserStatus, Ap
 export type ReportUploadStatusUiConfig = {
     badgeBgClassName: string;
     badgeFgClassName: string;
+    borderClassName: string;
     label: string;
     value: MedicalRecordsStatus;
 };
@@ -142,6 +143,7 @@ export type ReportUploadStatusUiConfig = {
 export const REPORT_STATUS_NO_UI: ReportUploadStatusUiConfig = {
     badgeBgClassName: "bg-gray-50",
     badgeFgClassName: "text-gray-700",
+    borderClassName: "border-gray-200",
     label: "No",
     value: MedicalRecordsStatus.NO,
 };
@@ -149,6 +151,7 @@ export const REPORT_STATUS_NO_UI: ReportUploadStatusUiConfig = {
 export const REPORT_STATUS_UPLOADED_UI: ReportUploadStatusUiConfig = {
     badgeBgClassName: "bg-emerald-50",
     badgeFgClassName: "text-emerald-700",
+    borderClassName: "border-emerald-200",
     label: "Uploaded",
     value: MedicalRecordsStatus.UPLOADED,
 };
@@ -156,6 +159,7 @@ export const REPORT_STATUS_UPLOADED_UI: ReportUploadStatusUiConfig = {
 export const REPORT_STATUS_PENDING_UI: ReportUploadStatusUiConfig = {
     badgeBgClassName: "bg-amber-50",
     badgeFgClassName: "text-amber-700",
+    borderClassName: "border-amber-200",
     label: "Pending",
     value: MedicalRecordsStatus.PENDING,
 };

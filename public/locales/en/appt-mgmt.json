@@ -298,6 +298,8 @@
     "appointmentDate": "Appointment Date",
     "startTime": "Start Time",
     "endTime": "End Time",
+    "apptTypeName": "Appointment Type",
+    "clinicalCategoryName": "Clinical Category",
     "reports": "Medical Reports?",
     "status": "Status",
     "paymentStatus": "Payment Status",

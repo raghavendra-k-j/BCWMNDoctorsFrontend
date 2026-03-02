@@ -89,6 +89,7 @@ export class ApptListStore {
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
+    labelCache: Record<string, string> = {};
 
     // Error States
     apptDateError: string | null = null;
@@ -187,6 +188,7 @@ export class ApptListStore {
             changeApptEndTime: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
+            filterCount: computed,
             statusCounts: computed,
 
             // Master Data
@@ -212,6 +214,9 @@ export class ApptListStore {
             changeActiveTabStatus: action,
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
+            syncDateFilterTabs: action,
+            labelCache: observable.shallow,
+            updateLabels: action,
         });
 
 
@@ -259,8 +264,8 @@ export class ApptListStore {
         if (this.clinicalCategoryFilters.length > 0) count++;
         if (this.apptTypeFilters.length > 0) count++;
 
-        if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
-        if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
+        if (this.startDateValue || this.endDateValue || this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
+        if (this.createdStartDateValue || this.createdEndDateValue || this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
         if (this.patientIdFilters.length > 0) count++;
         if (this.doctorIdFilters.length > 0) count++;
         return count;
@@ -304,6 +309,23 @@ export class ApptListStore {
 
     changeActiveTabStatus(status: ApptStaffListTabStatus) {
         this.activeTabStatus = status;
+
+        // Sync with status filters
+        if (status === ApptStaffListTabStatus.ALL) {
+            this.apptUserStatusFilters = [];
+        } else {
+            const tabToUserStatusMap: Partial<Record<ApptStaffListTabStatus, ApptDerivedUserStatus>> = {
+                [ApptStaffListTabStatus.PENDING_PAYMENT]: ApptDerivedUserStatus.PAYMENT_PENDING,
+                [ApptStaffListTabStatus.CONFIRMED]: ApptDerivedUserStatus.CONFIRMED,
+                [ApptStaffListTabStatus.COMPLETED]: ApptDerivedUserStatus.COMPLETED,
+                [ApptStaffListTabStatus.CANCELLED]: ApptDerivedUserStatus.CANCELLED,
+            };
+            const userStatus = tabToUserStatusMap[status];
+            if (userStatus) {
+                this.apptUserStatusFilters = [userStatus];
+            }
+        }
+
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
@@ -345,8 +367,9 @@ export class ApptListStore {
                 this.apptDateSort = null;
             } else {
                 this.apptDateRange = result.dateRange;
-                this.apptDateSort = result.sort;
+                this.apptDateSort = result.sort as SortDirection | null;
             }
+            this.syncDateFilterTabs();
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
@@ -368,6 +391,20 @@ export class ApptListStore {
      */
     changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[], load: boolean = true) {
         this.apptUserStatusFilters = statuses;
+
+        // Sync with active tab status
+        if (statuses.length === 1) {
+            const userStatusToTabMap: Record<ApptDerivedUserStatus, ApptStaffListTabStatus> = {
+                [ApptDerivedUserStatus.PAYMENT_PENDING]: ApptStaffListTabStatus.PENDING_PAYMENT,
+                [ApptDerivedUserStatus.CONFIRMED]: ApptStaffListTabStatus.CONFIRMED,
+                [ApptDerivedUserStatus.COMPLETED]: ApptStaffListTabStatus.COMPLETED,
+                [ApptDerivedUserStatus.CANCELLED]: ApptStaffListTabStatus.CANCELLED,
+            };
+            this.activeTabStatus = userStatusToTabMap[statuses[0]] ?? ApptStaffListTabStatus.ALL;
+        } else {
+            this.activeTabStatus = ApptStaffListTabStatus.ALL;
+        }
+
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -529,6 +566,56 @@ export class ApptListStore {
         this.loadAppts();
     }
 
+    syncDateFilterTabs() {
+        if (!this.startDateValue && !this.endDateValue) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        const now = new Date();
+        const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+        const startTime = this.startDateValue ? new Date(this.startDateValue.getFullYear(), this.startDateValue.getMonth(), this.startDateValue.getDate()).getTime() : null;
+        const endTime = this.endDateValue ? new Date(this.endDateValue.getFullYear(), this.endDateValue.getMonth(), this.endDateValue.getDate()).getTime() : null;
+
+        // Strict Today: both must be today
+        if (startTime === todayTime && endTime === todayTime) {
+            this.selectedDateFilter = DateFilterType.TODAY;
+            return;
+        }
+
+        // If start is in past and end is in future, don't select any tabs
+        if (startTime !== null && endTime !== null && startTime < todayTime && endTime > todayTime) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        // Prioritize end date for tab selection (PAST/UPCOMING)
+        if (endTime !== null) {
+            if (endTime === todayTime) {
+                // Already checked if both are today, so if only end is today, clear tab
+                this.selectedDateFilter = null;
+            } else if (endTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        } else if (startTime !== null) {
+            // If only start date is present
+            if (startTime === todayTime) {
+                this.selectedDateFilter = null;
+            } else if (startTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        }
+    }
+
+    updateLabels(newLabels: Record<string, string>) {
+        this.labelCache = { ...this.labelCache, ...newLabels };
+    }
+
     clearAllFilters(load: boolean = true) {
 
         this.searchQuery = "";
@@ -539,6 +626,7 @@ export class ApptListStore {
         this.apptDateRange = null;
         this.createdDateRange = null;
         this.apptUserStatusFilters = [];
+        this.activeTabStatus = ApptStaffListTabStatus.ALL;
         this.apptDerivedPaymentStatuses = [];
         this.medicalRecordsStatuses = [];
         this.clinicalCategoryFilters = [];

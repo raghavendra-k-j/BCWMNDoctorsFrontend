@@ -22,6 +22,8 @@ export interface PersonSelectorProps<T> {
         onPageChange: (page: number) => void;
         onPageSizeChange: (size: number) => void;
     };
+    labelCache?: Record<string, string>;
+    onLabelsLoaded?: (labels: Record<string, string>) => void;
 }
 
 export function PersonSelector<T>({
@@ -34,18 +36,20 @@ export function PersonSelector<T>({
     getLabel,
     displayMode = 'list',
     pagination,
+    labelCache: externalLabelCache,
+    onLabelsLoaded,
 }: PersonSelectorProps<T>) {
+    const localLabelCacheRef = React.useRef<Record<string, string>>({});
+    const effectiveLabelCache = { ...localLabelCacheRef.current, ...externalLabelCache };
     const selectedKeysSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-    const [labelCache, setLabelCache] = React.useState<Record<string, string>>({});
 
     const handleDataLoaded = (items: T[]) => {
-        setLabelCache(prev => {
-            const newCache = { ...prev };
-            items.forEach(item => {
-                newCache[getKey(item)] = getLabel(item);
-            });
-            return newCache;
+        const newLabels: Record<string, string> = {};
+        items.forEach(item => {
+            newLabels[getKey(item)] = getLabel(item);
         });
+        localLabelCacheRef.current = { ...localLabelCacheRef.current, ...newLabels };
+        onLabelsLoaded?.(newLabels);
     };
 
     return (
@@ -91,7 +95,7 @@ export function PersonSelector<T>({
                                     className="bg-primary/10 text-primary pl-2 pr-1 py-0.5 rounded-md text-[11px] font-medium flex items-center gap-1 border border-primary/20 hover:bg-primary/20 transition-colors"
                                 >
                                     <span className="max-w-[150px] truncate">
-                                        {labelCache[id] || "Selected"}
+                                        {effectiveLabelCache[id] || "Selected"}
                                     </span>
                                     <button
                                         type="button"
