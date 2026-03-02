@@ -56,7 +56,7 @@ const LATENCY_TEST_CONFIG = {
  */
 const REQUEST_CONFIG = {
     /** Timeout for individual requests (in milliseconds) */
-    timeoutMs: 15000,
+    timeoutMs: 60000,
 } as const;
 
 //#endregion
