@@ -13,6 +13,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
 import { useUploadFileStore } from "./context";
 import { patientNamespace } from "@/i18n/namespaces";
+import { isReportsAccessibleInThisState } from "@/domain/appt/utils/appt-common-utils";
 
 /* ========================================================================
    #region Main Component
@@ -96,20 +97,22 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
    #region Shared Components (Header, Loading, Empty)
 ======================================================================== */
 
-function ReportSectionHeader({ onAdd }: { onAdd: () => void }) {
+const ReportSectionHeader = observer(({ onAdd }: { onAdd: () => void }) => {
     const store = useUploadFileStore();
     return (
         <div className="flex justify-between items-center p-2 mb-2 sm:mb-0 border-b border-default sm:border-none">
             <h3 className="text-base font-bold flex items-center gap-1">
                 {store.t("uploaded_reports_header", { ns: patientNamespace })}
             </h3>
-            <Button onClick={onAdd} size="sm" className="sm:size-default">
-                <Plus className="h-4 w-4 mr-1 sm:mr-2" />
-                {store.t("add_report_button", { ns: patientNamespace })}
-            </Button>
+            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
+                <Button onClick={onAdd} size="sm" className="sm:size-default">
+                    <Plus className="h-4 w-4 mr-1 sm:mr-2" />
+                    {store.t("add_report_button", { ns: patientNamespace })}
+                </Button>
+            )}
         </div>
     );
-}
+});
 
 function ReportLoadingState() {
     return (
@@ -119,7 +122,7 @@ function ReportLoadingState() {
     );
 }
 
-function ReportEmptyState({ onAdd }: { onAdd: () => void }) {
+const ReportEmptyState = observer(({ onAdd }: { onAdd: () => void }) => {
     const store = useUploadFileStore();
     return (
         <div className="flex flex-col items-center py-12 px-4">
@@ -132,12 +135,14 @@ function ReportEmptyState({ onAdd }: { onAdd: () => void }) {
             <p className="text-sm text-secondary text-center mb-6">
                 {store.t("upload_reports_description", { ns: patientNamespace })}
             </p>
-            <Button onClick={onAdd} className="flex items-center gap-2">
-                <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
-            </Button>
+            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
+                <Button onClick={onAdd} className="flex items-center gap-2">
+                    <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
+                </Button>
+            )}
         </div>
     );
-}
+});
 
 /* ========================================================================
    #endregion
@@ -215,7 +220,7 @@ function ReportMobileList({ onDelete }: { onDelete: (id: number) => void }) {
     );
 }
 
-function ReportMobileCard({
+const ReportMobileCard = observer(({
     row,
     index,
     onEdit,
@@ -227,7 +232,7 @@ function ReportMobileCard({
     onEdit: () => void;
     onDelete: () => void;
     onOpenFile: () => void;
-}) {
+}) => {
     const store = useUploadFileStore();
     const fileName =
         row.reportOriginalName || row.fileName || (row.files?.length > 0 ? row.files[0].name : null);
@@ -277,27 +282,29 @@ function ReportMobileCard({
             </div>
 
             {/* Footer Actions */}
-            <div className="mt-4 flex gap-2">
-                <Button
-                    variant="secondary"
-                    className="flex-1"
-                    onClick={onEdit}
-                >
-                    <Edit className="h-4 w-4 mr-2" />
-                    {store.t("edit_label", { ns: patientNamespace })}
-                </Button>
-                <Button
-                    variant="destructive-soft"
-                    className="flex-1"
-                    onClick={onDelete}
-                >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    {store.t("delete_label", { ns: patientNamespace })}
-                </Button>
-            </div>
+            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
+                <div className="mt-4 flex gap-2">
+                    <Button
+                        variant="secondary"
+                        className="flex-1"
+                        onClick={onEdit}
+                    >
+                        <Edit className="h-4 w-4 mr-2" />
+                        {store.t("edit_label", { ns: patientNamespace })}
+                    </Button>
+                    <Button
+                        variant="destructive-soft"
+                        className="flex-1"
+                        onClick={onDelete}
+                    >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        {store.t("delete_label", { ns: patientNamespace })}
+                    </Button>
+                </div>
+            )}
         </div>
     );
-}
+});
 
 /* ========================================================================
    #endregion
@@ -365,12 +372,14 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                 id: "actions",
                 headerRenderFn: () => store.t("actions_label", { ns: patientNamespace }),
                 cellRenderFn: (r) => (
-                    <ActionCell
-                        actions={[
-                            { label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) },
-                            { label: store.t("delete_label", { ns: patientNamespace }), icon: Trash2, variant: "destructive", onClick: () => onDelete(r.id) },
-                        ]}
-                    />
+                    store.appointment && isReportsAccessibleInThisState(store.appointment.status) ? (
+                        <ActionCell
+                            actions={[
+                                { label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) },
+                                { label: store.t("delete_label", { ns: patientNamespace }), icon: Trash2, variant: "destructive", onClick: () => onDelete(r.id) },
+                            ]}
+                        />
+                    ) : null
                 ),
                 width: { kind: "flex", weight: 0, min: 120 },
             },
