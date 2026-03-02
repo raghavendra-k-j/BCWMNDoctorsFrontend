@@ -278,11 +278,34 @@ export class GynacAddStore {
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
 
   //region Payload Proxies (for sub-stores or logic)
+  /**
+   * Combines standard prescriptions and current medications into a single
+   * payload for the visit submission.
+   */
   get prescriptionReqListPayload(): PrescriptionReq[] {
-    // 1. Get standard prescriptions
-    const standardPrescriptions = this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null);
+    // 1. Get standard prescriptions - explicitly marked as NOT current medication
+    const standardPrescriptions: PrescriptionReq[] = this.prescriptionStore.prescriptionsList
+      .filter(p => !p.isCurrentMedication)
+      .map(p => ({
+        id: p.id ?? null,
+        patientId: this.currentPatientId,
+        doctorId: this.sessionStore.adminUser?.userId ? parseInt(this.sessionStore.adminUser.userId) : null,
+        visitId: this.currentVisitId || null,
+        visitType: "Gynae",
+        noteId: null,
+        isCurrentMedication: false,
+        visitDate: this.visitDate.value ? this.visitDate.value.toISOString() : new Date().toISOString(),
+        medName: p.medicineName.value,
+        dose: p.dose.value,
+        frequency: p.frequency.value,
+        duration: p.duration.value,
+        instructions: p.instructions.value,
+        url: "",
+        medIntakeTiming: p.medIntakeTiming.value,
+      }));
 
     // 2. Get current medications from medical history store
+    // This call retrieves only medications explicitly marked as current (isCurrentMedication: true)
     const currentMedicationsRaw = this.medicalHistoryStore.prescriptionStore.getData({
       doctorId: this.sessionStore.adminUser?.userId || "",
       patientId: this.currentPatientId,
@@ -298,7 +321,7 @@ export class GynacAddStore {
       doctorId: med.doctorId ? parseInt(med.doctorId) : null,
       visitId: med.visitId ? parseInt(med.visitId) : null,
       visitType: med.visitType,
-      isCurrentMedication: true,
+      isCurrentMedication: true, // Mandatory flag for API to identify these as current medications
       medName: med.medName,
       dose: med.dose,
       frequency: med.frequency,

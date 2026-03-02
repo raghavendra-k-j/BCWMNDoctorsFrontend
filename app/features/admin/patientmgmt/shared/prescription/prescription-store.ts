@@ -316,9 +316,16 @@ export class PrescriptionStore {
         }
     }
 
+    /**
+     * Converts the internal prescriptionsList into an array of PrescriptionData
+     * suitable for API consumption, filtering out empty entries.
+     */
     getPrescriptionsForAPI(patientId?: string, visitId?: number | null): PrescriptionData[] {
         return this.prescriptionsList
-            .filter(p => p.medicineName.value.trim() !== "")
+            .filter(p =>
+                p.medicineName.value.trim() !== "" &&
+                String(p.isCurrentMedication).toLowerCase() !== 'true'
+            )
             .map(p => ({
                 id: p.id ?? null,
                 presscriptionId: p.id ?? null,
@@ -331,7 +338,7 @@ export class PrescriptionStore {
                 frequency: p.frequency.value.trim(),
                 duration: p.duration.value.trim(),
                 instructions: p.instructions.value.trim(),
-                isCurrentMedication: p.isCurrentMedication
+                isCurrentMedication: false
             }));
     }
 

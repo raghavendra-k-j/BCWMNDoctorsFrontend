@@ -405,6 +405,7 @@ export class GynacFormStore {
             visitHeaderReq: this.getVisitHeaderPayload(),
             gynaecologyReq: this.getGynaecologyPayload(),
             examinationReq: this.getExaminationPayload(),
+            // prescriptionReqList combines standard and current medication entries
             prescriptionReqList: this.parentStore.prescriptionReqListPayload,
             investigationReqList: this.parentStore.investigationReqListPayload,
             diagnosisReqList: this.parentStore.diagnosisReqListPayload,

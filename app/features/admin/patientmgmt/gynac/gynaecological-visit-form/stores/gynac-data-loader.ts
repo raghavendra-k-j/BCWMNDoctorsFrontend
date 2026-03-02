@@ -358,18 +358,21 @@ export class GynacDataLoader {
 
                 // Prescription
                 if (data.prescriptionDetailsEntities) {
-                    const meds = data.prescriptionDetailsEntities.map((p: any) => {
-                        const pId = p.presscriptionId ?? 0;
-                        return {
-                            id: pId,
-                            medName: p.medName || "",
-                            dose: p.dose || "",
-                            frequency: p.frequency || "",
-                            duration: p.duration || "",
-                            instructions: p.instructions || "",
-                            medIntakeTiming: p.medIntakeTiming || ""
-                        };
-                    });
+                    const meds = data.prescriptionDetailsEntities
+                        .filter((p: any) => !p.isCurrentMedication)
+                        .map((p: any) => {
+                            const pId = p.presscriptionId ?? 0;
+                            return {
+                                id: pId,
+                                medName: p.medName || "",
+                                dose: p.dose || "",
+                                frequency: p.frequency || "",
+                                duration: p.duration || "",
+                                instructions: p.instructions || "",
+                                medIntakeTiming: p.medIntakeTiming || "",
+                                isCurrentMedication: false
+                            };
+                        });
                     this.store.prescriptionStore.loadPrescriptions(meds);
                 }
 

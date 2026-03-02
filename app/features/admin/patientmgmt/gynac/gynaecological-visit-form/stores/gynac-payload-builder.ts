@@ -79,23 +79,30 @@ export class GynacPayloadBuilder {
         };
     }
 
+    /**
+     * Maps the list of prescriptions from the store into the PrescriptionReq format
+     * required by the Gynae visit API.
+     */
     get prescriptionReqListPayload(): PrescriptionReq[] {
-        return this.store.prescriptionStore.prescriptionsList.map(p => ({
-            id: p.id || null,
-            patientId: this.store.currentPatientId,
-            doctorId: null,
-            visitId: this.store.currentVisitId || null,
-            visitType: "Gynae",
-            noteId: null,
-            visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString() : new Date().toISOString(),
-            medName: p.medicineName.value,
-            dose: p.dose.value,
-            frequency: p.frequency.value,
-            duration: p.duration.value,
-            instructions: p.instructions.value,
-            url: "",
-            medIntakeTiming: p.medIntakeTiming.value,
-        }));
+        return this.store.prescriptionStore.prescriptionsList
+            .filter(p => !p.isCurrentMedication)
+            .map(p => ({
+                id: p.id || null,
+                patientId: this.store.currentPatientId,
+                doctorId: null,
+                visitId: this.store.currentVisitId || null,
+                visitType: "Gynae",
+                noteId: null,
+                visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString() : new Date().toISOString(),
+                medName: p.medicineName.value,
+                dose: p.dose.value,
+                frequency: p.frequency.value,
+                duration: p.duration.value,
+                instructions: p.instructions.value,
+                url: "",
+                medIntakeTiming: p.medIntakeTiming.value,
+                isCurrentMedication: false,
+            }));
     }
 
     get investigationReqListPayload(): InvestigationReq[] {
