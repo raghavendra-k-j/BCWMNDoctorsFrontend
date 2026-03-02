@@ -515,7 +515,7 @@ export function ApptAdvancedFilterDrawer() {
                                     }
                                 }}
                                 getKey={(p) => p.patientId}
-                                getLabel={(p) => p.name}
+                                getLabel={(p) => `${p.name} (${p.patientId})`}
                                 pagination={{
                                     currentPage: store.patientPageNumber,
                                     pageSize: store.patientPageSize,
@@ -554,7 +554,7 @@ export function ApptAdvancedFilterDrawer() {
                                     }
                                 }}
                                 getKey={(d) => d.staffId}
-                                getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
                                 pagination={{
                                     currentPage: store.doctorPageNumber,
                                     pageSize: store.doctorPageSize,

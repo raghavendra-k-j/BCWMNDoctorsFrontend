@@ -164,7 +164,7 @@ function ApptPageHeader() {
                                     }}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
                                     }
                                     displayMode={
                                         store.doctorIdFilters.length > 0
@@ -208,7 +208,7 @@ function ApptPageHeader() {
                             }
                         >
                             <SlidersHorizontal className="size-4" />
-                            
+
 
                             {store.filterCount > 0 && (
                                 <Badge
