@@ -1,9 +1,139 @@
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { Mic, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Mic, Timer, UserX, X } from "lucide-react";
 import { toast } from "sonner";
 import type { MeetingChatMessage } from "../core/modals";
+
+//#region Reusable Meeting Toast Components
+
+type MeetingToastVariant = "default" | "warning" | "danger";
+
+interface MeetingToastContainerProps {
+    variant?: MeetingToastVariant;
+    children: React.ReactNode;
+    className?: string;
+}
+
+/**
+ * Base container for meeting toast notifications with consistent styling
+ */
+function MeetingToastContainer({ variant = "default", children, className }: MeetingToastContainerProps) {
+    const borderStyles = {
+        default: "border-(--meeting-surface-border)",
+        warning: "border-amber-500/40",
+        danger: "border-rose-500/40",
+    };
+
+    return (
+        <div
+            className={cn(
+                "flex items-center gap-3 px-4 py-3 min-w-80 max-w-[calc(100vw-2rem)]",
+                "bg-(--meeting-panel-bg) backdrop-blur-xl",
+                "border",
+                borderStyles[variant],
+                "rounded-(--meeting-radius-md)",
+                "shadow-lg",
+                className
+            )}
+        >
+            {children}
+        </div>
+    );
+}
+
+interface MeetingToastIconProps {
+    icon: LucideIcon;
+    variant?: "warning" | "danger";
+}
+
+/**
+ * Icon component for meeting toast notifications with colored circle background
+ */
+function MeetingToastIcon({ icon: Icon, variant = "warning" }: MeetingToastIconProps) {
+    const iconStyles = {
+        warning: {
+            bg: "bg-amber-500/20",
+            text: "text-amber-500",
+        },
+        danger: {
+            bg: "bg-rose-500/20",
+            text: "text-rose-400",
+        },
+    };
+
+    const styles = iconStyles[variant];
+
+    return (
+        <div className={cn("size-8 rounded-full flex items-center justify-center shrink-0", styles.bg)}>
+            <Icon className={cn("size-4", styles.text)} aria-hidden="true" />
+        </div>
+    );
+}
+
+interface MeetingToastDismissButtonProps {
+    onDismiss: () => void;
+}
+
+/**
+ * Dismiss button (X) for meeting toast notifications
+ */
+function MeetingToastDismissButton({ onDismiss }: MeetingToastDismissButtonProps) {
+    return (
+        <button
+            onClick={onDismiss}
+            className={cn(
+                "p-1 rounded-full shrink-0",
+                "text-(--meeting-text-muted) hover:text-(--meeting-text-secondary)",
+                "transition-colors duration-150 cursor-pointer"
+            )}
+            aria-label="Dismiss"
+        >
+            <X className="size-4" />
+        </button>
+    );
+}
+
+type MeetingButtonVariant = "primary" | "danger";
+
+interface MeetingToastActionButtonProps {
+    label: string;
+    onClick: () => void;
+    variant?: MeetingButtonVariant;
+}
+
+/**
+ * Action button for meeting toast notifications with primary and danger variants
+ */
+function MeetingToastActionButton({ label, onClick, variant = "primary" }: MeetingToastActionButtonProps) {
+    const buttonStyles = {
+        primary: cn(
+            "bg-(--meeting-action-btn-active-bg) hover:bg-(--meeting-action-btn-active-bg-hover)",
+            "text-(--meeting-action-btn-active-text)"
+        ),
+        danger: cn(
+            "bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-400 border border-red-500/20"
+        ),
+    };
+
+    return (
+        <button
+            onClick={onClick}
+            className={cn(
+                "px-3 py-1.5 text-sm font-medium rounded-lg shrink-0",
+                "transition-colors duration-150 cursor-pointer",
+                buttonStyles[variant]
+            )}
+        >
+            {label}
+        </button>
+    );
+}
+
+//#endregion
+
+//#region Chat Message Toast
 
 /**
  * Custom toast component for chat messages in the meeting
@@ -84,6 +214,10 @@ function formatTimestamp(timestamp: number): string {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+//#endregion
+
+//#region Speaking While Muted Toast
+
 /**
  * Toast notification for when user speaks while muted
  * Shows a message with an unmute action button
@@ -117,50 +251,161 @@ function SpeakingWhileMutedToast({
     onDismiss: () => void;
 }) {
     return (
-        <div
-            className={cn(
-                "flex items-center gap-3 px-4 py-3 min-w-80 max-w-[calc(100vw-2rem)]",
-                "bg-(--meeting-panel-bg) backdrop-blur-xl",
-                "border border-(--meeting-surface-border)",
-                "rounded-(--meeting-radius-md)",
-                "shadow-lg"
-            )}
-        >
-            {/* Icon */}
-            <div className="size-8 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-                <Mic className="size-4 text-amber-500" aria-hidden="true" />
-            </div>
-
-            {/* Message */}
+        <MeetingToastContainer variant="default">
+            <MeetingToastIcon icon={Mic} variant="warning" />
             <span className="text-sm text-(--meeting-text-default) flex-1">
                 {t("toast.speakingWhileMuted.message")}
             </span>
-
-            {/* Unmute Button */}
-            <button
+            <MeetingToastActionButton
+                label={t("toast.speakingWhileMuted.unmute")}
                 onClick={onUnmute}
-                className={cn(
-                    "px-3 py-1.5 text-sm font-medium rounded-lg shrink-0",
-                    "bg-(--meeting-action-btn-active-bg) hover:bg-(--meeting-action-btn-active-bg-hover)",
-                    "text-(--meeting-action-btn-active-text)",
-                    "transition-colors duration-150 cursor-pointer"
-                )}
-            >
-                {t("toast.speakingWhileMuted.unmute")}
-            </button>
-
-            {/* Dismiss Button */}
-            <button
-                onClick={onDismiss}
-                className={cn(
-                    "p-1 rounded-full shrink-0",
-                    "text-(--meeting-text-muted) hover:text-(--meeting-text-secondary)",
-                    "transition-colors duration-150 cursor-pointer"
-                )}
-                aria-label="Dismiss"
-            >
-                <X className="size-4" />
-            </button>
-        </div>
+                variant="primary"
+            />
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
     );
+}
+
+//#endregion
+
+//#region Meeting Overtime Toast
+
+/**
+ * Toast notification for when meeting time exceeds the scheduled duration.
+ * Only shown to doctors.
+ */
+export function showMeetingOvertimeToast(t: TFunction, duration: string, onEndCall: () => void) {
+    toast.custom(
+        (toastId) => (
+            <MeetingOvertimeToast
+                t={t}
+                duration={duration}
+                onEndCall={() => {
+                    toast.dismiss(toastId);
+                    onEndCall();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            duration: 8000,
+            position: "top-center",
+        }
+    );
+}
+
+function MeetingOvertimeToast({
+    t,
+    duration,
+    onEndCall,
+    onDismiss
+}: {
+    t: TFunction;
+    duration: string;
+    onEndCall: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="danger">
+            <MeetingToastIcon icon={Timer} variant="danger" />
+            <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-(--meeting-text-default)">
+                    {t("timer.overtimeToastTitle")}
+                </p>
+                <p className="text-xs text-(--meeting-text-secondary) mt-0.5 line-clamp-3">
+                    {t("timer.overtimeToastMessage", { duration })}
+                </p>
+            </div>
+            <MeetingToastActionButton
+                label={t("footer.endCall")}
+                onClick={onEndCall}
+                variant="danger"
+            />
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region No Participants Toast
+
+/**
+ * Toast notification for when user is alone in the meeting.
+ * Persistent until user takes action or another participant joins.
+ */
+export function showNoParticipantsToast(
+    t: TFunction,
+    onKeepWaiting: () => void,
+    onLeave: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <NoParticipantsToast
+                t={t}
+                onKeepWaiting={() => {
+                    toast.dismiss(toastId);
+                    onKeepWaiting();
+                }}
+                onLeave={() => {
+                    toast.dismiss(toastId);
+                    onLeave();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "no-participants-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function NoParticipantsToast({
+    t,
+    onKeepWaiting,
+    onLeave,
+    onDismiss
+}: {
+    t: TFunction;
+    onKeepWaiting: () => void;
+    onLeave: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            {/* First Row: Icon + Message + Dismiss */}
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={UserX} variant="warning" />
+                <span className="text-sm text-(--meeting-text-default) flex-1">
+                    {t("modals.noParticipants.toastMessage")}
+                </span>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+
+            {/* Second Row: Action Buttons */}
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t("modals.noParticipants.keepWaitingBtn")}
+                    onClick={onKeepWaiting}
+                    variant="primary"
+                />
+                <MeetingToastActionButton
+                    label={t("modals.noParticipants.leaveBtn")}
+                    onClick={onLeave}
+                    variant="danger"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+/**
+ * Dismiss the no participants warning toast
+ */
+export function dismissNoParticipantsToast() {
+    toast.dismiss("no-participants-warning");
 }

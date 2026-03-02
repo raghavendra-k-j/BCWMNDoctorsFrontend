@@ -1,6 +1,6 @@
 import { logger } from "@/core/utils/logger";
-import { makeObservable, observable, runInAction } from "mobx";
 import { MEETING_CONST, MEETING_ERROR_CODES } from "../constants";
+import { dismissNoParticipantsToast, showNoParticipantsToast } from "../components/toast";
 import { PostCallReason } from "../models";
 import type { CallRoomStore } from "./store";
 
@@ -12,9 +12,6 @@ import type { CallRoomStore } from "./store";
 export class MeetingHealthStore {
     callRoomStore: CallRoomStore;
 
-    // Observable State
-    isNoParticipantsWarningModalOpen: boolean = false;
-
     // Private State
     private _healthCheckIntervalId: ReturnType<typeof setInterval> | null = null;
     private _aloneStartTime: number | null = null;
@@ -23,9 +20,6 @@ export class MeetingHealthStore {
 
     constructor({ callRoomStore }: { callRoomStore: CallRoomStore }) {
         this.callRoomStore = callRoomStore;
-        makeObservable(this, {
-            isNoParticipantsWarningModalOpen: observable,
-        });
     }
 
     //#region Getters
@@ -35,6 +29,10 @@ export class MeetingHealthStore {
 
     private get meetingZone() {
         return this.callRoomStore.meetingZone;
+    }
+
+    private get t() {
+        return this.callRoomStore.t;
     }
     //#endregion
 
@@ -83,10 +81,12 @@ export class MeetingHealthStore {
 
         if (aloneTime >= MEETING_CONST.ALONE_WARNING_TIME && !this._aloneWarningShown) {
             logger.info(`User alone for ${aloneTime}ms, showing warning`);
-            runInAction(() => {
-                this.isNoParticipantsWarningModalOpen = true;
-                this._aloneWarningShown = true;
-            });
+            this._aloneWarningShown = true;
+            showNoParticipantsToast(
+                this.t,
+                () => this.dismissNoParticipantsWarning(),
+                () => this.leaveMeetingSinceNoParticipants()
+            );
         }
     }
 
@@ -95,26 +95,21 @@ export class MeetingHealthStore {
         if (participantCount > 1) {
             this._aloneStartTime = null;
             this._aloneWarningShown = false;
-            runInAction(() => {
-                this.isNoParticipantsWarningModalOpen = false;
-            });
+            dismissNoParticipantsToast();
         } else if (participantCount === 1 && this._aloneStartTime === null) {
             this._aloneStartTime = Date.now();
         }
     }
 
     async leaveMeetingSinceNoParticipants() {
-        runInAction(() => {
-            this.isNoParticipantsWarningModalOpen = false;
-        });
+        dismissNoParticipantsToast();
         await this.callRoomStore.leave();
         this.meetingZone.enterPostCall(PostCallReason.NO_PARTICIPANTS);
     }
 
     dismissNoParticipantsWarning() {
-        runInAction(() => {
-            this.isNoParticipantsWarningModalOpen = false;
-        });
+        this._aloneWarningShown = false;
+        dismissNoParticipantsToast();
     }
     //#endregion
 

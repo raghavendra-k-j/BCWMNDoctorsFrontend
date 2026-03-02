@@ -1,31 +1,47 @@
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
+import { useOptMeetingStore } from "@/features/meeting/context";
+import { buildPatientDetailsProfileRoute } from "@/features/shared/routes/admin-routes";
 import { meetingNamespace } from "@/i18n/namespaces";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
 import { GripHorizontal, Maximize2, Minimize2, X } from "lucide-react";
-import { Observer } from "mobx-react-lite";
+import { observer } from "mobx-react-lite";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { useOptionalInAppMeetingStore } from "../in-app";
 
 interface WindowControlButtonProps {
     onClick: () => void;
     children: React.ReactNode;
     className?: string;
-    tooltip: string;
+    isMaximized: boolean;
+    icon?: React.ReactNode;
+    tooltip?: string;
 }
 
-function WindowControlButton({ onClick, children, className, tooltip }: WindowControlButtonProps) {
+function WindowControlButton({ onClick, children, className, isMaximized, icon, tooltip }: WindowControlButtonProps) {
+    const buttonElement = (
+        <button
+            onClick={onClick}
+            className={cn(
+                "group font-medium border border-(--meeting-border-default) bg-(--meeting-surface) hover:bg-(--meeting-hover) text-(--meeting-text-secondary) hover:text-(--meeting-text-primary) transition-colors cursor-pointer shadow-sm",
+                isMaximized ? "px-3 py-1.5 text-xs rounded-md" : "p-1.5 rounded-md",
+                className
+            )}
+        >
+            {isMaximized ? children : icon}
+        </button>
+    );
+
+    if (isMaximized || !tooltip) {
+        return buttonElement;
+    }
+
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <button
-                    onClick={onClick}
-                    className={cn(
-                        "group p-1 rounded hover:bg-(--meeting-hover) transition-colors",
-                        className
-                    )}
-                >
-                    {children}
-                </button>
+                {buttonElement}
             </TooltipTrigger>
             <TooltipContent>{tooltip}</TooltipContent>
         </Tooltip>
@@ -37,8 +53,10 @@ function WindowControlButton({ onClick, children, className, tooltip }: WindowCo
  * Shows window controls (minimize/maximize, close) and provides drag functionality.
  * When maximized, dragging is disabled and a tooltip indicates to minimize first.
  */
-export function DragHandle() {
+export const DragHandle = observer(function DragHandle() {
     const inAppStore = useOptionalInAppMeetingStore();
+    const meetingStore = useOptMeetingStore();
+    const navigate = useNavigate();
     const { t } = useTranslation([meetingNamespace]);
     
     // Determine the tooltip for the grip icon based on maximized state
@@ -54,10 +72,25 @@ export function DragHandle() {
         }
     };
 
+    // Auto-navigate doctor to patient profile on first minimize
+    useEffect(() => {
+        if (
+            inAppStore?.isMinimized &&
+            !inAppStore.hasNavigatedToPatientProfile &&
+            meetingStore?.localParticipant?.role === AttendeeRole.DOCTOR
+        ) {
+            const patientId = meetingStore.meetingDetails?.patientInfo?.patientId;
+            if (patientId) {
+                navigate(buildPatientDetailsProfileRoute(patientId.toString()));
+                inAppStore.markNavigatedToPatientProfile();
+            }
+        }
+    }, [inAppStore, meetingStore, navigate, inAppStore?.isMinimized, inAppStore?.hasNavigatedToPatientProfile]);
+
     return (
         <div 
             className={cn(
-                "floating-window-drag-handle relative flex items-center justify-center shrink-0 h-7 bg-(--meeting-bg) hover:bg-(--meeting-surface) transition-colors border-b border-(--meeting-border-default)",
+                "floating-window-drag-handle relative flex items-center justify-center shrink-0 h-11 bg-(--meeting-bg) hover:bg-(--meeting-surface) transition-colors border-b border-(--meeting-border-default)",
                 isMaximized ? "cursor-default" : "cursor-move"
             )}
         >
@@ -68,7 +101,7 @@ export function DragHandle() {
                         onClick={handleGripClick}
                         className={cn(
                             "flex items-center justify-center",
-                            isMaximized ? "cursor-default hover:text-(--meeting-text-secondary)" : "cursor-move"
+                            isMaximized ? "cursor-pointer hover:text-(--meeting-text-secondary)" : "cursor-move"
                         )}
                         type="button"
                     >
@@ -80,30 +113,27 @@ export function DragHandle() {
             
             {/* Window controls positioned on the right */}
             {inAppStore && (
-                <Observer>
-                    {() => (
-                        <div className="absolute right-2 flex items-center gap-0.5 pointer-events-auto">
-                            <WindowControlButton 
-                                onClick={() => inAppStore.toggleMaximize()}
-                                tooltip={inAppStore.isMaximized ? t("window.restore") : t("window.maximize")}
-                            >
-                                {inAppStore.isMaximized 
-                                    ? <Minimize2 className="size-3.5 text-(--meeting-text-secondary)" />
-                                    : <Maximize2 className="size-3.5 text-(--meeting-text-secondary)" />
-                                }
-                            </WindowControlButton>
-                            
-                            <WindowControlButton 
-                                onClick={() => inAppStore.close()}
-                                tooltip={t("window.close")}
-                                className="hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
-                            >
-                                <X className="size-3.5 text-(--meeting-text-secondary) group-hover:text-(--meeting-action-btn-destructive-soft-text)" />
-                            </WindowControlButton>
-                        </div>
-                    )}
-                </Observer>
+                <div className="absolute right-2 flex items-center gap-2 pointer-events-auto">
+                    <WindowControlButton 
+                        onClick={() => inAppStore.toggleMaximize()}
+                        isMaximized={inAppStore.isMaximized}
+                        icon={inAppStore.isMaximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+                        tooltip={inAppStore.isMaximized ? t("window.minimize") : t("window.maximize")}
+                    >
+                        {inAppStore.isMaximized ? t("window.minimize") : t("window.maximize")}
+                    </WindowControlButton>
+                    
+                    <WindowControlButton 
+                        onClick={() => inAppStore.close()}
+                        isMaximized={inAppStore.isMaximized}
+                        icon={<X className="size-3.5" />}
+                        tooltip={t("window.close")}
+                        className="hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
+                    >
+                        {t("window.close")}
+                    </WindowControlButton>
+                </div>
             )}
         </div>
     );
-}
+});

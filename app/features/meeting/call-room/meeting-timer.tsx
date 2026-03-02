@@ -1,59 +1,170 @@
+import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
+import type { TFunction } from "i18next";
 import { Clock } from "lucide-react";
-import { useEffect, useState } from "react";
-import { formatApptTime } from "../ui-utils";
+import { Observer } from "mobx-react-lite";
 import { useCallRoomStore } from "./store";
 
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
+
 /**
- * MeetingTimer displays the current time with visual indication
- * when the appointment time has expired.
+ * MeetingTimer displays the elapsed meeting time.
  *
  * Features:
- * - Updates every second
- * - Changes styling when appointment end time has passed
- * - Shows gradient red styling when expired
+ * - Shows elapsed duration since session start
+ * - Changes to red gradient when scheduled time is exceeded
+ * - Hover tooltip shows scheduling details
  */
 export function MeetingTimer() {
     const callRoomStore = useCallRoomStore();
-    const { endsAt } = callRoomStore.meetingDetails;
-
-    const [currentTime, setCurrentTime] = useState(() => new Date());
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentTime(new Date());
-        }, 1000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const isExpired = currentTime > endsAt;
-    const formattedTime = formatApptTime(currentTime);
-
-    // Styling based on whether appointment time has expired
-    const containerStyle = isExpired
-        ? "bg-gradient-to-r from-rose-500/20 to-red-500/20 border border-rose-500/40 shadow-md"
-        : "bg-slate-800/90 border border-slate-700/50 shadow-sm backdrop-blur-sm";
-    const badgeStyle = isExpired ? "bg-rose-500/30" : "bg-slate-700";
-    const iconStyle = isExpired ? "text-rose-400" : "text-slate-400";
-    const textStyle = isExpired ? "text-rose-300" : "text-slate-200";
+    const timerStore = callRoomStore.timerStore;
+    const isDoctor = callRoomStore.localParticipant.role === AttendeeRole.DOCTOR;
 
     return (
-        <div className={cn(
-            "flex items-center gap-1.5 rounded-full transition-all duration-300",
-            containerStyle
-        )}>
-            <span className={cn(
-                "flex items-center justify-center size-7 ml-0.5 my-0.5 rounded-full transition-colors duration-300",
-                badgeStyle
-            )}>
-                <Clock className={cn("size-3.5", iconStyle)} />
-            </span>
-            <span className={cn(
-                "font-semibold tabular-nums min-w-[5ch] py-1.5 pr-3",
-                textStyle
-            )}>
-                {formattedTime}
-            </span>
+        <Observer>
+            {() => {
+                const {
+                    isOvertime, 
+                    formattedElapsed,
+                    formattedSessionStartTime,
+                    formattedScheduledDuration,
+                    formattedRemaining,
+                    formattedOvertime
+                } = timerStore;
+
+                // Styling based on whether appointment time has expired
+                const containerStyle = isOvertime
+                    ? "bg-gradient-to-r from-rose-500/20 to-red-500/20 border border-rose-500/40 shadow-md animate-overtime-glow"
+                    : "bg-slate-800/90 border border-slate-700/50 shadow-sm backdrop-blur-sm";
+                const badgeStyle = isOvertime ? "bg-rose-500/30" : "bg-slate-700";
+                const iconStyle = isOvertime ? "text-rose-400" : "text-slate-400";
+                const textStyle = isOvertime ? "text-rose-300" : "text-slate-200";
+
+                const trigger = (
+                    <div className={cn(
+                        "flex items-center gap-1.5 rounded-full transition-all duration-300 cursor-pointer",
+                        containerStyle
+                    )}>
+                        <span className={cn(
+                            "flex items-center justify-center size-7 ml-0.5 my-0.5 rounded-full transition-colors duration-300",
+                            badgeStyle
+                        )}>
+                            <Clock className={cn("size-3.5", iconStyle)} />
+                        </span>
+                        <span className={cn(
+                            "font-semibold tabular-nums min-w-[5ch] py-1.5 pr-3",
+                            textStyle
+                        )}>
+                            {formattedElapsed}
+                        </span>
+                    </div>
+                );
+
+                return (
+                    <TooltipView
+                        delayDuration={200}
+                        trigger={trigger}
+                        content={
+                            <TimerDetailsView 
+                                t={callRoomStore.t} 
+                                sessionStartTime={formattedSessionStartTime}
+                                duration={formattedScheduledDuration}
+                                remaining={formattedRemaining}
+                                overtime={formattedOvertime}
+                                isOvertime={isOvertime}
+                            />
+                        }
+                        contentProps={{
+                            side: "bottom",
+                            align: "center",
+                            variant: "dark",
+                            sideOffset: 8,
+                            className: "p-0 rounded-lg overflow-hidden border-slate-700" 
+                        }}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
+
+/**
+ * MiniTimer displays the elapsed time for the mini player.
+ */
+export function MiniTimer() {
+    const callRoomStore = useCallRoomStore();
+    const timerStore = callRoomStore.timerStore;
+
+    return (
+        <Observer>
+            {() => {
+                const { isOvertime, formattedElapsed } = timerStore;
+
+                return (
+                    <div className={cn(
+                        "px-2.5 py-1 rounded-full text-xs font-medium shadow-sm transition-all duration-300",
+                        isOvertime
+                            ? "bg-rose-500/30 backdrop-blur-md border border-rose-500/40 text-rose-300 animate-overtime-glow"
+                            : "bg-black/40 backdrop-blur-md border border-white/10 text-white/90"
+                    )}>
+                        {formattedElapsed}
+                    </div>
+                );
+            }}
+        </Observer>
+    );
+}
+
+/**
+ * Structured content for the meeting timer tooltip
+ */
+function TimerDetailsView({ 
+    t, 
+    sessionStartTime, 
+    duration, 
+    remaining, 
+    overtime, 
+    isOvertime
+}: { 
+    t: TFunction; 
+    sessionStartTime: string; 
+    duration: string; 
+    remaining: string; 
+    overtime: string; 
+    isOvertime: boolean; 
+}) {
+    return (
+        <div className="flex flex-col min-w-44 bg-slate-900 overflow-hidden">
+            <div className="px-3 py-2 bg-slate-800/80 border-b border-slate-700/60 flex items-center justify-between gap-4">
+                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{t("timer.timingInfo")}</span>
+                <span className="text-xs font-medium text-slate-400 tabular-nums">{sessionStartTime}</span>
+            </div>
+            
+            <div className="p-3 grid grid-cols-2 gap-x-4 gap-y-3">
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+                        {t("timer.scheduledDuration")}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-200">
+                        {duration}
+                    </span>
+                </div>
+
+                <div className="flex flex-col gap-0.5">
+                    <span className={cn(
+                        "text-[10px] font-medium uppercase tracking-wider",
+                        isOvertime ? "text-rose-400/80" : "text-emerald-400/80"
+                    )}>
+                        {isOvertime ? t("timer.tooltipOvertime") : t("timer.remaining")}
+                    </span>
+                    <span className={cn(
+                        "text-sm font-semibold tabular-nums",
+                        isOvertime ? "text-rose-400" : "text-emerald-400"
+                    )}>
+                        {isOvertime ? overtime : remaining}
+                    </span>
+                </div>
+            </div>
         </div>
     );
 }

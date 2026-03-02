@@ -4,7 +4,8 @@ import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MeetingButton } from "../components/button";
-import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
+import { MeetingInfoAppBar } from "../components/appbar-components";
+import { MeetingAppBarLogo, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
 import { useOptionalInAppMeetingStore } from "../in-app";
 import { CallPhase, MeetingViewMode } from "../models";
@@ -22,11 +23,17 @@ export function PostCallView() {
         postCallStoreRef.current = new PostCallStore();
     }
     const postCallStore = postCallStoreRef.current;
+    const meetingStore = useMeetingStore();
+    const { t } = useTranslation(meetingNamespace);
 
     return (
         <PostCallContext.Provider value={postCallStore}>
             <MeetingPageRoot>
-                <MeetingBaseAppBar leading={<MeetingAppBarLogo />} />
+                <MeetingInfoAppBar
+                    meetingStore={meetingStore}
+                    t={t}
+                    leading={<MeetingAppBarLogo />}
+                />
                 <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">
                     <PostCallCard />
                 </MeetingPageContent>

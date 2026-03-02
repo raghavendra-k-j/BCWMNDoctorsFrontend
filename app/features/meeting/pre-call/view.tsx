@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { MeetingButton } from "../components/button";
+import { MeetingInfoAppBar } from "../components/appbar-components";
 import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
 import { useMeetingZone } from "../zone-store";
@@ -37,26 +38,37 @@ export function PreCallView() {
         <PreCallContext.Provider value={preCallStore}>
             <MeetingPageRoot>
 
-                <MeetingBaseAppBar
-                    leading={
-                        <Observer>
-                            {() => (
-                                <div className="flex items-center gap-2">
-                                    {/* Show Back button only in Device Setup phase */}
-                                    {preCallStore.currentPhase === PreCallPhase.DEVICE_SETUP && (
-                                        <MeetingButton
-                                            variant={"ghost"}
-                                            onClick={() => preCallStore.goToAppointmentDetails()}>
-                                            <ArrowLeft className="size-5" />
-                                            {t("actions.back", { ns: baseNamespace })}
-                                        </MeetingButton>
-                                    )}
-                                    <MeetingAppBarLogo />
-                                </div>
-                            )}
-                        </Observer>
-                    }
-                />
+                <Observer>
+                    {() => {
+                        // Show MeetingInfoAppBar in Device Setup phase
+                        if (preCallStore.currentPhase === PreCallPhase.DEVICE_SETUP) {
+                            return (
+                                <MeetingInfoAppBar
+                                    meetingStore={meetingStore}
+                                    t={t}
+                                    leading={
+                                        <div className="flex items-center gap-2">
+                                            <MeetingButton
+                                                variant={"ghost"}
+                                                onClick={() => preCallStore.goToAppointmentDetails()}>
+                                                <ArrowLeft className="size-5" />
+                                                {t("actions.back", { ns: baseNamespace })}
+                                            </MeetingButton>
+                                            <MeetingAppBarLogo />
+                                        </div>
+                                    }
+                                />
+                            );
+                        }
+
+                        // Show simple appbar in Appointment Details phase
+                        return (
+                            <MeetingBaseAppBar
+                                leading={<MeetingAppBarLogo />}
+                            />
+                        );
+                    }}
+                </Observer>
 
                 <Observer>
                     {() => {

@@ -29,10 +29,24 @@
         "schedule": "Schedule",
         "date": "Date",
         "time": "Time",
+        "apptDateTime": "Appointment Date and Time",
         "endTime": "End Time",
         "duration": "Duration",
         "meetingInfo": "Meeting Info",
         "timerTooltip": "Time remaining in this session"
+    },
+    "timer": {
+        "elapsed": "Elapsed",
+        "remaining": "Remaining",
+        "overtime": "Overtime",
+        "tooltipOvertime": "Overtime",
+        "timingInfo": "Timing Info",
+        "date": "Date",
+        "startedAt": "Start Time",
+        "endsAt": "End Time",
+        "scheduledDuration": "Scheduled Duration",
+        "overtimeToastTitle": "Meeting Time Exceeded",
+        "overtimeToastMessage": "The scheduled duration of {{duration}} has been exceeded."
     },
     "roles": {
         "doctor": "Doctor",
@@ -248,8 +262,7 @@
             "endCallBtn": "End Call"
         },
         "noParticipants": {
-            "title": "No One Has Joined Yet",
-            "description": "You've been waiting for {{minutes}} minutes. Would you like to leave the meeting?",
+            "toastMessage": "No other participants in the meeting",
             "leaveBtn": "Leave Meeting",
             "keepWaitingBtn": "Keep Waiting"
         }

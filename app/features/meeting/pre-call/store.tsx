@@ -146,7 +146,7 @@ export class PreCallStore {
         try {
             runInAction(() => {
                 this.joinState = DataState.loading();
-            });
+            }); 
             const meetingToken = (await joinMeeting(
                 this.meetingStore.meetingLink,
                 this.meetingStore.participantId,
