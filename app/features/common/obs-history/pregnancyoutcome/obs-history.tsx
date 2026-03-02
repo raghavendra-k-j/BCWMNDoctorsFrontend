@@ -146,7 +146,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
               }
 
               return (
-                <div className="p-2.5 space-y-2">
+                <div className="p-2.5 space-y-2.5">
                   {store.ObstetricHistory.map((row, index) => {
                     const pregnancyNo = row.pregnancyNo.value || String(index + 1);
                     const year = row.pregnancyYear.value || "-";
@@ -167,22 +167,22 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                     const mixedDeliveries = !allSameDelivery && deliveries.length > 1;
 
                     return (
-                      <div key={index} className="rounded-lg border border-default px-3 py-2 space-y-1.5">
+                      <div key={index} className="rounded-lg border border-default px-3 py-3 space-y-1.5">
 
                         {/* Header: title + year + actions */}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-primary">
+                          <span className="text-[13px] font-semibold text-primary">
                             {t("table.columns.pregnancy_no")} #{pregnancyNo}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-medium text-secondary bg-muted/60 border border-default px-1.5 py-0.5 rounded">
+                            <span className="text-[13px] font-medium text-secondary bg-muted/60 border border-default px-2 py-1 rounded">
                               {year}
                             </span>
                             <Button
                               variant="outline"
                               size="sm"
                               type="button"
-                              className="h-6 px-2 text-xs gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              className="h-[30px] px-2.5 text-[13px] gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
                               onClick={() => handleView(index, row)}
                             >
                               <Eye size={11} />
@@ -213,46 +213,50 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                           </div>
                         </div>
 
-                        {/* Gest Age + Delivery Mode with labels */}
-                        {(gestAge || deliveryDisplay) && (
-                          <div className="flex justify-between text-xs">
-                            {gestAge && (
-                              <div>
-                                <p className="text-tertiary">{t("table.columns.gestational_age")}</p>
-                                <p className="font-medium text-default">{gestAge} wks</p>
-                              </div>
-                            )}
-                            {deliveryDisplay && (
-                              <div>
-                                <p className="text-tertiary">{t("table.columns.delivery_mode")}</p>
-                                <p className="font-medium text-default">{deliveryDisplay}</p>
-                              </div>
-                            )}
-                          </div>
+                        {/* Info: single fetus = inline compact, multi fetus = labeled rows */}
+                        {babyCount <= 1 ? (
+                          (gestAge || deliveries.length > 0) && (
+                            <div className="flex flex-wrap items-center gap-x-1.5 text-xs">
+                              {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
+                              {gestAge && deliveries.length > 0 && <span className="text-default/30">·</span>}
+                              {deliveries.length > 0 && <span className="text-default">{deliveryDisplay}</span>}
+                            </div>
+                          )
+                        ) : (
+                          (gestAge || deliveries.length > 0) && (
+                            <div className="flex items-center justify-between text-[13px]">
+                              {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
+                              {deliveries.length > 0 && (
+                                <span className="font-semibold text-default">
+                                  {allSameDelivery ? deliveryDisplay : `Mixed ×${deliveries.length}`}
+                                </span>
+                              )}
+                            </div>
+                          )
                         )}
 
-                        {/* Baby details — include per-fetus delivery if modes differ */}
+                        {/* Baby details — per-fetus delivery shown for mixed modes */}
                         {hasBabyDetails && (
-                          <div className="text-xs space-y-0.5">
+                          <div className="text-[13px] leading-[1.3] space-y-0.5">
                             {Array.from({ length: babyCount }).map((_, i) => (
-                              <div key={i} className="flex flex-wrap gap-1 text-default">
-                                <span className="font-semibold">{i + 1}.</span>
+                              <div key={i} className="flex flex-wrap gap-x-1 text-default">
+                                <span className="font-medium text-secondary">{i + 1}.</span>
                                 <span>{outcomes[i] || "-"}</span>
                                 {genders[i] && <><span className="text-default/40">|</span><span>{genders[i]}</span></>}
                                 {weights[i] && <><span className="text-default/40">|</span><span>{weights[i]}g</span></>}
                                 {mixedDeliveries && deliveries[i] && (
-                                  <><span className="text-default/40">|</span><span>{deliveries[i]}</span></>
+                                  <><span className="text-default/30">·</span><span className="text-secondary">{deliveries[i]}</span></>
                                 )}
                               </div>
                             ))}
                           </div>
                         )}
 
-                        {/* Risks & Remarks inline */}
+                        {/* Risks & Remarks with dashed separator */}
                         {(risks || remarks) && (
-                          <div className="flex flex-wrap gap-x-4 text-xs">
-                            {risks && <span className="text-secondary"><span className="text-tertiary">Risks:</span> {risks}</span>}
-                            {remarks && <span className="text-secondary"><span className="text-tertiary">Remarks:</span> {remarks}</span>}
+                          <div className="flex flex-wrap gap-x-3 text-[13px] text-secondary border-t border-default/30 pt-2 mt-0.5">
+                            {risks && <span><span className="text-tertiary">Risks:</span> {risks}</span>}
+                            {remarks && <span><span className="text-tertiary">Remarks:</span> {remarks}</span>}
                           </div>
                         )}
                       </div>
