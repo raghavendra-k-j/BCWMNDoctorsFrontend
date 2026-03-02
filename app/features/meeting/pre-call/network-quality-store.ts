@@ -11,9 +11,23 @@ import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { PREF_KEYS } from "../constants";
-import { SpeedTestPhase, type CachedSpeedTestResult, type SpeedTestProgress, type SpeedTestResult } from "./models";
-import { measureDownloadSpeed, measureUploadSpeed, measureLatency } from "./speed-test-measurements";
+import { SpeedTestPhase, SpeedTestErrorType, type CachedSpeedTestResult, type SpeedTestProgress, type SpeedTestResult } from "./models";
+import { measureDownloadSpeed, measureUploadSpeed, measureLatency, isOnline, type MeasurementOutcome } from "./speed-test-measurements";
 import type { MeetingStore } from "../store";
+
+//#region Types
+
+/** Enhanced speed test result with error info */
+interface SpeedTestOutcome {
+    result?: SpeedTestResult;
+    latencyMs?: number;
+    error?: {
+        type: SpeedTestErrorType;
+        message: string;
+    };
+}
+
+//#endregion
 
 export class NetworkQualityStore {
     meetingStore: MeetingStore;
@@ -45,6 +59,10 @@ export class NetworkQualityStore {
     constructor({ meetingStore }: { meetingStore: MeetingStore }) {
         this.meetingStore = meetingStore;
 
+        // Bind event handlers
+        this.handleOnline = this.handleOnline.bind(this);
+        this.handleOffline = this.handleOffline.bind(this);
+
         makeObservable(this, {
             speedTestState: observable.ref,
             speedTestProgress: observable.ref,
@@ -65,6 +83,11 @@ export class NetworkQualityStore {
 
         logger.debug("[NetworkQualityStore] Mounting");
         this.isMounted = true;
+
+        // Listen for network status changes
+        window.addEventListener('online', this.handleOnline);
+        window.addEventListener('offline', this.handleOffline);
+
         this.loadCachedSpeedTestResult();
         logger.debug("[NetworkQualityStore] Mounted");
     }
@@ -77,6 +100,10 @@ export class NetworkQualityStore {
 
         logger.debug("[NetworkQualityStore] Unmounting");
         this.isMounted = false;
+
+        // Remove network status listeners
+        window.removeEventListener('online', this.handleOnline);
+        window.removeEventListener('offline', this.handleOffline);
 
         // Abort any running test
         if (this.abortController) {
@@ -100,6 +127,44 @@ export class NetworkQualityStore {
             });
             logger.debug("[NetworkQualityStore] Loaded cached result:", cached);
         }
+    }
+
+    //#endregion
+
+    //#region Network Event Handlers
+
+    private handleOnline(): void {
+        logger.debug("[NetworkQualityStore] Network is online");
+    }
+
+    private handleOffline(): void {
+        logger.debug("[NetworkQualityStore] Network is offline");
+
+        // If test is running, abort it
+        if (this.isTestRunning && this.abortController) {
+            this.abortController.abort();
+        }
+
+        // Update UI to show offline state
+        runInAction(() => {
+            if (this.isSpeedTestRunning) {
+                this.speedTestState = DataState.error(
+                    toAppError(new Error('Connection lost'))
+                );
+                this.speedTestProgress = {
+                    phase: SpeedTestPhase.IDLE,
+                    phaseLabel: 'Connection lost - please check your network',
+                    downloadSpeedMbps: 0,
+                    uploadSpeedMbps: 0,
+                    latencyMs: 0,
+                    completedSteps: 0,
+                    totalSteps: 3,
+                    progressPercent: 0,
+                };
+            }
+        });
+
+        this.isTestRunning = false;
     }
 
     //#endregion
@@ -136,7 +201,15 @@ export class NetworkQualityStore {
             return;
         }
 
-        // Create abort controller for this test run
+        // Check network before starting
+        if (!isOnline()) {
+            this.handleSpeedTestError(
+                SpeedTestErrorType.NETWORK_OFFLINE,
+                'No internet connection. Please check your network and try again.'
+            );
+            return;
+        }
+
         this.abortController = new AbortController();
         this.isTestRunning = true;
 
@@ -149,38 +222,30 @@ export class NetworkQualityStore {
 
             logger.debug("[NetworkQualityStore] Starting speed test");
 
-            // Phase 1: Measure latency
-            const latencyMs = await this.runLatencyPhase();
+            // Run phases with error tracking
+            const outcome = await this.runAllPhases();
 
-            // Check if test was aborted
-            if (!this.isTestRunning) return;
+            if (!this.isTestRunning) return; // Aborted
 
-            // Phase 2: Measure download speed
-            const downloadSpeedMbps = await this.runDownloadPhase();
-
-            // Check if test was aborted
-            if (!this.isTestRunning) return;
-
-            // Phase 3: Measure upload speed
-            const uploadSpeedMbps = await this.runUploadPhase();
-
-            // Check if test was aborted
-            if (!this.isTestRunning) return;
-
-            // Finalize results
-            await this.finalizeResults(downloadSpeedMbps, uploadSpeedMbps, latencyMs);
-
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                logger.debug("[NetworkQualityStore] Speed test was aborted");
-                return;
+            if (outcome.error) {
+                this.handleSpeedTestError(outcome.error.type, outcome.error.message);
+            } else if (outcome.result) {
+                // Validate results before caching
+                if (this.isValidResult(outcome.result)) {
+                    this.finalizeResults(outcome.result, outcome.latencyMs || 0);
+                } else {
+                    this.handleSpeedTestError(
+                        SpeedTestErrorType.ALL_TESTS_FAILED,
+                        'Speed test completed but results are invalid. Please try again.'
+                    );
+                }
             }
 
-            logger.error("[NetworkQualityStore] Speed test failed:", error);
-            runInAction(() => {
-                this.speedTestState = DataState.error(toAppError(error));
-                this.speedTestProgress = null;
-            });
+        } catch (error) {
+            this.handleSpeedTestError(
+                SpeedTestErrorType.UNKNOWN,
+                error instanceof Error ? error.message : 'An unexpected error occurred'
+            );
         } finally {
             this.isTestRunning = false;
             this.abortController = null;
@@ -215,10 +280,78 @@ export class NetworkQualityStore {
     //#region Measurement Phases
 
     /**
-     * Run the latency measurement phase
-     * @returns Measured latency in milliseconds
+     * Run all measurement phases and return combined outcome
      */
-    private async runLatencyPhase(): Promise<number> {
+    private async runAllPhases(): Promise<SpeedTestOutcome> {
+        // Phase 1: Latency
+        const latencyOutcome = await this.runLatencyPhase();
+        if (!this.isTestRunning) {
+            return { error: { type: SpeedTestErrorType.CONNECTION_LOST, message: 'Test aborted' } };
+        }
+
+        if (!latencyOutcome.success && latencyOutcome.isNetworkError) {
+            return {
+                error: {
+                    type: SpeedTestErrorType.CONNECTION_LOST,
+                    message: latencyOutcome.error || 'Connection lost during latency test',
+                }
+            };
+        }
+
+        // Phase 2: Download
+        const downloadOutcome = await this.runDownloadPhase();
+        if (!this.isTestRunning) {
+            return { error: { type: SpeedTestErrorType.CONNECTION_LOST, message: 'Test aborted' } };
+        }
+
+        if (!downloadOutcome.success && downloadOutcome.isNetworkError) {
+            return {
+                error: {
+                    type: SpeedTestErrorType.CONNECTION_LOST,
+                    message: downloadOutcome.error || 'Connection lost during download test',
+                }
+            };
+        }
+
+        // Phase 3: Upload
+        const uploadOutcome = await this.runUploadPhase();
+        if (!this.isTestRunning) {
+            return { error: { type: SpeedTestErrorType.CONNECTION_LOST, message: 'Test aborted' } };
+        }
+
+        if (!uploadOutcome.success && uploadOutcome.isNetworkError) {
+            return {
+                error: {
+                    type: SpeedTestErrorType.CONNECTION_LOST,
+                    message: uploadOutcome.error || 'Connection lost during upload test',
+                }
+            };
+        }
+
+        // Check if both speeds are zero (all tests failed)
+        if (downloadOutcome.speed === 0 && uploadOutcome.speed === 0) {
+            return {
+                error: {
+                    type: SpeedTestErrorType.ALL_TESTS_FAILED,
+                    message: 'Unable to measure network speed. Please check your connection.',
+                }
+            };
+        }
+
+        return {
+            result: {
+                downloadSpeedMbps: downloadOutcome.speed,
+                uploadSpeedMbps: uploadOutcome.speed,
+            },
+            latencyMs: latencyOutcome.speed,
+        };
+    }
+
+    /**
+     * Run the latency measurement phase
+     * @returns MeasurementOutcome with latency in milliseconds
+     */
+    private async runLatencyPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.LATENCY,
             phaseLabel: 'Testing connection latency...',
@@ -226,104 +359,85 @@ export class NetworkQualityStore {
             progressPercent: 0,
         });
 
-        const latencyMs = await measureLatency();
+        const outcome = await measureLatency();
 
-        this.updateProgress({
-            latencyMs,
-            completedSteps: 1,
-            progressPercent: 33,
-        });
+        if (outcome.success) {
+            this.updateProgress({
+                latencyMs: outcome.speed,
+                completedSteps: 1,
+                progressPercent: 33,
+            });
+        }
 
-        return latencyMs;
+        return outcome;
     }
 
     /**
      * Run the download speed measurement phase
-     * @returns Measured download speed in Mbps
+     * @returns MeasurementOutcome with download speed in Mbps
      */
-    private async runDownloadPhase(): Promise<number> {
+    private async runDownloadPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.DOWNLOAD,
             phaseLabel: 'Measuring download speed...',
         });
 
-        let currentSpeed = 0;
-
-        const downloadSpeedMbps = await measureDownloadSpeed((speed) => {
-            currentSpeed = speed;
+        const outcome = await measureDownloadSpeed((speed) => {
             this.updateProgress({
                 downloadSpeedMbps: speed,
             });
         });
 
         // Ensure final speed is captured
-        if (currentSpeed !== downloadSpeedMbps) {
+        if (outcome.success) {
             this.updateProgress({
-                downloadSpeedMbps,
+                downloadSpeedMbps: outcome.speed,
+                completedSteps: 2,
+                progressPercent: 66,
             });
         }
 
-        this.updateProgress({
-            completedSteps: 2,
-            progressPercent: 66,
-        });
-
-        return downloadSpeedMbps;
+        return outcome;
     }
 
     /**
      * Run the upload speed measurement phase
-     * @returns Measured upload speed in Mbps
+     * @returns MeasurementOutcome with upload speed in Mbps
      */
-    private async runUploadPhase(): Promise<number> {
+    private async runUploadPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.UPLOAD,
             phaseLabel: 'Measuring upload speed...',
         });
 
-        let currentSpeed = 0;
-
-        const uploadSpeedMbps = await measureUploadSpeed((speed) => {
-            currentSpeed = speed;
+        const outcome = await measureUploadSpeed((speed) => {
             this.updateProgress({
                 uploadSpeedMbps: speed,
             });
         });
 
         // Ensure final speed is captured
-        if (currentSpeed !== uploadSpeedMbps) {
+        if (outcome.success) {
             this.updateProgress({
-                uploadSpeedMbps,
+                uploadSpeedMbps: outcome.speed,
+                completedSteps: 3,
+                progressPercent: 99, // Will be 100% after finalization
             });
         }
 
-        this.updateProgress({
-            completedSteps: 3,
-            progressPercent: 99, // Will be 100% after finalization
-        });
-
-        return uploadSpeedMbps;
+        return outcome;
     }
 
     /**
      * Finalize and cache the speed test results
      */
-    private async finalizeResults(
-        downloadSpeedMbps: number,
-        uploadSpeedMbps: number,
-        latencyMs: number
-    ): Promise<void> {
+    private finalizeResults(result: SpeedTestResult, latencyMs: number): void {
         const testedAt = new Date().toISOString();
-
-        const result: SpeedTestResult = {
-            downloadSpeedMbps,
-            uploadSpeedMbps,
-        };
 
         // Cache the results
         this.setCachedSpeedTestResult({
-            downloadSpeedMbps,
-            uploadSpeedMbps,
+            downloadSpeedMbps: result.downloadSpeedMbps,
+            uploadSpeedMbps: result.uploadSpeedMbps,
             testedAt,
         });
 
@@ -337,8 +451,8 @@ export class NetworkQualityStore {
             this.speedTestProgress = {
                 phase: SpeedTestPhase.COMPLETED,
                 phaseLabel: 'Speed test completed!',
-                downloadSpeedMbps,
-                uploadSpeedMbps,
+                downloadSpeedMbps: result.downloadSpeedMbps,
+                uploadSpeedMbps: result.uploadSpeedMbps,
                 latencyMs,
                 completedSteps: 3,
                 totalSteps: 3,
@@ -347,6 +461,57 @@ export class NetworkQualityStore {
         });
 
         logger.debug("[NetworkQualityStore] Speed test completed:", result);
+    }
+
+    //#endregion
+
+    //#region Error Handling
+
+    /**
+     * Validate speed test result
+     * At least one measurement should be non-zero
+     */
+    private isValidResult(result: SpeedTestResult): boolean {
+        return result.downloadSpeedMbps > 0 || result.uploadSpeedMbps > 0;
+    }
+
+    /**
+     * Handle speed test errors with proper UI state
+     */
+    private handleSpeedTestError(type: SpeedTestErrorType, message: string): void {
+        logger.error(`[NetworkQualityStore] Speed test error (${type}):`, message);
+
+        runInAction(() => {
+            this.speedTestState = DataState.error(toAppError(new Error(message)));
+            this.speedTestProgress = {
+                phase: SpeedTestPhase.IDLE,
+                phaseLabel: this.getErrorPhaseLabel(type),
+                downloadSpeedMbps: 0,
+                uploadSpeedMbps: 0,
+                latencyMs: 0,
+                completedSteps: 0,
+                totalSteps: 3,
+                progressPercent: 0,
+            };
+        });
+    }
+
+    /**
+     * Get user-friendly error message for phase label
+     */
+    private getErrorPhaseLabel(type: SpeedTestErrorType): string {
+        switch (type) {
+            case SpeedTestErrorType.NETWORK_OFFLINE:
+                return 'No internet connection';
+            case SpeedTestErrorType.CONNECTION_LOST:
+                return 'Connection lost during test';
+            case SpeedTestErrorType.ALL_TESTS_FAILED:
+                return 'Unable to measure speed';
+            case SpeedTestErrorType.TIMEOUT:
+                return 'Test timed out';
+            default:
+                return 'Speed test failed';
+        }
     }
 
     //#endregion

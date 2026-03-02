@@ -43,6 +43,18 @@ export interface SpeedTestProgress {
 }
 
 /**
+ * Speed test error types for UI handling.
+ * Used to categorize errors and show appropriate user messages.
+ */
+export enum SpeedTestErrorType {
+    NETWORK_OFFLINE = 'network_offline',
+    CONNECTION_LOST = 'connection_lost',
+    ALL_TESTS_FAILED = 'all_tests_failed',
+    TIMEOUT = 'timeout',
+    UNKNOWN = 'unknown',
+}
+
+/**
  * Represents the result of a network speed test.
  * Used to validate if the user's connection meets the meeting requirements.
  */
