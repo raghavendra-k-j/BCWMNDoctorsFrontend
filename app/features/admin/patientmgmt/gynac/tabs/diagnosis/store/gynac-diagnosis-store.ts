@@ -111,16 +111,18 @@ export class GynacDiagnosisStore {
         }));
     }
 
-    getFollowUpPayload(patientId: string, visitId: number) {
+    getFollowUpPayload(patientId: string, visitId: number, isEdit: boolean = false) {
         // Always send follow-up payload for every active diagnosis row.
         // Do NOT hardcode "ACTIVE" as diagnosisStatus; only send explicit
         // statuses when user has selected a terminal state.
         return this.activeDiagnoses.map(d => {
             const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
-            const diagnosisFollowupId =
-                visitDiagnosisId !== null && visitDiagnosisId !== undefined
-                    ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
-                    : null;
+
+            // In Add mode, diagnosisFollowupId must be null as we are creating new follow-up records.
+            // In Edit mode, we must provide the ID of the follow-up record for this visit to update it.
+            const diagnosisFollowupId = isEdit
+                ? (visitDiagnosisId !== null ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null) : null)
+                : null;
 
             let diagnosisStatus: string | undefined;
             if (d.action && d.action.toLowerCase().includes('resolved')) {

@@ -60,7 +60,7 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                         <SelectValue placeholder="Select Action..." />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="Select Option"> Select Option</SelectItem>
+
                         <SelectItem value="Maintain Active"> Active</SelectItem>
                         <SelectItem value="Resolved">Resolved</SelectItem>
                         <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>

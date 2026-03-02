@@ -75,6 +75,7 @@ export class GynacDataLoader {
                 runInAction(() => {
                     const apiData = result.getData();
                     if (!apiData || apiData.length === 0) {
+                        this.store.diagnosisStore.activeDiagnoses = [];
                         return; // Do not overwrite existing data if backend returns empty array
                     }
 
