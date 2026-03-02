@@ -1,7 +1,7 @@
 // src/ui/components/year-field/menopause-year-field.tsx
 import type { FieldState } from "@/ui/forms/field-state"
 import { useMemo } from "react"
-import { makeObservable, observable, action, computed } from "mobx"
+import { makeObservable, computed } from "mobx"
 import { YearFormField, type YearFormFieldProps } from "./year-picker"
 
 class StringYearToDateAdapter {
@@ -41,9 +41,16 @@ class StringYearToDateAdapter {
 
 interface MenopauseYearFieldProps extends Omit<YearFormFieldProps, "field"> {
     field: FieldState<string>
+    disableFutureYears?: boolean  // ✅ new prop
 }
 
-export function MenopauseYearField({ field, ...props }: MenopauseYearFieldProps) {
+export function MenopauseYearField({ field, disableFutureYears, ...props }: MenopauseYearFieldProps) {
     const adapter = useMemo(() => new StringYearToDateAdapter(field), [field])
-    return <YearFormField {...props} field={adapter as unknown as FieldState<Date | null>} />
+    return (
+        <YearFormField
+            {...props}
+            field={adapter as unknown as FieldState<Date | null>}
+            maxYear={disableFutureYears ? new Date().getFullYear() : undefined}  // ✅ pass maxYear
+        />
+    )
 }

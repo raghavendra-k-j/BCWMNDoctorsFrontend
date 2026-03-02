@@ -119,14 +119,24 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
         minWidth: 220,
         cellRender: (row) => (
             <Observer>{() => (
-                <div className="relative flex items-center gap-1 w-full">
-                    <Textarea
-                        rows={1}
-                        placeholder="Add Advice..."
-                        value={row.newNotes || ""}
-                        onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
-                        className="min-h-[36px] text-xs py-1 pr-8 w-full"
-                    />
+                <div className="flex flex-col gap-1 w-full">
+                    <div className="relative flex items-center gap-1 w-full">
+                        <Textarea
+                            rows={1}
+                            placeholder="Add Advice..."
+                            value={row.newNotes || ""}
+                            onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
+                            className={cn(
+                                "min-h-[36px] text-xs py-1 pr-8 w-full",
+                                row.newNotesError && "border-red-500 focus-visible:ring-red-500"
+                            )}
+                        />
+                    </div>
+                    {row.newNotesError && (
+                        <span className="text-[10px] text-red-500 font-medium px-1">
+                            {row.newNotesError}
+                        </span>
+                    )}
                 </div>
             )}</Observer>
         )

@@ -189,6 +189,17 @@ export class GynacAddStore {
       }
     }
 
+    if (this.diagnosisStore.hasAdviceErrors) {
+      errorToast("Advice must be between 2 and 500 characters.");
+      return;
+    }
+
+    if (this.prescriptionStore.hasPrescriptionErrors) {
+      const errs = this.prescriptionStore.getPrescriptionErrorMessages();
+      errorToast(`Please fix the following prescription errors:\n${errs.join("\n")}`);
+      return;
+    }
+
     try {
       runInAction(() => {
         this.submitState = DataState.loading();

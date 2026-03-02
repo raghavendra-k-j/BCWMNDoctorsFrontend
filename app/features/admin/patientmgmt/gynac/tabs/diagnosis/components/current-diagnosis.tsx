@@ -154,23 +154,33 @@ export function CurrentDiagnosis() {
             header: "Advice",
             // width: "25%", // remaining
             cellRender: (row) => (
-                <div className="flex items-center gap-2">
-                    <Textarea
-                        rows={1}
-                        placeholder="Add Advice..."
-                        value={row.notes}
-                        onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
-                        className="min-h-[36px] text-xs py-1"
-                    />
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
-                        onClick={() => store.removeDiagnosisRow(row.id)}
-                    >
-                        <Trash2 className="w-4 h-4" />
-                    </Button>
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                        <Textarea
+                            rows={1}
+                            placeholder="Add Advice..."
+                            value={row.notes}
+                            onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
+                            className={cn(
+                                "min-h-[36px] text-xs py-1",
+                                row.notesError && "border-red-500 focus-visible:ring-red-500"
+                            )}
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
+                            onClick={() => store.removeDiagnosisRow(row.id)}
+                        >
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </div>
+                    {row.notesError && (
+                        <span className="text-[10px] text-red-500 font-medium px-1">
+                            {row.notesError}
+                        </span>
+                    )}
                 </div>
             )
         }

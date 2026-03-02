@@ -1,6 +1,7 @@
 import { SquarePen, Trash2, Mic } from 'lucide-react'
 import TruncatedCell from '@/features/shared/components/datatable/truncatedcell'
 import type { QueuedPrescription } from '../types'
+import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 
 const ACCENT_PALETTE = ['#7C6FF7', '#F472B6', '#FBBF24', '#34D399', '#60A5FA']
 
@@ -29,11 +30,23 @@ export function PrescriptionCard({
 }: PrescriptionCardProps) {
     const accentColor = isActiveEdit ? '#F59E0B' : ACCENT_PALETTE[idx % ACCENT_PALETTE.length]
 
+    const durationValidator = buildDurationValidator();
+    const durationError = durationValidator(entry.duration);
+
     const chips = [
         { label: 'DOSE', icon: '💊', value: entry.dose, bg: 'bg-violet-50', border: 'border-violet-100', text: 'text-violet-700', muted: 'text-violet-400' },
         { label: 'TIMING', icon: getTimingIcon(entry.medIntakeTiming), value: entry.medIntakeTiming, bg: 'bg-sky-50', border: 'border-sky-100', text: 'text-sky-700', muted: 'text-sky-400' },
         { label: 'FREQ', icon: '🔄', value: entry.frequency, bg: 'bg-emerald-50', border: 'border-emerald-100', text: 'text-emerald-700', muted: 'text-emerald-400' },
-        { label: 'DUR', icon: '📅', value: entry.duration, bg: 'bg-amber-50', border: 'border-amber-100', text: 'text-amber-700', muted: 'text-amber-400' },
+        {
+            label: 'DUR',
+            icon: '📅',
+            value: entry.duration,
+            bg: durationError ? 'bg-red-50' : 'bg-amber-50',
+            border: durationError ? 'border-red-100' : 'border-amber-100',
+            text: durationError ? 'text-red-700' : 'text-amber-700',
+            muted: durationError ? 'text-red-400' : 'text-amber-400',
+            error: durationError
+        },
     ].filter(chip => chip.value?.trim())
 
     return (
@@ -68,13 +81,20 @@ export function PrescriptionCard({
 
                 {/* Chips — left-aligned, before instructions */}
                 {chips.length > 0 && (
-                    <div className="flex gap-2 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
-                        {chips.map(({ label, icon, value, bg, border, text, muted }) => (
-                            <div key={label} className={`flex flex-col rounded-2xl px-3 py-2 ${bg} border ${border} flex-shrink-0`}>
-                                <span className={`text-[9px] font-bold uppercase tracking-widest ${muted} leading-none mb-1`}>{label}</span>
-                                <span className={`text-[11px] font-bold ${text} leading-none flex items-center gap-1`}>{icon} {value}</span>
-                            </div>
-                        ))}
+                    <div className="flex flex-col gap-1.5">
+                        <div className="flex gap-2 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+                            {chips.map(({ label, icon, value, bg, border, text, muted }) => (
+                                <div key={label} className={`flex flex-col rounded-2xl px-3 py-2 ${bg} border ${border} flex-shrink-0`}>
+                                    <span className={`text-[9px] font-bold uppercase tracking-widest ${muted} leading-none mb-1`}>{label}</span>
+                                    <span className={`text-[11px] font-bold ${text} leading-none flex items-center gap-1`}>{icon} {value}</span>
+                                </div>
+                            ))}
+                        </div>
+                        {durationError && (
+                            <p className="text-[10px] font-bold text-red-500 bg-red-50/50 px-2 py-0.5 rounded-lg border border-red-100/50 w-fit">
+                                ⚠️ {durationError}
+                            </p>
+                        )}
                     </div>
                 )}
 

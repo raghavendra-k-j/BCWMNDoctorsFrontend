@@ -319,6 +319,7 @@ export function HOPiFormContent() {
                                             required
                                             field={store.formStore.menopauseAttainedYear}
                                             allowClear={true}
+                                            disableFutureYears  // ✅ only this line added
                                         />
                                     )}
 

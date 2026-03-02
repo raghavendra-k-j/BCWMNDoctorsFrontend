@@ -1,5 +1,5 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { makeAutoObservable, observable, runInAction } from "mobx";
+import { makeAutoObservable, observable, runInAction, computed } from "mobx";
 import { errorToast, infoToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { logger } from "@/core/utils/logger";
@@ -31,9 +31,39 @@ export class PrescriptionStore {
     constructor(visitType: string = "Gynae") {
         this.visitType = visitType;
         makeAutoObservable(this, {
-            prescriptionModalSaveState: observable.ref
+            prescriptionModalSaveState: observable.ref,
+            hasPrescriptionErrors: computed
         });
         this.initializePrescriptionModalFields();
+    }
+
+    get hasPrescriptionErrors() {
+        return this.prescriptionsList.some(p => {
+            const dvValid = p.durationValue.validate();
+            const duValid = p.durationUnit.validate();
+            const dValid = p.duration.validate();
+            return !dvValid || !duValid || !dValid;
+        });
+    }
+
+    getPrescriptionErrorMessages(): string[] {
+        const messages: string[] = [];
+        this.prescriptionsList.forEach((p) => {
+            p.durationValue.validate();
+            p.durationUnit.validate();
+            p.duration.validate();
+
+            const errs = [
+                p.durationValue.error,
+                p.durationUnit.error,
+                p.duration.error
+            ].filter((x): x is string => !!x);
+
+            if (errs.length > 0) {
+                messages.push(`${p.medicineName.value}: ${errs.join(", ")}`);
+            }
+        });
+        return messages;
     }
 
     private normalizeDurationUnit(unit: string): string {

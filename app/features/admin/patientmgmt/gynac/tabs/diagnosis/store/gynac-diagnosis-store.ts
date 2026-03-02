@@ -1,4 +1,5 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, computed } from "mobx";
+import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
 
 export interface DiagnosisRow {
     id: string;
@@ -14,6 +15,8 @@ export interface DiagnosisRow {
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagId?: number; // Added
+    notesError?: string;
+    newNotesError?: string;
 }
 
 export class GynacDiagnosisStore {
@@ -37,7 +40,13 @@ export class GynacDiagnosisStore {
             clearAllDiagnoses: action,
             saveDiagnoses: action,
             updateActiveDiagnosisRow: action,
+            hasAdviceErrors: computed,
         });
+    }
+
+    get hasAdviceErrors() {
+        return this.diagnosisRows.some(r => !!r.notesError) ||
+            this.activeDiagnoses.some(r => !!r.newNotesError);
     }
 
     addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
@@ -51,6 +60,7 @@ export class GynacDiagnosisStore {
             status: null,
             plan: "",
             notes: "",
+            notesError: "",
 
         });
     }
@@ -65,6 +75,11 @@ export class GynacDiagnosisStore {
         if (row) {
             if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== null)) return;
             (row as any)[field] = value;
+
+            if (field === 'notes') {
+                const validator = buildAdviceValidator();
+                row.notesError = validator(value) || "";
+            }
         }
     }
 
@@ -87,6 +102,11 @@ export class GynacDiagnosisStore {
                 row.status = value;
             } else {
                 (row as any)[field] = value;
+            }
+
+            if (field === 'newNotes') {
+                const validator = buildAdviceValidator();
+                row.newNotesError = validator(value) || "";
             }
         }
     }

@@ -12,6 +12,7 @@ import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
+import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
 import { PrescriptionFormFields } from './PrescriptionFormFields'
 import { PrescriptionCard } from './PrescriptionCard'
@@ -166,6 +167,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     }
 
     const handleManualAdd = () => {
+        if (!store.validatePrescriptionModalForm()) return
         const entry = snapshotForm(); if (!entry) { setQueueError('Medicine name is required.'); return }
         setQueueError(null)
         if (isDuplicateMedicine(entry.medName, editingQueueId)) { errorToast(`"${entry.medName}" is already added`); return }
@@ -191,6 +193,11 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             return
         }
         if (!queue.length) { setQueueError('Please add at least one prescription before saving.'); return }
+        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
+        if (invalidEntry) {
+            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
+            return
+        }
         setQueueError(null); setIsSavingAll(true)
         try {
             for (const e of queue) {

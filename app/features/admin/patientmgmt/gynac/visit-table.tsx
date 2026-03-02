@@ -299,10 +299,12 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         {/* Preview Modal */}
                         {modalData && (
                             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-                                <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
-                                    <h2 className="text-lg font-bold mb-3">{modalData.title}</h2>
-                                    <p className="text-gray-700 mb-6 whitespace-pre-wrap">{modalData.content}</p>
-                                    <div className="flex justify-end">
+                                <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md flex flex-col max-h-[90vh]">
+                                    <h2 className="text-lg font-bold mb-3 shrink-0">{modalData.title}</h2>
+                                    <div className="overflow-y-auto mb-6 pr-2">
+                                        <p className="text-gray-700 whitespace-pre-wrap break-words">{modalData.content}</p>
+                                    </div>
+                                    <div className="flex justify-end shrink-0">
                                         <Button onClick={() => setModalData(null)} variant="outline">
                                             Close
                                         </Button>
