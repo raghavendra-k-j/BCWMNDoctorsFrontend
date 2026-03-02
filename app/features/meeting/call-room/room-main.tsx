@@ -3,7 +3,6 @@ import { Phone } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { MeetingAction } from "../components/action-button";
 import { MicToggleButton, VideoToggleButton } from "../components/call-buttons";
-import { NoParticipantsWarningModal } from "../components/no-participants-warning-modal";
 import { MeetingPageRoot } from "../components/page-components";
 import { VideoQualityLevel } from "../core";
 import { MediaDeviceState } from "../models";
@@ -43,16 +42,6 @@ export function CallRoomMain() {
                     </div>
                 </div>
             </div>
-
-            <Observer>
-                {() => (
-                    <NoParticipantsWarningModal
-                        isOpen={callRoomStore.healthStore.isNoParticipantsWarningModalOpen}
-                        onLeave={() => callRoomStore.healthStore.leaveMeetingSinceNoParticipants()}
-                        onKeepWaiting={() => callRoomStore.healthStore.dismissNoParticipantsWarning()}
-                    />
-                )}
-            </Observer>
         </MeetingPageRoot>
     );
 }

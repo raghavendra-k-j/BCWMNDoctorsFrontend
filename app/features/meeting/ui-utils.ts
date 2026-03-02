@@ -88,3 +88,17 @@ export const formatScheduleForParticipant = (startDate: Date) => {
         timeText: startTime
     };
 };
+
+/**
+ * Format appoinment date and time based on the role of the user.
+ * Example for Doctor: "Wed, Feb 25, 2026 12:30 AM - 01:30 AM"
+ * Example for others: "Wed, Feb 25, 2026 12:30 AM"
+ */
+export const formatApptDateTimeRange = (startDate: Date, endDate: Date, isDoctor: boolean) => {
+    const { formattedDate, formattedTime } = formatApptDateTime(startDate);
+    if (isDoctor) {
+        const endTime = formatApptTime(endDate);
+        return `${formattedDate} ${formattedTime} - ${endTime}`;
+    }
+    return `${formattedDate} ${formattedTime}`;
+};

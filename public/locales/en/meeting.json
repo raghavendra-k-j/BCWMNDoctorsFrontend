@@ -29,6 +29,7 @@
         "schedule": "Schedule",
         "date": "Date",
         "time": "Time",
+        "apptDateTime": "Appointment Date and Time",
         "endTime": "End Time",
         "duration": "Duration",
         "meetingInfo": "Meeting Info",
@@ -261,8 +262,7 @@
             "endCallBtn": "End Call"
         },
         "noParticipants": {
-            "title": "No One Has Joined Yet",
-            "description": "You've been waiting for {{minutes}} minutes. Would you like to leave the meeting?",
+            "toastMessage": "No other participants in the meeting",
             "leaveBtn": "Leave Meeting",
             "keepWaitingBtn": "Keep Waiting"
         }

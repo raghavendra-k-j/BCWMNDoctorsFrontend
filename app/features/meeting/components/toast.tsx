@@ -1,7 +1,7 @@
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { Mic, Timer, X } from "lucide-react";
+import { Mic, Timer, UserX, X } from "lucide-react";
 import { toast } from "sonner";
 import type { MeetingChatMessage } from "../core/modals";
 
@@ -225,7 +225,7 @@ function MeetingOvertimeToast({
                         {t("timer.overtimeToastMessage", { duration })}
                     </p>
                 </div>
-                
+
                 {/* End Call Button */}
                 <button
                     onClick={onEndCall}
@@ -253,4 +253,118 @@ function MeetingOvertimeToast({
             </button>
         </div>
     );
+}
+
+/**
+ * Toast notification for when user is alone in the meeting.
+ * Persistent until user takes action or another participant joins.
+ */
+export function showNoParticipantsToast(
+    t: TFunction,
+    onKeepWaiting: () => void,
+    onLeave: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <NoParticipantsToast
+                t={t}
+                onKeepWaiting={() => {
+                    toast.dismiss(toastId);
+                    onKeepWaiting();
+                }}
+                onLeave={() => {
+                    toast.dismiss(toastId);
+                    onLeave();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "no-participants-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function NoParticipantsToast({
+    t,
+    onKeepWaiting,
+    onLeave,
+    onDismiss
+}: {
+    t: TFunction;
+    onKeepWaiting: () => void;
+    onLeave: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <div
+            className={cn(
+                "flex flex-col gap-3 px-4 py-3 min-w-80 max-w-[calc(100vw-2rem)]",
+                "bg-(--meeting-panel-bg) backdrop-blur-xl",
+                "border border-amber-500/40",
+                "rounded-(--meeting-radius-md)",
+                "shadow-lg"
+            )}
+        >
+            {/* First Row: Icon + Message + Dismiss */}
+            <div className="flex items-center gap-3">
+                {/* Icon */}
+                <div className="size-8 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                    <UserX className="size-4 text-amber-500" aria-hidden="true" />
+                </div>
+
+                {/* Message */}
+                <span className="text-sm text-(--meeting-text-default) flex-1">
+                    {t("modals.noParticipants.toastMessage")}
+                </span>
+
+                {/* Dismiss Button */}
+                <button
+                    onClick={onDismiss}
+                    className={cn(
+                        "p-1 rounded-full shrink-0",
+                        "text-(--meeting-text-muted) hover:text-(--meeting-text-secondary)",
+                        "transition-colors duration-150 cursor-pointer"
+                    )}
+                    aria-label="Dismiss"
+                >
+                    <X className="size-4" />
+                </button>
+            </div>
+
+            {/* Second Row: Action Buttons */}
+            <div className="flex items-center justify-end gap-2">
+                <button
+                    onClick={onKeepWaiting}
+                    className={cn(
+                        "px-3 py-1.5 text-sm font-medium rounded-lg",
+                        "bg-(--meeting-action-btn-active-bg) hover:bg-(--meeting-action-btn-active-bg-hover)",
+                        "text-(--meeting-action-btn-active-text)",
+                        "transition-colors duration-150 cursor-pointer"
+                    )}
+                >
+                    {t("modals.noParticipants.keepWaitingBtn")}
+                </button>
+                <button
+                    onClick={onLeave}
+                    className={cn(
+                        "px-3 py-1.5 text-sm font-medium rounded-lg",
+                        "bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-400 border border-red-500/20",
+                        "transition-colors duration-150 cursor-pointer"
+                    )}
+                >
+                    {t("modals.noParticipants.leaveBtn")}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Dismiss the no participants warning toast
+ */
+export function dismissNoParticipantsToast() {
+    toast.dismiss("no-participants-warning");
 }
