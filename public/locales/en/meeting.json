@@ -234,15 +234,18 @@
             "blockedTitle": "Camera & Microphone Blocked",
             "blockedDescription": "Access to your camera and microphone has been blocked. Please update your browser settings to allow access.",
             "allowBtn": "Allow Access",
-            "openSettingsBtn": "Open Browser Settings"
+            "openSettingsBtn": "Open Browser Settings",
+            "refreshInstruction": "After allowing access, refresh the page to apply changes."
         },
         "cameraPermission": {
             "blockedTitle": "Camera Access Blocked",
-            "blockedDescription": "Please update your browser settings to allow camera access."
+            "blockedDescription": "Please update your browser settings to allow camera access.",
+            "refreshInstruction": "After allowing camera access, refresh the page to apply changes."
         },
         "micPermission": {
             "blockedTitle": "Microphone Access Blocked",
-            "blockedDescription": "Please update your browser settings to allow microphone access."
+            "blockedDescription": "Please update your browser settings to allow microphone access.",
+            "refreshInstruction": "After allowing microphone access, refresh the page to apply changes."
         },
         "screenShareNotSupported": {
             "title": "Screen Sharing Not Available",

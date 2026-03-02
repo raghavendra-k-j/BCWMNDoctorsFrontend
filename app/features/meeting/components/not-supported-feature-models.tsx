@@ -1,19 +1,26 @@
 "use client";
 
 import { Minimize2, MonitorOff } from "lucide-react";
-import { SimpleModal, SimpleModalIcon } from "./simple-modal";
+import { MeetingModal, MeetingModalIcon } from "./modal";
 
 
 //#region ScreenShareNotSupportedModal
-export function ScreenShareNotSupportedModal({ onClose, buttonAction }: { onClose: () => void, buttonAction: () => void }) {
+export function ScreenShareNotSupportedModal({
+    onClose,
+    buttonAction
+}: {
+    onClose: () => void,
+    buttonAction: () => void
+}) {
     const icon = (
-        <SimpleModalIcon
+        <MeetingModalIcon
             icon={<MonitorOff className="size-8" aria-hidden />}
-            className="bg-primary/10 text-primary border border-primary/20"
+            variant="default"
         />
     );
+
     return (
-        <SimpleModal
+        <MeetingModal
             titleKey="modals.screenShareNotSupported.title"
             descriptionKey="modals.screenShareNotSupported.description"
             buttonKey="modals.screenShareNotSupported.okBtn"
@@ -28,15 +35,22 @@ export function ScreenShareNotSupportedModal({ onClose, buttonAction }: { onClos
 
 
 //#region MiniPlayerNotSupportedModal
-export function MiniPlayerNotSupportedModal({ onClose, buttonAction }: { onClose: () => void, buttonAction: () => void }) {
+export function MiniPlayerNotSupportedModal({
+    onClose,
+    buttonAction
+}: {
+    onClose: () => void,
+    buttonAction: () => void
+}) {
     const icon = (
-        <SimpleModalIcon
+        <MeetingModalIcon
             icon={<Minimize2 className="size-8" aria-hidden />}
-            className="bg-primary/10 text-primary border border-primary/20"
+            variant="default"
         />
     );
+
     return (
-        <SimpleModal
+        <MeetingModal
             titleKey="modals.miniPlayerNotSupported.title"
             descriptionKey="modals.miniPlayerNotSupported.description"
             buttonKey="modals.miniPlayerNotSupported.okBtn"

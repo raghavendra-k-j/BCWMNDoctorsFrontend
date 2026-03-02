@@ -1,7 +1,7 @@
 
 import type { MeetingConfig } from "@/domain/appt/models/meeting-config";
 import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
-import type { SpeedTestResult } from 'internet-speed-tester';
+import type { SpeedTestResult } from './models';
 import type { MeetingStartCountdown } from "../models";
 import { JoinIssueType, type JoinIssue } from "./models";
 

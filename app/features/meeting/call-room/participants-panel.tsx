@@ -7,7 +7,7 @@ import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { MeetingButton } from "../components/button";
 import { PopoverMenu, type PopoverMenuItem } from "../components/popover-menu";
-import { ConfirmationModal, SimpleModalIcon } from "../components/simple-modal";
+import { MeetingConfirmationModal, MeetingModalIcon } from "../components/modal";
 import type { MeetingParticipant } from "../core/modals";
 import { OpenedCallPanel } from "./models";
 import {
@@ -156,11 +156,11 @@ function ParticipantItem({
             </div>
 
             {removeConfirmOpen && (
-                <ConfirmationModal
+                <MeetingConfirmationModal
                     icon={
-                        <SimpleModalIcon
+                        <MeetingModalIcon
                             icon={<UserMinus className="size-8" aria-hidden />}
-                            className="bg-destructive/10 text-destructive border border-destructive/20"
+                            variant="error"
                         />
                     }
                     title={t("participants.removeConfirmation.title")}

@@ -1,6 +1,6 @@
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import type { SpeedTestUpdate } from "internet-speed-tester";
+import type { SpeedTestProgress } from "./models";
 import {
     AlertTriangle,
     Camera,
@@ -397,7 +397,7 @@ export function InternetSpeedTile({
     isTesting: boolean;
     lastResult: { downloadSpeedMbps: number; uploadSpeedMbps: number } | null;
     lastTestedTime: string | null;
-    progress: SpeedTestUpdate | null;
+    progress: SpeedTestProgress | null;
     hasError: boolean;
     isAutoChecking: boolean;
     autoCheckStep: AutoCheckStep;
