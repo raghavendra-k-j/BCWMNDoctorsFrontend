@@ -264,18 +264,6 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
-                                {store.apptDateError && (
-                                    <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
-                                )}
-
-                                {store.startDateValue && !store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            All records where appointment date is on and after this date will be displayed
-                                        </p>
-                                    </div>
-                                )}
                             </div>
 
                             {store.useApptTime && <div className="my-0.5" />}
@@ -348,140 +336,158 @@ export function ApptAdvancedFilterDrawer() {
                                         />
                                     )}
                                 </div>
-                                {!store.startDateValue && store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            All records where appointment date is on and before this date will be displayed
-                                        </p>
-                                    </div>
-                                )}
                             </div>
                         </div>
+
+                        {store.apptDateError && (
+                            <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
+                        )}
+
+                        {store.startDateValue && !store.endDateValue && (
+                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                <p className="text-xs font-medium tracking-wider">
+                                    All records where appointment date is on and after this date will be displayed
+                                </p>
+                            </div>
+                        )}
+
+                        {!store.startDateValue && store.endDateValue && (
+                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                <p className="text-xs font-medium tracking-wider">
+                                    All records where appointment date is on and before this date will be displayed
+                                </p>
+                            </div>
+                        )}
                     </FilterSection>
 
                     {/* ─── Created Date Section ─── */}
                     <FilterSection
                         label="Created Date"
-                        //count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
+                    //count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
                     >
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {/* From Date */}
-                            <div className="space-y-1.5">
-                                <Label className="text-xs text-secondary">
-                                    Start Range
-                                </Label>
-                                <DateInput
-                                    className="w-full"
-                                    value={store.createdStartDateValue}
-                                    onDateChange={(date) => {
-                                        runInAction(() => {
-                                            store.createdStartDateValue = date;
-                                            if (date) {
+                        <div className="space-y-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* From Date */}
+                                <div className="space-y-1.5">
+                                    <Label className="text-xs text-secondary">
+                                        Start Range
+                                    </Label>
+                                    <DateInput
+                                        className="w-full"
+                                        value={store.createdStartDateValue}
+                                        onDateChange={(date) => {
+                                            runInAction(() => {
+                                                store.createdStartDateValue = date;
+                                                if (date) {
+                                                    store.createdEndDateValue = date;
+                                                }
+                                            });
+
+                                            let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
+                                            let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+
+                                            if (startDateTime || endDateTime) {
+                                                // Default to start/end of day for created date
+                                                if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
+                                                if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
+
+                                                // Swap if both present and start is after end
+                                                let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+                                                if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                                                    dateRange = { startDate: endDateTime, endDate: startDateTime };
+                                                }
+
+                                                store.changeDateFilter('created', {
+                                                    dateRange,
+                                                    sort: store.createdDateSort,
+                                                }, false);
+                                            } else {
+                                                // Both cleared
+                                                store.changeDateFilter('created', {
+                                                    dateRange: null,
+                                                    sort: store.createdDateSort,
+                                                }, false);
+                                            }
+
+                                            runInAction(() => {
+                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                            });
+                                        }}
+                                        placeholder="Pick start date"
+                                    />
+                                </div>
+
+                                {/* To Date */}
+                                <div className="space-y-1.5">
+                                    <Label className="text-xs text-secondary">
+                                        End Range
+                                    </Label>
+                                    <DateInput
+                                        className="w-full"
+                                        value={store.createdEndDateValue}
+                                        onDateChange={(date) => {
+                                            runInAction(() => {
                                                 store.createdEndDateValue = date;
+                                            });
+
+                                            let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
+                                            let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+
+                                            if (startDateTime || endDateTime) {
+                                                // Default to start/end of day
+                                                if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
+                                                if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
+
+                                                // Swap if both present and start is after end
+                                                let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
+                                                if (startDateTime && endDateTime && startDateTime > endDateTime) {
+                                                    dateRange = { startDate: endDateTime, endDate: startDateTime };
+                                                }
+
+                                                store.changeDateFilter('created', {
+                                                    dateRange,
+                                                    sort: store.createdDateSort,
+                                                }, false);
+                                            } else {
+                                                // Both cleared
+                                                store.changeDateFilter('created', {
+                                                    dateRange: null,
+                                                    sort: store.createdDateSort,
+                                                }, false);
                                             }
-                                        });
 
-                                        let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                        let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
-
-                                        if (startDateTime || endDateTime) {
-                                            // Default to start/end of day for created date
-                                            if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
-                                            if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
-
-                                            // Swap if both present and start is after end
-                                            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                            if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                            }
-
-                                            store.changeDateFilter('created', {
-                                                dateRange,
-                                                sort: store.createdDateSort,
-                                            }, false);
-                                        } else {
-                                            // Both cleared
-                                            store.changeDateFilter('created', {
-                                                dateRange: null,
-                                                sort: store.createdDateSort,
-                                            }, false);
-                                        }
-
-                                        runInAction(() => {
-                                            store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                        });
-                                    }}
-                                    placeholder="Pick start date"
-                                />
-                                {store.createdDateError && (
-                                    <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
-                                )}
-
-                                {store.createdStartDateValue && !store.createdEndDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            All records where created date is on and after this date will be displayed
-                                        </p>
-                                    </div>
-                                )}
+                                            runInAction(() => {
+                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                            });
+                                        }}
+                                        placeholder="Pick end date"
+                                    />
+                                </div>
                             </div>
 
-                            {/* To Date */}
-                            <div className="space-y-1.5">
-                                <Label className="text-xs text-secondary">
-                                    End Range
-                                </Label>
-                                <DateInput
-                                    className="w-full"
-                                    value={store.createdEndDateValue}
-                                    onDateChange={(date) => {
-                                        runInAction(() => {
-                                            store.createdEndDateValue = date;
-                                        });
+                            {store.createdDateError && (
+                                <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
+                            )}
 
-                                        let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
-                                        let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+                            {store.createdStartDateValue && !store.createdEndDateValue && (
+                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                    <p className="text-xs font-medium tracking-wider">
+                                        All records where created date is on and after this date will be displayed
+                                    </p>
+                                </div>
+                            )}
 
-                                        if (startDateTime || endDateTime) {
-                                            // Default to start/end of day
-                                            if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
-                                            if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
-
-                                            // Swap if both present and start is after end
-                                            let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
-                                            if (startDateTime && endDateTime && startDateTime > endDateTime) {
-                                                dateRange = { startDate: endDateTime, endDate: startDateTime };
-                                            }
-
-                                            store.changeDateFilter('created', {
-                                                dateRange,
-                                                sort: store.createdDateSort,
-                                            }, false);
-                                        } else {
-                                            // Both cleared
-                                            store.changeDateFilter('created', {
-                                                dateRange: null,
-                                                sort: store.createdDateSort,
-                                            }, false);
-                                        }
-
-                                        runInAction(() => {
-                                            store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
-                                        });
-                                    }}
-                                    placeholder="Pick end date"
-                                />
-                                {!store.createdStartDateValue && store.createdEndDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            All records where created date is on and before this date will be displayed
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
+                            {!store.createdStartDateValue && store.createdEndDateValue && (
+                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                    <p className="text-xs font-medium tracking-wider">
+                                        All records where created date is on and before this date will be displayed
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </FilterSection>
 
@@ -509,8 +515,8 @@ export function ApptAdvancedFilterDrawer() {
                                 }
                             }}
                             getKey={(d) => d.staffId}
-                            //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
-                            getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                            getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
+                            //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                             pagination={{
                                 currentPage: store.doctorPageNumber,
                                 pageSize: store.doctorPageSize,

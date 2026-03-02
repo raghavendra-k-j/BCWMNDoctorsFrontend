@@ -208,7 +208,7 @@ function ApptPageHeader() {
                                     }}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
                                     }
                                     displayMode={
                                         store.doctorIdFilters.length > 0
