@@ -146,12 +146,11 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
               }
 
               return (
-                <div className="p-3 space-y-3">
+                <div className="p-2.5 space-y-2">
                   {store.ObstetricHistory.map((row, index) => {
                     const pregnancyNo = row.pregnancyNo.value || String(index + 1);
                     const year = row.pregnancyYear.value || "-";
                     const gestAge = row.gestationalAge.value;
-                    const delivery = row.modeOfDelivery.value;
                     const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim()).filter(Boolean);
                     const genders = (row.babyGender.value || "").split(",").map(s => s.trim()).filter(Boolean);
                     const weights = (row.babyWeight.value || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -160,111 +159,102 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                     const risks = row.risks.value;
                     const remarks = row.remarks.value;
 
+                    const deliveries = (row.modeOfDelivery.value || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const allSameDelivery = deliveries.length > 0 && deliveries.every(d => d === deliveries[0]);
+                    const deliveryDisplay = allSameDelivery
+                      ? (deliveries.length > 1 ? `${deliveries[0]} ×${deliveries.length}` : deliveries[0])
+                      : null;
+                    const mixedDeliveries = !allSameDelivery && deliveries.length > 1;
+
                     return (
-                      <div
-                        key={index}
-                        className="rounded-lg border border-default p-3 space-y-2"
-                      >
-                        {/* Card header */}
-                        <div className="flex items-center justify-between pb-1.5 border-b border-default">
+                      <div key={index} className="rounded-lg border border-default px-3 py-2 space-y-1.5">
+
+                        {/* Header: title + year + actions */}
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-primary">
                             {t("table.columns.pregnancy_no")} #{pregnancyNo}
                           </span>
-                          <span className="text-xs text-secondary font-medium bg-primary-50/30 px-2 py-0.5 rounded">
-                            {year}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-medium text-secondary bg-muted/60 border border-default px-1.5 py-0.5 rounded">
+                              {year}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              type="button"
+                              className="h-6 px-2 text-xs gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              onClick={() => handleView(index, row)}
+                            >
+                              <Eye size={11} />
+                              {t("table.actions.view")}
+                            </Button>
+                            {!readonly && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  type="button"
+                                  className="h-6 w-6 p-0 text-secondary hover:text-default"
+                                  onClick={() => handleEdit(index, row)}
+                                >
+                                  <Edit size={12} />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  type="button"
+                                  className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                                  onClick={() => handleDelete(index)}
+                                >
+                                  <Trash2 size={12} />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </div>
 
-                        {/* Key details grid */}
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-                          {gestAge && (
-                            <div className="space-y-0.5">
-                              <p className="text-secondary font-medium">{t("table.columns.gestational_age")}</p>
-                              <p className="text-on-surface font-semibold">{gestAge} wks</p>
-                            </div>
-                          )}
-                          {delivery && (
-                            <div className="space-y-0.5">
-                              <p className="text-secondary font-medium">{t("table.columns.delivery_mode")}</p>
-                              <p className="text-on-surface font-semibold">{delivery}</p>
-                            </div>
-                          )}
-                        </div>
+                        {/* Gest Age + Delivery Mode with labels */}
+                        {(gestAge || deliveryDisplay) && (
+                          <div className="flex justify-between text-xs">
+                            {gestAge && (
+                              <div>
+                                <p className="text-tertiary">{t("table.columns.gestational_age")}</p>
+                                <p className="font-medium text-default">{gestAge} wks</p>
+                              </div>
+                            )}
+                            {deliveryDisplay && (
+                              <div>
+                                <p className="text-tertiary">{t("table.columns.delivery_mode")}</p>
+                                <p className="font-medium text-default">{deliveryDisplay}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
-                        {/* Baby details */}
+                        {/* Baby details — include per-fetus delivery if modes differ */}
                         {hasBabyDetails && (
-                          <div className="text-xs space-y-1">
-                            <p className="text-secondary font-medium">Baby Details</p>
+                          <div className="text-xs space-y-0.5">
                             {Array.from({ length: babyCount }).map((_, i) => (
-                              <div key={i} className="ml-1 flex flex-wrap gap-1 text-on-surface">
-                                <span className="text-primary/70 font-semibold">{i + 1}.</span>
+                              <div key={i} className="flex flex-wrap gap-1 text-default">
+                                <span className="font-semibold">{i + 1}.</span>
                                 <span>{outcomes[i] || "-"}</span>
-                                <span className="text-secondary">·</span>
-                                <span>{genders[i] || "-"}</span>
-                                {weights[i] && (
-                                  <>
-                                    <span className="text-secondary">·</span>
-                                    <span>{weights[i]}g</span>
-                                  </>
+                                {genders[i] && <><span className="text-default/40">|</span><span>{genders[i]}</span></>}
+                                {weights[i] && <><span className="text-default/40">|</span><span>{weights[i]}g</span></>}
+                                {mixedDeliveries && deliveries[i] && (
+                                  <><span className="text-default/40">|</span><span>{deliveries[i]}</span></>
                                 )}
                               </div>
                             ))}
                           </div>
                         )}
 
-                        {/* Risks */}
-                        {risks && (
-                          <div className="text-xs space-y-0.5">
-                            <p className="text-secondary font-medium">{t("table.columns.risks")}</p>
-                            <p className="text-on-surface">{risks}</p>
+                        {/* Risks & Remarks inline */}
+                        {(risks || remarks) && (
+                          <div className="flex flex-wrap gap-x-4 text-xs">
+                            {risks && <span className="text-secondary"><span className="text-tertiary">Risks:</span> {risks}</span>}
+                            {remarks && <span className="text-secondary"><span className="text-tertiary">Remarks:</span> {remarks}</span>}
                           </div>
                         )}
-
-                        {/* Remarks */}
-                        {remarks && (
-                          <div className="text-xs space-y-0.5">
-                            <p className="text-secondary font-medium">{t("table.columns.remarks")}</p>
-                            <p className="text-on-surface">{remarks}</p>
-                          </div>
-                        )}
-
-                        {/* Actions */}
-                        <div className="pt-1.5 flex gap-1 justify-end border-t border-default">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            type="button"
-                            className="h-7 px-2 text-xs gap-1"
-                            onClick={() => handleView(index, row)}
-                          >
-                            <Eye size={12} />
-                            {t("table.actions.view")}
-                          </Button>
-                          {!readonly && (
-                            <>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                className="h-7 px-2 text-xs gap-1"
-                                onClick={() => handleEdit(index, row)}
-                              >
-                                <Edit size={12} />
-                                {t("table.actions.edit")}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                className="h-7 px-2 text-xs gap-1 text-destructive hover:text-destructive"
-                                onClick={() => handleDelete(index)}
-                              >
-                                <Trash2 size={12} />
-                                {t("actions.delete")}
-                              </Button>
-                            </>
-                          )}
-                        </div>
                       </div>
                     );
                   })}

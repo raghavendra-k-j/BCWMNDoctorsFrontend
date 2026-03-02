@@ -225,6 +225,28 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                   </div>
                 );
               }
+              if (readonly && summaryStore.hasSummaryData) {
+                const items = [
+                  { label: t("fields.gravida.label"),        value: summaryStore.gravida.value },
+                  { label: t("fields.para.label"),           value: summaryStore.para.value },
+                  { label: "Ectopic",                        value: summaryStore.totalEctopic.value },
+                  { label: t("fields.miscarriages.label"),   value: summaryStore.totalMiscarriages.value },
+                  { label: t("fields.abortions.label"),      value: summaryStore.totalAbortions.value },
+                  { label: t("fields.living_children.label"),value: summaryStore.totalLivingChildren.value },
+                ];
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                    {items.map(({ label, value }) => (
+                      <div key={label} className="flex items-center justify-between rounded-md border border-default bg-muted/40 px-3 py-1.5">
+                        <span className="text-xs font-medium text-default">{label}</span>
+                        <span className="ml-2 rounded bg-background px-1.5 py-0.5 text-xs font-semibold text-secondary tabular-nums border border-default">
+                          {value || "0"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                   <TextFormField
