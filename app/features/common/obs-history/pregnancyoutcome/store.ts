@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import { toast, errorToast } from "@/ui/components/toast";
+import { toast, errorToast, successToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -142,14 +142,14 @@ export class ObstetricHistoryStore {
 
   async saveModalData() {
     if (this.patientId === null) {
-      toast.error(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
+      errorToast(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
       throw new Error("Patient ID is missing");
     }
 
     const patientId = this.patientId;
 
     if (!this.formStore.hasAnyModalData()) {
-      toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
+      errorToast(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
       throw new Error("No data to save");
     }
 
@@ -208,7 +208,7 @@ export class ObstetricHistoryStore {
           });
 
           this.resetModalFields();
-          toast.success(this.t("success.history_updated", { ns: obstetricHistoryNamespace }));
+          successToast(this.t("success.history_updated", { ns: obstetricHistoryNamespace }));
           return result.data;
         } else {
           logger.error(" Error:", result.error);
@@ -242,7 +242,7 @@ export class ObstetricHistoryStore {
           });
 
           this.resetModalFields();
-          toast.success(this.t("success.history_added", { ns: obstetricHistoryNamespace }));
+          successToast(this.t("success.history_added", { ns: obstetricHistoryNamespace }));
           return result.data;
         } else {
           logger.error(" Error:", result.error);
@@ -332,7 +332,7 @@ export class ObstetricHistoryStore {
 
   deleteObstetricHistoryRow(index: number) {
     if (index < 0 || index >= this.ObstetricHistory.length) {
-      toast.error(this.t("errors.invalid_index", { ns: obstetricHistoryNamespace }));
+      errorToast(this.t("errors.invalid_index", { ns: obstetricHistoryNamespace }));
       return;
     }
 
@@ -341,7 +341,7 @@ export class ObstetricHistoryStore {
       this.captureInitialValues();
     });
 
-    toast.success(this.t("success.history_deleted", { ns: obstetricHistoryNamespace }));
+    successToast(this.t("success.history_deleted", { ns: obstetricHistoryNamespace }));
   }
 
   revertToInitialValues() {

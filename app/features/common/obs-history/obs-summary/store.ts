@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import { toast, errorToast } from "@/ui/components/toast";
+import { errorToast, successToast, toast, warningToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -194,7 +194,7 @@ export class ObsSummaryStore {
                     const errorDetails = exceededFields
                         .map(f => `${f.name} (${f.value})`)
                         .join(', ');
-                    toast.error(
+                    errorToast(
                         `Invalid values: ${errorDetails} cannot exceed Gravida (${g})`,
                         { duration: 5000 }
                     );
@@ -208,7 +208,7 @@ export class ObsSummaryStore {
             const l = Number(this.totalLivingChildren.value) || 0;
             if (g > 0 && l > g) {
                 isValid = false;
-                toast.error(
+                errorToast(
                     `Living Children (${l}) cannot exceed Gravida (${g})`,
                     { duration: 5000 }
                 );
@@ -227,7 +227,7 @@ export class ObsSummaryStore {
 
             if (g > 0 && totalOutcomes > g) {
                 isValid = false;
-                toast.error(
+                errorToast(
                     `Total outcomes (${totalOutcomes}) exceed Gravida (${g})`,
                     { duration: 5000 }
                 );
@@ -238,7 +238,7 @@ export class ObsSummaryStore {
         if (isValid) {
             const consistencyError = this.validateGTPAL();
             if (consistencyError) {
-                toast.warning(`GTPAL Warning: ${consistencyError}`, {
+                warningToast(`GTPAL Warning: ${consistencyError}`, {
                     duration: 6000,
                 });
                 // Don't block save, just warn
@@ -330,14 +330,14 @@ export class ObsSummaryStore {
 
     async submitSummary(): Promise<boolean> {
         if (this.patientId === null) {
-            toast.error(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
+            errorToast(this.t("errors.missing_patient_id", { ns: obstetricHistoryNamespace }));
             return false;
         }
 
         const patientId = this.patientId; // Store in local variable for type safety
 
         if (!this.hasAnySummaryData()) {
-            toast.error(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
+            errorToast(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
             return false;
         }
 
@@ -377,7 +377,7 @@ export class ObsSummaryStore {
                 this.captureInitialValues();
             });
 
-            toast.success(this.t("success.summary_saved", { ns: obstetricHistoryNamespace }));
+            successToast(this.t("success.summary_saved", { ns: obstetricHistoryNamespace }));
             return true;
         } catch (error: any) {
             logger.error(" Failed:", error);

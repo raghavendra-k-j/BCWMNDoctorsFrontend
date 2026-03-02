@@ -52,6 +52,9 @@ export const PLAN_OF_MANAGEMENT_MAX_LENGTH = 500;
 export const DOCTOR_NOTES_MIN_LENGTH = 2;
 export const DOCTOR_NOTES_MAX_LENGTH = 500;
 
+export const ADVICE_MIN_LENGTH = 2;
+export const ADVICE_MAX_LENGTH = 500;
+
 // Investigations & Prescriptions
 export const TESTS_MIN_LENGTH = 2;
 export const TESTS_MAX_LENGTH = 500;

@@ -9,6 +9,7 @@ export const MenarcheHeightResponseSchema = z.object({
     visitId: z.number(),
     menarche: z.number().nullable(),
     height: z.number().nullable(),
+    menopauseYear: z.union([z.string(), z.number()]).transform(v => v.toString()).optional().nullable(),
 });
 
 export type MenarcheHeightResponse = z.infer<typeof MenarcheHeightResponseSchema>;

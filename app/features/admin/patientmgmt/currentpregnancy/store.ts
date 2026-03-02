@@ -409,7 +409,11 @@ export class CurrentPregnancyStore {
     validateForm(): boolean {
         const isValid = this.form.validateForm();
         if (!isValid) {
-            errorToast("Please fix the errors before saving");
+            const errors = this.form.getErrors();
+            const errorMessages = Object.entries(errors)
+                .map(([name, message]) => `${message}`)
+                .join("\n");
+            errorToast(`Please fix the errors before saving:\n${errorMessages}`);
         }
         return isValid;
     }

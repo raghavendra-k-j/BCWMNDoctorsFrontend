@@ -21,6 +21,8 @@ export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
     const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
+    const CLEAR_VALUE = "__CLEAR_SELECTION__";
+
 
     useEffect(() => {
         const fetchConditions = async () => {
@@ -99,7 +101,7 @@ export function CurrentDiagnosis() {
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
-                                    : "hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Clinical
@@ -125,15 +127,22 @@ export function CurrentDiagnosis() {
             header: "Treatment / Plan",
             width: "20%",
             cellRender: (row) => (
+                // Plan select in CurrentDiagnosis & getActionColumns
                 <Select
-                    value={row.plan}
-                    onValueChange={(val) => store.updateDiagnosisRow(row.id, 'plan', val)}
+                    value={row.plan || CLEAR_VALUE}
+                    onValueChange={(val) =>
+                        store.updateDiagnosisRow(row.id, 'plan', val === CLEAR_VALUE ? "" : val)
+                    }
                 >
                     <SelectTrigger className="h-9 w-full">
                         <SelectValue placeholder="Select Plan..." />
                     </SelectTrigger>
                     <SelectContent>
-                        {["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                        {/* Deselect — mirrors SelectFormField's clearable pattern */}
+                        <SelectItem value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
+                            Select Plan...
+                        </SelectItem>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
                             <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                         ))}
                     </SelectContent>
@@ -145,23 +154,33 @@ export function CurrentDiagnosis() {
             header: "Advice",
             // width: "25%", // remaining
             cellRender: (row) => (
-                <div className="flex items-center gap-2">
-                    <Textarea
-                        rows={1}
-                        placeholder="Add Advice..."
-                        value={row.notes}
-                        onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
-                        className="min-h-[36px] text-xs py-1"
-                    />
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
-                        onClick={() => store.removeDiagnosisRow(row.id)}
-                    >
-                        <Trash2 className="w-4 h-4" />
-                    </Button>
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                        <Textarea
+                            rows={1}
+                            placeholder="Add Advice..."
+                            value={row.notes}
+                            onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
+                            className={cn(
+                                "min-h-[36px] text-xs py-1",
+                                row.notesError && "border-red-500 focus-visible:ring-red-500"
+                            )}
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
+                            onClick={() => store.removeDiagnosisRow(row.id)}
+                        >
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </div>
+                    {row.notesError && (
+                        <span className="text-[10px] text-red-500 font-medium px-1">
+                            {row.notesError}
+                        </span>
+                    )}
                 </div>
             )
         }

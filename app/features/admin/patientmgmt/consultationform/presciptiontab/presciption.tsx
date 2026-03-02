@@ -7,7 +7,7 @@ import {
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
 import { Button } from "@/ui/components/button";
-import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
+import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 import { toAppError } from "@/core/error/app-error-factory";
@@ -16,24 +16,18 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "../context";
 import { usePrescriptionColumns } from "./presciptioncolumn";
-import { AddPrescriptionModal } from "./modal";
+import { AddPrescriptionDrawer } from "../../shared/prescription/components/AddPrescriptionDrawer";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import type { PrescriptionRow } from "../store";
+import type { PrescriptionRow } from "../../shared/prescription/types";
 
 export function PrescriptionSection() {
   const { t } = useTranslation();
   const store = useConsultationFormStore();
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
 
   const handleEdit = (index: number, row: PrescriptionRow) => {
-    setEditingIndex(index);
-    setIsEditing(true);
-    store.populatePrescriptionModalFields(row);
-    setShowAddModal(true);
+    store.prescriptionStore.openEditDrawer(index);
   };
 
   const handleDelete = (index: number) => {
@@ -43,22 +37,18 @@ export function PrescriptionSection() {
 
   const confirmDelete = () => {
     if (deletingIndex !== null) {
-      store.removePrescription(deletingIndex);
+      store.prescriptionStore.removePrescription(deletingIndex);
     }
     setShowDeleteDialog(false);
     setDeletingIndex(null);
   };
 
   const handleAddNew = () => {
-    setIsEditing(false);
-    setEditingIndex(null);
-    setShowAddModal(true);
+    store.prescriptionStore.openAddDrawer();
   };
 
   const handleModalClose = () => {
-    setShowAddModal(false);
-    setIsEditing(false);
-    setEditingIndex(null);
+    store.prescriptionStore.closeDrawer();
   };
 
   const columns = usePrescriptionColumns({
@@ -72,22 +62,6 @@ export function PrescriptionSection() {
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>Prescriptions</DetailPanelTitle>
-            {/* <Observer>
-  {() => (
-    <>
-      {store.isAddMode && (
-        <Button
-          variant="default"
-          type="button"
-          onClick={handleAddNew}
-          disabled={store.submitState.isLoading}
-        >
-          Add Prescription
-        </Button>
-      )}
-    </>
-  )}
-</Observer> */}
             <Observer>
               {() => (
                 <Button
@@ -114,8 +88,8 @@ export function PrescriptionSection() {
                   isError={() => false}
                   isLoaded={() => true}
                   getError={() => new Error("No error")}
-                   getData={() => store.prescriptionsList}
-                  errorRenderFn={(error) => {
+                  getData={() => store.prescriptionStore.prescriptionsList}
+                  errorRenderFn={(error: any) => {
                     const appError = toAppError(error);
                     return (
                       <DataTableError
@@ -134,12 +108,17 @@ export function PrescriptionSection() {
         </DetailPanelContent>
       </DetailPanelCard>
 
-      <AddPrescriptionModal
-        open={showAddModal}
-        onClose={handleModalClose}
-        isEditing={isEditing}
-        editingIndex={editingIndex}
-      />
+      <Observer>
+        {() => (
+          <AddPrescriptionDrawer
+            open={store.prescriptionStore.drawerOpen}
+            onClose={handleModalClose}
+            store={store.prescriptionStore}
+            isEditing={store.prescriptionStore.editingIndex !== null}
+            editingIndex={store.prescriptionStore.editingIndex}
+          />
+        )}
+      </Observer>
 
       <ConfirmationDialog
         open={showDeleteDialog}

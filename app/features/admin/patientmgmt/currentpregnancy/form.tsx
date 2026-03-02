@@ -8,6 +8,7 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { useCurrentPregnancyStore } from "./context";
 import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
 import type { TranscribeResult } from "@/features/transcribe";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 
 // ============================================================================
 // TRANSCRIPTION PROMPT GENERATOR
@@ -127,6 +128,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             placeholder={t("field_lmp_date_placeholder")}
                             field={store.lmpDate}
                             disabled={disabled}
+                            max={formatInputDateString(new Date())}
                         />
 
                         <DateFormField
@@ -181,6 +183,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             placeholder="Select end date..."
                             field={store.pregnancyEndDate}
                             disabled={disabled}
+                            max={formatInputDateString(new Date())}
                         />
                     </div>
                 </div>

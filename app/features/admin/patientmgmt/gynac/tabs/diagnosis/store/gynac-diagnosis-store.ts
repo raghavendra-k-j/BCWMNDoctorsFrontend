@@ -1,4 +1,5 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, computed } from "mobx";
+import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
 
 export interface DiagnosisRow {
     id: string;
@@ -6,7 +7,7 @@ export interface DiagnosisRow {
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
-    status: 'CLINICAL' | 'CONFIRMED' | '';
+    status: 'CLINICAL' | 'CONFIRMED' | null;
     plan: string;
     notes: string;
     newPlan?: string;
@@ -14,6 +15,8 @@ export interface DiagnosisRow {
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagId?: number; // Added
+    notesError?: string;
+    newNotesError?: string;
 }
 
 export class GynacDiagnosisStore {
@@ -37,7 +40,13 @@ export class GynacDiagnosisStore {
             clearAllDiagnoses: action,
             saveDiagnoses: action,
             updateActiveDiagnosisRow: action,
+            hasAdviceErrors: computed,
         });
+    }
+
+    get hasAdviceErrors() {
+        return this.diagnosisRows.some(r => !!r.notesError) ||
+            this.activeDiagnoses.some(r => !!r.newNotesError);
     }
 
     addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
@@ -48,9 +57,10 @@ export class GynacDiagnosisStore {
             diagnosis,
             diagnosisName: diagnosis,
             icd,
-            status: '' as any,
+            status: null,
             plan: "",
             notes: "",
+            notesError: "",
 
         });
     }
@@ -63,8 +73,13 @@ export class GynacDiagnosisStore {
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
-            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== '')) return;
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== null)) return;
             (row as any)[field] = value;
+
+            if (field === 'notes') {
+                const validator = buildAdviceValidator();
+                row.notesError = validator(value) || "";
+            }
         }
     }
 
@@ -88,10 +103,15 @@ export class GynacDiagnosisStore {
             } else {
                 (row as any)[field] = value;
             }
+
+            if (field === 'newNotes') {
+                const validator = buildAdviceValidator();
+                row.newNotesError = validator(value) || "";
+            }
         }
     }
-    //region Payload Methods
-    //region Payload Methods
+
+    //payload for new diagnosis
     getDiagnosisPayload(patientId: string, visitId: number) {
         return this.diagnosisRows.map(row => ({
             visitDiagnosisId: row.visitDiagnosisId || null,
@@ -103,24 +123,26 @@ export class GynacDiagnosisStore {
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            // Let backend decide default final status; only send when explicitly set elsewhere.
-            diagnosisFinalStatus: undefined,
+            //removed the ids active
+            diagnosisFinalStatus: "", // Default for new diagnosis
             diagnosisFinalVisitId: null,
             notes: row.notes,
 
         }));
     }
 
-    getFollowUpPayload(patientId: string, visitId: number) {
+    getFollowUpPayload(patientId: string, visitId: number, isEdit: boolean = false) {
         // Always send follow-up payload for every active diagnosis row.
         // Do NOT hardcode "ACTIVE" as diagnosisStatus; only send explicit
         // statuses when user has selected a terminal state.
         return this.activeDiagnoses.map(d => {
             const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
-            const diagnosisFollowupId =
-                visitDiagnosisId !== null && visitDiagnosisId !== undefined
-                    ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null)
-                    : null;
+
+            // In Add mode, diagnosisFollowupId must be null as we are creating new follow-up records.
+            // In Edit mode, we must provide the ID of the follow-up record for this visit to update it.
+            const diagnosisFollowupId = isEdit
+                ? (visitDiagnosisId !== null ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null) : null)
+                : null;
 
             let diagnosisStatus: string | undefined;
             if (d.action && d.action.toLowerCase().includes('resolved')) {
@@ -138,7 +160,13 @@ export class GynacDiagnosisStore {
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
-                diagnosisStatus,
+                diagnosisStatus: (d.action && d.action.toLowerCase().includes('resolved'))
+                    ? 'RESOLVED'
+                    : (d.action && d.action.toLowerCase().includes('ruled'))
+                        ? 'Ruled-Out'
+                        : (d.action && d.action.toLowerCase().includes('active'))
+                            ? 'ACTIVE'
+                            : null,
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
             };

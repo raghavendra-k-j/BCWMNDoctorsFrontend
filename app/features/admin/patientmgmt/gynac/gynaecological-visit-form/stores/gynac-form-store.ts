@@ -233,6 +233,20 @@ export class GynacFormStore {
                 runInAction(() => {
                     if (status !== "Reproductive") this.lmp.set("");
                     if (status !== "Post Menarche") this.menopauseAttainedYear.set("");
+
+                    // Re-apply loaded values if they exist and are appropriate for the new status
+                    if (status === "Post Menarche") {
+                        if (!this.menopauseAttainedYear.value && this.parentStore.dataLoader.loadedMenopauseYear) {
+                            this.menopauseAttainedYear.set(this.parentStore.dataLoader.loadedMenopauseYear);
+                        }
+                    }
+
+                    if (status === "Reproductive" || status === "Post Menarche") {
+                        if (!this.menarcheAge.value && this.parentStore.dataLoader.loadedMenarche) {
+                            this.menarcheAge.set(this.parentStore.dataLoader.loadedMenarche);
+                        }
+                    }
+
                     if (status === "Pre-Menarche" || !status) {
                         this.para.set("");
                         this.contraception.set(null);
@@ -391,6 +405,7 @@ export class GynacFormStore {
             visitHeaderReq: this.getVisitHeaderPayload(),
             gynaecologyReq: this.getGynaecologyPayload(),
             examinationReq: this.getExaminationPayload(),
+            // prescriptionReqList combines standard and current medication entries
             prescriptionReqList: this.parentStore.prescriptionReqListPayload,
             investigationReqList: this.parentStore.investigationReqListPayload,
             diagnosisReqList: this.parentStore.diagnosisReqListPayload,

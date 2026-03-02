@@ -79,23 +79,30 @@ export class GynacPayloadBuilder {
         };
     }
 
+    /**
+     * Maps the list of prescriptions from the store into the PrescriptionReq format
+     * required by the Gynae visit API.
+     */
     get prescriptionReqListPayload(): PrescriptionReq[] {
-        return this.store.prescriptionStore.prescriptionsList.map(p => ({
-            id: p.id || null,
-            patientId: this.store.currentPatientId,
-            doctorId: null,
-            visitId: this.store.currentVisitId || null,
-            visitType: "Gynae",
-            noteId: null,
-            visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString() : new Date().toISOString(),
-            medName: p.medicineName.value,
-            dose: p.dose.value,
-            frequency: p.frequency.value,
-            duration: p.duration.value,
-            instructions: p.instructions.value,
-            url: "",
-            medIntakeTiming: p.medIntakeTiming.value,
-        }));
+        return this.store.prescriptionStore.prescriptionsList
+            .filter(p => !p.isCurrentMedication)
+            .map(p => ({
+                id: p.id || null,
+                patientId: this.store.currentPatientId,
+                doctorId: null,
+                visitId: this.store.currentVisitId || null,
+                visitType: "Gynae",
+                noteId: null,
+                visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString() : new Date().toISOString(),
+                medName: p.medicineName.value,
+                dose: p.dose.value,
+                frequency: p.frequency.value,
+                duration: p.duration.value,
+                instructions: p.instructions.value,
+                url: "",
+                medIntakeTiming: p.medIntakeTiming.value,
+                isCurrentMedication: false,
+            }));
     }
 
     get investigationReqListPayload(): InvestigationReq[] {
@@ -127,13 +134,7 @@ export class GynacPayloadBuilder {
             icdCode: row.icd,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            // Do not hardcode "ACTIVE" as final status on create.
-            // Only send a value when user has explicitly chosen a terminal state.
-            diagnosisFinalStatus: row.action === 'Resolved'
-                ? 'RESOLVED'
-                : row.action === 'Ruled-Out'
-                    ? 'RULED_OUT'
-                    : undefined,
+            diagnosisFinalStatus: row.action || null,
             diagnosisFinalVisitId: null,
             diagnosisResolvedDate: row.action === 'Resolved' ? new Date().toISOString().split('T')[0] : undefined,
             notes: row.notes
@@ -155,12 +156,7 @@ export class GynacPayloadBuilder {
                 visitDiagnosisId: visitDiagnosisId,
                 visitId: this.store.currentVisitId || null,
                 initialOrigin: row.newStatus || null,
-                // Do not hardcode "ACTIVE" for follow-ups; only send when selection implies a change.
-                diagnosisStatus: row.action === 'Resolved'
-                    ? 'RESOLVED'
-                    : row.action === 'Ruled-Out'
-                        ? 'Ruled-Out'
-                        : undefined,
+                diagnosisStatus: row.action || null,
                 treatment: row.newPlan || "",
                 notes: row.newNotes || "",
                 visitType: "Gynae"

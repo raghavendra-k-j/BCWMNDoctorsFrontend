@@ -4,7 +4,7 @@ import { Edit } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { useConsultationFormStore } from "../context";
-import type { PrescriptionRow } from "../store";
+import type { PrescriptionRow } from "../../shared/prescription/types";
 
 interface UsePrescriptionColumnsProps {
   onEdit: (index: number, row: PrescriptionRow) => void;
@@ -66,7 +66,7 @@ export function usePrescriptionColumns({
                 label: "Edit",
                 icon: Edit,
                 onClick: () => {
-                  const idx = store.prescriptionsList.findIndex(
+                  const idx = store.prescriptionStore.prescriptionsList.findIndex(
                     (r: PrescriptionRow) => r === row
                   );
                   onEdit(idx >= 0 ? idx : -1, row);

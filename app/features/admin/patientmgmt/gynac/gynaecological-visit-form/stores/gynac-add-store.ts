@@ -24,7 +24,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { errorToast } from "@/ui/components/toast";
+import { errorToast, successToast } from "@/ui/components/toast";
 
 export type { DiagnosisRow };
 
@@ -176,7 +176,7 @@ export class GynacAddStore {
         .map(([field, error]) => `${field}: ${error}`)
         .join("\n");
       // console.log("Validation Errors:", errors); // Keep for debugging if needed
-      toast.error(`Please correct the following errors:\n${errorMessages}`);
+      errorToast(`Please correct the following errors:\n${errorMessages}`);
       return;
     }
 
@@ -184,9 +184,20 @@ export class GynacAddStore {
     if (this.diagnosisStore.diagnosisRows.length > 0) {
       const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
       if (hasEmptyDiagnosis) {
-        toast.error("Please select a diagnosis name for all added rows before saving.");
+        errorToast("Please select a diagnosis name for all added rows before saving.");
         return;
       }
+    }
+
+    if (this.diagnosisStore.hasAdviceErrors) {
+      errorToast("Advice must be between 2 and 500 characters.");
+      return;
+    }
+
+    if (this.prescriptionStore.hasPrescriptionErrors) {
+      const errs = this.prescriptionStore.getPrescriptionErrorMessages();
+      errorToast(`Please fix the following prescription errors:\n${errs.join("\n")}`);
+      return;
     }
 
     try {
@@ -204,7 +215,7 @@ export class GynacAddStore {
       }
       if (result.isError()) throw result.getError();
       runInAction(() => this.submitState = DataState.data(undefined));
-      toast.success(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
+      successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
       onSuccess();
     } catch (error) {
@@ -267,40 +278,63 @@ export class GynacAddStore {
   loadBranchOptions = () => this.branchStore.loadBranchOptions();
 
   //region Payload Proxies (for sub-stores or logic)
+  /**
+   * Combines standard prescriptions and current medications into a single
+   * payload for the visit submission.
+   */
   get prescriptionReqListPayload(): PrescriptionReq[] {
-    // 1. Get standard prescriptions
-    const standardPrescriptions = this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null);
+    // 1. Get standard prescriptions - explicitly marked as NOT current medication
+    const standardPrescriptions: PrescriptionReq[] = this.prescriptionStore.prescriptionsList
+      .filter(p => !p.isCurrentMedication)
+      .map(p => ({
+        id: p.id ?? null,
+        patientId: this.currentPatientId,
+        doctorId: this.sessionStore.adminUser?.userId ? parseInt(this.sessionStore.adminUser.userId) : null,
+        visitId: this.currentVisitId || null,
+        visitType: "Gynae",
+        noteId: null,
+        isCurrentMedication: false,
+        visitDate: this.visitDate.value ? this.visitDate.value.toISOString() : new Date().toISOString(),
+        medName: p.medicineName.value,
+        dose: p.dose.value,
+        frequency: p.frequency.value,
+        duration: p.duration.value,
+        instructions: p.instructions.value,
+        url: "",
+        medIntakeTiming: p.medIntakeTiming.value,
+      }));
 
     // 2. Get current medications from medical history store
+    // This call retrieves only medications explicitly marked as current (isCurrentMedication: true)
     const currentMedicationsRaw = this.medicalHistoryStore.prescriptionStore.getData({
-        doctorId: this.sessionStore.adminUser?.userId || "",
-        patientId: this.currentPatientId,
-        visitId: this.currentVisitId?.toString() ?? "",
-        visitCategory: VisitInternalCategory.GYNAE.value,
-        isCurrentMedication: true,
+      doctorId: this.sessionStore.adminUser?.userId || "",
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId?.toString() ?? "",
+      visitCategory: VisitInternalCategory.GYNAE.value,
+      isCurrentMedication: true,
     });
 
     // 3. Map to PrescriptionReq format
     const currentMedications: PrescriptionReq[] = currentMedicationsRaw.map(med => ({
-        id: med.id ? parseInt(med.id) : null,
-        patientId: med.patientId ?? undefined,
-        doctorId: med.doctorId ? parseInt(med.doctorId) : null,
-        visitId: med.visitId ? parseInt(med.visitId) : null,
-        visitType: med.visitType,
-        isCurrentMedication: true,
-        medName: med.medName,
-        dose: med.dose,
-        frequency: med.frequency,
-        duration: med.duration,
-        instructions: med.instructions,
-        medIntakeTiming: med.medIntakeTiming
+      id: med.id ? parseInt(med.id) : null,
+      patientId: med.patientId ?? undefined,
+      doctorId: med.doctorId ? parseInt(med.doctorId) : null,
+      visitId: med.visitId ? parseInt(med.visitId) : null,
+      visitType: med.visitType,
+      isCurrentMedication: true, // Mandatory flag for API to identify these as current medications
+      medName: med.medName,
+      dose: med.dose,
+      frequency: med.frequency,
+      duration: med.duration,
+      instructions: med.instructions,
+      medIntakeTiming: med.medIntakeTiming
     }));
 
     // 4. Merge
     return [...standardPrescriptions, ...currentMedications];
   }
 
-  
+
   get investigationReqListPayload(): InvestigationReq[] {
     if (!this.labTest.value && !this.scans.value) return [];
 
@@ -317,7 +351,7 @@ export class GynacAddStore {
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }
-  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] { return this.diagnosisStore.getFollowUpPayload(this.currentPatientId, this.currentVisitId); }
+  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] { return this.diagnosisStore.getFollowUpPayload(this.currentPatientId, this.currentVisitId, this.isEdit); }
   // Placeholder for base payloads referenced in builder (if needed)
   get examinationReqPayloadBase(): Partial<ExaminationReq> { return {}; }
   get gynaecologyReqPayloadBase(): Partial<GynaecologyReq> { return {}; }

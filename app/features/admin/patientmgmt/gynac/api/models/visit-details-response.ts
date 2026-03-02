@@ -94,7 +94,7 @@ export const VisitDetailsResponseSchema = z.object({
         bleedingDuration: z.coerce.number().nullish(),
         painWithPeriods: z.string().nullish(),
         painDuration: z.coerce.number().nullish(),
-        menopauseAttainedYear: z.string().nullish(),
+        menopauseAttainedYear: z.union([z.string(), z.number()]).transform(v => v.toString()).nullish(),
         interMenstrualSpotting: z.boolean().nullish(),
         postcoitalBleeding: z.boolean().nullish(),
         micturition: z.string().nullish(),
@@ -113,7 +113,8 @@ export const VisitDetailsResponseSchema = z.object({
         frequency: z.string().nullish(),
         duration: z.string().nullish(),
         instructions: z.string().nullish(),
-        medIntakeTiming: z.string().nullish()
+        medIntakeTiming: z.string().nullish(),
+        isCurrentMedication: z.boolean().nullish()
     })).nullish(),
 
     investigationHistoryEntity: z.array(z.object({

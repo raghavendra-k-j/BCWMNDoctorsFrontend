@@ -1,23 +1,13 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
-import type { FieldState } from "@/ui/forms/field-state";
 import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
-
-import { toast } from "sonner";
-import {
-  buildMedicineNameValidator,
-  buildDoseValidator,
-  buildMedIntakeTimingValidator,
-  buildFrequencyValidator,
-  buildDurationValidator,
-  buildRouteValidator,
-  buildInstructionsValidator
-} from "@/domain/validation/consultform-validation";
+import { errorToast, successToast } from "@/ui/components/toast";
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
 import type { VisitApptStore } from "../components/visit-appt/store";
+import { PrescriptionStore } from "../shared/prescription/prescription-store";
 
 // Import services
 import {
@@ -36,12 +26,12 @@ import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 // Import models
 import type {
   ConsultationRecord,
-  PrescriptionData,
   AppointmentDetails,
   InvestigationData,
   CreateConsultationRequest,
   UpdateConsultationRequest,
 } from "./model";
+import type { PrescriptionData } from "../shared/prescription/types";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
@@ -56,18 +46,6 @@ import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 
 // ============ INTERFACES ============
-
-export interface PrescriptionRow {
-  id: number | null; // 13Dec2025 - Bindu For Existing - Number is passed, New - null
-  medicineName: FieldState<string>;
-  medIntakeTiming: FieldState<string>;
-  dose: FieldState<string>;
-  frequency: FieldState<string>;
-  duration: FieldState<string>;
-  route: FieldState<string>;
-  instructions: FieldState<string>;
-}
-
 type FormMode = "view" | "add" | "edit";
 
 // Re-export types for convenience
@@ -91,12 +69,7 @@ export class ConsultationFormStore {
   // (Ideally UI should bind to store.visitForm.visitNumber)
 
   // Prescription Management
-
-  // Prescription Management
-  prescriptionsList: PrescriptionRow[] = [];
-  prescriptionForm = new FieldsController();
-  prescriptionModalFields: Partial<PrescriptionRow> = {};
-  prescriptionModalSaveState: DataState<void> = DataState.init();
+  prescriptionStore: PrescriptionStore;
 
   // Data
   // consultations: ConsultationRecord[] = []; // Converted to computed
@@ -238,7 +211,7 @@ export class ConsultationFormStore {
       loadState: observable.ref,
       visitNumberLoadState: observable.ref,
       submitState: observable.ref,
-      prescriptionModalSaveState: observable.ref,
+      prescriptionStore: observable,
       selectedItems: observable,
       toggleItemSelection: action,
       selectAllItems: action,
@@ -250,7 +223,7 @@ export class ConsultationFormStore {
     this.nextAppointment = new NextAppointmentStore(this.form, () => this.visitForm.visitDate.value);
 
     this.initFields();
-    this.initializePrescriptionModalFields();
+    this.prescriptionStore = new PrescriptionStore("Anc");
     this.setupReactions();
   }
 
@@ -313,7 +286,9 @@ export class ConsultationFormStore {
         this.visitNumberLoadState = DataState.error(appError);
       });
       logger.error("Error fetching visit number:", appError);
-      toast.error("Failed to load visit number");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return;
     }
 
@@ -322,7 +297,7 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.visitNumberLoadState = DataState.error(appError);
       });
-      toast.error("Failed to load visit number");
+      errorToast("Failed to load visit number");
       return;
     }
 
@@ -359,14 +334,9 @@ export class ConsultationFormStore {
       });
       logger.error("❌ Error loading consultation:", appError);
 
-      // Show user-friendly error
-      if (appError.message.includes("500")) {
-        toast.error("Server error while loading consultation. The data may be incomplete.");
-      } else if (appError.message.includes("404")) {
-        toast.error("Consultation not found.");
-      } else {
-        toast.error("Failed to load consultation details");
-      }
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return;
     }
 
@@ -375,7 +345,7 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.loadState = DataState.error(appError);
       });
-      toast.error("Failed to load consultation details");
+      errorToast("Failed to load consultation details");
       return;
     }
 
@@ -429,7 +399,9 @@ export class ConsultationFormStore {
         this.loadState = DataState.error(appError);
       });
       logger.error("Error loading consultations:", appError);
-      toast.error("Failed to load consultations");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return;
     }
 
@@ -438,7 +410,7 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.loadState = DataState.error(appError);
       });
-      toast.error("Failed to load consultations");
+      errorToast("Failed to load consultations");
       return;
     }
 
@@ -466,11 +438,12 @@ export class ConsultationFormStore {
       const result = await getPregnancyByPatientId(patientId);
 
       if (result.isError()) {
+        const appError = toAppError(result.error);
         runInAction(() => {
-          this.pregnancyLoadState = DataState.error(result.error);
+          this.pregnancyLoadState = DataState.error(appError);
           this.pregnancyData = null;
         });
-        logger.warn("Failed to load pregnancy data:", result.error);
+        logger.warn("Failed to load pregnancy data:", appError);
         return;
       }
 
@@ -529,11 +502,12 @@ export class ConsultationFormStore {
       const result = await fetchConsultationByVisitId(patientId, previousVisitNumber);
 
       if (result.isError()) {
+        const appError = toAppError(result.error);
         runInAction(() => {
-          this.previousVisitLoadState = DataState.error(result.error);
+          this.previousVisitLoadState = DataState.error(appError);
           this.previousVisitData = null;
         });
-        logger.warn("Failed to load previous visit data:", result.error);
+        logger.warn("Failed to load previous visit data:", appError);
         return;
       }
 
@@ -560,176 +534,7 @@ export class ConsultationFormStore {
       logger.error("Error loading previous visit data:", error);
     }
   }
-
-  // ============ PRESCRIPTION MANAGEMENT ============
-  initializePrescriptionModalFields() {
-    this.prescriptionModalFields = {
-      medicineName: this.prescriptionForm.field<string>("medicineName", "", {
-        validator: buildMedicineNameValidator({ label: "Medicine Name" })
-      }),
-      dose: this.prescriptionForm.field<string>("dose", "", {
-        validator: buildDoseValidator({ label: "Dose" })
-      }),
-      medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming", "", {
-        validator: buildMedIntakeTimingValidator({ label: "Medicine Intake Timing" })
-      }),
-      frequency: this.prescriptionForm.field<string>("frequency", "", {
-        validator: buildFrequencyValidator({ label: "Frequency" })
-      }),
-      duration: this.prescriptionForm.field<string>("duration", "", {
-        validator: buildDurationValidator({ label: "Duration" })
-      }),
-      route: this.prescriptionForm.field<string>("route", "", {
-        validator: buildRouteValidator({ label: "Route" })
-      }),
-      instructions: this.prescriptionForm.field<string>("instructions", "", {
-        validator: buildInstructionsValidator({ label: "Instructions" })
-      })
-    };
-
-    this.prescriptionForm.captureInitialState();
-  }
-
-
-  populatePrescriptionModalFields(row: PrescriptionRow) {
-    if (this.prescriptionModalFields.medicineName) {
-      this.prescriptionModalFields.medicineName.set(row.medicineName.value);
-    }
-    if (this.prescriptionModalFields.dose) {
-      this.prescriptionModalFields.dose.set(row.dose.value);
-    }
-    if (this.prescriptionModalFields.medIntakeTiming) {
-      this.prescriptionModalFields.medIntakeTiming.set(row.medIntakeTiming.value);
-    }
-    if (this.prescriptionModalFields.frequency) {
-      this.prescriptionModalFields.frequency.set(row.frequency.value);
-    }
-    if (this.prescriptionModalFields.duration) {
-      this.prescriptionModalFields.duration.set(row.duration.value);
-    }
-    if (this.prescriptionModalFields.route) {
-      this.prescriptionModalFields.route.set(row.route.value);
-    }
-    if (this.prescriptionModalFields.instructions) {
-      this.prescriptionModalFields.instructions.set(row.instructions.value);
-    }
-
-    this.prescriptionForm.captureInitialState();
-  }
-
-  resetPrescriptionModalFields() {
-    if (this.prescriptionModalFields.medicineName) {
-      this.prescriptionModalFields.medicineName.set("");
-    }
-    if (this.prescriptionModalFields.dose) {
-      this.prescriptionModalFields.dose.set("");
-    }
-    if (this.prescriptionModalFields.medIntakeTiming) {
-      this.prescriptionModalFields.medIntakeTiming.set("");
-    }
-    if (this.prescriptionModalFields.frequency) {
-      this.prescriptionModalFields.frequency.set("");
-    }
-    if (this.prescriptionModalFields.duration) {
-      this.prescriptionModalFields.duration.set("");
-    }
-    if (this.prescriptionModalFields.route) {
-      this.prescriptionModalFields.route.set("");
-    }
-    if (this.prescriptionModalFields.instructions) {
-      this.prescriptionModalFields.instructions.set("");
-    }
-
-    this.prescriptionForm.captureInitialState();
-  }
-
-  get hasUnsavedPrescriptionModalChanges(): boolean {
-    return this.prescriptionForm.hasChanges;
-  }
-
-  validatePrescriptionModalForm(): boolean {
-    const isFormValid = this.prescriptionForm.validateForm();
-    if (!isFormValid) {
-      const errors = this.prescriptionForm.getErrors();
-      const errorMessages = Object.values(errors);
-
-      logger.error("Prescription form validation failed", errors);
-
-      if (errorMessages.length > 0) {
-        // Display the first few errors to avoid flooding the toast
-        const displayMsg = errorMessages.length > 1
-          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
-          : errorMessages[0];
-
-        toast.error(`Validation Failed: ${displayMsg}`);
-      } else {
-        toast.error("Please fix validation errors before saving");
-      }
-      return false;
-    }
-    return true;
-  }
-
-  async savePrescriptionModalData(editingIndex: number | null = null): Promise<boolean> {
-    if (!this.validatePrescriptionModalForm()) {
-      return false;
-    }
-    runInAction(() => {
-      this.prescriptionModalSaveState = DataState.loading();
-    });
-    // this.prescriptionModalSaveState.isLoading = true;
-    // this.prescriptionModalSaveState.isError = false;
-
-    // 13Dec2025 - Bindu Fetch Pres ID - if existing row is editing
-    let existingPrescriptionId: number | null = null;
-    if (editingIndex !== null && editingIndex >= 0) {
-      existingPrescriptionId = this.prescriptionsList[editingIndex].id
-    }
-
-    try {
-      const prescriptionRow: PrescriptionRow = {
-        // 13Dec2025 - Bindu Assigning id for the presc row to send to request body 
-        id: existingPrescriptionId !== null ? existingPrescriptionId : this.prescriptionModalFields.id || null,
-        medicineName: this.prescriptionForm.field<string>("medicineName_saved_" + Date.now(), this.prescriptionModalFields.medicineName?.value || ""),
-        dose: this.prescriptionForm.field<string>("dose_saved_" + Date.now(), this.prescriptionModalFields.dose?.value || ""),
-        medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_saved_" + Date.now(), this.prescriptionModalFields.medIntakeTiming?.value || ""),
-        frequency: this.prescriptionForm.field<string>("frequency_saved_" + Date.now(), this.prescriptionModalFields.frequency?.value || ""),
-        duration: this.prescriptionForm.field<string>("duration_saved_" + Date.now(), this.prescriptionModalFields.duration?.value || ""),
-        route: this.prescriptionForm.field<string>("route_saved_" + Date.now(), this.prescriptionModalFields.route?.value || ""),
-        instructions: this.prescriptionForm.field<string>("instructions_saved_" + Date.now(), this.prescriptionModalFields.instructions?.value || "")
-      };
-
-      runInAction(() => {
-        if (editingIndex !== null && editingIndex >= 0) {
-          this.prescriptionsList[editingIndex] = prescriptionRow;
-          toast.success("Prescription updated successfully");
-        } else {
-          this.prescriptionsList.push(prescriptionRow);
-          toast.success("Prescription added successfully");
-        }
-        this.prescriptionModalSaveState = DataState.data(undefined);
-      });
-
-      this.resetPrescriptionModalFields();
-
-      return true;
-    } catch (error) {
-      const appError = toAppError(error);
-      runInAction(() => {
-        this.prescriptionModalSaveState = DataState.error(appError);
-      });
-      logger.error("Error saving prescription:", appError);
-      toast.error("Failed to save prescription. Please try again.");
-      return false;
-    }
-  }
-
-  removePrescription(index: number) {
-    if (index >= 0 && index < this.prescriptionsList.length) {
-      this.prescriptionsList.splice(index, 1);
-      toast.success("Prescription removed successfully");
-    }
-  }
+  // Handled by prescriptionStore
 
   // ============ SELECTION MANAGEMENT ============
 
@@ -762,7 +567,7 @@ export class ConsultationFormStore {
     if (ids.length === 0) return;
 
     if (!this.currentPatientId) {
-      toast.error("Cannot print: Patient ID missing");
+      errorToast("Cannot print: Patient ID missing");
       return;
     }
 
@@ -783,7 +588,7 @@ export class ConsultationFormStore {
       });
 
       if (consultationsToPrint.length === 0) {
-        toast.error("No valid consultations found to print");
+        errorToast("No valid consultations found to print");
         runInAction(() => { this.loadState = DataState.data(undefined); });
         return;
       }
@@ -832,8 +637,11 @@ export class ConsultationFormStore {
       printWithIframe(html);
     } catch (error) {
       console.error("Batch print error", error);
-      toast.error("An error occurred while printing");
-      runInAction(() => { this.loadState = DataState.error(toAppError(error)); });
+      const appError = toAppError(error);
+      runInAction(() => { this.loadState = DataState.error(appError); });
+      errorToast(appError.message, {
+        description: appError.description,
+      });
     }
   }
 
@@ -871,7 +679,7 @@ export class ConsultationFormStore {
 
   enterEditMode(consultationId: string) {
     if (!this.currentPatientId) {
-      toast.error("Patient ID not found");
+      errorToast("Patient ID not found");
       return;
     }
 
@@ -884,13 +692,13 @@ export class ConsultationFormStore {
 
     if (!consultation) {
       logger.error("Consultation not found in allConsultations array");
-      toast.error("Consultation not found. Please try again.");
+      errorToast("Consultation not found. Please try again.");
       return;
     }
 
     if (!consultation.visitId) {
       logger.error("visitId is missing from consultation data");
-      toast.error("Invalid consultation data");
+      errorToast("Invalid consultation data");
       return;
     }
 
@@ -915,24 +723,7 @@ export class ConsultationFormStore {
     this.labsScans.populate(consultation);
     this.nextAppointment.populate(consultation);
 
-    // Original logic for prescriptions list:
-
-    this.prescriptionsList = [];
-    if (consultation.prescriptions && Array.isArray(consultation.prescriptions) && consultation.prescriptions.length > 0) {
-      consultation.prescriptions.forEach((prescription, index) => {
-        const prescriptionRow: PrescriptionRow = {
-          id: prescription.id || null, // 13Dec2025 - Bindu If existing pres row - save id from API response to modal
-          medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + Date.now(), prescription.medName || ""),
-          dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + Date.now(), prescription.dose || ""),
-          medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + Date.now(), MedicineTiming.getValueFromLabel(prescription.medIntakeTiming || "")),
-          frequency: this.prescriptionForm.field<string>("frequency_loaded_" + index + "_" + Date.now(), prescription.frequency || ""),
-          duration: this.prescriptionForm.field<string>("duration_loaded_" + index + "_" + Date.now(), prescription.duration || ""),
-          route: this.prescriptionForm.field<string>("route_loaded_" + index + "_" + Date.now(), ""),
-          instructions: this.prescriptionForm.field<string>("instructions_loaded_" + index + "_" + Date.now(), prescription.instructions || "")
-        };
-        this.prescriptionsList.push(prescriptionRow);
-      });
-    }
+    this.prescriptionStore.loadPrescriptions(consultation.prescriptions || []);
 
     if (consultation.investigations && Array.isArray(consultation.investigations) && consultation.investigations.length > 0) {
       const tests = consultation.investigations.map(inv => inv.test).filter(Boolean).join(', ');
@@ -946,7 +737,6 @@ export class ConsultationFormStore {
     }
 
     this.form.captureInitialState();
-    this.form.captureInitialState();
     logger.info("Form populated with consultation data");
   }
 
@@ -955,8 +745,7 @@ export class ConsultationFormStore {
     this.labsScans.reset();
     this.nextAppointment.reset();
 
-    this.prescriptionsList = [];
-    this.resetPrescriptionModalFields();
+    this.prescriptionStore.clearPrescriptions();
 
     this.form.captureInitialState();
   }
@@ -984,9 +773,9 @@ export class ConsultationFormStore {
           ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
           : errorMessages[0];
 
-        toast.error(`Validation Failed: ${displayMsg}`);
+        errorToast(`Validation Failed: ${displayMsg}`);
       } else {
-        toast.error("Please fix validation errors before saving");
+        errorToast("Please fix validation errors before saving");
       }
 
       return false;
@@ -1012,7 +801,7 @@ export class ConsultationFormStore {
 
     // After successful save, reload the list to ensure fresh data
     if (success && this.currentPatientId) {
-      logger.info("✅ Save successful, reloading consultations list");
+      logger.info(" Save successful, reloading consultations list");
       await this.loadConsultations(this.currentPatientId);
     }
 
@@ -1021,7 +810,7 @@ export class ConsultationFormStore {
 
   async printSingleConsultation(visitId: number) {
     if (!this.currentPatientId) {
-      toast.error("Cannot print: Patient ID missing");
+      errorToast("Cannot print: Patient ID missing");
       return;
     }
 
@@ -1042,7 +831,7 @@ export class ConsultationFormStore {
       } else {
         // Fallback to existing if API fails? Or error out?
         if (!consultation) {
-          toast.error("Failed to load consultation details for printing");
+          errorToast("Failed to load consultation details for printing");
           runInAction(() => { this.loadState = DataState.data(undefined); });
           return;
         }
@@ -1092,8 +881,11 @@ export class ConsultationFormStore {
       printWithIframe(html);
     } catch (error) {
       console.error("Print error", error);
-      toast.error("An error occurred while printing");
-      runInAction(() => { this.loadState = DataState.error(toAppError(error)); });
+      const appError = toAppError(error);
+      runInAction(() => { this.loadState = DataState.error(appError); });
+      errorToast(appError.message, {
+        description: appError.description,
+      });
     }
   }
 
@@ -1184,28 +976,15 @@ export class ConsultationFormStore {
     });
 
     // Only include prescriptions that have a medicine name (required field)
-    const prescriptions: PrescriptionData[] = this.prescriptionsList
-      .filter(p => p.medicineName.value.trim() !== "")
-      .map(p => ({
-        // id: p.id || undefined, // 13Dec2025 - Bindu set pres id
-        id: p.id || null, // 13Dec2025 - Bindu set pres id
-        patientId: this.currentPatientId || undefined,
-        doctorId: this.visitForm.seenByUserId || 0,
-        medName: p.medicineName.value.trim(),
-        dose: p.dose.value.trim(),
-        medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming.value.trim()),
-        frequency: p.frequency.value.trim(),
-        duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim(),
-        visitType: "Anc",
-
-        //     medName: p.medicineName.value,
-        // dose: p.dose.value,
-        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
-        // frequency: p.frequency.value,
-        // duration: p.duration.value,
-        // instructions: p.instructions.value,
-      }));
+    const prescriptions: PrescriptionData[] = this.prescriptionStore.getPrescriptionsForAPI(
+      this.currentPatientId || undefined,
+      this.visitForm.visitNumber.value ? Number(this.visitForm.visitNumber.value) : null
+    ).map(p => ({
+      ...p,
+      doctorId: this.visitForm.seenByUserId || 0,
+      medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming),
+      visitType: this.visitForm.visitCategory.value || "Anc",
+    }));
 
     // Only include investigations if there's actual content
     const investigations: InvestigationData[] = [];
@@ -1272,21 +1051,24 @@ export class ConsultationFormStore {
         this.submitState = DataState.error(appError);
       });
       logger.error("❌ Error adding consultation:", appError);
-      toast.error("Failed to add consultation. Please try again.");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return false;
     }
-
     if (!result.data) {
       const appError = toAppError(new Error("No data received from server"));
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });
-      toast.error("Failed to add consultation. Please try again.");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return false;
     }
 
     const savedConsultation = result.data;
-    logger.info("✅ Consultation saved successfully:", savedConsultation);
+    logger.info(" Consultation saved successfully:", savedConsultation);
 
     runInAction(() => {
       // Add to lists
@@ -1300,7 +1082,7 @@ export class ConsultationFormStore {
     // Exit form mode to return to view
     // this.exitFormMode();
 
-    toast.success("Consultation added successfully");
+    successToast("Consultation added successfully");
 
     return true;
   }
@@ -1308,7 +1090,7 @@ export class ConsultationFormStore {
   private async updateConsultationRecord(): Promise<boolean> {
     if (!this.editingConsultationId) {
       logger.error("No consultation selected for editing");
-      toast.error("No consultation selected for editing");
+      errorToast("No consultation selected for editing");
       return false;
     }
 
@@ -1322,28 +1104,15 @@ export class ConsultationFormStore {
     });
 
     // Only include prescriptions that have a medicine name (required field)
-    const prescriptions: PrescriptionData[] = this.prescriptionsList
-      .filter(p => p.medicineName.value.trim() !== "")
-      .map(p => ({
-        //  id: p.id || undefined, // 13Dec2025 - Bindu set id 
-        id: p.id || null, // 13Dec2025 - Bindu set id 
-        patientId: this.currentPatientId || undefined,
-        doctorId: this.visitForm.seenByUserId || 0,
-        medName: p.medicineName.value.trim(),
-        dose: p.dose.value.trim(),
-        medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming.value.trim()),
-        frequency: p.frequency.value.trim(),
-        duration: p.duration.value.trim(),
-        instructions: p.instructions.value.trim(),
-        visitType: "Anc",
-
-        //       medName: p.medicineName.value,
-        // dose: p.dose.value,
-        // medIntakeTiming: p.medIntakeTiming.value.toUpperCase(),
-        // frequency: p.frequency.value,
-        // duration: p.duration.value,
-        // instructions: p.instructions.value,
-      }));
+    const prescriptions: PrescriptionData[] = this.prescriptionStore.getPrescriptionsForAPI(
+      this.currentPatientId || undefined,
+      this.visitForm.visitNumber.value ? Number(this.visitForm.visitNumber.value) : null
+    ).map(p => ({
+      ...p,
+      doctorId: this.visitForm.seenByUserId || 0,
+      medIntakeTiming: MedicineTiming.getLabel(p.medIntakeTiming),
+      visitType: this.visitForm.visitCategory.value || "Anc",
+    }));
 
     // Only include investigations if there's actual content
     const investigations: InvestigationData[] = [];
@@ -1413,7 +1182,9 @@ export class ConsultationFormStore {
         this.submitState = DataState.error(appError);
       });
       logger.error("Error updating consultation:", appError);
-      toast.error("Failed to update consultation. Please try again.");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return false;
     }
 
@@ -1422,7 +1193,9 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });
-      toast.error("Failed to update consultation. Please try again.");
+      errorToast(appError.message, {
+        description: appError.description,
+      });
       return false;
     }
 
@@ -1437,13 +1210,6 @@ export class ConsultationFormStore {
         this.allConsultations[allIndex] = updatedConsultation;
       }
 
-      // Update in filtered consultations array - Validated: Computed property will handle this automatically
-      // const consultIndex = this.consultations.findIndex(
-      //   c => c.visitHistoryId === updatedConsultation.visitHistoryId
-      // );
-      // if (consultIndex !== -1) {
-      //   this.consultations[consultIndex] = updatedConsultation;
-      // }
 
       this.submitState = DataState.data(undefined);
 
@@ -1452,7 +1218,7 @@ export class ConsultationFormStore {
     });
 
     logger.info("Consultation updated successfully:", result.data);
-    toast.success("Consultation updated successfully");
+    successToast("Consultation updated successfully");
 
     // Start with blank state or detailed view state//3rd-feb-2026(added the exitform)
     this.exitFormMode();

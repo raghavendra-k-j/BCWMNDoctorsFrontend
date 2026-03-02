@@ -8,6 +8,10 @@ import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
 import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
 export class GynacDataLoader {
+    // Store loaded values as reference for status change re-application
+    public loadedMenarche: string = "";
+    public loadedMenopauseYear: string = "";
+
     constructor(private store: GynacAddStore) { }
     async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
         runInAction(() => {
@@ -69,6 +73,12 @@ export class GynacDataLoader {
                     sample: result.data?.[0]
                 });
                 runInAction(() => {
+                    const apiData = result.getData();
+                    if (!apiData || apiData.length === 0) {
+                        this.store.diagnosisStore.activeDiagnoses = [];
+                        return; // Do not overwrite existing data if backend returns empty array
+                    }
+
                     // Merge Active Diagnosis API data into existing rows (if any),
                     // keyed by visitDiagnosisId. This keeps follow-up state
                     // (action/newStatus/newPlan/newNotes) while refreshing
@@ -80,7 +90,7 @@ export class GynacDataLoader {
                         }
                     });
 
-                    const merged: DiagnosisRow[] = result.getData().map((item: any, index: number) => {
+                    const merged: DiagnosisRow[] = apiData.map((item: any, index: number) => {
                         const initialOrigin = (item.origin || item.diagnosisInitialStatus) as 'CLINICAL' | 'CONFIRMED' | undefined;
                         const visitDiagnosisId = item.visitDiagnosisId as number | undefined;
                         const existing = visitDiagnosisId !== undefined ? existingByVisitId.get(visitDiagnosisId) : undefined;
@@ -104,7 +114,7 @@ export class GynacDataLoader {
                             diagnosis: baseDiagnosis,
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || existing?.icd || "",
-                            status: existing?.status ?? (initialOrigin || "CLINICAL"),
+                            status: existing?.status ?? (initialOrigin || null),
                             plan: existing?.plan ?? basePlan,
                             notes: existing?.notes ?? baseNotes,
                             // Preserve Update Review state if it exists; otherwise start empty (Add mode).
@@ -215,7 +225,12 @@ export class GynacDataLoader {
                     this.store.formStore.contraception.set(gyn.contraception || null);
 
                     this.store.formStore.menstrualPattern.set(gyn.menstrualPattern || null);
-                    this.store.formStore.menarcheAge.set(gyn.menarche?.toString() || "");
+                    this.loadedMenarche = gyn.menarche?.toString() || "";
+                    this.loadedMenopauseYear = gyn.menopauseAttainedYear || "";
+
+                    this.store.formStore.menarcheAge.set(this.loadedMenarche);
+                    this.store.formStore.menopauseAttainedYear.set(this.loadedMenopauseYear);
+
                     this.store.formStore.flow.set(gyn.flow || null);
                     this.store.formStore.cycleLength.set(gyn.cycleLength?.toString() || "");
                     this.store.formStore.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
@@ -285,7 +300,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: d.diagnosisInitialStatus || "",
+                            status: d.diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             action: d.diagnosisFinalStatus === 'RESOLVED' ? 'Resolved' : 'Maintain Active'
@@ -321,7 +336,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.diagnosis || "", // diagnosisName from API or fallback
                             diagnosisName: d.diagnosisName || d.diagnosis || "",
                             icd: "",
-                            status: initialOrigin || "CLINICAL",
+                            status: initialOrigin || null,
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             action: mappedAction,
@@ -343,18 +358,21 @@ export class GynacDataLoader {
 
                 // Prescription
                 if (data.prescriptionDetailsEntities) {
-                    const meds = data.prescriptionDetailsEntities.map((p: any) => {
-                        const pId = p.presscriptionId ?? 0;
-                        return {
-                            id: pId,
-                            medName: p.medName || "",
-                            dose: p.dose || "",
-                            frequency: p.frequency || "",
-                            duration: p.duration || "",
-                            instructions: p.instructions || "",
-                            medIntakeTiming: p.medIntakeTiming || ""
-                        };
-                    });
+                    const meds = data.prescriptionDetailsEntities
+                        .filter((p: any) => !p.isCurrentMedication)
+                        .map((p: any) => {
+                            const pId = p.presscriptionId ?? 0;
+                            return {
+                                id: pId,
+                                medName: p.medName || "",
+                                dose: p.dose || "",
+                                frequency: p.frequency || "",
+                                duration: p.duration || "",
+                                instructions: p.instructions || "",
+                                medIntakeTiming: p.medIntakeTiming || "",
+                                isCurrentMedication: false
+                            };
+                        });
                     this.store.prescriptionStore.loadPrescriptions(meds);
                 }
 
@@ -435,7 +453,7 @@ export class GynacDataLoader {
                             diagId: d.diagId || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
-                            status: diagnosisStatus || "",
+                            status: diagnosisStatus || null,
                             plan: d.treatment || "",
                             notes: d.notes || "",
                             newPlan: "",
@@ -462,7 +480,7 @@ export class GynacDataLoader {
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
-                            status: diagnosisInitialStatus || "",
+                            status: diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
                             notes: d.notes || "",
                             newPlan: "",
@@ -505,7 +523,8 @@ export class GynacDataLoader {
                 runInAction(() => {
                     // Populate menarche age if available
                     if (data.menarche !== null && data.menarche !== undefined) {
-                        this.store.formStore.menarcheAge.set(data.menarche.toString());
+                        this.loadedMenarche = data.menarche.toString();
+                        this.store.formStore.menarcheAge.set(this.loadedMenarche);
                         logger.debug("Loaded menarche age:", data.menarche);
                     }
 
@@ -513,6 +532,13 @@ export class GynacDataLoader {
                     if (data.height !== null && data.height !== undefined) {
                         this.store.formStore.height.set(data.height.toString());
                         logger.debug("Loaded height:", data.height);
+                    }
+
+                    // Populate menopause year if available
+                    if (data.menopauseYear !== null && data.menopauseYear !== undefined && data.menopauseYear !== "") {
+                        this.loadedMenopauseYear = data.menopauseYear;
+                        this.store.formStore.menopauseAttainedYear.set(this.loadedMenopauseYear);
+                        logger.debug("Loaded menopause year:", data.menopauseYear);
                     }
                 });
             } else {

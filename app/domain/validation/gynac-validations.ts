@@ -30,7 +30,9 @@ import {
   INSTRUCTIONS_MIN_LENGTH,
   INSTRUCTIONS_MAX_LENGTH,
   COMMENTS_MIN_LENGTH,
-  COMMENTS_MAX_LENGTH
+  COMMENTS_MAX_LENGTH,
+  ADVICE_MIN_LENGTH,
+  ADVICE_MAX_LENGTH
 } from "../common/const/addanc-const";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -347,6 +349,21 @@ export function buildNumberOfDaysValidator({ label = "Number of Days/Weeks", isR
       if (num <= 0) return `Invalid Days/Weeks/Year`;
       if (num > 365) return `${label} is too large`;
       return null;
+    }
+  ]);
+}
+
+export function buildAdviceValidator({ label = "Advice" } = {}) {
+  return composeRules<string>([
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      return min(ADVICE_MIN_LENGTH, `${label} must be at least {{min}} characters`)(trimmed);
+    },
+    (value) => {
+      const trimmed = value?.trim();
+      if (!trimmed) return null;
+      return max(ADVICE_MAX_LENGTH, `${label} must be at most {{max}} characters`)(trimmed);
     }
   ]);
 }

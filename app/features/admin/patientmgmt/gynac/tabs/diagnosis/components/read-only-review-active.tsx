@@ -122,14 +122,18 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         minWidth: 110,
         cellRender: (row) => (
             <div className="flex justify-center">
-                <span className={cn(
-                    "px-2 py-1 text-[10px] font-bold rounded uppercase border",
-                    row.status === 'CLINICAL'
-                        ? "bg-indigo-50 text-indigo-700 border-indigo-200"
-                        : "bg-green-50 text-green-700 border-green-200"
-                )}>
-                    {row.status}
-                </span>
+                {row.status ? (
+                    <span className={cn(
+                        "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                        row.status === 'CLINICAL'
+                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            : "bg-green-50 text-green-700 border-green-200"
+                    )}>
+                        {row.status}
+                    </span>
+                ) : (
+                    <span>-</span>
+                )}
             </div>
         )
     },

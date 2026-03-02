@@ -13,46 +13,60 @@ import { getReadOnlyColumns } from "./read-only-review-active";
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();
     const [isActiveDiagnosesExpanded, setIsActiveDiagnosesExpanded] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     // Existing Diagnosis Info (left table) always comes from getActiveDiagnosis API in both Add/Edit.
     const [existingInfoMap, setExistingInfoMap] = useState<Map<number, any>>(new Map());
 
     // Fetch active diagnoses
     useEffect(() => {
         const fetchActiveDiagnoses = async () => {
-            if (!store.currentPatientId) return;
+            if (!store.currentPatientId) {
+                setIsLoading(false);
+                return;
+            }
 
-            const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
-            if (result.isData()) {
-                console.log("ReviewActiveDiagnosis: getActiveDiagnosis result", {
-                    patientId: store.currentPatientId,
-                    visitId: store.currentVisitId,
-                    count: result.data?.length ?? 0,
-                    sample: result.data?.[0]
-                });
-                // Transform API data to table format
-                const transformedData = result.data.map((item: any) => {
-                    const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+            setIsLoading(true);
+            try {
+                const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
+                if (result.isData()) {
+                    console.log("ReviewActiveDiagnosis: getActiveDiagnosis result", {
+                        patientId: store.currentPatientId,
+                        visitId: store.currentVisitId,
+                        count: result.data?.length ?? 0,
+                        sample: result.data?.[0]
+                    });
+                    if (!result.data || result.data.length === 0) {
+                        setExistingInfoMap(new Map());
+                        return;
+                    }
 
-                    return {
-                        visitDiagnosisId: item.visitDiagnosisId,
-                        diagId: item.diagId || 0,
-                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                        diagnosisName: item.diagnosisName || item.icdCode || "",
-                        icd: item.icdCode || "",
-                        status: diagnosisInitialStatus || "CLINICAL",
-                        plan: item.diagnosisTreatment || "",
-                        notes: item.notes || "",
-                        visitNumber: item.visitId
-                    };
-                });
+                    // Transform API data to table format
+                    const transformedData = result.data.map((item: any) => {
+                        const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
 
-                const map = new Map<number, any>();
-                transformedData.forEach((row: any) => {
-                    if (row.visitDiagnosisId) map.set(row.visitDiagnosisId, row);
-                });
-                setExistingInfoMap(map);
+                        return {
+                            visitDiagnosisId: item.visitDiagnosisId,
+                            diagId: item.diagId || 0,
+                            diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                            diagnosisName: item.diagnosisName || item.icdCode || "",
+                            icd: item.icdCode || "",
+                            status: diagnosisInitialStatus || null,
+                            plan: item.diagnosisTreatment || "",
+                            notes: item.notes || "",
+                            visitNumber: item.visitId
+                        };
+                    });
 
-                console.log("ReviewActiveDiagnosis: existingInfoMap keys", Array.from(map.keys()));
+                    const map = new Map<number, any>();
+                    transformedData.forEach((row: any) => {
+                        if (row.visitDiagnosisId) map.set(row.visitDiagnosisId, row);
+                    });
+                    setExistingInfoMap(map);
+                }
+            } catch (error) {
+                console.error("Failed to fetch active diagnoses", error);
+            } finally {
+                setIsLoading(false);
             }
         };
 
@@ -83,21 +97,21 @@ export function ReviewActiveDiagnosis() {
                     const existing = existingInfoMap.get(visitDiagnosisId);
                     if (!existing) return row;
 
-                    const mergedRow = {
-                        ...row,
-                        diagnosis: existing.diagnosis,
-                        diagnosisName: existing.diagnosisName,
-                        icd: existing.icd,
-                        status: existing.status,
-                        plan: existing.plan,
-                        notes: existing.notes,
-                        visitNumber: existing.visitNumber
-                    };
+                    const mergedRow = { ...row };
+                    if (existing.diagnosis) mergedRow.diagnosis = existing.diagnosis;
+                    if (existing.diagnosisName) mergedRow.diagnosisName = existing.diagnosisName;
+                    if (existing.icd) mergedRow.icd = existing.icd;
+                    if (existing.status) mergedRow.status = existing.status;
+                    if (existing.plan) mergedRow.plan = existing.plan;
+                    if (existing.notes) mergedRow.notes = existing.notes;
+                    if (existing.visitNumber) mergedRow.visitNumber = existing.visitNumber;
 
                     return mergedRow;
                 });
 
+                if (isLoading) return null;
                 if (!allDiagnosesForReview || allDiagnosesForReview.length === 0) return null;
+                if (!store.isEdit && existingInfoMap.size === 0) return null;
 
                 return (
                     <>

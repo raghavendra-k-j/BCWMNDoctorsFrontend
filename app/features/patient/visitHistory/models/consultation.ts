@@ -126,6 +126,7 @@ function parseConsultationItem(item: any): ConsultationRecord {
         const parsed = ConsultationRecordSchema.parse(item);
         return {
             ...parsed,
+            visitTime: item.visitTime || item.visit_time || parsed.visitTime || "",
             followUpDate: item.followUpDate || item.followupDate || "",
             status: item.patientStatus || item.status || "",
             test: item.test || "",
