@@ -4,6 +4,9 @@ import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import type { GynacDiagnosisStore, DiagnosisRow } from "../store/gynac-diagnosis-store";
+
+const CLEAR_VALUE = "__CLEAR_SELECTION__";
+
 export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColumn<DiagnosisRow>[] => [
     {
         id: "edit_origin",
@@ -53,15 +56,19 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
         cellRender: (row) => (
             <Observer>{() => (
                 <Select
-                    value={row.action}
-                    onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'action', val)}
+                    value={row.action || CLEAR_VALUE}
+                    onValueChange={(val) =>
+                        store.updateActiveDiagnosisRow(row.id, 'action', val === CLEAR_VALUE ? "" : val)
+                    }
                 >
                     <SelectTrigger className="h-8 w-full">
                         <SelectValue placeholder="Select Action..." />
                     </SelectTrigger>
                     <SelectContent>
-
-                        <SelectItem value="Maintain Active"> Active</SelectItem>
+                        <SelectItem value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
+                            Select Action...
+                        </SelectItem>
+                        <SelectItem value="Maintain Active">Active</SelectItem>
                         <SelectItem value="Resolved">Resolved</SelectItem>
                         <SelectItem value="Ruled-Out">Ruled-Out</SelectItem>
                     </SelectContent>
@@ -76,22 +83,26 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
         minWidth: 160,
         cellRender: (row) => (
             <Observer>{() => {
-                const planOptions = ["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"];
+                const planOptions = ["Medical", "Surgery", "Mirena", "Conservative", "Referral"];
                 const currentPlan = row.newPlan || "";
 
                 return (
                     <Select
-                        value={currentPlan}
-                        onValueChange={(val) => store.updateActiveDiagnosisRow(row.id, 'newPlan', val)}
+                        value={currentPlan || CLEAR_VALUE}
+                        onValueChange={(val) =>
+                            store.updateActiveDiagnosisRow(row.id, 'newPlan', val === CLEAR_VALUE ? "" : val)
+                        }
                     >
                         <SelectTrigger className="h-9 w-full">
                             <SelectValue placeholder="Select Plan..." />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
+                                Select Plan...
+                            </SelectItem>
                             {planOptions.map(opt => (
                                 <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                             ))}
-                            {/* If current value is not in the list, add it as an option */}
                             {currentPlan && !planOptions.includes(currentPlan) && (
                                 <SelectItem key={currentPlan} value={currentPlan}>{currentPlan}</SelectItem>
                             )}
@@ -116,7 +127,6 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
                         onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
                         className="min-h-[36px] text-xs py-1 pr-8 w-full"
                     />
-
                 </div>
             )}</Observer>
         )

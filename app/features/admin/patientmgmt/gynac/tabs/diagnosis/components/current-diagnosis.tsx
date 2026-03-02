@@ -21,6 +21,8 @@ export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
     const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
+    const CLEAR_VALUE = "__CLEAR_SELECTION__";
+
 
     useEffect(() => {
         const fetchConditions = async () => {
@@ -125,15 +127,22 @@ export function CurrentDiagnosis() {
             header: "Treatment / Plan",
             width: "20%",
             cellRender: (row) => (
+                // Plan select in CurrentDiagnosis & getActionColumns
                 <Select
-                    value={row.plan}
-                    onValueChange={(val) => store.updateDiagnosisRow(row.id, 'plan', val)}
+                    value={row.plan || CLEAR_VALUE}
+                    onValueChange={(val) =>
+                        store.updateDiagnosisRow(row.id, 'plan', val === CLEAR_VALUE ? "" : val)
+                    }
                 >
                     <SelectTrigger className="h-9 w-full">
                         <SelectValue placeholder="Select Plan..." />
                     </SelectTrigger>
                     <SelectContent>
-                        {["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                        {/* Deselect — mirrors SelectFormField's clearable pattern */}
+                        <SelectItem value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
+                            Select Plan...
+                        </SelectItem>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
                             <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                         ))}
                     </SelectContent>
