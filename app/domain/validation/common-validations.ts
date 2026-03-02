@@ -393,7 +393,7 @@ export function buildStringValidatorFn({
 
 export function buildPincodeValidator({
     label = "Pincode",
-    required: isRequired = () => true,
+    required: isRequired = () => false,
     minLength = PINCODE_MIN_LENGTH,
     maxLength = PINCODE_MAX_LENGTH
 }: {

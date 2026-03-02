@@ -56,7 +56,7 @@ export class PatientFormStore {
     city!: FieldState<string>;
     state!: FieldState<string>;
     country!: FieldState<string>;
-    pincode!: FieldState<string>;
+    pincode!: FieldState<string | null>;
 
     // Husband Details
     husbandName!: FieldState<string>;
@@ -472,7 +472,7 @@ export class PatientFormStore {
             city: this.city.value,
             state: this.state.value,
             country: this.country.value,
-            pincode: this.pincode.value,
+            pincode: toOptionalString(this.pincode.value || ""),
 
             // Husband Details
             husbandName: toOptionalString(this.husbandName.value),
@@ -611,7 +611,7 @@ export class PatientFormStore {
         this.city.set(patientDetails.city);
         this.state.set(patientDetails.state);
         this.country.set(patientDetails.country);
-        this.pincode.set(patientDetails.pincode);
+        this.pincode.set(patientDetails.pincode || "");
 
         // Husband Details
         this.husbandName.set(patientDetails.husbandName || "");

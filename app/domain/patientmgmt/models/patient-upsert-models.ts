@@ -18,7 +18,7 @@ export const PatientUpsertReqSchema = z.object({
   city: z.string(),
   state: z.string(),
   country: z.string(),
-  pincode: z.string(),
+  pincode: optionalString,
 
   husbandName: optionalString,
   husbandOccupation: optionalString,
