@@ -10,6 +10,7 @@ export const adminStaffDetailsProfileRoute = "/admin/staffs/:staffId/profile";
 export const adminStaffDetailsAvailabilityRoute = "/admin/staffs/:staffId/availability";
 export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unavailability";
 export const adminCreateStaffRoute = "/admin/staffs/new";
+export const adminCreateDoctorRoute = "/admin/doctors/new";
 export const adminRolesListRoute = "/admin/roles";
 //#endregion
 

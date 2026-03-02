@@ -1,6 +1,6 @@
 {
   "listPage": {
-    "title": "Roles",
+    "title": "Roles & Permissions",
     "searchPlaceholder": "Search roles by name",
     "empty": {
       "noData": "No roles created yet",

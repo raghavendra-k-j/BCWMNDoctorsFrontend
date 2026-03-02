@@ -73,7 +73,7 @@
     }
   },
   "facilitySettings": {
-    "title": "Facility Settings"
+    "title": "Facility"
   },
   "facilityUpsert": {
     "createTitle": "New Facility",

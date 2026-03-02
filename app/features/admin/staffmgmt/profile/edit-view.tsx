@@ -36,8 +36,10 @@ export function StaffProfileEditView() {
     useEffect(() => {
         upsertStore.loadInitData();
     }, [upsertStore]);
-    
-    if (!canEditStaff(sessionStore.adminUser.sessionRole)) {
+
+
+const isSelefProfile = staffDetailsStore.staffDetails.staffId === sessionStore.adminUser.userId;
+    if (!canEditStaff(sessionStore.adminUser.sessionRole) && !isSelefProfile) {
         return (
             <AdminMain scrollable={true} centered={true}>
                 <AdminPageForbidden />

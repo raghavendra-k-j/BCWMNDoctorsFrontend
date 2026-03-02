@@ -9,8 +9,8 @@ import { AdminPageForbidden } from "@/features/shared/components/states/admin-pa
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
-import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
-import { Users } from "lucide-react";
+import { adminNamespace, baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { UserCircle, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -80,23 +80,35 @@ export default function StaffDetailsLayout() {
 
 export function Header() {
     const store = useStaffDetailsStore();
+    const { t: tAdmin } = useTranslation(adminNamespace);
     const t = store.t;
     const staffDetails = store.staffDetails;
+    const isMyProfile = String(store.staffId) === String(store.actor.staffId);
 
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
-                    title={t('staffDetailsLayout.breadcrumbs.allStaff')}
-                    variant="inactive"
-                    to={adminStaffsListRoute}
-                    icon={Users}
-                />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                    title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
-                    variant="active"
-                />
+                {isMyProfile ? (
+                    <AdminPageCrumb
+                        title={tAdmin('navmenu.my-profile')}
+                        variant="active"
+                        icon={UserCircle}
+                    />
+                ) : (
+                    <>
+                        <AdminPageCrumb
+                            title={t('staffDetailsLayout.breadcrumbs.allStaff')}
+                            variant="inactive"
+                            to={adminStaffsListRoute}
+                            icon={Users}
+                        />
+                        <AdminPageCrumbSeparator />
+                        <AdminPageCrumb
+                            title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
+                            variant="active"
+                        />
+                    </>
+                )}
             </AdminTitleGroup>
             {store.staffDetails.role.type.isDoctor && <NavigationSection />}
         </AdminTabbedPageHeaderBar>

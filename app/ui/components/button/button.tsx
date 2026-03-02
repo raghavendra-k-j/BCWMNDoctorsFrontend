@@ -73,8 +73,14 @@ function Button({
       disabled={loading || disabled}
       {...props}
     >
-      {loading && <Loader className="animate-spin size-4" />}
-      {children}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading && <Loader className="animate-spin size-4" />}
+          {children}
+        </>
+      )}
     </Comp>
   )
 }

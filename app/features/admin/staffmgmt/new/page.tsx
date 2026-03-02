@@ -34,8 +34,9 @@ export default function AdminNewUserPage() {
             navigate(buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: staffDetails.staffId } }));
         },
         t,
-        sessionStore
-    }), [navigate, sessionStore, t]);
+        sessionStore,
+        defaultRouteType: routeType,
+    }), [navigate, sessionStore, t, routeType]);
 
     useEffect(() => {
         upsertStore.loadInitData();

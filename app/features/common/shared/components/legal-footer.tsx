@@ -13,7 +13,7 @@ export function LegalFooter({ className }: LegalFooterProps) {
         <div className={className}>
             <div className="text-center space-y-3">
                 {/* #region Legal Links */}
-                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm mt-4">
                     <a
                         href={facilityConfig.legalLinks.termsOfService}
                         target="_blank"

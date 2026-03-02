@@ -1,6 +1,6 @@
 {
   "facilityHolidayListPage": {
-    "title": "Facility Holidays",
+    "title": "Facility Unavailability",
     "searchPlaceholder": "Search by reason",
     "addAction": "Add Facility Holiday",
     "empty": {

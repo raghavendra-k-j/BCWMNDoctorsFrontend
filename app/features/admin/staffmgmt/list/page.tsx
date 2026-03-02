@@ -10,7 +10,7 @@ import { AdminPageForbidden } from "@/features/shared/components/states/admin-pa
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { canCreateStaff, canViewStaff } from "@/features/shared/permissions";
-import { adminCreateStaffRoute } from "@/features/shared/routes/admin-routes";
+import { adminCreateDoctorRoute, adminCreateStaffRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Stethoscope, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -122,7 +122,7 @@ function StaffListPageContent() {
                         }}
                     />
                     {canCreateStaff(store.actor.sessionRole) && <CreateButton
-                        onClick={() => store.navigate(adminCreateStaffRoute)}
+                        onClick={() => store.navigate(store.routeType === StaffListRouteType.DOCTORS ? adminCreateDoctorRoute : adminCreateStaffRoute)}
                         text={btnText}
                     />}
                 </AdminActionsGroup>
