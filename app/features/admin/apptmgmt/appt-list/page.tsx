@@ -185,6 +185,10 @@ function ApptPageHeader() {
                                         })
                                     }
                                     selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) =>
+                                        store.updateLabels(labels)
+                                    }
                                     onSelectionChange={(ids) => {
                                         runInAction(() => {
                                             store.doctorFilterError =
@@ -204,7 +208,7 @@ function ApptPageHeader() {
                                     }}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
                                     }
                                     displayMode={
                                         store.doctorIdFilters.length > 0
@@ -234,24 +238,31 @@ function ApptPageHeader() {
             </div>
 
             <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-9"
-                    onClick={() =>
-                        store.setAdvancedFilterDrawerOpen(true)
-                    }
-                >
-                    <SlidersHorizontal className="size-4" />
-                    {store.filterCount > 0 && (
-                        <Badge
-                            variant="secondary"
-                            className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                <Observer>
+                    {() => (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2 h-9"
+                            onClick={() =>
+                                store.setAdvancedFilterDrawerOpen(true)
+                            }
                         >
-                            {store.filterCount}
-                        </Badge>
+                            <SlidersHorizontal className="size-4" />
+
+
+
+                            {store.filterCount > 0 && (
+                                <Badge
+                                    variant="secondary"
+                                    className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                                >
+                                    {store.filterCount}
+                                </Badge>
+                            )}
+                        </Button>
                     )}
-                </Button>
+                </Observer>
 
                 {canCreateAppt(store.actor.sessionRole) && (
                     <CreateButton
@@ -356,7 +367,7 @@ function ApptFiltersBar() {
 
                         <div className="ml-4 w-full max-w-[300px] hidden sm:block">
                             <SearchInput
-                                placeholder="Search By Appointment Id..."
+                                placeholder="Appointment Id, Doctor Name, Patient name..."
                                 value={store.searchQuery}
                                 onTextChanged={(query) => store.changeSearchQuery(query)}
                             />

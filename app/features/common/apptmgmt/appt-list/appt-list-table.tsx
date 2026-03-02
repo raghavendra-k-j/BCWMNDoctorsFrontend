@@ -203,6 +203,38 @@ export function ApptListTable(props: ApptListTableProps) {
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {
+                id: 'clinicalCategory',
+                headerRenderFn: () => t("apptListTable.clinicalCategoryName", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    appt.clinicalCategoryName ? (
+                        <div className="flex">
+                            <span className="text-default font-medium">
+                                {appt.clinicalCategoryName}
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-default">-</span>
+                    )
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
+            },
+            {
+                id: 'appointmentType',
+                headerRenderFn: () => t("apptListTable.apptTypeName", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    appt.apptTypeName ? (
+                        <div className="flex">
+                            <span className="text-default font-medium">
+                                {appt.apptTypeName}
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-default">-</span>
+                    )
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
+            },
+            {
                 id: 'reports',
                 headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
                 cellRenderFn: (appt) => <div className="flex"><ReportsStatusBadge

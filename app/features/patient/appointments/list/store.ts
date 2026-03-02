@@ -57,8 +57,8 @@ export class ApptListStore {
 
     // State: Sorting
     doctorNameSort: SortDirection | null = null;
-    apptDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
-    createdDateSort: DateRangeSortValue = DateRangeSortValue.NONE;
+    apptDateSort: SortDirection | null = null;
+    createdDateSort: SortDirection | null = null;
 
     // State: Filters
     startDateValue: Date | null = null;
@@ -80,6 +80,7 @@ export class ApptListStore {
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
+    labelCache: Record<string, string> = {};
 
     // Error States
     apptDateError: string | null = null;
@@ -165,6 +166,7 @@ export class ApptListStore {
             changeApptEndTime: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
+            filterCount: computed,
             statusCounts: computed,
 
             // Master Data
@@ -184,6 +186,9 @@ export class ApptListStore {
             changeActiveTabStatus: action,
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
+            syncDateFilterTabs: action,
+            labelCache: observable.shallow,
+            updateLabels: action,
         });
 
         this.debounceLoadAppts = debounce({ callback: () => this.loadAppts() });
@@ -191,6 +196,10 @@ export class ApptListStore {
 
     private hasValidationErrors(): boolean {
         return !!(this.apptDateError || this.createdDateError || this.doctorFilterError);
+    }
+
+    updateLabels(newLabels: Record<string, string>) {
+        this.labelCache = { ...this.labelCache, ...newLabels };
     }
 
     //#region Lifecycle
@@ -226,8 +235,8 @@ export class ApptListStore {
         if (this.clinicalCategoryFilters.length > 0) count++;
         if (this.apptTypeFilters.length > 0) count++;
 
-        if (this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
-        if (this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
+        if (this.startDateValue || this.endDateValue || this.apptDateRange?.startDate || this.apptDateRange?.endDate) count++;
+        if (this.createdStartDateValue || this.createdEndDateValue || this.createdDateRange?.startDate || this.createdDateRange?.endDate) count++;
         if (this.doctorIdFilters.length > 0) count++;
         return count;
     }
@@ -268,18 +277,41 @@ export class ApptListStore {
 
     changeActiveTabStatus(status: ApptPatientListTabStatus) {
         this.activeTabStatus = status;
+
+        // Sync with status filters
+        if (status === ApptPatientListTabStatus.ALL) {
+            this.apptUserStatusFilters = [];
+        } else {
+            const tabToUserStatusMap: Partial<Record<ApptPatientListTabStatus, ApptDerivedUserStatus>> = {
+                [ApptPatientListTabStatus.PENDING_PAYMENT]: ApptDerivedUserStatus.PAYMENT_PENDING,
+                [ApptPatientListTabStatus.CONFIRMED]: ApptDerivedUserStatus.CONFIRMED,
+                [ApptPatientListTabStatus.COMPLETED]: ApptDerivedUserStatus.COMPLETED,
+                [ApptPatientListTabStatus.CANCELLED]: ApptDerivedUserStatus.CANCELLED,
+            };
+            const userStatus = tabToUserStatusMap[status];
+            if (userStatus) {
+                this.apptUserStatusFilters = [userStatus];
+            }
+        }
+
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
     }
 
     clearAllSorts() {
         this.doctorNameSort = null;
+        this.apptDateSort = null;
+        this.createdDateSort = null;
     }
 
-    changeSort(field: 'doctorName', direction: SortDirection | null) {
+    changeSort(field: 'doctorName' | 'apptStartsAt' | 'createdAt', direction: SortDirection | null) {
         this.clearAllSorts();
         if (field === 'doctorName') {
             this.doctorNameSort = direction;
+        } else if (field === 'apptStartsAt') {
+            this.apptDateSort = direction;
+        } else if (field === 'createdAt') {
+            this.createdDateSort = direction;
         }
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
@@ -291,24 +323,25 @@ export class ApptListStore {
      */
     changeDateFilter(
         column: 'apptDate' | 'created',
-        result: { dateRange: DateRange | null; sort: DateRangeSortValue } | null,
+        result: { dateRange: DateRange | null; sort: SortDirection | null } | null,
         load: boolean = true
     ) {
         if (column === 'apptDate') {
             if (result === null) {
                 this.apptDateRange = null;
-                this.apptDateSort = DateRangeSortValue.NONE;
+                this.apptDateSort = null;
             } else {
                 this.apptDateRange = result.dateRange;
-                this.apptDateSort = result.sort;
+                this.apptDateSort = result.sort as SortDirection | null;
             }
+            this.syncDateFilterTabs();
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
-                this.createdDateSort = DateRangeSortValue.NONE;
+                this.createdDateSort = null;
             } else {
                 this.createdDateRange = result.dateRange;
-                this.createdDateSort = result.sort;
+                this.createdDateSort = result.sort as SortDirection | null;
             }
         }
         if (load) {
@@ -322,6 +355,20 @@ export class ApptListStore {
      */
     changeApptUserStatusFilter(statuses: ApptDerivedUserStatus[], load: boolean = true) {
         this.apptUserStatusFilters = statuses;
+
+        // Sync with active tab status
+        if (statuses.length === 1) {
+            const userStatusToTabMap: Record<ApptDerivedUserStatus, ApptPatientListTabStatus> = {
+                [ApptDerivedUserStatus.PAYMENT_PENDING]: ApptPatientListTabStatus.PENDING_PAYMENT,
+                [ApptDerivedUserStatus.CONFIRMED]: ApptPatientListTabStatus.CONFIRMED,
+                [ApptDerivedUserStatus.COMPLETED]: ApptPatientListTabStatus.COMPLETED,
+                [ApptDerivedUserStatus.CANCELLED]: ApptPatientListTabStatus.CANCELLED,
+            };
+            this.activeTabStatus = userStatusToTabMap[statuses[0]] ?? ApptPatientListTabStatus.ALL;
+        } else {
+            this.activeTabStatus = ApptPatientListTabStatus.ALL;
+        }
+
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -466,6 +513,7 @@ export class ApptListStore {
         this.apptDateRange = null;
         this.createdDateRange = null;
         this.apptUserStatusFilters = [];
+        this.activeTabStatus = ApptPatientListTabStatus.ALL;
         this.apptDerivedPaymentStatuses = [];
         this.medicalRecordsStatuses = [];
         this.clinicalCategoryFilters = [];
@@ -485,6 +533,52 @@ export class ApptListStore {
             this.loadAppts();
         }
     }
+
+    syncDateFilterTabs() {
+        if (!this.startDateValue && !this.endDateValue) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        const now = new Date();
+        const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+        const startTime = this.startDateValue ? new Date(this.startDateValue.getFullYear(), this.startDateValue.getMonth(), this.startDateValue.getDate()).getTime() : null;
+        const endTime = this.endDateValue ? new Date(this.endDateValue.getFullYear(), this.endDateValue.getMonth(), this.endDateValue.getDate()).getTime() : null;
+
+        // Strict Today: both must be today
+        if (startTime === todayTime && endTime === todayTime) {
+            this.selectedDateFilter = DateFilterType.TODAY;
+            return;
+        }
+
+        // If start is in past and end is in future, don't select any tabs
+        if (startTime !== null && endTime !== null && startTime < todayTime && endTime > todayTime) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        // Prioritize end date for tab selection (PAST/UPCOMING)
+        if (endTime !== null) {
+            if (endTime === todayTime) {
+                // Already checked if both are today, so if only end is today, clear tab
+                this.selectedDateFilter = null;
+            } else if (endTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        } else if (startTime !== null) {
+            // If only start date is present
+            if (startTime === todayTime) {
+                this.selectedDateFilter = null;
+            } else if (startTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        }
+    }
     //#endregion
 
     //#region Actions: Data Loading
@@ -494,10 +588,10 @@ export class ApptListStore {
         if (this.doctorNameSort) {
             sortCriteria.push({ field: "doctorName", direction: this.doctorNameSort });
         }
-        if (this.apptDateSort !== DateRangeSortValue.NONE) {
+        if (this.apptDateSort) {
             sortCriteria.push({ field: "apptStartsAt", direction: this.apptDateSort as "ASC" | "DESC" });
         }
-        if (this.createdDateSort !== DateRangeSortValue.NONE) {
+        if (this.createdDateSort) {
             sortCriteria.push({ field: "createdAt", direction: this.createdDateSort as "ASC" | "DESC" });
         }
 
@@ -570,8 +664,10 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime),
-                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime),
+                apptDateTimeFrom: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime) : null,
+                apptDateTimeTo: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime) : null,
+                apptDateFrom: !this.useApptTime ? (this.apptDateRange?.startDate ?? null) : null,
+                apptDateTo: !this.useApptTime ? (this.apptDateRange?.endDate ?? null) : null,
                 createdFrom: this.createdDateRange?.startDate ?? null,
                 createdTo: this.createdDateRange?.endDate ?? null,
             };
