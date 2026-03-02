@@ -6,6 +6,7 @@ import { DateField } from "@/ui/components/date-field";
 import { CheckField } from "@/ui/components/check-field";
 import { CheckboxItem } from "@/ui/components/checkbox";
 import { TimeValue } from "@/domain/common/models/time-value";
+import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
 import { BreakSlotItem } from "@/domain/availability/models/break-slot-item";
 import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { Observer } from "mobx-react-lite";
@@ -124,7 +125,7 @@ function Main() {
                             }}
                             selectedOptionKeys={new Set(store.daysOfWeek.value.map((d: DayOfWeek) => d.value))}
                             onOptionsConfirmed={(keys) => {
-                                const selectedDays = Array.from(keys).map(key => DayOfWeek.fromValue(key as string));
+                                const selectedDays = DayOfWeek.values.filter(day => keys.has(day.value));
                                 store.daysOfWeek.value = selectedDays;
                                 store.daysOfWeek.validate();
                             }}
@@ -156,7 +157,7 @@ function Main() {
                         {store.daysOfWeek.value.length > 0 && (
                             <div className="flex gap-1.5 flex-wrap">
                                 {store.daysOfWeek.value.map((day: DayOfWeek) => (
-                                    <Badge key={day.value} variant="secondary">
+                                    <Badge key={day.value} variant="default">
                                         {day.label}
                                     </Badge>
                                 ))}
@@ -289,7 +290,7 @@ function Main() {
 
 
 
-            <Observer>
+            {/* <Observer>
                 {() => (
                     <div className="flex flex-col gap-2">
                         <Label className="text-sm font-medium">
@@ -297,7 +298,7 @@ function Main() {
                         </Label>
 
                         <div className="flex items-center gap-6">
-                            {/* YES checkbox */}
+                            
                             <CheckboxItem
                                 id="generate-holiday-slots-yes"
                                 label="Yes"
@@ -305,7 +306,7 @@ function Main() {
                                 onCheckedChange={() => (store.generateSlotsOnHolidays.value = true)}
                             />
 
-                            {/* NO checkbox */}
+                           
                             <CheckboxItem
                                 id="generate-holiday-slots-no"
                                 label="No"
@@ -321,9 +322,9 @@ function Main() {
                         )}
                     </div>
                 )}
-            </Observer>
+            </Observer> */}
 
-            <div className="flex gap-4">
+            {/* <div className="flex gap-4">
                 <CheckField
                     id="input-is-recurring"
                     label="Recurring Schedule"
@@ -335,7 +336,7 @@ function Main() {
                     label="Active"
                     field={store.isActive}
                 />
-            </div>
+            </div> */}
         </QuickDrawerBody>
     );
 }
@@ -433,7 +434,7 @@ function BreakSlotsSection() {
             updatedBreakSlots.push(newBreakSlot);
         }
 
-        store.breakSlots.value = updatedBreakSlots;
+        store.breakSlots.value = updatedBreakSlots.sort((a, b) => DayOfWeek.values.indexOf(a.dayOfWeek) - DayOfWeek.values.indexOf(b.dayOfWeek));
         resetForm();
     };
 
@@ -466,7 +467,7 @@ function BreakSlotsSection() {
             slots: updatedSlots
         });
 
-        store.breakSlots.value = updatedBreakSlots;
+        store.breakSlots.value = updatedBreakSlots.sort((a, b) => DayOfWeek.values.indexOf(a.dayOfWeek) - DayOfWeek.values.indexOf(b.dayOfWeek));
         resetForm();
     };
 
@@ -541,7 +542,7 @@ function BreakSlotsSection() {
                                     id="break-day"
                                     label="Day of Week"
                                     field={selectedDay}
-                                    options={DayOfWeek.values}
+                                    options={store.daysOfWeek.value}
                                     placeholder="Select day"
                                     optionValueGetter={(day) => day.value}
                                     optionLabelGetter={(day) => day.label}
@@ -636,9 +637,9 @@ function BreakSlotsSection() {
                                                 <div className="flex-1">
                                                     <div className="text-sm font-medium text-default">{slot.label}</div>
                                                     <div className="text-xs text-secondary">
-                                                        {`${String(slot.startTime.hours).padStart(2, '0')}:${String(slot.startTime.minutes).padStart(2, '0')}`}
+                                                        {formatTimeValue12h(slot.startTime)}
                                                         {' - '}
-                                                        {`${String(slot.endTime.hours).padStart(2, '0')}:${String(slot.endTime.minutes).padStart(2, '0')}`}
+                                                        {formatTimeValue12h(slot.endTime)}
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-1">

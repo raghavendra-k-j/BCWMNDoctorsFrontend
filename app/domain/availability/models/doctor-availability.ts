@@ -86,8 +86,8 @@ export class DoctorAvailability {
             doctorId: json.doctorId,
 
             // SAFE ARRAY HANDLING
-            daysOfWeek: (json.dayOfWeek as string[]).map(day =>
-                DayOfWeek.fromValue(day.toLowerCase())
+            daysOfWeek: DayOfWeek.values.filter(day =>
+                (json.dayOfWeek as string[]).some(d => d.toLowerCase() === day.value)
             ),
 
             startTime: TimeValue.from24Format(json.startTime),
@@ -97,7 +97,7 @@ export class DoctorAvailability {
             // SAFE ARRAY HANDLING
             breakSlots: (json.breakSlots ?? []).map((b: JsonObject) =>
                 BreakSlot.fromJson(b)
-            ),
+            ).sort((a: BreakSlot, b: BreakSlot) => DayOfWeek.values.indexOf(a.dayOfWeek) - DayOfWeek.values.indexOf(b.dayOfWeek)),
 
             isRecurring: json.isRecurring,
             effectiveFrom: new Date(json.effectiveFrom),
