@@ -131,6 +131,7 @@
   "patientList": {
     "columns": {
       "name": "Name",
+      "patientId": "Patient ID",
       "hospitalNo": "Hospital Number",
       "phone": "Phone",
       "email": "Email",
