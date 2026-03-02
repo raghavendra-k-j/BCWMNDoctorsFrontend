@@ -214,6 +214,7 @@ export class ApptListStore {
             changeActiveTabStatus: action,
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
+            syncDateFilterTabs: action,
             labelCache: observable.shallow,
             updateLabels: action,
         });
@@ -366,8 +367,9 @@ export class ApptListStore {
                 this.apptDateSort = null;
             } else {
                 this.apptDateRange = result.dateRange;
-                this.apptDateSort = result.sort;
+                this.apptDateSort = result.sort as SortDirection | null;
             }
+            this.syncDateFilterTabs();
         } else if (column === 'created') {
             if (result === null) {
                 this.createdDateRange = null;
@@ -562,6 +564,52 @@ export class ApptListStore {
 
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
+    }
+
+    syncDateFilterTabs() {
+        if (!this.startDateValue && !this.endDateValue) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        const now = new Date();
+        const todayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+        const startTime = this.startDateValue ? new Date(this.startDateValue.getFullYear(), this.startDateValue.getMonth(), this.startDateValue.getDate()).getTime() : null;
+        const endTime = this.endDateValue ? new Date(this.endDateValue.getFullYear(), this.endDateValue.getMonth(), this.endDateValue.getDate()).getTime() : null;
+
+        // Strict Today: both must be today
+        if (startTime === todayTime && endTime === todayTime) {
+            this.selectedDateFilter = DateFilterType.TODAY;
+            return;
+        }
+
+        // If start is in past and end is in future, don't select any tabs
+        if (startTime !== null && endTime !== null && startTime < todayTime && endTime > todayTime) {
+            this.selectedDateFilter = null;
+            return;
+        }
+
+        // Prioritize end date for tab selection (PAST/UPCOMING)
+        if (endTime !== null) {
+            if (endTime === todayTime) {
+                // Already checked if both are today, so if only end is today, clear tab
+                this.selectedDateFilter = null;
+            } else if (endTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        } else if (startTime !== null) {
+            // If only start date is present
+            if (startTime === todayTime) {
+                this.selectedDateFilter = null;
+            } else if (startTime < todayTime) {
+                this.selectedDateFilter = DateFilterType.PAST;
+            } else {
+                this.selectedDateFilter = DateFilterType.UPCOMING;
+            }
+        }
     }
 
     updateLabels(newLabels: Record<string, string>) {
