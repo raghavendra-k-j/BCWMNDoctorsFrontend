@@ -1,3 +1,4 @@
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
@@ -160,7 +161,11 @@ function ApptDetailsPageHeader() {
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
                         tooltip={t('actions.back', { ns: baseNamespace })}
                     />
-                    <PatientAppBarTitle>{t('apptDetails.pageTitle')}</PatientAppBarTitle>
+                    <div className="flex items-center gap-2">
+                        <PatientAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PatientAppBarTitle>
+                        <span className="text-secondary text-sm">/</span>
+                        <PatientAppBarTitle>{formatHashedId(store.apptId)}</PatientAppBarTitle>
+                    </div>
                 </PatientAppBarLeading>
             }
         />
