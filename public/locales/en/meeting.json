@@ -36,8 +36,7 @@
         "timerTooltip": "Time remaining in this session"
     },
     "timer": {
-        "elapsed": "Elapsed",
-        "remaining": "Remaining",
+        "remaining": "Remaining Duration",
         "overtime": "Overtime",
         "tooltipOvertime": "Overtime",
         "timingInfo": "Timing Info",
@@ -45,6 +44,7 @@
         "startedAt": "Start Time",
         "endsAt": "End Time",
         "scheduledDuration": "Scheduled Duration",
+        "sessionDuration": "Session Duration",
         "overtimeToastTitle": "Meeting Time Exceeded",
         "overtimeToastMessage": "The scheduled duration of {{duration}} has been exceeded."
     },
@@ -253,13 +253,6 @@
             "title": "Mini Player Not Available",
             "description": "Picture-in-picture mode is not supported in this browser. Please try using a different browser.",
             "okBtn": "Got it"
-        },
-        "timeEnded": {
-            "title": "Meeting Time Ended",
-            "description": "The scheduled time for this meeting has ended. You can continue or end the call now.",
-            "scheduledTimeLabel": "Scheduled Time",
-            "continueBtn": "Continue",
-            "endCallBtn": "End Call"
         },
         "noParticipants": {
             "toastMessage": "No other participants in the meeting",

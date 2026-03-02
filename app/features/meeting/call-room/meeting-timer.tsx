@@ -24,9 +24,8 @@ export function MeetingTimer() {
         <Observer>
             {() => {
                 const {
-                    isOvertime, 
+                    isOvertime,
                     formattedElapsed,
-                    formattedSessionStartTime,
                     formattedScheduledDuration,
                     formattedRemaining,
                     formattedOvertime
@@ -65,10 +64,11 @@ export function MeetingTimer() {
                         delayDuration={200}
                         trigger={trigger}
                         content={
-                            <TimerDetailsView 
-                                t={callRoomStore.t} 
-                                sessionStartTime={formattedSessionStartTime}
-                                duration={formattedScheduledDuration}
+                            <TimerDetailsView
+                                t={callRoomStore.t}
+                                scheduledDuration={formattedScheduledDuration}
+                                sessionDuration={formattedElapsed}
+                                currentTime={timerStore.formattedCurrentTime}
                                 remaining={formattedRemaining}
                                 overtime={formattedOvertime}
                                 isOvertime={isOvertime}
@@ -79,7 +79,7 @@ export function MeetingTimer() {
                             align: "center",
                             variant: "dark",
                             sideOffset: 8,
-                            className: "p-0 rounded-lg overflow-hidden border-slate-700" 
+                            className: "p-0 rounded-lg overflow-hidden border-slate-700"
                         }}
                     />
                 );
@@ -118,38 +118,58 @@ export function MiniTimer() {
 /**
  * Structured content for the meeting timer tooltip
  */
-function TimerDetailsView({ 
-    t, 
-    sessionStartTime, 
-    duration, 
-    remaining, 
-    overtime, 
+function TimerDetailsView({
+    t,
+    scheduledDuration,
+    sessionDuration,
+    currentTime,
+    remaining,
+    overtime,
     isOvertime
-}: { 
-    t: TFunction; 
-    sessionStartTime: string; 
-    duration: string; 
-    remaining: string; 
-    overtime: string; 
-    isOvertime: boolean; 
+}: {
+    t: TFunction;
+    scheduledDuration: string;
+    sessionDuration: string;
+    currentTime: string;
+    remaining: string;
+    overtime: string;
+    isOvertime: boolean;
 }) {
     return (
-        <div className="flex flex-col min-w-44 bg-slate-900 overflow-hidden">
+        <div className="flex flex-col min-w-52 bg-slate-900 overflow-hidden">
+            {/* Header: Timing Info | Current Time */}
             <div className="px-3 py-2 bg-slate-800/80 border-b border-slate-700/60 flex items-center justify-between gap-4">
-                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">{t("timer.timingInfo")}</span>
-                <span className="text-xs font-medium text-slate-400 tabular-nums">{sessionStartTime}</span>
+                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                    {t("timer.timingInfo")}
+                </span>
+                <span className="text-xs font-medium text-slate-400 tabular-nums">
+                    {currentTime}
+                </span>
             </div>
-            
-            <div className="p-3 grid grid-cols-2 gap-x-4 gap-y-3">
+
+            {/* 2x2 Grid: Scheduled Duration, Session Duration, Remaining/Overtime */}
+            <div className="p-3 grid grid-cols-2 gap-x-6 gap-y-3">
+                {/* Scheduled Duration */}
                 <div className="flex flex-col gap-0.5">
                     <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
                         {t("timer.scheduledDuration")}
                     </span>
                     <span className="text-sm font-semibold text-slate-200">
-                        {duration}
+                        {scheduledDuration}
                     </span>
                 </div>
 
+                {/* Session Duration */}
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+                        {t("timer.sessionDuration")}
+                    </span>
+                    <span className="text-sm font-semibold text-slate-200 tabular-nums">
+                        {sessionDuration}
+                    </span>
+                </div>
+
+                {/* Remaining / Overtime */}
                 <div className="flex flex-col gap-0.5">
                     <span className={cn(
                         "text-[10px] font-medium uppercase tracking-wider",
@@ -161,7 +181,7 @@ function TimerDetailsView({
                         "text-sm font-semibold tabular-nums",
                         isOvertime ? "text-rose-400" : "text-emerald-400"
                     )}>
-                        {isOvertime ? overtime : remaining}
+                        {isOvertime ? `+${overtime}` : remaining}
                     </span>
                 </div>
             </div>
