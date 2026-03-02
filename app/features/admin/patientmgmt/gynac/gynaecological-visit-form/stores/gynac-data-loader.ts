@@ -8,6 +8,10 @@ import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
 import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
 export class GynacDataLoader {
+    // Store loaded values as reference for status change re-application
+    public loadedMenarche: string = "";
+    public loadedMenopauseYear: string = "";
+
     constructor(private store: GynacAddStore) { }
     async loadAppointmentDetails(patientId: string, isEditMode: boolean = false) {
         runInAction(() => {
@@ -220,7 +224,12 @@ export class GynacDataLoader {
                     this.store.formStore.contraception.set(gyn.contraception || null);
 
                     this.store.formStore.menstrualPattern.set(gyn.menstrualPattern || null);
-                    this.store.formStore.menarcheAge.set(gyn.menarche?.toString() || "");
+                    this.loadedMenarche = gyn.menarche?.toString() || "";
+                    this.loadedMenopauseYear = gyn.menopauseAttainedYear || "";
+
+                    this.store.formStore.menarcheAge.set(this.loadedMenarche);
+                    this.store.formStore.menopauseAttainedYear.set(this.loadedMenopauseYear);
+
                     this.store.formStore.flow.set(gyn.flow || null);
                     this.store.formStore.cycleLength.set(gyn.cycleLength?.toString() || "");
                     this.store.formStore.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
@@ -510,7 +519,8 @@ export class GynacDataLoader {
                 runInAction(() => {
                     // Populate menarche age if available
                     if (data.menarche !== null && data.menarche !== undefined) {
-                        this.store.formStore.menarcheAge.set(data.menarche.toString());
+                        this.loadedMenarche = data.menarche.toString();
+                        this.store.formStore.menarcheAge.set(this.loadedMenarche);
                         logger.debug("Loaded menarche age:", data.menarche);
                     }
 
@@ -518,6 +528,13 @@ export class GynacDataLoader {
                     if (data.height !== null && data.height !== undefined) {
                         this.store.formStore.height.set(data.height.toString());
                         logger.debug("Loaded height:", data.height);
+                    }
+
+                    // Populate menopause year if available
+                    if (data.menopauseYear !== null && data.menopauseYear !== undefined && data.menopauseYear !== "") {
+                        this.loadedMenopauseYear = data.menopauseYear;
+                        this.store.formStore.menopauseAttainedYear.set(this.loadedMenopauseYear);
+                        logger.debug("Loaded menopause year:", data.menopauseYear);
                     }
                 });
             } else {

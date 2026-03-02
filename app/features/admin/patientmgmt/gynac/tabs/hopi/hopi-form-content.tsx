@@ -36,6 +36,7 @@ import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
 import { logger } from "@/core/utils/logger";
+import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
 // Inner form component without scroll containers
 export function HOPiFormContent() {
     const store = usegyaneStore();
@@ -312,14 +313,12 @@ export function HOPiFormContent() {
                                         />
                                     )}
                                     {showMenopauseYear && (
-                                        <TextFormField
-                                            id="input-menopause-year"
+                                        <MenopauseYearField
                                             className="col-span-12 md:col-span-6 xl:col-span-4"
                                             label={t("menstrual.details.menopause.year")}
                                             required
                                             field={store.formStore.menopauseAttainedYear}
-                                            placeholder="e.g. 2020"
-                                            inputFormatters={[digitsOnlyFormatter()]}
+                                            allowClear={true}
                                         />
                                     )}
 

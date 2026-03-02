@@ -168,7 +168,7 @@ export function RisksSummary({
                             </div>
                         ))}
                     </div>
-                    <div className="bg-red-50/10 border-b border-red-100">
+                    {/* <div className="bg-red-50/10 border-b border-red-100">
                         <ViewMoreButton
                             onClick={onViewMore}
                             label={t("actions.viewDetails", { ns: baseNamespace })}
@@ -176,7 +176,7 @@ export function RisksSummary({
                             hoverBgColor="hover:bg-red-100"
                             textColor="text-red-800"
                         />
-                    </div>
+                    </div> */}
                 </div>
             )}
         </div>

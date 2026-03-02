@@ -51,7 +51,7 @@ export function CalendarDoctorFilter() {
 
         let activeFiltersLabel = "Select Doctors";
         if (selectedDoctorsList.length === 1) {
-          activeFiltersLabel = `Dr. ${selectedDoctorsList[0].doctorName}`;
+          activeFiltersLabel = ` ${selectedDoctorsList[0].doctorName}`;
         } else if (selectedDoctorsList.length > 1) {
           activeFiltersLabel = `${selectedDoctorsList.length}  Selected`;
         }
@@ -106,7 +106,7 @@ export function CalendarDoctorFilter() {
                           )
                         }
                       />
-                      <span className="text-sm">Dr.{doctor.doctorName}</span>
+                      <span className="text-sm">{doctor.doctorName}</span>
                     </label>
                   ))
                 ) : (

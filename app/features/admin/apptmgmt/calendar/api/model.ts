@@ -17,6 +17,7 @@ export const ApiAppointmentSchema = z.object({
     status: z.string(),
     paymentStatus: z.string().nullable().optional(),
     apptUid: z.string().nullable().optional(),
+    doctorSalutation: z.string().nullable().optional(),
 });
 
 export type ApiAppointment = z.infer<typeof ApiAppointmentSchema>;
@@ -33,6 +34,7 @@ export interface CalendarAppointment {
     status: string;
     paymentStatus?: string | null;
     uid: string;
+    doctorSalutation: string;
 }
 
 // Doctor Model for filter
@@ -48,11 +50,12 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
 
     const firstName = apiAppt.doctorFirstName || '';
     const lastName = apiAppt.doctorLastName || '';
+    const salutation = apiAppt.doctorSalutation || '';
 
     // Use doctorName from API if available, otherwise construct it
     let doctorName = apiAppt.doctorName || '';
     if (!doctorName) {
-        doctorName = firstName || lastName ? ` ${firstName} ${lastName}`.trim() : 'No Doctor';
+        doctorName = firstName || lastName || salutation ? ` ${salutation} ${firstName} ${lastName}`.trim() : 'No Doctor';
     }
 
     // If doctorId is unknown but we have a name, use the name as ID to ensure filtering works
@@ -70,7 +73,8 @@ export function parseCalendarAppointment(apiAppt: ApiAppointment): CalendarAppoi
         doctorId: doctorId,
         status: apiAppt.status,
         paymentStatus: apiAppt.paymentStatus,
-        uid: apiAppt.apptUid || ''
+        uid: apiAppt.apptUid || '',
+        doctorSalutation: salutation, // <-- populate
     };
 }
 

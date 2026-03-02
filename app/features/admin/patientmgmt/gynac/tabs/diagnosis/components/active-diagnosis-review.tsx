@@ -13,51 +13,60 @@ import { getReadOnlyColumns } from "./read-only-review-active";
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();
     const [isActiveDiagnosesExpanded, setIsActiveDiagnosesExpanded] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
     // Existing Diagnosis Info (left table) always comes from getActiveDiagnosis API in both Add/Edit.
     const [existingInfoMap, setExistingInfoMap] = useState<Map<number, any>>(new Map());
 
     // Fetch active diagnoses
     useEffect(() => {
         const fetchActiveDiagnoses = async () => {
-            if (!store.currentPatientId) return;
+            if (!store.currentPatientId) {
+                setIsLoading(false);
+                return;
+            }
 
-            const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
-            if (result.isData()) {
-                console.log("ReviewActiveDiagnosis: getActiveDiagnosis result", {
-                    patientId: store.currentPatientId,
-                    visitId: store.currentVisitId,
-                    count: result.data?.length ?? 0,
-                    sample: result.data?.[0]
-                });
-                if (!result.data || result.data.length === 0) {
-                    setExistingInfoMap(new Map());
-                    return;
+            setIsLoading(true);
+            try {
+                const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
+                if (result.isData()) {
+                    console.log("ReviewActiveDiagnosis: getActiveDiagnosis result", {
+                        patientId: store.currentPatientId,
+                        visitId: store.currentVisitId,
+                        count: result.data?.length ?? 0,
+                        sample: result.data?.[0]
+                    });
+                    if (!result.data || result.data.length === 0) {
+                        setExistingInfoMap(new Map());
+                        return;
+                    }
+
+                    // Transform API data to table format
+                    const transformedData = result.data.map((item: any) => {
+                        const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
+
+                        return {
+                            visitDiagnosisId: item.visitDiagnosisId,
+                            diagId: item.diagId || 0,
+                            diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
+                            diagnosisName: item.diagnosisName || item.icdCode || "",
+                            icd: item.icdCode || "",
+                            status: diagnosisInitialStatus || null,
+                            plan: item.diagnosisTreatment || "",
+                            notes: item.notes || "",
+                            visitNumber: item.visitId
+                        };
+                    });
+
+                    const map = new Map<number, any>();
+                    transformedData.forEach((row: any) => {
+                        if (row.visitDiagnosisId) map.set(row.visitDiagnosisId, row);
+                    });
+                    setExistingInfoMap(map);
                 }
-
-                // Transform API data to table format
-                const transformedData = result.data.map((item: any) => {
-                    const diagnosisInitialStatus = item.diagnosisInitialStatus as 'CLINICAL' | 'CONFIRMED' | undefined;
-
-                    return {
-                        visitDiagnosisId: item.visitDiagnosisId,
-                        diagId: item.diagId || 0,
-                        diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
-                        diagnosisName: item.diagnosisName || item.icdCode || "",
-                        icd: item.icdCode || "",
-                        status: diagnosisInitialStatus || null,
-                        plan: item.diagnosisTreatment || "",
-                        notes: item.notes || "",
-                        visitNumber: item.visitId
-                    };
-                });
-
-                const map = new Map<number, any>();
-                transformedData.forEach((row: any) => {
-                    if (row.visitDiagnosisId) map.set(row.visitDiagnosisId, row);
-                });
-                setExistingInfoMap(map);
-
-                console.log("ReviewActiveDiagnosis: existingInfoMap keys", Array.from(map.keys()));
+            } catch (error) {
+                console.error("Failed to fetch active diagnoses", error);
+            } finally {
+                setIsLoading(false);
             }
         };
 
@@ -100,7 +109,9 @@ export function ReviewActiveDiagnosis() {
                     return mergedRow;
                 });
 
+                if (isLoading) return null;
                 if (!allDiagnosesForReview || allDiagnosesForReview.length === 0) return null;
+                if (!store.isEdit && existingInfoMap.size === 0) return null;
 
                 return (
                     <>
