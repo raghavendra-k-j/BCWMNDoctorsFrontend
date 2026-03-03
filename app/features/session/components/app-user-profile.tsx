@@ -1,5 +1,6 @@
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { getPatientHomePath } from "@/features/patient/utils/nav-utils";
 import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
 import { baseNamespace } from "@/i18n/namespaces";
@@ -36,7 +37,7 @@ const UserProfileTrigger = forwardRef<HTMLButtonElement, { user: CurrentUser; is
             />
             <div className={cn("hidden lg:flex flex-col items-start min-w-0 text-start", isDarkBg ? "text-white" : "text-default")}>
                 <div className={cn("font-semibold text-sm truncate w-full", isDarkBg ? "text-white" : "text-default")}>{user.fullNameWithSalutation}</div>
-                <div className={cn("text-xs truncate w-full", isDarkBg ? "text-white/70" : "text-secondary")}>{user.identifier}</div>
+                <div className={cn("text-xs truncate w-full", isDarkBg ? "text-white/70" : "text-secondary")}>{user.isPatient ? formatHashedId(user.idString) : user.identifier}</div>
             </div>
             <ChevronDown className={cn("size-4 hidden lg:block", isDarkBg ? "text-white/70" : "text-secondary")} />
         </button>

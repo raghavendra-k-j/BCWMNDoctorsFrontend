@@ -282,7 +282,7 @@ function BasicInformation() {
                         />
 
                         <div className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6">
-                            <div className="flex items-start justify-between mb-1.5">
+                            <div className="flex items-start justify-between">
                                 <label
                                     htmlFor="input-whatsapp-number"
                                     className="text-sm font-medium text-gray-700"
@@ -451,7 +451,7 @@ function AddressInformation() {
                         label={t('field_pincode_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_pincode_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.pincode}
-                       
+                        required
                         inputFormatters={[digitsOnlyFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />

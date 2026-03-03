@@ -56,7 +56,7 @@ export class PatientFormStore {
     city!: FieldState<string>;
     state!: FieldState<string>;
     country!: FieldState<string>;
-    pincode!: FieldState<string | null>;
+    pincode!: FieldState<string>;
 
     // Husband Details
     husbandName!: FieldState<string>;
@@ -258,7 +258,7 @@ export class PatientFormStore {
             validator: buildCountryValidator(),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator(),
+            validator: buildPincodeValidator({ required: () => true }),
         });
 
         // Husband Details
