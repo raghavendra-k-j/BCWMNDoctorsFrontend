@@ -5,6 +5,9 @@ import { Trash2, Pause, Play, Check, Loader2, Mic } from "lucide-react";
 import { RecordButtonContext, RecordButtonStore, useRecordButtonStore } from "./record-button.store";
 import type { RecordButtonProps } from "./record-button.types";
 import { transcribeNamespace } from "@/i18n/namespaces";
+import { TooltipView } from "@/ui/components/tooltip";
+import { errorToast, warningToast } from "@/ui/components/toast";
+import type { AppError } from "@/core/error/app-error";
 import styles from "./record-button.module.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -14,7 +17,7 @@ import styles from "./record-button.module.css";
 /**
  * A reusable voice recording button with whisper-style UI and real-time
  * voice visualization. Captures audio and sends it to a transcriber for processing.
- * 
+ *
  * @example
  * ```tsx
  * <RecordButton
@@ -25,11 +28,20 @@ import styles from "./record-button.module.css";
  * ```
  */
 export function RecordButton(props: RecordButtonProps) {
+    const { t } = useTranslation(transcribeNamespace);
     const storeRef = useRef<RecordButtonStore | null>(null);
-    
+
+    // Default error handler - shows error toast if consumer doesn't provide one
+    const defaultErrorHandler = (error: AppError) => {
+        errorToast(error.message, {
+            description: error.description ?? undefined,
+        });
+    };
+
     // Initialize store once
     if (!storeRef.current) {
         storeRef.current = new RecordButtonStore(
+            t,
             {
                 transcriber: props.transcriber,
                 prompt: props.prompt,
@@ -38,9 +50,21 @@ export function RecordButton(props: RecordButtonProps) {
             },
             {
                 onResult: props.onResult,
-                onError: props.onError,
+                onError: props.onError ?? defaultErrorHandler,
                 onTranscriptionError: props.onTranscriptionError,
                 onStateChange: props.onStateChange,
+                onMaxDurationReached: () => {
+                    warningToast(
+                        t("recording.notifications.maxDurationReached.message"),
+                        { description: t("recording.notifications.maxDurationReached.description") }
+                    );
+                },
+                onResumeBlocked: () => {
+                    warningToast(
+                        t("recording.notifications.resumeBlocked.message"),
+                        { description: t("recording.notifications.resumeBlocked.description") }
+                    );
+                },
             }
         );
     }
@@ -94,17 +118,23 @@ function IdleButton() {
     return (
         <Observer>
             {() => (
-                <div className={styles.whisperOrb}>
-                    <button
-                        type="button"
-                        onClick={store.start}
-                        disabled={store.isProcessing}
-                        className={`${styles.coreButton} ${styles.startButton}`}
-                        aria-label={t("recording.actions.start")}
-                    >
-                        <Mic size={14} className={styles.micIcon} />
-                    </button>
-                </div>
+                <TooltipView
+                    trigger={
+                        <div className={styles.whisperOrb}>
+                            <button
+                                type="button"
+                                onClick={store.start}
+                                disabled={store.isProcessing}
+                                className={`${styles.coreButton} ${styles.startButton}`}
+                                aria-label={t("recording.actions.start")}
+                            >
+                                <Mic size={14} className={styles.micIcon} />
+                            </button>
+                        </div>
+                    }
+                    content={t("recording.tooltips.startRecording")}
+                    contentProps={{ variant: "dark" }}
+                />
             )}
         </Observer>
     );
@@ -122,31 +152,41 @@ function ActiveControls() {
         <div className={styles.controlPanel}>
             {/* Whisper Orb with voice visualization */}
             <WhisperOrb />
-            
+
             {/* Timer with waveform bars */}
             <TimerWithWaveform />
 
             {/* Discard Button */}
-            <button
-                type="button"
-                onClick={store.cancel}
-                className={`${styles.iconButton} ${styles.discardButton}`}
-                aria-label={t("recording.actions.discard")}
-            >
-            <Trash2 size={14} />
-            </button>
-
-
+            <TooltipView
+                trigger={
+                    <button
+                        type="button"
+                        onClick={store.cancel}
+                        className={`${styles.iconButton} ${styles.discardButton}`}
+                        aria-label={t("recording.actions.discard")}
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                }
+                content={t("recording.tooltips.discardRecording")}
+                contentProps={{ variant: "dark" }}
+            />
 
             {/* Done Button */}
-            <button
-                type="button"
-                onClick={store.stop}
-                className={`${styles.iconButton} ${styles.doneButton}`}
-                aria-label={t("recording.actions.stop")}
-            >
-                <Check size={14} />
-            </button>
+            <TooltipView
+                trigger={
+                    <button
+                        type="button"
+                        onClick={store.stop}
+                        className={`${styles.iconButton} ${styles.doneButton}`}
+                        aria-label={t("recording.actions.stop")}
+                    >
+                        <Check size={14} />
+                    </button>
+                }
+                content={t("recording.tooltips.stopAndTranscribe")}
+                contentProps={{ variant: "dark" }}
+            />
         </div>
     );
 }
@@ -181,35 +221,45 @@ function WhisperOrb() {
                     isPaused ? styles.paused : "",
                 ].filter(Boolean).join(" ");
 
+                const tooltipContent = isRecording
+                    ? t("recording.tooltips.pauseRecording")
+                    : t("recording.tooltips.resumeRecording");
+
                 return (
-                    <div 
-                        className={orbClasses}
-                        style={{ 
-                            "--audio-level": level,
-                            "--audio-low": lowBand,
-                            "--audio-mid": midBand,
-                            "--audio-high": highBand,
-                            "--audio-peak": peak,
-                        } as React.CSSProperties}
-                        onClick={handleClick}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
-                    >
-                        {/* Pulse rings */}
-                        <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
-                        <div className={`${styles.pulseRing} ${styles.pulseRing2}`} />
-                        <div className={`${styles.pulseRing} ${styles.pulseRing1}`} />
-                        
-                        {/* Core button - shows Mic when recording, Play when paused */}
-                        <div className={`${styles.coreButton} ${isPaused ? styles.pausedButton : styles.activeButton}`}>
-                            {isPaused ? (
-                                <Play size={14} className={styles.micIcon} />
-                            ) : (
-                                <Mic size={14} className={styles.micIcon} />
-                            )}
-                        </div>
-                    </div>
+                    <TooltipView
+                        trigger={
+                            <div
+                                className={orbClasses}
+                                style={{
+                                    "--audio-level": level,
+                                    "--audio-low": lowBand,
+                                    "--audio-mid": midBand,
+                                    "--audio-high": highBand,
+                                    "--audio-peak": peak,
+                                } as React.CSSProperties}
+                                onClick={handleClick}
+                                role="button"
+                                tabIndex={0}
+                                aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
+                            >
+                                {/* Pulse rings */}
+                                <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
+                                <div className={`${styles.pulseRing} ${styles.pulseRing2}`} />
+                                <div className={`${styles.pulseRing} ${styles.pulseRing1}`} />
+
+                                {/* Core button - shows Pause when recording, Play when paused */}
+                                <div className={`${styles.coreButton} ${isPaused ? styles.pausedButton : styles.activeButton}`}>
+                                    {isPaused ? (
+                                        <Play size={14} className={styles.micIcon} />
+                                    ) : (
+                                        <Pause size={14} className={styles.micIcon} />
+                                    )}
+                                </div>
+                            </div>
+                        }
+                        content={tooltipContent}
+                        contentProps={{ variant: "dark" }}
+                    />
                 );
             }}
         </Observer>

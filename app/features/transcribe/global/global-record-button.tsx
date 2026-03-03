@@ -1,13 +1,14 @@
 import { useEffect, useRef, useMemo, forwardRef, type ButtonHTMLAttributes } from "react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { Trash2, Play, Check, Loader2, Mic, FileText } from "lucide-react";
+import { Trash2, Play, Pause, Check, Loader2, Mic, FileText } from "lucide-react";
 import { useGlobalTranscriber } from "./context";
 import { GlobalTranscriberStore } from "./store";
 import { transcribeNamespace } from "@/i18n/namespaces";
 import { ActionPopover } from "@/ui/components/popover";
+import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
-import { errorToast } from "@/ui/components/toast";
+import { errorToast, warningToast } from "@/ui/components/toast";
 import styles from "../record-button.module.css";
 import type { RegisteredForm } from "./types";
 
@@ -36,28 +37,43 @@ function useGlobalTranscriberStore(): GlobalTranscriberStore {
  * Shows a mic icon that triggers recording for registered forms.
  */
 export function GlobalRecordButton() {
+    const { t } = useTranslation(transcribeNamespace);
     const transcriberContext = useGlobalTranscriber();
     const storeRef = useRef<GlobalTranscriberStore | null>(null);
-    
+
     // Initialize store once
     if (!storeRef.current) {
         storeRef.current = new GlobalTranscriberStore(transcriberContext);
     }
-    
+
     const store = storeRef.current;
-    
-    // Set up error handling
+
+    // Set up callbacks
     useEffect(() => {
         store.setOnError((error) => {
             errorToast(error.message, {
                 description: error.description,
             });
         });
-        
+
+        store.setOnMaxDurationReached(() => {
+            warningToast(
+                t("recording.notifications.maxDurationReached.message"),
+                { description: t("recording.notifications.maxDurationReached.description") }
+            );
+        });
+
+        store.setOnResumeBlocked(() => {
+            warningToast(
+                t("recording.notifications.resumeBlocked.message"),
+                { description: t("recording.notifications.resumeBlocked.description") }
+            );
+        });
+
         return () => {
             store.dispose();
         };
-    }, [store]);
+    }, [store, t]);
 
 
     return (
@@ -102,13 +118,13 @@ function IdleButton() {
             {() => {
                 const forms = store.registeredForms;
                 const hasMultipleForms = forms.length > 1;
-                
+
                 // If multiple forms, wrap in a popover
                 if (hasMultipleForms) {
                     return (
                         <ActionPopover
                             trigger={
-                                <MicTriggerButton 
+                                <MicTriggerButton
                                     ariaLabel={t("recording.actions.start")}
                                     disabled={store.isProcessing}
                                 />
@@ -121,20 +137,26 @@ function IdleButton() {
                         </ActionPopover>
                     );
                 }
-                
-                // Single or no forms - direct click
+
+                // Single or no forms - direct click with tooltip
                 return (
-                    <div className={styles.whisperOrb}>
-                        <button
-                            type="button"
-                            onClick={store.handleMicClick}
-                            disabled={store.isProcessing}
-                            className={`${styles.coreButton} ${styles.startButton}`}
-                            aria-label={t("recording.actions.start")}
-                        >
-                            <Mic size={14} className={styles.micIcon} />
-                        </button>
-                    </div>
+                    <TooltipView
+                        trigger={
+                            <div className={styles.whisperOrb}>
+                                <button
+                                    type="button"
+                                    onClick={store.handleMicClick}
+                                    disabled={store.isProcessing}
+                                    className={`${styles.coreButton} ${styles.startButton}`}
+                                    aria-label={t("recording.actions.start")}
+                                >
+                                    <Mic size={14} className={styles.micIcon} />
+                                </button>
+                            </div>
+                        }
+                        content={t("global.tooltips.startRecording")}
+                        contentProps={{ variant: "dark" }}
+                    />
                 );
             }}
         </Observer>
@@ -226,29 +248,41 @@ function ActiveControls() {
         <div className={styles.controlPanel}>
             {/* Whisper Orb with voice visualization */}
             <WhisperOrb />
-            
+
             {/* Timer with waveform bars */}
             <TimerWithWaveform />
 
             {/* Discard Button */}
-            <button
-                type="button"
-                onClick={store.cancel}
-                className={`${styles.iconButton} ${styles.discardButton}`}
-                aria-label={t("recording.actions.discard")}
-            >
-                <Trash2 size={14} />
-            </button>
+            <TooltipView
+                trigger={
+                    <button
+                        type="button"
+                        onClick={store.cancel}
+                        className={`${styles.iconButton} ${styles.discardButton}`}
+                        aria-label={t("recording.actions.discard")}
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                }
+                content={t("global.tooltips.discardRecording")}
+                contentProps={{ variant: "dark" }}
+            />
 
             {/* Done Button */}
-            <button
-                type="button"
-                onClick={store.stop}
-                className={`${styles.iconButton} ${styles.doneButton}`}
-                aria-label={t("recording.actions.stop")}
-            >
-                <Check size={14} />
-            </button>
+            <TooltipView
+                trigger={
+                    <button
+                        type="button"
+                        onClick={store.stop}
+                        className={`${styles.iconButton} ${styles.doneButton}`}
+                        aria-label={t("recording.actions.stop")}
+                    >
+                        <Check size={14} />
+                    </button>
+                }
+                content={t("global.tooltips.stopAndTranscribe")}
+                contentProps={{ variant: "dark" }}
+            />
         </div>
     );
 }
@@ -282,35 +316,45 @@ function WhisperOrb() {
                     isPaused ? styles.paused : "",
                 ].filter(Boolean).join(" ");
 
+                const tooltipContent = isRecording
+                    ? t("global.tooltips.pauseRecording")
+                    : t("global.tooltips.resumeRecording");
+
                 return (
-                    <div 
-                        className={orbClasses}
-                        style={{ 
-                            "--audio-level": level,
-                            "--audio-low": lowBand,
-                            "--audio-mid": midBand,
-                            "--audio-high": highBand,
-                            "--audio-peak": peak,
-                        } as React.CSSProperties}
-                        onClick={handleClick}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
-                    >
-                        {/* Pulse rings */}
-                        <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
-                        <div className={`${styles.pulseRing} ${styles.pulseRing2}`} />
-                        <div className={`${styles.pulseRing} ${styles.pulseRing1}`} />
-                        
-                        {/* Core button */}
-                        <div className={`${styles.coreButton} ${isPaused ? styles.pausedButton : styles.activeButton}`}>
-                            {isPaused ? (
-                                <Play size={14} className={styles.micIcon} />
-                            ) : (
-                                <Mic size={14} className={styles.micIcon} />
-                            )}
-                        </div>
-                    </div>
+                    <TooltipView
+                        trigger={
+                            <div
+                                className={orbClasses}
+                                style={{
+                                    "--audio-level": level,
+                                    "--audio-low": lowBand,
+                                    "--audio-mid": midBand,
+                                    "--audio-high": highBand,
+                                    "--audio-peak": peak,
+                                } as React.CSSProperties}
+                                onClick={handleClick}
+                                role="button"
+                                tabIndex={0}
+                                aria-label={isRecording ? t("recording.actions.pause") : t("recording.actions.resume")}
+                            >
+                                {/* Pulse rings */}
+                                <div className={`${styles.pulseRing} ${styles.pulseRing3}`} />
+                                <div className={`${styles.pulseRing} ${styles.pulseRing2}`} />
+                                <div className={`${styles.pulseRing} ${styles.pulseRing1}`} />
+
+                                {/* Core button - shows Pause when recording, Play when paused */}
+                                <div className={`${styles.coreButton} ${isPaused ? styles.pausedButton : styles.activeButton}`}>
+                                    {isPaused ? (
+                                        <Play size={14} className={styles.micIcon} />
+                                    ) : (
+                                        <Pause size={14} className={styles.micIcon} />
+                                    )}
+                                </div>
+                            </div>
+                        }
+                        content={tooltipContent}
+                        contentProps={{ variant: "dark" }}
+                    />
                 );
             }}
         </Observer>
