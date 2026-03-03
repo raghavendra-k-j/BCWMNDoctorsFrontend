@@ -44,8 +44,7 @@ export function generateConsultationPrintHTML(
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || '-'}`.trim();
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
     const gender = "Female";
-    const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
-    const patientInfo = `${age} / ${gender} ${bloodGroup}`.trim();
+    const patientInfo = `${age} / ${gender}`.trim();
     const dob = patientDetails?.dob ? formatDateDisplay(patientDetails.dob) : '-';
 
     // Format Obs Summary for Header

@@ -21,7 +21,7 @@ import { getObstetricSummary } from "@/features/common/obs-history/api/services/
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
-import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+
 
 // Import models
 import type {
@@ -44,6 +44,7 @@ import {
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-anc-helper";
 
 // ============ INTERFACES ============
 type FormMode = "view" | "add" | "edit";
