@@ -282,6 +282,7 @@ function BasicInformation() {
                             placeholder={t('field_primary_phone_placeholder', { ns: patientManagementNamespace })}
                             field={store.formStore.phone}
                             required
+                            disabled={store.isUpdate}
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
                         />
 

@@ -13,6 +13,8 @@ import { formatDate } from "@/core/utils/date-fmt";
 import { UploadFileModal } from "./uploadfilemodal";
 import { useUploadFileStore } from "./context";
 import { patientNamespace } from "@/i18n/namespaces";
+import { useSessionStore } from "@/features/session/context";
+import { canCreateMedicalReport, canDeleteMedicalReport, canEditMedicalReport, canViewMedicalReport } from "@/features/shared/permissions";
 import { isReportsAccessibleInThisState } from "@/domain/appt/utils/appt-common-utils";
 
 /* ========================================================================
@@ -99,12 +101,15 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
 
 const ReportSectionHeader = observer(({ onAdd }: { onAdd: () => void }) => {
     const store = useUploadFileStore();
+    const sessionStore = useSessionStore();
+    const canCreate = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canCreateMedicalReport(sessionStore.adminUser.sessionRole));
+
     return (
         <div className="flex justify-between items-center p-2 mb-2 sm:mb-0 border-b border-default sm:border-none">
             <h3 className="text-base font-bold flex items-center gap-1">
                 {store.t("uploaded_reports_header", { ns: patientNamespace })}
             </h3>
-            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
+            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && canCreate && (
                 <Button onClick={onAdd} size="sm" className="sm:size-default">
                     <Plus className="h-4 w-4 mr-1 sm:mr-2" />
                     {store.t("add_report_button", { ns: patientNamespace })}
@@ -124,6 +129,9 @@ function ReportLoadingState() {
 
 const ReportEmptyState = observer(({ onAdd }: { onAdd: () => void }) => {
     const store = useUploadFileStore();
+    const sessionStore = useSessionStore();
+    const canCreate = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canCreateMedicalReport(sessionStore.adminUser.sessionRole));
+
     return (
         <div className="flex flex-col items-center py-12 px-4">
             <div className="w-16 h-16 mb-4 rounded-full  flex items-center justify-center">
@@ -135,7 +143,7 @@ const ReportEmptyState = observer(({ onAdd }: { onAdd: () => void }) => {
             <p className="text-sm text-secondary text-center mb-6">
                 {store.t("upload_reports_description", { ns: patientNamespace })}
             </p>
-            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
+            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && canCreate && (
                 <Button onClick={onAdd} className="flex items-center gap-2">
                     <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
                 </Button>
@@ -284,22 +292,36 @@ const ReportMobileCard = observer(({
             {/* Footer Actions */}
             {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
                 <div className="mt-4 flex gap-2">
-                    <Button
-                        variant="secondary"
-                        className="flex-1"
-                        onClick={onEdit}
-                    >
-                        <Edit className="h-4 w-4 mr-2" />
-                        {store.t("edit_label", { ns: patientNamespace })}
-                    </Button>
-                    <Button
-                        variant="destructive-soft"
-                        className="flex-1"
-                        onClick={onDelete}
-                    >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        {store.t("delete_label", { ns: patientNamespace })}
-                    </Button>
+                    {(() => {
+                        const sessionStore = useSessionStore();
+                        const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
+                        const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
+
+                        return (
+                            <>
+                                {canEdit && (
+                                    <Button
+                                        variant="secondary"
+                                        className="flex-1"
+                                        onClick={onEdit}
+                                    >
+                                        <Edit className="h-4 w-4 mr-2" />
+                                        {store.t("edit_label", { ns: patientNamespace })}
+                                    </Button>
+                                )}
+                                {canDelete && (
+                                    <Button
+                                        variant="destructive-soft"
+                                        className="flex-1"
+                                        onClick={onDelete}
+                                    >
+                                        <Trash2 className="h-4 w-4 mr-2" />
+                                        {store.t("delete_label", { ns: patientNamespace })}
+                                    </Button>
+                                )}
+                            </>
+                        );
+                    })()}
                 </div>
             )}
         </div>
@@ -371,16 +393,20 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
             {
                 id: "actions",
                 headerRenderFn: () => store.t("actions_label", { ns: patientNamespace }),
-                cellRenderFn: (r) => (
-                    store.appointment && isReportsAccessibleInThisState(store.appointment.status) ? (
+                cellRenderFn: (r) => {
+                    const sessionStore = useSessionStore();
+                    const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
+                    const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
+
+                    return store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (canEdit || canDelete) ? (
                         <ActionCell
                             actions={[
-                                { label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) },
-                                { label: store.t("delete_label", { ns: patientNamespace }), icon: Trash2, variant: "destructive", onClick: () => onDelete(r.id) },
+                                ...(canEdit ? [{ label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) }] : []),
+                                ...(canDelete ? [{ label: store.t("delete_label", { ns: patientNamespace }), icon: Trash2, variant: "destructive" as const, onClick: () => onDelete(r.id) }] : []),
                             ]}
                         />
-                    ) : null
-                ),
+                    ) : null;
+                },
                 width: { kind: "flex", weight: 0, min: 120 },
             },
         ],

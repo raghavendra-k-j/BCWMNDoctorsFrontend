@@ -1,6 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatPhone } from "@/core/utils/phone-fmt";
+import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { ColumnDef } from "@/features/shared/components/datatable";
 import { DataTable } from "@/features/shared/components/datatable";
@@ -15,14 +16,16 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PatientSelectorContext, PatientSelectorStore, type PatientSelectorProps } from "./store";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Button } from "@/ui/components/button";
+import { Plus } from "lucide-react";
 
 
 //#region PatientSelector Component
-export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorProps) {
+export function PatientSelector({ onPatientSelect, onClose, onNewPatient }: PatientSelectorProps) {
     const { t } = useTranslation([patientManagementNamespace]);
     const storeRef = useRef<PatientSelectorStore | null>(null);
     if (!storeRef.current) {
-        storeRef.current = new PatientSelectorStore({ onPatientSelect, onClose });
+        storeRef.current = new PatientSelectorStore({ onPatientSelect, onClose, onNewPatient });
     }
     const store = storeRef.current;
 
@@ -45,6 +48,12 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                 />
             ),
             width: { kind: "flex", weight: 1, min: 240 }
+        },
+        {
+            id: "patientId",
+            headerRenderFn: () => t('patientList.columns.patientId'),
+            cellRenderFn: (patient: PatientListItem) => formatPatientId(patient.patientId),
+            width: { kind: "flex", weight: 1, min: 140 }
         },
         {
             id: "hospitalNo",
@@ -119,7 +128,21 @@ export function PatientSelector({ onPatientSelect, onClose }: PatientSelectorPro
                                     );
                                 }}
                                 emptyRenderFn={() => (
-                                    <DataTableEmpty description={t('patientSelector.empty')} />
+                                    <DataTableEmpty
+                                        description={t('patientSelector.empty')}
+                                        content={store.onNewPatient && (
+                                            <Button
+                                                variant="outline"
+                                                onClick={() => {
+                                                    store.onNewPatient?.();
+                                                }}
+                                                className="gap-2"
+                                            >
+                                                <Plus className="size-4" />
+                                                {t('patients_list_btn_create')}
+                                            </Button>
+                                        )}
+                                    />
                                 )}
                                 onRowClick={onPatientSelect}
                             />

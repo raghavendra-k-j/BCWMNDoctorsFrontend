@@ -28,6 +28,7 @@ export const usePatientSelectorStore = (): PatientSelectorStore => {
 export type PatientSelectorProps = {
     onPatientSelect: (patient: PatientListItem) => void;
     onClose: () => void;
+    onNewPatient?: () => void;
 };
 //#endregion
 
@@ -38,6 +39,7 @@ export class PatientSelectorStore {
     // Input Callbacks
     onPatientSelect: (patient: PatientListItem) => void;
     onClose: () => void;
+    onNewPatient?: () => void;
 
     // Search and Pagination
     searchQuery: string = "";
@@ -49,10 +51,11 @@ export class PatientSelectorStore {
 
     private debouncedLoadPatients: DebouncedFn | null = null;
 
-    constructor({ onPatientSelect, onClose }: PatientSelectorProps) {
+    constructor({ onPatientSelect, onClose, onNewPatient }: PatientSelectorProps) {
         // Input Callbacks
         this.onPatientSelect = onPatientSelect;
         this.onClose = onClose;
+        this.onNewPatient = onNewPatient;
 
         makeObservable(this, {
             // Search and Pagination
