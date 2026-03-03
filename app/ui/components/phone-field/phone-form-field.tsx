@@ -18,6 +18,7 @@ export interface PhoneFormFieldProps {
     defaultCountry?: string
     className?: string
     tooltip?: React.ReactNode
+    disabled?: boolean
 }
 
 const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
@@ -31,6 +32,7 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
     className,
     defaultCountry = "IN",
     tooltip,
+    disabled,
     ...props
 }, ref) => {
     const handleChange = (value: string | undefined) => {
@@ -61,7 +63,7 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
                         onChange={handleChange}
                         onBlur={handleBlur}
                         defaultCountry={defaultCountry as any}
-                        disabled={field.isDisabled}
+                        disabled={disabled || field.isDisabled}
                         {...props}
                     />
                 )}
