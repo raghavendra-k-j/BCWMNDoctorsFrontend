@@ -4,6 +4,7 @@ import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
+import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
@@ -109,27 +110,46 @@ function ToggleButton({
 
 function NoDataToggle() {
     const store = useSharedMedicalHistoryStore();
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+
+    const handleNoClick = async () => {
+        if (store.noDataAnswer === NoDataAnswer.YES && store.selectedCount > 0) {
+            const confirmed = await confirm({
+                title: "Clear all entered data?",
+                description: `You have ${store.selectedCount} ${store.selectedCount === 1 ? "item" : "items"} filled in. Selecting "No" will clear all entered data. Are you sure you want to continue?`,
+                confirmLabel: "Yes, clear data",
+                cancelLabel: "Cancel",
+                variant: "destructive",
+            });
+            if (!confirmed) return;
+        }
+        store.setNoDataAnswer(NoDataAnswer.NO);
+    };
+
     return (
-        <Observer>
-            {() => (
-                <div className="flex flex-row">
-                    <ToggleButton 
-                        label="Yes" 
-                        isActive={store.noDataAnswer === NoDataAnswer.YES} 
-                        activeClassName="bg-green-600 text-white border-green-600"
-                        position="left"
-                        onClick={() => store.setNoDataAnswer(NoDataAnswer.YES)}
-                    />
-                    <ToggleButton 
-                        label="No" 
-                        isActive={store.noDataAnswer === NoDataAnswer.NO} 
-                        activeClassName="bg-red-600 text-white border-red-600"
-                        position="right"
-                        onClick={() => store.setNoDataAnswer(NoDataAnswer.NO)}
-                    />
-                </div>
-            )}
-        </Observer>
+        <>
+            <Observer>
+                {() => (
+                    <div className="flex flex-row">
+                        <ToggleButton 
+                            label="Yes" 
+                            isActive={store.noDataAnswer === NoDataAnswer.YES} 
+                            activeClassName="bg-green-600 text-white border-green-600"
+                            position="left"
+                            onClick={() => store.setNoDataAnswer(NoDataAnswer.YES)}
+                        />
+                        <ToggleButton 
+                            label="No" 
+                            isActive={store.noDataAnswer === NoDataAnswer.NO} 
+                            activeClassName="bg-red-600 text-white border-red-600"
+                            position="right"
+                            onClick={handleNoClick}
+                        />
+                    </div>
+                )}
+            </Observer>
+            <ConfirmDialogComponent />
+        </>
     );
 }
 
