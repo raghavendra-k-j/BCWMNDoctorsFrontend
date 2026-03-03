@@ -287,7 +287,7 @@ function BasicInformation() {
                         />
 
                         <div className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6">
-                            <div className="flex items-start justify-between mb-1.5">
+                            <div className="flex items-start justify-between">
                                 <label
                                     htmlFor="input-whatsapp-number"
                                     className="text-sm font-medium text-gray-700"
