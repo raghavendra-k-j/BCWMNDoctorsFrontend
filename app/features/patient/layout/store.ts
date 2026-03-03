@@ -2,7 +2,7 @@ import type { CurrentPatientUser } from "@/domain/common/models/current-patient-
 import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
-import { fetchPatientConsultations } from "../visitHistory/services";
+import { fetchAllConsultations as fetchPatientConsultations } from "@/features/admin/patientmgmt/consultationform/services";
 import { GynacService } from "@/features/admin/patientmgmt/gynac/api/services/services";
 import { getPregnancyByPatientId } from "@/features/admin/patientmgmt/currentpregnancy/service";
 import { getObstetricHistory, getObstetricSummary } from "@/features/common/obs-history/api/services/services";

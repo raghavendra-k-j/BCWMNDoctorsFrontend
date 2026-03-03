@@ -6,7 +6,6 @@ import type { ConsultationRecord } from "./store";
 import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Observer } from "mobx-react-lite";
-import { useSessionStore } from "@/features/session/context";
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
@@ -22,8 +21,6 @@ export function useConsultationColumns({
   onPrint,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
-  const sessionStore = useSessionStore();
-
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
     const trimmed = text.trim();
@@ -278,15 +275,11 @@ export function useConsultationColumns({
                     onEdit(String(recordId));
                   }
                 },
-                ...((onPrint || isPatientContext) && row.visitId ? [{
+                ...(onPrint && row.visitId ? [{
                   label: "Print",
                   icon: Printer,
                   onClick: () => {
-                    if (isPatientContext) {
-                      store.printConsultation?.(row.visitId!, sessionStore.patientUser?.fullName || "");
-                    } else if (onPrint) {
-                      onPrint(row.visitId!);
-                    }
+                    onPrint(row.visitId!);
                   }
                 }] : [])
               ]}

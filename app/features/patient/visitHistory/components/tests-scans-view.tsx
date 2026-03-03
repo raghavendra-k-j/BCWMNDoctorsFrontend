@@ -1,5 +1,5 @@
 import React from "react";
-import type { ConsultationRecord } from "../model";
+import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { FormCard, FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
 
 export function TestsScansView({ consultation, t }: { consultation: ConsultationRecord, t: any }) {
