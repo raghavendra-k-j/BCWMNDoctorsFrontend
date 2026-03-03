@@ -89,7 +89,8 @@ function VisitInformationSection() {
                                     <TextFormField
                                         id="input-status"
                                         label="Status"
-                                        placeholder="Enter status"
+                                        placeholder="Auto-filled"
+                                        disabled
                                         field={store.visitForm.status}
                                         className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     />
