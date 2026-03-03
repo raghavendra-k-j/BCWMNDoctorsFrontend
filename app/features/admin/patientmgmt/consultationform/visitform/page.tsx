@@ -24,7 +24,7 @@ export default function VisitFormTab() {
 
 function VisitInformationSection() {
     const store = useConsultationFormStore();
-
+console.log(store.visitForm.status,"check");
     return (
         <FormCardSection>
             <FormSectionHeader>
@@ -87,12 +87,12 @@ function VisitInformationSection() {
 
                                 {store.visitForm.shouldShowStatusField && (
                                     <TextFormField
-                                        id="input-status"
-                                        label="Status"
-                                        placeholder="Auto-filled"
-                                        disabled
-                                        field={store.visitForm.status}
-                                        className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                            id="input-status"
+                                            label="Status"
+                                            placeholder="Auto-filled"
+                                            disabled  
+                                            field={store.visitForm.status}
+                                            className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     />
                                 )}
 

@@ -62,6 +62,7 @@ export class ConsultationFormStore {
 
   // Form Fields
   // Sub-stores
+ 
   visitForm: VisitFormStore;
   labsScans: LabsScansStore;
   nextAppointment: NextAppointmentStore;
