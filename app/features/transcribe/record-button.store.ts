@@ -1,22 +1,17 @@
+import { AppError } from "@/core/error/app-error";
+import type { TFunction } from "i18next";
 import { makeAutoObservable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { AppError } from "@/core/error/app-error";
-import { AudioRecorder } from "./audio-recorder";
 import { AudioAnalyzer, type AudioLevelData } from "./audio-analyzer";
-import { RecordingState, isRecordingIdle, isRecordingRecording, isRecordingPaused, isRecordingActive } from "./recording-state";
-import { ProcessingState } from "./processing-state";
-import { RecordingErrorKeys } from "./translation-keys";
-import type { Transcriber, TranscribeResult, PromptProvider } from "./transcriber";
-import { resolvePrompt } from "./transcriber";
-import type { RecordButtonConfig, RecordButtonCallbacks } from "./record-button.types";
+import { AudioRecorder } from "./audio-recorder";
 import { BackendTranscriber } from "./backend-transcriber";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants
-// ─────────────────────────────────────────────────────────────────────────────
-
-const DEFAULT_MAX_DURATION_SECONDS = 120; // 2 minutes
-const DEFAULT_MIN_DURATION_SECONDS = 2;
+import { DEFAULT_MAX_DURATION_SECONDS, DEFAULT_MIN_DURATION_SECONDS } from "./constants";
+import { ProcessingState } from "./processing-state";
+import type { RecordButtonCallbacks, RecordButtonConfig } from "./record-button.types";
+import { isRecordingActive, isRecordingIdle, isRecordingPaused, isRecordingRecording, RecordingState } from "./recording-state";
+import type { PromptProvider, Transcriber } from "./transcriber";
+import { resolvePrompt } from "./transcriber";
+import { RecordingErrorKeys } from "./translation-keys";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Context
@@ -51,12 +46,16 @@ export class RecordButtonStore {
     // Observable State
     // ─────────────────────────────────────────────────────────────────────────
     
+    public readonly t: TFunction;
     recordingState: RecordingState = RecordingState.IDLE;
     processingState: ProcessingState = ProcessingState.idle();
     elapsedSeconds: number = 0;
-    
+
     /** Real-time audio level data for visualization */
     audioData: AudioLevelData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
+
+    /** Flag to indicate max duration was reached - prevents resume */
+    isMaxDurationReached: boolean = false;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Private Members
@@ -78,7 +77,8 @@ export class RecordButtonStore {
     // Constructor
     // ─────────────────────────────────────────────────────────────────────────
 
-    constructor(config: RecordButtonConfig, callbacks: RecordButtonCallbacks = {}) {
+    constructor(t: TFunction, config: RecordButtonConfig, callbacks: RecordButtonCallbacks = {}) {
+        this.t = t;
         this.transcriber = config.transcriber ?? new BackendTranscriber();
         this.promptProvider = config.prompt;
         this.maxDurationSeconds = config.maxDurationSeconds ?? DEFAULT_MAX_DURATION_SECONDS;
@@ -144,6 +144,7 @@ export class RecordButtonStore {
         }
 
         this.isCancelled = false;
+        this.isMaxDurationReached = false;
         this.currentAudioBlob = null;
 
         const result = await this.audioRecorder.start();
@@ -163,8 +164,14 @@ export class RecordButtonStore {
 
     /**
      * Resumes a paused recording.
+     * Blocked if max duration was reached.
      */
     resume = (): void => {
+        // Block resume if max duration was reached
+        if (this.isMaxDurationReached) {
+            this.callbacks.onResumeBlocked?.();
+            return;
+        }
         if (isRecordingPaused(this.recordingState)) {
             this.audioRecorder.resume();
         }
@@ -261,16 +268,16 @@ export class RecordButtonStore {
         // Validate recording
         if (audioBlob.size === 0) {
             this.handleError(new AppError({
-                message: RecordingErrorKeys.noAudio.message,
-                description: RecordingErrorKeys.noAudio.description,
+                message: this.t(RecordingErrorKeys.noAudio.message),
+                description: this.t(RecordingErrorKeys.noAudio.description),
             }));
             return;
         }
 
         if (this.elapsedSeconds < this.minDurationSeconds) {
             this.handleError(new AppError({
-                message: RecordingErrorKeys.tooShort.message,
-                description: RecordingErrorKeys.tooShort.description,
+                message: this.t(RecordingErrorKeys.tooShort.message),
+                description: this.t(RecordingErrorKeys.tooShort.description, { minSeconds: this.minDurationSeconds }),
             }));
             return;
         }
@@ -340,6 +347,7 @@ export class RecordButtonStore {
             this.processingState = ProcessingState.idle();
             this.elapsedSeconds = 0;
             this.audioData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
+            this.isMaxDurationReached = false;
         });
         this.isCancelled = false;
         this.currentAudioBlob = null;
@@ -357,7 +365,12 @@ export class RecordButtonStore {
             });
 
             if (this.elapsedSeconds >= this.maxDurationSeconds) {
-                this.stop();
+                // Pause instead of stop, set flag to block resume
+                runInAction(() => {
+                    this.isMaxDurationReached = true;
+                });
+                this.pause();
+                this.callbacks.onMaxDurationReached?.();
             }
         }, 1000);
     }

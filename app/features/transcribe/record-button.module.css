@@ -13,23 +13,23 @@
     --recorder-button-size: 36px;
     --recorder-control-size: 28px;
     --recorder-icon-size: 14px;
-    
-    /* Color Variables */
-    --recorder-primary: #6366f1;
-    --recorder-primary-light: #818cf8;
-    --recorder-primary-dark: #4f46e5;
-    --recorder-glow: rgba(99, 102, 241, 0.4);
-    --recorder-glow-strong: rgba(99, 102, 241, 0.6);
+
+    /* Color Variables - Using Primary Theme Colors */
+    --recorder-primary: var(--color-primary);
+    --recorder-primary-light: var(--color-primary-400);
+    --recorder-primary-dark: var(--color-primary-600);
+    --recorder-glow: rgba(var(--color-primary-rgb), 0.4);
+    --recorder-glow-strong: rgba(var(--color-primary-rgb), 0.6);
     --recorder-surface: rgba(255, 255, 255, 0.95);
     --recorder-surface-dark: rgba(15, 23, 42, 0.95);
     --recorder-text: #1e293b;
     --recorder-text-muted: #64748b;
-    --recorder-success: #10b981;
-    --recorder-success-light: #d1fae5;
-    --recorder-danger: #ef4444;
-    --recorder-danger-light: #fee2e2;
-    --recorder-warning: #f59e0b;
-    --recorder-warning-light: #fef3c7;
+    --recorder-success: var(--color-success);
+    --recorder-success-light: var(--color-success-100);
+    --recorder-danger: var(--color-destructive);
+    --recorder-danger-light: var(--color-destructive-100);
+    --recorder-warning: var(--color-warning);
+    --recorder-warning-light: var(--color-warning-100);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@
 .pulseRing1 {
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle, rgba(129, 140, 248, 0.6) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--color-primary-rgb), 0.6) 0%, transparent 70%);
     opacity: 0;
     transition: opacity 0.1s ease-out, transform 0.1s ease-out;
 }
@@ -72,7 +72,7 @@
 .pulseRing2 {
     width: 140%;
     height: 140%;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.5) 0%, transparent 60%);
+    background: radial-gradient(circle, rgba(var(--color-primary-rgb), 0.5) 0%, transparent 60%);
     opacity: 0;
     transition: opacity 0.15s ease-out, transform 0.15s ease-out;
 }
@@ -81,7 +81,7 @@
 .pulseRing3 {
     width: 180%;
     height: 180%;
-    background: radial-gradient(circle, rgba(79, 70, 229, 0.4) 0%, transparent 50%);
+    background: radial-gradient(circle, rgba(var(--color-primary-rgb), 0.4) 0%, transparent 50%);
     opacity: 0;
     transition: opacity 0.2s ease-out, transform 0.2s ease-out;
 }
@@ -165,20 +165,14 @@
 }
 
 .coreButton:hover {
-    transform: scale(1.05);
-    box-shadow: 
+    box-shadow:
         0 10px 15px -3px rgba(0, 0, 0, 0.1),
         0 4px 6px -4px rgba(0, 0, 0, 0.1);
-}
-
-.coreButton:active {
-    transform: scale(0.98);
 }
 
 .coreButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    transform: none;
 }
 
 /* Start Button - Gradient style */
@@ -281,14 +275,6 @@
     border-radius: 50%;
     cursor: pointer;
     transition: all 0.15s ease;
-}
-
-.iconButton:hover {
-    transform: scale(1.1);
-}
-
-.iconButton:active {
-    transform: scale(0.95);
 }
 
 /* Discard Button */

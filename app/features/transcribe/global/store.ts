@@ -7,13 +7,7 @@ import { ProcessingState } from "../processing-state";
 import { RecordingErrorKeys } from "../translation-keys";
 import { BackendTranscriber } from "../backend-transcriber";
 import type { RegisteredForm, GlobalTranscriberContextValue } from "./types";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants
-// ─────────────────────────────────────────────────────────────────────────────
-
-const DEFAULT_MAX_DURATION_SECONDS = 120; // 2 minutes
-const DEFAULT_MIN_DURATION_SECONDS = 2;
+import { DEFAULT_MAX_DURATION_SECONDS, DEFAULT_MIN_DURATION_SECONDS } from "../constants";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Store
@@ -37,15 +31,18 @@ export class GlobalTranscriberStore {
     recordingState: RecordingState = RecordingState.IDLE;
     processingState: ProcessingState = ProcessingState.idle();
     elapsedSeconds: number = 0;
-    
+
     /** Real-time audio level data for visualization */
     audioData: AudioLevelData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
-    
+
     /** Currently selected form for recording */
     selectedForm: RegisteredForm | null = null;
-    
+
     /** Whether the form selector popover is open */
     isFormSelectorOpen: boolean = false;
+
+    /** Flag to indicate max duration was reached - prevents resume */
+    isMaxDurationReached: boolean = false;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Private Members
@@ -60,8 +57,10 @@ export class GlobalTranscriberStore {
     private readonly context: GlobalTranscriberContextValue;
     private timerInterval: ReturnType<typeof setInterval> | null = null;
     private isCancelled: boolean = false;
-    
+
     private onErrorCallback?: (error: AppError) => void;
+    private onMaxDurationReachedCallback?: () => void;
+    private onResumeBlockedCallback?: () => void;
 
     // ─────────────────────────────────────────────────────────────────────────
     // Constructor
@@ -132,6 +131,20 @@ export class GlobalTranscriberStore {
     };
 
     /**
+     * Sets the callback for when max duration is reached.
+     */
+    setOnMaxDurationReached = (callback: () => void): void => {
+        this.onMaxDurationReachedCallback = callback;
+    };
+
+    /**
+     * Sets the callback for when resume is blocked.
+     */
+    setOnResumeBlocked = (callback: () => void): void => {
+        this.onResumeBlockedCallback = callback;
+    };
+
+    /**
      * Handles mic button click logic:
      * - 0 forms: Shows error
      * - 1 form: Starts recording immediately
@@ -187,12 +200,13 @@ export class GlobalTranscriberStore {
         if (!isRecordingIdle(this.recordingState) || this.processingState.isProcessing) {
             return;
         }
-        
+
         if (!this.selectedForm) {
             return;
         }
 
         this.isCancelled = false;
+        this.isMaxDurationReached = false;
 
         const result = await this.audioRecorder.start();
         if (result.isError()) {
@@ -211,8 +225,14 @@ export class GlobalTranscriberStore {
 
     /**
      * Resumes a paused recording.
+     * Blocked if max duration was reached.
      */
     resume = (): void => {
+        // Block resume if max duration was reached
+        if (this.isMaxDurationReached) {
+            this.onResumeBlockedCallback?.();
+            return;
+        }
         if (isRecordingPaused(this.recordingState)) {
             this.audioRecorder.resume();
         }
@@ -375,6 +395,7 @@ export class GlobalTranscriberStore {
             this.audioData = { level: 0, lowBand: 0, midBand: 0, highBand: 0, peak: 0 };
             this.selectedForm = null;
             this.isFormSelectorOpen = false;
+            this.isMaxDurationReached = false;
         });
         this.isCancelled = false;
     }
@@ -391,7 +412,12 @@ export class GlobalTranscriberStore {
             });
 
             if (this.elapsedSeconds >= this.maxDurationSeconds) {
-                this.stop();
+                // Pause instead of stop, set flag to block resume
+                runInAction(() => {
+                    this.isMaxDurationReached = true;
+                });
+                this.pause();
+                this.onMaxDurationReachedCallback?.();
             }
         }, 1000);
     }
