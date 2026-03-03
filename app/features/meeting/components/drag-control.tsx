@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useOptionalInAppMeetingStore } from "../in-app";
+import { useOptionalCallRoomStore } from "../call-room/store";
 
 interface WindowControlButtonProps {
     onClick: () => void;
@@ -56,6 +57,7 @@ function WindowControlButton({ onClick, children, className, isMaximized, icon, 
 export const DragHandle = observer(function DragHandle() {
     const inAppStore = useOptionalInAppMeetingStore();
     const meetingStore = useOptMeetingStore();
+    const callRoomStore = useOptionalCallRoomStore();
     const navigate = useNavigate();
     const { t } = useTranslation([meetingNamespace]);
     
@@ -124,7 +126,13 @@ export const DragHandle = observer(function DragHandle() {
                     </WindowControlButton>
                     
                     <WindowControlButton 
-                        onClick={() => inAppStore.close()}
+                        onClick={async () => {
+                            // Leave the meeting first if in an active call
+                            if (callRoomStore) {
+                                await callRoomStore.leave();
+                            }
+                            inAppStore.close();
+                        }}
                         isMaximized={inAppStore.isMaximized}
                         icon={<X className="size-3.5" />}
                         tooltip={t("window.close")}
