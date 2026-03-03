@@ -433,7 +433,6 @@ function AddressInformation() {
                         label={t('field_state_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_state_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.state}
-                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
@@ -442,7 +441,6 @@ function AddressInformation() {
                         label={t('field_country_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_country_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.country}
-                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />

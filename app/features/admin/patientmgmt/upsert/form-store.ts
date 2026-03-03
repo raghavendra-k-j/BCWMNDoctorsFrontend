@@ -252,10 +252,10 @@ export class PatientFormStore {
             validator: buildCityValidator({}),
         });
         this.state = this.form.field<string>("state", "", {
-            validator: buildStateValidator(),
+            validator: buildStateValidator({ required: () => false }),
         });
         this.country = this.form.field<string>("country", "", {
-            validator: buildCountryValidator(),
+            validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {
             validator: buildPincodeValidator({ required: () => true }),
@@ -471,7 +471,7 @@ export class PatientFormStore {
             addressLine2: toOptionalString(this.addressLine2.value),
             city: this.city.value,
             state: this.state.value,
-            country: this.country.value,
+            country: toOptionalString(this.country.value),
             pincode: toOptionalString(this.pincode.value || ""),
 
             // Husband Details
@@ -609,8 +609,8 @@ export class PatientFormStore {
         this.addressLine1.set(patientDetails.addressLine1);
         this.addressLine2.set(patientDetails.addressLine2 || "");
         this.city.set(patientDetails.city);
-        this.state.set(patientDetails.state);
-        this.country.set(patientDetails.country);
+        this.state.set(patientDetails.state||"");
+        this.country.set(patientDetails.country || "");
         this.pincode.set(patientDetails.pincode || "");
 
         // Husband Details
