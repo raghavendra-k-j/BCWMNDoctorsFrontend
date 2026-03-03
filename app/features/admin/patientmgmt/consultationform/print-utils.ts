@@ -251,7 +251,7 @@ export function generateConsultationPrintHTML(
                 </div>
                 <div class="text-right flex flex-col items-end w-1/3">
                     ${visit.doctorSignature ? `<img src="${serverFileUrlSafe(visit.doctorSignature)}" alt="Signature" class="h-12 w-auto mb-1 object-contain" />` : ''}
-                    <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
+                    <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]"> ${seenBy}</div>
                     ${visit.doctorQualification ? `<div class="text-[10px] text-gray-600">${visit.doctorQualification}</div>` : ''}
                     ${visit.doctorRegistrationNo ? `<div class="text-[10px] text-gray-600">Reg No: ${visit.doctorRegistrationNo}</div>` : ''}
                 </div>
