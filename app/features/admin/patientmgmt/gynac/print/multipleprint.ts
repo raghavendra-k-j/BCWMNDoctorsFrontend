@@ -4,11 +4,11 @@ import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 
 export function generateVisitPrintHTML(
-    visits: VisitSummaryPrint[], 
-    patientDetails: PatientDetails | null, 
-    printDateTime: string, 
-    printDateFull: string, 
-    currentUserFullName: string, 
+    visits: VisitSummaryPrint[],
+    patientDetails: PatientDetails | null,
+    printDateTime: string,
+    printDateFull: string,
+    currentUserFullName: string,
     logoUrl: string
 ) {
     const HOSPITAL_NAME = "WMN HEALTHCARE";
@@ -134,7 +134,7 @@ export function generateVisitPrintHTML(
                             </thead>
                             <tbody style="border-spacing:0;">
                                 ${visit.diagnosisEntityList && visit.diagnosisEntityList.length > 0 ?
-                                    visit.diagnosisEntityList.map(d => `
+                visit.diagnosisEntityList.map(d => `
                                         <tr style="border-bottom:1px solid #e5e7eb;">
                                             <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;">${d.diagnosisName || d.icdCode || '-'}</td>
                                             <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${d.diagnosisTreatment || '-'}</td>
@@ -208,7 +208,7 @@ export function generateVisitPrintHTML(
                             </thead>
                             <tbody style="border-spacing:0;">
                                 ${visit.prescriptionDetailsEntityList && visit.prescriptionDetailsEntityList.length > 0 ?
-                                    visit.prescriptionDetailsEntityList.map(p => `
+                visit.prescriptionDetailsEntityList.map(p => `
                                         <tr style="border-bottom:1px solid #e5e7eb;">
                                             <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;">${p.medName || '-'}</td>
                                             <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${p.dose || '-'}</td>
@@ -271,7 +271,7 @@ export function generateVisitPrintHTML(
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:14px;font-weight:bold;color:#111827;border-top:1px solid #d1d5db;padding-top:4px;display:inline-block;min-width:120px;">
-                                ${seenBy}
+                               Seenby:- ${seenBy}
                             </div>
                             <div style="font-size:10px;color:#4b5563;margin-top:2px;">${visit.docQualification || '-'}</div>
                             <div style="font-size:10px;color:#4b5563;">Reg. No: ${visit.docRegistrationNo || '-'}</div>
