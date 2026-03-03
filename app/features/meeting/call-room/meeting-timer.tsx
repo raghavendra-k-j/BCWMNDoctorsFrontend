@@ -24,6 +24,7 @@ export function MeetingTimer() {
         <Observer>
             {() => {
                 const {
+                    isSessionPending,
                     isOvertime,
                     formattedElapsed,
                     formattedScheduledDuration,
@@ -52,9 +53,10 @@ export function MeetingTimer() {
                         </span>
                         <span className={cn(
                             "font-semibold tabular-nums min-w-[5ch] py-1.5 pr-3",
-                            textStyle
+                            textStyle,
+                            isSessionPending && "animate-pulse"
                         )}>
-                            {formattedElapsed}
+                            {isSessionPending ? "--:--" : formattedElapsed}
                         </span>
                     </div>
                 );
@@ -98,16 +100,17 @@ export function MiniTimer() {
     return (
         <Observer>
             {() => {
-                const { isOvertime, formattedElapsed } = timerStore;
+                const { isSessionPending, isOvertime, formattedElapsed } = timerStore;
 
                 return (
                     <div className={cn(
                         "px-2.5 py-1 rounded-full text-xs font-medium shadow-sm transition-all duration-300",
                         isOvertime
                             ? "bg-rose-500/30 backdrop-blur-md border border-rose-500/40 text-rose-300 animate-overtime-glow"
-                            : "bg-black/40 backdrop-blur-md border border-white/10 text-white/90"
+                            : "bg-black/40 backdrop-blur-md border border-white/10 text-white/90",
+                        isSessionPending && "animate-pulse"
                     )}>
-                        {formattedElapsed}
+                        {isSessionPending ? "--:--" : formattedElapsed}
                     </div>
                 );
             }}

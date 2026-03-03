@@ -50,6 +50,11 @@ export class MeetingTimerStore {
         return formatApptTime(this.currentTime);
     }
 
+    /** True if session hasn't started yet (sessionStartedAt is in the future) */
+    get isSessionPending(): boolean {
+        return this.currentTime.getTime() < this.sessionStartedAt.getTime();
+    }
+
     /** Milliseconds elapsed since session started */
     get elapsedMs(): number {
         return Math.max(0, this.currentTime.getTime() - this.sessionStartedAt.getTime());
