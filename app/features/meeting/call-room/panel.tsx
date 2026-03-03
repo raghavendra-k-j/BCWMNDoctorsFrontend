@@ -62,13 +62,16 @@ export function CallRoomPanelCloseButton({ onClose, className, label }: { onClos
     );
 }
 
-export function CallRoomPanelBody({ children, className }: { children: React.ReactNode, className?: string }) {
+export function CallRoomPanelBody({ children, className, ref }: { children: React.ReactNode, className?: string, ref?: React.Ref<HTMLDivElement> }) {
     return (
-        <div className={cn(
-            "flex-1 overflow-y-auto px-4 py-4",
-            "meeting-scrollbar",
-            className
-        )}>
+        <div
+            ref={ref}
+            className={cn(
+                "flex-1 overflow-y-auto px-4 py-4",
+                "meeting-scrollbar",
+                className
+            )}
+        >
             {children}
         </div>
     );

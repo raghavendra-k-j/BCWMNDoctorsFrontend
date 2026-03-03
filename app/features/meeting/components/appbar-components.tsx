@@ -136,7 +136,7 @@ export function MeetingInfoAppBar({ meetingStore, t, leading, trailing, classNam
                     label={t("roles.doctor")}
                     hashedId={doctorHashedId}
                     participant={doctorParticipant}
-                    tileDataClassName="max-w-[120px]"
+                    tileDataClassName="max-w-[160px]"
                     className="hidden @3xl:flex"
                 />
                 <AppBarDivider className="hidden @3xl:flex" />
@@ -144,7 +144,7 @@ export function MeetingInfoAppBar({ meetingStore, t, leading, trailing, classNam
                     label={t("roles.patient")}
                     hashedId={patientHashedId}
                     participant={patientParticipant}
-                    tileDataClassName="max-w-[120px]"
+                    tileDataClassName="max-w-[160px]"
                     className="hidden @3xl:flex"
                 />
                 <AppBarDivider className="hidden @3xl:flex" />

@@ -24,19 +24,22 @@ import { useCallRoomStore } from "./store";
  */
 export function ChatPanel() {
     const callRoomStore = useCallRoomStore();
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        // Add a small delay to ensure DOM is updated with new message
-        setTimeout(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        // Double rAF ensures React has flushed DOM updates before we scroll
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const el = scrollContainerRef.current;
+                if (el) el.scrollTop = el.scrollHeight;
+            });
+        });
     };
 
     return (
         <CallRoomPanel>
             <ChatHeader />
-            <ChatMessageList messagesEndRef={messagesEndRef} />
+            <ChatMessageList scrollContainerRef={scrollContainerRef} scrollToBottom={scrollToBottom} />
             <ChatInput onMessageSent={scrollToBottom} />
         </CallRoomPanel>
     );
@@ -98,7 +101,10 @@ function ChatHeader() {
  * Lists all chat messages or shows an empty state.
  * Handles auto-scrolling to the bottom when new messages arrive.
  */
-function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<HTMLDivElement | null> }) {
+function ChatMessageList({ scrollContainerRef, scrollToBottom }: {
+    scrollContainerRef: React.RefObject<HTMLDivElement | null>;
+    scrollToBottom: () => void;
+}) {
     const callRoomStore = useCallRoomStore();
     const { t } = callRoomStore;
     const messagesLengthRef = useRef(0);
@@ -110,17 +116,15 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
             (length) => {
                 if (length > messagesLengthRef.current) {
                     messagesLengthRef.current = length;
-                    setTimeout(() => {
-                        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-                    }, 100);
+                    scrollToBottom();
                 }
             }
         );
         return dispose;
-    }, [callRoomStore.chatStore, messagesEndRef]);
+    }, [callRoomStore.chatStore, scrollToBottom]);
 
     return (
-        <CallRoomPanelBody className="flex flex-col gap-4 p-4">
+        <CallRoomPanelBody ref={scrollContainerRef} className="flex flex-col gap-4 p-4">
             <Observer>
                 {() => (
                     <>
@@ -137,7 +141,6 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
                                 ))}
                             </>
                         )}
-                        <div ref={messagesEndRef} />
                     </>
                 )}
             </Observer>

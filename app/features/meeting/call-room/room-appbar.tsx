@@ -46,7 +46,7 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                     label={t("roles.doctor")}
                     hashedId={formatHashedId(meetingDetails.doctorInfo.doctorId)}
                     participant={doctorParticipant}
-                    tileDataClassName="max-w-[120px]"
+                    tileDataClassName="max-w-[160px]"
                     className="hidden @3xl:flex"
                 />
                 <AppBarDivider className="hidden @3xl:flex" />
@@ -54,7 +54,7 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                     label={t("roles.patient")}
                     hashedId={formatHashedId(meetingDetails.patientInfo.patientId)}
                     participant={patientParticipant}
-                    tileDataClassName="max-w-[120px]"
+                    tileDataClassName="max-w-[160px]"
                     className="hidden @3xl:flex"
                 />
                 <AppBarDivider className="hidden @3xl:flex" />
