@@ -154,12 +154,12 @@ export function MeetingInfoAppBar({ meetingStore, t, leading, trailing, classNam
                     valueClassName="font-mono"
                     className="hidden @3xl:flex"
                 />
-                <AppBarDivider className="hidden @3xl:flex" />
+                {/* <AppBarDivider className="hidden @7xl:flex" />
                 <AppBarInfoTile
                     label={t("labels.apptDateTime")}
                     value={apptDateText}
-                    className="hidden @5xl:flex"
-                />
+                    className="hidden @7xl:flex"
+                /> */}
             </div>
 
             {/* Trailing Content */}
