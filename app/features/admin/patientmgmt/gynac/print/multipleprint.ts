@@ -50,7 +50,6 @@ export function generateVisitPrintHTML(
         return `
         <div class="print-page ${index > 0 ? 'page-break-before' : ''}">
             <div class="print-footer-right">
-                <div>${seenBy}${visit.docQualification ? ', ' + visit.docQualification : ''} • Reg No: ${visit.docRegistrationNo || '-'}</div>
             </div>
             <!-- Header -->
             <div class="header-section">
