@@ -169,6 +169,13 @@ export class MedHistoryUpsertStore {
                     }
                 }
             );
+            // Reset options when input type changes
+            reaction(
+                () => this.inputType.value,
+                () => {
+                    this.optionsStore.clear();
+                }
+            );
         }
     }
     //endregion
@@ -184,7 +191,9 @@ export class MedHistoryUpsertStore {
             });
         } catch (error) {
             logger.error("Error loading max display order:", error);
-            // Non-critical — user can manually enter the value
+            this.displayOrder.set("");
+            const appError = toAppError(error);
+            errorToast(appError.message, {description: appError.description});
         }
     }
     //endregion
