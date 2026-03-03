@@ -30,6 +30,8 @@ export const useCallRoomStore = () => {
     }
     return store;
 }
+/** Returns the CallRoomStore if inside CallRoomContext, or null otherwise. */
+export const useOptionalCallRoomStore = () => useContext(CallRoomContext);
 //#endregion
 
 
