@@ -85,7 +85,7 @@ function VisitInformationSection() {
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
-                                {store.visitForm.visitCategory.value.toLowerCase() !== "others" && (
+                                {store.visitForm.shouldShowStatusField && (
                                     <TextFormField
                                         id="input-status"
                                         label="Status"

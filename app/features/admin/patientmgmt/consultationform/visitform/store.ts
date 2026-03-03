@@ -109,7 +109,19 @@ export class VisitFormStore {
             validator: composeRules<boolean>([])
         });
     }
-
+/**
+ * Get visitCategory value safely, defaulting to empty string if null
+ */
+get visitCategoryValue(): string {
+    return this.visitCategory.value ?? "";
+}
+/**
+ * Check if status field should be shown
+ * Show only when visitCategory is not empty and not "others"
+ */
+get shouldShowStatusField(): boolean {
+    return this.visitCategoryValue.toLowerCase() !== "others" && this.visitCategoryValue !== "";
+}
     /**
      * Get the seenBy userId for payload (as number)
      * Matches the pattern used in gynac-payload-builder.ts

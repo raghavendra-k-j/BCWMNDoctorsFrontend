@@ -108,6 +108,8 @@ export class ConsultationFormStore {
   loadState: DataState<void> = DataState.init();
   visitNumberLoadState: DataState<void> = DataState.init();
   isCalculatingStatus: boolean = false;
+  // Disable auto-filling of status for ANC/PNC when there's no backend data (default: false)
+  allowAutoStatusPrefill: boolean = false;
 
   get lastVisitId(): number | null {
     const currentVisitNumber = parseInt(this.visitForm.visitNumber.value);
@@ -246,7 +248,7 @@ export class ConsultationFormStore {
     reaction(
       () => this.visitForm.visitDate.value,
       () => {
-        if (this.isAddMode) {
+        if (this.isAddMode && this.allowAutoStatusPrefill) {
           this.updateVisitStatusBasedOnCategory();
         }
       }
@@ -256,7 +258,7 @@ export class ConsultationFormStore {
     reaction(
       () => this.visitForm.visitCategory.value,
       (category: string) => {
-        if (this.isAddMode) {
+        if (this.isAddMode && this.allowAutoStatusPrefill) {
           this.updateVisitStatusBasedOnCategory(true); // Force update on explicit change
         }
 
@@ -460,7 +462,7 @@ export class ConsultationFormStore {
           };
           this.pregnancyLoadState = DataState.data(undefined);
 
-          if (this.isAddMode) {
+          if (this.isAddMode && this.allowAutoStatusPrefill) {
             this.updateVisitStatusBasedOnCategory();
           }
         } else {
@@ -670,7 +672,7 @@ export class ConsultationFormStore {
     this.resetForm();
     this.resetForm();
     this.updateFollowUpDateValidator();
-    this.prefillGestationalAgeInStatus();
+    // Do not prefill status in add mode for ANC/PNC; keep hidden by default
 
 
     if (this.currentPatientId) {
