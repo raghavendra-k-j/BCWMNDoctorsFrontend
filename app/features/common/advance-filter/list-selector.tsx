@@ -212,23 +212,33 @@ export function AsyncMultipleSelectList<T = any>({
                     )}
                 </div>
 
-                <div className="px-2 py-2 border-t border-default flex justify-end gap-2 bg-neutral-50/50">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={cancelSelection}
-                        className="h-8 text-xs"
-                    >
-                        Cancel
-                    </Button>
+                <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50">
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={confirmSelection}
-                        className="h-8 text-xs bg-primary hover:bg-primary/90"
+                        onClick={() => setActiveKeys(new Set())}
+                        className="h-8 text-xs"
                     >
-                        Apply
+                        Reset
                     </Button>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={cancelSelection}
+                            className="h-8 text-xs"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={confirmSelection}
+                            className="h-8 text-xs bg-primary hover:bg-primary/90"
+                        >
+                            Apply
+                        </Button>
+                    </div>
                 </div>
 
                 {footer && (
