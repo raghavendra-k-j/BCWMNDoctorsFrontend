@@ -43,7 +43,7 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
 
     return (
         <ActionDialog open={open} onOpenChange={(isOpen) => { if (!isOpen) storeProps.onClose(); }}>
-            <ActionDialogContent className="max-w-2xl min-h-60 max-h-[700px]">
+            <ActionDialogContent className="max-w-2xl min-h-60 max-h-[min(700px,90vh)]">
                 <MedHistoryUpsertContext.Provider value={store}>
 
                     {/* Header */}

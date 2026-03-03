@@ -85,13 +85,14 @@ export function UpsertFormFields() {
                     <div className="grid grid-cols-2 gap-4">
                         <TextFormField
                             id="upsert-no-option-label"
-                            label="No Option Label"
-                            placeholder="e.g. No, None, N/A"
+                            label="Clear Option Label"
+                            placeholder="e.g. No, Nil, None, N/A"
                             field={store.noOptionLabel}
+                            tooltip="Text shown as the option to clear the current selection. e.g. No, Nil, None"
                         />
                         <SelectFormField<NoOptionPosition>
                             id="upsert-no-option-position"
-                            label="No Option Position"
+                            label="Clear Option Position"
                             field={store.noOptionPosition}
                             options={Object.values(NoOptionPosition)}
                             optionValue={(p) => p}
