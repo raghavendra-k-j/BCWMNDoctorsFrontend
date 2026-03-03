@@ -170,10 +170,10 @@ function OtpVerificationPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
                     >
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Mail className="size-4 text-primary-600" />
-                                <span className="text-sm font-medium text-primary-700">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Mail className="size-4 text-primary-600 shrink-0" />
+                                <span className="text-sm font-medium text-primary-700 truncate">
                                     {store.emailField.value}
                                 </span>
                             </div>
@@ -181,7 +181,7 @@ function OtpVerificationPage() {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100"
+                                className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100 shrink-0"
                                 onClick={() => store.goBackToEmail()}
                             >
                                 <ArrowLeft className="size-3 mr-1" />
