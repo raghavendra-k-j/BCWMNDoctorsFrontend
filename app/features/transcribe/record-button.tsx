@@ -1,14 +1,14 @@
-import { useEffect, useRef, useMemo } from "react";
+import type { AppError } from "@/core/error/app-error";
+import { transcribeNamespace } from "@/i18n/namespaces";
+import { errorToast, warningToast } from "@/ui/components/toast";
+import { TooltipView } from "@/ui/components/tooltip";
+import { Check, Loader2, Mic, Pause, Play, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2, Pause, Play, Check, Loader2, Mic } from "lucide-react";
+import styles from "./record-button.module.css";
 import { RecordButtonContext, RecordButtonStore, useRecordButtonStore } from "./record-button.store";
 import type { RecordButtonProps } from "./record-button.types";
-import { transcribeNamespace } from "@/i18n/namespaces";
-import { TooltipView } from "@/ui/components/tooltip";
-import { errorToast, warningToast } from "@/ui/components/toast";
-import type { AppError } from "@/core/error/app-error";
-import styles from "./record-button.module.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Component
@@ -158,7 +158,7 @@ function ActiveControls() {
 
             {/* Discard Button */}
             <TooltipView
-                trigger={
+                trigger={(
                     <button
                         type="button"
                         onClick={store.cancel}
@@ -167,14 +167,14 @@ function ActiveControls() {
                     >
                         <Trash2 size={14} />
                     </button>
-                }
+                )}
                 content={t("recording.tooltips.discardRecording")}
                 contentProps={{ variant: "dark" }}
             />
 
             {/* Done Button */}
             <TooltipView
-                trigger={
+                trigger={(
                     <button
                         type="button"
                         onClick={store.stop}
@@ -183,7 +183,7 @@ function ActiveControls() {
                     >
                         <Check size={14} />
                     </button>
-                }
+                )}
                 content={t("recording.tooltips.stopAndTranscribe")}
                 contentProps={{ variant: "dark" }}
             />
@@ -353,3 +353,4 @@ function ProcessingIndicator() {
 
 export type { RecordButtonProps } from "./record-button.types";
 export type { Transcriber, TranscribeResult } from "./transcriber";
+
