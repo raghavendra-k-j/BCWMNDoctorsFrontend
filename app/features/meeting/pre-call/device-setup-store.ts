@@ -118,10 +118,36 @@ export class DeviceSetupStore {
         logger.debug("DeviceSetupStore unmounting");
         this.isMounted = false;
         this.stopAutoCheck();
+        // Stop and clean up media tracks
+        this.cleanupMediaTracks();
         // Dispose permission observers
         this.disposers.forEach(dispose => dispose());
         this.disposers = [];
         logger.debug("DeviceSetupStore unmounted");
+    }
+
+    /**
+     * Cleans up media tracks (video and audio) to release camera and microphone.
+     * Called during unmount to ensure devices are properly released.
+     */
+    private cleanupMediaTracks(): void {
+        try {
+            // Stop video track if active
+            if (this.localVideoTrack) {
+                logger.debug("Cleaning up video track on unmount");
+                this.localVideoTrack.stop();
+                this.localVideoTrack = null;
+            }
+
+            // Stop audio track if active
+            if (this.localAudioTrack) {
+                logger.debug("Cleaning up audio track on unmount");
+                this.localAudioTrack.stop();
+                this.localAudioTrack = null;
+            }
+        } catch (error) {
+            logger.error("Error cleaning up media tracks on unmount", error);
+        }
     }
 
 
