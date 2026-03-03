@@ -4,7 +4,7 @@ import { buildPatientDetailsProfileRoute } from "@/features/shared/routes/admin-
 import { meetingNamespace } from "@/i18n/namespaces";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
-import { GripHorizontal, Maximize2, Minimize2, X } from "lucide-react";
+import { GripHorizontal, Maximize2, Minimize2, PhoneOff, X } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -63,6 +63,7 @@ export const DragHandle = observer(function DragHandle() {
     
     // Determine the tooltip for the grip icon based on maximized state
     const isMaximized = inAppStore?.isMaximized ?? false;
+    const isInCall = !!callRoomStore;
     const gripTooltip = isMaximized 
         ? t("window.minimizeToMove") 
         : t("window.move");
@@ -116,7 +117,7 @@ export const DragHandle = observer(function DragHandle() {
             {/* Window controls positioned on the right */}
             {inAppStore && (
                 <div className="absolute right-2 flex items-center gap-2 pointer-events-auto">
-                    <WindowControlButton 
+                    <WindowControlButton
                         onClick={() => inAppStore.toggleMaximize()}
                         isMaximized={inAppStore.isMaximized}
                         icon={inAppStore.isMaximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
@@ -124,22 +125,28 @@ export const DragHandle = observer(function DragHandle() {
                     >
                         {inAppStore.isMaximized ? t("window.minimize") : t("window.maximize")}
                     </WindowControlButton>
-                    
-                    <WindowControlButton 
-                        onClick={async () => {
-                            // Leave the meeting first if in an active call
-                            if (callRoomStore) {
-                                await callRoomStore.leave();
+
+                    {/* Hide end call/close button when minimized to prevent accidental clicks */}
+                    {inAppStore.isMaximized && (
+                        <WindowControlButton
+                            onClick={async () => {
+                                // Leave the meeting first if in an active call
+                                if (callRoomStore) {
+                                    await callRoomStore.leave();
+                                }
+                                inAppStore.close();
+                            }}
+                            isMaximized={inAppStore.isMaximized}
+                            icon={isInCall ? <PhoneOff className="size-3.5" /> : <X className="size-3.5" />}
+                            tooltip={isInCall ? t("footer.endCall") : t("window.close")}
+                            className={isInCall
+                                ? "bg-(--meeting-action-btn-destructive-soft-bg) border-(--meeting-action-btn-destructive-soft-text) text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
+                                : "hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
                             }
-                            inAppStore.close();
-                        }}
-                        isMaximized={inAppStore.isMaximized}
-                        icon={<X className="size-3.5" />}
-                        tooltip={t("window.close")}
-                        className="hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
-                    >
-                        {t("window.close")}
-                    </WindowControlButton>
+                        >
+                            {isInCall ? t("footer.endCall") : t("window.close")}
+                        </WindowControlButton>
+                    )}
                 </div>
             )}
         </div>
