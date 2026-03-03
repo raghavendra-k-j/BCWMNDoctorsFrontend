@@ -226,11 +226,11 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                           (gestAge || deliveries.length > 0) && (
                             <div className="flex items-center justify-between text-[13px]">
                               {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
-                              {deliveries.length > 0 && (
-                                <span className="font-semibold text-default">
-                                  {allSameDelivery ? deliveryDisplay : `Mixed ×${deliveries.length}`}
-                                </span>
-                              )}
+                              {deliveries.length > 0 && allSameDelivery && (
+  <span className="font-semibold text-default">
+    {deliveryDisplay}
+  </span>
+)}
                             </div>
                           )
                         )}
@@ -253,12 +253,12 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                         )}
 
                         {/* Risks & Remarks with dashed separator */}
-                        {(risks || remarks) && (
+                        {/* {(risks || remarks) && (
                           <div className="flex flex-wrap gap-x-3 text-[13px] text-secondary border-t border-default/30 pt-2 mt-0.5">
                             {risks && <span><span className="text-tertiary">Risks:</span> {risks}</span>}
                             {remarks && <span><span className="text-tertiary">Remarks:</span> {remarks}</span>}
                           </div>
-                        )}
+                        )} */}
                       </div>
                     );
                   })}
