@@ -197,6 +197,12 @@ export class MeetingEventsManager {
         logger.debug("Connection change event received:", payload);
 
         if (payload.state === ConnectionState.Closed) {
+            // Exit PiP before transitioning — ensures DOM is moved back to main window
+            // before React unmounts CallRoomView on phase transition
+            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
+                this.callRoomStore.miniPlayerStore.togglePip();
+            }
+
             let reason = PostCallReason.ENDED_BY_USER;
 
             if (payload.reason === "ended by host") {
@@ -210,9 +216,13 @@ export class MeetingEventsManager {
 
         } else if (payload.state === ConnectionState.Reconnecting) {
             logger.info("Connection reconnecting...");
-            // Optionally update UI to show reconnecting state if needed
 
         } else if (payload.state === ConnectionState.Fail) {
+            // Exit PiP before transitioning
+            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
+                this.callRoomStore.miniPlayerStore.togglePip();
+            }
+
             logger.error("Connection failed:", payload.reason, payload.errorCode);
             this.meetingZone.enterPostCall(PostCallReason.CONNECTION_FAILED, payload.errorCode);
         }

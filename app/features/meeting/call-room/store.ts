@@ -213,6 +213,13 @@ export class CallRoomStore {
     async leave(options?: { shouldEndMeeting?: boolean }) {
         try {
             logger.debug("Leaving meeting...");
+
+            // Exit PiP before leaving — ensures DOM is moved back to main window
+            // before React unmounts CallRoomView on phase transition to POST_CALL
+            if (this.miniPlayerStore.isInPipMode) {
+                this.miniPlayerStore.togglePip();
+            }
+
             runInAction(() => {
                 this.leaveState = DataState.loading();
             });

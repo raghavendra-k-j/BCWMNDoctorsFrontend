@@ -103,6 +103,10 @@ export class MeetingHealthStore {
 
     async leaveMeetingSinceNoParticipants() {
         dismissNoParticipantsToast();
+        // Exit PiP before leaving — ensures DOM is moved back before phase transition
+        if (this.callRoomStore.miniPlayerStore.isInPipMode) {
+            this.callRoomStore.miniPlayerStore.togglePip();
+        }
         await this.callRoomStore.leave();
         this.meetingZone.enterPostCall(PostCallReason.NO_PARTICIPANTS);
     }
@@ -119,6 +123,10 @@ export class MeetingHealthStore {
         const error = this.meetingZone.heartbeatStore.appError;
         if (error?.code === MEETING_ERROR_CODES.MEETING_SESSION_TOKEN_NOT_FOUND) {
             this._hasHandledHeartbeatError = true;
+            // Exit PiP before leaving — ensures DOM is moved back before phase transition
+            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
+                this.callRoomStore.miniPlayerStore.togglePip();
+            }
             await this.callRoomStore.leave({ shouldEndMeeting: false });
             this.meetingZone.enterPostCall(PostCallReason.JOINED_ANOTHER_SESSION);
         }
