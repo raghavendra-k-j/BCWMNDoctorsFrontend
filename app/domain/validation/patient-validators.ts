@@ -38,7 +38,7 @@ export function buildPatientDobValidator({
     const rules: Rule<Date | null | undefined>[] = [];
 
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push(validDate(`Enter a valid ${label}`));
@@ -89,13 +89,13 @@ export function buildAgeValidator({
     const rules: Rule<string>[] = [];
     
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push((value: string | null | undefined) => {
         const str = value?.trim() || '';
         if (str.length === 0 && !isRequired()) return null;
-        if (str.length === 0 && isRequired()) return `${label} is required`;
+        if (str.length === 0 && isRequired()) return `${label} is Required`;
 
         // Check if it's a valid number
         const age = parseInt(str);

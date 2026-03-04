@@ -117,13 +117,13 @@ export class PatientFormStore {
             validator: (val) => {
                 // Skip validation for self-registration as branch is auto-set to "Online"
                 if (this.parentStore.isSelfRegistration) return null;
-                return !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null;
+                return !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is Required" }) : null;
             }
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
             validator: (val) => {
                 if (!val) {
-                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" });
+                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is Required" });
                 }
                 
                 // Check if date is in the future
@@ -144,7 +144,7 @@ export class PatientFormStore {
         const initialTimeValue: TimeValue = { hours: now.getHours(), minutes: now.getMinutes() };
         this.registrationTime = this.form.field<TimeValue | null>("registrationTime", initialTimeValue, {
             validator: (val) => {
-                if (!val) return this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" });
+                if (!val) return this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is Required" });
 
                 // If registration date is today, time cannot be in the future
                 const regDate = this.registrationDate.value;
@@ -194,7 +194,7 @@ export class PatientFormStore {
             validator: (value: string) => {
                 // Age is always required
                 return buildAgeValidator({
-                    label: this.t('field_age_label', { ns: patientManagementNamespace })
+                    label: "Age"
                 })(value);
             },
         });
@@ -258,7 +258,7 @@ export class PatientFormStore {
             validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator({ required: () => true }),
+            validator: buildPincodeValidator({ required: () => false }),
         });
 
         // Husband Details
