@@ -100,8 +100,12 @@ export function computeApptComputedPaymentStatus(props: {
  */
 export function computeApptComputedStatus(
     status: ApptStatus,
-    isHoldExpired: boolean
+    isHoldExpired: boolean,
+    isExpired: boolean
 ): ApptComputedStatus {
+    if (isExpired) {
+        return ApptComputedStatus.EXPIRED;
+    }
     switch (status.value) {
         case ApptStatus.CANCELLED.value:
             return ApptComputedStatus.CANCELLED;

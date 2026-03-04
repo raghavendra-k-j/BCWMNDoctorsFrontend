@@ -192,7 +192,7 @@ export class ApptDetailsStore {
 
     private async fetchAndUpdateAppointmentDetails(shouldUpdateDataState: boolean) {
         const details = (await getApptDetails(this.apptId)).getOrThrow();
-        const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+        const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true, details.isExpired);
         let computedApptPaymentStatus: ApptComputedPaymentStatus;
         let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
         if (details.isFreeAppointment) {

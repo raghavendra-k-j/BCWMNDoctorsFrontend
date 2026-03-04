@@ -62,7 +62,8 @@
         "confirmed": "Appointment Confirmed",
         "completed": "Appointment Completed",
         "cancelled": "Appointment Cancelled",
-        "slotExpired": "Reservation Expired"
+        "slotExpired": "Reservation Expired",
+        "expired": "Appointment Expired"
     },
     "messages": {
         "noFeeCollected": "No payment was collected for this appointment.",

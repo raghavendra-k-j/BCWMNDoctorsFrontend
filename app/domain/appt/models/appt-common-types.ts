@@ -9,7 +9,8 @@ export enum ApptComputedStatus {
     COMPLETED = "completed",
     CANCELLED = "cancelled",
     AWAITING_CONFIRMATION = "awaitingConfirmation",
-    RESERVATION_EXPIRED = "reservationExpired"
+    RESERVATION_EXPIRED = "reservationExpired",
+    EXPIRED = "expired"
 }
 
 
