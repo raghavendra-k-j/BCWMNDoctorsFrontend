@@ -3,6 +3,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
 import { PatientUploadedReportService } from "@/domain/common/reportview-service/services";
 import type { PatientUploadedReport } from "@/domain/common/models/reportview-model";
+import { toAppError } from "@/core/error/app-error-factory";
 export class PatientUploadedReportStore {
   reportsState: DataState<PatientUploadedReport[]> = DataState.init();
 
@@ -22,7 +23,7 @@ export class PatientUploadedReportStore {
 
     try {
       const result = await PatientUploadedReportService.getReportsByAppointmentId(appointmentId);
-      
+
       runInAction(() => {
         if (result.isError()) {
           this.reportsState = DataState.error(result.getError());
@@ -31,6 +32,29 @@ export class PatientUploadedReportStore {
         }
       });
     } catch (error) {
+      runInAction(() => {
+        this.reportsState = DataState.error(AppError.fromAny(error));
+      });
+    }
+  }
+
+  async refreshReports(appointmentId: number | string) {
+    runInAction(() => {
+      this.reportsState = DataState.loading();
+    });
+
+    try {
+      const result = await PatientUploadedReportService.getReportsByAppointmentId(appointmentId);
+
+      runInAction(() => {
+        if (result.isError()) {
+          this.reportsState = DataState.error(result.getError());
+        } else {
+          this.reportsState = DataState.data(result.getData());
+        }
+      });
+    } catch (error) {
+      const appError = toAppError
       runInAction(() => {
         this.reportsState = DataState.error(AppError.fromAny(error));
       });

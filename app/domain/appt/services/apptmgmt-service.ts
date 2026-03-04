@@ -9,7 +9,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getOngoingAppointmentEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
@@ -199,6 +199,20 @@ export async function captureApptPayment(apptId: string, payload: CaptureApptPay
     }
     catch (error) {
         logger.error('Error capturing payment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Retrieves ongoing appointment for the current user
+export async function getOngoingAppointment(): Promise<ResEither<AppError, ApptDetails>> {
+    try {
+        const response = await api.client.get(getOngoingAppointmentEndpoint());
+        const details = ApptDetailsSchema.parse(response.data);
+        return ResEither.data(details);
+    }
+    catch (error) {
+        logger.error('Error fetching ongoing appointment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

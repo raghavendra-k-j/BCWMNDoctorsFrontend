@@ -1,30 +1,30 @@
-import { FilterDrawer } from "@/features/common/advance-filter/drawer";
-import { PillGroup, toggleItem } from "@/features/common/advance-filter/pill-group";
-import { Observer } from "mobx-react-lite";
-import { useApptListStore } from "./store";
-import { DateInput } from "@/ui/components/date-input/date-input";
-import { Label } from "@/ui/components/label";
-import React from "react";
-import { ApptDerivedPaymentStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
+import type { DateRange } from "@/core/types/date-range";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
-import {
-    apptStatusUIConfigs,
-    apptPaymentStatusUIConfigs,
-    reportUploadStatusUIConfigs,
-} from "@/features/common/apptmgmt/components/status-ui-config";
-import { cn } from "@/ui/utils/cn";
-import { runInAction } from "mobx";
+import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
-import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
-import { TimeInput } from "@/ui/components/time-input/time-input";
+import { toggleItem } from "@/features/common/advance-filter/pill-group";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors, loadPatients } from "@/features/common/appointment-filter/store";
-import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
-import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import {
+    apptPaymentStatusUIConfigs,
+    apptStatusUIConfigs,
+    reportUploadStatusUIConfigs,
+} from "@/features/common/apptmgmt/components/status-ui-config";
+import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
+import { DateInput } from "@/ui/components/date-input/date-input";
+import { Label } from "@/ui/components/label";
+import { TimeInput } from "@/ui/components/time-input/time-input";
+import { cn } from "@/ui/utils/cn";
 import { AlertTriangle } from "lucide-react";
-import type { DateRange } from "@/core/types/date-range";
+import { runInAction } from "mobx";
+import { Observer } from "mobx-react-lite";
+import React from "react";
+import { useApptListStore } from "./store";
 
 
 // ─── Main Component ──────────────────────────────────────────────────────────

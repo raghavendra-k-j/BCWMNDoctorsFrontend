@@ -29,6 +29,9 @@ export const MEETING_CONST = {
         DEFAULT_HEIGHT: 200,
         EDGE_PADDING: 20,
     },
+
+    // Polling interval for checking active meeting and ongoing appointment
+    RECOMMENDATION_POLL_INTERVAL: 10 * 1000, // 10 seconds
 };
 
 export const MEETING_ERROR_CODES = {

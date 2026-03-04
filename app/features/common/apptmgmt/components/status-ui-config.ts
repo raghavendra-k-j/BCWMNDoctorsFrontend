@@ -52,6 +52,16 @@ const APPT_STATUS_CANCELLED_UI: ApptStatusUIConfig = {
     label: "Cancelled",
     value: ApptDerivedUserStatus.CANCELLED,
 };
+
+const APPT_STATUS_EXPIRED_UI: ApptStatusUIConfig = {
+    bgClassName: "bg-gray-50",
+    fgClassName: "text-gray-700",
+    borderClassName: "border-gray-200",
+    hoverBgClassName: "hover:bg-gray-50",
+    hoverFgClassName: "hover:text-gray-700",
+    label: "Expired",
+    value: ApptDerivedUserStatus.EXPIRED,
+};
 //#endregion
 
 export const apptStatusUIConfigs: Record<ApptDerivedUserStatus, ApptStatusUIConfig> = {
@@ -59,6 +69,7 @@ export const apptStatusUIConfigs: Record<ApptDerivedUserStatus, ApptStatusUIConf
     [ApptDerivedUserStatus.CONFIRMED]: APPT_STATUS_CONFIRMED_UI,
     [ApptDerivedUserStatus.COMPLETED]: APPT_STATUS_COMPLETED_UI,
     [ApptDerivedUserStatus.CANCELLED]: APPT_STATUS_CANCELLED_UI,
+    [ApptDerivedUserStatus.EXPIRED]: APPT_STATUS_EXPIRED_UI,
 };
 //#endregion
 

@@ -7,6 +7,7 @@ import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { Observer } from "mobx-react-lite";
 import { Link } from "react-router";
 import { AdminUserProfile } from "./appbar-profile";
+import { AppBarMeetingIndicator } from "./appbar-meeting-indicator";
 import "./styles.css";
 
 export function AdminAppBar() {
@@ -27,6 +28,7 @@ export function AdminAppBar() {
                         
                         {/* Right: Actions */}
                         <div className="flex items-center gap-(--appbar-gap)">
+                            <AppBarMeetingIndicator />
                             <AdminUserProfile />
                         </div>
                     </header>

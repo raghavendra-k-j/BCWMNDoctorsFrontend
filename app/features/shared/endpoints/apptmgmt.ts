@@ -14,3 +14,4 @@ export const confirmAppointmentEndpoint = (apptId: string) => `dev/api/appointme
 export const reconcileApptPaymentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/payment/reconcile`;
 export const captureApptPaymentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/capture-payment`;
 export const completeAppointmentEndpoint = (apptId: string) => `dev/api/appointments/${apptId}/complete`;
+export const getOngoingAppointmentEndpoint = () => `dev/api/appointments/ongoing`;
