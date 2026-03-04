@@ -197,12 +197,12 @@ export function generateVisitPrintHTML(
                         <table style="width:100%;border-collapse:collapse;">
                             <thead>
                                 <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Medicine Name</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:8%;border-right:1px solid #e5e7eb;">Dose</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;">Timing</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;">Frequency</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:8%;border-right:1px solid #e5e7eb;">Duration</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;">Instructions</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:22%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Medicine Name</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:10%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Dose</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Timing</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:13%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Frequency</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:11%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Duration</th>
+                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:32%;white-space:normal;text-align:left;vertical-align:middle;">Instructions</th>
                                 </tr>
                             </thead>
                             <tbody style="border-spacing:0;">
@@ -316,7 +316,7 @@ export function generateVisitPrintHTML(
                     }
                     
                     .print-page {
-                        max-width: 800px;
+                        max-width: 900px;
                         margin: 0 auto 40px auto;
                         background: white;
                         padding: 24px;

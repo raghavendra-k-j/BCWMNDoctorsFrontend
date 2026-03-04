@@ -73,7 +73,7 @@ export function GynacFilter() {
                     {/* DATE RANGE */}
                     <div>
                         <h3 className="text-sm font-semibold text-gray-800 mb-3">
-                            {t("filter.date.range")}
+                            Date Range
                         </h3>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
