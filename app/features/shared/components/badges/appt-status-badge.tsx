@@ -81,6 +81,9 @@ export function ApptDerivedStatusBadge({
             case ApptDerivedStatus.RESERVATION_EXPIRED:
                 configKey = ApptDerivedUserStatus.CANCELLED;
                 break;
+            case ApptDerivedStatus.EXPIRED:
+                configKey = ApptDerivedUserStatus.EXPIRED;
+                break;
         }
 
         const config = apptStatusUIConfigs[configKey];

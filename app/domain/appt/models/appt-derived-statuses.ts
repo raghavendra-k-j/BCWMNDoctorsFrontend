@@ -6,6 +6,7 @@ export enum ApptDerivedStatus {
     CONFIRMED = "CONFIRMED",
     COMPLETED = "COMPLETED",
     CANCELLED = "CANCELLED",
+    EXPIRED = "EXPIRED",
 }
 
 export enum ApptDerivedUserStatus {
@@ -13,6 +14,7 @@ export enum ApptDerivedUserStatus {
     CONFIRMED = "CONFIRMED",
     COMPLETED = "COMPLETED",
     CANCELLED = "CANCELLED",
+    EXPIRED = "EXPIRED",
 }
 
 
@@ -41,6 +43,7 @@ export const apptDerivedUserStatuses: Record<ApptDerivedStatus, string> = {
     [ApptDerivedStatus.CONFIRMED]: "Confirmed",
     [ApptDerivedStatus.COMPLETED]: "Completed",
     [ApptDerivedStatus.CANCELLED]: "Cancelled",
+    [ApptDerivedStatus.EXPIRED]: "Expired",
 };
 
 export const apptPaymentDerivedStatuses: Record<ApptDerivedPaymentStatus, string> = {
