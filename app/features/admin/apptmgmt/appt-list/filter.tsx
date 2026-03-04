@@ -4,7 +4,7 @@ import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/ap
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { toggleItem } from "@/features/common/advance-filter/pill-group";
@@ -58,8 +58,6 @@ export function ApptAdvancedFilterDrawer() {
                 medicalRecordsStatuses: [...store.medicalRecordsStatuses],
                 apptDateError: store.apptDateError,
                 createdDateError: store.createdDateError,
-                doctorFilterError: store.doctorFilterError,
-                patientFilterError: store.patientFilterError,
             });
         } else {
             setSnapshot(null);
@@ -519,13 +517,9 @@ export function ApptAdvancedFilterDrawer() {
                                 onLabelsLoaded={(labels) => store.updateLabels(labels)}
                                 displayMode="list"
                                 onSelectionChange={(ids) => {
-                                    runInAction(() => {
-                                        store.patientFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                    });
-                                    if (!store.patientFilterError) {
-                                        store.changePatientFilter(ids, false);
-                                    }
+                                    store.changePatientFilter(ids, false);
                                 }}
+                                maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
                                 //getLabel={(p) => `${p.name}`}
                                 getLabel={(p) => `${p.name} (${p.patientId})`}
@@ -537,9 +531,6 @@ export function ApptAdvancedFilterDrawer() {
                                     onPageSizeChange: (size) => store.changePatientPageSize(size),
                                 }}
                             />
-                            {store.patientFilterError && (
-                                <p className="text-xs text-destructive mt-1">{store.patientFilterError}</p>
-                            )}
                         </FilterSection>
 
                         {/* ─── Doctor Filter ─── */}
@@ -560,13 +551,9 @@ export function ApptAdvancedFilterDrawer() {
                                     onLabelsLoaded={(labels) => store.updateLabels(labels)}
                                     displayMode="list"
                                     onSelectionChange={(ids) => {
-                                        runInAction(() => {
-                                            store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                        });
-                                        if (!store.doctorFilterError) {
-                                            store.changeDoctorFilter(ids, false);
-                                        }
+                                        store.changeDoctorFilter(ids, false);
                                     }}
+                                    maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
                                     //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                                     getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
@@ -578,9 +565,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onPageSizeChange: (size) => store.changeDoctorPageSize(size),
                                     }}
                                 />
-                                {store.doctorFilterError && (
-                                    <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
-                                )}
                             </FilterSection>
                         )}
 

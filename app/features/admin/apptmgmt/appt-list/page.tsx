@@ -32,9 +32,6 @@ import { PersonSelector } from "@/features/common/appointment-filter/person-sele
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
-import { toast } from "sonner";
-import { runInAction } from "mobx";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -191,22 +188,9 @@ function ApptPageHeader() {
                                             store.updateLabels(labels)
                                         }
                                         onSelectionChange={(ids) => {
-                                            runInAction(() => {
-                                                store.doctorFilterError =
-                                                    validatePersonSelectorLength(
-                                                        ids,
-                                                        PERSON_SELECTOR_MAX_LENGTH
-                                                    );
-                                            });
-
-                                            if (store.doctorFilterError) {
-                                                toast.error(
-                                                    store.doctorFilterError
-                                                );
-                                            } else {
-                                                store.changeDoctorFilter(ids);
-                                            }
+                                            store.changeDoctorFilter(ids);
                                         }}
+                                        maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
                                         getLabel={(d) =>
                                             `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`

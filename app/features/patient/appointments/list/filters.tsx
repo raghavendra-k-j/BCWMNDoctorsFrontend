@@ -21,7 +21,7 @@ import { PersonSelector } from "@/features/common/appointment-filter/person-sele
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
 import type { DateRange } from "@/core/types/date-range";
@@ -53,7 +53,6 @@ export function ApptAdvancedFilterDrawer() {
                 medicalRecordsStatuses: [...store.medicalRecordsStatuses],
                 apptDateError: store.apptDateError,
                 createdDateError: store.createdDateError,
-                doctorFilterError: store.doctorFilterError,
             });
         } else {
             setSnapshot(null);
@@ -507,13 +506,9 @@ export function ApptAdvancedFilterDrawer() {
                             labelCache={store.labelCache}
                             onLabelsLoaded={(labels) => store.updateLabels(labels)}
                             onSelectionChange={(ids) => {
-                                runInAction(() => {
-                                    store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                });
-                                if (!store.doctorFilterError) {
-                                    store.changeDoctorFilter(ids, false);
-                                }
+                                store.changeDoctorFilter(ids, false);
                             }}
+                            maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
                             getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
                             //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
@@ -525,9 +520,6 @@ export function ApptAdvancedFilterDrawer() {
                                 onPageSizeChange: (size) => store.changeDoctorPageSize(size),
                             }}
                         />
-                        {store.doctorFilterError && (
-                            <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
-                        )}
                     </FilterSection>
 
 

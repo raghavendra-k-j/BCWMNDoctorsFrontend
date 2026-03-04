@@ -27,6 +27,8 @@ export interface AsyncMultipleSelectListProps<T = any> {
     heading?: ReactNode
     errorRenderer?: (error: Error, retry: () => void) => ReactNode
     onDataLoaded?: (data: T[]) => void
+    maxSelection?: number
+    limitErrorMessage?: string
 }
 
 export function AsyncMultipleSelectList<T = any>({
@@ -48,10 +50,13 @@ export function AsyncMultipleSelectList<T = any>({
     heading,
     errorRenderer,
     onDataLoaded,
+    maxSelection,
+    limitErrorMessage,
 }: AsyncMultipleSelectListProps<T>) {
     const [isOpen, setIsOpen] = useState(false)
     const [activeKeys, setActiveKeys] = useState(selectedOptionKeys)
     const [searchQuery, setSearchQuery] = useState("")
+    const [limitError, setLimitError] = useState<string | null>(null)
 
     // Async state
     const [options, setOptions] = useState<T[]>([])
@@ -115,7 +120,17 @@ export function AsyncMultipleSelectList<T = any>({
 
     const toggle = (key: AsyncMultipleSelectListItemKey) => {
         const next = new Set(activeKeys)
-        next.has(key) ? next.delete(key) : next.add(key)
+        if (next.has(key)) {
+            next.delete(key)
+            setLimitError(null)
+        } else {
+            if (maxSelection && next.size >= maxSelection) {
+                setLimitError(limitErrorMessage || `You can select up to ${maxSelection} items only`)
+                return
+            }
+            next.add(key)
+            setLimitError(null)
+        }
         setActiveKeys(next)
     }
 
@@ -127,6 +142,7 @@ export function AsyncMultipleSelectList<T = any>({
 
     const cancelSelection = () => {
         setActiveKeys(selectedOptionKeys)
+        setLimitError(null)
         setIsOpen(false)
     }
 
@@ -136,11 +152,13 @@ export function AsyncMultipleSelectList<T = any>({
             // Or just rely on the click outside behavior.
             // Usually click outside should cancel.
             setActiveKeys(selectedOptionKeys)
+            setLimitError(null)
         }
         setIsOpen(open)
         onOpenChangeProp?.(open)
         if (open) {
             setSearchQuery("")
+            setLimitError(null)
         }
     }
 
@@ -212,11 +230,20 @@ export function AsyncMultipleSelectList<T = any>({
                     )}
                 </div>
 
+                {limitError && (
+                    <div className="px-3 py-1.5 bg-destructive/10 border-t border-destructive/20">
+                        <p className="text-[11px] font-medium text-destructive">{limitError}</p>
+                    </div>
+                )}
+
                 <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50">
                     <Button
                         variant="default"
                         size="sm"
-                        onClick={() => setActiveKeys(new Set())}
+                        onClick={() => {
+                            setActiveKeys(new Set())
+                            setLimitError(null)
+                        }}
                         className="h-8 text-xs"
                     >
                         Reset

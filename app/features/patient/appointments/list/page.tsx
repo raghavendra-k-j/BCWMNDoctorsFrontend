@@ -29,9 +29,6 @@ import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
-import { toast } from "sonner";
-import { runInAction } from "mobx";
 
 export default function PatientApptListPage() {
     const navigate = useNavigate();
@@ -161,20 +158,9 @@ function ApptPageHeader() {
                                         store.updateLabels(labels)
                                     }
                                     onSelectionChange={(ids) => {
-                                        runInAction(() => {
-                                            store.doctorFilterError =
-                                                validatePersonSelectorLength(
-                                                    ids,
-                                                    PERSON_SELECTOR_MAX_LENGTH
-                                                );
-                                        });
-
-                                        if (store.doctorFilterError) {
-                                            toast.error(store.doctorFilterError);
-                                        } else {
-                                            store.changeDoctorFilter(ids);
-                                        }
+                                        store.changeDoctorFilter(ids);
                                     }}
+                                    maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
                                         `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
@@ -194,14 +180,6 @@ function ApptPageHeader() {
                                             store.changeDoctorPageSize(size),
                                     }}
                                 />
-
-                                {store.doctorFilterError && (
-                                    <div className="absolute top-full left-0 mt-1">
-                                        <p className="text-[11px] text-destructive whitespace-nowrap bg-white px-2 py-0.5 rounded shadow-sm border border-destructive/20">
-                                            {store.doctorFilterError}
-                                        </p>
-                                    </div>
-                                )}
                             </div>
                         </>
                     )}
