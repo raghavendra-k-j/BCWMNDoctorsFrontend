@@ -7,7 +7,7 @@ import type { FieldState } from "@/ui/forms/field-state";
 import { calculateAge } from "@/domain/common/utils/calender-util";
 import { buildFullNameValidator, buildEmailValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { buildAgeValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
-import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
+import { patientManagementNamespace } from "@/i18n/namespaces";
 
 export enum RegistrationStep {
     BasicInfo = 1,
@@ -198,6 +198,7 @@ export class RegistrationFormStore {
                 // If DOB is provided, validate it using the same validator as patient creation
                 return buildPatientDobValidator({
                     required: () => false,
+                    minAgeYears: 0,
                     label: this.t('field_dob_label', { ns: patientManagementNamespace })
                 })(value);
             },
@@ -295,6 +296,31 @@ export class RegistrationFormStore {
         if (checked) {
             this.whatsappNo.set(this.phone.value || "");
         }
+    }
+
+    get dobWarning(): string | null {
+        const dob = this.dob.value;
+        const ageStr = this.age.value;
+
+        // Don't show warning if DOB is today or in the future
+        if (dob) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dobDate = new Date(dob);
+            dobDate.setHours(0, 0, 0, 0);
+            if (dobDate >= today) return null;
+        }
+
+        const age = parseInt(ageStr);
+        if (isNaN(age) || age < 0) return null;
+
+        if (age < 5) {
+            return "Age is below 5 years. Please verify. OB-GYN registration may not be applicable for this age group.";
+        }
+        if (age < 10) {
+            return "Age is below 10 years. Please verify before proceeding.";
+        }
+        return null;
     }
 }
 

@@ -7,7 +7,6 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
-import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
@@ -64,16 +63,6 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                                 {store.isUpdate && !store.isSelfRegistration && <MedicalInformation />}
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
-                                {store.isSelfRegistration && (
-                                    <div className="p-4 lg:p-6 flex justify-end gap-3 bg-gray-50 ">
-                                        <Button
-                                            onClick={() => store.savePatient()}
-
-                                        >
-                                            Complete Registration
-                                        </Button>
-                                    </div>
-                                )}
                             </FormCard>
                         </UnsavedChangesGuard>
                     </PatientUpsertContext.Provider>);
@@ -149,6 +138,7 @@ function BasicInformation() {
                                 placeholder={t('field_hospital_number_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
+                                maxLength={20}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -251,22 +241,28 @@ function BasicInformation() {
                                 </Field>
                             </div>
 
-                            <DateFormField
-                                id="input-dob"
-                                label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.dob}
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-3"
-                            />
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
+                                <DateFormField
+                                    id="input-dob"
+                                    label={t('field_dob_label', { ns: patientManagementNamespace })}
+                                    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
+                                    field={store.formStore.dob}
+                                />
+                                <Observer>
+                                    {() => store.formStore.dobWarning ? (
+                                        <p className="text-sm text-orange-500">{store.formStore.dobWarning}</p>
+                                    ) : null}
+                                </Observer>
+                            </div>
 
                             <TextFormField
                                 id="input-age"
-                                label={t('field_age_label', { ns: patientManagementNamespace })}
+                                label={<span className="whitespace-nowrap">{t('field_age_label', { ns: patientManagementNamespace })}</span>}
                                 placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
                                 field={store.formStore.age}
                                 inputFormatters={[digitsOnlyFormatter()]}
                                 required
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-1"
+                                className="@md/bic:col-span-6 @3xl/bic:col-span-2"
                             />
 
                         </div>
@@ -438,7 +434,6 @@ function AddressInformation() {
                         label={t('field_state_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_state_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.state}
-                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
@@ -447,7 +442,6 @@ function AddressInformation() {
                         label={t('field_country_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_country_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.country}
-                        required
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
@@ -456,7 +450,7 @@ function AddressInformation() {
                         label={t('field_pincode_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_pincode_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.pincode}
-                        required
+                        
                         inputFormatters={[digitsOnlyFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />

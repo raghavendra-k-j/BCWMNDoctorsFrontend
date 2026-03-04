@@ -52,12 +52,11 @@ export default function PatientNewPage() {
                     />
                 </AdminTitleGroup>
                  <AdminSubAppBarActions>
-                     <RecordButton
-                    prompt={() => store.getTranscriptionPrompt()}
-                    onResult={(result) => store.handleTranscriptionResult(result)}
-                />
-               
-                <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>
+                    <RecordButton
+                        prompt={() => store.getTranscriptionPrompt()}
+                        onResult={(result) => store.handleTranscriptionResult(result)}
+                    />
+                    <Button onClick={() => store.savePatient()}>{t('action_save', { ns: commonNamespace })}</Button>
                 </AdminSubAppBarActions>
             </AdminPageHeaderBar>
             <AdminScrollableContainer className="p-6">

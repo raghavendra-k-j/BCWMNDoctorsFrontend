@@ -136,31 +136,31 @@ function BasicInformationView() {
                 </div>
 
                 {/* ================= GRID 2: Phone fields and remaining info ================= */}
-                <div className="mt-6 @container/bic2">
-                    <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @3xs/bic2:grid-cols-12">
+                <div className="mt-4 @container/bic2">
+                    <div className="grid grid-cols-1 gap-3 @3xs/bic2:gap-4 @3xs/bic2:grid-cols-12">
                         {/* Name */}
                         <FormDataItem
                             label={t('field_patient_name_label', { ns: patientManagementNamespace })}
                             value={`${patientDetails.salutation ? patientDetails.salutation + '. ' : ''}${patientDetails.name}`}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
                         <FormDataItem
                             label={t('field_patient_id_label', { ns: patientManagementNamespace })}
                             value={patientDetails.patientId}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
                         {/* DOB */}
                         <FormDataItem
                             label={t('field_dob_label', { ns: patientManagementNamespace })}
                             value={patientDetails.dob ? formatDate(patientDetails.dob) : '-'}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* Age */}
                         <FormDataItem
                             label={t('field_age_label', { ns: patientManagementNamespace })}
                             value={patientDetails.dob ? `${calculateAge(patientDetails.dob)} years` : (patientDetails.age ? `${patientDetails.age} years` : '-')}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
 
@@ -168,48 +168,48 @@ function BasicInformationView() {
                         <FormDataItem
                             label={t('field_primary_phone_label', { ns: patientManagementNamespace })}
                             value={patientDetails.phone && formatPhone(patientDetails.phone)}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* WhatsApp */}
                         <FormDataItem
                             label={t('field_whatsapp_label', { ns: patientManagementNamespace })}
                             value={patientDetails.whatsappNo && formatPhone(patientDetails.whatsappNo)}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* Secondary Phone */}
                         <FormDataItem
                             label={t('field_secondary_phone_label', { ns: patientManagementNamespace })}
                             value={patientDetails.phoneSecondary && formatPhone(patientDetails.phoneSecondary)}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         <FormDataItem
                             label={t('field_blood_group_label', { ns: patientManagementNamespace })}
                             value={patientDetails.bloodGroup ? `${patientDetails.bloodGroup.label}${patientDetails.bloodRhFactor?.label ?? ''}` : '-'}
-                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* Email */}
                         <FormDataItem
                             label={t('field_email_label', { ns: patientManagementNamespace })}
                             value={patientDetails.email}
-                            className="@3xs/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* Occupation */}
                         <FormDataItem
                             label={t('field_occupation_label', { ns: patientManagementNamespace })}
                             value={patientDetails.occupation}
-                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
                         {/* Marital Status */}
                         <FormDataItem
                             label="Marital Status"
                             value={patientDetails.maritalStatus}
-                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
 
@@ -217,7 +217,7 @@ function BasicInformationView() {
                         <FormDataItem
                             label={t('field_menstrual_cycle_label', { ns: patientManagementNamespace })}
                             value={patientDetails.menstrualCycle?.label}
-                            className="@3xs/bic2:col-span-6 @3xl/bic2:col-span-3 @2xl/bic2:col-span-3"
+                            className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 
 

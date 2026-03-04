@@ -16,6 +16,7 @@ const env = {
   facilityId: Number(process.env.APP_FACILITY_ID) || 1,
   branchId: Number(process.env.APP_BRANCH_ID) || 2001,
   isDevelopmentMode: process.env.APP_DEVELOPMENT_MODE === "true",
+  isDemoMode: process.env.APP_DEMO_MODE === "true",
 };
 
 console.log("Server starting with env:", env);
