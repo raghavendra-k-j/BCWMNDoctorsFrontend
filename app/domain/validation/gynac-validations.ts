@@ -34,6 +34,7 @@ import {
   ADVICE_MIN_LENGTH,
   ADVICE_MAX_LENGTH
 } from "../common/const/addanc-const";
+import { CYCLE_LENGTH_MIN_LENGTH, CYCLE_LENGTH_MAX_LENGTH } from "../common/const/addanc-const";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 dayjs.extend(customParseFormat);
@@ -275,7 +276,8 @@ export function buildFlowValidator({ label = "Flow", isRequired = () => false }:
 export function buildCycleLengthValidator({ label = "Cycle Length", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
   return composeRules<string>([
     (value) => isRequired() && !value ? `${label} is required` : null,
-    // buildNumberRangeValidator({ label, min: 15, max: 90, required: () => false })
+    (value) => !value ? null : min(CYCLE_LENGTH_MIN_LENGTH, `${label} must be at least {{min}} characters`)(value),
+    (value) => !value ? null : max(CYCLE_LENGTH_MAX_LENGTH, `${label} must be at most {{max}} characters`)(value),
   ]);
 }
 
