@@ -37,6 +37,7 @@ import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
 import { logger } from "@/core/utils/logger";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
+import { lengthLimitingFormatter } from "@/ui/input-formatters/base-formatters";
 // Inner form component without scroll containers
 export function HOPiFormContent() {
     const store = usegyaneStore();
@@ -398,6 +399,8 @@ export function HOPiFormContent() {
                                         required
                                         field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
+                                        inputFormatters={[lengthLimitingFormatter(15)]}
+                                        maxLength={15}
                                     />
                                     <TextFormField
                                         id="input-bleeding-duration"
@@ -575,7 +578,6 @@ export function HOPiFormContent() {
         </FormCard>
     );
 }
-
 
 
 

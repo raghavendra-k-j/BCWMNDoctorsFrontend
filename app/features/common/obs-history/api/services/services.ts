@@ -181,7 +181,7 @@ export async function createObstetricHistory(
             risks: risksArray,
             remarks: req.remarks?.trim() || "",
             conceptionMode: (req as any).conceptionMethod || "",
-            fetusCount: fetusDetailsArray.length,
+            fetusCount: fetusDetailsArray.length > 0 ? fetusDetailsArray.length : null,
             fetusDetails: fetusDetailsArray
         };
 
@@ -251,7 +251,7 @@ export async function updateObstetricHistory(
             risks: risksArray,
             remarks: req.remarks?.trim() || "",
             conceptionMode: (req as any).conceptionMethod || "",
-            fetusCount: fetusDetailsArray.length,
+            fetusCount: fetusDetailsArray.length > 0 ? fetusDetailsArray.length : null,
             fetusDetails: fetusDetailsArray
         };
 

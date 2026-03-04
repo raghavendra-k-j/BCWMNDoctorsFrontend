@@ -1,6 +1,6 @@
 import { formatDate, formatTime, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube } from "lucide-react";
+import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube, Pill } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { ApptDetails } from "../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../components/visit-info-sidebar/sidebar";
@@ -133,6 +133,23 @@ function LabsScansSection({ data }: { data: any }) {
     );
 }
 
+// Prescriptions Section
+function PrescriptionsSection({ data }: { data: any }) {
+    const meds = data.prescriptions
+        ?.map((p: any) => p.medName)
+        .filter((name: string) => !!name && name.trim() !== "")
+        .join(", ") || "-";
+
+    return (
+        <div className="flex flex-col gap-3 py-4">
+            <VISDataItem
+                label="Medicine Name"
+                value={meds}
+            />
+        </div>
+    );
+}
+
 //#endregion
 
 //#region Previous Visit Information Component
@@ -223,6 +240,17 @@ function PreviousVisitInformation() {
                             borderLeft="border-indigo-300"
                         >
                             <LabsScansSection data={prevData} />
+                        </VISSecondarySection>
+
+                        <VISSecondarySection
+                            title="Prescriptions"
+                            defaultOpen={true}
+                            icon={Pill}
+                            headerBg="bg-blue-50/50"
+                            headerFg="text-blue-700"
+                            borderLeft="border-blue-300"
+                        >
+                            <PrescriptionsSection data={prevData} />
                         </VISSecondarySection>
                     </VISPrimarySection>
                 );

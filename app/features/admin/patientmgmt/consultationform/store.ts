@@ -23,6 +23,7 @@ import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
+
 // Import models
 import type {
   ConsultationRecord,
@@ -604,8 +605,6 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
-      runInAction(() => { this.loadState = DataState.data(undefined); });
-
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -616,6 +615,8 @@ export class ConsultationFormStore {
       } catch (e) {
         console.error("Failed to fetch obstetric summary", e);
       }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
 
       // Generate HTML
       const now = new Date();
@@ -848,8 +849,6 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
-      runInAction(() => { this.loadState = DataState.data(undefined); });
-
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -860,6 +859,8 @@ export class ConsultationFormStore {
       } catch (e) {
         console.error("Failed to fetch obstetric summary", e);
       }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
 
       // 3. Generate HTML
       const now = new Date();

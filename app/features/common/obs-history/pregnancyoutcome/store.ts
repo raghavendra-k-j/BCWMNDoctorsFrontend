@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import { toast, errorToast, successToast } from "@/ui/components/toast";
+import {errorToast, successToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";

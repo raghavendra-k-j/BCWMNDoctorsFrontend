@@ -85,15 +85,16 @@ function VisitInformationSection() {
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
 
-                                {store.visitForm.visitCategory.value.toLowerCase() !== "others" && (
+                                {(store.visitForm.visitCategory.value || "").toLowerCase() !== "others" && (
                                     <TextFormField
                                         id="input-status"
                                         label="Status"
-                                        placeholder="Enter status"
+                                        placeholder="Autofilled"
                                         field={store.visitForm.status}
                                         className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     />
                                 )}
+
 
                                 <SelectFormField
                                     id="input-visit-category"

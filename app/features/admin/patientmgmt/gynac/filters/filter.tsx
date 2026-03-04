@@ -48,10 +48,13 @@ export function GynacFilter() {
 
     // Generate active filters label
     const getActiveFiltersLabel = () => {
-        const parts = [];
-        if (store.filterVisitType) parts.push(t("filter.consultation.mode").toLowerCase());
-        if (store.filterSeenBy) parts.push(t("filter.seen.by").toLowerCase());
-        if (store.filterDateFrom || store.filterDateTo) parts.push(t("filter.date.range").toLowerCase());
+        const parts: string[] = [];
+        if (store.filterVisitType) {
+            parts.push(t("filter.mode"));
+        }
+        if (store.filterDateFrom || store.filterDateTo) {
+            parts.push(t("filter.date"));
+        }
         return parts.length ? parts.join(" · ") : "Filters";
     };
 

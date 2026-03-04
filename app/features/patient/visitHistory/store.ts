@@ -1,17 +1,17 @@
 import { makeAutoObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
 import {
-    fetchPatientConsultations,
-    fetchPatientConsultationDetail,
-} from "./services";
-import type { ConsultationRecord } from "./model";
+    fetchAllConsultations as fetchPatientConsultations,
+    fetchConsultationByVisitId as fetchPatientConsultationDetail,
+} from "@/features/admin/patientmgmt/consultationform/services";
+import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { generateConsultationPrintHTML } from "@/features/admin/patientmgmt/consultationform/print-utils";
 import dayjs from "dayjs";
-import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-anc-helper";
 
 type ViewMode = "list" | "detail";
 

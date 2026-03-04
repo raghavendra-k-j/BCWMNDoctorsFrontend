@@ -46,11 +46,13 @@ export function GenericFilterPopover({
         setOpen(false);
     };
 
+    const activeFiltersLabel = (store.fromDate || store.toDate) ? "Date" : "Filter";
+
     return (
         <FilterCard
             open={open}
             onOpenChange={setOpen}
-            activeFiltersLabel="Filter"
+            activeFiltersLabel={activeFiltersLabel}
             onApply={apply}
             onClear={clear}
             clearLabel="Clear"

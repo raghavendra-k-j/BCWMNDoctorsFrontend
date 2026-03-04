@@ -25,7 +25,7 @@ import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatt
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
 import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS } from "../const/config";
-import { REMARKS_MAX_LENGTH } from "@/domain/common/const/obshistory";
+import { REMARKS_MAX_LENGTH, OTHER_COMPLICATIONS_MIN_LENGTH, OTHER_COMPLICATIONS_MAX_LENGTH } from "@/domain/common/const/obshistory";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
 import { cn } from "@/ui/utils/cn";
@@ -555,10 +555,17 @@ export function AddObstetricHistoryDrawer({
                                     variant="default"
                                     className="shrink-0"
                                     onClick={() => {
-                                      const val = store.modalFields.riskInputField?.value;
-                                      if (val?.trim()) {
-                                        store.addRisk(val.trim());
-                                        store.modalFields.riskInputField?.set("");
+                                      const field = store.modalFields.riskInputField;
+                                      if (!field) return;
+                                      field.validate();
+                                      const val = field.value;
+                                      if (field.errorMessage) {
+                                        return;
+                                      }
+                                      const trimmed = (val ?? "").trim();
+                                      if (trimmed) {
+                                        store.addRisk(trimmed);
+                                        field.set("");
                                       }
                                     }}
                                   >

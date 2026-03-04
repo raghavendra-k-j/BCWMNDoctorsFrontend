@@ -16,6 +16,7 @@ import { buildDurationValidator } from '@/domain/validation/presciption-validati
 import type { QueuedPrescription } from '../types'
 import { PrescriptionFormFields } from './PrescriptionFormFields'
 import { PrescriptionCard } from './PrescriptionCard'
+import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 
 // ─── ID counter ───────────────────────────────────────────────────────────────
 let _idCounter = 0
@@ -236,15 +237,16 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                         />
                     </QuickDrawerHeader>
 
-                    <QuickDrawerBody className="flex flex-col p-0 overflow-hidden">
+                    <AdminContainer scrollable className="p-0">
+                    <QuickDrawerBody className="flex flex-col p-0">
                         {isEditing && (
-                            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                            <div className="p-6 space-y-4">
                                 <PrescriptionFormFields store={store} isLoading={isLoading} t={t} />
                             </div>
                         )}
 
                         {!isEditing && (
-                            <div className="flex flex-col h-full overflow-hidden">
+                            <div className="flex flex-col h-full">
                                 <div className="flex-shrink-0 px-6 pt-6 pb-4 space-y-4">
                                     {editingQueueId !== null && (
                                         <div className="flex items-center justify-between rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
@@ -271,7 +273,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                                 {queue.length > 0 && <div className="flex-shrink-0 border-t border-gray-200" />}
 
                                 {queue.length > 0 && (
-                                    <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2.5">
+                                    <div className="px-6 py-4 space-y-2.5">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
                                                 <ClipboardList size={12} /> {queue.length} medicine{queue.length > 1 ? 's' : ''} queued
@@ -298,6 +300,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                             </div>
                         )}
                     </QuickDrawerBody>
+                    </AdminContainer>
 
                     <Observer>
                         {() => (

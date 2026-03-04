@@ -56,8 +56,9 @@ export function ObstetricHistoryReadView({
     // Map data directly from response as requested
     const fetusDetails = apiData.fetusDetails || [];
     // Use fetusCount from API if available, otherwise length of details
-    const fetusCount = apiData.fetusCount ?? fetusDetails.length ?? 0;
-    const hasFetusData = fetusCount > 0;
+    const fetusCountRaw = apiData.fetusCount ?? (Array.isArray(fetusDetails) ? fetusDetails.length : null);
+    const hasFetusData = (typeof fetusCountRaw === "number" && fetusCountRaw > 0);
+    const fetusCountDisplay = hasFetusData ? String(fetusCountRaw) : "-";
 
     const fetusColumns: ReadViewTableColumn<any>[] = [
         { id: "index", header: "#", width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
@@ -126,7 +127,7 @@ export function ObstetricHistoryReadView({
                             <DetailPanelItem label="Conception" value={row.conceptionMethod.value} className="col-span-4" />
 
                             <DetailPanelItem label="GA" value={row.gestationalAge.value} className="col-span-4" />
-                            {/* <DetailPanelItem label="# of Fetus" value={String(fetusCount)} className="col-span-4" /> */}
+                            <DetailPanelItem label="# of Fetus" value={fetusCountDisplay} className="col-span-4" />
                         </div>
                     </div>
 

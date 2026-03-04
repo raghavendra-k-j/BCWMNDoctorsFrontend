@@ -2,7 +2,7 @@ import React from "react";
 import { Eye, Printer } from "lucide-react";
 import { Observer, observer } from "mobx-react-lite";
 import { PatientConsultationStore } from "../store";
-import type { ConsultationRecord } from "../model";
+import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { formatDate } from "@/core/utils/date-fmt";
 import { Button } from "@/ui/components/button";
 import { DataTableEmpty } from "@/features/shared/components/datatable/components";

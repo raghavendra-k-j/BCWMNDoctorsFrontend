@@ -35,8 +35,8 @@ export const PatientDetailsSchema = z.object({
     addressLine1: z.string(),
     addressLine2: z.string().nullable(),
     city: z.string(),
-    state: z.string(),
-    country: z.string(),
+   state: z.string().nullish().transform(val => val ?? ""),
+   country: z.string().nullish().transform(val => val ?? ""),
     pincode: z.string(),
 
     // Husband Details

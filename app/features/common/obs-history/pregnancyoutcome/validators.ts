@@ -1,12 +1,14 @@
-import { toast } from "sonner";
+import { errorToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
-import type { ObstetricHistoryRow, ModalFieldsState, FetusDetail } from "./types";
+import type { ObstetricHistoryRow, ModalFieldsState, FetusDetail, RiskFieldState } from "./types";
 
 export const validateObstetricHistoryModal = (
     t: TFunction,
     modalFields: ModalFieldsState,
     fetusDetails: FetusDetail[],
+    riskFields: Map<string, RiskFieldState>,
+    selectedRisks: string[],
     existingHistory: ObstetricHistoryRow[],
     editingIndex: number | null
 ): boolean => {
@@ -41,6 +43,10 @@ export const validateObstetricHistoryModal = (
         modalFields.risksField.validate();
         if (modalFields.risksField.error) setError(modalFields.risksField.error);
     }
+    if (modalFields.riskInputField) {
+        modalFields.riskInputField.validate();
+        if (modalFields.riskInputField.error) setError(modalFields.riskInputField.error);
+    }
     if (modalFields.remarksField) {
         modalFields.remarksField.validate();
         if (modalFields.remarksField.error) setError(modalFields.remarksField.error);
@@ -48,6 +54,10 @@ export const validateObstetricHistoryModal = (
     if (modalFields.numberOfFetusField) {
         modalFields.numberOfFetusField.validate();
         if (modalFields.numberOfFetusField.error) setError(modalFields.numberOfFetusField.error);
+    }
+    if (modalFields.planofmangementField) {
+        modalFields.planofmangementField.validate();
+        if (modalFields.planofmangementField.error) setError(modalFields.planofmangementField.error);
     }
 
     // Chronological validation for pregnancy year
@@ -158,8 +168,21 @@ export const validateObstetricHistoryModal = (
         }
     }
 
+    // Validate per-risk "Plan of Management" entries
+    if (selectedRisks && selectedRisks.length > 0) {
+        for (const risk of selectedRisks) {
+            const rf = riskFields.get(risk);
+            if (rf) {
+                rf.management.validate();
+                if (rf.management.error) {
+                    setError(`Plan of Management for "${risk}" is invalid: ${rf.management.error}`);
+                }
+            }
+        }
+    }
+
     if (firstError) {
-        toast.error(firstError);
+       errorToast(firstError);
     }
 
     return isValid;
