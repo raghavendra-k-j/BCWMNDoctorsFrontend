@@ -1,15 +1,14 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
-import { ApptPaymentDerivedUserStatus } from '@/domain/appt/models/appt-derived-statuses';
+import { ApptDerivedStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { MedicalRecordsStatus } from '@/domain/appt/models/medical-records-status';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
-import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, DateRangeSortValue, type ColumnDef } from '@/features/shared/components/datatable';
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtNamespace } from "@/i18n/namespaces";
@@ -339,8 +338,8 @@ function ApptActions({ appt, props }: { appt: ApptListItem, props: ApptListTable
     const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
     const actions = [];
     if (showViewAppt) actions.push({ label: t("apptListTable.actionView", { ns: apptMgmtNamespace }), icon: Edit, onClick: () => onViewAppt(appt.apptId) });
-    if (showCancelAppt && isCancellableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
-    if (showRescheduleAppt && isReschedulableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
+    if (showCancelAppt && isCancellableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
+    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
     if (showViewReports && isReportsAccessibleInThisState(appt.status)) actions.push({ label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }), icon: UploadCloud, onClick: () => onUploadReports(appt.apptId) });
     return actions.length ? <ActionCell actions={actions} /> : null;
 }
