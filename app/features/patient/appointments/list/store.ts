@@ -254,6 +254,7 @@ export class ApptListStore {
             confirmed: 0,
             cancelled: 0,
             completed: 0,
+            expired: 0,
         };
     }
     //#endregion
@@ -287,6 +288,7 @@ export class ApptListStore {
                 [ApptPatientListTabStatus.CONFIRMED]: ApptDerivedUserStatus.CONFIRMED,
                 [ApptPatientListTabStatus.COMPLETED]: ApptDerivedUserStatus.COMPLETED,
                 [ApptPatientListTabStatus.CANCELLED]: ApptDerivedUserStatus.CANCELLED,
+                [ApptPatientListTabStatus.EXPIRED]: ApptDerivedUserStatus.EXPIRED,
             };
             const userStatus = tabToUserStatusMap[status];
             if (userStatus) {
@@ -363,6 +365,7 @@ export class ApptListStore {
                 [ApptDerivedUserStatus.CONFIRMED]: ApptPatientListTabStatus.CONFIRMED,
                 [ApptDerivedUserStatus.COMPLETED]: ApptPatientListTabStatus.COMPLETED,
                 [ApptDerivedUserStatus.CANCELLED]: ApptPatientListTabStatus.CANCELLED,
+                [ApptDerivedUserStatus.EXPIRED]: ApptPatientListTabStatus.EXPIRED,
             };
             this.activeTabStatus = userStatusToTabMap[statuses[0]] ?? ApptPatientListTabStatus.ALL;
         } else {
@@ -634,6 +637,9 @@ export class ApptListStore {
                     case ApptPatientListTabStatus.CANCELLED:
                         mappedStatusFilters = [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED];
                         break;
+                    case ApptPatientListTabStatus.EXPIRED:
+                        mappedStatusFilters = [ApptDerivedStatus.EXPIRED];
+                        break;
                 }
             } else if (this.apptUserStatusFilters.length > 0) {
                 // Map user-facing status to API derived status
@@ -642,6 +648,7 @@ export class ApptListStore {
                     [ApptDerivedUserStatus.CONFIRMED]: [ApptDerivedStatus.CONFIRMED],
                     [ApptDerivedUserStatus.COMPLETED]: [ApptDerivedStatus.COMPLETED],
                     [ApptDerivedUserStatus.CANCELLED]: [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED],
+                    [ApptDerivedUserStatus.EXPIRED]: [ApptDerivedStatus.EXPIRED],
                 };
                 mappedStatusFilters = this.apptUserStatusFilters.flatMap((s) => userToDerived[s]);
             }

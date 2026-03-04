@@ -72,8 +72,9 @@ function PostCallCard() {
                 const { apptStatus } = meetingStore.meetingDetails;
                 const isInAppMode = meetingStore.viewMode === MeetingViewMode.IN_APP;
                 const { postCallReason, postCallErrorCode } = meetingZone;
+                const role = meetingStore.localParticipant?.role;
 
-                const { stateKey, isError, preventRejoin, isCompleted } = determinePostCallState(apptStatus, postCallReason);
+                const { stateKey, isError, preventRejoin, isCompleted } = determinePostCallState(apptStatus, postCallReason, role);
 
                 return (
                     <div className="mx-auto w-full max-w-md">

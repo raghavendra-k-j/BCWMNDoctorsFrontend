@@ -284,6 +284,7 @@ export class ApptListStore {
             confirmed: 0,
             cancelled: 0,
             completed: 0,
+            expired: 0,
         };
     }
 
@@ -319,6 +320,7 @@ export class ApptListStore {
                 [ApptStaffListTabStatus.CONFIRMED]: ApptDerivedUserStatus.CONFIRMED,
                 [ApptStaffListTabStatus.COMPLETED]: ApptDerivedUserStatus.COMPLETED,
                 [ApptStaffListTabStatus.CANCELLED]: ApptDerivedUserStatus.CANCELLED,
+                [ApptStaffListTabStatus.EXPIRED]: ApptDerivedUserStatus.EXPIRED,
             };
             const userStatus = tabToUserStatusMap[status];
             if (userStatus) {
@@ -399,6 +401,7 @@ export class ApptListStore {
                 [ApptDerivedUserStatus.CONFIRMED]: ApptStaffListTabStatus.CONFIRMED,
                 [ApptDerivedUserStatus.COMPLETED]: ApptStaffListTabStatus.COMPLETED,
                 [ApptDerivedUserStatus.CANCELLED]: ApptStaffListTabStatus.CANCELLED,
+                [ApptDerivedUserStatus.EXPIRED]: ApptStaffListTabStatus.EXPIRED,
             };
             this.activeTabStatus = userStatusToTabMap[statuses[0]] ?? ApptStaffListTabStatus.ALL;
         } else {
@@ -706,6 +709,9 @@ export class ApptListStore {
                         break;
                     case ApptStaffListTabStatus.CANCELLED:
                         mappedStatusFilters = [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED];
+                        break;
+                    case ApptStaffListTabStatus.EXPIRED:
+                        mappedStatusFilters = [ApptDerivedStatus.EXPIRED];
                         break;
                 }
             } else if (this.apptUserStatusFilters.length > 0) {

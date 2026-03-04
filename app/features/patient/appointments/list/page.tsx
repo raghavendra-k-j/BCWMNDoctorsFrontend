@@ -232,7 +232,7 @@ function ApptFiltersBar() {
         const counts = store.statusCounts;
         switch (status) {
             case ApptPatientListTabStatus.ALL:
-                return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired;
+                return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired + counts.expired;
             case ApptPatientListTabStatus.PENDING_PAYMENT:
                 return counts.paymentPending;
             case ApptPatientListTabStatus.CONFIRMED:
@@ -241,6 +241,8 @@ function ApptFiltersBar() {
                 return counts.completed;
             case ApptPatientListTabStatus.CANCELLED:
                 return counts.cancelled + counts.reservationExpired;
+            case ApptPatientListTabStatus.EXPIRED:
+                return counts.expired;
             default:
                 return 0;
         }
@@ -268,6 +270,10 @@ function ApptFiltersBar() {
                 activeText = "text-red-700";
                 activeBadge = "bg-red-100 text-red-800";
                 break;
+            case ApptPatientListTabStatus.EXPIRED:
+                activeText = "text-gray-700";
+                activeBadge = "bg-gray-100 text-gray-800";
+                break;
             case ApptPatientListTabStatus.ALL:
             default:
                 activeText = "text-primary-700";
@@ -289,6 +295,7 @@ function ApptFiltersBar() {
                     { label: "Confirmed", value: ApptPatientListTabStatus.CONFIRMED },
                     { label: "Completed", value: ApptPatientListTabStatus.COMPLETED },
                     { label: "Cancelled", value: ApptPatientListTabStatus.CANCELLED },
+                    { label: "Expired", value: ApptPatientListTabStatus.EXPIRED },
                 ].map(tab => {
                     const style = getTabStyle(tab.value);
                     return {
