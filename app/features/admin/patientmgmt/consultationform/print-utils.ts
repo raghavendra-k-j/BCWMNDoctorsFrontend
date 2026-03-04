@@ -204,28 +204,28 @@ export function generateConsultationPrintHTML(
                         Prescriptions
                     </div>
                     <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-                        <table style="width:100%;border-collapse:collapse;">
+                        <table style="width:100%;border-collapse:collapse;table-layout:auto;">
                             <thead>
                                 <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Medicine Name</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:8%;border-right:1px solid #e5e7eb;">Dose</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;">Timing</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;">Frequency</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:8%;border-right:1px solid #e5e7eb;">Duration</th>
-                                    <th style="padding:6px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;">Instructions</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Medicine Name</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Dose</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Timing</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Frequency</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Duration</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;white-space:nowrap;word-break:keep-all;">Instructions</th>
                                 </tr>
                             </thead>
                             <tbody style="border-spacing:0;">
                                 ${visit.prescriptions && visit.prescriptions.length > 0 ? visit.prescriptions.map(p => `
                                     <tr style="border-bottom:1px solid #e5e7eb;">
-                                        <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;">
+                                        <td style="padding:6px 12px;font-size:11px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;word-break:break-word;overflow-wrap:break-word;">
                                             ${p.medName || '-'}
                                         </td>
-                                        <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${p.dose || '-'}</td>
-                                        <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${formatTiming(p.medIntakeTiming)}</td>
-                                        <td style="padding:6px 12px;font-size:12px;color:#111827;font-family:monospace;border-right:1px solid #e5e7eb;">${p.frequency || '-'}</td>
-                                        <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${p.duration || '-'}</td>
-                                        <td style="padding:6px 12px;font-size:12px;color:#111827;">${p.instructions || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.dose || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${formatTiming(p.medIntakeTiming)}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;font-family:monospace;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.frequency || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.duration || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;word-break:break-word;overflow-wrap:break-word;">${p.instructions || '-'}</td>
                                     </tr>
                                 `).join('') : `
                                     <tr>
@@ -278,7 +278,7 @@ export function generateConsultationPrintHTML(
                 <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-end;">
                     <div style="font-size:10px;color:black;font-weight:bold;">
-                     
+                        Report Generated: ${printDateTime} • ${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}
                     </div>
                    
                     <div style="text-align:right;">
