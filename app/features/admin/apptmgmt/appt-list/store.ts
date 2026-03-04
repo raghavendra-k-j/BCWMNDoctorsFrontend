@@ -715,6 +715,7 @@ export class ApptListStore {
                     [ApptDerivedUserStatus.CONFIRMED]: [ApptDerivedStatus.CONFIRMED],
                     [ApptDerivedUserStatus.COMPLETED]: [ApptDerivedStatus.COMPLETED],
                     [ApptDerivedUserStatus.CANCELLED]: [ApptDerivedStatus.CANCELLED, ApptDerivedStatus.RESERVATION_EXPIRED],
+                    [ApptDerivedUserStatus.EXPIRED]: [ApptDerivedStatus.EXPIRED],
                 };
                 mappedStatusFilters = this.apptUserStatusFilters.flatMap((s) => userToDerived[s]);
             }

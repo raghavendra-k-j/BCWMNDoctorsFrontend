@@ -205,9 +205,12 @@ export async function captureApptPayment(apptId: string, payload: CaptureApptPay
 }
 
 // Retrieves ongoing appointment for the current user
-export async function getOngoingAppointment(): Promise<ResEither<AppError, ApptDetails>> {
+export async function getOngoingAppointment(): Promise<ResEither<AppError, ApptDetails | null>> {
     try {
         const response = await api.client.get(getOngoingAppointmentEndpoint());
+        if (response.data === null) {
+            return ResEither.data(null);
+        }
         const details = ApptDetailsSchema.parse(response.data);
         return ResEither.data(details);
     }

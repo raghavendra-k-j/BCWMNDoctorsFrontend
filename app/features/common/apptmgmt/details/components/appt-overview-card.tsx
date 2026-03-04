@@ -2,6 +2,7 @@ import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
 import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
 import { ApptBasicInfo } from "@/features/common/apptmgmt/components/appt-basic-info";
 import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
+import { ApptExpiredView } from "@/features/common/apptmgmt/components/appt-expired-view";
 import {
     ApptCancellationSection,
     ApptSlotExpiredView,
@@ -27,6 +28,15 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             {/* Reservation Expired */}
             {computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED && (
                 <ApptSlotExpiredView
+                    actor={store.actor}
+                    patientId={apptDetails.patientInfo.patientId}
+                    t={store.t}
+                />
+            )}
+
+            {/* Appointment Expired */}
+            {computedApptStatus === ApptComputedStatus.EXPIRED && (
+                <ApptExpiredView
                     actor={store.actor}
                     patientId={apptDetails.patientInfo.patientId}
                     t={store.t}
@@ -73,6 +83,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 consultationMode={apptDetails.consultationMode}
                 hasVisitInfo={!!apptDetails.visitInfo}
                 isSlotExpired={computedApptStatus === ApptComputedStatus.RESERVATION_EXPIRED}
+                isApptExpired={computedApptStatus === ApptComputedStatus.EXPIRED}
                 onJoinMeetingInApp={store.inAppMeetingStore ? () => store.joinMeetingInApp() : undefined}
                 onViewVisit={() => store.viewVisit()}
                 onReschedule={() => store.setRescheduleDialogOpen(true)}

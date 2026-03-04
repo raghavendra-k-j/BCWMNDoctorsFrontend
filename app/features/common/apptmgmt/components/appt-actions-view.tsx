@@ -23,6 +23,7 @@ interface ApptActionsViewProps {
     consultationMode: ConsultationMode;
     hasVisitInfo: boolean;
     isSlotExpired?: boolean;
+    isApptExpired?: boolean;
     onJoinMeetingInApp?: () => void;
     onViewVisit?: () => void;
     onReschedule: () => void;
@@ -45,6 +46,7 @@ export function ApptActionsView({
     consultationMode,
     hasVisitInfo,
     isSlotExpired = false,
+    isApptExpired = false,
     onJoinMeetingInApp,
     onViewVisit,
     onReschedule,
@@ -52,6 +54,10 @@ export function ApptActionsView({
     onComplete,
     t
 }: ApptActionsViewProps) {
+    if (isApptExpired) {
+        return null;
+    }
+
     const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasCompletePermission = actor.isStaff ? canCompleteAppt((actor as CurrentStaffUser).sessionRole) : false;
