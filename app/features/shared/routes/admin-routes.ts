@@ -19,6 +19,7 @@ export const adminNewAppointmentRoute = "/admin/new-appointment";
 export const adminAppointmentsListRoute = "/admin/appointments";
 export const adminAppointmentsCalendarRoute = "/admin/calendar";
 export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
+export const buildAppointmentDetailsRoute = (apptId: string) => `/admin/appointments/${apptId}`;
 export const adminAppointmentReportUploadRoute = "/admin/patient-report-upload/:apptId";
 //#endregion
 

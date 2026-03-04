@@ -3,6 +3,7 @@ import { ClinicalCategorySchema } from "@/domain/common/models/clinical-category
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { z } from "zod";
 import { ApptCancellationInfoSchema } from "./appt-cancellation-info";
+import { ApptDerivedPaymentStatus, ApptDerivedStatus } from "./appt-derived-statuses";
 import { ApptDoctorInfoSchema } from "./appt-doctor-info";
 import { ApptMeetingDetailsSchema } from "./appt-meeting-details";
 import { ApptPatientInfoSchema } from "./appt-patient-info";
@@ -16,6 +17,10 @@ import { MedicalRecordsStatus } from "./medical-records-status";
 export const ApptDetailsSchema = z.object({
     apptId: z.coerce.string(),
     status: z.string().transform((v) => ApptStatus.requireFromValue(v)),
+    derivedStatus: z.enum(ApptDerivedStatus),
+    derivedPaymentStatus: z.enum(ApptDerivedPaymentStatus),
+    isExpired: z.boolean(),
+    expiredAt: z.coerce.date().nullable(),
     patientInfo: ApptPatientInfoSchema,
     doctorInfo: ApptDoctorInfoSchema,
     slotInfo: ApptSlotInfoSchema,

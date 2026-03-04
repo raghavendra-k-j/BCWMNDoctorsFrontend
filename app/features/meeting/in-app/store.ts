@@ -283,7 +283,7 @@ export class InAppMeetingStore {
                     if (apptRes.isData()) {
                         const appt = apptRes.getData();
                         const isConfirmedOnline = ApptStatus.CONFIRMED === appt.status && ConsultationMode.ONLINE === appt.consultationMode;
-                        if (isConfirmedOnline) {
+                        if (isConfirmedOnline && !appt.isExpired) {
                             activeMeetingAppt = appt;
                         }
                     }
@@ -295,8 +295,8 @@ export class InAppMeetingStore {
                 const ongoingApptData = ongoingApptRes.getData();
                 logger.debug("Found Ongoing Appointment", ongoingApptData);
                 const isConfirmedOnline = ApptStatus.CONFIRMED === ongoingApptData.status && ConsultationMode.ONLINE === ongoingApptData.consultationMode;
-                // Only show if confirmed online AND not same as active meeting (dedup)
-                if (isConfirmedOnline && (activeMeetingAppt == null || activeMeetingAppt.apptId !== ongoingApptData.apptId)) {
+                // Only show if confirmed online, NOT expired, AND not same as active meeting (dedup)
+                if (isConfirmedOnline && !ongoingApptData.isExpired && (activeMeetingAppt == null || activeMeetingAppt.apptId !== ongoingApptData.apptId)) {
                     ongoingAppt = ongoingApptData;
                 }
             }

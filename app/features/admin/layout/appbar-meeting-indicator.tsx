@@ -16,13 +16,14 @@
 
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { useInAppMeetingStore } from "@/features/meeting/in-app";
+import { buildAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { Button } from "@/ui/components/button";
 import { ActionPopover } from "@/ui/components/popover";
 import { infoToast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import { AlertTriangle, Calendar, ExternalLink, Video } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useNavigate, useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { AppBarButton } from "./appbar-button";
 import "./styles.css";
 
@@ -32,7 +33,7 @@ export function AppBarMeetingIndicator() {
     const location = useLocation();
 
     const handleNavigateToAppt = (apptId: string) => {
-        const apptPath = `/admin/appointments/${apptId}`;
+        const apptPath = buildAppointmentDetailsRoute(apptId);
         if (location.pathname === apptPath) {
             infoToast("You are already viewing this appointment");
             return;
