@@ -391,43 +391,117 @@ function FileIcon({ fileType, className }: { fileType: FileType; className?: str
     }
 }
 
-// Displays medical records associated with the appointment
+function MedicalRecordListItemView({
+    record,
+    viewingReportId,
+    onViewReport,
+}: {
+    record: MedicalRecordListItem;
+    viewingReportId: string | null;
+    onViewReport: (id: string) => void;
+}) {
+    const fileType = getFileTypeFromUrl(record.relativeUrl);
+    return (
+        <div
+            className="flex items-start gap-3 p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 hover:bg-gray-100/80 transition-colors"
+        >
+            {/* File Icon */}
+            <div className="flex items-center justify-center shrink-0 mt-0.5">
+                <FileIcon fileType={fileType} />
+            </div>
+
+            {/* File Info */}
+            <div className="flex flex-col gap-1 flex-1 min-w-0">
+                {/* File Name */}
+                <span className="text-sm font-medium text-default truncate">
+                    {record.reportOriginalName}
+                </span>
+
+                {/* Tested Date */}
+                <span className="text-xs text-secondary">
+                    <span className="font-medium">Tested Date:</span> {formatDate(record.reportDoneAt)}
+                </span>
+
+                {/* Report Type Badge */}
+                <Badge variant="secondary" className="w-fit text-xs">
+                    Report Type: {record.reportType}
+                </Badge>
+            </div>
+
+            {/* View Button */}
+            <TooltipView
+                trigger={
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onViewReport(record.medicalRecordId)}
+                        disabled={viewingReportId === record.medicalRecordId}
+                        className="shrink-0 h-8 px-2 text-xs"
+                    >
+                        {viewingReportId === record.medicalRecordId ? 'Loading...' : 'View'}
+                    </Button>
+                }
+                content="Open report in new tab"
+            />
+        </div>
+    );
+}
+
+function MedicalRecordsListHeader({ onRefresh, loading }: { onRefresh: () => void; loading: boolean }) {
+    return (
+        <div className="flex items-center justify-between px-4">
+            <div className="text-xs font-semibold text-secondary">Medical Reports</div>
+            <TooltipView
+                trigger={
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="h-6 w-6"
+                        onClick={onRefresh}
+                        disabled={loading}
+                    >
+                        <RotateCcw className={`size-3 text-secondary ${loading ? "animate-spin" : ""}`} />
+                    </Button>
+                }
+                content="Refresh reports"
+            />
+        </div>
+    );
+}
+
 function MedicalRecordsListView({ apptId }: { apptId: string }) {
     const [records, setRecords] = useState<MedicalRecordListItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [viewingReportId, setViewingReportId] = useState<string | null>(null);
 
-    useEffect(() => {
+    const fetchRecords = React.useCallback(async () => {
         if (!apptId) return;
-
-        const fetchRecords = async () => {
-            setLoading(true);
-            try {
-                const result = await queryMedicalRecords({ apptId: apptId, pageNumber: 0, pageSize: 100 });
-                if (result.isData()) {
-                    setRecords(result.data.content);
-                }
-            } catch (error) {
-                console.error("Failed to fetch medical records:", error);
-            } finally {
-                setLoading(false);
+        setLoading(true);
+        try {
+            const result = await queryMedicalRecords({ apptId: apptId, pageNumber: 0, pageSize: 100 });
+            if (result.isData()) {
+                setRecords(result.data.content);
             }
-        };
-
-        fetchRecords();
+        } catch (error) {
+            console.error("Failed to fetch medical records:", error);
+        } finally {
+            setLoading(false);
+        }
     }, [apptId]);
 
-    if (loading) {
+    useEffect(() => {
+        fetchRecords();
+    }, [fetchRecords]);
+
+    if (loading && records.length === 0) {
         return (
-            <div className="flex items-center gap-2 py-2 text-xs text-secondary">
+            <div className="flex items-center gap-2 py-2 px-4 text-xs text-secondary">
                 <Clock className="size-3 animate-pulse" />
                 <span>Loading medical records...</span>
             </div>
         );
-    }
-
-    if (records.length === 0) {
-        return null;
     }
 
     const handleViewReport = async (medicalRecordId: string) => {
@@ -445,59 +519,22 @@ function MedicalRecordsListView({ apptId }: { apptId: string }) {
     };
 
     return (
-        <div className="flex flex-col gap-2 pt-2 border-t border-default">
-            <div className="text-xs font-semibold text-secondary">Medical Reports</div>
-            <div className="flex flex-col gap-2">
-                {records.map(record => {
-                    const fileType = getFileTypeFromUrl(record.relativeUrl);
-                    return (
-                        <div
+        <div className="flex flex-col gap-2 pt-2 border-t border-default bg-surface">
+            <MedicalRecordsListHeader onRefresh={fetchRecords} loading={loading} />
+            {records.length === 0 ? (
+                <div className="text-xs text-secondary px-4 pb-2">No medical reports found.</div>
+            ) : (
+                <div className="flex flex-col">
+                    {records.map(record => (
+                        <MedicalRecordListItemView
                             key={record.medicalRecordId}
-                            className="flex items-start gap-3 p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 hover:bg-gray-100/80 transition-colors"
-                        >
-                            {/* File Icon */}
-                            <div className="flex items-center justify-center shrink-0 mt-0.5">
-                                <FileIcon fileType={fileType} />
-                            </div>
-
-                            {/* File Info */}
-                            <div className="flex flex-col gap-1 flex-1 min-w-0">
-                                {/* File Name */}
-                                <span className="text-sm font-medium text-default truncate">
-                                    {record.reportOriginalName}
-                                </span>
-
-                                {/* Tested Date */}
-                                <span className="text-xs text-secondary">
-                                    <span className="font-medium">Tested Date:</span> {formatDate(record.reportDoneAt)}
-                                </span>
-
-                                {/* Report Type Badge */}
-                                <Badge variant="secondary" className="w-fit text-xs">
-                                    Report Type: {record.reportType}
-                                </Badge>
-                            </div>
-
-                            {/* View Button */}
-                            <TooltipView
-                                trigger={
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => handleViewReport(record.medicalRecordId)}
-                                        disabled={viewingReportId === record.medicalRecordId}
-                                        className="shrink-0 h-8 px-2 text-xs"
-                                    >
-                                        {viewingReportId === record.medicalRecordId ? 'Loading...' : 'View'}
-                                    </Button>
-                                }
-                                content="Open report in new tab"
-                            />
-                        </div>
-                    );
-                })}
-            </div>
+                            record={record}
+                            viewingReportId={viewingReportId}
+                            onViewReport={handleViewReport}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
