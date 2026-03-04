@@ -25,13 +25,17 @@ import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import React from "react";
 import { useApptListStore } from "./store";
+import { useSessionStore } from "@/features/session/context";
 
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
+    const sessionStore = useSessionStore();
     const [snapshot, setSnapshot] = React.useState<any>(null);
+
+    const isDoctor = sessionStore.isAdminLoggedIn && sessionStore.adminUser.sessionRole.type.isDoctor;
 
     React.useEffect(() => {
         if (store.advancedFilterDrawerOpen) {
@@ -539,44 +543,46 @@ export function ApptAdvancedFilterDrawer() {
                         </FilterSection>
 
                         {/* ─── Doctor Filter ─── */}
-                        <FilterSection
-                            label="Doctor"
-                            count={store.doctorIdFilters.length}
-                        >
-                            <PersonSelector<StaffListItem>
-                                title="Select Doctors"
-                                placeholder="Search doctors..."
-                                loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
-                                    store.setDoctorTotalItems(res.totalElements);
-                                    return res.content;
-                                })}
-                                selectedIds={store.doctorIdFilters}
-                                labelCache={store.labelCache}
-                                onLabelsLoaded={(labels) => store.updateLabels(labels)}
-                                displayMode="list"
-                                onSelectionChange={(ids) => {
-                                    runInAction(() => {
-                                        store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                    });
-                                    if (!store.doctorFilterError) {
-                                        store.changeDoctorFilter(ids, false);
-                                    }
-                                }}
-                                getKey={(d) => d.staffId}
-                                //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
-                                getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
-                                pagination={{
-                                    currentPage: store.doctorPageNumber,
-                                    pageSize: store.doctorPageSize,
-                                    totalItems: store.doctorTotalItems,
-                                    onPageChange: (page) => store.changeDoctorPageNumber(page),
-                                    onPageSizeChange: (size) => store.changeDoctorPageSize(size),
-                                }}
-                            />
-                            {store.doctorFilterError && (
-                                <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
-                            )}
-                        </FilterSection>
+                        {!isDoctor && (
+                            <FilterSection
+                                label="Doctor"
+                                count={store.doctorIdFilters.length}
+                            >
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                        store.setDoctorTotalItems(res.totalElements);
+                                        return res.content;
+                                    })}
+                                    selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) => store.updateLabels(labels)}
+                                    displayMode="list"
+                                    onSelectionChange={(ids) => {
+                                        runInAction(() => {
+                                            store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
+                                        });
+                                        if (!store.doctorFilterError) {
+                                            store.changeDoctorFilter(ids, false);
+                                        }
+                                    }}
+                                    getKey={(d) => d.staffId}
+                                    //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                    }}
+                                />
+                                {store.doctorFilterError && (
+                                    <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
+                                )}
+                            </FilterSection>
+                        )}
 
 
                         {/* ─── Clinical Category ─── */}

@@ -168,70 +168,76 @@ function ApptPageHeader() {
 
                             <div className="h-8 w-px bg-default" />
 
-                            <div className="min-w-[200px]">
-                                <PersonSelector<StaffListItem>
-                                    title="Select Doctors"
-                                    placeholder="Search doctors..."
-                                    loadOptions={(query) =>
-                                        loadDoctors(
-                                            store.doctorPageNumber,
-                                            store.doctorPageSize,
-                                            query
-                                        ).then((res) => {
-                                            store.setDoctorTotalItems(
-                                                res.totalElements
-                                            );
-                                            return res.content;
-                                        })
-                                    }
-                                    selectedIds={store.doctorIdFilters}
-                                    labelCache={store.labelCache}
-                                    onLabelsLoaded={(labels) =>
-                                        store.updateLabels(labels)
-                                    }
-                                    onSelectionChange={(ids) => {
-                                        runInAction(() => {
-                                            store.doctorFilterError =
-                                                validatePersonSelectorLength(
-                                                    ids,
-                                                    PERSON_SELECTOR_MAX_LENGTH
+                            {!isDoctor && (
+                                <div className="min-w-[200px]">
+                                    <PersonSelector<StaffListItem>
+                                        title="Select Doctors"
+                                        placeholder="Search doctors..."
+                                        loadOptions={(query) =>
+                                            loadDoctors(
+                                                store.doctorPageNumber,
+                                                store.doctorPageSize,
+                                                query
+                                            ).then((res) => {
+                                                store.setDoctorTotalItems(
+                                                    res.totalElements
                                                 );
-                                        });
-
-                                        if (store.doctorFilterError) {
-                                            toast.error(
-                                                store.doctorFilterError
-                                            );
-                                        } else {
-                                            store.changeDoctorFilter(ids);
+                                                return res.content;
+                                            })
                                         }
-                                    }}
-                                    getKey={(d) => d.staffId}
-                                    getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
-                                    }
-                                    displayMode={
-                                        store.doctorIdFilters.length > 0
-                                            ? "count"
-                                            : "list"
-                                    }
-                                    pagination={{
-                                        currentPage:
-                                            store.doctorPageNumber,
-                                        pageSize: store.doctorPageSize,
-                                        totalItems:
-                                            store.doctorTotalItems,
-                                        onPageChange: (page) =>
-                                            store.changeDoctorPageNumber(
-                                                page
-                                            ),
-                                        onPageSizeChange: (size) =>
-                                            store.changeDoctorPageSize(
-                                                size
-                                            ),
-                                    }}
-                                />
-                            </div>
+                                        selectedIds={store.doctorIdFilters}
+                                        labelCache={store.labelCache}
+                                        onLabelsLoaded={(labels) =>
+                                            store.updateLabels(labels)
+                                        }
+                                        onSelectionChange={(ids) => {
+                                            const limitedIds = ids.slice(0, PERSON_SELECTOR_MAX_LENGTH);
+                                            runInAction(() => {
+                                                store.doctorFilterError =
+                                                    validatePersonSelectorLength(
+                                                        ids,
+                                                        PERSON_SELECTOR_MAX_LENGTH
+                                                    );
+                                            });
+
+                                            if (store.doctorFilterError || (ids.length > PERSON_SELECTOR_MAX_LENGTH)) {
+                                                if (store.doctorFilterError) {
+                                                    toast.error(
+                                                        store.doctorFilterError
+                                                    );
+                                                }
+                                                store.changeDoctorFilter(limitedIds);
+                                            } else {
+                                                store.changeDoctorFilter(ids);
+                                            }
+                                        }}
+                                        getKey={(d) => d.staffId}
+                                        getLabel={(d) =>
+                                            `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
+                                        }
+                                        displayMode={
+                                            store.doctorIdFilters.length > 0
+                                                ? "count"
+                                                : "list"
+                                        }
+                                        pagination={{
+                                            currentPage:
+                                                store.doctorPageNumber,
+                                            pageSize: store.doctorPageSize,
+                                            totalItems:
+                                                store.doctorTotalItems,
+                                            onPageChange: (page) =>
+                                                store.changeDoctorPageNumber(
+                                                    page
+                                                ),
+                                            onPageSizeChange: (size) =>
+                                                store.changeDoctorPageSize(
+                                                    size
+                                                ),
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </>
                     )}
                 </Observer>
