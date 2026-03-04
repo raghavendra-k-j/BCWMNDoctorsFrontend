@@ -400,16 +400,21 @@ export function generateVisitPrintHTML(
                         .print-footer-right { display: none; }
                     }
                     
+                    /* FOOTER STYLING - Shows on ALL pages */
                     #print-footer-left {
                         position: running(print-footer-left);
-                        font-size: 9px;
+                        font-size: 8px;
                         color: #111827;
                         text-align: left;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        display: block;
                     }
                     
                     .print-footer-right {
                         position: running(print-footer-right);
-                        font-size: 9px;
+                        font-size: 8px;
                         color: #111827;
                         text-align: right;
                         white-space: nowrap;
@@ -418,7 +423,12 @@ export function generateVisitPrintHTML(
             </head>
             <body>
             
-                <div id="print-footer-left">Report Generated: ${printDateTime} • ${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}</div>
+                <!-- LEFT: Report Generated Timestamp -->
+                <div id="print-footer-left">Report Generated: ${printDateTime}</div>
+                
+                <!-- RIGHT: Hospital Info -->
+                <div class="print-footer-right">${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}</div>
+                
                 ${visitsHTML}
             </body>
         </html>

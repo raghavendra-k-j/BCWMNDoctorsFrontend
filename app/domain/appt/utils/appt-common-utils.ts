@@ -173,6 +173,15 @@ export function isReportsAccessibleInThisState(status: ApptStatus) {
 
 
 /**
+ * Checks if reports can be uploaded in current state.
+ * Code Review: COMPLETED
+ */
+export function isReportsUploadableInThisState(status: ApptStatus) {
+    return status.isConfirmed;
+}
+
+
+/**
  * Returns the relevant meeting participant based on the user type.
  * Code Review: COMPLETED
  */

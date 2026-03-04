@@ -300,7 +300,6 @@ export function generateConsultationPrintHTML(
     }).join('');
 
     const documentTitle = `Consultation_Visits-${printDateFull}`;
-    const footerLeftContent = `Report Generated: ${printDateTime} • ${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}`;
 
     return `
         <!DOCTYPE html>
@@ -314,8 +313,9 @@ export function generateConsultationPrintHTML(
                     @page { 
                         margin: 1.5cm !important; 
                         size: A4;
-                        @bottom-left { content: "${footerLeftContent}"; font-size: 9px; color: #111827; }
-                        @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 9px; color: #111827; }
+                        @bottom-left { content: element(print-footer-left); }
+                        @bottom-center { content: "Page " counter(page) " of " counter(pages); }
+                        @bottom-right { content: element(print-footer-right); }
                     }
                     
                     * { box-sizing: border-box; }
@@ -379,6 +379,26 @@ export function generateConsultationPrintHTML(
                     table { width: 100%; border-collapse: collapse; }
                     th, td { text-align: left; vertical-align: top; }
                     
+                    /* FOOTER STYLING - Shows on ALL pages */
+                    #print-footer-left {
+                        position: running(print-footer-left);
+                        font-size: 8px;
+                        color: #111827;
+                        text-align: left;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        display: block;
+                    }
+                    
+                    .print-footer-right {
+                        position: running(print-footer-right);
+                        font-size: 8px;
+                        color: #111827;
+                        text-align: right;
+                        white-space: nowrap;
+                    }
+                    
                     @media print {
                         body { 
                             background: white !important; 
@@ -408,10 +428,17 @@ export function generateConsultationPrintHTML(
                     
                     @media screen {
                         .print-page:last-child { page-break-after: auto; margin-bottom: 0; }
+                        .print-footer-right { display: none; }
                     }
                 </style>
             </head>
             <body>
+                <!-- LEFT: Report Generated Timestamp -->
+                <div id="print-footer-left">Report Generated: ${printDateTime}</div>
+                
+                <!-- RIGHT: Hospital Info -->
+                <div class="print-footer-right">${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}</div>
+                
                 ${visitsHTML}
             </body>
         </html>

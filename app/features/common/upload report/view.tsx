@@ -1,21 +1,19 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { observer, Observer } from "mobx-react-lite";
-import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { formatDate } from "@/core/utils/date-fmt";
+import { isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { useSessionStore } from "@/features/session/context";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
+import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { canCreateMedicalReport, canDeleteMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
+import { patientNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { Button } from "@/ui/components/button";
-import { Card } from "@/ui/components/card-new/card-new";
-import { Plus, FileText, Loader2, Edit, Trash2 } from "lucide-react";
-import { formatDate } from "@/core/utils/date-fmt";
-import { UploadFileModal } from "./uploadfilemodal";
+import { Edit, FileText, Loader2, Plus, Trash2 } from "lucide-react";
+import { observer, Observer } from "mobx-react-lite";
+import React, { useEffect, useMemo, useState } from "react";
 import { useUploadFileStore } from "./context";
-import { patientNamespace } from "@/i18n/namespaces";
-import { useSessionStore } from "@/features/session/context";
-import { canCreateMedicalReport, canDeleteMedicalReport, canEditMedicalReport, canViewMedicalReport } from "@/features/shared/permissions";
-import { isReportsAccessibleInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { UploadFileModal } from "./uploadfilemodal";
 
 /* ========================================================================
    #region Main Component
@@ -109,7 +107,7 @@ const ReportSectionHeader = observer(({ onAdd }: { onAdd: () => void }) => {
             <h3 className="text-base font-bold flex items-center gap-1">
                 {store.t("uploaded_reports_header", { ns: patientNamespace })}
             </h3>
-            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && canCreate && (
+            {store.appointment && isReportsUploadableInThisState(store.appointment.status) && canCreate && (
                 <Button onClick={onAdd} size="sm" className="sm:size-default">
                     <Plus className="h-4 w-4 mr-1 sm:mr-2" />
                     {store.t("add_report_button", { ns: patientNamespace })}
@@ -143,7 +141,7 @@ const ReportEmptyState = observer(({ onAdd }: { onAdd: () => void }) => {
             <p className="text-sm text-secondary text-center mb-6">
                 {store.t("upload_reports_description", { ns: patientNamespace })}
             </p>
-            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && canCreate && (
+            {store.appointment && isReportsUploadableInThisState(store.appointment.status) && canCreate && (
                 <Button onClick={onAdd} className="flex items-center gap-2">
                     <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
                 </Button>
@@ -290,40 +288,40 @@ const ReportMobileCard = observer(({
             </div>
 
             {/* Footer Actions */}
-            {store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (
-                <div className="mt-4 flex gap-2">
-                    {(() => {
-                        const sessionStore = useSessionStore();
-                        const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
-                        const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
+            {(() => {
+                if (!store.appointment || !isReportsUploadableInThisState(store.appointment.status)) return null;
 
-                        return (
-                            <>
-                                {canEdit && (
-                                    <Button
-                                        variant="secondary"
-                                        className="flex-1"
-                                        onClick={onEdit}
-                                    >
-                                        <Edit className="h-4 w-4 mr-2" />
-                                        {store.t("edit_label", { ns: patientNamespace })}
-                                    </Button>
-                                )}
-                                {canDelete && (
-                                    <Button
-                                        variant="destructive-soft"
-                                        className="flex-1"
-                                        onClick={onDelete}
-                                    >
-                                        <Trash2 className="h-4 w-4 mr-2" />
-                                        {store.t("delete_label", { ns: patientNamespace })}
-                                    </Button>
-                                )}
-                            </>
-                        );
-                    })()}
-                </div>
-            )}
+                const sessionStore = useSessionStore();
+                const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
+                const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
+
+                if (!canEdit && !canDelete) return null;
+
+                return (
+                    <div className="mt-4 flex gap-2">
+                        {canEdit && (
+                            <Button
+                                variant="secondary"
+                                className="flex-1"
+                                onClick={onEdit}
+                            >
+                                <Edit className="h-4 w-4 mr-2" />
+                                {store.t("edit_label", { ns: patientNamespace })}
+                            </Button>
+                        )}
+                        {canDelete && (
+                            <Button
+                                variant="destructive-soft"
+                                className="flex-1"
+                                onClick={onDelete}
+                            >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                {store.t("delete_label", { ns: patientNamespace })}
+                            </Button>
+                        )}
+                    </div>
+                );
+            })()}
         </div>
     );
 });
@@ -398,7 +396,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                     const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
                     const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
 
-                    return store.appointment && isReportsAccessibleInThisState(store.appointment.status) && (canEdit || canDelete) ? (
+                    return store.appointment && isReportsUploadableInThisState(store.appointment.status) && (canEdit || canDelete) ? (
                         <ActionCell
                             actions={[
                                 ...(canEdit ? [{ label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) }] : []),
