@@ -433,6 +433,7 @@ export function HOPiFormContent() {
                                                     label={t("menstrual.details.pain.duration")}
                                                     field={store.formStore.durationOfPain}
                                                     options={PainDuration.getValues()}
+                                                    maxDisplay={PainDuration.getValues().length}
                                                     placeholder="Select day..."
                                                 />
                                             )
@@ -576,5 +577,4 @@ export function HOPiFormContent() {
         </FormCard>
     );
 }
-
 
