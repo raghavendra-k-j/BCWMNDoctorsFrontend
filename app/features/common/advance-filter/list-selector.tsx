@@ -238,7 +238,7 @@ export function AsyncMultipleSelectList<T = any>({
 
                 <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50">
                     <Button
-                        variant="default"
+                        variant="secondary"
                         size="sm"
                         onClick={() => {
                             setActiveKeys(new Set())
