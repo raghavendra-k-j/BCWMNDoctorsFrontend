@@ -1,8 +1,17 @@
 /**
  * App Bar Meeting Indicator
- * Shows a video icon in the app bar when there's an active meeting or ongoing appointment.
- * Clicking opens a polished popover with appointment details.
- * Each card has "View Appointment" and "Join Meeting" action buttons.
+ *
+ * Displays a video icon with a pulsing green dot in the admin app bar when there are
+ * meeting recommendations (active meeting or ongoing appointment). Clicking the icon
+ * opens a popover with appointment details and two actions per card:
+ * - **View Appointment** — navigates to `/admin/appointments/:apptId`
+ * - **Join Meeting** — joins the in-app call room directly via `store.joinMeetingFromAppt()`
+ *
+ * The indicator automatically hides when all recommendations are filtered out
+ * (e.g., the doctor is already in the recommended meeting).
+ *
+ * A safety-net toast ("You are already in this meeting") handles the brief window
+ * between the user clicking "Join" and the next polling cycle filtering it out.
  */
 
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
@@ -114,6 +123,7 @@ function canJoinMeeting(appt: ApptDetails): boolean {
 }
 
 
+/** Renders a single recommendation card in the popover */
 function RecommendationItem({
     type,
     appt,
@@ -129,23 +139,28 @@ function RecommendationItem({
 }) {
     const isActive = type === "active";
     const Icon = isActive ? AlertTriangle : Calendar;
-    const label = isActive ? "Open Meeting" : "Ongoing Appointment";
-    const description = isActive
-        ? "Meeting session was not ended properly"
-        : "Appointment is scheduled for now";
     const iconColor = isActive ? "text-warning-500" : "text-success-500";
     const iconBg = isActive ? "bg-warning-50" : "bg-success-50";
-    const dotColor = isActive ? "bg-amber-400" : "bg-emerald-400";
 
     const patientName = appt.patientInfo.name;
     const startTime = appt.slotInfo.startsAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const endTime = appt.slotInfo.endsAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const timeRange = `${startTime} – ${endTime}`;
+
+    const title = isActive
+        ? `Rejoin Meeting with ${patientName}`
+        : `Appointment with ${patientName}`;
+
+    const description = isActive
+        ? `Your previous session with ${patientName} (${timeRange}) was not closed properly`
+        : `Your appointment with ${patientName} is scheduled for ${timeRange}`;
+
+    const joinLabel = isActive ? "Rejoin" : "Join";
 
     return (
         <div className="px-4 py-4">
-            {/* Top section: icon + info */}
+            {/* Icon + Title + Description */}
             <div className="flex items-start gap-3">
-                {/* Icon */}
                 <div className={cn(
                     "flex items-center justify-center size-9 rounded-(--detail-icon-radius) shrink-0 mt-0.5",
                     iconBg
@@ -153,28 +168,11 @@ function RecommendationItem({
                     <Icon className={cn("size-[18px]", iconColor)} />
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 min-w-0">
-                    {/* Label with live dot */}
-                    <div className="flex items-center gap-1.5 mb-1">
-                        <span className={cn("size-1.5 rounded-full shrink-0", dotColor)} />
-                        <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                            {label}
-                        </span>
-                    </div>
-
-                    {/* Patient name */}
-                    <span className="text-sm font-semibold text-default block truncate mb-0.5">
-                        {patientName}
-                    </span>
-
-                    {/* Time */}
-                    <span className="text-xs text-secondary">
-                        {startTime} – {endTime}
-                    </span>
-
-                    {/* Description */}
-                    <p className="text-xs text-tertiary mt-1.5 leading-relaxed">
+                    <p className="text-sm font-semibold text-default leading-snug">
+                        {title}
+                    </p>
+                    <p className="text-xs text-tertiary mt-1 leading-relaxed">
                         {description}
                     </p>
                 </div>
@@ -198,7 +196,7 @@ function RecommendationItem({
                         onClick={() => onJoinMeeting(appt)}
                     >
                         <Video />
-                        Join Meeting
+                        {joinLabel}
                     </Button>
                 )}
             </div>

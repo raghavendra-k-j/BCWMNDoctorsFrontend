@@ -1,3 +1,21 @@
+/**
+ * In-App Meeting Layout
+ *
+ * Provides the meeting infrastructure for the admin section:
+ * - Creates and manages the {@link InAppMeetingStore} singleton (via React context)
+ * - Renders a draggable/resizable floating window for the meeting call room
+ * - The call room is shown when `store.joinParams` is set, hidden otherwise
+ *
+ * Architecture:
+ * ```
+ * AdminLayoutView
+ *   └─ InAppMeetingLayout (this file — creates store, provides context)
+ *       ├─ children (AdminAppBar + Sidebar + Outlet)
+ *       └─ DraggableWindowFrame (shown when joinParams is set)
+ *           └─ MeetingView (lazy loaded call room)
+ * ```
+ */
+
 import { MeetingViewMode } from "@/features/meeting/models";
 import { meetingNamespace } from "@/i18n/namespaces";
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
