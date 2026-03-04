@@ -399,8 +399,6 @@ export function HOPiFormContent() {
                                         required
                                         field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
-                                        inputFormatters={[lengthLimitingFormatter(15)]}
-                                        maxLength={15}
                                     />
                                     <TextFormField
                                         id="input-bleeding-duration"
@@ -578,6 +576,5 @@ export function HOPiFormContent() {
         </FormCard>
     );
 }
-
 
 
