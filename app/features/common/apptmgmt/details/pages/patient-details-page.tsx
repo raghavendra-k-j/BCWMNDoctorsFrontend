@@ -118,6 +118,8 @@ function MainContentBody() {
                         <div className="flex flex-col gap-6 @4xl/appt-details:col-span-7">
                             <ApptOverviewCard />
                             <ConsultationDetails
+                                apptId={apptDetails.apptId}
+                                consultationMode={apptDetails.consultationMode}
                                 clinicalCategory={apptDetails.clinicalCategory}
                                 apptType={apptDetails.apptType}
                                 reason={apptDetails.reason}
