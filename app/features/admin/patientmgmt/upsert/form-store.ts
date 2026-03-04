@@ -143,7 +143,30 @@ export class PatientFormStore {
         const now = new Date();
         const initialTimeValue: TimeValue = { hours: now.getHours(), minutes: now.getMinutes() };
         this.registrationTime = this.form.field<TimeValue | null>("registrationTime", initialTimeValue, {
-            validator: (val) => !val ? this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" }) : null
+            validator: (val) => {
+                if (!val) return this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" });
+
+                // If registration date is today, time cannot be in the future
+                const regDate = this.registrationDate.value;
+                if (regDate) {
+                    const now = new Date();
+                    const selectedDate = new Date(regDate);
+                    const isToday =
+                        selectedDate.getFullYear() === now.getFullYear() &&
+                        selectedDate.getMonth() === now.getMonth() &&
+                        selectedDate.getDate() === now.getDate();
+
+                    if (isToday) {
+                        const selectedMinutes = val.hours * 60 + val.minutes;
+                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                        if (selectedMinutes > currentMinutes) {
+                            return this.t('field_registration_time_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration time cannot be in the future" });
+                        }
+                    }
+                }
+
+                return null;
+            }
         });
 
         this.patientId = this.form.field<string>("patientId", "");
@@ -162,6 +185,7 @@ export class PatientFormStore {
                 // If DOB is provided, validate it
                 return buildPatientDobValidator({
                     isUpdate: this.parentStore.isUpdate,
+                    minAgeYears: 0,
                     //createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
                 })(value);
             },
@@ -228,13 +252,13 @@ export class PatientFormStore {
             validator: buildCityValidator({}),
         });
         this.state = this.form.field<string>("state", "", {
-            validator: buildStateValidator(),
+            validator: buildStateValidator({ required: () => false }),
         });
         this.country = this.form.field<string>("country", "", {
-            validator: buildCountryValidator(),
+            validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator(),
+            validator: buildPincodeValidator({ required: () => true }),
         });
 
         // Husband Details
@@ -315,10 +339,10 @@ export class PatientFormStore {
             if (this.parentStore.isSelfRegistration) {
                 const errors: Record<string, string> = {};
                 if (!this.authorize.value) {
-                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
+                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
                 }
                 if (!this.agree.value) {
-                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
+                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
                 }
                 return Object.keys(errors).length ? errors : null;
             }
@@ -390,6 +414,33 @@ export class PatientFormStore {
     }
     //endregion
 
+    //region Age Warning
+    get dobWarning(): string | null {
+        const dob = this.dob.value;
+        const ageStr = this.age.value;
+
+        // Don't show warning if DOB is today or in the future
+        if (dob) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dobDate = new Date(dob);
+            dobDate.setHours(0, 0, 0, 0);
+            if (dobDate >= today) return null;
+        }
+
+        const age = parseInt(ageStr);
+        if (isNaN(age) || age < 0) return null;
+
+        if (age < 5) {
+            return "Age is below 5 years. Please verify. OB-GYN registration may not be applicable for this age group.";
+        }
+        if (age < 10) {
+            return "Age is below 10 years. Please verify before proceeding.";
+        }
+        return null;
+    }
+    //endregion
+
     //region Upsert Request
     getUpsertRequest(): PatientUpsertReq {
         // Helper function to convert empty strings to null
@@ -439,8 +490,8 @@ export class PatientFormStore {
             addressLine2: toOptionalString(this.addressLine2.value),
             city: this.city.value,
             state: this.state.value,
-            country: this.country.value,
-            pincode: this.pincode.value,
+            country: toOptionalString(this.country.value),
+            pincode: toOptionalString(this.pincode.value || ""),
 
             // Husband Details
             husbandName: toOptionalString(this.husbandName.value),
@@ -577,9 +628,9 @@ export class PatientFormStore {
         this.addressLine1.set(patientDetails.addressLine1);
         this.addressLine2.set(patientDetails.addressLine2 || "");
         this.city.set(patientDetails.city);
-        this.state.set(patientDetails.state);
-        this.country.set(patientDetails.country);
-        this.pincode.set(patientDetails.pincode);
+        this.state.set(patientDetails.state||"");
+        this.country.set(patientDetails.country || "");
+        this.pincode.set(patientDetails.pincode || "");
 
         // Husband Details
         this.husbandName.set(patientDetails.husbandName || "");

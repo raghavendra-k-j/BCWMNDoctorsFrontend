@@ -102,6 +102,7 @@ export class PatientUpsertStore {
             saveState: observable.ref,
             emergencyContactGroupError: observable,
             hasUnsavedChanges: computed,
+            hasUserInput: computed,
             isFormValid: computed,
 
             // OTP Observables
@@ -388,6 +389,45 @@ export class PatientUpsertStore {
             return false;
         }
         return this.formStore.form.hasChanges;
+    }
+
+    get hasUserInput(): boolean {
+        const fs = this.formStore;
+        return (
+            this.profilePictureFile !== null ||
+            !!fs.hospitalNo.value.trim() ||
+            !!fs.name.value.trim() ||
+            fs.dob.value !== null ||
+            !!fs.age.value.trim() ||
+            !!fs.phone.value.trim() ||
+            !!fs.whatsappNo.value.trim() ||
+            !!fs.phoneSecondary.value.trim() ||
+            !!fs.email.value.trim() ||
+            !!fs.occupation.value.trim() ||
+            fs.maritalStatus.value !== null ||
+            fs.bloodType.value !== null ||
+            !!fs.addressLine1.value.trim() ||
+            !!fs.addressLine2.value.trim() ||
+            !!fs.city.value.trim() ||
+            !!fs.state.value.trim() ||
+            !!fs.country.value.trim() ||
+            !!fs.pincode.value.trim() ||
+            !!fs.husbandName.value.trim() ||
+            !!fs.husbandOccupation.value.trim() ||
+            fs.husbandBloodType.value !== null ||
+            !!fs.emergencyContactName.value.trim() ||
+            fs.emergencyContactRelationship.value !== null ||
+            !!fs.emergencyContactPhone.value.trim() ||
+            fs.authorize.value ||
+            fs.agree.value
+        );
+    }
+
+    clearForm() {
+        this.formStore.form.resetForm();
+        runInAction(() => {
+            this.profilePictureFile = null;
+        });
     }
 
     get isFormValid(): boolean {

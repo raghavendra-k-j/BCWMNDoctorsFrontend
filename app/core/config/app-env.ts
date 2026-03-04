@@ -9,6 +9,7 @@ export type AppEnvProps = {
     facilityId: number;
     branchId: number;
     isDevelopmentMode: boolean;
+    isDemoMode: boolean;
 };
 
 let _appEnv: AppEnvProps | null = null;
@@ -31,6 +32,7 @@ export const appEnv = {
     get facilityId() { return ensureEnv().facilityId; },
     get branchId() { return ensureEnv().branchId; },
     get isDevelopmentMode() { return ensureEnv().isDevelopmentMode; },
+    get isDemoMode() { return ensureEnv().isDemoMode; },
     get toProps() { return { ...ensureEnv() }; },
 };
 
