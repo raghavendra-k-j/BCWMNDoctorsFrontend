@@ -81,3 +81,7 @@ export const INSTRUCTIONS_MAX_LENGTH = 500;
 
 export const COMMENTS_MIN_LENGTH = 2;
 export const COMMENTS_MAX_LENGTH = 500;
+
+// Menstrual Details - Cycle Length (characters)
+export const CYCLE_LENGTH_MIN_LENGTH = 1;
+export const CYCLE_LENGTH_MAX_LENGTH = 15;
