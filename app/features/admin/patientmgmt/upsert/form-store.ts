@@ -125,17 +125,17 @@ export class PatientFormStore {
                 if (!val) {
                     return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" });
                 }
-                
+
                 // Check if date is in the future
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const selectedDate = new Date(val);
                 selectedDate.setHours(0, 0, 0, 0);
-                
+
                 if (selectedDate > today) {
                     return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
                 }
-                
+
                 return null;
             }
         });
@@ -339,6 +339,25 @@ export class PatientFormStore {
             }
         );
 
+        // Auto-check 'sameAsPhone' if WhatsApp matches Phone, uncheck otherwise
+        reaction(
+            () => this.whatsappNo.value,
+            (whatsappValue) => {
+                const phoneValue = (this.phone.value || "").trim();
+                const currentWhatsapp = (whatsappValue || "").trim();
+
+                if (currentWhatsapp && currentWhatsapp === phoneValue) {
+                    if (!this.sameAsPhone.value) {
+                        this.sameAsPhone.set(true);
+                    }
+                } else {
+                    if (this.sameAsPhone.value) {
+                        this.sameAsPhone.set(false);
+                    }
+                }
+            }
+        );
+
         // Auto-calculate age and handle disabled state when DOB changes
         reaction(
             () => this.dob.value,
@@ -499,7 +518,7 @@ export class PatientFormStore {
             (patientDetails.branchName && b.name === patientDetails.branchName)
         );
         this.branch.set(selectedBranch || null);
-        
+
         // Set Registration Date from regDate
         if (patientDetails.regDate) {
             this.registrationDate.set(new Date(patientDetails.regDate));
@@ -507,7 +526,7 @@ export class PatientFormStore {
             // Fallback to createdAt if regDate is not available
             this.registrationDate.set(patientDetails.createdAt);
         }
-        
+
         // Set Registration Time from regTime
         if (patientDetails.regTime) {
             const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
