@@ -278,7 +278,7 @@ export function generateConsultationPrintHTML(
                 <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-end;">
                     <div style="font-size:10px;color:black;font-weight:bold;">
-                        Report Generated: ${printDateTime} • ${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}
+                    
                     </div>
                    
                     <div style="text-align:right;">
