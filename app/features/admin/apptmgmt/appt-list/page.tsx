@@ -191,7 +191,6 @@ function ApptPageHeader() {
                                             store.updateLabels(labels)
                                         }
                                         onSelectionChange={(ids) => {
-                                            const limitedIds = ids.slice(0, PERSON_SELECTOR_MAX_LENGTH);
                                             runInAction(() => {
                                                 store.doctorFilterError =
                                                     validatePersonSelectorLength(
@@ -200,13 +199,10 @@ function ApptPageHeader() {
                                                     );
                                             });
 
-                                            if (store.doctorFilterError || (ids.length > PERSON_SELECTOR_MAX_LENGTH)) {
-                                                if (store.doctorFilterError) {
-                                                    toast.error(
-                                                        store.doctorFilterError
-                                                    );
-                                                }
-                                                store.changeDoctorFilter(limitedIds);
+                                            if (store.doctorFilterError) {
+                                                toast.error(
+                                                    store.doctorFilterError
+                                                );
                                             } else {
                                                 store.changeDoctorFilter(ids);
                                             }
