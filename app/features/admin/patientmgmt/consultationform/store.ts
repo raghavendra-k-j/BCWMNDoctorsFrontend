@@ -21,6 +21,7 @@ import { getObstetricSummary } from "@/features/common/obs-history/api/services/
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
 import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
 
 // Import models
@@ -44,7 +45,6 @@ import {
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
-import { printWithIframe } from "@/features/shared/utils/print-iframe-anc-helper";
 
 // ============ INTERFACES ============
 type FormMode = "view" | "add" | "edit";
@@ -605,8 +605,6 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
-      runInAction(() => { this.loadState = DataState.data(undefined); });
-
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -617,6 +615,8 @@ export class ConsultationFormStore {
       } catch (e) {
         console.error("Failed to fetch obstetric summary", e);
       }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
 
       // Generate HTML
       const now = new Date();
@@ -849,8 +849,6 @@ export class ConsultationFormStore {
         console.error("Failed to fetch patient details", e);
       }
 
-      runInAction(() => { this.loadState = DataState.data(undefined); });
-
       // Get Obstetric Summary
       let obsSummary = null;
       try {
@@ -861,6 +859,8 @@ export class ConsultationFormStore {
       } catch (e) {
         console.error("Failed to fetch obstetric summary", e);
       }
+
+      runInAction(() => { this.loadState = DataState.data(undefined); });
 
       // 3. Generate HTML
       const now = new Date();

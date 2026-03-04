@@ -90,7 +90,6 @@ function VisitInformationSection() {
                                         id="input-status"
                                         label="Status"
                                         placeholder="Autofilled"
-                                        disabled
                                         field={store.visitForm.status}
                                         className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     />
