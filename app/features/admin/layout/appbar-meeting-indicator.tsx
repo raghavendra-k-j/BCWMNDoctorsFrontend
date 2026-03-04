@@ -22,16 +22,22 @@ import { infoToast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import { AlertTriangle, Calendar, ExternalLink, Video } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { AppBarButton } from "./appbar-button";
 import "./styles.css";
 
 export function AppBarMeetingIndicator() {
     const store = useInAppMeetingStore();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleNavigateToAppt = (apptId: string) => {
-        navigate(`/admin/appointments/${apptId}`);
+        const apptPath = `/admin/appointments/${apptId}`;
+        if (location.pathname === apptPath) {
+            infoToast("You are already viewing this appointment");
+            return;
+        }
+        navigate(apptPath);
     };
 
     const handleJoinMeeting = (appt: ApptDetails) => {
