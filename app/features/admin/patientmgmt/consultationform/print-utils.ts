@@ -45,7 +45,7 @@ export function generateConsultationPrintHTML(
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
     const gender = "Female";
     const patientInfo = `${age} / ${gender}`.trim();
-    const dob = patientDetails?.dob ? formatDateDisplay(patientDetails.dob) : '-';
+  
 
     // Format Obs Summary for Header
     let obsSummaryString = '';
