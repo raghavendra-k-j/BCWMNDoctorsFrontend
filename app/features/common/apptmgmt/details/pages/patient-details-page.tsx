@@ -24,6 +24,7 @@ import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/
 import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
+import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { ApptOverviewCard } from "../components/appt-overview-card";
 import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "../store";
 
@@ -105,6 +106,16 @@ function MainContentBody() {
                         apptId={apptDetails.apptId}
                         onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
+            {/* Visit Details Modal */}
+            <Observer>
+                {() => (store.isVisitDetailsDialogOpen && apptDetails.visitInfo) ? (
+                    <VisitDetailsDialog
+                        visitInfo={apptDetails.visitInfo}
+                        onClose={() => store.setVisitDetailsDialogOpen(false)}
                     />
                 ) : null}
             </Observer>

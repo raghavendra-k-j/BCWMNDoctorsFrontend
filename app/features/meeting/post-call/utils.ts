@@ -1,4 +1,5 @@
 import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { PostCallReason } from "../models";
 
 export type PostCallState = {
@@ -14,14 +15,22 @@ export type PostCallState = {
  */
 export function determinePostCallState(
     apptStatus: ApptStatus,
-    postCallReason: PostCallReason | null
+    postCallReason: PostCallReason | null,
+    role?: AttendeeRole
 ): PostCallState {
     let stateKey = "ended";
     let isError = false;
     let preventRejoin = false;
 
+    // Helper to produce a role-aware key like "completed.doctor" or "completed.patient"
+    const roleKey = (base: string) => {
+        if (role === AttendeeRole.DOCTOR) return `${base}.doctor`;
+        if (role === AttendeeRole.PATIENT) return `${base}.patient`;
+        return `${base}.default`;
+    };
+
     if (apptStatus.isCompleted || postCallReason === PostCallReason.MEETING_COMPLETED) {
-        stateKey = "completed";
+        stateKey = roleKey("completed");
         preventRejoin = true;
     } else if (postCallReason === PostCallReason.ENDED_BY_HOST) {
         stateKey = "hostEnded";
@@ -49,7 +58,7 @@ export function determinePostCallState(
 
     // If default "ended", typically we allow rejoin unless appt is completed (handled first)
 
-    const isCompleted = stateKey === "completed";
+    const isCompleted = stateKey.startsWith("completed");
     
     return {
         stateKey,

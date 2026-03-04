@@ -298,8 +298,18 @@
     },
     "postCall": {
         "completed": {
-            "title": "Meeting Ended",
-            "description": "Thank you for joining! Your consultation has been successfully completed."
+            "doctor": {
+                "title": "Meeting Completed",
+                "description": "The meeting has been completed successfully."
+            },
+            "patient": {
+                "title": "Meeting Completed",
+                "description": "Your meeting has been completed. Thank you for joining!"
+            },
+            "default": {
+                "title": "Meeting Ended",
+                "description": "The meeting has been completed."
+            }
         },
         "ended": {
             "title": "You Left the Meeting",
@@ -318,8 +328,8 @@
             "description": "Lost connection to the meeting. Please check your internet and try again."
         },
         "joinedAnotherSession": {
-            "title": "Meeting Ended",
-            "description": "It looks like you joined this meeting from another device or browser tab. For security reasons, we only support one active connection at a time, so this session was closed."
+            "title": "Session Disconnected",
+            "description": "You were disconnected because you joined from another device or tab."
         },
         "noParticipants": {
             "title": "Meeting Ended",

@@ -45,6 +45,7 @@ export const ApptStatusCountsSchema = z.object({
     confirmed: z.number(),
     cancelled: z.number(),
     completed: z.number(),
+    expired: z.number(),
 });
 
 export const DateCountsSchema = z.object({
@@ -58,7 +59,8 @@ export enum ApptStaffListTabStatus {
     PENDING_PAYMENT = "Pending Payment",
     CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
-    CANCELLED = "Cancelled"
+    CANCELLED = "Cancelled",
+    EXPIRED = "Expired"
 }
 
 export enum ApptPatientListTabStatus {
@@ -66,7 +68,8 @@ export enum ApptPatientListTabStatus {
     CONFIRMED = "Confirmed",
     PENDING_PAYMENT = "Pending Payment",
     COMPLETED = "Completed",
-    CANCELLED = "Cancelled"
+    CANCELLED = "Cancelled",
+    EXPIRED = "Expired"
 }
 
 export type ApptStatusCounts = z.infer<typeof ApptStatusCountsSchema>;

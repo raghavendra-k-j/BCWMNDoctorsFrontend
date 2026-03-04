@@ -129,6 +129,13 @@ export class MeetingHealthStore {
             }
             await this.callRoomStore.leave({ shouldEndMeeting: false });
             this.meetingZone.enterPostCall(PostCallReason.JOINED_ANOTHER_SESSION);
+        } else if (error?.code === MEETING_ERROR_CODES.MEETING_APPT_COMPLETED) {
+            this._hasHandledHeartbeatError = true;
+            if (this.callRoomStore.miniPlayerStore.isInPipMode) {
+                this.callRoomStore.miniPlayerStore.togglePip();
+            }
+            await this.callRoomStore.leave({ shouldEndMeeting: false });
+            this.meetingZone.enterPostCall(PostCallReason.MEETING_COMPLETED);
         }
     }
     //#endregion
