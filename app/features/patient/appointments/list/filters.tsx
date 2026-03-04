@@ -204,9 +204,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onDateChange={(date) => {
                                             runInAction(() => {
                                                 store.startDateValue = date;
-                                                if (date) {
-                                                    store.endDateValue = date;
-                                                }
                                             });
 
                                             let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
@@ -379,9 +376,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onDateChange={(date) => {
                                             runInAction(() => {
                                                 store.createdStartDateValue = date;
-                                                if (date) {
-                                                    store.createdEndDateValue = date;
-                                                }
                                             });
 
                                             let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
