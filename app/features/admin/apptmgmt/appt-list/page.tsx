@@ -195,6 +195,7 @@ function ApptPageHeader() {
                                         getLabel={(d) =>
                                             `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
                                         }
+                                        initialMessage="Please type the name to be searched in search bar"
                                         displayMode={
                                             store.doctorIdFilters.length > 0
                                                 ? "count"

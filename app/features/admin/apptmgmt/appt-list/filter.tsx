@@ -496,7 +496,7 @@ export function ApptAdvancedFilterDrawer() {
 
                         {/* ─── Patient Filter ─── */}
                         <FilterSection
-                            label="Patient"
+                            label="Patient search"
                             count={store.patientIdFilters.length}
                         >
                             <PersonSelector<PatientListItem>
@@ -517,6 +517,7 @@ export function ApptAdvancedFilterDrawer() {
                                 getKey={(p) => p.patientId}
                                 //getLabel={(p) => `${p.name}`}
                                 getLabel={(p) => `${p.name} (${p.patientId})`}
+                                initialMessage="Please type the name to be searched in search bar"
                                 pagination={{
                                     currentPage: store.patientPageNumber,
                                     pageSize: store.patientPageSize,
@@ -530,7 +531,7 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Doctor Filter ─── */}
                         {!isDoctor && (
                             <FilterSection
-                                label="Doctor"
+                                label="Doctor search"
                                 count={store.doctorIdFilters.length}
                             >
                                 <PersonSelector<StaffListItem>
@@ -551,6 +552,7 @@ export function ApptAdvancedFilterDrawer() {
                                     getKey={(d) => d.staffId}
                                     //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                                     getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
+                                    initialMessage="Please type the name to be searched in search bar"
                                     pagination={{
                                         currentPage: store.doctorPageNumber,
                                         pageSize: store.doctorPageSize,

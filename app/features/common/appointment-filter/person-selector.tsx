@@ -26,6 +26,7 @@ export interface PersonSelectorProps<T> {
     onLabelsLoaded?: (labels: Record<string, string>) => void;
     maxSelection?: number;
     limitErrorMessage?: string;
+    initialMessage?: string;
 }
 
 export function PersonSelector<T>({
@@ -42,6 +43,7 @@ export function PersonSelector<T>({
     onLabelsLoaded,
     maxSelection,
     limitErrorMessage,
+    initialMessage,
 }: PersonSelectorProps<T>) {
     const localLabelCacheRef = React.useRef<Record<string, string>>({});
     const effectiveLabelCache = { ...localLabelCacheRef.current, ...externalLabelCache };
@@ -70,6 +72,7 @@ export function PersonSelector<T>({
             onDataLoaded={handleDataLoaded}
             maxSelection={maxSelection}
             limitErrorMessage={limitErrorMessage}
+            initialMessage={initialMessage}
             /* footer={
                 pagination ? (
                     <DataTableFooterMobile

@@ -505,6 +505,7 @@ export function ApptAdvancedFilterDrawer() {
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
                             getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
+                            initialMessage="Please type the name to be searched in search bar"
                             //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                             pagination={{
                                 currentPage: store.doctorPageNumber,
