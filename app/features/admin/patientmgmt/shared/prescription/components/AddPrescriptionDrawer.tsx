@@ -212,7 +212,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             try { if (await store.savePrescriptionModalData(editingIndex)) onClose() } catch (e) { console.error(e) }
             return
         }
-        if (!queue.length) { setQueueError('Please add at least one prescription before saving.'); return }
+        if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
         const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
         if (invalidEntry) {
             errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
