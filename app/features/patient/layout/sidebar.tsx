@@ -66,8 +66,8 @@ export const PatientMenuList = observer(() => {
     return (
         <div className="flex flex-col gap-1 py-4 px-3">
             <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
-            <NavLinkItem to="/patient/new-appointment" label="Book New Online Appointment" icon={CalendarPlus} />
-            <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
+            <NavLinkItem to="/patient/new-appointment" label="New Online Appointment" icon={CalendarPlus} />
+            <NavLinkItem to="/patient/appointments" label="Appointment History" icon={Calendar} />
             <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
 
             {/* Gynaecology Records - Independent and Conditional */}

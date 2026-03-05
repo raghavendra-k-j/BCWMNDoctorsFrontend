@@ -1,5 +1,6 @@
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { ProfilePopoverContent } from "@/features/session/components/profile-popover-content";
 import { useSessionStore } from "@/features/session/context";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
@@ -52,7 +53,7 @@ const SiteProfileTrigger = forwardRef<
           {user.fullNameWithSalutation}
         </span>
         <span className="text-tertiary text-xs max-w-[140px] truncate">
-          {user.email || user.identifier}
+          {user.isPatient ? formatHashedId(user.idString) : (user.email || user.identifier)}
         </span>
       </div>
       <ChevronDown className="size-3.5 text-tertiary hidden lg:block" />

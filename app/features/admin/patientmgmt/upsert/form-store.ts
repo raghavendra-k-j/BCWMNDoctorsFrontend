@@ -411,6 +411,15 @@ export class PatientFormStore {
                 }
             }
         );
+
+        // Re-validate registrationTime when registrationDate changes
+        // (time validator checks if date is today — error must clear for past dates)
+        reaction(
+            () => this.registrationDate.value,
+            () => {
+                this.registrationTime.validate();
+            }
+        );
     }
     //endregion
 
