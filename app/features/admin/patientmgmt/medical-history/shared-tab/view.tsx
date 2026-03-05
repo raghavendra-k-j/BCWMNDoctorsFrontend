@@ -307,7 +307,10 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
 
 function NameCell({ item }: { item: MedicalHistoryEditable }) {
     return (
-        <MhTd style={{ minWidth: "200px", maxWidth: "240px" }} className="text-sm-m font-medium">
+        <MhTd 
+            style={{ minWidth: "200px", maxWidth: "240px" }} 
+            className="text-sm font-medium break-words"
+        >
             {item.name}
         </MhTd>
     );
