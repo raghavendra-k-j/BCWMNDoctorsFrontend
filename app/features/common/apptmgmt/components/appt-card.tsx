@@ -68,7 +68,7 @@ export function ApptDetailItem({ label, value }: ApptDetailItemProps) {
             <span className="text-xs text-secondary tracking-wide">
                 {label}
             </span>
-            <span className="text-sm text-default font-medium">
+            <span className="text-sm text-default font-medium min-w-0 break-words">
                 {value}
             </span>
         </div>
