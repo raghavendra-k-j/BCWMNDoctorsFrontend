@@ -19,6 +19,7 @@ export function GlobalNavigationBlocker({
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const pendingNavigationRef = useRef<any>(null);
+  const closingIntentRef = useRef<'none' | 'confirm' | 'cancel'>('none');
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -40,6 +41,7 @@ export function GlobalNavigationBlocker({
   // Removed browser refresh/close warning for better UX
 
   const handleConfirm = () => {
+    closingIntentRef.current = 'confirm';
     onProceed?.();
     setShowModal(false);
     
@@ -50,6 +52,7 @@ export function GlobalNavigationBlocker({
   };
 
   const handleCancel = () => {
+    closingIntentRef.current = 'cancel';
     setShowModal(false);
     onCancel?.();
     
@@ -63,7 +66,14 @@ export function GlobalNavigationBlocker({
     <ConfirmationDialog
       open={showModal}
       onOpenChange={(open) => {
-        if (!open) handleCancel();
+        if (!open) {
+          if (closingIntentRef.current === 'none') {
+            // Closed via outside click or ESC — treat as cancel
+            handleCancel();
+          }
+          // For 'confirm' or 'cancel' the specific handlers already ran
+          closingIntentRef.current = 'none';
+        }
       }}
       title={t("dialogs.unsaved.title")}
       description={t("dialogs.unsaved.description")}
@@ -71,6 +81,7 @@ export function GlobalNavigationBlocker({
       cancelLabel={t("dialogs.unsaved.cancel")}
       variant="destructive"
       onConfirm={handleConfirm}
+      onCancel={handleCancel}
     />
   );
 }
