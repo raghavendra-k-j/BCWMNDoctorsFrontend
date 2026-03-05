@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useBlocker } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useBlocker, useNavigate } from "react-router-dom";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
@@ -10,10 +10,6 @@ interface GlobalNavigationBlockerProps {
   onCancel?: () => void;
 }
 
-/**
- * Global navigation blocker that works across all routes
- * Place this component at the root level of your app
- */
 export function GlobalNavigationBlocker({
   when,
   onProceed,
@@ -21,45 +17,46 @@ export function GlobalNavigationBlocker({
 }: GlobalNavigationBlockerProps) {
   const [showModal, setShowModal] = useState(false);
   const { t } = useTranslation(gynecologyNamespace);
+  const navigate = useNavigate();
+  const pendingNavigationRef = useRef<any>(null);
 
-  // Block all route changes when condition is met
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       when && currentLocation.pathname !== nextLocation.pathname
   );
 
-  // Show modal when navigation is blocked
+  // Sync modal visibility with blocker state
   useEffect(() => {
     if (blocker.state === "blocked") {
+      // Store the navigation info for later use
+      pendingNavigationRef.current = {
+        proceed: blocker.proceed,
+        reset: blocker.reset,
+      };
       setShowModal(true);
     }
   }, [blocker.state]);
 
-  // Browser refresh/close warning
-  useEffect(() => {
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (when) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, [when]);
+  // Removed browser refresh/close warning for better UX
 
   const handleConfirm = () => {
-    setShowModal(false);
     onProceed?.();
-    blocker.proceed?.();
+    setShowModal(false);
+    
+    // Execute the pending navigation
+    if (pendingNavigationRef.current?.proceed) {
+      pendingNavigationRef.current.proceed();
+    }
   };
 
   const handleCancel = () => {
     setShowModal(false);
     onCancel?.();
-    blocker.reset?.();
+    
+    // Reset blocker state to re-enable blocking
+    if (pendingNavigationRef.current?.reset) {
+      pendingNavigationRef.current.reset();
+    }
   };
 
   return (
