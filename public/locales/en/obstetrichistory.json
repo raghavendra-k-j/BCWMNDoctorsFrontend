@@ -149,6 +149,9 @@
     "year_before_previous": "Year cannot be before pregnancy {{prevNo}} ({{prevYear}})",
     "year_after_subsequent": "Year cannot be after pregnancy {{nextNo}} ({{nextYear}})"
   },
+  "drawer": {
+    "fetus_details": "Fetus Details"
+  },
   "status": {
     "load_error": "Failed to load obstetric history. Please try again.",
     "load_error_unexpected": "An unexpected error occurred while loading obstetric history."
