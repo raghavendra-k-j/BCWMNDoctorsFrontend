@@ -132,7 +132,7 @@ export function ObstetricHistoryReadView({
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                         <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
-                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">Fetus Details</span>
+                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">{t("drawer.fetus_details")}</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-0 border border-strong border-t-0">
                                     {isMobile ? (

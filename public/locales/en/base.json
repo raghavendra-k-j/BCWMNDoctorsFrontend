@@ -61,6 +61,7 @@
         "actionDismiss": "Dismiss"
     },
     "messages": {
+        "loading": "Loading...",
         "uploading": "Uploading...",
         "removing": "Removing..."
     },

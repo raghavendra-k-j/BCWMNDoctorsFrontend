@@ -16,7 +16,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { obstetricHistoryNamespace } from "@/i18n/namespaces";
+import { obstetricHistoryNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
 import { AddObstetricHistoryDrawer } from "./addeditmodal";
 import { useObstetricHistoryColumns } from "./table-column";
@@ -27,7 +27,7 @@ import { useMediaQuery } from "react-responsive";
 import { Edit, Eye, Trash2 } from "lucide-react";
 
 export function ObstetricHistorySection({ readonly = false }: { readonly?: boolean }) {
-  const { t } = useTranslation([obstetricHistoryNamespace]);
+  const { t } = useTranslation([obstetricHistoryNamespace, baseNamespace]);
   const store = useObstetricHistoryStore();
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -119,7 +119,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
               if (store.loadState.isLoading || store.loadState.isInit) {
                 return (
                   <div className="p-6 text-center text-sm text-secondary">
-                    Loading...
+                    {t("messages.loading", { ns: baseNamespace })}
                   </div>
                 );
               }
@@ -194,7 +194,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                                   variant="ghost"
                                   size="sm"
                                   type="button"
-                                  className="h-6 w-6 p-0 text-secondary hover:text-default"
+                                  className="h-6 w-6 p-0"
                                   onClick={() => handleEdit(index, row)}
                                 >
                                   <Edit size={12} />
@@ -203,7 +203,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                                   variant="ghost"
                                   size="sm"
                                   type="button"
-                                  className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                                  className="h-6 w-6 p-0"
                                   onClick={() => handleDelete(index)}
                                 >
                                   <Trash2 size={12} />
@@ -218,13 +218,13 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                           (gestAge || deliveries.length > 0) && (
                             <div className="flex flex-wrap items-center gap-x-1.5 text-xs">
                               {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
-                              {gestAge && deliveries.length > 0 && <span className="text-default/30">·</span>}
+                              {gestAge && deliveries.length > 0 && <span className="text-secondary">·</span>}
                               {deliveries.length > 0 && <span className="text-default">{deliveryDisplay}</span>}
                             </div>
                           )
                         ) : (
                           (gestAge || deliveries.length > 0) && (
-                            <div className="flex items-center justify-between text-[13px]">
+                            <div className="flex items-center justify-between text-sm">
                               {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
                               {deliveries.length > 0 && allSameDelivery && (
   <span className="font-semibold text-default">
@@ -237,7 +237,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
 
                         {/* Baby details — per-fetus delivery shown for mixed modes */}
                         {hasBabyDetails && (
-                          <div className="text-[13px] leading-[1.3] space-y-0.5">
+                          <div className="text-sm leading-[1.3] space-y-0.5">
                             {Array.from({ length: babyCount }).map((_, i) => (
                               <div key={i} className="flex flex-wrap gap-x-1 text-default">
                                 <span className="font-medium text-secondary">{i + 1}.</span>
