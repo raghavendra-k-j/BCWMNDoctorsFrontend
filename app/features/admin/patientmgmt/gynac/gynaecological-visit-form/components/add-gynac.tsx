@@ -95,6 +95,7 @@ function PageInner({ onBack }: AncAddPageProps) {
     if (patientId) {
       store.loadAppointmentDetails(patientId, false).then(() => {
         store.setupMedicalHistoryDataProvider();
+        store.markAsSaved();
       });
     }
   }, [store, patientId, searchParams]);
@@ -123,7 +124,7 @@ function PageInner({ onBack }: AncAddPageProps) {
       <Observer>
         {() => (
           <GlobalNavigationBlocker
-            when={store.hasUnsavedChanges}
+            when={!store.initDataLoadState?.isLoading && !store.initDataLoadState?.isError && store.hasUnsavedChanges}
             onProceed={() => store.markAsSaved()}
             onCancel={() => { }}
           />
