@@ -178,16 +178,16 @@ function DoctorAvailabilityTable() {
             width: { kind: "fixed", value: 120, min: 100 },
         },
         
-        {
-            id: "recurring",
-            headerRenderFn: () => "Recurring",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center flex items-center justify-center">
-                    {item.isRecurring ? "Yes" : "No"}
-                </div>
-            ),
-            width: { kind: "fixed", value: 100, min: 80 },
-        }
+        // {
+        //     id: "recurring",
+        //     headerRenderFn: () => "Recurring",
+        //     cellRenderFn: (item: DoctorAvailability) => (
+        //         <div className="text-center flex items-center justify-center">
+        //             {item.isRecurring ? "Yes" : "No"}
+        //         </div>
+        //     ),
+        //     width: { kind: "fixed", value: 100, min: 80 },
+        // }
     ], [store]);
 
     return (

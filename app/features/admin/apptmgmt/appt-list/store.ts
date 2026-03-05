@@ -94,8 +94,6 @@ export class ApptListStore {
     // Error States
     apptDateError: string | null = null;
     createdDateError: string | null = null;
-    doctorFilterError: string | null = null;
-    patientFilterError: string | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];
@@ -160,8 +158,6 @@ export class ApptListStore {
 
             apptDateError: observable,
             createdDateError: observable,
-            doctorFilterError: observable,
-            patientFilterError: observable,
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
@@ -224,7 +220,7 @@ export class ApptListStore {
     }
 
     private hasValidationErrors(): boolean {
-        return !!(this.apptDateError || this.createdDateError || this.doctorFilterError || this.patientFilterError);
+        return !!(this.apptDateError || this.createdDateError);
     }
 
     //#region Lifecycle
@@ -645,8 +641,6 @@ export class ApptListStore {
 
         this.apptDateError = null;
         this.createdDateError = null;
-        this.doctorFilterError = null;
-        this.patientFilterError = null;
 
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
