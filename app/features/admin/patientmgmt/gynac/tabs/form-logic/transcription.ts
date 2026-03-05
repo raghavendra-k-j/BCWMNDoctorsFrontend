@@ -128,7 +128,7 @@ Available form fields and their valid values:
 - prescriptions: array of objects with the following fields:
   - medName: string (Name of medicine)
   - dose: string (e.g., "500mg", "1 tab")
-  - medIntakeTiming: one of ["Empty Stomach", "After Food", "Before food"]
+  - medIntakeTiming: one of ["Before Meal", "After Meal", "With Meal", "Empty Stomach", "Anytime"]
   - frequency: one of ["1-1-1", "1-0-1", "1-1-0", "0-0-1", "1-0-0", "SOS", "Stat"]
   - duration: string (e.g., "5 days", "1 week")
   - instructions: string (special instructions)

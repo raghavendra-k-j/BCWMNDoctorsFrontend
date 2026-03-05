@@ -38,19 +38,19 @@ export function generateSinglePrescriptionPrompt(): string {
 Return ONLY a valid JSON object with EXACTLY these fields:
 - medName: string (required)
 - dose: string (e.g. "500mg") or ""
-- medIntakeTiming: one of ["Empty Stomach","After Food","Before Food"] or ""
+- medIntakeTiming: one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"] or ""
 - frequency: one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"] or ""
 - duration: string e.g. "5 days" or ""
 - instructions: string or ""
 
-Example: {"medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Food","frequency":"1-0-1","duration":"5 days","instructions":""}
+Example: {"medName":"Paracetamol","dose":"500mg","medIntakeTiming":"After Meal","frequency":"1-0-1","duration":"5 days","instructions":""}
 IMPORTANT: Return ONLY the JSON object.`
 }
 
 export function generateMultiPrescriptionPrompt(): string {
     return `You are a medical transcription assistant. Extract EVERY medicine from the doctor's dictation and return as { "prescriptions": [...] }.
 
-Each object must have: medName, dose, medIntakeTiming (one of ["Empty Stomach","After Food","Before Food"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
+Each object must have: medName, dose, medIntakeTiming (one of ["Before Meal","After Meal","With Meal","Empty Stomach","Anytime"]), frequency (one of ["1-1-1","1-0-1","1-1-0","0-0-1","1-0-0","SOS","Stat"]), duration, instructions.
 
 Return ONLY raw JSON. No markdown, no explanation.`
 }
@@ -141,9 +141,19 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         const items = extractPrescriptionItems(result).filter(d => d?.medName?.trim())
         if (!items.length) { setQueueError('Voice capture could not detect any medicine names.'); return }
         setQueueError(null)
+        const normalizeTiming = (timing: string) => {
+            const v = (timing || "").trim().toLowerCase();
+            if (!v) return "";
+            if (v.includes("before meal")) return "Before Meal";
+            if (v.includes("after meal")) return "After Meal";
+            if (v.includes("with meal")) return "With Meal";
+            if (v.includes("empty")) return "Empty Stomach";
+            if (v.includes("anytime") || v.includes("any time")) return "Anytime";
+            return timing;
+        };
         pushBatchToQueue(items.map(d => ({
             medName: String(d.medName).trim(), dose: String(d.dose ?? '').trim(),
-            medIntakeTiming: String(d.medIntakeTiming ?? '').trim(), frequency: String(d.frequency ?? '').trim(),
+            medIntakeTiming: normalizeTiming(String(d.medIntakeTiming ?? '').trim()), frequency: String(d.frequency ?? '').trim(),
             duration: String(d.duration ?? '').trim(), instructions: String(d.instructions ?? '').trim(),
             source: 'voice' as const,
         })))
@@ -154,7 +164,16 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         const f = store.prescriptionModalFields
         if (d.medName) f.medicineName?.set(d.medName)
         if (d.dose) f.dose?.set(d.dose)
-        if (d.medIntakeTiming) f.medIntakeTiming?.set(d.medIntakeTiming)
+        if (d.medIntakeTiming) {
+            const v = String(d.medIntakeTiming ?? '');
+            const normalized =
+                v.toLowerCase().includes("before meal") ? "Before Meal" :
+                v.toLowerCase().includes("after meal") ? "After Meal" :
+                v.toLowerCase().includes("with meal") ? "With Meal" :
+                v.toLowerCase().includes("empty") ? "Empty Stomach" :
+                v.toLowerCase().includes("any") ? "Anytime" : v;
+            f.medIntakeTiming?.set(normalized);
+        }
         if (d.frequency) f.frequency?.set(d.frequency)
         if (d.duration) { const p = parseDuration(d.duration); f.durationValue?.set(p?.[1] ?? d.duration); f.durationUnit?.set(p?.[2]?.replace(/s$/i, '') ?? 'days') }
         if (d.instructions) f.instructions?.set(d.instructions)
