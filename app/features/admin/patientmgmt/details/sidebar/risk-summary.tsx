@@ -120,13 +120,13 @@ export function AllergiesSummary({
                         ))}
                     </div>
                     <div className="bg-amber-50/10 border-b border-amber-100">
-                        <ViewMoreButton
+                        {/* <ViewMoreButton
                             onClick={onViewMore}
                             label={t("actions.viewDetails", { ns: baseNamespace })}
                             bgColor="bg-transparent"
                             hoverBgColor="hover:bg-amber-100"
                             textColor="text-amber-800"
-                        />
+                        /> */}
                     </div>
                 </div>
             )}
