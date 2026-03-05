@@ -6,6 +6,7 @@ import { AddGuestParticipantReqSchema, AddGuestParticipantResSchema, type AddGue
 import { addGuestParticipantEndpoint, getActiveMeetingEndpoint, getMeetingDetailsByIdEndpoint, joinMeetingEndpoint, leaveMeetingEndpoint, removeGuestParticipantEndpoint, sendHeartbeatEndpoint } from "@/features/shared/endpoints/meeting";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
+import type { ActiveMeetingFetchPurpose } from "../models/active-meeting-fetch-purpose";
 import { MeetingConfigSchema, type MeetingConfig } from "../models/meeting-config";
 import { ActiveMeetingInfoSchema, MeetingDetailsSchema, MeetingStatusResSchema, MeetingTokenSchema, type ActiveMeetingInfo, type HeartbeatReq, type MeetingDetails, type MeetingStatusRes, type MeetingToken } from "../models/meeting-details";
 
@@ -30,16 +31,17 @@ export async function getMeetingConfig(link: string): Promise<ResEither<AppError
 //#endregion
 
 //#region Active Meeting
-export async function getActiveMeeting(): Promise<ResEither<AppError, ActiveMeetingInfo | null>> {
+export async function getActiveMeeting(purpose: ActiveMeetingFetchPurpose): Promise<ResEither<AppError, ActiveMeetingInfo | null>> {
     try {
-        const response = await api.client.get(getActiveMeetingEndpoint());
+        const response = await api.client.get(getActiveMeetingEndpoint(purpose));
         if (response.status === 204) {
             return ResEither.data(null);
         }
         return ResEither.data(ActiveMeetingInfoSchema.parse(response.data));
     } catch (error) {
         logger.error('Error checking active meeting:', error);
-        return ResEither.error(parseApiError(error));
+        const apiError = parseApiError(error);
+        return ResEither.error(apiError);
     }
 }
 //#endregion

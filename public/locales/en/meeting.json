@@ -83,7 +83,7 @@
         "internet": {
             "label": "Internet Speed",
             "idleDesc": "Test your internet connection",
-            "testingDesc": "Testing connection...",
+            "testingDesc": "Testing speed...",
             "completedDesc": "↓ {{download}} Mbps  ↑ {{upload}} Mbps",
             "errorDesc": "Speed test failed",
             "lastTested": "Tested {{time}}"
