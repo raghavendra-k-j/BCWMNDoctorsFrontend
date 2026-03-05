@@ -13,6 +13,9 @@ export class ApiError extends AppError {
         super(props);
         this.statusCode = props.statusCode;
         this.name = 'ApiError';
+        if (props.statusCode === 401 || props.statusCode === 403) {
+            this.allowRetry = false;
+        }
     }
 
     toString(): string {

@@ -5,7 +5,6 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-// removed
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";

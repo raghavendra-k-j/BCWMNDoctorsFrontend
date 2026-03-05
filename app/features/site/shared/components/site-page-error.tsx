@@ -64,7 +64,7 @@ function GenericErrorView({ appError, onRetry }: { appError: AppError; onRetry?:
                 {appError.description || t('error.description')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-                {onRetry && (
+                {onRetry && appError.allowRetry && (
                     <Button variant="outline" onClick={onRetry}>
                         <RefreshCw className="size-4 mr-2" />
                         {t('error.actions.retry')}

@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
@@ -109,7 +109,7 @@ export function PatientTableView() {
                 getError={() => store.patientListState.error as any}
                 getData={() => store.patientsList}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}

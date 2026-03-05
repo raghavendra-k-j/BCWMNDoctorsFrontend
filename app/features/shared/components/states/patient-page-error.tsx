@@ -32,10 +32,12 @@ export function PatientPageError({ appError, onRetry, className }: PatientPageEr
             </div>
 
             {/* Action */}
-            <Button onClick={onRetry} className="mt-1">
-                <RefreshCw className="size-4" />
-                {t("actions.retry")}
-            </Button>
+            {appError.allowRetry && (
+                <Button onClick={onRetry} className="mt-1">
+                    <RefreshCw className="size-4" />
+                    {t("actions.retry")}
+                </Button>
+            )}
         </div>
     );
 }
