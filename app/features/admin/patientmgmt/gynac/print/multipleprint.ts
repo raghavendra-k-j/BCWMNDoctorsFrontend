@@ -30,6 +30,34 @@ export function generateVisitPrintHTML(
         return formatTimeFromString(time);
     };
 
+    /**
+     * Build dosage and schedule HTML - only shows fields with values
+     * No labels or placeholders for missing fields
+     */
+    const buildDosageSchedule = (p: any): string => {
+        const fields: string[] = [];
+
+        if (p.dose) {
+            fields.push(`<div><span style="font-weight:600;">Dose:</span> ${p.dose}</div>`);
+        }
+
+        if (p.medIntakeTiming) {
+            fields.push(`<div><span style="font-weight:600;">Timing:</span> ${formatTiming(p.medIntakeTiming)}</div>`);
+        }
+
+        if (p.frequency) {
+            fields.push(`<div><span style="font-weight:600;">Frequency:</span> ${p.frequency}</div>`);
+        }
+
+        if (p.duration) {
+            fields.push(`<div><span style="font-weight:600;">Duration:</span> ${p.duration}</div>`);
+        }
+
+        return fields.length > 0
+            ? fields.join('')
+            : '<span style="color:#6b7280;font-style:italic;">-</span>';
+    };
+
     const visitsHTML = visits.map((visit, index) => {
         const seenBy = visit.docName || currentUserFullName || "-";
         const doctorSignatureUrl = serverFileUrlSafe(visit.docSignature);
@@ -188,37 +216,51 @@ export function generateVisitPrintHTML(
                     </div>
                 </div>
 
-                <!-- Prescriptions -->
+                <!-- Prescriptions - Print-Friendly 3-Column Layout -->
                 <div class="section mb-4">
                     <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
                         Prescriptions
                     </div>
+
                     <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
-                        <table style="width:100%;border-collapse:collapse;">
+                        <table class="prescription-table" style="width:100%;border-collapse:collapse;table-layout:fixed;">
                             <thead>
                                 <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:22%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Medicine Name</th>
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:10%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Dose</th>
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:12%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Timing</th>
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:13%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Frequency</th>
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:11%;border-right:1px solid #e5e7eb;white-space:nowrap;text-align:left;vertical-align:middle;">Duration</th>
-                                    <th style="padding:8px 10px;font-size:9px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:32%;white-space:normal;text-align:left;vertical-align:middle;">Instructions</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:20%;border-right:1px solid #e5e7eb;text-align:left;vertical-align:middle;">
+                                        Medicine
+                                    </th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:30%;border-right:1px solid #e5e7eb;text-align:left;vertical-align:middle;">
+                                        Dosage & Schedule
+                                    </th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:50%;text-align:left;vertical-align:middle;">
+                                        Instructions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody style="border-spacing:0;">
                                 ${visit.prescriptionDetailsEntityList && visit.prescriptionDetailsEntityList.length > 0 ?
-                visit.prescriptionDetailsEntityList.map(p => `
-                                        <tr style="border-bottom:1px solid #e5e7eb;">
-                                            <td style="padding:6px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;">${p.medName || '-'}</td>
-                                            <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${p.dose || '-'}</td>
-                                            <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${formatTiming(p.medIntakeTiming)}</td>
-                                            <td style="padding:6px 12px;font-size:12px;color:#111827;font-family:monospace;border-right:1px solid #e5e7eb;">${p.frequency || '-'}</td>
-                                            <td style="padding:6px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;">${p.duration || '-'}</td>
-                                            <td style="padding:6px 12px;font-size:12px;color:#111827;">${p.instructions || '-'}</td>
+                visit.prescriptionDetailsEntityList.map((p, idx) => `
+                                        <tr style="border-bottom:1px solid #e5e7eb;page-break-inside:avoid;">
+                                            <!-- Medicine Column -->
+                                            <td style="padding:8px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;background-color:#f9fafb;text-transform:uppercase;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">
+                                                ${p.medName || '-'}
+                                            </td>
+
+                                            <!-- Dosage & Schedule Column -->
+                                            <td style="padding:8px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;vertical-align:top;line-height:1.6;">
+                                                ${buildDosageSchedule(p)}
+                                            </td>
+
+                                            <!-- Instructions Column -->
+                                            <td style="padding:8px 12px;font-size:12px;color:#111827;vertical-align:top;line-height:1.5;word-wrap:break-word;overflow-wrap:anywhere;word-break:break-word;white-space:normal;">
+                                                ${p.instructions || '-'}
+                                            </td>
                                         </tr>
                                     `).join('') : `
                                         <tr>
-                                            <td colspan="6" style="padding:16px;text-align:center;font-size:12px;color:#6b7280;">No prescriptions recorded for this visit.</td>
+                                            <td colspan="3" style="padding:16px;text-align:center;font-size:12px;color:#6b7280;font-style:italic;">
+                                                No prescriptions recorded for this visit.
+                                            </td>
                                         </tr>
                                     `}
                             </tbody>
@@ -360,6 +402,33 @@ export function generateVisitPrintHTML(
                     .mb-4 { margin-bottom: 16px; }
                     .mb-6 { margin-bottom: 24px; }
                     
+                    /* Prescription Table - Print Optimization */
+                    .prescription-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        table-layout: fixed;
+                    }
+
+                    .prescription-table thead {
+                        display: table-header-group;
+                    }
+
+                    .prescription-table tbody {
+                        display: table-row-group;
+                    }
+
+                    .prescription-table tr {
+                        page-break-inside: avoid;
+                    }
+
+                    .prescription-table th,
+                    .prescription-table td {
+                        word-break: break-word;
+                        overflow-wrap: anywhere;
+                        word-wrap: break-word;
+                        hyphens: auto;
+                    }
+                    
                     table { width: 100%; border-collapse: collapse; }
                     th, td { text-align: left; vertical-align: top; }
                     
@@ -386,8 +455,42 @@ export function generateVisitPrintHTML(
                         
                         tr { page-break-inside: avoid; }
                         table { table-layout: fixed; }
-                        th, td { word-break: break-word; overflow-wrap: anywhere; }
+                        th, td { 
+                            word-break: break-word; 
+                            overflow-wrap: anywhere;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                            hyphens: auto;
+                        }
                         div[style*="overflow:hidden"] { overflow: visible !important; }
+                        
+                        .prescription-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            table-layout: fixed;
+                        }
+
+                        .prescription-table thead {
+                            display: table-header-group;
+                        }
+
+                        .prescription-table tbody {
+                            display: table-row-group;
+                        }
+
+                        .prescription-table tr {
+                            page-break-inside: avoid;
+                        }
+
+                        .prescription-table th,
+                        .prescription-table td {
+                            word-break: break-word;
+                            overflow-wrap: anywhere;
+                            word-wrap: break-word;
+                            hyphens: auto;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                        }
                         
                         .footer-section > div:nth-of-type(2) > div:nth-child(1),
                         .footer-section > div:nth-of-type(2) > div:nth-child(2) {
@@ -434,3 +537,5 @@ export function generateVisitPrintHTML(
         </html>
     `;
 }
+
+export default generateVisitPrintHTML;

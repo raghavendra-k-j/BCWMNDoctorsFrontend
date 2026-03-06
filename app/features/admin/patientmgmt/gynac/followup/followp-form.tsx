@@ -71,6 +71,7 @@ export function FollowUpView() {
                                                 type="number"
                                                 field={store.followUpValue}
                                                 placeholder={`Enter ${store.followUpUnit.value === "days" ? "days" : "weeks"}`}
+                                                required
                                             />
                                             <Field className="col-span-12 md:col-span-6 gap-1">
                                                 <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>
