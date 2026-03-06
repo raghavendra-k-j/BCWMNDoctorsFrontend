@@ -82,6 +82,7 @@ function FollowUpSectionContent() {
                                             type="number"
                                             field={store.nextAppointment.followUpValue}
                                             placeholder={`Enter ${store.nextAppointment.followUpType.value === "days" ? "days" : "weeks"}`}
+                                            required
                                         />
                                         <Field className="col-span-12 md:col-span-6 gap-1">
                                             <FieldLabel htmlFor="follow-up-date-display">Follow-up Date</FieldLabel>
