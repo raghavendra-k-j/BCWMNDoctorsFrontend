@@ -62,9 +62,9 @@ export default function DoctorAvailabilityPage() {
                         onOpenChange={(open) => {
                             if (!open) store.closeDeleteConfirmation();
                         }}
-                        // title="Confirm Deletion"
-                        // description="Are you sure you want to delete this availability entry? This action cannot be undone."
-                        // onConfirm={() => store.deleteAvailability(deleteId)}
+                    // title="Confirm Deletion"
+                    // description="Are you sure you want to delete this availability entry? This action cannot be undone."
+                    // onConfirm={() => store.deleteAvailability(deleteId)}
                     />);
                 }}
             </Observer>
@@ -177,7 +177,7 @@ function DoctorAvailabilityTable() {
             },
             width: { kind: "fixed", value: 120, min: 100 },
         },
-        
+
         // {
         //     id: "recurring",
         //     headerRenderFn: () => "Recurring",
@@ -251,7 +251,7 @@ function UpsertModal() {
                             }
                         }}
                     >
-                        <DrawerContent className="max-w-lg">
+                        <DrawerContent className="max-w-lg!">
                             <UpsertDoctorAvailabilityView
                                 staffId={store.staffId}
                                 id={store.upsertAvailabilityId}
