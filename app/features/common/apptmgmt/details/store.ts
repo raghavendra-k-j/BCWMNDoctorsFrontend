@@ -12,6 +12,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
+import { logger } from "@sentry/react";
 
 //#region Constants
 /** Polling interval for refreshing appointment details (in milliseconds) */
@@ -112,6 +113,7 @@ export class ApptDetailsStore {
     }
 
     onAppointmentRescheduled() {
+        logger.debug("onAppointmentRescheduled called");
         this.setRescheduleDialogOpen(false);
         this.loadAppointmentDetails();
     }

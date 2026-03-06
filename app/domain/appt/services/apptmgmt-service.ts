@@ -208,7 +208,7 @@ export async function captureApptPayment(apptId: string, payload: CaptureApptPay
 export async function getOngoingAppointment(): Promise<ResEither<AppError, ApptDetails | null>> {
     try {
         const response = await api.client.get(getOngoingAppointmentEndpoint());
-        if (response.data === null) {
+        if (response.status === 204 || response.data === null) {
             return ResEither.data(null);
         }
         const details = ApptDetailsSchema.parse(response.data);
