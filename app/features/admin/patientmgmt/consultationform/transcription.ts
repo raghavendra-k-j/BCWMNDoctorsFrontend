@@ -49,7 +49,7 @@ Available form fields and their valid values:
 - followUpInstructions: string
 
 Example response:
-{"PresentingComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}]}
+{"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}], "followUpValue": "5", "followUpType": "days"}
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }
@@ -136,7 +136,15 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
         });
     }
 
-    if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
+    if (data.followUpType) {
+        let type = data.followUpType.toLowerCase();
+        if (type === "specificdate") type = "specificDate";
+        store.nextAppointment.followUpType.set(type);
+    }
+    if (data.followUpValue) {
+        const val = String(data.followUpValue).match(/\d+/)?.[0] || "";
+        store.nextAppointment.followUpValue.set(val);
+    }
     if (data.followUpMode) {
         let mode = data.followUpMode;
         if (mode.toLowerCase().includes("in-person") || mode.toLowerCase().includes("in person")) {
@@ -188,7 +196,7 @@ Return ONLY a valid JSON object with an array of prescriptions.
 Available fields for each prescription:
 - medicineName: string
 - dose: string (e.g. "500mg", "1 tab")
-- medIntakeTiming: one of ["before_meal", "after_meal", "with_meal", "empty_stomach", "anytime"]
+- medIntakeTiming: one of ["Before Meal", "After Meal", "With Meal", "Empty Stomach", "Anytime"]
 - frequency: string (e.g. "1-0-1", "OD", "BD")
 - duration: string (e.g. "5 days", "1 week")
 - instructions: string (special instructions)
