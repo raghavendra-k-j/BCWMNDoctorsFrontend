@@ -12,7 +12,7 @@ import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
-import { logger } from "@sentry/react";
+import { logger } from "@/core/utils/logger";
 
 //#region Constants
 /** Polling interval for refreshing appointment details (in milliseconds) */
@@ -182,9 +182,26 @@ export class ApptDetailsStore {
         }
     }
 
+    /** Recursively sorts object keys for consistent JSON serialization */
+    private sortObjectKeys(obj: unknown): unknown {
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+        if (Array.isArray(obj)) {
+            return obj.map(item => this.sortObjectKeys(item));
+        }
+        const sortedObj: Record<string, unknown> = {};
+        const sortedKeys = Object.keys(obj).sort();
+        for (const key of sortedKeys) {
+            sortedObj[key] = this.sortObjectKeys((obj as Record<string, unknown>)[key]);
+        }
+        return sortedObj;
+    }
+
     /** Generates a SHA-256 hash from an object using Web Crypto API */
     private async generateObjectHash(obj: unknown): Promise<string> {
-        const jsonString = JSON.stringify(obj, Object.keys(obj as Record<string, unknown>).sort());
+        const sortedObj = this.sortObjectKeys(obj);
+        const jsonString = JSON.stringify(sortedObj);
         const encoder = new TextEncoder();
         const data = encoder.encode(jsonString);
         const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -193,6 +210,11 @@ export class ApptDetailsStore {
     }
 
     private async fetchAndUpdateAppointmentDetails(shouldUpdateDataState: boolean) {
+        logger.debug({
+            "STATE_WHEN": "BEFORE FETCHING FROM SERVER",
+            "Current Appoinment Details": JSON.stringify(this._apptDetails),
+            "Old Hash": this._lastDataHash,
+        });
         const details = (await getApptDetails(this.apptId)).getOrThrow();
         const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true, details.isExpired);
         let computedApptPaymentStatus: ApptComputedPaymentStatus;
@@ -219,6 +241,11 @@ export class ApptDetailsStore {
             computedApptPaymentStatus,
             computedApptPaymentStatusCategory
         });
+        logger.debug({
+            "STATE_WHEN": "NEW DATA FETCHED FROM SERVER",
+            "newHash": newDataHash,
+            "Reschedule Appoinment Details": JSON.stringify(details),
+        })
 
         if (this._lastDataHash !== newDataHash) {
             this._lastDataHash = newDataHash;

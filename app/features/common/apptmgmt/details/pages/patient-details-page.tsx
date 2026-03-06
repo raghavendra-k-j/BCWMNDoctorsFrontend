@@ -1,5 +1,11 @@
+import { logger } from "@/core/utils/logger";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
+import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
+import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
+import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
 import {
@@ -14,17 +20,12 @@ import { PatientPageLoader } from "@/features/shared/components/states/patient-p
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
+import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { DataStatus } from "@/ui/utils/data-state";
-import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
-import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
-import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
-import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
-import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { ApptOverviewCard } from "../components/appt-overview-card";
 import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "../store";
 
@@ -104,7 +105,11 @@ function MainContentBody() {
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
                         apptId={apptDetails.apptId}
-                        onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        onApptRescheduled={() => {
+                            debugger;
+                            logger.debug("onAppointmentRescheduled called");
+                            store.onAppointmentRescheduled();
+                        }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
                     />
                 ) : null}
