@@ -1,34 +1,36 @@
-import { useSessionStore } from "@/features/session/context";
-import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
-import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
-import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
-import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { DataTableFooter, DateRangeSortValue } from "@/features/shared/components/datatable";
-import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
-import { PatientPageAppBar, PatientAppBarLeading, PatientAppBarTitle } from "@/features/shared/components/patient-containers/page-appbar";
-import { ApptDerivedStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
-import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
+import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
+import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
+import { isReportsAccessibleInThisState, isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { useSessionStore } from "@/features/session/context";
+import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from "@/features/shared/components/badges/appt-status-badge";
+import { ReportsStatusBadge } from "@/features/shared/components/badges/reports-status-badge";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTableFooter } from "@/features/shared/components/datatable";
+import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
+import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
+import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
-import { Calendar, SlidersHorizontal, ChevronRight } from "lucide-react";
+import { Calendar, ChevronRight, FileText, SlidersHorizontal, UploadCloud } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
-import { ApptListContext, ApptListStore, useApptListStore } from "./store";
-import { Button } from "@/ui/components/button";
-import { Badge } from "@/ui/components/badge";
-import { ApptAdvancedFilterDrawer } from "./filters";
-import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors } from "@/features/common/appointment-filter/store";
-import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { Badge } from "@/ui/components/badge";
+import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input/search-input";
-import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
+import { ApptAdvancedFilterDrawer } from "./filters";
+import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 
 export default function PatientApptListPage() {
     const navigate = useNavigate();
@@ -394,6 +396,7 @@ function MobileApptList({
                                     key={appt.apptId}
                                     appt={appt}
                                     onViewAppt={onViewAppt}
+                                    onUploadReports={(id) => store.navigateToUploadReport(id)}
                                 />
                             ))}
                             <DataTableFooter
@@ -416,9 +419,11 @@ function MobileApptList({
 function ApptMobileCard({
     appt,
     onViewAppt,
+    onUploadReports,
 }: {
     appt: ApptListItem;
     onViewAppt: (id: string) => void;
+    onUploadReports: (id: string) => void;
 }) {
     const doctorFullName = formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation);
 
@@ -454,7 +459,35 @@ function ApptMobileCard({
                             {formatTime(appt.slotStartsAt)} – {formatTime(appt.slotEndsAt)}
                         </p>
                     </div>
-                    <ApptDerivedStatusBadge status={appt.derivedStatus} />
+                    <div className="flex flex-col items-end gap-1">
+                        <ApptDerivedStatusBadge status={appt.derivedStatus} />
+                        <ApptPaymentDerivedStatusBadge status={appt.derivedPaymentStatus} />
+                    </div>
+                </div>
+
+                {/* Report status + Upload action row */}
+                <div className="border-t border-gray-100 my-3" />
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        <FileText className="size-3.5 text-secondary" />
+                        <span className="text-xs text-secondary">Reports:</span>
+                        <ReportsStatusBadge
+                            medicalRecordsStatus={appt.medicalRecordsStatus}
+                            className="text-xs py-0 h-5"
+                        />
+                    </div>
+                    {isReportsAccessibleInThisState(appt.status) && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onUploadReports(appt.apptId);
+                            }}
+                            className="flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 px-2.5 py-1.5 rounded-lg transition-colors"
+                        >
+                            <UploadCloud className="size-3.5" />
+                            {isReportsUploadableInThisState(appt.status) ? "Upload" : "View"}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
