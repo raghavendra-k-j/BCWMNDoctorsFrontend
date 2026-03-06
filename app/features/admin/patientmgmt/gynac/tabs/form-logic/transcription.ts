@@ -41,7 +41,7 @@ Available form fields and their valid values:
 **Visit Details:**
 - visitNumber: string (e.g., "1", "2")
 - visitTime: string in HH:MM format
-- consultationMode: one of ["In-person", "Online"]
+- consultationMode: one of ["In-Person", "Online"]
 - seenBy: string (doctor's name)
 - visitCategory: one of [${VisitCategory.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - branch: ${branchContext}
