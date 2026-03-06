@@ -264,6 +264,28 @@ export class PrescriptionStore {
         }
     }
 
+    createPrescriptionRow(data: Partial<PrescriptionData>, index: number = 0): PrescriptionRow {
+        const durationStr = data.duration || "";
+        const match = durationStr.match(/^(\d+)\s*(.*)$/);
+        const durationValue = match ? match[1] : "";
+        const durationUnit = this.normalizeDurationUnit(match ? match[2] : "days");
+        const timestamp = Date.now();
+
+        return {
+            id: data.presscriptionId ?? data.id ?? null,
+            medicineName: this.prescriptionForm.field<string>("medicineName_" + index + "_" + timestamp, data.medName || (data as any).medicineName || ""),
+            dose: this.prescriptionForm.field<string>("dose_" + index + "_" + timestamp, data.dose || ""),
+            medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_" + index + "_" + timestamp, data.medIntakeTiming || ""),
+            frequency: this.prescriptionForm.field<string>("frequency_" + index + "_" + timestamp, data.frequency || ""),
+            duration: this.prescriptionForm.field<string>("duration_" + index + "_" + timestamp, durationStr),
+            durationValue: this.prescriptionForm.field<string>("durationValue_" + index + "_" + timestamp, durationValue),
+            durationUnit: this.prescriptionForm.field<string>("durationUnit_saved_" + index + "_" + timestamp, durationUnit),
+            route: this.prescriptionForm.field<string>("route_" + index + "_" + timestamp, (data as any).route || ""),
+            instructions: this.prescriptionForm.field<string>("instructions_" + index + "_" + timestamp, data.instructions || ""),
+            isCurrentMedication: data.isCurrentMedication
+        };
+    }
+
     removePrescription(index: number) {
         if (index >= 0 && index < this.prescriptionsList.length) {
             this.prescriptionsList.splice(index, 1);
@@ -292,26 +314,7 @@ export class PrescriptionStore {
         this.prescriptionsList = [];
         if (prescriptions && Array.isArray(prescriptions) && prescriptions.length > 0) {
             prescriptions.forEach((prescription, index) => {
-                const durationStr = prescription.duration || "";
-                const match = durationStr.match(/^(\d+)\s*(.*)$/);
-                const durationValue = match ? match[1] : "";
-                const durationUnit = this.normalizeDurationUnit(match ? match[2] : "days");
-                const timestamp = Date.now();
-
-                const prescriptionRow: PrescriptionRow = {
-                    id: prescription.presscriptionId ?? prescription.id ?? null,
-                    medicineName: this.prescriptionForm.field<string>("medicineName_loaded_" + index + "_" + timestamp, prescription.medName || ""),
-                    dose: this.prescriptionForm.field<string>("dose_loaded_" + index + "_" + timestamp, prescription.dose || ""),
-                    medIntakeTiming: this.prescriptionForm.field<string>("medIntakeTiming_loaded_" + index + "_" + timestamp, prescription.medIntakeTiming || ""),
-                    frequency: this.prescriptionForm.field<string>("frequency_loaded_" + index + "_" + timestamp, prescription.frequency || ""),
-                    duration: this.prescriptionForm.field<string>("duration_loaded_" + index + "_" + timestamp, durationStr),
-                    durationValue: this.prescriptionForm.field<string>("durationValue_loaded_" + index + "_" + timestamp, durationValue),
-                    durationUnit: this.prescriptionForm.field<string>("durationUnit_loaded_" + index + "_" + timestamp, durationUnit),
-                    route: this.prescriptionForm.field<string>("route_loaded_" + index + "_" + timestamp, ""),
-                    instructions: this.prescriptionForm.field<string>("instructions_loaded_" + index + "_" + timestamp, prescription.instructions || ""),
-                    isCurrentMedication: prescription.isCurrentMedication
-                };
-                this.prescriptionsList.push(prescriptionRow);
+                this.prescriptionsList.push(this.createPrescriptionRow(prescription, index));
             });
         }
     }

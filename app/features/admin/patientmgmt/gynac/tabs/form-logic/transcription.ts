@@ -10,7 +10,11 @@ import {
   MicturitionStatus,
   BowelsStatus,
   RecentWeightChange,
-  FollowUpOption
+  FollowUpOption,
+  VisitCategory,
+  CervicalScreeningType,
+  CervicalScreeningResult,
+  PainDuration
 } from "@/domain/common/models/gyanerecord";
 import { type MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 
@@ -39,7 +43,7 @@ Available form fields and their valid values:
 - visitTime: string in HH:MM format
 - consultationMode: one of ["In-person", "Online"]
 - seenBy: string (doctor's name)
-- visitCategory: one of ["Normal", "Emergency", "Follow-up"]
+- visitCategory: one of [${VisitCategory.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - branch: ${branchContext}
 **Present Complaint:**
 - complaints: string (free text description)
@@ -73,19 +77,19 @@ Available form fields and their valid values:
 - contraception: one of [${Contraception.values.map(o => `"${o.value}"`).join(', ')}]
 
 **Cervical Screening:**
-- cervicalScreeningDone: one of ["yes", "no"]
-- cervicalScreeningType: one of ["Pap smear", "HPV"]
+- cervicalScreeningDone: one of ["Yes", "No"]
+- cervicalScreeningType: one of [${CervicalScreeningType.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - cervicalScreeningLastDate: date string in YYYY-MM-DD format
-- cervicalScreeningResult: one of ["Normal", "Abnormal"]
+- cervicalScreeningResult: one of [${CervicalScreeningResult.getValues().map((v: string) => `"${v}"`).join(', ')}]
 
 **Menstrual Pattern:**
 - menstrualPattern: one of [${MenstrualPattern.values.map(o => `"${o.value}"`).join(', ')}]
 - menarcheAge: string (age number)
 - flow: one of [${MenstrualFlow.values.map(o => `"${o.value}"`).join(', ')}]
 - cycleLength: string (days number)
-- bleedingDuration: string (days number)
-- painWithPeriods: one of ["yes", "no"]
-- durationOfPain: array of strings from ["Before periods", "During periods", "After periods", "Throughout the cycle"]
+- bleedingAge: string (days number)
+- painWithPeriods: one of ["Yes", "No"]
+- durationOfPain: array of strings from [${PainDuration.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - interMenstrualBleeding: one of ["yes", "no"]
 - postCoitalBleeding: one of ["yes", "no"]
 
@@ -416,6 +420,17 @@ export function handleActiveDiagnosisReviewResult(result: any, store: any, rowId
 }
 
 /**
+ * Normalizes voice-to-form Yes/No values to match domain expectations (Uppercase)
+ */
+function normalizeYesNo(value?: string): string | null {
+  if (!value) return null;
+  const v = value.toLowerCase();
+  if (v === "yes" || v === "true") return "Yes";
+  if (v === "no" || v === "false") return "No";
+  return value;
+}
+
+/**
  * Applies structured transcription data to the Gynac store.
  */
 export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues) {
@@ -456,7 +471,7 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   }
   if (data.para) store.para.set(data.para);
   if (data.contraception) store.contraception.set(data.contraception);
-  if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(data.cervicalScreeningDone);
+  if (data.cervicalScreeningDone) store.cervicalScreeningDone.set(normalizeYesNo(data.cervicalScreeningDone));
   if (data.cervicalScreeningType) store.cervicalScreeningType.set(data.cervicalScreeningType);
   if (data.cervicalScreeningLastDate) {
     const screeningDate = dayjs(data.cervicalScreeningLastDate);
@@ -471,11 +486,11 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.menarcheAge) store.menarcheAge.set(data.menarcheAge);
   if (data.flow) store.flow.set(data.flow);
   if (data.cycleLength) store.cycleLength.set(data.cycleLength);
-  if (data.bleedingDuration) store.bleedingDuration.set(data.bleedingDuration);
-  if (data.painWithPeriods) store.painWithPeriods.set(data.painWithPeriods);
+  if (data.bleedingDuration || (data as any).bleedingAge) store.bleedingDuration.set(data.bleedingDuration || (data as any).bleedingAge);
+  if (data.painWithPeriods) store.painWithPeriods.set(normalizeYesNo(data.painWithPeriods));
   if (data.durationOfPain) store.durationOfPain.set(data.durationOfPain);
-  if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding);
-  if (data.postCoitalBleeding) store.postCoitalBleeding.set(data.postCoitalBleeding);
+  if (data.interMenstrualBleeding) store.interMenstrualBleeding.set(data.interMenstrualBleeding.toLowerCase());
+  if (data.postCoitalBleeding) store.postCoitalBleeding.set(data.postCoitalBleeding.toLowerCase());
   if (data.micturition) store.micturition.set(data.micturition);
   if (data.micturitionComments) store.micturitionComments.set(data.micturitionComments);
   if (data.bowels) store.bowels.set(data.bowels);

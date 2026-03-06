@@ -124,18 +124,17 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
     if (data.labTests) store.labsScans.labTests.set(data.labTests);
     if (data.scansImaging) store.labsScans.scansImaging.set(data.scansImaging);
 
-
-    // Follow-up Details
-    if (data.followUpType) {
-        let type = data.followUpType;
-        if (type === "date") type = "specificDate";
-        if (type === "no_followup") type = "none";
-        store.nextAppointment.followUpType.set(type);
+    // Prescriptions
+    if (data.prescriptions && Array.isArray(data.prescriptions)) {
+        data.prescriptions.forEach((p, index) => {
+            const newRow = store.prescriptionStore.createPrescriptionRow(p as any, index);
+            store.prescriptionStore.prescriptionsList.push(newRow);
+        });
     }
+
     if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
     if (data.followUpMode) {
         let mode = data.followUpMode;
-        // Map prompt values/variations to exact UI values "In-Person"/"Online"
         if (mode.toLowerCase().includes("in-person") || mode.toLowerCase().includes("in person")) {
             mode = "In-Person";
         } else if (mode.toLowerCase().includes("online")) {
@@ -161,7 +160,6 @@ export function handleConsultationTranscriptionResult(result: TranscribeResult, 
 
     try {
         let jsonStr = text;
-        // Attempt to extract JSON if wrapped in markdown
         const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
         if (jsonMatch) {
             jsonStr = jsonMatch[1].trim();
@@ -172,12 +170,67 @@ export function handleConsultationTranscriptionResult(result: TranscribeResult, 
         console.log("Consultation form filled from voice:", data);
     } catch (e) {
         console.warn("Could not parse as JSON, adding as notes:", e);
-        // If parsing fails, append text to doctor notes as fallback
         const current = store.visitForm.doctorNotes.value || "";
         store.visitForm.doctorNotes.set(current + (current ? "\n\n" : "") + text);
     }
 }
 
+// Voice-to-Form: Generate prompt for bulk prescription entry in Prescription Tab
+export function generatePrescriptionTabPrompt(): string {
+    return `You are a medical assistant. Listen to the doctor dictate one or more prescriptions and extract the details.
+
+Return ONLY a valid JSON object with an array of prescriptions.
+
+Available fields for each prescription:
+- medicineName: string
+- dose: string (e.g. "500mg", "1 tab")
+- medIntakeTiming: one of ["before_meal", "after_meal", "with_meal", "empty_stomach", "anytime"]
+- frequency: string (e.g. "1-0-1", "OD", "BD")
+- duration: string (e.g. "5 days", "1 week")
+- instructions: string (special instructions)
+
+Example:
+{"prescriptions": [{"medicineName": "Paracetamol", "dose": "650mg", "frequency": "SOS", "duration": "3 days", "medIntakeTiming": "after_meal"}]}
+
+IMPORTANT: Return ONLY the JSON object.`;
+}
+
+export interface PrescriptionTabValues {
+    prescriptions?: {
+        medicineName?: string;
+        dose?: string;
+        medIntakeTiming?: string;
+        frequency?: string;
+        duration?: string;
+        instructions?: string;
+    }[];
+}
+
+export function applyPrescriptionTabTranscribedData(store: ConsultationFormStore, data: PrescriptionTabValues) {
+    if (data.prescriptions && Array.isArray(data.prescriptions)) {
+        data.prescriptions.forEach((p, index) => {
+            const newRow = store.prescriptionStore.createPrescriptionRow(p as any, index);
+            store.prescriptionStore.prescriptionsList.push(newRow);
+        });
+    }
+}
+
+export function handlePrescriptionTabTranscriptionResult(result: TranscribeResult, store: ConsultationFormStore) {
+    const text = result.data._text?.trim();
+    if (!text) return;
+
+    try {
+        let jsonStr = text;
+        const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+        if (jsonMatch) {
+            jsonStr = jsonMatch[1].trim();
+        }
+        const data: PrescriptionTabValues = JSON.parse(jsonStr);
+        applyPrescriptionTabTranscribedData(store, data);
+    } catch (e) {
+        console.warn("Could not parse prescription JSON:", e);
+    }
+}
 
 // Custom hook to handle voice transcription registration
 export function useConsultationTranscription(store: ConsultationFormStore) {
