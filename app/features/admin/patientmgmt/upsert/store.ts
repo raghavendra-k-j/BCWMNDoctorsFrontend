@@ -463,6 +463,7 @@ export class PatientUpsertStore {
             bloodTypeOptions: BloodType.values.map(bt => bt.label),
             menstrualCycleOptions: MenstrualCycle.values.map(mc => mc.label),
             emergencyContactRelationships: this.emergencyContactRelationships,
+            registrationModeOptions: this.registrationModeOptions,
             branchOptions: this.branchOptions.map(b => ({ name: b.name, branchId: b.branchId })),
             isSelfRegistration: this.isSelfRegistration,
             isUpdate: this.isUpdate,
