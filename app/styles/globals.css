@@ -207,3 +207,12 @@ body {
 .scrollbar::-webkit-scrollbar-thumb:hover {
 	background-color: var(--scrollbar-thumb-hover-color);
 }
+
+/* Hide scrollbar but keep scroll functionality */
+.scrollbar-hide {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+	display: none;
+}
