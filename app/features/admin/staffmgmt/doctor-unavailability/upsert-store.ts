@@ -124,6 +124,7 @@ export class UpsertDoctorUnavailabilityStore {
             () => {
                 if (this.endDate.error) this.endDate.validate();
                 if (this.startTime.error || this.startDate.value) this.startTime.validate();
+                if (this.endTime.error) this.endTime.validate();
             }
         );
 
@@ -141,6 +142,8 @@ export class UpsertDoctorUnavailabilityStore {
                     }
                 }
                 if (this.startDate.error) this.startDate.validate();
+                if (this.startTime.error || this.endDate.value) this.startTime.validate();
+                if (this.endTime.error) this.endTime.validate();
             }
         );
 
