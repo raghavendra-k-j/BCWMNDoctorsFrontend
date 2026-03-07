@@ -15,6 +15,7 @@ import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import { DiagnosisService } from "../../../api/services/diagnosis-service";
 import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 
 
 export function CurrentDiagnosis() {
@@ -243,11 +244,13 @@ export function CurrentDiagnosis() {
                         </div>
 
                         <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden overflow-y-auto max-h-[250px]">
+
                             <TableWithForm
                                 columns={columns}
                                 data={store.diagnosisRows}
                                 compact
                             />
+
                         </div>
                     </>
                 );

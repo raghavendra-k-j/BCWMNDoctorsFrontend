@@ -1,0 +1,388 @@
+/* Diagnosis History Table Styles */
+
+/* Base table styling */
+.diagnosis-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.diagnosis-table thead {
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.diagnosis-table th {
+    padding: 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #1e293b;
+}
+
+.diagnosis-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Row hover effect */
+.diagnosis-table tbody tr:hover {
+    background-color: #f1f5f9;
+    transition: background-color 0.2s ease;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .diagnosis-table th,
+    .diagnosis-table td {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .diagnosis-table-hide-mobile {
+        display: none;
+    }
+}
+
+@media (max-width: 1024px) {
+    .diagnosis-table-hide-tablet {
+        display: none;
+    }
+}
+
+/* Status badge animations */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.status-badge.active {
+    color: #059669;
+}
+
+.status-badge.resolved {
+    color: #475569;
+}
+
+.status-badge.ruled-out {
+    color: #475569;
+}
+
+/* Loading skeleton */
+.skeleton-loader {
+    background: linear-gradient(
+        90deg,
+        #e2e8f0 25%,
+        #f1f5f9 50%,
+        #e2e8f0 75%
+    );
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Filter card styling */
+.filter-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-card:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+}
+
+.filter-card.active {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+}
+
+/* Search input styling */
+.search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Expandable row animation */
+.row-expand {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 500px;
+    }
+}
+
+/* Chevron rotation animation */
+.chevron-icon {
+    transition: transform 0.3s ease;
+}
+
+.chevron-icon.expanded {
+    transform: rotate(180deg);
+}
+
+/* Truncated cell styling */
+.truncated-cell {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.truncated-cell:hover {
+    cursor: help;
+}
+
+/* Error state styling */
+.error-alert {
+    padding: 16px;
+    margin: 16px 0;
+    background-color: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #991b1b;
+    font-size: 14px;
+}
+
+.error-alert strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+/* Empty state styling */
+.empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.empty-state-icon {
+    margin-bottom: 12px;
+    font-size: 32px;
+    opacity: 0.5;
+}
+
+/* Nested table styling */
+.nested-table {
+    margin-top: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background-color: #ffffff;
+}
+
+.nested-table thead {
+    background-color: #f8fafc;
+}
+
+.nested-table th {
+    padding: 8px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.nested-table td {
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+/* Badge styling */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-active {
+    color: #059669;
+}
+
+.badge-resolved {
+    color: #475569;
+}
+
+.badge-ruled-out {
+    color: #475569;
+}
+
+.badge-clinical {
+    color: #2563eb;
+}
+
+.badge-confirmed {
+    color: #059669;
+}
+
+/* Icon styling */
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+}
+
+.icon-check {
+    color: #059669;
+}
+
+.icon-x {
+    color: #dc2626;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .diagnosis-table {
+        font-size: 12px;
+    }
+
+    .diagnosis-table th,
+    .diagnosis-table td {
+        padding: 8px 6px;
+    }
+
+    .filter-card {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .search-input {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .nested-table th,
+    .nested-table td {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+
+/* Accessibility improvements */
+.diagnosis-table tbody tr:focus-within {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+}
+
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background-color: #000;
+    color: #fff;
+    padding: 8px;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* Print styles */
+@media print {
+    .filter-section,
+    .search-input,
+    .filter-card {
+        display: none;
+    }
+
+    .diagnosis-table {
+        page-break-inside: avoid;
+    }
+
+    .diagnosis-table tbody tr {
+        page-break-inside: avoid;
+    }
+
+    .nested-table {
+        page-break-inside: avoid;
+    }
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+    .diagnosis-table thead {
+        background-color: #1e293b;
+    }
+
+    .diagnosis-table th {
+        color: #e2e8f0;
+    }
+
+    .diagnosis-table td {
+        border-bottom-color: #334155;
+        color: #cbd5e1;
+    }
+
+    .diagnosis-table tbody tr:hover {
+        background-color: #0f172a;
+    }
+
+    .filter-card {
+        background-color: #1e293b;
+        border-color: #334155;
+    }
+
+    .search-input {
+        background-color: #1e293b;
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+
+    .nested-table {
+        background-color: #1e293b;
+        border-color: #334155;
+    }
+
+    .nested-table thead {
+        background-color: #0f172a;
+    }
+}

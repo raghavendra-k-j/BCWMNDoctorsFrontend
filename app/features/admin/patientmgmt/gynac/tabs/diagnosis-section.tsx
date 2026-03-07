@@ -19,6 +19,7 @@ import type { DiagnosisFlowItem } from "../api/model-schema";
 import { ReviewActiveDiagnosis } from "./diagnosis/components/active-diagnosis-review";
 import { CurrentDiagnosis } from "./diagnosis/components/current-diagnosis";
 import DiagnosisHistoryTable from "./diagnosis/components/table-view-history";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 
 export function DiagnosisView() {
     const store = usegyaneStore();
@@ -83,10 +84,12 @@ export function DiagnosisView() {
 
                         {previousDiagnosisData.length > 0 && (
                             <SquareTabContent value="history" className="p-0">
-                                <DiagnosisHistoryTable
-                                    data={previousDiagnosisData}
-                                    isLoading={isLoadingPreviousDiagnosis}
-                                />
+                                <TableModalProvider>
+                                    <DiagnosisHistoryTable
+                                        data={previousDiagnosisData}
+                                        isLoading={isLoadingPreviousDiagnosis}
+                                    />
+                                </TableModalProvider>
                             </SquareTabContent>
                         )}
                     </SquareTab>

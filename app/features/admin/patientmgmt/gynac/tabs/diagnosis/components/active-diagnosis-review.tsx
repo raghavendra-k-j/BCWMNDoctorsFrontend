@@ -9,6 +9,7 @@ import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import { GynacService } from "../../../api/services/services";
 import { getActionColumns } from "./review-active-diagnosis-actions";
 import { getReadOnlyColumns } from "./read-only-review-active";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();
@@ -146,17 +147,19 @@ export function ReviewActiveDiagnosis() {
                             </Button>
                         </div>
                         {isActiveDiagnosesExpanded && (
-                            <TableWithForm
-                                columns={activeColumns}
-                                topHeaderGroups={[
-                                    { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
-                                    { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
-                                ]}
-                                data={allDiagnosesForReview}
-                                compact
-                                maxHeight="250px"
-                                className="border border-gray-300 rounded-lg bg-white shadow-sm"
-                            />
+                            <TableModalProvider>
+                                <TableWithForm
+                                    columns={activeColumns}
+                                    topHeaderGroups={[
+                                        { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
+                                        { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
+                                    ]}
+                                    data={allDiagnosesForReview}
+                                    compact
+                                    maxHeight="250px"
+                                    className="border border-gray-300 rounded-lg bg-white shadow-sm"
+                                />
+                            </TableModalProvider>
                         )}
                     </>
                 );
