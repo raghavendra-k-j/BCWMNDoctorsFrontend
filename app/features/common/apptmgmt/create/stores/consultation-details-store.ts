@@ -3,19 +3,21 @@ import { logger } from "@/core/utils/logger";
 import { CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH } from "@/domain/common/const/consulation-const";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
 import { getDoctorFeeByApptType } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
 import { buildFeeAmountValidator } from "@/domain/validation/appointment-validations";
 import { buildNotNullValidator, buildStringValidatorFn } from "@/domain/validation/common-validations";
+import type { TranscribeResult } from "@/features/transcribe";
 import { ApiError } from "@/infra/api/api-error";
 import { errorToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import type { ConsultationDetailsTranscription } from "../transcription-util";
+import { applyConsultationDetailsTranscription } from "../transcription-util";
 
 //region Context and Hooks
 export const ConsulationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
@@ -227,6 +229,64 @@ export class ConsultationDetailsStore {
         if (apptType) {
             this.loadFeeInfo();
         }
+    }
+    //#endregion
+
+    //#region Transcription
+    /**
+     * Clears all form fields.
+     */
+    clearForm(): void {
+        runInAction(() => {
+            this.consultationMode.set(this.showConsultationModeField ? null : ConsultationMode.ONLINE);
+            this.clinicalCategory.set(null);
+            this.apptType.set(null);
+            this.reason.set('');
+            this.symptoms.set('');
+            this.fee.set('');
+            this.hasMedicalReports.set(null);
+            this.resetFeeState();
+        });
+    }
+
+    /**
+     * Populates form from transcription data.
+     */
+    private populateFormFromTranscription(consultation: ConsultationDetailsTranscription): void {
+        runInAction(() => {
+            if (consultation.clinicalCategoryId) {
+                const category = this.clinicalCategories.find(c => c.clinicalCategoryId === consultation.clinicalCategoryId);
+                if (category) this.clinicalCategory.set(category);
+            }
+            if (consultation.apptTypeId) {
+                const type = this.apptTypes.find(t => t.apptTypeId === consultation.apptTypeId);
+                if (type) {
+                    this.apptType.set(type);
+                    this.loadFeeInfo();
+                }
+            }
+            if (consultation.consultationModeValue) {
+                const mode = this.consultationModes.find(m => m.value === consultation.consultationModeValue);
+                if (mode) this.consultationMode.set(mode);
+            }
+            if (consultation.reason) this.reason.set(consultation.reason);
+            if (consultation.symptoms) this.symptoms.set(consultation.symptoms);
+            if (consultation.fee) this.fee.set(consultation.fee);
+            if (consultation.hasMedicalReports !== null) this.hasMedicalReports.set(consultation.hasMedicalReports);
+        });
+    }
+
+    /**
+     * Handles transcription result by applying it to the form.
+     */
+    applyConsultationDetailsTranscription(transcriptionResult: TranscribeResult): void {
+        applyConsultationDetailsTranscription(transcriptionResult, {
+            populateFormFromTranscription: (consultation) => this.populateFormFromTranscription(consultation),
+            clearForm: () => this.clearForm(),
+            clinicalCategories: this.clinicalCategories,
+            apptTypes: this.apptTypes,
+            consultationModes: this.consultationModes,
+        });
     }
     //#endregion
 
