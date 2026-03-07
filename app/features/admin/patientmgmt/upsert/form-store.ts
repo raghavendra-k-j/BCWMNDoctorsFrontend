@@ -254,7 +254,7 @@ export class PatientFormStore {
         this.state = this.form.field<string>("state", "", {
             validator: buildStateValidator({ required: () => false }),
         });
-        this.country = this.form.field<string>("country", "", {
+        this.country = this.form.field<string>("country", "India", {
             validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {
