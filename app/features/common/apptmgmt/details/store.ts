@@ -10,6 +10,9 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
+import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
 import { logger } from "@/core/utils/logger";
@@ -308,6 +311,18 @@ export class ApptDetailsStore {
     viewVisit() {
         if (this.apptDetails.visitInfo) {
             this.setVisitDetailsDialogOpen(true);
+        }
+    }
+
+    goToReportsRoute() {
+        if (this.actor.isStaff) {
+            this.navigate(buildRouteUrl(adminAppointmentReportUploadRoute, {
+                pathParams: { apptId: this.apptId }
+            }));
+        } else {
+            this.navigate(buildRouteUrl(PatientUploadReportsRoute, {
+                pathParams: { apptId: this.apptId }
+            }));
         }
     }
     //#endregion

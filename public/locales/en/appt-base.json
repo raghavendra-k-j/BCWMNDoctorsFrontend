@@ -3,6 +3,7 @@
         "newAppt": "New Online Appointment",
         "apptDetails": "Appointment Details",
         "apptId": "Appointment ID",
+        "reportsStatus": "Medical Reports?",
         "medicalRecords": "Medical Records",
         "apptTime": "Appointment Time",
         "apptDateTime": "Appointment Date and Time",
@@ -104,6 +105,8 @@
         "summaryMessage": "Previously scheduled for {{previousDate}} at {{previousTime}}."
     },
     "actions": {
+        "uploadReports": "Upload Reports",
+        "viewReports": "View Reports",
         "joinMeeting": "Join Meeting",
         "joinMeetingNewTab": "Join Meeting in New Tab",
         "copyMeetingLink": "Copy Meeting Link",
