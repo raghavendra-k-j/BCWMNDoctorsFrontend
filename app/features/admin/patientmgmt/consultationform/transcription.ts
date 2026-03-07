@@ -48,13 +48,8 @@ Available form fields and their valid values:
 - followUpMode: one of ["In-Person", "Online"]
 - followUpInstructions: string
 
-Example Scenarios to guide extraction:
-- **Scenario 1 (ANC Visit):** "This is an ANC follow-up for Mrs. Smith. Her current GA is 24 weeks. She has slight back pain but no other issues. Plan is routine checkup."
-  Response: {"visitCategory": "ANC", "status": "24 weeks", "symptoms": "Slight back pain", "planOfManagement": "Routine checkup"}
-- **Scenario 2 (Follow-up):** "Seeing patient for follow up. Symptoms of fever have resolved, but still has dry cough. Diagnosis is viral bronchitis. Come back in 2 weeks for in-person review."
-  Response: {"visitType": "Follow-up", "symptoms": "Fever resolved\\nDry cough", "diagnosis": "Viral bronchitis", "followUpValue": "2", "followUpType": "weeks", "followUpMode": "In-Person"}
-- **Scenario 3 (Complex Complaints):** "Patient presents with headache, nausea, and blurred vision for 2 days. Risks of hypertension noted. Ordered CBC and Urine routine."
-  Response: {"chiefComplaints": "Headache\\nNausea\\nBlurred vision", "risks": "Hypertension", "labTests": "CBC\\nUrine routine"}
+Example response:
+{"chiefComplaints": "Fever for 3 days", "diagnosis": "Viral Fever", "prescriptions": [{"medicineName": "Paracetamol", "dose": "500mg", "frequency": "BD", "duration": "3 days"}], "followUpValue": "5", "followUpType": "days"}
 
 IMPORTANT: Return ONLY the JSON object, no other text.`;
 }
@@ -132,7 +127,15 @@ export function applyConsultationTranscribedData(store: ConsultationFormStore, d
         });
     }
 
-    if (data.followUpValue) store.nextAppointment.followUpValue.set(data.followUpValue);
+    if (data.followUpType) {
+        let type = data.followUpType.toLowerCase();
+        if (type === "specificdate") type = "specificDate";
+        store.nextAppointment.followUpType.set(type);
+    }
+    if (data.followUpValue) {
+        const val = String(data.followUpValue).match(/\d+/)?.[0] || "";
+        store.nextAppointment.followUpValue.set(val);
+    }
     if (data.followUpMode) {
         let mode = data.followUpMode;
         if (mode.toLowerCase().includes("in-person") || mode.toLowerCase().includes("in person")) {
@@ -184,7 +187,7 @@ Return ONLY a valid JSON object with an array of prescriptions.
 Available fields for each prescription:
 - medicineName: string
 - dose: string (e.g. "500mg", "1 tab")
-- medIntakeTiming: one of ["before_meal", "after_meal", "with_meal", "empty_stomach", "anytime"]
+- medIntakeTiming: one of ["Before Meal", "After Meal", "With Meal", "Empty Stomach", "Anytime"]
 - frequency: string (e.g. "1-0-1", "OD", "BD")
 - duration: string (e.g. "5 days", "1 week")
 - instructions: string (special instructions)
