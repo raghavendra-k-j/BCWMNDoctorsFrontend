@@ -1,4 +1,4 @@
-// GynacFilter.tsx
+// GynacFilter.tsx - COMPLETE UPDATED VERSION WITH STANDARD SIZING
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Checkbox } from "@/ui/components/checkbox";
@@ -46,17 +46,15 @@ export function GynacFilter() {
         setOpen(false);
     };
 
-    // Generate active filters label
-    const getActiveFiltersLabel = () => {
-        const parts: string[] = [];
-        if (store.filterVisitType) {
-            parts.push(t("filter.mode"));
-        }
-        if (store.filterDateFrom || store.filterDateTo) {
-            parts.push(t("filter.date"));
-        }
-        return parts.length ? parts.join(" · ") : "Filters";
+    // Calculate total active filters count
+    const getActiveFiltersCount = () => {
+        let count = 0;
+        if (store.filterVisitType) count++;
+        if (store.filterDateFrom || store.filterDateTo) count++;
+        return count;
     };
+
+    const activeCount = getActiveFiltersCount();
 
     return (
         <Observer>
@@ -64,11 +62,12 @@ export function GynacFilter() {
                 <FilterCard
                     open={open}
                     onOpenChange={setOpen}
-                    activeFiltersLabel={getActiveFiltersLabel()}
+                    activeFiltersCount={activeCount}
                     onApply={apply}
                     onClear={clearAll}
                     clearLabel={t("filter.clear.all")}
                     applyLabel={t("filter.apply")}
+                    width="w-80"
                 >
                     {/* DATE RANGE */}
                     <div>

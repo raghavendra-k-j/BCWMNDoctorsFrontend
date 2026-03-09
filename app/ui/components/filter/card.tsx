@@ -1,15 +1,14 @@
-// components/FilterCard.tsx
 import { type ReactNode } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Button } from "@/ui/components/button";
-import { Filter } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { FilterFooter } from "./footer";
-
+import { Badge } from "@/ui/components/badge";
 
 interface FilterCardProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    activeFiltersLabel: string;
+    activeFiltersCount: number;
     onApply: () => void;
     onClear: () => void;
     clearLabel?: string;
@@ -18,13 +17,13 @@ interface FilterCardProps {
     width?: string;
     maxHeight?: string;
     align?: "start" | "center" | "end";
-    customTrigger?: ReactNode; // Add this
+    customTrigger?: ReactNode;
 }
 
 export function FilterCard({
     open,
     onOpenChange,
-    activeFiltersLabel,
+    activeFiltersCount,
     onApply,
     onClear,
     clearLabel = "Clear All",
@@ -33,15 +32,28 @@ export function FilterCard({
     width = "w-80",
     maxHeight = "max-h-[350px]",
     align = "end",
-    customTrigger // Add this
+    customTrigger
 }: FilterCardProps) {
     return (
         <Popover open={open} onOpenChange={onOpenChange}>
             <PopoverTrigger asChild>
-                {customTrigger || ( // Use custom trigger if provided
-                    <Button variant="outline" className="flex items-center gap-2">
-                        <Filter size={16} />
-                        <span>{activeFiltersLabel || "Filters"}</span>
+                {customTrigger ? (
+                    customTrigger
+                ) : (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 h-9"
+                    >
+                        <SlidersHorizontal className="size-4" />
+                        {activeFiltersCount > 0 && (
+                            <Badge
+                                variant="secondary"
+                                className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                            >
+                                {activeFiltersCount}
+                            </Badge>
+                        )}
                     </Button>
                 )}
             </PopoverTrigger>

@@ -31,7 +31,7 @@ export const FilterSection = memo((props: FilterSectionProps) => {
             <FilterCard
                 open={props.isFilterOpen}
                 onOpenChange={props.onFilterOpenChange}
-                activeFiltersLabel={currentFilterLabel}
+                activeFiltersCount={props.filterStatus !== 'all' ? 1 : 0}
                 onApply={props.onApplyFilter}
                 width="w-56"
                 onClear={props.onClearFilter}
