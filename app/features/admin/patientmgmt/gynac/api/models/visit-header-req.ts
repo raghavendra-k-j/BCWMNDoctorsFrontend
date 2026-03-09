@@ -20,6 +20,8 @@ export const VisitHeaderReqSchema = z.object({
     followUpMode: z.string().nullish(),
     followUpInstructions: z.string().nullish(),
     followUpUnit: z.string().nullish(),
-    followUpValue: z.number().nullish()
+    followUpValue: z.number().nullish(),
+    //added parentVisitId for follow-up and triage visit 7-3-2026
+    parentVisitId: z.number().nullish()
 });
 export type VisitHeaderReq = z.infer<typeof VisitHeaderReqSchema>;

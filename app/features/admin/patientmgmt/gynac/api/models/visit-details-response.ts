@@ -10,6 +10,7 @@ export const VisitDetailsResponseSchema = z.object({
         consultationMode: z.string().nullish(),
         seenBy: z.union([z.number(), z.string()]).nullish(), // seenBy can be string name or ID
         visitId: z.coerce.number(),
+        parentVisitId: z.number().nullish(),
         appointmentId: z.coerce.string().nullable(),
         visitType: z.string().nullish(),
         visitCategory: z.string().nullish(),
@@ -22,7 +23,7 @@ export const VisitDetailsResponseSchema = z.object({
         followUpMode: z.string().nullish(),
         followUpInstruction: z.string().nullish(),
         followUpUnit: z.string().nullish(),
-        followUpValue: z.number().nullish(),
+        followUpValue: z.coerce.number().nullish(),
         doctorSignature: z.string().nullish()
     }).nullish(),
 

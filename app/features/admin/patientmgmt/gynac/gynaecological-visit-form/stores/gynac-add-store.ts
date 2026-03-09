@@ -48,6 +48,8 @@ export class GynacAddStore {
   editData: VisitItem | null = null;
   currentPatientId: string = "";
   currentVisitId: number = 0;
+  //added parentVisitId for follow-up and triage visit 7-3-2026
+  parentVisitId: number | null = null;
   visitHeaderId: number = 0;
   gyneVisitId: number = 0;
   visitExaminationId: number = 0;
@@ -75,6 +77,7 @@ export class GynacAddStore {
       previousVisitLoadState: observable.ref,
       editData: observable,
       currentVisitId: observable,
+      parentVisitId: observable,
       investigationIds: observable,
       previousVisitData: observable.ref,
       isEdit: computed,

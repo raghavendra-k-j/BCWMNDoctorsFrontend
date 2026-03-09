@@ -58,6 +58,8 @@ export class GynacPayloadBuilder {
             consultationMode: this.store.consultationMode.value,
             seenBy: this.store.sessionStore.adminUser?.userId ? parseInt(this.store.sessionStore.adminUser.userId) : null,
             visitId: this.store.currentVisitId || null,
+            //added id for parentVisitId 7-3-2026
+            parentVisitId: this.store.parentVisitId || null,
             visitType: "Gynae",
             visitCategory: this.store.visitCategory.value || "Normal",
             visitDate: this.store.visitDate.value ? this.store.visitDate.value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],

@@ -93,6 +93,12 @@ function PageInner({ onBack }: AncAddPageProps) {
     if (visitCategory) {
       store.visitCategory.set(visitCategory);
     }
+    //added parentVisitId for follow-up and triage visit 7-3-2026
+    // the source visit's ID is passed in the URL to specify which visit this new one follows chronologically.
+    const parentVisitId = searchParams.get("parentVisitId");
+    if (parentVisitId) {
+      store.parentVisitId = parseInt(parentVisitId);
+    }
 
     if (patientId) {
       store.loadAppointmentDetails(patientId, false).then(() => {

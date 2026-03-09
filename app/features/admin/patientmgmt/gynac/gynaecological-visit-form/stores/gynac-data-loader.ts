@@ -194,6 +194,9 @@ export class GynacDataLoader {
                     this.store.followUpUnit.set(followUpUnit);
                     this.store.followUpValue.set(data.visitHeaderEntity.followUpValue?.toString() || "");
 
+                    // Extract parentVisitId from GET response during edit load 7-03-2026
+                    this.store.parentVisitId = data.visitHeaderEntity.parentVisitId || null;
+
                     this.store.formStore.branch.set(data.visitHeaderEntity.branchId || null);
                     this.store.formStore.branchName.set(data.visitHeaderEntity.branchName || "");
 

@@ -29,7 +29,7 @@ export default function DoctorAncListPage() {
 
   return (
     <VisitListContext.Provider value={storeRef.current}>
-        <PageInner />
+      <PageInner />
     </VisitListContext.Provider>
   );
 }
@@ -83,8 +83,9 @@ function PageInner() {
                     store={store as any}
                     mode="admin"
                     onEdit={(id) => navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))}
-                    onFollowUp={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up`)}
-                    onTriage={() => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage`)}
+                    //added visitId for follow-up and triage visit 7-3-2026
+                    onFollowUp={(id) => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up&parentVisitId=${id}`)}
+                    onTriage={(id) => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage&parentVisitId=${id}`)}
                   />
                 </DataTableContainer>
               </>

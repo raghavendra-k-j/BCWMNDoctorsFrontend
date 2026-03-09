@@ -16,6 +16,7 @@ import { DiagnosisService } from "../../../api/services/diagnosis-service";
 import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { logger } from "@/core/utils/logger";
 
 
 export function CurrentDiagnosis() {
@@ -31,7 +32,7 @@ export function CurrentDiagnosis() {
             if (result.isData()) {
                 setConditions(result.getData());
             } else {
-                console.error("Failed to load diagnosis conditions");
+                logger.error("Failed to load diagnosis conditions");
             }
         };
         fetchConditions();

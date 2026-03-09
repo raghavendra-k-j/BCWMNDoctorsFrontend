@@ -13,6 +13,7 @@ import { GynaecologyReqSchema } from "../../api/models/gynaecology-req";
 import type { VisitDetailsResponse } from "../../api/models/visit-details-response";
 import { VisitHeaderReqSchema } from "../../api/models/visit-header-req";
 import type { GynacAddStore } from "./gynac-add-store";
+import { logger } from "@/core/utils/logger";
 
 export class GynacFormStore {
     form = new FieldsController();
@@ -412,6 +413,7 @@ export class GynacFormStore {
             diagnosisFollowUpReqList: this.parentStore.diagnosisFollowUpReqListPayload,
             medicalHistoryReqs: this.getMedicalHistoryReqsPayload(),
         };
+        logger.debug("Upsert Payload generated. parentVisitId:", payload.visitHeaderReq.parentVisitId);
         return payload;
     }
 
@@ -450,10 +452,16 @@ export class GynacFormStore {
             seenBy: !Number.isNaN(parseInt(this.seenBy.value)) ? parseInt(this.seenBy.value) : null,
             consultationMode: this.consultationMode.value,
             visitType: "Gynae",
+            // For Follow-up or Triage visits, this comes from the URL (?visitCategory=xxx)
             visitCategory: this.visitCategory.value,
             visitDate: this.visitDate.value ? dayjs(this.visitDate.value).format("YYYY-MM-DD") : undefined,
             visitTime: this.visitTime.value,
+            // currentVisitId is populated only if we're EDITING an existing visit record
             visitId: this.parentStore.currentVisitId || null,
+            // parentVisitId comes from the URL when a user clicks "Follow-up" or "Triage" on a specific previous visit in the table. 
+            // In Edit mode, it is populated from the GET response (data.visitHeaderEntity.parentVisitId) of the specific visit being edited.
+            // The API expects this ID to link the newly created/edited visit to its history sequence. Defaults to 0 for brand new visits.
+            parentVisitId: this.parentStore.parentVisitId || 0,
             advice: this.parentStore.advice.value,
             followUpDate: this.parentStore.followUpDate.value ? dayjs(this.parentStore.followUpDate.value).format("YYYY-MM-DD") : undefined,
             doctorPrivateNotes: this.doctorPrivateNotes.value,
