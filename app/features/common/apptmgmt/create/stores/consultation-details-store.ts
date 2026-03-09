@@ -16,8 +16,8 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
-import type { ConsultationDetailsTranscription } from "../transcription-util";
-import { applyConsultationDetailsTranscription } from "../transcription-util";
+import { ConsultationDetailsTranscriptionSchema } from "../transcription-util";
+import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 
 //region Context and Hooks
 export const ConsulationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
@@ -250,43 +250,45 @@ export class ConsultationDetailsStore {
     }
 
     /**
-     * Populates form from transcription data.
-     */
-    private populateFormFromTranscription(consultation: ConsultationDetailsTranscription): void {
-        runInAction(() => {
-            if (consultation.clinicalCategoryId) {
-                const category = this.clinicalCategories.find(c => c.clinicalCategoryId === consultation.clinicalCategoryId);
-                if (category) this.clinicalCategory.set(category);
-            }
-            if (consultation.apptTypeId) {
-                const type = this.apptTypes.find(t => t.apptTypeId === consultation.apptTypeId);
-                if (type) {
-                    this.apptType.set(type);
-                    this.loadFeeInfo();
-                }
-            }
-            if (consultation.consultationModeValue) {
-                const mode = this.consultationModes.find(m => m.value === consultation.consultationModeValue);
-                if (mode) this.consultationMode.set(mode);
-            }
-            if (consultation.reason) this.reason.set(consultation.reason);
-            if (consultation.symptoms) this.symptoms.set(consultation.symptoms);
-            if (consultation.fee) this.fee.set(consultation.fee);
-            if (consultation.hasMedicalReports !== null) this.hasMedicalReports.set(consultation.hasMedicalReports);
-        });
-    }
-
-    /**
      * Handles transcription result by applying it to the form.
      */
     applyConsultationDetailsTranscription(transcriptionResult: TranscribeResult): void {
-        applyConsultationDetailsTranscription(transcriptionResult, {
-            populateFormFromTranscription: (consultation) => this.populateFormFromTranscription(consultation),
-            clearForm: () => this.clearForm(),
-            clinicalCategories: this.clinicalCategories,
-            apptTypes: this.apptTypes,
-            consultationModes: this.consultationModes,
-        });
+        try {
+            const data = ConsultationDetailsTranscriptionSchema.parse(transcriptionResult.data);
+
+            // Handle clear command first, then populate with new data
+            if (data.clearForm) {
+                this.clearForm();
+            }
+
+            runInAction(() => {
+                // Set form values with inline lookup
+                if (data.clinicalCategoryId) {
+                    const category = this.clinicalCategories.find(c => c.clinicalCategoryId === data.clinicalCategoryId);
+                    if (category) this.clinicalCategory.set(category);
+                }
+                if (data.apptTypeId) {
+                    const type = this.apptTypes.find(t => t.apptTypeId === data.apptTypeId);
+                    if (type) {
+                        this.apptType.set(type);
+                        this.loadFeeInfo();
+                    }
+                }
+                if (data.consultationModeValue) {
+                    const mode = this.consultationModes.find(m => m.value === data.consultationModeValue);
+                    if (mode) this.consultationMode.set(mode);
+                }
+                if (data.reason) this.reason.set(data.reason);
+                if (data.symptoms) this.symptoms.set(data.symptoms);
+                if (data.fee) this.fee.set(data.fee);
+                if (data.hasMedicalReports !== null) this.hasMedicalReports.set(data.hasMedicalReports);
+            });
+
+            showApplyTranscriptionSuccess();
+        } catch (e) {
+            logger.error("Apply Consultation Details Transcription", e);
+            showApplyTranscriptionError(e);
+        }
     }
     //#endregion
 

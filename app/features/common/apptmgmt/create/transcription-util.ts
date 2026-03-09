@@ -1,6 +1,3 @@
-import { logger } from "@/core/utils/logger";
-import type { TranscribeResult } from "@/features/transcribe";
-import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 import { z } from "zod";
 
 import type { ApptType } from "@/domain/common/models/appt-type";
@@ -55,61 +52,3 @@ export const ConsultationDetailsTranscriptionSchema = z.object({
 });
 export type ConsultationDetailsTranscription = z.infer<typeof ConsultationDetailsTranscriptionSchema>;
 //#endregion
-
-
-//#region Apply Transcription
-/**
- * Extracts structured JSON from voice logic and routes to valid form fields.
- * Code Review: COMPLETED
- */
-export type ApplyConsultationDetailsTranscriptionDeps = {
-    populateFormFromTranscription: (consultation: ConsultationDetailsTranscription) => void;
-    clearForm: () => void;
-    clinicalCategories: ClinicalCategory[];
-    apptTypes: ApptType[];
-    consultationModes: ConsultationMode[];
-};
-//#endregion
-
-//#region Apply Transcription
-/**
- * Extracts structured JSON from voice logic and routes to valid form fields.
- * Code Review: COMPLETED
- */
-export function applyConsultationDetailsTranscription(
-    transcriptionResult: TranscribeResult,
-    deps: ApplyConsultationDetailsTranscriptionDeps
-): void {
-    try {
-        const data = ConsultationDetailsTranscriptionSchema.parse(transcriptionResult);
-        // Handle clear command first
-        if (data.clearForm) {
-            deps.clearForm();
-        }
-        // Validate that returned IDs exist in the available options
-        if (data.clinicalCategoryId) {
-            const category = deps.clinicalCategories.find(c => c.clinicalCategoryId === data.clinicalCategoryId);
-            if (!category) {
-                data.clinicalCategoryId = null;
-            }
-        }
-        if (data.apptTypeId) {
-            const type = deps.apptTypes.find(t => t.apptTypeId === data.apptTypeId);
-            if (!type) {
-                data.apptTypeId = null;
-            }
-        }
-        if (data.consultationModeValue) {
-            const mode = deps.consultationModes.find(m => m.value === data.consultationModeValue);
-            if (!mode) {
-                data.consultationModeValue = null;
-            }
-        }
-        deps.populateFormFromTranscription(data);
-        showApplyTranscriptionSuccess();
-    }
-    catch (e) {
-        logger.error("Apply Consultation Details Transcription", e);
-        showApplyTranscriptionError(e);
-    }
-}
