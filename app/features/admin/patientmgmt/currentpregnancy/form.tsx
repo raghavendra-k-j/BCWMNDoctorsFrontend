@@ -128,6 +128,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             placeholder={t("field_lmp_date_placeholder")}
                             field={store.lmpDate}
                             disabled={disabled}
+                            // required
                             max={formatInputDateString(new Date())}
                         />
 
@@ -177,14 +178,17 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             disabled={disabled}
                         />
 
-                        <DateFormField
-                            id={`${idPrefix}-pregnancy-end-date`}
-                            label="Pregnancy End Date"
-                            placeholder="Select end date..."
-                            field={store.pregnancyEndDate}
-                            disabled={disabled}
-                            max={formatInputDateString(new Date())}
-                        />
+                        {store.pregnancyOutcome.value && (
+                            <DateFormField
+                                id={`${idPrefix}-pregnancy-end-date`}
+                                label="Pregnancy End Date"
+                                placeholder="Select end date..."
+                                field={store.pregnancyEndDate}
+                                disabled={disabled}
+                                required
+                                max={formatInputDateString(new Date())}
+                            />
+                        )}
                     </div>
                 </div>
             )}

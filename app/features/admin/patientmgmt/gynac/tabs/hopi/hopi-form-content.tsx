@@ -149,9 +149,7 @@ export function HOPiFormContent() {
                                 />
                             );
                         }}</Observer>
-
-
-
+                        {/* 
                         <Observer>{() => {
                             // In edit mode, show branch name as disabled text field
                             if (store.isEdit && store.branchName.value) {
@@ -177,6 +175,31 @@ export function HOPiFormContent() {
                                     options={store.branchOptions}
                                     optionValue={(option: any) => parseInt(option.branchId)}
                                     optionLabel={(option: any) => option.name}
+                                />
+                            );
+                        }}</Observer> */}
+                        <Observer>{() => {
+                            // In edit mode, show branch name as disabled text field
+                            if (store.isEdit && store.branchName.value) {
+                                return (
+                                    <TextFormField
+                                        id="input-branch-name"
+                                        label="Branch"
+                                        className="flex-1 min-w-[200px]"
+                                        field={store.branchName}
+                                        disabled
+                                    />
+                                );
+                            }
+
+                            // In add mode, show branch name as disabled text field
+                            return (
+                                <TextFormField
+                                    id="input-branch-name"
+                                    label="Branch"
+                                    className="flex-1 min-w-[200px]"
+                                    field={store.formStore.branchName}
+                                    disabled
                                 />
                             );
                         }}</Observer>

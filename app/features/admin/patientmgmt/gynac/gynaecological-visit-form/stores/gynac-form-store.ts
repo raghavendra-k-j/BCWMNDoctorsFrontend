@@ -124,7 +124,8 @@ export class GynacFormStore {
         this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
-        this.branchName = this.form.field<string>("branchName", "");
+        // this.branchName = this.form.field<string>("branchName", "");
+        this.branchName = this.form.field<string>("branchName", "Online");
         this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
 
         // Obstetric History

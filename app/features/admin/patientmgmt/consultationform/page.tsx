@@ -11,6 +11,8 @@ import {
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
@@ -363,30 +365,58 @@ function PageInner() {
 
         <AdminScrollableContainer>
           <Observer>
-            {() =>
-              store.loadState.isLoading ? (
-                <div className="flex justify-center items-center h-64">
-                  <p className="text-slate-500">Loading...</p>
-                </div>
-              ) : store.isFormOpen ? (
-                <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-                  <VisitApptContextProvider
-                    patientId={store.currentPatientId || ""}
-                    visitInternalCategory={VisitInternalCategory.OBSTETRICS}
-                    visitId={store.editingConsultationId || null}
-                  >
-                    <ConsultationFormContent />
-                  </VisitApptContextProvider>
-                </UnsavedChangesGuard>
-              ) : (
+            {() => {
+              if (store.loadState.isLoading || store.visitNumberLoadState.isLoading) {
+                return (
+                  <div className="flex justify-center items-center h-64">
+                    <p className="text-slate-500">Loading...</p>
+                  </div>
+                );
+              }
+
+              if (store.isFormOpen) {
+                const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
+
+                if (formError) {
+                  if ((formError as any).statusCode === 403 || formError.code === "403") {
+                    return <AdminPageForbidden />;
+                  }
+                  return (
+                    <AdminPageError
+                      appError={formError}
+                      onRetry={() => {
+                        if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
+                          store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
+                        } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
+                          store.fetchVisitNumberForPatient(store.currentPatientId);
+                        }
+                      }}
+                    />
+                  );
+                }
+
+                return (
+                  <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
+                    <VisitApptContextProvider
+                      patientId={store.currentPatientId || ""}
+                      visitInternalCategory={VisitInternalCategory.OBSTETRICS}
+                      visitId={store.editingConsultationId || null}
+                    >
+                      <ConsultationFormContent />
+                    </VisitApptContextProvider>
+                  </UnsavedChangesGuard>
+                );
+              }
+
+              return (
                 <ConsultationTableContent
                   handleEdit={handleEdit}
                   handleRetry={handleRetry}
                   handleViewMore={handleViewMore}
                   handlePrint={handlePrint}
                 />
-              )
-            }
+              );
+            }}
           </Observer>
         </AdminScrollableContainer>
 
