@@ -144,7 +144,7 @@ export function ReviewActiveDiagnosis() {
                                 onClick={() => setIsActiveDiagnosesExpanded(!isActiveDiagnosesExpanded)}
                                 className="h-8 px-2"
                             >
-                                <ChevronDown className={cn("w-4 h-4 transition-transform", isActiveDiagnosesExpanded ? "" : "rotate-180")} />
+                                {/* <ChevronDown className={cn("w-4 h-4 transition-transform", isActiveDiagnosesExpanded ? "" : "rotate-180")} /> */}
                             </Button>
                         </div>
                         {isActiveDiagnosesExpanded && (
@@ -152,7 +152,7 @@ export function ReviewActiveDiagnosis() {
                                 <TableWithForm
                                     columns={activeColumns}
                                     topHeaderGroups={[
-                                        { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
+                                        { id: "info", title: "Existing Diagnosis Info", colSpan: 4, maximizable: true },
                                         { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
                                     ]}
                                     data={allDiagnosesForReview}
