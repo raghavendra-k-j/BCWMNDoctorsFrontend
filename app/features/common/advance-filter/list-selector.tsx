@@ -177,7 +177,7 @@ export function AsyncMultipleSelectList<T = any>({
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
 
             {/* FIX: flex flex-col + dynamic max-h so footer is always visible */}
-            <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px] flex flex-col overflow-hidden max-h-[min(400px,var(--radix-popover-content-available-height))]">
+            <PopoverContent className="p-0 w-[var(--radix-popover-trigger-width)] flex flex-col overflow-hidden max-h-[min(400px,var(--radix-popover-content-available-height))]">
 
                 {/* Fixed heading — never scrolls */}
                 {heading && (
@@ -299,16 +299,18 @@ export function AsyncMultipleSelectList<T = any>({
 
 export function AsyncMultipleSelectListItem({
     label,
+    secondaryLabel,
     isSelected,
     onToggle
 }: {
     label: ReactNode
+    secondaryLabel?: ReactNode
     isSelected: boolean
     onToggle: () => void
 }) {
     return (
         <div
-            className="cursor-pointer hover:bg-primary-50 px-2 py-1.5 rounded select-none flex items-center gap-4 text-default text-base-m"
+            className="cursor-pointer hover:bg-primary-50 px-2 py-1.5 rounded select-none flex items-center gap-4 text-default"
             onClick={onToggle}
         >
             <div className={cn(
@@ -317,7 +319,14 @@ export function AsyncMultipleSelectListItem({
             )}>
                 {isSelected && <Check strokeWidth={3} className="size-3.5 text-white" />}
             </div>
-            {label}
+            <div className="flex flex-col gap-0.5">
+                <div className="text-sm font-medium leading-none">{label}</div>
+                {secondaryLabel && (
+                    <div className="text-xs text-secondary italic leading-none">
+                        {secondaryLabel}
+                    </div>
+                )}
+            </div>
         </div>
     )
 }

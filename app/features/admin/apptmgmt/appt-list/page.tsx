@@ -166,7 +166,7 @@ function ApptPageHeader() {
                             <div className="h-8 w-px bg-default" />
 
                             {!isDoctor && (
-                                <div className="min-w-[200px]">
+                                <div className="min-w-[250px]">
                                     <PersonSelector<StaffListItem>
                                         title="Select Doctors"
                                         placeholder="Search doctors..."
@@ -193,8 +193,9 @@ function ApptPageHeader() {
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
                                         getLabel={(d) =>
-                                            `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
+                                            `Dr. ${d.firstName} ${d.lastName || ""}`
                                         }
+                                        getSecondaryLabel={(d) => d.staffId}
                                         initialMessage="Please type the name to be searched in search bar"
                                         displayMode={
                                             store.doctorIdFilters.length > 0

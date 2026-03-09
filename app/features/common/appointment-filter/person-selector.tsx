@@ -14,6 +14,7 @@ export interface PersonSelectorProps<T> {
     onSelectionChange: (ids: string[]) => void;
     getKey: (item: T) => string;
     getLabel: (item: T) => string;
+    getSecondaryLabel?: (item: T) => string;
     displayMode?: 'list' | 'count';
     pagination?: {
         currentPage: number;
@@ -37,6 +38,7 @@ export function PersonSelector<T>({
     onSelectionChange,
     getKey,
     getLabel,
+    getSecondaryLabel,
     displayMode = 'list',
     pagination,
     labelCache: externalLabelCache,
@@ -127,6 +129,7 @@ export function PersonSelector<T>({
                 <AsyncMultipleSelectListItem
                     key={getKey(item)}
                     label={getLabel(item)}
+                    secondaryLabel={getSecondaryLabel?.(item)}
                     isSelected={isSelected}
                     onToggle={toggle}
                 />

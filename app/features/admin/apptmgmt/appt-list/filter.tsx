@@ -515,8 +515,8 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                                 maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                //getLabel={(p) => `${p.name}`}
-                                getLabel={(p) => `${p.name} (${p.patientId})`}
+                                getLabel={(p) => `${p.name}`}
+                                getSecondaryLabel={(p) => p.patientId}
                                 initialMessage="Please type the name to be searched in search bar"
                                 pagination={{
                                     currentPage: store.patientPageNumber,
@@ -550,8 +550,8 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
-                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    getSecondaryLabel={(d) => d.staffId}
                                     initialMessage="Please type the name to be searched in search bar"
                                     pagination={{
                                         currentPage: store.doctorPageNumber,
