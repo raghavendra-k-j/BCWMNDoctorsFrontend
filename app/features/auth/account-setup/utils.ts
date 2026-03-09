@@ -2,8 +2,15 @@ import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import type { DoctorProfileSetupPolicy } from "@/domain/common/models/doctor-profile-setup-policy";
 import type { DoctorProfileSetupStatus } from "@/domain/common/models/doctor-profile-setup-status";
-import type { EmailVerificationPolicy } from "@/domain/common/models/verification-policy";
-import type { EmailVerificationStatus } from "@/domain/common/models/verification-status";
+import type { EmailVerificationPolicy, PhoneVerificationPolicy } from "@/domain/common/models/verification-policy";
+import type { EmailVerificationStatus, PhoneVerificationStatus } from "@/domain/common/models/verification-status";
+
+export function shouldRequestPhoneVerification(status: PhoneVerificationStatus, policy: PhoneVerificationPolicy) {
+    if (!policy.enabled || status.isVerified) return false;
+    if (!policy.required && status.isSkipped) return false;
+    return true;
+}
+
 
 export function shouldRequestEmailVerification(status: EmailVerificationStatus, policy: EmailVerificationPolicy) {
     // If policy is disabled or email is already verified, return false

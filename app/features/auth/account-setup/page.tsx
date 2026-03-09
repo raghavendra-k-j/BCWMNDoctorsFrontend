@@ -15,6 +15,7 @@ import { ChangePasswordStepView } from "./change-password/view";
 import { AccountSetupContext, useAccountSetupStore } from "./context";
 import { DoctorProfileStepView } from "./doctor-profile/view";
 import { EmailVerificationStepView } from "./email-verification/view";
+import { PhoneVerificationStepView } from "./phone-verification/view";
 import { AccountSetupStep } from "./models";
 import { SetupCompletedView } from "./setup-completed/view";
 import { AccountSetupStore } from "./store";
@@ -138,6 +139,15 @@ export function MainStepView() {
                             <motion.div key="password-change" className="flex-1 flex flex-col" {...pageTransition}>
                                 <AuthCenteredContent className="max-w-lg">
                                     <ChangePasswordStepView />
+                                    <AuthLegalFooter />
+                                </AuthCenteredContent>
+                            </motion.div>
+                        )}
+
+                        {currentStep === AccountSetupStep.PHONE_VERIFICATION && (
+                            <motion.div key="phone-verification" className="flex-1 flex flex-col" {...pageTransition}>
+                                <AuthCenteredContent className="max-w-lg">
+                                    <PhoneVerificationStepView />
                                     <AuthLegalFooter />
                                 </AuthCenteredContent>
                             </motion.div>
