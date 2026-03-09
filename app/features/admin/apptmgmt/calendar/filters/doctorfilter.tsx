@@ -60,7 +60,7 @@ export function CalendarDoctorFilter() {
           <FilterCard
             open={open}
             onOpenChange={setOpen}
-            activeFiltersLabel={activeFiltersLabel}
+            activeFiltersCount={selectedDoctorsList.length}
             onApply={apply}
             onClear={clearAll}
             clearLabel="Clear All"
