@@ -1,5 +1,5 @@
 import { formatDate } from "@/core/utils/date-fmt";
-import { isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { isReportsAccessibleInThisState, isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { useSessionStore } from "@/features/session/context";
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
@@ -57,6 +57,8 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
         store.loadData();
     };
 
+    const isAccessible = store.appointment ? isReportsAccessibleInThisState(store.appointment.status, store.appointment.isExpired) : true;
+
     return (
         <>
             <div className="flex-1 overflow-auto p-3">
@@ -65,6 +67,18 @@ export const UploadReportView: React.FC<UploadReportViewProps> = observer(({ id,
 
                     {store.isLoading ? (
                         <ReportLoadingState />
+                    ) : !isAccessible ? (
+                        <div className="flex flex-col items-center py-12 px-4">
+                            <div className="w-16 h-16 mb-4 rounded-full  flex items-center justify-center">
+                                <FileText className="h-8 w-8 text-secondary" />
+                            </div>
+                            <h4 className="text-lg font-medium text-secondary mb-2">
+                                {store.t("no_reports_available", { ns: patientNamespace, defaultValue: "Reports Unavailable" })}
+                            </h4>
+                            <p className="text-sm text-secondary text-center mb-6">
+                                {store.t("reports_restricted_description", { ns: patientNamespace, defaultValue: "Reports are only accessible for confirmed, completed, or expired appointments." })}
+                            </p>
+                        </div>
                     ) : store.rows.length === 0 ? (
                         <ReportEmptyState onAdd={handleOpenModal} />
                     ) : (
@@ -107,7 +121,7 @@ const ReportSectionHeader = observer(({ onAdd }: { onAdd: () => void }) => {
             <h3 className="text-base font-bold flex items-center gap-1">
                 {store.t("uploaded_reports_header", { ns: patientNamespace })}
             </h3>
-            {store.appointment && isReportsUploadableInThisState(store.appointment.status) && canCreate && (
+            {store.appointment && isReportsUploadableInThisState(store.appointment.status, store.appointment.isExpired) && canCreate && (
                 <Button onClick={onAdd} size="sm" className="sm:size-default">
                     <Plus className="h-4 w-4 mr-1 sm:mr-2" />
                     {store.t("add_report_button", { ns: patientNamespace })}
@@ -141,7 +155,7 @@ const ReportEmptyState = observer(({ onAdd }: { onAdd: () => void }) => {
             <p className="text-sm text-secondary text-center mb-6">
                 {store.t("upload_reports_description", { ns: patientNamespace })}
             </p>
-            {store.appointment && isReportsUploadableInThisState(store.appointment.status) && canCreate && (
+            {store.appointment && isReportsUploadableInThisState(store.appointment.status, store.appointment.isExpired) && canCreate && (
                 <Button onClick={onAdd} className="flex items-center gap-2">
                     <Plus className="h-4 w-4" /> {store.t("add_first_report", { ns: patientNamespace })}
                 </Button>
@@ -289,7 +303,7 @@ const ReportMobileCard = observer(({
 
             {/* Footer Actions */}
             {(() => {
-                if (!store.appointment || !isReportsUploadableInThisState(store.appointment.status)) return null;
+                if (!store.appointment || !isReportsUploadableInThisState(store.appointment.status, store.appointment.isExpired)) return null;
 
                 const sessionStore = useSessionStore();
                 const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
@@ -396,7 +410,7 @@ function useReportColumns({ onDelete }: { onDelete: (id: number) => void }) {
                     const canEdit = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canEditMedicalReport(sessionStore.adminUser.sessionRole));
                     const canDelete = sessionStore.isPatientLoggedIn || (sessionStore.isAdminLoggedIn && canDeleteMedicalReport(sessionStore.adminUser.sessionRole));
 
-                    return store.appointment && isReportsUploadableInThisState(store.appointment.status) && (canEdit || canDelete) ? (
+                    return store.appointment && isReportsUploadableInThisState(store.appointment.status, store.appointment.isExpired) && (canEdit || canDelete) ? (
                         <ActionCell
                             actions={[
                                 ...(canEdit ? [{ label: store.t("edit_label", { ns: patientNamespace }), icon: Edit, onClick: () => handleEditReport(r) }] : []),
