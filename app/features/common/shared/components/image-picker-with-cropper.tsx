@@ -5,10 +5,12 @@ import { toast } from "@/ui/components/toast";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useDropzone } from "react-dropzone";
 import { useTranslation } from "react-i18next";
+import { CameraCaptureDialog } from "../../../shared/components/camera-capture/camera-capture-dialog";
 import { ImageCropperDialog } from "../../../shared/components/image-cropper";
 
 interface ImagePickerWithCropperRenderProps {
     open: () => void;
+    openCamera: () => void;
     getInputProps: () => any;
     getRootProps: () => any;
     isDragActive: boolean;
@@ -25,6 +27,7 @@ interface ImagePickerWithCropperProps {
 
 interface ImagePickerWithCropperHook {
     open: () => void;
+    openCamera: () => void;
     getInputProps: () => any;
     getRootProps: () => any;
     isDragActive: boolean;
@@ -50,6 +53,7 @@ export function ImagePickerWithCropper({
 }: ImagePickerWithCropperProps) {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isCropperOpen, setIsCropperOpen] = useState(false);
+    const [isCameraOpen, setIsCameraOpen] = useState(false);
     const { t } = useTranslation(commonNamespace);
 
     const accept: Record<string, string[]> = extensions
@@ -108,20 +112,35 @@ export function ImagePickerWithCropper({
         setIsCropperOpen(false);
     };
 
+    const openCamera = () => {
+        setIsCameraOpen(true);
+    };
+
+    const handleCameraCapture = (file: File) => {
+        setSelectedFile(file);
+        setIsCropperOpen(true);
+    };
+
     const hookValue: ImagePickerWithCropperHook = {
         open,
+        openCamera,
         getInputProps,
         getRootProps,
         isDragActive,
     };
 
-    const content = render 
-        ? render({ open, getInputProps, getRootProps, isDragActive })
+    const content = render
+        ? render({ open, openCamera, getInputProps, getRootProps, isDragActive })
         : children;
 
     return (
         <ImagePickerWithCropperContext.Provider value={hookValue}>
             {content}
+            <CameraCaptureDialog
+                open={isCameraOpen}
+                onOpenChange={setIsCameraOpen}
+                onCapture={handleCameraCapture}
+            />
             <ImageCropperDialog
                 open={isCropperOpen}
                 onOpenChange={handleOpenChange}
