@@ -78,8 +78,6 @@ export function AsyncMultipleSelectList<T = any>({
     }, [filteredOptions, activeKeys, keyExtractor])
 
     const loadData = useCallback(async (force = false, query = searchQuery) => {
-        // We use the force flag to bypass isLoaded check, 
-        // but we still want to avoid parallel loads.
         if (isLoading || (isLoaded && !force)) return
 
         setIsLoading(true)
@@ -159,9 +157,6 @@ export function AsyncMultipleSelectList<T = any>({
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {
-            // Reset active keys when closing without confirm if needed? 
-            // Or just rely on the click outside behavior.
-            // Usually click outside should cancel.
             setActiveKeys(selectedOptionKeys)
             setLimitError(null)
         }
@@ -180,15 +175,20 @@ export function AsyncMultipleSelectList<T = any>({
     return (
         <Popover open={isOpen} onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-            <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px]">
+
+            {/* FIX: flex flex-col + dynamic max-h so footer is always visible */}
+            <PopoverContent className="p-0 min-w-(--radix-popover-trigger-width) w-fit max-w-[400px] flex flex-col overflow-hidden max-h-[min(400px,var(--radix-popover-content-available-height))]">
+
+                {/* Fixed heading — never scrolls */}
                 {heading && (
-                    <div className="px-3 py-2 border-b border-default">
+                    <div className="px-3 py-2 border-b border-default shrink-0">
                         <div className="text-sm font-medium text-default">{heading}</div>
                     </div>
                 )}
 
+                {/* Fixed search bar — never scrolls */}
                 {searchKey && (
-                    <div className="flex items-center border-b border-neutral-200 px-3 py-1 gap-2">
+                    <div className="flex items-center border-b border-neutral-200 px-3 py-1 gap-2 shrink-0">
                         <Search className="text-secondary" size={18} />
                         <input
                             type="search"
@@ -200,7 +200,8 @@ export function AsyncMultipleSelectList<T = any>({
                     </div>
                 )}
 
-                <div className={cn("w-full overflow-y-auto p-1 max-h-60 min-h-[100px] flex flex-col", scrollAreaClassName)}>
+                {/* FIX: flex-1 min-h-0 replaces max-h-60 so this shrinks to give room to footer */}
+                <div className={cn("w-full overflow-y-auto p-1 flex-1 min-h-0 min-h-[80px] flex flex-col", scrollAreaClassName)}>
                     {isLoading && !isLoaded && (
                         <Center className="py-8 w-full">
                             <Spinner />
@@ -245,13 +246,15 @@ export function AsyncMultipleSelectList<T = any>({
                     )}
                 </div>
 
+                {/* Fixed limit error — never scrolls */}
                 {limitError && (
-                    <div className="px-3 py-1.5 bg-destructive/10 border-t border-destructive/20">
+                    <div className="px-3 py-1.5 bg-destructive/10 border-t border-destructive/20 shrink-0">
                         <p className="text-[11px] font-medium text-destructive">{limitError}</p>
                     </div>
                 )}
 
-                <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50">
+                {/* Fixed footer buttons — always visible at bottom */}
+                <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50 shrink-0">
                     <Button
                         variant="secondary"
                         size="sm"
@@ -283,8 +286,9 @@ export function AsyncMultipleSelectList<T = any>({
                     </div>
                 </div>
 
+                {/* Fixed custom footer — never scrolls */}
                 {footer && (
-                    <div className="border-t border-default">
+                    <div className="border-t border-default shrink-0">
                         {footer}
                     </div>
                 )}
