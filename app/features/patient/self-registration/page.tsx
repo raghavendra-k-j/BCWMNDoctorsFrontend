@@ -59,7 +59,7 @@ export default function PatientSelfRegistrationPage() {
                     />
                     <Observer>
                         {() => store.hasUserInput ? (
-                            <Button variant="outline" onClick={() => store.clearForm()}>
+                            <Button variant="outline" onClick={() => store.clearForm()} className="hidden sm:inline-flex">
                                 Clear
                             </Button>
                         ) : null}
