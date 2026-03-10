@@ -229,7 +229,7 @@ function ApptPageHeader() {
                 <Observer>
                     {() => (
                         <Button
-                            variant="outline"
+                            variant="primary-outlined"
                             size="sm"
                             className="gap-2 h-9"
                             onClick={() =>
@@ -242,7 +242,7 @@ function ApptPageHeader() {
 
                             {store.filterCount > 0 && (
                                 <Badge
-                                    variant="secondary"
+                                    variant="default"
                                     className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
                                 >
                                     {store.filterCount}
