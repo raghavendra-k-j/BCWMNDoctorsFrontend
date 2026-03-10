@@ -30,6 +30,7 @@
         "inProgress": "In Progress",
         "previousSlot": "Previous Slot",
         "previousDoctor": "Previous Doctor",
+        "newSlot": "New Slot",
         "rescheduledAt": "Rescheduled At",
         "patient": "Patient",
         "doctor": "Doctor",
@@ -118,11 +119,14 @@
         "cartPaymentPendingWarning": "Payment pending",
         "copyPaymentLink": "Copy Payment Link",
         "viewRescheduleDetails": "View Reschedule Details",
+        "viewRescheduleHistory": "View Reschedule History",
         "cancelAppt": "Cancel Appointment",
         "completeAppt": "Complete Appointment",
         "rescheduleAppt": "Reschedule Appointment",
         "payNow": "Make Payment",
-        "reconcilePayment": "Verify Payment Status"
+        "reconcilePayment": "Verify Payment Status",
+        "close": "Close",
+        "retry": "Retry"
     },
     "paymentDomainStatus": {
         "pending": "Pending",
@@ -257,6 +261,11 @@
         "previousSlot": "Previous Slot",
         "reason": "Reason",
         "rescheduledAt": "Rescheduled At"
+    },
+    "rescheduleHistory": {
+        "title": "Reschedule History",
+        "empty": "No Reschedule History",
+        "emptyDescription": "This appointment has not been rescheduled yet."
     },
     "visitInfo": {
         "visitId": "Visit ID",

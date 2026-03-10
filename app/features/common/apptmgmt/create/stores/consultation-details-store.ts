@@ -5,6 +5,7 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
+import { verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
 import { getDoctorFeeByApptType } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
 import { buildFeeAmountValidator } from "@/domain/validation/appointment-validations";
 import { buildNotNullValidator, buildStringValidatorFn } from "@/domain/validation/common-validations";
@@ -45,6 +46,7 @@ export class ConsultationDetailsStore {
     isFeeLoading: boolean = false;
     isUsingFallbackFee: boolean = false;
     fallbackFeeModalOpen: boolean = false;
+    isVerifyingSlot: boolean = false;
 
     // Form Fields
     form = new FieldsController();
@@ -74,6 +76,7 @@ export class ConsultationDetailsStore {
             isUsingFallbackFee: observable,
             fallbackFeeModalOpen: observable,
             setFallbackFeeModalOpen: action,
+            isVerifyingSlot: observable,
         });
 
         // Initialize form fields
@@ -293,11 +296,29 @@ export class ConsultationDetailsStore {
     //#endregion
 
     //#region Navigation
-    gotoReview() {
+    async gotoReview(): Promise<void> {
         if (!this.form.validateForm()) {
             return;
         }
-        this.parentStore.changeStepView(CreateApptStepId.REVIEW_AND_CONFIRM);
+        try {
+            runInAction(() => this.isVerifyingSlot = true);
+            const slotSelectionStore = this.parentStore.slotSelectionStore;
+            const result = await verifySlotAvailability({
+                slotId: slotSelectionStore.selectedSlot!.slot.slotId,
+                patientId: slotSelectionStore.selectedPatient!.patientId,
+            });
+            const response = result.getOrThrow();
+            if (!response.isAvailable) {
+                errorToast(this.t('errors.slotNotAvailable'));
+                return;
+            }
+            this.parentStore.changeStepView(CreateApptStepId.REVIEW_AND_CONFIRM);
+        } catch (error) {
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        } finally {
+            runInAction(() => this.isVerifyingSlot = false);
+        }
     }
 
     gotoSlotSelection(): void {

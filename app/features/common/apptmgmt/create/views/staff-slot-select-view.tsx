@@ -70,7 +70,9 @@ export function SlotSelectView() {
                 {() => (
                     <Button
                         onClick={() => store.gotoConsultationDetails()}
-                        disabled={!store.canGoToConsulationDetails}>
+                        disabled={!store.canGoToConsulationDetails || store.isVerifyingSlot}
+                        loading={store.isVerifyingSlot}
+                    >
                         {t('actions.next', { ns: baseNamespace })}
                     </Button>
                 )}

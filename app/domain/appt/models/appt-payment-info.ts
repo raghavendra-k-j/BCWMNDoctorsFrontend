@@ -19,6 +19,7 @@ export const ApptPaymentInfoSchema = z.object({
     pgOrderId: z.string().nullable(),
     pgPaymentId: z.string().nullable(),
 
+    paidAt: z.coerce.date().nullable(),
     updatedAt: z.coerce.date(),
     refundInfo: ApptRefundInfoSchema.nullable(),
 });

@@ -15,11 +15,13 @@ import {
 } from "@/features/common/apptmgmt/components/appt-state-views";
 import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
 import { reportUploadStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
+import { RescheduleHistoryDialog } from "@/features/common/apptmgmt/components/reschedule-history-dialog";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import { FileText, UploadCloud } from "lucide-react";
+import { Observer } from "mobx-react-lite";
 import { useApptDetailsStore } from "../store";
 
 //#region Appt Overview Card
@@ -29,6 +31,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
     const computedApptStatus = store.computedApptStatus;
 
     return (
+        <>
         <ApptCard className={className}>
             {/* Status Header */}
             <ApptStatusHeader
@@ -82,6 +85,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
+                onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
             />
 
             {/* Medical Records Reports */}
@@ -115,6 +119,17 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 t={store.t}
             />
         </ApptCard>
+
+        <Observer>
+            {() => (
+                <RescheduleHistoryDialog
+                    apptId={store.apptId}
+                    open={store.isRescheduleHistoryDialogOpen}
+                    onOpenChange={(open) => store.setRescheduleHistoryDialogOpen(open)}
+                />
+            )}
+        </Observer>
+        </>
     );
 }
 //#endregion

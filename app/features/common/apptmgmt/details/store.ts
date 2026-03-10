@@ -56,6 +56,7 @@ export class ApptDetailsStore {
     isCancellationDetailsDialogOpen: boolean = false;
     isCompleteDialogOpen: boolean = false;
     isVisitDetailsDialogOpen: boolean = false;
+    isRescheduleHistoryDialogOpen: boolean = false;
 
     //#region Constructor
     constructor(props: ApptDetailsStoreProps) {
@@ -74,6 +75,7 @@ export class ApptDetailsStore {
             isCancellationDetailsDialogOpen: observable,
             isCompleteDialogOpen: observable,
             isVisitDetailsDialogOpen: observable,
+            isRescheduleHistoryDialogOpen: observable,
         });
     }
     //#endregion
@@ -135,6 +137,12 @@ export class ApptDetailsStore {
     setVisitDetailsDialogOpen(isOpen: boolean) {
         runInAction(() => {
             this.isVisitDetailsDialogOpen = isOpen;
+        });
+    }
+
+    setRescheduleHistoryDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isRescheduleHistoryDialogOpen = isOpen;
         });
     }
     //#endregion

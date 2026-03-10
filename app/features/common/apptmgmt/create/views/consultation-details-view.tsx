@@ -54,7 +54,17 @@ export function ConsultationDetailsView() {
         {/* Next and Prev Buttons - Fixed at bottom */}
         <CreateApptFooter>
             <Button variant="outline" onClick={() => store.gotoSlotSelection()}>{t('actions.back', { ns: baseNamespace })}</Button>
-            <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
+            <Observer>
+                {() => (
+                    <Button
+                        onClick={() => store.gotoReview()}
+                        disabled={store.isVerifyingSlot}
+                        loading={store.isVerifyingSlot}
+                    >
+                        {t('actions.next', { ns: baseNamespace })}
+                    </Button>
+                )}
+            </Observer>
         </CreateApptFooter>
 
         {/* Fallback Fee Confirmation Dialog */}

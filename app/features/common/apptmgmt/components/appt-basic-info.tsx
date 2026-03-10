@@ -15,13 +15,14 @@ type ApptBasicInfoProps = {
     doctorInfo: ApptDoctorInfo;
     lastRescheduleInfo: LastRescheduleInfo | null;
     actor: CurrentUser;
+    onViewRescheduleHistory?: () => void;
 };
 
 /**
  * Displays basic appointment information: Date/Time, Patient, and Doctor.
  * Code Review: COMPLETED
  */
-export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastRescheduleInfo, actor }: ApptBasicInfoProps) {
+export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastRescheduleInfo, actor, onViewRescheduleHistory }: ApptBasicInfoProps) {
     const patientDetailsLink = actor.isStaff
         ? buildRouteUrl(adminPatientDetailsRoute, { pathParams: { patientId: patientInfo.patientId } })
         : undefined;
@@ -33,6 +34,7 @@ export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastReschedul
                 startsAt={slotInfo.startsAt}
                 endsAt={slotInfo.endsAt}
                 lastRescheduleInfo={lastRescheduleInfo ?? undefined}
+                onViewRescheduleHistory={onViewRescheduleHistory}
             />
 
             {/* Second Row: Patient and Doctor Info */}

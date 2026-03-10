@@ -2,14 +2,15 @@ import { facilityConfig } from '@/core/config/facility-config';
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
+import { z } from 'zod';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
-import { CreateApptReqSchema, RescheduleReqSchema, type CancellationReq, type CreateApptReq, type RescheduleReq } from '@/domain/appt/models/appt-upsert-models';
+import { CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getOngoingAppointmentEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
@@ -17,6 +18,7 @@ import { ApptListItemSchema, type ApptListItem } from '../models/appt-list-item'
 import { ApptPaymentInfoSchema, type ApptPaymentInfo } from '../models/appt-payment-info';
 import { ApptCancellationPreviewSchema, type ApptCancellationPreview } from '../models/cancellation-preview';
 import { CaptureApptPaymentReqSchema, type CaptureApptPaymentReq } from '../models/capture-appt-payment';
+import { RescheduleHistoryItemSchema, type RescheduleHistoryItem } from '../models/reschedule-history';
 
 // Fetches the appointment scheduling policy configuration
 export async function getApptSchedulingPolicy(): Promise<ResEither<AppError, ApptSchedulingPolicy>> {
@@ -216,6 +218,35 @@ export async function getOngoingAppointment(): Promise<ResEither<AppError, ApptD
     }
     catch (error) {
         logger.error('Error fetching ongoing appointment:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Verifies if a slot is available for booking
+export async function verifySlotAvailability(req: VerifySlotAvailabilityReq): Promise<ResEither<AppError, VerifySlotAvailabilityRes>> {
+    try {
+        const parsedReq = VerifySlotAvailabilityReqSchema.parse(req);
+        const response = await api.client.post(verifySlotAvailabilityEndpoint, parsedReq);
+        const result = VerifySlotAvailabilityResSchema.parse(response.data);
+        return ResEither.data(result);
+    }
+    catch (error) {
+        logger.error('Error verifying slot availability:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Retrieves the complete reschedule history for an appointment
+export async function getRescheduleHistory(apptId: string): Promise<ResEither<AppError, RescheduleHistoryItem[]>> {
+    try {
+        const response = await api.client.get(getRescheduleHistoryEndpoint(apptId));
+        const history = z.array(RescheduleHistoryItemSchema).parse(response.data);
+        return ResEither.data(history);
+    }
+    catch (error) {
+        logger.error('Error fetching reschedule history:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

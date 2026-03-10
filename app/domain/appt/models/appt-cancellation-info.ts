@@ -9,9 +9,7 @@ export const ApptCancellationInfoSchema = z.object({
     cancellationReason: z.string().nullable(),
     canceledAt: z.coerce.date(),
     isSystemInitiated: z.boolean(),
-    cancelledBy: ActorInfoSchema.extend({
-        userType: z.string()
-    }).optional().nullable()
+    cancelledBy: ActorInfoSchema.optional().nullable()
 });
 
 export type ApptCancellationInfo = z.infer<typeof ApptCancellationInfoSchema>;
