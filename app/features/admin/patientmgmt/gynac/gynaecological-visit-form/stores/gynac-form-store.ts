@@ -14,6 +14,7 @@ import type { VisitDetailsResponse } from "../../api/models/visit-details-respon
 import { VisitHeaderReqSchema } from "../../api/models/visit-header-req";
 import type { GynacAddStore } from "./gynac-add-store";
 import { logger } from "@/core/utils/logger";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 
 export class GynacFormStore {
     form = new FieldsController();
@@ -124,8 +125,8 @@ export class GynacFormStore {
         this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
-        // this.branchName = this.form.field<string>("branchName", "");
-        this.branchName = this.form.field<string>("branchName", "Online");
+        this.branchName = this.form.field<string>("branchName", "");
+
         this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "", { validator: GynacValidators.buildComplaintsValidator() });
         // this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
         // Obstetric History

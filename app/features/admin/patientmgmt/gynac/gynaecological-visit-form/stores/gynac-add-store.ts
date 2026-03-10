@@ -25,6 +25,7 @@ import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
 import { errorToast, successToast } from "@/ui/components/toast";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 
 export type { DiagnosisRow };
 
@@ -91,7 +92,7 @@ export class GynacAddStore {
     });
 
     this.setupChangeTracking();
-    this.branchStore.loadBranchOptions();
+    this.loadBranchOptions();
   }
 
   //region Common Getters (Proxying)
@@ -278,7 +279,18 @@ export class GynacAddStore {
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);
   updateActiveDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateActiveDiagnosisRow(id, f, v);
   clearAllDiagnoses = () => this.diagnosisStore.clearAllDiagnoses();
-  loadBranchOptions = () => this.branchStore.loadBranchOptions();
+  async loadBranchOptions() {
+    await this.branchStore.loadBranchOptions();
+    if (!this.isEdit) {
+      const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+      if (onlineBranch) {
+        runInAction(() => {
+          this.formStore.branchName.set(onlineBranch.branchId);
+          this.formStore.branch.set(parseInt(onlineBranch.branchId));
+        });
+      }
+    }
+  }
 
   //region Payload Proxies (for sub-stores or logic)
   /**

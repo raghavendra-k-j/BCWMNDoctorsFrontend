@@ -131,25 +131,34 @@ function VisitDetailsSection() {
                         }}
                     </Observer>
                     <Observer>
+
                         {() => {
                             if (store.isEdit && store.branchName.value) {
                                 return (
-                                    <TextFormField
+                                    <SelectFormField
                                         id="input-branch-name"
                                         label="Branch"
                                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                         field={store.branchName}
-                                        disabled
+                                        options={store.branchOptions}
+                                        optionValue={(option: any) => option.branchId || option}
+                                        optionLabel={(option: any) => option.name || option}
+                                        disabled  // ← Disabled in edit mode
                                     />
                                 );
                             }
+
                             return (
-                                <TextFormField
+                                <SelectFormField
                                     id="input-branch-name"
                                     label="Branch"
+                                    placeholder="Select Branch"
                                     className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                     field={store.formStore.branchName}
-                                    disabled
+                                    options={store.branchOptions}  // ← Uses branch options array
+                                    optionValue={(option: any) => option.branchId || option}
+                                    optionLabel={(option: any) => option.name || option}
+                                // Enabled for selection
                                 />
                             );
                         }}
