@@ -1,12 +1,13 @@
 import { meetingNamespace } from "@/i18n/namespaces";
 import { AlertCircle, CheckCircle2, Video, VideoOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { MeetingButton } from "../components/button";
 import { MeetingInfoAppBar } from "../components/appbar-components";
+import { MeetingButton } from "../components/button";
 import { MeetingAppBarLogo, MeetingPageContent, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
+import type { InAppMeetingStore } from "../in-app";
 import { useOptionalInAppMeetingStore } from "../in-app";
 import { CallPhase, MeetingViewMode } from "../models";
 import { useMeetingZone } from "../zone-store";
@@ -43,8 +44,33 @@ export function PostCallView() {
 }
 
 /**
+ * Handles auto-closing the in-app window when the meeting is completed.
+ * Renders nothing but manages the auto-close effect.
+ * Code Review: COMPLETED
+ */
+function AutoCloseOnCompleted({
+    isCompleted,
+    isInAppMode,
+    inAppStore
+}: {
+    isCompleted: boolean;
+    isInAppMode: boolean;
+    inAppStore: InAppMeetingStore | null;
+}) {
+    useEffect(() => {
+        if (isCompleted && isInAppMode && inAppStore) {
+            const timeoutId = setTimeout(() => {
+                inAppStore.close();
+            }, 500);
+            return () => clearTimeout(timeoutId);
+        }
+    }, [isCompleted, isInAppMode, inAppStore]);
+    return null;
+}
+
+/**
  * Renders the main content card for the post-call screen, including status icons and messages.
- * handles actions like rejoining the meeting, returning home, or closing the window based on the call end reason.
+ * Handles actions like rejoining the meeting, returning home, or closing the window based on the call end reason.
  */
 function PostCallCard() {
     const meetingStore = useMeetingStore();
@@ -78,18 +104,23 @@ function PostCallCard() {
 
                 return (
                     <div className="mx-auto w-full max-w-md">
+                        <AutoCloseOnCompleted
+                            isCompleted={isCompleted}
+                            isInAppMode={isInAppMode}
+                            inAppStore={inAppStore}
+                        />
                         <div className="rounded-2xl overflow-hidden bg-(--meeting-surface) border border-(--meeting-border-strong)">
-                            <PostCallIcon 
-                                isCompleted={isCompleted} 
-                                isError={isError} 
-                            />
-                            
-                            <PostCallContent 
-                                stateKey={stateKey} 
-                                errorCode={postCallErrorCode} 
+                            <PostCallIcon
+                                isCompleted={isCompleted}
+                                isError={isError}
                             />
 
-                            <PostCallActions 
+                            <PostCallContent
+                                stateKey={stateKey}
+                                errorCode={postCallErrorCode}
+                            />
+
+                            <PostCallActions
                                 preventRejoin={preventRejoin}
                                 isInAppMode={isInAppMode}
                                 onRejoin={handleRejoin}

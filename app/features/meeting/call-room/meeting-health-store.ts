@@ -112,7 +112,6 @@ export class MeetingHealthStore {
     }
 
     dismissNoParticipantsWarning() {
-        this._aloneWarningShown = false;
         dismissNoParticipantsToast();
     }
     //#endregion
