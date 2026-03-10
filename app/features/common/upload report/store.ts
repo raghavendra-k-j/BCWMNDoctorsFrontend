@@ -3,6 +3,7 @@ import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import { isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
@@ -410,6 +411,11 @@ export class UploadFileStore {
     }
 
     async handleSaveReport(onSave: () => void) {
+        if (!this.appointment || !isReportsUploadableInThisState(this.appointment.status, this.appointment.isExpired)) {
+            toast.error("Reports cannot be uploaded or modified in this appointment state");
+            return;
+        }
+
         // Mark all fields as touched on submit
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
@@ -513,6 +519,11 @@ export class UploadFileStore {
     }
 
     async removeRowFromServer(id: number): Promise<boolean> {
+        if (!this.appointment || !isReportsUploadableInThisState(this.appointment.status, this.appointment.isExpired)) {
+            toast.error("Reports cannot be deleted in this appointment state");
+            return false;
+        }
+
         const res = await deletePatientUploadedReport(id);
 
         if (res.isError()) {

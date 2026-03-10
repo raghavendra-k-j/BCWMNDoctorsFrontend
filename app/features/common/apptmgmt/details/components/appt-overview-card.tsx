@@ -89,7 +89,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 <div className="border-t border-default px-4 py-3">
                     <ReportUploadStatusView
                         status={apptDetails.medicalRecordsStatus}
-                        isUploadable={isReportsUploadableInThisState(apptDetails.status)}
+                        isUploadable={isReportsUploadableInThisState(apptDetails.status, apptDetails.isExpired)}
                         onAction={() => store.goToReportsRoute()}
                         t={store.t}
                     />
@@ -136,7 +136,7 @@ function ReportUploadStatusView({
         <div className="flex items-center justify-between gap-4 w-full">
             <div className="flex items-center gap-2">
                 <FileText className="size-4 text-secondary shrink-0" />
-                <span className="text-sm text-secondary font-medium">{t("labels.reportsStatus", {ns: apptBaseNamespace})}:</span>
+                <span className="text-sm text-secondary font-medium">{t("labels.reportsStatus", { ns: apptBaseNamespace })}:</span>
                 <span
                     className={cn(
                         "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
@@ -154,7 +154,7 @@ function ReportUploadStatusView({
                 onClick={onAction}
             >
                 <UploadCloud className="size-4 mr-1.5" />
-                {isUploadable ? t("actions.uploadReports", {ns: apptBaseNamespace}) : t("actions.viewReports", {ns: apptBaseNamespace})}
+                {isUploadable ? t("actions.uploadReports", { ns: apptBaseNamespace }) : t("actions.viewReports", { ns: apptBaseNamespace })}
             </Button>
         </div>
     );
