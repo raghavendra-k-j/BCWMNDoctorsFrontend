@@ -1,6 +1,6 @@
 {
   "name": "wmn-react",
-  "version": "05.03.2026.3",
+  "version": "09-03-2026",
   "private": true,
   "type": "module",
   "appConfig": {
@@ -13,6 +13,7 @@
     "start": "node server.js",
     "start:local": "cross-env NODE_ENV=local node server.js",
     "start:dev": "cross-env NODE_ENV=dev node server.js",
+    "start:uat": "cross-env NODE_ENV=uat node server.js",
     "start:demo": "cross-env NODE_ENV=demo node server.js",
     "start:test": "cross-env NODE_ENV=test node server.js",
     "start:prod": "cross-env NODE_ENV=prod node server.js",

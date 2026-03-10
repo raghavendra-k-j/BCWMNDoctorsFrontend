@@ -175,6 +175,10 @@ export class ApptListStore {
             // Data
             apptsListState: observable.ref,
 
+            // Mobile pagination
+            hasMorePages: computed,
+            totalElements: computed,
+
             // Dialogs
             advancedFilterDrawerOpen: observable,
             setAdvancedFilterDrawerOpen: action,
@@ -254,6 +258,20 @@ export class ApptListStore {
             completed: 0,
             expired: 0,
         };
+    }
+
+    /** Whether there are more pages to load (for mobile "Load More") */
+    get hasMorePages(): boolean {
+        if (!this.apptsListState.isLoaded) return false;
+        const total = this.apptsListState.value.totalElements;
+        const loaded = (this.currentPage + 1) * this.pageSize;
+        return loaded < total;
+    }
+
+    /** Safe accessor for total elements count */
+    get totalElements(): number {
+        if (!this.apptsListState.isLoaded) return 0;
+        return this.apptsListState.value.totalElements;
     }
     //#endregion
 

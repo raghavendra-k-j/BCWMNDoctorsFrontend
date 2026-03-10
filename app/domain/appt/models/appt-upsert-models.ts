@@ -10,7 +10,7 @@ export const CreateApptReqSchema = z.object({
     apptTypeId: z.string(),
     reason: z.string(),
     symptoms: z.string().optional().nullable(),
-    hasRecordsToUpload: z.boolean(),
+    hasMedicalRecordsToUpload: z.boolean(),
     totalAmount: z.number(),
 });
 export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;

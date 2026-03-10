@@ -41,3 +41,6 @@ export class ConsultationMode {
   }
 
 }
+
+
+export const CONSULTATION_MODE_VALUES = ConsultationMode.list.map((o) => o.value) as [string, ...string[]];

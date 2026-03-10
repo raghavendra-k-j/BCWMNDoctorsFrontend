@@ -1,4 +1,4 @@
-import { staffFullName } from "@/domain/usermgmt/models/staff-details";
+import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
@@ -19,7 +19,6 @@ import { findRouteTypeFromPath } from "../route-type";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
-import { formatFullName } from "@/core/utils/name";
 
 //Code Review: COMPLETED
 export default function StaffDetailsLayout() {
@@ -38,8 +37,10 @@ export default function StaffDetailsLayout() {
         });
     }
     const store = storeRef.current;
-
-    if (!canViewStaff(store.sessionStore.adminUser.sessionRole)) {
+    const isOwnProfile = store.staffId === store.actor.staffId;
+    const hasPermission = canViewStaff(store.sessionStore.adminUser.sessionRole);
+    const isPageViewAllowed = isOwnProfile || hasPermission;
+    if (!isPageViewAllowed) {
         return (
             <AdminMain scrollable={true} centered={true}>
                 <AdminPageForbidden />

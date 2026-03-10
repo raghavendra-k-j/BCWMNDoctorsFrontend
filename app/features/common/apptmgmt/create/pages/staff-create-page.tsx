@@ -79,6 +79,7 @@ export default function StaffCreateAppointmentPage() {
                                             steps={store.steps}
                                             currentStepIndex={currentStepIndex}
                                             completedStepIndices={completedStepIndices}
+                                            onStepClick={(stepId) => store.changeStepView(stepId as CreateApptStepId)}
                                         />
                                     </div>
                                 );

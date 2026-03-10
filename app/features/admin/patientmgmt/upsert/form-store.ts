@@ -1,7 +1,7 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
 import type { TimeValue } from "@/core/utils/date-input-format";
-import { PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
+import { PATIENT_MAX_AGE, PATIENT_MIN_AGE, PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { calculateAge } from "@/domain/common/utils/calender-util";
@@ -194,7 +194,9 @@ export class PatientFormStore {
             validator: (value: string) => {
                 // Age is always required
                 return buildAgeValidator({
-                    label: "Age"
+                    label: "Age",
+                    minAge: PATIENT_MIN_AGE,
+                    maxAge: PATIENT_MAX_AGE,
                 })(value);
             },
         });
@@ -254,7 +256,7 @@ export class PatientFormStore {
         this.state = this.form.field<string>("state", "", {
             validator: buildStateValidator({ required: () => false }),
         });
-        this.country = this.form.field<string>("country", "", {
+        this.country = this.form.field<string>("country", "India", {
             validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {

@@ -37,6 +37,7 @@ export const PatientTranscriptionSchema = z.object({
     emergencyContactName: z.string().nullable().optional(),
     emergencyContactRelationship: z.string().nullable().optional(),
     emergencyContactPhone: z.string().nullable().optional(),
+    regMode: z.string().nullable().optional(),
 });
 
 export type PatientTranscriptionData = z.infer<typeof PatientTranscriptionSchema>;
@@ -48,6 +49,7 @@ export interface PatientTranscriptionConfig {
     bloodTypeOptions: string[];
     menstrualCycleOptions: string[];
     emergencyContactRelationships: string[];
+    registrationModeOptions: string[];
     branchOptions: Array<{ name: string; branchId: string }>;
     isSelfRegistration: boolean;
     isUpdate: boolean;
@@ -71,6 +73,8 @@ ${config.bloodTypeOptions.map(opt => `- "${opt}"`).join("\n")}`,
 ${config.menstrualCycleOptions.map(opt => `- "${opt}"`).join("\n")}`,
         `## Emergency Contact Relationship Options
 ${config.emergencyContactRelationships.map(opt => `- "${opt}"`).join("\n")}`,
+        `## Registration Mode Options
+${config.registrationModeOptions.map(opt => `- "${opt}"`).join("\n")}`,
         `## Branch Options
 ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join("\n")}
 
@@ -105,7 +109,8 @@ ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join(
     "menstrualCycle": "One of the menstrual cycle options",
     "emergencyContactName": "Emergency contact person's name",
     "emergencyContactRelationship": "Relationship (from options)",
-    "emergencyContactPhone": "Emergency contact phone"
+    "emergencyContactPhone": "Emergency contact phone",
+    "regMode": "One of the registration mode options"
 }
 
 # Rules
@@ -274,6 +279,9 @@ export function handleTranscriptionResult(
                 } else {
                     logger.warn(`[PatientTranscription] Branch not found with ID: ${patientData.branch}`);
                 }
+            }
+            if (patientData.regMode) {
+                formStore.regMode.set(patientData.regMode);
             }
         });
 
