@@ -41,7 +41,7 @@ export class VisitApptStore {
     _isUnlinkable: boolean = false;
     _noLinkedApptContext: NoLinkedApptContext | null = null;
 
-    completeApptOnSave: boolean = true;
+    completeApptOnSave: boolean = false;
 
 
 

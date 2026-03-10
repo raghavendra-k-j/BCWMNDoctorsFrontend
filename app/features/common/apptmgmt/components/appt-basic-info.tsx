@@ -3,9 +3,9 @@ import type { ApptDoctorInfo } from "@/domain/appt/models/appt-doctor-info";
 import type { ApptPatientInfo } from "@/domain/appt/models/appt-patient-info";
 import type { ApptSlotInfo } from "@/domain/appt/models/appt-slot-info";
 import type { LastRescheduleInfo } from "@/domain/appt/models/last-reschedule-info";
+import type { CurrentUser } from "@/domain/common/models/current-user";
 import { ApptDateTimeView } from "@/features/common/apptmgmt/components/appt-date-time-view";
 import { ApptDoctorView, ApptPatientView } from "@/features/common/apptmgmt/components/appt-person-view";
-import type { CurrentUser } from "@/domain/common/models/current-user";
 import { adminPatientDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 
@@ -48,7 +48,7 @@ export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastReschedul
 
                 <ApptDoctorView
                     doctorId={String(doctorInfo.doctorId)}
-                    fullName={formatFullName(doctorInfo.firstName, doctorInfo.lastName)}
+                    fullName={formatFullName(doctorInfo.firstName, doctorInfo.lastName, doctorInfo.salutation)}
                     speciality={doctorInfo.speciality}
                     profilePictureUrl={doctorInfo.showProfilePicture ? doctorInfo.profilePictureUrl : undefined}
                 />
