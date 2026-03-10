@@ -226,7 +226,7 @@ export class ApptListStore {
     //#region Lifecycle
     mount() {
         if (this.apptsListState.isInit) {
-            this.loadAppts();
+            this.changeSelectedDateFilter(DateFilterType.TODAY);
         }
         if (this.masterDataState.isInit) {
             this.loadMasterData();
