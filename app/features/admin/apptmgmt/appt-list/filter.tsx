@@ -531,12 +531,12 @@ export function ApptAdvancedFilterDrawer() {
                         {/* ─── Doctor Filter ─── */}
                         {!isDoctor && (
                             <FilterSection
-                                label="Staff search"
+                                label="Doctor search"
                                 count={store.doctorIdFilters.length}
                             >
                                 <PersonSelector<StaffListItem>
-                                    title="Select Staff"
-                                    placeholder="Search staff..."
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
                                     loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
                                         store.setDoctorTotalItems(res.totalElements);
                                         return res.content;
@@ -550,7 +550,7 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => `${d.firstName} ${d.lastName || ""}`}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
                                     getSecondaryLabel={(d) => d.staffId}
                                     initialMessage="Please type the name to be searched in search bar"
                                     pagination={{

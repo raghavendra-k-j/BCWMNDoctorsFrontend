@@ -256,7 +256,7 @@ export function AsyncMultipleSelectList<T = any>({
                 {/* Fixed footer buttons — always visible at bottom */}
                 <div className="px-2 py-2 border-t border-default flex justify-between items-center bg-neutral-50/50 shrink-0">
                     <Button
-                        variant="secondary"
+                        variant="ghost"
                         size="sm"
                         onClick={() => {
                             setActiveKeys(new Set())
