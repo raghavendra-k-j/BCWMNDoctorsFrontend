@@ -226,11 +226,7 @@ export class ApptListStore {
     //#region Lifecycle
     mount() {
         if (this.apptsListState.isInit) {
-            if (this.actor.sessionRole.type.isDoctor) {
-                this.changeSelectedDateFilter(DateFilterType.TODAY);
-            } else {
-                this.loadAppts();
-            }
+            this.changeSelectedDateFilter(DateFilterType.TODAY);
         }
         if (this.masterDataState.isInit) {
             this.loadMasterData();
