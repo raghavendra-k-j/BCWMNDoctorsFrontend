@@ -40,68 +40,68 @@ export function ApptMobileCard({ appt, onViewAppt, onUploadReports }: ApptMobile
             onClick={() => onViewAppt(appt.apptId)}
         >
             <div className="px-4 py-3">
-                {/* Status + Arrow */}
-                <div className="flex items-center justify-between mb-2.5">
-                    <MobileApptStatusChip status={appt.derivedStatus} />
-                    <ChevronRight className="size-4 text-gray-300 shrink-0" />
-                </div>
+            {/* Status + Arrow */}
+            <div className="flex items-center justify-between mb-2.5">
+                <MobileApptStatusChip status={appt.derivedStatus} />
+                <ChevronRight className="size-4 text-gray-300 shrink-0" />
+            </div>
 
-                {/* Doctor info */}
-                <div className="flex items-center gap-3">
-                    <Avatar
-                        id={appt.doctorId}
-                        name={appt.doctorFirstName}
-                        imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)}
-                    />
-                    <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm text-default truncate">{doctorFullName}</p>
-                        {appt.doctorSpeciality && (
-                            <p className="text-xs text-secondary truncate">{appt.doctorSpeciality}</p>
-                        )}
+            {/* Doctor info */}
+            <div className="flex items-center gap-3">
+                <Avatar
+                    id={appt.doctorId}
+                    name={appt.doctorFirstName}
+                    imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)}
+                />
+                <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm text-default truncate">{doctorFullName}</p>
+                    {appt.doctorSpeciality && (
+                        <p className="text-xs text-secondary truncate">{appt.doctorSpeciality}</p>
+                    )}
+                </div>
+            </div>
+
+            {/* Appointment Date */}
+            <div className="mt-3 flex items-center gap-2">
+                <Calendar className="size-3.5 text-gray-400 shrink-0" />
+                <span className="text-xs text-gray-500">Appointment Date:</span>
+                <span className="text-xs font-medium text-gray-700">
+                    {formatDate(appt.slotStartsAt)}
+                </span>
+            </div>
+
+            {/* Appointment Time */}
+            <div className="mt-1.5 flex items-center gap-2">
+                <Clock className="size-3.5 text-gray-400 shrink-0" />
+                <span className="text-xs text-gray-500">Appointment Time:</span>
+                <span className="text-xs font-medium text-gray-700">
+                    {formatTime(appt.slotStartsAt)}
+                </span>
+            </div>
+
+            {/* Reports row */}
+            <div className="border-t border-gray-100 mt-3 pt-2.5">
+                <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                        <FileText className="size-3.5 text-gray-400 shrink-0" />
+                        <span className="text-xs text-gray-500">Reports:</span>
+                        <MobileReportsChip status={appt.medicalRecordsStatus} />
                     </div>
+                    {isReportsAccessibleInThisState(appt.status) && (
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onUploadReports(appt.apptId);
+                            }}
+                            className="flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/15 px-3 py-1.5 rounded-full transition-colors shrink-0"
+                        >
+                            <UploadCloud className="size-3.5" />
+                            {isReportsUploadableInThisState(appt.status, appt.derivedStatus === ApptDerivedStatus.EXPIRED) ? "Upload Reports" : "View Reports"}
+                        </button>
+                    )}
                 </div>
-
-                {/* Appointment Date */}
-                <div className="mt-3 flex items-center gap-2">
-                    <Calendar className="size-3.5 text-gray-400 shrink-0" />
-                    <span className="text-xs text-gray-500">Appointment Date:</span>
-                    <span className="text-xs font-medium text-gray-700">
-                        {formatDate(appt.slotStartsAt)}
-                    </span>
-                </div>
-
-                {/* Appointment Time */}
-                <div className="mt-1.5 flex items-center gap-2">
-                    <Clock className="size-3.5 text-gray-400 shrink-0" />
-                    <span className="text-xs text-gray-500">Appointment Time:</span>
-                    <span className="text-xs font-medium text-gray-700">
-                        {formatTime(appt.slotStartsAt)}
-                    </span>
-                </div>
-
-                {/* Reports row */}
-                <div className="border-t border-gray-100 mt-3 pt-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                            <FileText className="size-3.5 text-gray-400 shrink-0" />
-                            <span className="text-xs text-gray-500">Reports:</span>
-                            <MobileReportsChip status={appt.medicalRecordsStatus} />
-                        </div>
-                        {isReportsAccessibleInThisState(appt.status) && (
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onUploadReports(appt.apptId);
-                                }}
-                                className="flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/15 px-3 py-1.5 rounded-full transition-colors shrink-0"
-                            >
-                                <UploadCloud className="size-3.5" />
-                                {isReportsUploadableInThisState(appt.status, appt.derivedStatus === ApptDerivedStatus.EXPIRED) ? "Upload Reports" : "View Reports"}
-                            </button>
-                        )}
-                    </div>
-                </div>
+            </div>
             </div>
         </div>
     );
