@@ -14,9 +14,11 @@ import { prescriptionNamespace } from '@/i18n/namespaces'
 import type { PrescriptionStore } from '../prescription-store'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
-import { PrescriptionFormFields } from './PrescriptionFormFields'
-import { PrescriptionCard } from './PrescriptionCard'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
+import { PrescriptionFormFields } from './prescriptionformfields'
+import { PrescriptionCard } from './prescriptioncard'
+
+
 
 // ─── ID counter ───────────────────────────────────────────────────────────────
 let _idCounter = 0
