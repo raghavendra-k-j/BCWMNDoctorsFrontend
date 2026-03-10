@@ -1,4 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { formatDateTime } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { type ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
 import { type ApptDetails } from "@/domain/appt/models/appt-details";
@@ -185,6 +186,7 @@ export class RescheduleApptStore {
 
     /**
      * Returns the reason why rescheduling is blocked, or null if rescheduling is allowed.
+     * Shows the deadline time when the rescheduling window closed.
      */
     get rescheduleBlockedReason(): string | null {
         if (!this._apptDetails || !this._schedulingPolicy) {
@@ -198,13 +200,21 @@ export class RescheduleApptStore {
 
         if (eligibility.blockedReason === 'status') {
             const status = this._apptDetails.status;
-            return this.t('reschedule.errors.invalidstatus', { status: status.label });
+            return this.t('reschedule.blocked.invalidStatus', { status: status.label });
         }
 
         if (eligibility.blockedReason === 'window') {
             const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
-            const humanReadableTime = humanReadableMinutes(leadTimeMinutes);
-            return this.t('reschedule.errors.outsidewindow', { time: humanReadableTime });
+            const appointmentStart = this._apptDetails.slotInfo.startsAt;
+
+            // Calculate deadline:
+            // - leadTimeMinutes === 0: deadline = appointment start time
+            // - leadTimeMinutes > 0: deadline = appointment start - leadTimeMinutes
+            const deadlineMs = leadTimeMinutes * 60 * 1000;
+            const deadline = new Date(appointmentStart.getTime() - deadlineMs);
+            const deadlineTime = formatDateTime(deadline);
+
+            return this.t('reschedule.blocked.deadlinePassed', { deadlineTime });
         }
 
         return null;

@@ -185,7 +185,7 @@ function ErrorView() {
 //#region Blocked View
 /**
  * Renders a view when cancellation is blocked based on business rules.
- * Displays the reason and helper text to the user.
+ * Displays the reason to the user with a clear visual indicator.
  */
 function BlockedView() {
     const store = useCancelApptStore();
@@ -193,16 +193,19 @@ function BlockedView() {
     const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
 
     return (
-        <div className="flex flex-col items-center justify-center py-12 px-6 gap-4">
-            <Ban className="size-12 text-neutral-400" />
-            <div className="text-center space-y-2">
-                <h3 className="font-semibold text-lg text-strong">{t(`${prefix}.blocked.title`)}</h3>
-                <p className="text-secondary">
-                    {store.cannotCancelReason ?? t(`${prefix}.blocked.description`)}
-                </p>
-                <p className="text-tertiary text-sm">
-                    {t(`${prefix}.blocked.helpText`)}
-                </p>
+        <div className="flex flex-col items-center justify-center py-16 px-6">
+            <div className="flex flex-col items-center gap-4 max-w-sm">
+                <div className="rounded-full bg-border-tertiary p-4">
+                    <Ban className="size-7 text-tertiary" />
+                </div>
+                <div className="text-center space-y-2">
+                    <h3 className="font-semibold text-base text-strong">
+                        {t(`${prefix}.blocked.title`)}
+                    </h3>
+                    <p className="text-secondary text-sm leading-relaxed">
+                        {store.cannotCancelReason ?? t(`${prefix}.blocked.description`)}
+                    </p>
+                </div>
             </div>
         </div>
     );

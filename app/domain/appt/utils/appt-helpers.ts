@@ -50,8 +50,12 @@ export function isAppointmentActive(status: ApptStatus): boolean {
 
 /**
  * Checks if the current time is within the allowed reschedule window.
- * Rescheduling is allowed only if there's enough lead time before the appointment.
- * 
+ *
+ * Lead time interpretation:
+ * - -1: Rescheduling allowed at any time (no deadline)
+ * - 0: Rescheduling allowed up to appointment start time
+ * - >0: Rescheduling must be done at least leadTimeMinutes before appointment
+ *
  * @param appointmentStartTime - The start time of the appointment
  * @param leadTimeMinutes - Minimum lead time in minutes before appointment
  * @param currentTime - Optional current time (defaults to now)
@@ -62,16 +66,18 @@ export function isWithinRescheduleWindow(
     leadTimeMinutes: number,
     currentTime: Date = new Date()
 ): boolean {
-    // If lead time is 0 or negative, rescheduling is always allowed (no restriction)
-    if (leadTimeMinutes <= 0) {
+    // -1 means rescheduling is allowed at any time (no restriction)
+    if (leadTimeMinutes === -1) {
         return true;
     }
 
+    // Calculate deadline:
+    // - 0: deadline = appointment start time
+    // - >0: deadline = appointment start - leadTimeMinutes
     const leadTimeMs = leadTimeMinutes * 60 * 1000;
-    //TODO: Check for Timezone
-    const cutoffTime = new Date(appointmentStartTime.getTime() - leadTimeMs);
+    const deadline = new Date(appointmentStartTime.getTime() - leadTimeMs);
 
-    return currentTime < cutoffTime;
+    return currentTime < deadline;
 }
 
 /**

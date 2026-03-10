@@ -6,7 +6,8 @@ import { ApptPaymentStatus } from './appt-payment-status';
 export const ApptCancellationWindowSchema = z.object({
     allowed: z.boolean(),
     leadTimeMinutes: z.number(),
-    deadline: z.string().nullable().transform((val) => val ? new Date(val) : null),
+    deadline: z.coerce.date().nullable(),
+    wrtDateTime: z.coerce.date(),
     notAllowedMessage: z.string().optional().nullable(),
 });
 

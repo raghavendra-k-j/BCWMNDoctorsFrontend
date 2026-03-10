@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogFooter } from "@/ui/components/dialog";
 import { SearchInput } from "@/ui/components/search-input";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { startOfDay } from "date-fns";
-import { AlertTriangle, X } from "lucide-react";
+import { Ban, X } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -141,17 +141,19 @@ function RescheduleBlockedView() {
 
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-8">
-            <div className="max-w-md text-center">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/50">
-                    <AlertTriangle className="size-6 text-amber-600 dark:text-amber-400" />
+            <div className="flex flex-col items-center gap-4 max-w-sm">
+                <div className="rounded-full bg-amber-100 dark:bg-amber-900/50 p-4">
+                    <Ban className="size-7 text-amber-600 dark:text-amber-400" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">{t('reschedule.blocked.title')}</h3>
-                <p className="text-base text-muted-foreground">{blockedReason}</p>
-                <Button
-                    variant="outline"
-                    className="mt-6"
-                    onClick={() => store.onClose()}
-                >
+                <div className="text-center space-y-2">
+                    <h3 className="font-semibold text-base text-strong">
+                        {t('reschedule.blocked.title')}
+                    </h3>
+                    <p className="text-secondary text-sm leading-relaxed">
+                        {blockedReason ?? t('reschedule.blocked.description')}
+                    </p>
+                </div>
+                <Button variant="outline" onClick={() => store.onClose()}>
                     {t('actions.close', { ns: baseNamespace })}
                 </Button>
             </div>
@@ -261,21 +263,23 @@ function SlotListFooter() {
     const t = store.t;
 
     return (
-        <DialogFooter className="border-t border-default px-6 py-3">
-            <Button variant="outline" onClick={() => store.onClose()}>
-                {t('actions.close', { ns: baseNamespace })}
-            </Button>
-            <Observer>
-                {() => (
-                    <Button
-                        onClick={() => store.gotoConfirmStep()}
-                        loading={store.rescheduleState.isLoading}
-                        disabled={!store.canGoToConfirmStep}
-                    >
-                        {t('reschedule.actions.reviewconfirm')}
-                    </Button>
-                )}
-            </Observer>
+        <DialogFooter className="border-t border-default px-4 py-3">
+            <div className="flex flex-row gap-2 w-full justify-end">
+                <Button variant="outline" onClick={() => store.onClose()}>
+                    {t('actions.close', { ns: baseNamespace })}
+                </Button>
+                <Observer>
+                    {() => (
+                        <Button
+                            onClick={() => store.gotoConfirmStep()}
+                            loading={store.rescheduleState.isLoading}
+                            disabled={!store.canGoToConfirmStep}
+                        >
+                            {t('reschedule.actions.reviewconfirm')}
+                        </Button>
+                    )}
+                </Observer>
+            </div>
         </DialogFooter>
     );
 }
@@ -337,20 +341,22 @@ function RescheduleConfirmView() {
             </div>
 
             {/* Footer */}
-            <DialogFooter className="px-6 py-3 border-t border-default">
-                <Button variant="outline" onClick={() => store.gotoSelectSlotStep()}>
-                    {t('reschedule.actions.changeslot')}
-                </Button>
-                <Observer>
-                    {() => (
-                        <Button
-                            onClick={() => store.rescheduleAppointment()}
-                            loading={store.rescheduleState.isLoading}
-                        >
-                            {t('reschedule.actions.confirmreschedule')}
-                        </Button>
-                    )}
-                </Observer>
+            <DialogFooter className="px-4 py-3 border-t border-default">
+                <div className="flex flex-row gap-2 w-full justify-end">
+                    <Button variant="outline" onClick={() => store.gotoSelectSlotStep()}>
+                        {t('reschedule.actions.changeslot')}
+                    </Button>
+                    <Observer>
+                        {() => (
+                            <Button
+                                onClick={() => store.rescheduleAppointment()}
+                                loading={store.rescheduleState.isLoading}
+                            >
+                                {t('reschedule.actions.confirmreschedule')}
+                            </Button>
+                        )}
+                    </Observer>
+                </div>
             </DialogFooter>
         </div>
     );
