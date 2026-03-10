@@ -3,6 +3,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Camera, CameraOff, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 export interface CameraCaptureDialogProps {
     open: boolean;
@@ -13,12 +15,14 @@ export interface CameraCaptureDialogProps {
 type PermissionState = "idle" | "requesting" | "granted" | "denied" | "unavailable";
 
 export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCaptureDialogProps) {
+    const { t } = useTranslation();
     const videoRef = useRef<HTMLVideoElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
+    const facingModeRef = useRef<"user" | "environment">("user");
 
     const [permission, setPermission] = useState<PermissionState>("idle");
-    const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
     const [isCapturing, setIsCapturing] = useState(false);
+    const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
 
     const stopStream = useCallback(() => {
         if (streamRef.current) {
@@ -64,7 +68,14 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
     useEffect(() => {
         if (open) {
             setPermission("idle");
-            startStream(facingMode);
+
+            // Detect available cameras
+            navigator.mediaDevices.enumerateDevices?.().then(devices => {
+                const cameras = devices.filter(d => d.kind === 'videoinput');
+                setHasMultipleCameras(cameras.length > 1);
+            });
+
+            startStream(facingModeRef.current);
         } else {
             stopStream();
             setPermission("idle");
@@ -72,12 +83,11 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
         return () => {
             stopStream();
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+    }, [open, startStream, stopStream]);
 
     const handleFlipCamera = () => {
-        const next = facingMode === "user" ? "environment" : "user";
-        setFacingMode(next);
+        const next = facingModeRef.current === "user" ? "environment" : "user";
+        facingModeRef.current = next;
         startStream(next);
     };
 
@@ -86,6 +96,14 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
         setIsCapturing(true);
 
         const video = videoRef.current;
+
+        // Add dimension validation before capture
+        if (!video.videoWidth || !video.videoHeight) {
+            setIsCapturing(false);
+            toast.error(t("camera.notReady"));
+            return;
+        }
+
         const canvas = document.createElement("canvas");
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -93,7 +111,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
         if (!ctx) { setIsCapturing(false); return; }
 
         // Mirror horizontally for front camera so the captured image matches what the user saw
-        if (facingMode === "user") {
+        if (facingModeRef.current === "user") {
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
         }
@@ -116,7 +134,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
     };
 
     const handleRetry = () => {
-        startStream(facingMode);
+        startStream(facingModeRef.current);
     };
 
     return (
@@ -124,8 +142,8 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
             <DialogContent className="w-full max-w-xl p-4 flex flex-col gap-3" style={{ maxHeight: "90vh" }}>
                 <VisuallyHidden>
                     <DialogHeader>
-                        <DialogTitle>Take a Photo</DialogTitle>
-                        <DialogDescription>Allow camera access and capture your profile photo.</DialogDescription>
+                        <DialogTitle>{t("camera.takePhoto")}</DialogTitle>
+                        <DialogDescription>{t("camera.accessDeniedHint")}</DialogDescription>
                     </DialogHeader>
                 </VisuallyHidden>
 
@@ -133,7 +151,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-secondary flex items-center gap-1.5">
                         <Camera className="size-4" />
-                        Take a Photo
+                        {t("camera.takePhoto")}
                     </span>
                     <button
                         type="button"
@@ -155,7 +173,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                         className="w-full h-full object-cover"
                         style={{
                             display: permission === "granted" ? "block" : "none",
-                            transform: facingMode === "user" ? "scaleX(-1)" : "none",
+                            transform: facingModeRef.current === "user" ? "scaleX(-1)" : "none",
                             maxHeight: 360,
                         }}
                     />
@@ -164,7 +182,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                     {permission === "requesting" && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3">
                             <RefreshCw className="size-10 animate-spin opacity-60" />
-                            <p className="text-sm opacity-80">Starting camera…</p>
+                            <p className="text-sm opacity-80">{t("camera.starting")}</p>
                         </div>
                     )}
 
@@ -172,12 +190,12 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                     {permission === "denied" && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3 px-6 text-center">
                             <CameraOff className="size-12 opacity-60" />
-                            <p className="text-sm font-semibold">Camera access denied</p>
+                            <p className="text-sm font-semibold">{t("camera.accessDenied")}</p>
                             <p className="text-xs opacity-70">
-                                Please allow camera access in your browser settings, then try again.
+                                {t("camera.accessDeniedHint")}
                             </p>
                             <Button variant="outline" size="sm" onClick={handleRetry} className="mt-1 bg-white/10 border-white/30 text-white hover:bg-white/20">
-                                Try Again
+                                {t("camera.tryAgain")}
                             </Button>
                         </div>
                     )}
@@ -186,18 +204,18 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                     {(permission === "unavailable" || permission === "idle") && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3 px-6 text-center">
                             <CameraOff className="size-12 opacity-60" />
-                            <p className="text-sm font-semibold">Camera not available</p>
-                            <p className="text-xs opacity-70">No camera was found on this device.</p>
+                            <p className="text-sm font-semibold">{t("camera.notAvailable")}</p>
+                            <p className="text-xs opacity-70">{t("camera.notFound")}</p>
                         </div>
                     )}
 
                     {/* Flip camera button (top-right, only when streaming) */}
-                    {permission === "granted" && (
+                    {permission === "granted" && hasMultipleCameras && (
                         <button
                             type="button"
                             className="absolute top-2 right-2 size-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
                             onClick={handleFlipCamera}
-                            title="Flip camera"
+                            title={t("camera.flip")}
                         >
                             <RefreshCw className="size-4" />
                         </button>
@@ -207,7 +225,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                 {/* Capture button row */}
                 <div className="flex items-center justify-center gap-3">
                     <Button variant="outline" onClick={handleClose} disabled={isCapturing}>
-                        Cancel
+                        {t("camera.cancel")}
                     </Button>
                     <Button
                         onClick={handleCapture}
@@ -216,7 +234,7 @@ export function CameraCaptureDialog({ open, onOpenChange, onCapture }: CameraCap
                         className="gap-2"
                     >
                         <Camera className="size-4" />
-                        Capture
+                        {t("camera.capture")}
                     </Button>
                 </div>
             </DialogContent>

@@ -58,5 +58,18 @@
     "unit_age_year_one": "{{count}} year",
     "unit_age_year_other": "{{count}} years",
     "file_upload_error_type_not_allowed": "File type '{{uploadedType}}' is not allowed. Allowed types: {{allowedTypes}}.",
-    "file_upload_error_size_exceeded": "File size {{uploadedSize}} exceeds the maximum allowed size of {{maxSize}}."
+    "file_upload_error_size_exceeded": "File size {{uploadedSize}} exceeds the maximum allowed size of {{maxSize}}.",
+    "camera": {
+        "takePhoto": "Take a Photo",
+        "starting": "Starting camera…",
+        "accessDenied": "Camera access denied",
+        "accessDeniedHint": "Please allow camera access in your browser settings, then try again.",
+        "notAvailable": "Camera not available",
+        "notFound": "No camera was found on this device.",
+        "flip": "Flip camera",
+        "capture": "Capture",
+        "cancel": "Cancel",
+        "tryAgain": "Try Again",
+        "notReady": "Camera not ready. Please wait and try again."
+    }
 }

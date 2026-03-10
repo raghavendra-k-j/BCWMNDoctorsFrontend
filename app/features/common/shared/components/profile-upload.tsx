@@ -63,6 +63,7 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
 
     const { open: openFileDialog, openCamera, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const { t } = useTranslation(translations.ns);
+    const { t: tCommon } = useTranslation("common");
 
     const displayUrl = useDisplayUrl(image);
 
@@ -91,7 +92,7 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
                                             <Camera className="size-3.5 text-gray-600" />
                                         </button>
                                     }
-                                    content="Take photo"
+                                    content={tCommon("camera.takePhoto")}
                                 />
                                 <TooltipView
                                     trigger={
@@ -151,6 +152,7 @@ function ProfilePicturePlaceholder({
 }) {
     const { maxFileSizeInBytes, extensions, translations } = props;
     const { t } = useTranslation(translations.ns);
+    const { t: tCommon } = useTranslation("common");
 
     const formattedExtensions = extensions.map(ext => ext.toUpperCase().replace('.', '')).join(", ");
     const maxSize = formatFileSize(maxFileSizeInBytes);
@@ -200,7 +202,7 @@ function ProfilePicturePlaceholder({
                 }}
             >
                 <Camera className="size-3.5" />
-                Take Photo
+                {tCommon("camera.takePhoto")}
             </button>
         </div>
     );
