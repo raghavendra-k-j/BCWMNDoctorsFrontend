@@ -590,7 +590,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary border-primary ring-2 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
@@ -626,7 +626,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary border-primary ring-2 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
