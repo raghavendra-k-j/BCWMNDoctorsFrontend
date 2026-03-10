@@ -3,10 +3,11 @@ import { logger } from "@/core/utils/logger";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { queryAppointmentsAvailabilitySearch } from "@/domain/appt/services/apptmgmt-service";
+import { queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
+import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
@@ -46,6 +47,7 @@ export class PatientSlotSelectStore {
 
     // State
     doctorSlotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
+    isVerifyingSlot: boolean = false;
 
     private debouncedLoadSlots: DebouncedFn | null = null;
 
@@ -73,6 +75,7 @@ export class PatientSlotSelectStore {
             selectedSlot: observable.ref,
             selectSlot: action,
             setDate: action,
+            isVerifyingSlot: observable,
 
             // Navigation
             canGoToConsulationDetails: computed,
@@ -207,11 +210,28 @@ export class PatientSlotSelectStore {
         return this.selectedSlot !== null;
     }
 
-    gotoConsultationDetails(): void {
+    async gotoConsultationDetails(): Promise<void> {
         if (!this.canGoToConsulationDetails) {
             return;
         }
-        this.parentStore.changeStepView(CreateApptStepId.CONSULTATION_DETAILS);
+        try {
+            runInAction(() => this.isVerifyingSlot = true);
+            const result = await verifySlotAvailability({
+                slotId: this.selectedSlot!.slot.slotId,
+                patientId: this.selectedPatient!.patientId,
+            });
+            const response = result.getOrThrow();
+            if (!response.isAvailable) {
+                errorToast(this.t('errors.slotNotAvailable'));
+                return;
+            }
+            this.parentStore.changeStepView(CreateApptStepId.CONSULTATION_DETAILS);
+        } catch (error) {
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        } finally {
+            runInAction(() => this.isVerifyingSlot = false);
+        }
     }
     //#endregion
 

@@ -41,7 +41,7 @@ export function ApptBasicInfo({ slotInfo, patientInfo, doctorInfo, lastReschedul
             <div className="grid grid-cols-1 @2xl/appt-basic-info:grid-cols-2 divide-y @2xl/appt-basic-info:divide-y-0 @2xl/appt-basic-info:divide-x divide-default">
                 <ApptPatientView
                     patientId={String(patientInfo.patientId)}
-                    name={patientInfo.name}
+                    name={formatFullName(patientInfo.name, null, patientInfo.salutation)}
                     profilePictureUrl={patientInfo.profilePictureUrl}
                     detailsLink={patientDetailsLink}
                 />

@@ -10,7 +10,7 @@ import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
 import { QueryDoctorSlotsReqSchema, type QueryDoctorSlotsReq } from '@/domain/appt/models/query-doctor-slots-models';
 import { PagedRes } from '@/domain/common/models/paged-res';
-import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
+import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
@@ -247,6 +247,23 @@ export async function getRescheduleHistory(apptId: string): Promise<ResEither<Ap
     }
     catch (error) {
         logger.error('Error fetching reschedule history:', error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+
+// Retrieves the last successful (completed) appointment for a patient
+export async function getLastSuccessfulAppointment(patientId: string): Promise<ResEither<AppError, ApptDetails | null>> {
+    try {
+        const response = await api.client.get(getLastSuccessfulAppointmentEndpoint(patientId));
+        if (response.status === 204 || response.data === null) {
+            return ResEither.data(null);
+        }
+        const details = ApptDetailsSchema.parse(response.data);
+        return ResEither.data(details);
+    }
+    catch (error) {
+        logger.error('Error fetching last successful appointment:', error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

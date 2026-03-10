@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName } from "@/core/utils/name";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -27,7 +28,8 @@ export function PatientTableView() {
                 cellRenderFn: (patient) => (
                     <AdminPatientTableCell
                         patientId={patient.patientId}
-                        name={patient.name}
+                        avatarName={patient.name}
+                        name={formatFullName(patient.name, null, patient.salutation)}
                         secondaryText={undefined}
                         profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                     />
