@@ -21,6 +21,7 @@ import {
     type VisitSummaryPrint,
 } from "../model-schema";
 import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../models/active-diagnosis-schema";
+import { logger } from "@/core/utils/logger";
 
 export class GynacService {
     static async getPatientDetails(patientId: string): Promise<ResEither<AppError, PatientDetails>> {
@@ -44,6 +45,7 @@ export class GynacService {
 
             return ResEither.data(visitNumber);
         } catch (e) {
+            logger.error('[GynacService] getVisitNumber error:', e);
             return ResEither.error(parseApiError(e));
         }
     }
@@ -112,20 +114,20 @@ export class GynacService {
     ): Promise<ResEither<AppError, DiagnosisFlowResponse>> {
         try {
             const url = getDiagnosisFlowEndpoint(patientId, visitId);
-            console.log('[GynacService] getDiagnosisFlow URL:', url);
+            logger.info('[GynacService] getDiagnosisFlow URL:', url);
             const response = await api.client.get(url);
-            console.log('[GynacService] getDiagnosisFlow raw response:', response.data);
+            logger.info('[GynacService] getDiagnosisFlow raw response:', response.data);
 
             // Validate and parse the response
             const previousDiagnosis = DiagnosisFlowResponseSchema.parse(response.data);
-            console.log('[GynacService] getDiagnosisFlow parsed successfully:', previousDiagnosis);
+            logger.info('[GynacService] getDiagnosisFlow parsed successfully:', previousDiagnosis);
 
             return ResEither.data(previousDiagnosis);
         } catch (e) {
-            console.error('[GynacService] getDiagnosisFlow error:', e);
+            logger.debug('[GynacService] getDiagnosisFlow error:', e);
             if (e instanceof Error) {
-                console.error('[GynacService] Error message:', e.message);
-                console.error('[GynacService] Error stack:', e.stack);
+                logger.debug('[GynacService] Error message:', e.message);
+                logger.debug('[GynacService] Error stack:', e.stack);
             }
             return ResEither.error(parseApiError(e));
         }
@@ -144,6 +146,7 @@ export class GynacService {
 
             return ResEither.data(activeDiagnosis);
         } catch (e) {
+            logger.error('[GynacService] getActiveDiagnosis error:', e);
             return ResEither.error(parseApiError(e));
         }
     }

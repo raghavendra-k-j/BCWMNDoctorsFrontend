@@ -40,6 +40,8 @@ export class GynacDataLoader {
 
                     // Load Menarche and Height data for auto-fill in Add mode
                     await this.loadMenarcheHeight(patientId, num);
+                } else {
+                    throw result.getError();
                 }
             } else {
                 visitIdForActive = this.store.currentVisitId;

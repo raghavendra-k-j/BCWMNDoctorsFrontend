@@ -126,8 +126,8 @@ export class GynacFormStore {
         this.branch = this.form.field<number | null>("branch", null);
         // this.branchName = this.form.field<string>("branchName", "");
         this.branchName = this.form.field<string>("branchName", "Online");
-        this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
-
+        this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "", { validator: GynacValidators.buildComplaintsValidator() });
+        // this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
