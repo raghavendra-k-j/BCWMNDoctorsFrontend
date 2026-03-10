@@ -1,0 +1,1 @@
+export const DEFAULT_ONLINE_BRANCH_NAME = "online";

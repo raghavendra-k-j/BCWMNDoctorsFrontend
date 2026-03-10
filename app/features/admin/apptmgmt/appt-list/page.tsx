@@ -165,7 +165,7 @@ function ApptPageHeader() {
                             <div className="h-8 w-px bg-default" />
 
                             {!isDoctor && (
-                                <div className="min-w-[200px]">
+                                <div className="min-w-[250px]">
                                     <PersonSelector<StaffListItem>
                                         title="Select Doctors"
                                         placeholder="Search doctors..."
@@ -192,8 +192,10 @@ function ApptPageHeader() {
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
                                         getLabel={(d) =>
-                                            `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
+                                            `Dr. ${d.firstName} ${d.lastName || ""}`
                                         }
+                                        getSecondaryLabel={(d) => d.staffId}
+                                        initialMessage="Please type the name to be searched in search bar"
                                         displayMode={
                                             store.doctorIdFilters.length > 0
                                                 ? "count"
@@ -226,7 +228,7 @@ function ApptPageHeader() {
                 <Observer>
                     {() => (
                         <Button
-                            variant="outline"
+                            variant="primary-outlined"
                             size="sm"
                             className="gap-2 h-9"
                             onClick={() =>
@@ -239,7 +241,7 @@ function ApptPageHeader() {
 
                             {store.filterCount > 0 && (
                                 <Badge
-                                    variant="secondary"
+                                    variant="default"
                                     className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
                                 >
                                     {store.filterCount}

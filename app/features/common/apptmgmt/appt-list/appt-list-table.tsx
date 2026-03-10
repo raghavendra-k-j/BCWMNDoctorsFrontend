@@ -94,38 +94,6 @@ export function ApptListTable(props: ApptListTableProps) {
     const columns = useMemo((): ColumnDef<ApptListItem>[] => {
         const cols: ColumnDef<ApptListItem>[] = [];
 
-        if (showPatientColumn) {
-            cols.push({
-                id: 'patientName',
-                headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <AscDescSort
-                        value={patientNameSort === 'ASC' ? AscDescSortValue.ASC : patientNameSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
-                        onChange={(v) => onSortChange('patientName', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
-                        icons={{
-                            none: undefined,
-                            asc: ArrowDownAZ,
-                            desc: ArrowDownZA,
-                        }}
-                    />
-                ),
-                cellRenderFn: (appt) => (
-                    <div className="flex flex-row gap-2 items-center">
-                        <Avatar
-                            id={appt.patientId}
-                            name={appt.patientName}
-                            className="shrink-0"
-                            imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
-                        />
-                        <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-default font-medium">{appt.patientName}</span>
-                            <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
-                        </div>
-                    </div>
-                ),
-                width: { kind: "auto", whitespace: "nowrap", max: 250 },
-            });
-        }
 
         if (showDoctorColumn) {
             cols.push({
@@ -185,12 +153,51 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },
             },
+        );
+
+        if (showPatientColumn) {
+            cols.push({
+                id: 'patientName',
+                headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
+                headerTrailing: (
+                    <AscDescSort
+                        value={patientNameSort === 'ASC' ? AscDescSortValue.ASC : patientNameSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('patientName', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
+                    />
+                ),
+                cellRenderFn: (appt) => (
+                    <div className="flex flex-row gap-2 items-center">
+                        <Avatar
+                            id={appt.patientId}
+                            name={appt.patientName}
+                            className="shrink-0"
+                            imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
+                        />
+                        <div className="flex flex-col gap-0.5 justify-center">
+                            <span className="text-default font-medium">{appt.patientName}</span>
+                            <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
+                        </div>
+                    </div>
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 250 },
+            });
+        }
+
+        cols.push(
             {
                 id: 'derivedStatus',
                 headerRenderFn: () => t("apptListTable.status", { ns: apptMgmtNamespace }),
-                cellRenderFn: (appt) => <div className="flex"><ApptDerivedStatusBadge
-                    status={appt.derivedStatus}
-                /></div>,
+                cellRenderFn: (appt) => (
+                    <div className="flex flex-col gap-1 items-start">
+                        <ApptDerivedStatusBadge status={appt.derivedStatus} />
+                        <span className="text-secondary text-sm-m">{formatHashedId(appt.apptId)}</span>
+                    </div>
+                ),
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {
