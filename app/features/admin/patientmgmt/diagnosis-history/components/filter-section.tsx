@@ -4,6 +4,7 @@ import { FilterCard } from '@/ui/components/filter/card';
 import { CheckboxItem } from '@/ui/components/checkbox/checkbox';
 import { FILTER_OPTIONS } from '../constants';
 import type { FilterSectionProps } from '../types';
+import { FilterSection as FilterCategory } from '@/features/common/advance-filter/filter-section';
 
 
 /**
@@ -36,10 +37,10 @@ export const FilterSection = memo((props: FilterSectionProps) => {
                 width="w-56"
                 onClear={props.onClearFilter}
             >
-                <div className="space-y-4">
-                    <h4 className="text-sm pb-2">
-                        Filter by Status
-                    </h4>
+                <FilterCategory
+                    label="Filter by Status"
+                    count={props.filterStatus !== 'all' ? 1 : 0}
+                >
                     <div className="space-y-2">
                         {FILTER_OPTIONS.map(({ value, label }) => (
                             <CheckboxItem
@@ -53,7 +54,7 @@ export const FilterSection = memo((props: FilterSectionProps) => {
                             />
                         ))}
                     </div>
-                </div>
+                </FilterCategory>
             </FilterCard>
         </div>
     );

@@ -41,14 +41,14 @@ export function FilterCard({
                     customTrigger
                 ) : (
                     <Button
-                        variant="outline"
+                        variant={activeFiltersCount > 0 ? "primary-outlined" : "outline"}
                         size="sm"
                         className="gap-2 h-9"
                     >
                         <SlidersHorizontal className="size-4" />
                         {activeFiltersCount > 0 && (
                             <Badge
-                                variant="secondary"
+                                variant="default"
                                 className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
                             >
                                 {activeFiltersCount}
@@ -60,7 +60,7 @@ export function FilterCard({
 
             <PopoverContent className={`${width} p-0 overflow-hidden`} align={align}>
                 {/* Scrollable Body */}
-                <div className={`${maxHeight} overflow-y-auto p-4 space-y-6`}>
+                <div className={`${maxHeight} overflow-y-auto p-0 space-y-0`}>
                     {children}
                 </div>
 

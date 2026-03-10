@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { FilterConsultationMode } from "@/domain/common/models/gyanerecord";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 
 export function GynacFilter() {
@@ -70,10 +71,10 @@ export function GynacFilter() {
                     width="w-80"
                 >
                     {/* DATE RANGE */}
-                    <div>
-                        <h3 className="text-sm font-semibold text-gray-800 mb-3">
-                            Date Range
-                        </h3>
+                    <FilterSection
+                        label="Date Range"
+                        count={(dateFrom || dateTo) ? 1 : 0}
+                    >
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="text-xs font-medium text-gray-500 mb-1.5 block">
@@ -98,13 +99,13 @@ export function GynacFilter() {
                                 />
                             </div>
                         </div>
-                    </div>
+                    </FilterSection>
 
                     {/* Consultation Mode */}
-                    <div>
-                        <h4 className="font-medium text-sm mb-2">
-                            {t("filter.consultation.mode")}
-                        </h4>
+                    <FilterSection
+                        label={t("filter.consultation.mode")}
+                        count={selectedVisitType ? 1 : 0}
+                    >
                         <div className="space-y-2">
                             {FilterConsultationMode.values.map((mode) => (
                                 <label
@@ -121,7 +122,7 @@ export function GynacFilter() {
                                 </label>
                             ))}
                         </div>
-                    </div>
+                    </FilterSection>
                 </FilterCard>
             )}
         </Observer>
