@@ -1,4 +1,5 @@
 import type { DateRange } from "@/core/types/date-range";
+import { formatFullName } from "@/core/utils/name";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
 import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
@@ -619,7 +620,7 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.")}
                                     getSecondaryLabel={(d) => d.staffId}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     pagination={{

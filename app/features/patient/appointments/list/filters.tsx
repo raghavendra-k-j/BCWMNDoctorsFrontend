@@ -1,5 +1,6 @@
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { toggleItem } from "@/features/common/advance-filter/pill-group";
+import { formatFullName } from "@/core/utils/name";
 import { Observer } from "mobx-react-lite";
 import { useApptListStore } from "./store";
 import { apptMgmtNamespace } from "@/i18n/namespaces";
@@ -577,7 +578,7 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => `${d.firstName} ${d.lastName || ""}`}
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName)}
                             getSecondaryLabel={(d) => d.staffId}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{

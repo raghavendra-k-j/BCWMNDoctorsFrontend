@@ -1,5 +1,6 @@
 import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
@@ -169,7 +170,7 @@ function ApptPageHeader() {
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        formatFullName(d.firstName, d.lastName, "Dr.")
                                     }
                                     getSecondaryLabel={(d) => d.staffId}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}

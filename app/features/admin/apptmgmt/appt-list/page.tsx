@@ -18,6 +18,7 @@ import { useNavigate } from "react-router";
 
 import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { formatFullName } from "@/core/utils/name";
 import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 
@@ -192,7 +193,7 @@ function ApptPageHeader() {
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
                                         getLabel={(d) =>
-                                            `Dr. ${d.firstName} ${d.lastName || ""}`
+                                            formatFullName(d.firstName, d.lastName, "Dr.")
                                         }
                                         getSecondaryLabel={(d) => d.staffId}
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
