@@ -3,7 +3,9 @@ import { Observer } from "mobx-react-lite";
 import { CalendarViewContext } from "./store";
 import { TodaysAppointmentsSidebar } from "./components/todaysappsidebar";
 import {
-  CALENDAR_DAY_NAMES
+  CALENDAR_DAY_NAMES,
+  DAY_VIEW_TIME_SLOTS,
+  WEEK_VIEW_TIME_SLOTS
 } from "./constants/config";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
@@ -135,11 +137,11 @@ function MonthView() {
 // --- Day View Component ---
 function DayView() {
   const store = React.useContext(CalendarViewContext)!;
+  const timeSlots = DAY_VIEW_TIME_SLOTS;
 
   return (
     <Observer>
       {() => {
-        const timeSlots = store.dynamicDayTimeSlots;
         const isToday =
           store.currentDate.toDateString() === new Date().toDateString();
 
@@ -179,11 +181,11 @@ function DayView() {
 function WeekView() {
   const store = React.useContext(CalendarViewContext)!;
   const dayNames = CALENDAR_DAY_NAMES;
+  const timeSlots = WEEK_VIEW_TIME_SLOTS;
 
   return (
     <Observer>
       {() => {
-        const timeSlots = store.dynamicWeekTimeSlots;
         const weekDays = store.getWeekDays();
 
         return (
