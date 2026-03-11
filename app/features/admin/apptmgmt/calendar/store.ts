@@ -100,6 +100,8 @@ export class CalendarViewStore {
       doctors: observable.shallow,
       apptsListState: observable.ref,
       filteredAppointments: computed,
+      dynamicDayTimeSlots: computed,
+      dynamicWeekTimeSlots: computed,
       hasSearchOrFilters: computed,
       isUserDoctor: computed,
       currentUserDoctorId: computed
@@ -391,5 +393,62 @@ export class CalendarViewStore {
     } else {
       return `${CALENDAR_MONTH_NAMES[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
     }
+  }
+  /**
+   * Calculates dynamic time slots for day view based on appointments for that day.
+   */
+  get dynamicDayTimeSlots(): string[] {
+    const dayAppts = this.getAppointmentsForDate(this.currentDate);
+    return this._calculateDynamicSlots(dayAppts);
+  }
+
+  /**
+   * Calculates dynamic time slots for week view based on all appointments in the current week.
+   */
+  get dynamicWeekTimeSlots(): string[] {
+    const weekDays = this.getWeekDays();
+    const weekAppts = this.filteredAppointments.filter((apt) =>
+      weekDays.some((d) => d.toDateString() === apt.date.toDateString())
+    );
+    return this._calculateDynamicSlots(weekAppts);
+  }
+
+  /**
+   * Helper to calculate dynamic time slots from a list of appointments.
+   * If no appointments, returns a default range.
+   */
+  private _calculateDynamicSlots(appts: CalendarAppointment[]): string[] {
+    if (appts.length === 0) {
+      // Default range if no appointments: 9 AM to 6 PM
+      return [
+        "9:00 AM",
+        "10:00 AM",
+        "11:00 AM",
+        "12:00 PM",
+        "1:00 PM",
+        "2:00 PM",
+        "3:00 PM",
+        "4:00 PM",
+        "5:00 PM",
+        "6:00 PM"
+      ];
+    }
+
+    let minHour = 24;
+    let maxHour = 0;
+
+    appts.forEach((apt) => {
+      const startHour = apt.date.getHours();
+      if (startHour < minHour) minHour = startHour;
+      if (startHour > maxHour) maxHour = startHour;
+    });
+
+    const slots: string[] = [];
+    for (let h = minHour; h <= maxHour; h++) {
+      const period = h >= 12 ? "PM" : "AM";
+      const displayHour = h % 12 === 0 ? 12 : h % 12;
+      slots.push(`${displayHour}:00 ${period}`);
+    }
+    return slots;
   }
 }
