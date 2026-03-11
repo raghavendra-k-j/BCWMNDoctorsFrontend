@@ -165,7 +165,7 @@ function ApptPageHeader() {
                             <div className="h-8 w-px bg-default" />
 
                             {!isDoctor && (
-                                <div className="min-w-[250px]">
+                                <div className="min-w-[150px]">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                         placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
