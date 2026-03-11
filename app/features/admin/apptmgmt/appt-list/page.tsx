@@ -167,8 +167,8 @@ function ApptPageHeader() {
                             {!isDoctor && (
                                 <div className="min-w-[250px]">
                                     <PersonSelector<StaffListItem>
-                                        title="Select Doctors"
-                                        placeholder="Search doctors..."
+                                        title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
+                                        placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
                                         loadOptions={(query) =>
                                             loadDoctors(
                                                 store.doctorPageNumber,
@@ -195,7 +195,7 @@ function ApptPageHeader() {
                                             `Dr. ${d.firstName} ${d.lastName || ""}`
                                         }
                                         getSecondaryLabel={(d) => d.staffId}
-                                        initialMessage="Please type the name to be searched in search bar"
+                                        initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                         displayMode={
                                             store.doctorIdFilters.length > 0
                                                 ? "count"
@@ -268,6 +268,7 @@ function ApptPageHeader() {
 
 function ApptFiltersBar() {
     const store = useApptListStore();
+    const { t } = store;
 
     const getCountForStatus = (status: ApptStaffListTabStatus): number => {
         const counts = store.statusCounts;
@@ -331,12 +332,12 @@ function ApptFiltersBar() {
         <Observer>
             {() => {
                 const tabs: FilterTabOption<ApptStaffListTabStatus>[] = [
-                    { label: "All", value: ApptStaffListTabStatus.ALL },
-                    { label: "Pending Payment", value: ApptStaffListTabStatus.PENDING_PAYMENT },
-                    { label: "Confirmed", value: ApptStaffListTabStatus.CONFIRMED },
-                    { label: "Completed", value: ApptStaffListTabStatus.COMPLETED },
-                    { label: "Cancelled", value: ApptStaffListTabStatus.CANCELLED },
-                    { label: "Expired", value: ApptStaffListTabStatus.EXPIRED },
+                    { label: t("filters.statusTabs.all", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.ALL },
+                    { label: t("filters.statusTabs.pendingPayment", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.PENDING_PAYMENT },
+                    { label: t("filters.statusTabs.confirmed", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.CONFIRMED },
+                    { label: t("filters.statusTabs.completed", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.COMPLETED },
+                    { label: t("filters.statusTabs.cancelled", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.CANCELLED },
+                    { label: t("filters.statusTabs.expired", { ns: apptMgmtNamespace }), value: ApptStaffListTabStatus.EXPIRED },
                 ].map(tab => {
                     const style = getTabStyle(tab.value);
                     return {
@@ -361,7 +362,7 @@ function ApptFiltersBar() {
 
                         <div className="ml-4 w-full max-w-[300px] hidden sm:block">
                             <SearchInput
-                                placeholder="Appointment Id, Doctor Name, Patient name..."
+                                placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
                                 value={store.searchQuery}
                                 onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
