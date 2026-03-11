@@ -15,8 +15,8 @@ import type { PrescriptionStore } from '../prescription-store'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
-import { PrescriptionFormFields } from './prescriptionformfields'
-import { PrescriptionCard } from './prescriptioncard'
+import { PrescriptionFormFields } from './prescription-form-fields'
+import { PrescriptionCard } from './prescription-card'
 
 
 
