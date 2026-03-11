@@ -15,8 +15,9 @@ export async function getMeetingConfig(link: string): Promise<ResEither<AppError
     try {
         return ResEither.data(MeetingConfigSchema.parse({
             startWarningSeconds: minutesToSeconds(1),
-            minDownloadBandwidthMbps: 1,
-            minUploadBandwidthMbps: 1,
+            earlyJoinWarningSeconds: minutesToSeconds(0),
+            minDownloadBandwidthMbps: 2,
+            minUploadBandwidthMbps: 2,
             blockJoinOnLowBandwidth: true,
             requiredDevicePermissions: ["camera", "microphone", "speaker"],
             speedTestCacheDurationMs: 3 * 60 * 60 * 1000,

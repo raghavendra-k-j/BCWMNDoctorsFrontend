@@ -2,7 +2,7 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
-import { Mic, Timer, UserX, X } from "lucide-react";
+import { AlertTriangle, Mic, Timer, UserX, X } from "lucide-react";
 import { toast } from "sonner";
 import type { MeetingChatMessage } from "../core/modals";
 
@@ -95,7 +95,7 @@ function MeetingToastDismissButton({ onDismiss }: MeetingToastDismissButtonProps
     );
 }
 
-type MeetingButtonVariant = "primary" | "danger";
+type MeetingButtonVariant = "primary" | "secondary" | "danger";
 
 interface MeetingToastActionButtonProps {
     label: string;
@@ -104,13 +104,18 @@ interface MeetingToastActionButtonProps {
 }
 
 /**
- * Action button for meeting toast notifications with primary and danger variants
+ * Action button for meeting toast notifications with primary, secondary, and danger variants
  */
 function MeetingToastActionButton({ label, onClick, variant = "primary" }: MeetingToastActionButtonProps) {
     const buttonStyles = {
         primary: cn(
             "bg-(--meeting-action-btn-active-bg) hover:bg-(--meeting-action-btn-active-bg-hover)",
             "text-(--meeting-action-btn-active-text)"
+        ),
+        secondary: cn(
+            "bg-(--meeting-surface-secondary) hover:bg-(--meeting-surface-tertiary)",
+            "text-(--meeting-text-secondary) hover:text-(--meeting-text-default)",
+            "border border-(--meeting-border-default)"
         ),
         danger: cn(
             "bg-red-500/10 hover:bg-red-500/20 text-red-500 hover:text-red-400 border border-red-500/20"
@@ -409,3 +414,87 @@ function NoParticipantsToast({
 export function dismissNoParticipantsToast() {
     toast.dismiss("no-participants-warning");
 }
+
+//#region Early Join Warning Toast
+
+/**
+ * Toast notification for when a doctor tries to join a meeting before the scheduled time.
+ * Shows a warning with the scheduled time and a continue button.
+ */
+export function showEarlyJoinWarningToast(
+    t: TFunction,
+    scheduledTime: string,
+    onContinue: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <EarlyJoinWarningToast
+                t={t}
+                scheduledTime={scheduledTime}
+                onContinue={() => {
+                    toast.dismiss(toastId);
+                    onContinue();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "early-join-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function EarlyJoinWarningToast({
+    t,
+    scheduledTime,
+    onContinue,
+    onDismiss
+}: {
+    t: TFunction;
+    scheduledTime: string;
+    onContinue: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            {/* First Row: Icon + Message + Dismiss */}
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={AlertTriangle} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t("earlyJoinWarning.title")}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t("earlyJoinWarning.description", { scheduledTime })}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+
+            {/* Second Row: Action Buttons */}
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t("earlyJoinWarning.cancelBtn")}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t("earlyJoinWarning.continueBtn")}
+                    onClick={onContinue}
+                    variant="primary"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+/**
+ * Dismiss the early join warning toast
+ */
+export function dismissEarlyJoinWarningToast() {
+    toast.dismiss("early-join-warning");
+}
+
+//#endregion

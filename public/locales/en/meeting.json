@@ -296,6 +296,12 @@
         "allowCameraBtn": "Allow Camera",
         "allowMicrophoneBtn": "Allow Microphone"
     },
+    "earlyJoinWarning": {
+        "title": "Join Before Scheduled Time?",
+        "description": "You are trying to join this meeting before the scheduled start time ({{scheduledTime}}). The patient may not be ready yet. Do you want to continue?",
+        "continueBtn": "Yes, Join Now",
+        "cancelBtn": "Wait"
+    },
     "postCall": {
         "completed": {
             "doctor": {
