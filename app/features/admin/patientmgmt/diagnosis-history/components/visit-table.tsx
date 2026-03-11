@@ -9,32 +9,32 @@ import type { VisitTableProps, EmptyStateProps } from '../types';
 export const VisitTable = memo(({ visits, diagnosisName }: VisitTableProps) => (
     <div className="px-2 py-3 md:px-4">
         {/* Section Header */}
-        <div className="text-xs text-slate-700 uppercase mb-3">
+        <div className="text-xxs text-slate-500 font-semibold uppercase mb-3 px-1 tracking-tight">
             Visit History
         </div>
 
-        {/* Nested Table */}
-        <div className="bg-white rounded border border-slate-200 overflow-x-auto">
+        {/* Nested Table Container */}
+        <div className="bg-white rounded border border-slate-200 overflow-x-auto shadow-sm">
             <table className="w-full text-sm">
                 {/* Table Header */}
                 <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">
-                        <th className="text-left px-2 py-2 md:px-3 w-16 uppercase text-xs">
+                        <th className="text-left px-3 py-2 w-16 uppercase text-xxs font-semibold text-slate-600">
                             ID
                         </th>
-                        <th className="text-left px-2 py-2 md:px-3 uppercase text-xs">
+                        <th className="text-left px-3 py-2 uppercase text-xxs font-semibold text-slate-600">
                             Date
                         </th>
-                        <th className="text-left px-2 py-2 md:px-3 uppercase text-xs">
+                        <th className="text-left px-3 py-2 uppercase text-xxs font-semibold text-slate-600">
                             Status
                         </th>
-                        <th className="hidden text-left px-2 py-2 md:px-3 md:table-cell uppercase text-xs">
+                        <th className="hidden text-left px-3 py-2 md:table-cell uppercase text-xxs font-semibold text-slate-600">
                             Origin
                         </th>
-                        <th className="hidden text-left px-2 py-2 md:px-3 lg:table-cell uppercase text-xs">
+                        <th className="hidden text-left px-3 py-2 lg:table-cell uppercase text-xxs font-semibold text-slate-600">
                             Plan
                         </th>
-                        <th className="hidden text-left px-2 py-2 md:px-3 lg:table-cell uppercase text-xs">
+                        <th className="hidden text-left px-3 py-2 lg:table-cell uppercase text-xxs font-semibold text-slate-600">
                             Notes
                         </th>
                     </tr>
@@ -63,7 +63,7 @@ VisitTable.displayName = 'VisitTable';
  */
 export const EmptyState = memo(({ hasFilters }: EmptyStateProps) => (
     <tr>
-        <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">
+        <td colSpan={7} className="px-4 py-8 text-center text-xxs text-slate-400">
             {hasFilters
                 ? 'No diagnoses match your search or filter.'
                 : 'No diagnosis history found.'}

@@ -27,7 +27,7 @@ export const DiagnosisTable = memo(
         <div className="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
                 <table
-                    className="w-full"
+                    className="w-full text-sm"
                     aria-label="Diagnosis history"
                     role="grid"
                 >
@@ -35,22 +35,22 @@ export const DiagnosisTable = memo(
                     <thead className="bg-slate-50 border-b border-slate-200">
                         <tr>
                             <th className="w-8 px-2 md:px-4" />
-                            <th className="text-left px-2 py-3 text-xs md:px-4 uppercase">
+                            <th className="text-left px-2 py-3 text-xxs md:px-4 uppercase">
                                 Diagnosis
                             </th>
-                            <th className="text-left px-2 py-3 text-xs md:px-4 uppercase">
+                            <th className="text-left px-2 py-3 text-xxs md:px-4 uppercase">
                                 Status
                             </th>
-                            <th className="hidden text-left px-2 py-3 text-xs md:table-cell md:px-4 uppercase">
+                            <th className="hidden text-left px-2 py-3 text-xxs md:table-cell md:px-4 uppercase">
                                 Origin
                             </th>
-                            <th className="hidden text-left px-2 py-3 text-xs lg:table-cell lg:px-4 uppercase">
+                            <th className="hidden text-left px-2 py-3 text-xxs lg:table-cell lg:px-4 uppercase">
                                 Plan
                             </th>
-                            <th className="hidden text-left px-2 py-3 text-xs lg:table-cell lg:px-4 uppercase">
+                            <th className="hidden text-left px-2 py-3 text-xxs lg:table-cell lg:px-4 uppercase">
                                 First Diagnosed
                             </th>
-                            <th className="hidden text-left px-2 py-3 text-xs lg:table-cell lg:px-4 uppercase">
+                            <th className="hidden text-left px-2 py-3 text-xxs lg:table-cell lg:px-4 uppercase">
                                 Visits
                             </th>
                         </tr>
