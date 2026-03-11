@@ -80,82 +80,6 @@ export const ResendVerificationOtpReqSchema = z.object({
 export type ResendVerificationOtpReq = z.input<typeof ResendVerificationOtpReqSchema>;
 //#endregion
 
-
-/* 
-package sentia.aryamba.clinic_mgmt.modules.verification.models;
-
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import sentia.aryamba.clinic_mgmt.constants.EntityConst;
-import sentia.aryamba.clinic_mgmt.core.validations.TrimmedSize;
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class EmailVerificationInitReq {
-
-    @TrimmedSize(min = EntityConst.EMAIL_MIN_LEN, max = EntityConst.EMAIL_MAX_LEN)
-    @Email
-    private String email;
-
-    @NotNull
-    private VerificationIntent intent;
-}
-public class EmailVerificationInitRes {
-    private String actionId;
-    private String email;
-    private LocalDateTime expiresAt;
-    private LocalDateTime nextResendAt;
-}
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class EmailOtpResendReq {
-
-    @NotBlank
-    private String actionId;
-}
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class EmailOtpResendRes {
-    private String actionId;
-    private LocalDateTime nextResendAt;
-}
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class EmailOtpVerifyRes {
-    private String actionId;
-    private Boolean success;
-}
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class EmailOtpVerifyReq {
-
-    @NotBlank
-    private String actionId;
-
-    @NotBlank
-    private String otp;
-}
-*/
-
-
 //#region Email Verification Data Models
 export const EmailVerificationInitReqSchema = z.object({
     email: z.string(),
@@ -167,8 +91,9 @@ export type EmailVerificationInitReq = z.input<typeof EmailVerificationInitReqSc
 export const EmailVerificationInitResSchema = z.object({
     actionId: z.string(),
     email: z.string(),
-    expiresAt: z.string().transform((v) => new Date(v)),
-    nextResendAt: z.string().transform((v) => new Date(v)),
+    expiresAt: z.coerce.date(),
+    nextResendAt: z.coerce.date(),
+    otpExpiryMinutes: z.number(),
 });
 export type EmailVerificationInitRes = z.infer<typeof EmailVerificationInitResSchema>;
 
@@ -181,7 +106,8 @@ export type EmailOtpResendReq = z.input<typeof EmailOtpResendReqSchema>;
 
 export const EmailOtpResendResSchema = z.object({
     actionId: z.string(),
-    nextResendAt: z.string().transform((v) => new Date(v)),
+    nextResendAt: z.coerce.date(),
+    otpExpiryMinutes: z.number(),
 });
 export type EmailOtpResendRes = z.infer<typeof EmailOtpResendResSchema>;
 
