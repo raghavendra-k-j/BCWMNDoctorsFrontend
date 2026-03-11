@@ -14,11 +14,12 @@ type VisitListStoreProps = {
   sessionStore: SessionStore;
   appStore: AppStore;
 };
-import { GynacService } from "./api/services/services";
-import type { VisitHistoryFilterReq } from "./api/model-schema";
+
+import type { VisitHistoryFilterReq } from "../api/index/gynac-model-schema";
 
 import { VisitStorage } from "./utils/storage/visit-storage";
 import type { VisitItem } from "./utils/types/visit-types";
+import { GynacService } from "../api/services/gynac-services/services";
 
 export type { VisitItem };
 export { VisitStorage };

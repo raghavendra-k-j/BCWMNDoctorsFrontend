@@ -1,13 +1,13 @@
 import { action, computed, observable } from "mobx";
 import type { GynacAddStore } from "./gynac-add-store";
-import type { VisitHeaderReq } from "../../api/models/visit-header-req";
-import type { ExaminationReq } from "../../api/models/examination-req";
-import type { GynaecologyReq } from "../../api/models/gynaecology-req";
-import type { PrescriptionReq } from "../../api/models/prescription-req";
-import type { InvestigationReq } from "../../api/models/investigation-req";
-import type { DiagnosisReq } from "../../api/models/diagnosis-req";
-import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
-import type { MedicalHistoryData } from "../../api/models/medical-history-data";
+import type { VisitHeaderReq } from "../../../api/models/gynac-models/visit-header-req";
+import type { ExaminationReq } from "../../../api/models/gynac-models/examination-req";
+import type { GynaecologyReq } from "../../../api/models/gynac-models/gynaecology-req";
+import type { PrescriptionReq } from "../../../api/models/gynac-models/prescription-req";
+import type { InvestigationReq } from "../../../api/models/gynac-models/investigation-req";
+import type { DiagnosisReq } from "../../../api/models/gynac-models/diagnosis-req";
+import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
+import type { MedicalHistoryData } from "../../../api/models/gynac-models/medical-history-data";
 
 export class GynacPayloadBuilder {
     constructor(private store: GynacAddStore) { }
@@ -166,17 +166,17 @@ export class GynacPayloadBuilder {
         });
     }
 
-    get medicalHistoryDataListPayload(): MedicalHistoryData[] {
-        return this.store.medicalHistoryDataList.map(i => ({
-            ...i,
-            visitType: "Gynae",
-            medicalHistoryDataId: i.medicalHistoryDataId || null,
-            facilityId: null,
-            branchId: null,
-            pregnancyNo: null,
-            medicalHistoryMasterId: null,
-            patientId: this.store.currentPatientId,
-            visitId: this.store.currentVisitId || null
-        } as MedicalHistoryData));
-    }
+    // get medicalHistoryDataListPayload(): MedicalHistoryData[] {
+    //     return this.store.medicalHistoryDataList.map(i => ({
+    //         ...i,
+    //         visitType: "Gynae",
+    //         medicalHistoryDataId: i.medicalHistoryDataId || null,
+    //         facilityId: null,
+    //         branchId: null,
+    //         pregnancyNo: null,
+    //         medicalHistoryMasterId: null,
+    //         patientId: this.store.currentPatientId,
+    //         visitId: this.store.currentVisitId || null
+    //     } as MedicalHistoryData));
+    // }
 }

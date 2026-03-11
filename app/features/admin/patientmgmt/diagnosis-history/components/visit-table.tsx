@@ -15,7 +15,7 @@ export const VisitTable = memo(({ visits, diagnosisName }: VisitTableProps) => (
 
         {/* Nested Table */}
         <div className="bg-white rounded border border-slate-200 overflow-x-auto">
-            <table className="w-full text-xs md:text-sm">
+            <table className="w-full text-sm">
                 {/* Table Header */}
                 <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">

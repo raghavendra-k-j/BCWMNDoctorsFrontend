@@ -1,20 +1,23 @@
 import { formatDate, formatTime, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube, Pill } from "lucide-react";
-import { Observer } from "mobx-react-lite";
+import { Activity, CalendarDays, Clock, FileText, Stethoscope, TestTube, Pill, ChevronRight, Calendar, User, ClipboardList, MessageSquare } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Observer, observer } from "mobx-react-lite";
 import { ApptDetails } from "../components/visit-info-sidebar/appt-details";
 import { VISComment, VISDataItem, VISPrimarySection, VISSecondarySection, VISSidebar } from "../components/visit-info-sidebar/sidebar";
 import { useConsultationFormStore } from "./context";
+import type { ConsultationFormStore } from "./store";
 
 //#region Helper Components
 
 // Displays a loading spinner with a message
 function LoadingState() {
+    const { t } = useTranslation("visithistory");
     return (
         <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-            <div className="animate-pulse flex flex-col items-center gap-3">
-                <Clock className="size-8 text-secondary opacity-60" />
-                <p className="text-sm text-secondary">Loading previous visit details...</p>
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground p-8 text-center space-y-3">
+                <Activity className="h-8 w-8 animate-pulse text-green-500" />
+                <p className="text-sm font-medium">{t("loading.previous.visit.details")}</p>
             </div>
         </div>
     );
@@ -26,31 +29,32 @@ function LoadingState() {
 
 // Visit Details Section
 function VisitDetailsSection({ data }: { data: any }) {
+    const { t } = useTranslation("visithistory");
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Visit Number"
+                label={t("visit.number")}
                 value={formatHashedId(data.visitId?.toString() || "")}
             />
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
-                    label="Date"
+                    label={t("date")}
                     value={data.visitDate ? formatDate(data.visitDate) : "-"}
                 />
                 <VISDataItem
-                    label="Time"
+                    label={t("time")}
                     value={formatTimeFromString(data.visitTime)}
                 />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
-                    label="Seen By"
+                    label={t("seen.by")}
                     value={data.doctorName || "-"}
                 />
                 <VISDataItem
-                    label="Visit Category"
+                    label={t("visit.category")}
                     value={data.visitCategory || "-"}
                 />
             </div>
@@ -60,14 +64,15 @@ function VisitDetailsSection({ data }: { data: any }) {
 
 // Complaints and Symptoms Section
 function ComplaintsSymptomsSection({ data }: { data: any }) {
+    const { t } = useTranslation("visithistory");
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Complaints"
+                label={t("complaints")}
                 value={data.complaints || "-"}
             />
             <VISDataItem
-                label="Symptoms"
+                label={t("symptoms")}
                 value={data.symptoms || "-"}
             />
         </div>
@@ -76,27 +81,28 @@ function ComplaintsSymptomsSection({ data }: { data: any }) {
 
 // Clinical Assessment Section
 function ClinicalAssessmentSection({ data }: { data: any }) {
+    const { t } = useTranslation("visithistory");
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Diagnosis"
+                label={t("diagnosis")}
                 value={data.diagnosis || "-"}
             />
 
             <VISDataItem
-                label="Risks"
+                label={t("risks")}
                 value={data.risks || "-"}
             />
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">Plan of Management</span>
+                <span className="text-xs text-secondary">{t("plan.of.management")}</span>
                 <VISComment
                     text={data.planOfManagement || ""}
                 />
             </div>
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">Doctor Private Notes</span>
+                <span className="text-xs text-secondary">{t("doctor.private.notes")}</span>
                 <VISComment
                     text={data.doctorPrivateNotes || ""}
                 />
@@ -107,6 +113,7 @@ function ClinicalAssessmentSection({ data }: { data: any }) {
 
 // Labs and Scans Section
 function LabsScansSection({ data }: { data: any }) {
+    const { t } = useTranslation("visithistory");
     // Extract labs and scans from investigations array
     const labs = data.investigations
         ?.filter((inv: any) => inv.test)
@@ -121,12 +128,12 @@ function LabsScansSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Labs"
+                label={t("labs")}
                 value={labs}
             />
 
             <VISDataItem
-                label="Scans"
+                label={t("scans")}
                 value={scans}
             />
         </div>
@@ -135,6 +142,7 @@ function LabsScansSection({ data }: { data: any }) {
 
 // Prescriptions Section
 function PrescriptionsSection({ data }: { data: any }) {
+    const { t } = useTranslation("visithistory");
     const meds = data.prescriptions
         ?.map((p: any) => p.medName)
         .filter((name: string) => !!name && name.trim() !== "")
@@ -143,7 +151,7 @@ function PrescriptionsSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Medicine Name"
+                label={t("medicine.name")}
                 value={meds}
             />
         </div>
@@ -156,6 +164,7 @@ function PrescriptionsSection({ data }: { data: any }) {
 
 function PreviousVisitInformation() {
     const store = useConsultationFormStore();
+    const { t } = useTranslation("visithistory");
 
     return (
         <Observer>
@@ -172,7 +181,7 @@ function PreviousVisitInformation() {
                 if (loadState.isLoading) {
                     return (
                         <VISPrimarySection
-                            title="Last Visit Information"
+                            title={t("last.visit.information")}
                             defaultOpen={true}
                             icon={FileText}
                             expandCollapseAll={true}
@@ -189,7 +198,7 @@ function PreviousVisitInformation() {
                 // Show previous visit data
                 return (
                     <VISPrimarySection
-                        title="Last Visit Information"
+                        title={t("last.visit.information")}
                         defaultOpen={true}
                         icon={FileText}
                         expandCollapseAll={true}
@@ -199,7 +208,7 @@ function PreviousVisitInformation() {
                         borderLeft="border-purple-300"
                     >
                         <VISSecondarySection
-                            title="Visit Details"
+                            title={t("visit.details")}
                             defaultOpen={true}
                             icon={CalendarDays}
                             headerBg="bg-blue-50/50"
@@ -210,7 +219,7 @@ function PreviousVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Complaints and Symptoms"
+                            title={t("complaints.and.symptoms")}
                             defaultOpen={true}
                             icon={Stethoscope}
                             headerBg="bg-orange-50/50"
@@ -221,7 +230,7 @@ function PreviousVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Clinical Assessment"
+                            title={t("clinical.assessment")}
                             defaultOpen={true}
                             icon={Activity}
                             headerBg="bg-teal-50/50"
@@ -232,7 +241,7 @@ function PreviousVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Labs and Scans"
+                            title={t("labs.scans")}
                             defaultOpen={true}
                             icon={TestTube}
                             headerBg="bg-indigo-50/50"
@@ -243,7 +252,7 @@ function PreviousVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Prescriptions"
+                            title={t("prescriptions")}
                             defaultOpen={true}
                             icon={Pill}
                             headerBg="bg-blue-50/50"

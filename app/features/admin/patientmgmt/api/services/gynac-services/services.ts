@@ -2,7 +2,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../endpoints/gayne-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../../enpoints/gynac-endpoints";
 import {
     VisitNumberResponseSchema,
     type CreateGynacVisitReq,
@@ -19,8 +19,8 @@ import {
     type MenarcheHeightResponse,
     VisitSummaryPrintSchema,
     type VisitSummaryPrint,
-} from "../model-schema";
-import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../models/active-diagnosis-schema";
+} from "../../index/gynac-model-schema";
+import { ActiveDiagnosisResponseSchema, type ActiveDiagnosisResponse } from "../../models/gynac-models/active-diagnosis-schema";
 import { logger } from "@/core/utils/logger";
 
 export class GynacService {

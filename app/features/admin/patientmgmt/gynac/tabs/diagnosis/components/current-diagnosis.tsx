@@ -12,11 +12,11 @@ import { TableWithForm, type TableWithFormColumn } from "@/features/shared/compo
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
-import { DiagnosisService } from "../../../api/services/diagnosis-service";
-import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 import { logger } from "@/core/utils/logger";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
 
 
 export function CurrentDiagnosis() {

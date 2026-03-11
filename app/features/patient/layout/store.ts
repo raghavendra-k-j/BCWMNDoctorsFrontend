@@ -3,10 +3,10 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
 import { fetchAllConsultations as fetchPatientConsultations } from "@/features/admin/patientmgmt/consultationform/services";
-import { GynacService } from "@/features/admin/patientmgmt/gynac/api/services/services";
 import { getPregnancyByPatientId } from "@/features/admin/patientmgmt/currentpregnancy/service";
 import { getObstetricHistory, getObstetricSummary } from "@/features/common/obs-history/api/services/services";
 import { logger } from "@/core/utils/logger";
+import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 
 type PatientLayoutStoreProps = {
     sessionStore: SessionStore;

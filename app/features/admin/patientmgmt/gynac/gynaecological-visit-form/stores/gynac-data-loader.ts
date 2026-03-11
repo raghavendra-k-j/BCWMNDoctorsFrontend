@@ -2,11 +2,11 @@ import { action, computed, observable, runInAction } from "mobx";
 import type { GynacAddStore } from "./gynac-add-store";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
-import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
 import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
+import { GynacService } from "../../../api/services/gynac-services/services";
 export class GynacDataLoader {
     // Store loaded values as reference for status change re-application
     public loadedMenarche: string = "";

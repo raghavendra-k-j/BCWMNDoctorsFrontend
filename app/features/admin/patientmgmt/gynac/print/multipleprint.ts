@@ -1,5 +1,5 @@
 import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
-import type { VisitSummaryPrint, PatientDetails } from "../api/model-schema";
+import type { VisitSummaryPrint, PatientDetails } from "../../api/index/gynac-model-schema";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 

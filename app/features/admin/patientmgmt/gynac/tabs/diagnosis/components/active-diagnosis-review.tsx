@@ -6,11 +6,11 @@ import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/doubleheaderwithexpand-collpase";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
-import { GynacService } from "../../../api/services/services";
 import { getActionColumns } from "./review-active-diagnosis-actions";
 import { getReadOnlyColumns } from "./read-only-review-active";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 import { logger } from "@/core/utils/logger";
+import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();

@@ -8,10 +8,10 @@ import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-categ
 import dayjs from "dayjs";
 import { action, makeObservable, reaction, runInAction } from "mobx";
 
-import { ExaminationReqSchema } from "../../api/models/examination-req";
-import { GynaecologyReqSchema } from "../../api/models/gynaecology-req";
-import type { VisitDetailsResponse } from "../../api/models/visit-details-response";
-import { VisitHeaderReqSchema } from "../../api/models/visit-header-req";
+import { ExaminationReqSchema } from "../../../api/models/gynac-models/examination-req";
+import { GynaecologyReqSchema } from "../../../api/models/gynac-models/gynaecology-req";
+import type { VisitDetailsResponse } from "../../../api/models/gynac-models/visit-details-response";
+import { VisitHeaderReqSchema } from "../../../api/models/gynac-models/visit-header-req";
 import type { GynacAddStore } from "./gynac-add-store";
 import { logger } from "@/core/utils/logger";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";

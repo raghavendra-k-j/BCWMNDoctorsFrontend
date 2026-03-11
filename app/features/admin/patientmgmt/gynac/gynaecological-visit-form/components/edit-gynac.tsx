@@ -80,7 +80,7 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
   const { t } = useTranslation(gynecologyNamespace)
-  const { patientId, visitId } = useParams() // ✅ Capture visitId
+  const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
 
   useGynacTranscription(store)

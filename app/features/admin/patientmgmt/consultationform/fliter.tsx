@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/ui/components/input";
 import { Checkbox } from "@/ui/components/checkbox";
 import { FilterCard } from "@/ui/components/filter/card";
@@ -17,6 +18,7 @@ export function GenericFilterPopover({
         enableTime?: boolean;
     };
 }) {
+    const { t } = useTranslation("visithistory");
     const [open, setOpen] = useState(false);
 
     const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
@@ -56,13 +58,13 @@ export function GenericFilterPopover({
             activeFiltersCount={activeFiltersCount}
             onApply={apply}
             onClear={clear}
-            clearLabel="Clear"
-            applyLabel="Apply"
+            clearLabel={t("clear")}
+            applyLabel={t("apply")}
         >
             {/* DATE RANGE */}
             {filterConfig.enableDate && (
                 <FilterSection
-                    label="Date Range"
+                    label={t("date.range")}
                     count={fromDate || toDate ? 1 : 0}
                 >
                     <div className="grid grid-cols-2 gap-3">
@@ -75,7 +77,7 @@ export function GenericFilterPopover({
             {/* STATUS FILTER */}
             {filterConfig.statusList && (
                 <FilterSection
-                    label="Status"
+                    label={t("status")}
                     count={selectedStatus.length}
                 >
                     <div className="space-y-1.5">
