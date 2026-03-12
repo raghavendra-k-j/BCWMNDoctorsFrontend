@@ -167,8 +167,8 @@ export function isCancellableInThisState(status: ApptStatus) {
  * Checks if reports can be uploaded/viewed in current state.
  * Code Review: COMPLETED
  */
-export function isReportsAccessibleInThisState(status: ApptStatus) {
-    return status.isConfirmed || status.isCompleted;
+export function isReportsAccessibleInThisState(status: ApptStatus, isExpired: boolean = false) {
+    return status.isConfirmed || status.isCompleted || isExpired;
 }
 
 
@@ -176,8 +176,8 @@ export function isReportsAccessibleInThisState(status: ApptStatus) {
  * Checks if reports can be uploaded in current state.
  * Code Review: COMPLETED
  */
-export function isReportsUploadableInThisState(status: ApptStatus) {
-    return status.isConfirmed;
+export function isReportsUploadableInThisState(status: ApptStatus, isExpired: boolean = false) {
+    return status.isConfirmed && !isExpired;
 }
 
 

@@ -89,6 +89,13 @@ export function formatLocalDateIso(date: Date): string {
 }
 
 /**
+ * Formats a Date or date string to YYYY-MM-DDTHH:mm:ss with time reset to 00:00:00
+ */
+export function formatStartOfDayIso(date: Date | string): string {
+    return dayjs(date).format("YYYY-MM-DD") + "T00:00:00";
+}
+
+/**
  * Formats a Time object as a string.
  * Example output: "14:30".
  */

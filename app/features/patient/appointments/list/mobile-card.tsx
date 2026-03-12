@@ -97,7 +97,7 @@ export function ApptMobileCard({ appt, onViewAppt, onUploadReports }: ApptMobile
                             className="flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/5 hover:bg-primary/10 active:bg-primary/15 px-3 py-1.5 rounded-full transition-colors shrink-0"
                         >
                             <UploadCloud className="size-3.5" />
-                            {isReportsUploadableInThisState(appt.status) ? "Upload Reports" : "View Reports"}
+                            {isReportsUploadableInThisState(appt.status, appt.derivedStatus === ApptDerivedStatus.EXPIRED) ? "Upload Reports" : "View Reports"}
                         </button>
                     )}
                 </div>
