@@ -53,15 +53,15 @@ export function CurrentDiagnosis() {
                         // Dynamic ID mapping: check if the typed name matches a known condition
                         const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
                         if (match) {
-                            store.updateDiagnosisRow(row.id, 'diagId', match.conditionId);
+                            store.updateDiagnosisRow(row.id, 'diagCode', match.conditionId);
                         } else {
-                            store.updateDiagnosisRow(row.id, 'diagId', 0);
+                            store.updateDiagnosisRow(row.id, 'diagCode', 0);
                         }
                     }}
                     onSelect={(c) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', c.conditionName);
-                        store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
+                        store.updateDiagnosisRow(row.id, 'diagCode', c.conditionId);
                     }}
                 />
             )

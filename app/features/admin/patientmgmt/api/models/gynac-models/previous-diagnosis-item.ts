@@ -7,7 +7,7 @@ export const PreviousDiagnosisItemSchema = z.object({
     visitType: z.string().nullish(),
     icdCode: z.string().nullish(),
     diagnosisName: z.string().nullish(),
-    diagId: z.coerce.number().nullish(),
+    diagCode: z.coerce.number().nullish(),
     diagnosisInitialStatus: z.string().nullish(), // CLINICAL/CONFIRMED
     diagnosisTreatment: z.string().nullish(),
     diagnosisFinalStatus: z.string().nullish(), // ACTIVE, RESOLVED, etc.
