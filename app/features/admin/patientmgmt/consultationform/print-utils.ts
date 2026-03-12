@@ -47,7 +47,7 @@ export function generateConsultationPrintHTML(
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
     const gender = "Female";
     const patientInfo = `${age} / ${gender}`.trim();
-  
+
 
     // Format Obs Summary for Header
     let obsSummaryString = '';
@@ -273,23 +273,23 @@ export function generateConsultationPrintHTML(
                 </div>
             </div>
 
-            <!-- Footer -->
+    
+          <!-- Footer -->
             <div class="footer-section">
                 <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
-                <div style="display:flex;justify-content:space-between;align-items:flex-end;">
-                    <div style="font-size:10px;color:black;font-weight:bold;">
-                    
-                    </div>
-                   
-                    <div style="text-align:right;">
-                        <div style="margin-bottom:4px;display:flex;justify-content:flex-end;">
+                <div style="display:flex;justify-content:flex-start;align-items:flex-end;">
+                    <div style="text-align:left;">
+                        <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                            CONSULTANT DETAILS
+                        </div>
+                        <div style="margin-bottom:4px;display:flex;justify-content:flex-start;">
                             ${visit.doctorSignature ? `<img src="${serverFileUrlSafe(visit.doctorSignature)}" style="height:48px;object-fit:contain;" alt="Dr Signature" />` : ""}
                         </div>
-                        <div style="text-align:right;">
+                        <div style="text-align:left;">
                             <div style="font-size:14px;font-weight:bold;color:#111827;border-top:1px solid #d1d5db;padding-top:4px;display:inline-block;min-width:120px;">
-                               Seen by:- ${seenBy}
+                                ${seenBy}
                             </div>
-                            <div style="font-size:10px;color:#4b5563;margin-top:2px;">${visit.doctorQualification || '-'}</div>
+                           <div style="font-size:10px;color:#4b5563;margin-top:2px;">${visit.doctorQualification || '-'}</div>
                             <div style="font-size:10px;color:#4b5563;">Reg. No: ${visit.doctorRegistrationNo || '-'}</div>
                         </div>
                     </div>

@@ -22,6 +22,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         placeholder={t('modal.placeholders.medicine.name')}
                         field={f.medicineName}
                         disabled={isLoading}
+                        required
                     />
                 </div>
             )}

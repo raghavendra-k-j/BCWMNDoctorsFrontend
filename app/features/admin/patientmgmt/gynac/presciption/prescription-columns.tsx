@@ -69,6 +69,7 @@ export function usePrescriptionColumns({
             },
             {
                 id: "actions",
+                sticky: "right",
                 width: { kind: "fixed", value: 30 },
                 headerRenderFn: () => t("columns.actions"),
                 cellRenderFn: (row: PrescriptionRow) => {
