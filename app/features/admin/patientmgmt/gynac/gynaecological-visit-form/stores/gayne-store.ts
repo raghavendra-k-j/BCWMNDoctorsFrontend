@@ -4,7 +4,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import dayjs from "dayjs";
 import * as GynacValidators from "@/domain/validation/gynac-validations";
-import type { ExaminationReq, GynaecologyReq } from "../../api/model-schema";
+import type { ExaminationReq, GynaecologyReq } from "../../../api/index/gynac-model-schema";
 export class GynecologyStore {
     form = new FieldsController();
     //region Obstetric History Fields

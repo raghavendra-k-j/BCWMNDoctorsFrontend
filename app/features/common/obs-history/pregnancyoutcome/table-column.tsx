@@ -222,6 +222,7 @@ export function useObstetricHistoryColumns({
       },
       {
         id: "actions",
+        sticky: "right",
         headerRenderFn: () => t("table.columns.actions"),
         cellRenderFn: (row: ObstetricHistoryRow) => (
           <ActionCell

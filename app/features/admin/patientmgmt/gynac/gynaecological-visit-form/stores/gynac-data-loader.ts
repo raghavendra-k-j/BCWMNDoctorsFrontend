@@ -2,11 +2,11 @@ import { action, computed, observable, runInAction } from "mobx";
 import type { GynacAddStore } from "./gynac-add-store";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
-import { GynacService } from "../../api/services/services";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
 import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
+import { GynacService } from "../../../api/services/gynac-services/services";
 export class GynacDataLoader {
     // Store loaded values as reference for status change re-application
     public loadedMenarche: string = "";
@@ -40,6 +40,8 @@ export class GynacDataLoader {
 
                     // Load Menarche and Height data for auto-fill in Add mode
                     await this.loadMenarcheHeight(patientId, num);
+                } else {
+                    throw result.getError();
                 }
             } else {
                 visitIdForActive = this.store.currentVisitId;
@@ -193,6 +195,9 @@ export class GynacDataLoader {
                     const followUpUnit = data.visitHeaderEntity.followUpUnit || "none";
                     this.store.followUpUnit.set(followUpUnit);
                     this.store.followUpValue.set(data.visitHeaderEntity.followUpValue?.toString() || "");
+
+                    // Extract parentVisitId from GET response during edit load 7-03-2026
+                    this.store.parentVisitId = data.visitHeaderEntity.parentVisitId || null;
 
                     this.store.formStore.branch.set(data.visitHeaderEntity.branchId || null);
                     this.store.formStore.branchName.set(data.visitHeaderEntity.branchName || "");

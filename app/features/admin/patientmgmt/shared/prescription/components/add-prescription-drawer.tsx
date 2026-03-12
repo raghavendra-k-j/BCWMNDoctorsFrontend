@@ -14,9 +14,12 @@ import { prescriptionNamespace } from '@/i18n/namespaces'
 import type { PrescriptionStore } from '../prescription-store'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
-import { PrescriptionFormFields } from './PrescriptionFormFields'
-import { PrescriptionCard } from './PrescriptionCard'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
+import { PrescriptionFormFields } from './prescription-form-fields'
+import { PrescriptionCard } from './prescription-card'
+
+
+
 
 // ─── ID counter ───────────────────────────────────────────────────────────────
 let _idCounter = 0
@@ -168,10 +171,10 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             const v = String(d.medIntakeTiming ?? '');
             const normalized =
                 v.toLowerCase().includes("before meal") ? "Before Meal" :
-                v.toLowerCase().includes("after meal") ? "After Meal" :
-                v.toLowerCase().includes("with meal") ? "With Meal" :
-                v.toLowerCase().includes("empty") ? "Empty Stomach" :
-                v.toLowerCase().includes("any") ? "Anytime" : v;
+                    v.toLowerCase().includes("after meal") ? "After Meal" :
+                        v.toLowerCase().includes("with meal") ? "With Meal" :
+                            v.toLowerCase().includes("empty") ? "Empty Stomach" :
+                                v.toLowerCase().includes("any") ? "Anytime" : v;
             f.medIntakeTiming?.set(normalized);
         }
         if (d.frequency) f.frequency?.set(d.frequency)
@@ -244,7 +247,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     return (
         <>
             <Drawer direction="right" open={open} onOpenChange={(isOpen) => { if (!isOpen) handleCancelClick() }}>
-                <DrawerContent className="!max-w-xl h-full flex flex-col">
+                <DrawerContent className="!max-w-2xl h-full flex flex-col">
 
                     <QuickDrawerHeader
                         title={isEditing ? t('modal.edit.title', { entityName }) : t('modal.add.title', { entityName })}
@@ -257,68 +260,68 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                     </QuickDrawerHeader>
 
                     <AdminContainer scrollable className="p-0">
-                    <QuickDrawerBody className="flex flex-col p-0">
-                        {isEditing && (
-                            <div className="p-6 space-y-4">
-                                <PrescriptionFormFields store={store} isLoading={isLoading} t={t} />
-                            </div>
-                        )}
+                        <QuickDrawerBody className="flex flex-col p-0">
+                            {isEditing && (
+                                <div className="p-6 space-y-4">
+                                    <PrescriptionFormFields store={store} isLoading={isLoading} t={t} />
+                                </div>
+                            )}
 
-                        {!isEditing && (
-                            <div className="flex flex-col h-full">
-                                <div className="flex-shrink-0 px-6 pt-6 pb-4 space-y-4">
-                                    {editingQueueId !== null && (
-                                        <div className="flex items-center justify-between rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
-                                            <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                                                <Pencil size={11} /> Editing queued entry
+                            {!isEditing && (
+                                <div className="flex flex-col h-full">
+                                    <div className="flex-shrink-0 px-6 pt-6 pb-4 space-y-4">
+                                        {editingQueueId !== null && (
+                                            <div className="flex items-center justify-between rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
+                                                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                                                    <Pencil size={11} /> Editing queued entry
+                                                </div>
+                                                <button type="button" onClick={handleCancelQueueEdit} className="text-amber-500 hover:text-amber-700"><X size={13} /></button>
                                             </div>
-                                            <button type="button" onClick={handleCancelQueueEdit} className="text-amber-500 hover:text-amber-700"><X size={13} /></button>
+                                        )}
+
+                                        <PrescriptionFormFields store={store} isLoading={isLoading} t={t} />
+                                        {queueError && <p className="text-xs text-destructive font-medium">{queueError}</p>}
+                                        <div className="flex gap-2">
+                                            <Button
+                                                variant="outline" type="button"
+                                                className={editingQueueId !== null ? 'flex-1 border-amber-400 text-amber-700 hover:bg-amber-50 gap-2 font-semibold' : 'flex-1 border-dashed border-primary text-primary hover:bg-primary/5 gap-2 font-semibold'}
+                                                onClick={handleManualAdd} disabled={isLoading}
+                                            >
+                                                {editingQueueId !== null ? <><Pencil size={13} /> Update</> : <><PlusCircle size={14} /> Add to Queue</>}
+                                            </Button>
+                                        </div>
+                                    </div>
+
+                                    {queue.length > 0 && <div className="flex-shrink-0 border-t border-gray-200" />}
+
+                                    {queue.length > 0 && (
+                                        <div className="px-6 py-4 space-y-2.5">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                                                    <ClipboardList size={12} /> {queue.length} medicine{queue.length > 1 ? 's' : ''} queued
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-3">
+                                                {queue.map((entry, idx) => (
+                                                    <PrescriptionCard
+                                                        key={entry.id}
+                                                        entry={entry} idx={idx}
+                                                        isActiveEdit={editingQueueId === entry.id}
+                                                        isFlashing={flashIds.has(entry.id)}
+                                                        isLoading={isLoading}
+                                                        onEdit={handleEditQueueEntry}
+                                                        onRemove={handleRemoveFromQueue}
+                                                        onShowInstruction={(title, content) => setInstructionModal({ title, content })}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <div ref={queueBottomRef} />
                                         </div>
                                     )}
-
-                                    <PrescriptionFormFields store={store} isLoading={isLoading} t={t} />
-                                    {queueError && <p className="text-xs text-destructive font-medium">{queueError}</p>}
-                                    <div className="flex gap-2">
-                                        <Button
-                                            variant="outline" type="button"
-                                            className={editingQueueId !== null ? 'flex-1 border-amber-400 text-amber-700 hover:bg-amber-50 gap-2 font-semibold' : 'flex-1 border-dashed border-primary text-primary hover:bg-primary/5 gap-2 font-semibold'}
-                                            onClick={handleManualAdd} disabled={isLoading}
-                                        >
-                                            {editingQueueId !== null ? <><Pencil size={13} /> Update</> : <><PlusCircle size={14} /> Add to Queue</>}
-                                        </Button>
-                                    </div>
                                 </div>
-
-                                {queue.length > 0 && <div className="flex-shrink-0 border-t border-gray-200" />}
-
-                                {queue.length > 0 && (
-                                    <div className="px-6 py-4 space-y-2.5">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
-                                                <ClipboardList size={12} /> {queue.length} medicine{queue.length > 1 ? 's' : ''} queued
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            {queue.map((entry, idx) => (
-                                                <PrescriptionCard
-                                                    key={entry.id}
-                                                    entry={entry} idx={idx}
-                                                    isActiveEdit={editingQueueId === entry.id}
-                                                    isFlashing={flashIds.has(entry.id)}
-                                                    isLoading={isLoading}
-                                                    onEdit={handleEditQueueEntry}
-                                                    onRemove={handleRemoveFromQueue}
-                                                    onShowInstruction={(title, content) => setInstructionModal({ title, content })}
-                                                />
-                                            ))}
-                                        </div>
-                                        <div ref={queueBottomRef} />
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </QuickDrawerBody>
+                            )}
+                        </QuickDrawerBody>
                     </AdminContainer>
 
                     <Observer>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/ui/components/input";
 import { Checkbox } from "@/ui/components/checkbox";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 
 export function GenericFilterPopover({
@@ -16,6 +18,7 @@ export function GenericFilterPopover({
         enableTime?: boolean;
     };
 }) {
+    const { t } = useTranslation("visithistory");
     const [open, setOpen] = useState(false);
 
     const [selectedStatus, setSelectedStatus] = useState<string[]>([]);
@@ -46,36 +49,40 @@ export function GenericFilterPopover({
         setOpen(false);
     };
 
-    const activeFiltersLabel = (store.fromDate || store.toDate) ? "Date" : "Filter";
+    const activeFiltersCount = (store.fromDate || store.toDate ? 1 : 0) + (store.statusFilters.length);
 
     return (
         <FilterCard
             open={open}
             onOpenChange={setOpen}
-            activeFiltersLabel={activeFiltersLabel}
+            activeFiltersCount={activeFiltersCount}
             onApply={apply}
             onClear={clear}
-            clearLabel="Clear"
-            applyLabel="Apply"
+            clearLabel={t("clear")}
+            applyLabel={t("apply")}
         >
             {/* DATE RANGE */}
             {filterConfig.enableDate && (
-                <div>
-                    <h3 className="text-sm font-semibold mb-2">Date Range</h3>
+                <FilterSection
+                    label={t("date.range")}
+                    count={fromDate || toDate ? 1 : 0}
+                >
                     <div className="grid grid-cols-2 gap-3">
-                        <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
-                        <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+                        <Input type="date" className="h-9" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                        <Input type="date" className="h-9" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                     </div>
-                </div>
+                </FilterSection>
             )}
 
             {/* STATUS FILTER */}
             {filterConfig.statusList && (
-                <div>
-                    <h4 className="text-sm font-semibold mb-2">Status</h4>
-                    <div className="space-y-2">
+                <FilterSection
+                    label={t("status")}
+                    count={selectedStatus.length}
+                >
+                    <div className="space-y-1.5">
                         {filterConfig.statusList.map((item) => (
-                            <label key={item.value} className="flex items-center gap-2">
+                            <label key={item.value} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                                 <Checkbox
                                     checked={selectedStatus.includes(item.value)}
                                     onCheckedChange={() =>
@@ -86,11 +93,11 @@ export function GenericFilterPopover({
                                         )
                                     }
                                 />
-                                {item.label}
+                                <span className="text-sm">{item.label}</span>
                             </label>
                         ))}
                     </div>
-                </div>
+                </FilterSection>
             )}
         </FilterCard>
     );

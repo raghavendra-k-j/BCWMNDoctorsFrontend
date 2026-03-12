@@ -10,18 +10,18 @@ import {
     DataTableError,
 } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Edit, Printer, Eye, AlertTriangle, Repeat } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
 import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { useSessionStore } from "@/features/session/context";
-import { canCreateGynaeVisit, canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import type { DataState } from "@/ui/utils/data-state";
 import dayjs from "dayjs";
-import TruncatedCell from "@/features/shared/components/datatable/truncatedcell";
+
+import { TableModalProvider, TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
 
 export type VisitTableItem = {
     id: number;
@@ -58,7 +58,6 @@ export interface IVisitTableStore {
     closeView: () => void;
     viewData: any;
     showViewPage: boolean;
-    printSelectedVisits: () => Promise<void>;
 }
 
 interface VisitTableProps {
@@ -69,18 +68,11 @@ interface VisitTableProps {
     onTriage?: (id: number) => void;
 }
 
-
-
 export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitTableProps) {
-    const [modalData, setModalData] = useState<{ title: string; content: string } | null>(null);
-
     const sessionStore = useSessionStore();
     const sessionRole = sessionStore.adminUser?.sessionRole;
     const canEdit = sessionRole ? canEditGynaeVisit(sessionRole) : false;
     const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
-
-    // Shorthand so every column just calls: showMore("Title", text)
-    const showMore = (title: string, content: string) => setModalData({ title, content });
 
     const columns = useMemo<ColumnDef<VisitTableItem>[]>(
         () => {
@@ -136,23 +128,21 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         const text = a.visit_category || a.consultation_mode
                             ? `${a.visit_category ?? "-"} | ${a.consultation_mode ?? "-"}`
                             : "-";
-                        return <TruncatedCell text={text} maxLength={20} onMore={showMore} modalTitle="Visit Details" />;
+                        return <TruncatedCell text={text} maxLength={20} title="Visit Details" />;
                     },
                 },
                 {
                     id: "complaints",
                     width: { kind: "flex", min: 200 },
                     headerRenderFn: () => "Present Complaints",
-                    cellRenderFn: (a) => (
-                        <TruncatedCell text={a.complaints} maxLength={30} onMore={showMore} modalTitle="Present Complaints" />
-                    ),
+                    cellRenderFn: (a) => <TruncatedCell text={a.complaints} maxLength={30} title="Present Complaints" />,
                 },
                 {
                     id: "Labs",
                     headerRenderFn: () => "Labs",
                     cellRenderFn: (a) => {
                         const text = (a.labs ?? []).filter(Boolean).join(", ");
-                        return <TruncatedCell text={text} onMore={showMore} modalTitle="Labs" />;
+                        return <TruncatedCell text={text} title="Labs" />;
                     },
                 },
                 {
@@ -160,7 +150,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     headerRenderFn: () => "Scans",
                     cellRenderFn: (a) => {
                         const text = (a.scans ?? []).filter(Boolean).join(", ");
-                        return <TruncatedCell text={text} onMore={showMore} modalTitle="Scans" />;
+                        return <TruncatedCell text={text} title="Scans" />;
                     },
                 },
                 {
@@ -175,62 +165,58 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     width: { kind: "fixed", value: 120 },
                     headerRenderFn: () => "Seen By",
                     cellRenderFn: (a) => (
-                        <span
-                            className="block whitespace-nowrap overflow-hidden text-ellipsis"
-                            title={a.seen_by}
-                        >
+                        <span className="block whitespace-nowrap overflow-hidden text-ellipsis" title={a.seen_by}>
                             {a.seen_by}
                         </span>
                     ),
                 },
+                {
+                    id: "Action",
+                    sticky: "right",
+                    width: { kind: "flex", min: 0 },
+                    headerRenderFn: () => "Action",
+                    cellRenderFn: (anc) => (
+                        <Observer>
+                            {() => (
+                                <ActionCell
+                                    actions={[
+                                        ...(mode === "admin" && onEdit && canEdit ? [{
+                                            label: "Edit",
+                                            icon: Edit,
+                                            onClick: () => onEdit(anc.id),
+                                            disabled: store.selectedItems.size > 0,
+                                        }] : []),
+                                        ...(mode === "patient" ? [{
+                                            label: "View",
+                                            icon: Eye,
+                                            onClick: () => store.viewVisit(anc.id),
+                                            disabled: store.selectedItems.size > 0,
+                                        }] : []),
+                                        ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
+                                            label: "Print",
+                                            icon: Printer,
+                                            onClick: () => store.printSingleVisit(anc.id),
+                                            disabled: store.selectedItems.size > 0,
+                                        }] : []),
+                                        ...(mode === "admin" && onFollowUp ? [{
+                                            label: "Follow-up",
+                                            icon: Repeat,
+                                            onClick: () => onFollowUp(anc.id),
+                                            disabled: store.selectedItems.size > 0,
+                                        }] : []),
+                                        ...(mode === "admin" && onTriage ? [{
+                                            label: "Triage",
+                                            icon: AlertTriangle,
+                                            onClick: () => onTriage(anc.id),
+                                            disabled: store.selectedItems.size > 0,
+                                        }] : []),
+                                    ]}
+                                />
+                            )}
+                        </Observer>
+                    ),
+                },
             ];
-
-            cols.push({
-                id: "Action",
-                sticky: "right",
-                width: { kind: "flex", min: 0 },
-                headerRenderFn: () => "Action",
-                cellRenderFn: (anc) => (
-                    <Observer>
-                        {() => (
-                            <ActionCell
-                                actions={[
-                                    ...(mode === "admin" && onEdit && canEdit ? [{
-                                        label: "Edit",
-                                        icon: Edit,
-                                        onClick: () => onEdit(anc.id),
-                                        disabled: store.selectedItems.size > 0,
-                                    }] : []),
-                                    ...(mode === "patient" ? [{
-                                        label: "View",
-                                        icon: Eye,
-                                        onClick: () => store.viewVisit(anc.id),
-                                        disabled: store.selectedItems.size > 0,
-                                    }] : []),
-                                    ...((mode === "patient" || (mode === "admin" && canPrint)) ? [{
-                                        label: "Print",
-                                        icon: Printer,
-                                        onClick: () => store.printSingleVisit(anc.id),
-                                        disabled: store.selectedItems.size > 0,
-                                    }] : []),
-                                    ...(mode === "admin" && onFollowUp ? [{
-                                        label: "Follow-up",
-                                        icon: Repeat,
-                                        onClick: () => onFollowUp(anc.id),
-                                        disabled: store.selectedItems.size > 0,
-                                    }] : []),
-                                    ...(mode === "admin" && onTriage ? [{
-                                        label: "Triage",
-                                        icon: AlertTriangle,
-                                        onClick: () => onTriage(anc.id),
-                                        disabled: store.selectedItems.size > 0,
-                                    }] : []),
-                                ]}
-                            />
-                        )}
-                    </Observer>
-                ),
-            });
 
             return cols;
         },
@@ -254,28 +240,30 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                     <div className="flex flex-col min-h-0 flex-1">
                         {/* Desktop View */}
                         <div className="hidden sm:flex flex-col min-h-0 flex-1">
-                            <DataTable
-                                columns={columns}
-                                isInit={() => store.appointmentsState.isInit}
-                                isLoading={() => store.appointmentsState.isLoading}
-                                isError={() => store.appointmentsState.isError}
-                                isLoaded={() => store.appointmentsState.isLoaded}
-                                getError={() => store.appointmentsState.error as any}
-                                getData={() => store.paginatedAppointments}
-                                errorRenderFn={(error) => {
-                                    const appError = AppError.fromAny(error);
-                                    return (
-                                        <DataTableError
-                                            message={appError.message}
-                                            description={appError.description}
-                                            retryOptions={{ onRetry: () => store.loadAppointments() }}
-                                        />
-                                    );
-                                }}
-                                emptyRenderFn={() => (
-                                    <DataTableEmpty description="No gynecology records found" />
-                                )}
-                            />
+                            <TableModalProvider>
+                                <DataTable
+                                    columns={columns}
+                                    isInit={() => store.appointmentsState.isInit}
+                                    isLoading={() => store.appointmentsState.isLoading}
+                                    isError={() => store.appointmentsState.isError}
+                                    isLoaded={() => store.appointmentsState.isLoaded}
+                                    getError={() => store.appointmentsState.error as any}
+                                    getData={() => store.paginatedAppointments}
+                                    errorRenderFn={(error) => {
+                                        const appError = AppError.fromAny(error);
+                                        return (
+                                            <DataTableError
+                                                message={appError.message}
+                                                description={appError.description}
+                                                retryOptions={{ onRetry: () => store.loadAppointments() }}
+                                            />
+                                        );
+                                    }}
+                                    emptyRenderFn={() => (
+                                        <DataTableEmpty description="No gynecology records found" />
+                                    )}
+                                />
+                            </TableModalProvider>
                             <Observer>
                                 {() =>
                                     store.appointmentsState.isLoaded ? (
@@ -295,23 +283,6 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         <div className="block sm:hidden flex-1 overflow-hidden">
                             <MobileViewForGynae store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                         </div>
-
-                        {/* Preview Modal */}
-                        {modalData && (
-                            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-                                <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md flex flex-col max-h-[90vh]">
-                                    <h2 className="text-lg font-bold mb-3 shrink-0">{modalData.title}</h2>
-                                    <div className="overflow-y-auto mb-6 pr-2">
-                                        <p className="text-gray-700 whitespace-pre-wrap break-words">{modalData.content}</p>
-                                    </div>
-                                    <div className="flex justify-end shrink-0">
-                                        <Button onClick={() => setModalData(null)} variant="outline">
-                                            Close
-                                        </Button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
                     </div>
                 );
             }}

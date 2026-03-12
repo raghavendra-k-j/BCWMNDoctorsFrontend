@@ -5,6 +5,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { ChevronDown } from "lucide-react";
 import { Input } from "@/ui/components/input";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 
 export function CalendarDoctorFilter() {
@@ -60,7 +61,7 @@ export function CalendarDoctorFilter() {
           <FilterCard
             open={open}
             onOpenChange={setOpen}
-            activeFiltersLabel={activeFiltersLabel}
+            activeFiltersCount={selectedDoctorsList.length}
             onApply={apply}
             onClear={clearAll}
             clearLabel="Clear All"
@@ -75,11 +76,12 @@ export function CalendarDoctorFilter() {
             }
           >
             {/* Doctor Filter */}
-            <div>
-              <h4 className="font-medium text-sm mb-1">Filter by Doctor</h4>
-
+            <FilterSection
+              label="Filter by Doctor"
+              count={selectedDoctorsList.length}
+            >
               {/* Search Input */}
-              <div className="mb-3">
+              <div className="mb-1">
                 <Input
                   type="text"
                   placeholder="Search doctor..."
@@ -88,13 +90,13 @@ export function CalendarDoctorFilter() {
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5 mt-1">
                 {/* Individual Doctor Options */}
                 {filteredDoctors.length > 0 ? (
                   filteredDoctors.map((doctor) => (
                     <label
                       key={doctor.id}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded"
                     >
                       <Checkbox
                         checked={selectedDoctors.includes(doctor.id)}
@@ -115,7 +117,7 @@ export function CalendarDoctorFilter() {
                   </div>
                 )}
               </div>
-            </div>
+            </FilterSection>
           </FilterCard>
         );
       }}

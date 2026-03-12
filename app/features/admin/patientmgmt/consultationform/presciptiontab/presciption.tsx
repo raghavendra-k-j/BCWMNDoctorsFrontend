@@ -16,7 +16,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "../context";
 import { usePrescriptionColumns } from "./presciptioncolumn";
-import { AddPrescriptionDrawer } from "../../shared/prescription/components/AddPrescriptionDrawer";
+import { AddPrescriptionDrawer } from "../../shared/prescription/components/add-prescription-drawer";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import type { PrescriptionRow } from "../../shared/prescription/types";
 import { generatePrescriptionTabPrompt, handlePrescriptionTabTranscriptionResult } from "../transcription";

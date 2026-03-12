@@ -2,6 +2,7 @@ import React from "react";
 import { Observer } from "mobx-react-lite";
 import { useConsultationFormStore } from "../context";
 import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
+import { useTranslation } from "react-i18next";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
@@ -19,25 +20,26 @@ export default function FollowUpSection() {
 
 function FollowUpSectionContent() {
     const store = useConsultationFormStore();
+    const { t } = useTranslation("visithistory");
 
     const followUpOptions = [
-        { value: "none", label: "No Follow-up Required" },
-        { value: "days", label: "Days" },
-        { value: "weeks", label: "Weeks" },
-        { value: "specificDate", label: "Specific Date" }
+        { value: "none", label: t("no.follow.up.required") },
+        { value: "days", label: t("days") },
+        { value: "weeks", label: t("weeks") },
+        { value: "specific.date", label: t("specific.date") }
     ];
 
     return (
         <FormCardSection>
             <FormSectionHeader>
-                <FormSectionTitle>Follow-Up</FormSectionTitle>
+                <FormSectionTitle>{t("follow.up")}</FormSectionTitle>
             </FormSectionHeader>
 
             <FormSectionContent className="p-6">
                 <div className="space-y-6">
                     {/* Row 1: Follow-up Option Buttons */}
                     <div>
-                        <div className="text-sm font-semibold mb-4">Follow-up Option</div>
+                        <div className="text-sm font-semibold mb-4">{t("follow.up.option")}</div>
                         <Observer>
                             {() => (
                                 <div className="flex gap-3 flex-wrap">
@@ -78,13 +80,14 @@ function FollowUpSectionContent() {
                                         <TextFormField
                                             id="input-number-of-days"
                                             className="col-span-12 md:col-span-6"
-                                            label={`Number of ${store.nextAppointment.followUpType.value === "days" ? "Days" : "Weeks"}`}
+                                            label={t("number.of", { type: store.nextAppointment.followUpType.value === "days" ? t("days") : t("weeks") })}
                                             type="number"
                                             field={store.nextAppointment.followUpValue}
-                                            placeholder={`Enter ${store.nextAppointment.followUpType.value === "days" ? "days" : "weeks"}`}
+                                            placeholder={store.nextAppointment.followUpType.value === "days" ? t("enter.days") : t("enter.weeks")}
+                                            required
                                         />
                                         <Field className="col-span-12 md:col-span-6 gap-1">
-                                            <FieldLabel htmlFor="follow-up-date-display">Follow-up Date</FieldLabel>
+                                            <FieldLabel htmlFor="follow-up-date-display">{t("follow.up.date")}</FieldLabel>
                                             <Observer>
                                                 {() => {
                                                     const followUpDate = store.nextAppointment.followUpDate.value;
@@ -101,15 +104,15 @@ function FollowUpSectionContent() {
                                         </Field>
                                     </div>
                                 );
-                            } else if (store.nextAppointment.followUpType.value === "specificDate") {
+                            } else if (store.nextAppointment.followUpType.value === "specific.date") {
                                 return (
                                     <div className="grid grid-cols-12 gap-6">
                                         <DateFormField
                                             id="input-follow-up-date"
                                             className="col-span-12 md:col-span-6"
-                                            label="Follow-up Date"
+                                            label={t("follow.up.date")}
                                             field={store.nextAppointment.followUpDate}
-                                            placeholder="Select date"
+                                            placeholder={t("select.date")}
                                         />
                                     </div>
                                 );
@@ -123,7 +126,7 @@ function FollowUpSectionContent() {
                             if (store.nextAppointment.followUpType.value !== "none" && store.nextAppointment.followUpType.value !== "") {
                                 return (
                                     <div className="flex flex-col gap-2">
-                                        <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
+                                        <div className="text-sm font-semibold text-gray-700">{t("next.follow.up.mode")}</div>
                                         <div className="flex items-center gap-4">
                                             <label className="flex items-center gap-2 cursor-pointer">
                                                 <input
@@ -134,7 +137,7 @@ function FollowUpSectionContent() {
                                                     onChange={() => store.nextAppointment.nextVisitMode.set("In-Person")}
                                                     className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                 />
-                                                <span className="text-sm text-gray-700">In-Person</span>
+                                                <span className="text-sm text-gray-700">{t("in.person")}</span>
                                             </label>
                                             <label className="flex items-center gap-2 cursor-pointer">
                                                 <input
@@ -145,7 +148,7 @@ function FollowUpSectionContent() {
                                                     onChange={() => store.nextAppointment.nextVisitMode.set("Online")}
                                                     className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                 />
-                                                <span className="text-sm text-gray-700">Online</span>
+                                                <span className="text-sm text-gray-700">{t("online")}</span>
                                             </label>
                                         </div>
                                     </div>
@@ -162,9 +165,9 @@ function FollowUpSectionContent() {
                                     <TextareaFormField
                                         id="input-instructions-next-visit"
                                         className="col-span-12"
-                                        label="Instructions for Next Visit"
+                                        label={t("instructions.for.next.visit")}
                                         field={store.nextAppointment.instructionsForNextVisit}
-                                        placeholder="Any special instructions for the next visit..."
+                                        placeholder={t("instructions.placeholder")}
                                     />
                                 );
                             }

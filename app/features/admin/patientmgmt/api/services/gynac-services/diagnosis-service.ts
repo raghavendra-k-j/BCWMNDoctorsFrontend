@@ -2,8 +2,8 @@ import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
-import { DiagnosisSearchResponseSchema, type DiagnosisCondition } from "../models/diagnosis-search-schema";
-import { getDiagnosisConditionsEndpoint } from "../endpoints/gayne-endpoints";
+import { DiagnosisSearchResponseSchema, type DiagnosisCondition } from "../../../api/models/gynac-models/diagnosis-search-schema";
+import { getDiagnosisConditionsEndpoint } from "../../enpoints/gynac-endpoints";
 
 export class DiagnosisService {
     static async searchConditions(applicable: string, type: string): Promise<ResEither<AppError, DiagnosisCondition[]>> {

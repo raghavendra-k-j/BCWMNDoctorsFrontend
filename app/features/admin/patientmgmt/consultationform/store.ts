@@ -37,7 +37,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
-import { GynacService } from "../gynac/api/services/services";
+
 import {
   calculateGestationalAge,
   calculateGestationalAgeFromEDD,
@@ -45,6 +45,7 @@ import {
 } from "@/calculations/pregnancy";
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
+import { GynacService } from "../api/services/gynac-services/services";
 
 // ============ INTERFACES ============
 type FormMode = "view" | "add" | "edit";

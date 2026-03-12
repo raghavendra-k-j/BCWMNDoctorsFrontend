@@ -1,5 +1,4 @@
 import { formatDate } from "@/core/utils/date-fmt";
-import { Calendar, Heart, Activity } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { calculateGestationalAge, getDisplayEDD } from "@/domain/current-pregnancy";
 

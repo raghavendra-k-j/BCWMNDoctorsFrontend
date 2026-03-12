@@ -216,3 +216,7 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
 	display: none;
 }
+
+.text-xxs {
+	font-size: 11px;
+}
