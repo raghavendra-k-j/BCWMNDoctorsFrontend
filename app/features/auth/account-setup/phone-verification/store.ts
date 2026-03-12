@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { initiateMobileVerification, verifyMobileOtp } from "@/domain/auth/services/phone-verification-service";
 import type { PhoneOtpChannel } from "@/domain/common/models/phone-otp-channel";
 import { buildOtpValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { authNamespace } from "@/i18n/namespaces";
@@ -161,15 +162,20 @@ export class PhoneVerificationStore {
     //#endregion
 
 
-    //#region Send OTP (Mock)
+    //#region Send OTP
     async sendOtp(): Promise<void> {
         if (!this.phoneForm.validateForm()) return;
         try {
             runInAction(() => this.isSendingOtp = true);
-            await new Promise(resolve => setTimeout(resolve, 800));
+            const res = await initiateMobileVerification({
+                recipient: this.phoneField.value,
+                channelType: this.selectedChannel?.value ?? "SMS",
+                userType: this.accountSetupStore.sessionStore.currentUser.userType.value,
+            });
+            const { otpSessionId } = res.getOrThrow();
             runInAction(() => {
                 this.phoneField.setDisabled(true);
-                this.actionId = "mock-action-id";
+                this.actionId = otpSessionId;
                 this.nextResendAt = new Date(Date.now() + 60_000);
                 this.currentStep = "OTP_INPUT";
             });
@@ -186,13 +192,21 @@ export class PhoneVerificationStore {
     //#endregion
 
 
-    //#region Resend OTP (Mock)
+    //#region Resend OTP
     async resendOtp(): Promise<void> {
-        if (!this.actionId || !this.canResend) return;
+        if (!this.canResend) return;
         try {
             runInAction(() => this.isResendingOtp = true);
-            await new Promise(resolve => setTimeout(resolve, 600));
-            runInAction(() => { this.nextResendAt = new Date(Date.now() + 60_000); });
+            const res = await initiateMobileVerification({
+                recipient: this.phoneField.value,
+                channelType: this.selectedChannel?.value ?? "SMS",
+                userType: this.accountSetupStore.sessionStore.currentUser.userType.value,
+            });
+            const { otpSessionId } = res.getOrThrow();
+            runInAction(() => {
+                this.actionId = otpSessionId;
+                this.nextResendAt = new Date(Date.now() + 60_000);
+            });
             this.startCountdownTimer();
             successToast("OTP resent to your mobile number");
         } catch (error) {
@@ -206,12 +220,16 @@ export class PhoneVerificationStore {
     //#endregion
 
 
-    //#region Verify OTP (Mock)
+    //#region Verify OTP
     async verifyOtp(): Promise<void> {
         if (!this.otpForm.validateForm() || !this.actionId) return;
         try {
             runInAction(() => this.isVerifyingOtp = true);
-            await new Promise(resolve => setTimeout(resolve, 800));
+            const res = await verifyMobileOtp({
+                otpSessionId: this.actionId,
+                otp: Number(this.otpField.value),
+            });
+            res.getOrThrow();
             this.stopCountdownTimer();
             successToast("Mobile number verified successfully");
             this.accountSetupStore.markPhoneVerificationDone();
