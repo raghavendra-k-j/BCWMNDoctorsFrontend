@@ -14,7 +14,7 @@ export interface DiagnosisRow {
     newNotes?: string;
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
-    diagId?: number; // Added
+    diagCode?: number; // Added
     notesError?: string;
     newNotesError?: string;
 }
@@ -49,11 +49,11 @@ export class GynacDiagnosisStore {
             this.activeDiagnoses.some(r => !!r.newNotesError);
     }
 
-    addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
+    addDiagnosisRow(diagnosis = "", icd = "", diagCode = 0) {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
             visitDiagnosisId: 0,
-            diagId: diagId,
+            diagCode: diagCode,
             diagnosis,
             diagnosisName: diagnosis,
             icd,
@@ -117,7 +117,7 @@ export class GynacDiagnosisStore {
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
-            diagId: row.diagId || 0,
+            diagCode: row.diagCode || 0,
             visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,

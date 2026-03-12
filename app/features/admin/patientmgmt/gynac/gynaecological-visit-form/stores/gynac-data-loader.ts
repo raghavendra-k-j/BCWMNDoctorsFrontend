@@ -112,7 +112,7 @@ export class GynacDataLoader {
                         const row: DiagnosisRow = {
                             id: rowId,
                             visitDiagnosisId: visitDiagnosisId,
-                            diagId: item.diagId || existing?.diagId || 0,
+                            diagCode: item.diagCode || existing?.diagCode || 0,
                             diagnosis: baseDiagnosis,
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || existing?.icd || "",
@@ -301,7 +301,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagId: d.diagId || 0,
+                            diagCode: d.diagCode || 0,
                             diagnosis: d.diagnosisName || d.icdCode || "", // Using diagnosisName if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
@@ -337,7 +337,7 @@ export class GynacDataLoader {
                         const row: DiagnosisRow = {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagId: d.diagId || 0,
+                            diagCode: d.diagCode || 0,
                             diagnosis: d.diagnosisName || d.diagnosis || "", // diagnosisName from API or fallback
                             diagnosisName: d.diagnosisName || d.diagnosis || "",
                             icd: "",
@@ -455,7 +455,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagId: d.diagId || 0,
+                            diagCode: d.diagCode || 0,
                             diagnosis: d.diagnosis || d.diagnosisName || "",
                             icd: d.icdCode || "",
                             status: diagnosisStatus || null,
@@ -481,7 +481,7 @@ export class GynacDataLoader {
                         return {
                             id: rowId,
                             visitDiagnosisId: d.visitDiagnosisId,
-                            diagId: d.diagId || 0,
+                            diagCode: d.diagCode || 0,
                             diagnosis: d.diagnosisName || d.icdCode || "", // API often returns name in icdCode field based on previous observation, or use d.diagnosis if available
                             diagnosisName: d.diagnosisName || d.icdCode || "",
                             icd: d.icdCode || "",
