@@ -22,21 +22,7 @@ import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gyna
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
-    const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
     const CLEAR_VALUE = "__CLEAR_SELECTION__";
-
-
-    useEffect(() => {
-        const fetchConditions = async () => {
-            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
-            if (result.isData()) {
-                setConditions(result.getData());
-            } else {
-                logger.error("Failed to load diagnosis conditions");
-            }
-        };
-        fetchConditions();
-    }, []);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -46,12 +32,12 @@ export function CurrentDiagnosis() {
             cellRender: (row) => (
                 <DiagnosisSearchCell
                     value={row.diagnosis}
-                    conditions={conditions}
+                    conditions={store.diagnosisStore.conditions}
                     onUpdate={(val) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', val);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', val);
                         // Dynamic ID mapping: check if the typed name matches a known condition
-                        const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
+                        const match = store.diagnosisStore.conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
                         if (match) {
                             store.updateDiagnosisRow(row.id, 'diagCode', match.conditionId);
                         } else {
@@ -186,7 +172,7 @@ export function CurrentDiagnosis() {
                 </div>
             )
         }
-    ], [store, conditions]);
+    ], [store, store.diagnosisStore.conditions]);
 
     return (
         <Observer>

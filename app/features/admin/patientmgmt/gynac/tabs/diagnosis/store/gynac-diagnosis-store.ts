@@ -1,5 +1,8 @@
-import { makeObservable, observable, action, computed } from "mobx";
+import { makeObservable, observable, action, computed, runInAction } from "mobx";
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { logger } from "@/core/utils/logger";
 
 export interface DiagnosisRow {
     id: string;
@@ -23,6 +26,7 @@ export class GynacDiagnosisStore {
     diagnosisRows: DiagnosisRow[] = [];
     activeDiagnoses: DiagnosisRow[] = [];
     previousDiagnoses: DiagnosisRow[] = [];
+    conditions: DiagnosisCondition[] = [];
 
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
@@ -34,14 +38,30 @@ export class GynacDiagnosisStore {
             diagnosisRows: observable,
             activeDiagnoses: observable,
             previousDiagnoses: observable,
+            conditions: observable,
             addDiagnosisRow: action,
             removeDiagnosisRow: action,
             updateDiagnosisRow: action,
             clearAllDiagnoses: action,
             saveDiagnoses: action,
             updateActiveDiagnosisRow: action,
+            loadConditions: action,
             hasAdviceErrors: computed,
         });
+        this.loadConditions();
+    }
+
+    async loadConditions() {
+        try {
+            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
+            if (result.isData()) {
+                runInAction(() => {
+                    this.conditions = result.getData();
+                });
+            }
+        } catch (error) {
+            logger.error("Failed to load diagnosis conditions", error);
+        }
     }
 
     get hasAdviceErrors() {
