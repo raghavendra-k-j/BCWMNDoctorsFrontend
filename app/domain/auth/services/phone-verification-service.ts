@@ -9,11 +9,9 @@ import {
     type VerifyMobileOtpReq,
     type VerifyMobileOtpRes,
 } from "@/domain/auth/models/phone-verification-models";
+import { initiateMobileVerificationEndpoint, verifyMobileOtpEndpoint } from "@/features/shared/endpoints/identity-verification";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
-
-const initiateMobileVerificationEndpoint = '/dev/api/verify/mobile/initiate';
-const verifyMobileOtpEndpoint = '/dev/api/auth/verify-otp';
 
 //#region Initiate Mobile Verification
 export async function initiateMobileVerification(
