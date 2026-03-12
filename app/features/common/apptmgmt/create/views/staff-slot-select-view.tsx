@@ -22,6 +22,7 @@ import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/c
 import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
 import { useCreateApptStore } from "../store";
 import { SlotSelectContext, useSlotSelectStore, type SlotSelectStore } from "../stores/staff-slot-select-store";
+import { LastApptCard } from "../components/last-appt-card";
 
 
 //#region Component
@@ -121,6 +122,15 @@ function DateAndPatientView({ className }: { className?: string }) {
                     )}
                 </Observer>
             </Field>
+
+            {/* Last Appointment Card */}
+            <Observer>
+                {() => (
+                    store.selectedPatient && (
+                        <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
+                    )
+                )}
+            </Observer>
         </PanelCard>
     );
 }

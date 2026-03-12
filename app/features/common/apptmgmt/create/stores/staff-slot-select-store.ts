@@ -1,8 +1,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
+import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
+import { queryAppointmentsAvailabilitySearch, verifySlotAvailability, getLastSuccessfulAppointment } from "@/domain/appt/services/apptmgmt-service";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
@@ -45,6 +46,7 @@ export class SlotSelectStore {
 
     // State
     doctorSlotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
+    lastApptState: DataState<ApptDetails | null> = DataState.init();
     isPatientSelectModalOpen: boolean = false;
     isVerifyingSlot: boolean = false;
 
@@ -67,6 +69,7 @@ export class SlotSelectStore {
             // Date, Patient and Slot Selection
             apptDate: observable.ref,
             doctorSlotsListState: observable.ref,
+            lastApptState: observable.ref,
             selectedPatient: observable.ref,
             isPatientSelectModalOpen: observable,
             selectedSlot: observable.ref,
@@ -74,6 +77,7 @@ export class SlotSelectStore {
             setDate: action,
             selectPatient: action,
             setPatientSelectModalOpen: action,
+            loadLastAppointment: action,
             isVerifyingSlot: observable,
 
             // Navigation
@@ -115,10 +119,45 @@ export class SlotSelectStore {
     //#region Patient Selection
     selectPatient(patient: PatientListItem | null) {
         this.selectedPatient = patient;
+        // Load last appointment when a patient is selected
+        if (patient) {
+            this.loadLastAppointment();
+        } else {
+            // Clear last appointment when patient is deselected
+            runInAction(() => {
+                this.lastApptState = DataState.init();
+            });
+        }
     }
 
     setPatientSelectModalOpen(open: boolean) {
         this.isPatientSelectModalOpen = open;
+    }
+
+    async loadLastAppointment() {
+        if (!this.selectedPatient) {
+            return;
+        }
+        try {
+            runInAction(() => {
+                this.lastApptState = DataState.loading();
+            });
+            const result = await getLastSuccessfulAppointment(this.selectedPatient.patientId);
+            runInAction(() => {
+                if (result.isError()) {
+                    this.lastApptState = DataState.error(result.getError());
+                } else {
+                    this.lastApptState = DataState.data(result.getData());
+                }
+            });
+        }
+        catch (error) {
+            logger.error("Error loading last appointment:", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.lastApptState = DataState.error(appError);
+            });
+        }
     }
     //#endregion
 

@@ -1,7 +1,11 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
+import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
+import { Field } from "@/ui/components/field";
 import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
@@ -12,6 +16,7 @@ import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { SlotSelectContext, usePatientSlotSelectStore, type PatientSlotSelectStore } from "../stores/patient-slot-select-store";
 import { useCreateApptStore } from "../store";
+import { LastApptCard } from "../components/last-appt-card";
 
 //#region Component
 export function PatientSlotSelectView() {
@@ -87,6 +92,37 @@ function SlotListMain({ className }: { className?: string }) {
     return (
         <PanelCard className={cn("rounded-t-(--panel-card-radius) overflow-y-hidden flex flex-col flex-1", className)}>
 
+            {/* Patient Info Section */}
+            <div className="px-6 py-4 border-b border-neutral-100">
+                <Observer>
+                    {() => (
+                        store.selectedPatient && (
+                            <>
+                                <div className="flex items-center gap-3 mb-4">
+                                    <Avatar
+                                        id={store.selectedPatient.patientId}
+                                        name={store.selectedPatient.name}
+                                        imageUrl={serverFileUrlSafe(store.selectedPatient.profilePictureUrl)}
+                                        sizeClass="size-10"
+                                        textSizeClass="text-base"
+                                        className="rounded-md shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-base font-semibold text-default truncate">
+                                            {store.selectedPatient.fullNameWithSalutation ?? store.selectedPatient.name}
+                                        </div>
+                                        <div className="text-sm text-secondary">
+                                            Patient ID: {formatPatientId(store.selectedPatient.patientId)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
+                            </>
+                        )
+                    )}
+                </Observer>
+            </div>
+
             {/* Header with Search */}
             <div className="px-6 py-2 border-b border-default">
                 <div className="flex flex-row items-center justify-between gap-4">
@@ -154,6 +190,37 @@ function SlotListMainWithStore({ store, className }: { store: PatientSlotSelectS
 
     return (
         <PanelCard className={cn("rounded-t-(--panel-card-radius) overflow-y-hidden flex flex-col flex-1", className)}>
+
+            {/* Patient Info Section */}
+            <div className="px-6 py-4 border-b border-neutral-100">
+                <Observer>
+                    {() => (
+                        store.selectedPatient && (
+                            <>
+                                <div className="flex items-center gap-3 mb-4">
+                                    <Avatar
+                                        id={store.selectedPatient.patientId}
+                                        name={store.selectedPatient.name}
+                                        imageUrl={serverFileUrlSafe(store.selectedPatient.profilePictureUrl)}
+                                        sizeClass="size-10"
+                                        textSizeClass="text-base"
+                                        className="rounded-md shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-base font-semibold text-default truncate">
+                                            {store.selectedPatient.fullNameWithSalutation ?? store.selectedPatient.name}
+                                        </div>
+                                        <div className="text-sm text-secondary">
+                                            Patient ID: {formatPatientId(store.selectedPatient.patientId)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
+                            </>
+                        )
+                    )}
+                </Observer>
+            </div>
 
             {/* Header with Search */}
             <div className="px-6 py-2 border-b border-default">

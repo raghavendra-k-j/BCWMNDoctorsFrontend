@@ -34,14 +34,14 @@ export function ConsultationDetailsView() {
                             <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
                             <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
                         </div>
-                        <RecordButton
+                        {/* <RecordButton
                             prompt={() => buildConsultationDetailsPrompt({
                                 clinicalCategories: store.clinicalCategories,
                                 apptTypes: store.apptTypes,
                             })}
                             onError={(appError) => showApplyTranscriptionError(appError)}
                             onResult={(result) => store.applyConsultationDetailsTranscription(result)}
-                        />
+                        /> */}
                     </div>
                 </PanelHeader>
 
