@@ -3,7 +3,7 @@ import { useDisplayUrl } from "@/features/common/shared/hooks/use-display-url";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
-import { CircleUserRound, Pencil, Trash2 } from "lucide-react";
+import { CircleUserRound, Camera, Pencil, Trash2 } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 
 //#region Types
@@ -61,8 +61,9 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
         sizeClassName = "size-48 lg:size-56"
     } = props;
 
-    const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
+    const { open: openFileDialog, openCamera, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const { t } = useTranslation(translations.ns);
+    const { t: tCommon } = useTranslation("common");
 
     const displayUrl = useDisplayUrl(image);
 
@@ -81,6 +82,18 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
 
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end justify-center pb-3">
                             <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm rounded-full px-1.5 py-1 shadow-lg border border-gray-200">
+                                <TooltipView
+                                    trigger={
+                                        <button
+                                            type="button"
+                                            className="size-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors cursor-pointer"
+                                            onClick={openCamera}
+                                        >
+                                            <Camera className="size-3.5 text-gray-600" />
+                                        </button>
+                                    }
+                                    content={tCommon("camera.takePhoto")}
+                                />
                                 <TooltipView
                                     trigger={
                                         <button
@@ -111,6 +124,7 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
                 ) : (
                     <ProfilePicturePlaceholder
                         openFileDialog={openFileDialog}
+                        openCamera={openCamera}
                         getRootProps={getRootProps}
                         isDragActive={isDragActive}
                         props={props}
@@ -125,17 +139,20 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
 //#region ProfilePicturePlaceholder
 function ProfilePicturePlaceholder({
     openFileDialog,
+    openCamera,
     getRootProps,
     isDragActive,
     props
 }: {
     openFileDialog: () => void;
+    openCamera: () => void;
     getRootProps: () => any;
     isDragActive: boolean;
     props: ProfilePictureUploadProps;
 }) {
     const { maxFileSizeInBytes, extensions, translations } = props;
     const { t } = useTranslation(translations.ns);
+    const { t: tCommon } = useTranslation("common");
 
     const formattedExtensions = extensions.map(ext => ext.toUpperCase().replace('.', '')).join(", ");
     const maxSize = formatFileSize(maxFileSizeInBytes);
@@ -176,6 +193,17 @@ function ProfilePicturePlaceholder({
                     }}
                 />
             </div>
+            <button
+                type="button"
+                className="flex items-center justify-center gap-1.5 mt-3 text-sm font-semibold text-primary cursor-pointer hover:underline"
+                onClick={e => {
+                    e.stopPropagation();
+                    openCamera();
+                }}
+            >
+                <Camera className="size-3.5" />
+                {tCommon("camera.takePhoto")}
+            </button>
         </div>
     );
 }
