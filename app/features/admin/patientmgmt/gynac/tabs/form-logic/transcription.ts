@@ -47,6 +47,7 @@ Available form fields and their valid values:
 - visitTime: string in HH:MM format
 - consultationMode: one of ["In-Person", "Online"]
 - seenBy: string (doctor's name)
+- name: string (doctor's name)
 - visitCategory: one of [${VisitCategory.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - branch: ${branchContext}
 **Present Complaint:**
@@ -213,6 +214,7 @@ export interface GynacFormFieldValues {
   visitTime?: string;
   consultationMode?: string;
   seenBy?: string;
+  name?: string;
   visitCategory?: string;
   branch?: string;
   complaints?: string;
@@ -445,7 +447,12 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.visitNumber) store.visitNumber.set(data.visitNumber);
   if (data.visitTime) store.visitTime.set(data.visitTime);
   if (data.consultationMode) store.consultationMode.set(data.consultationMode);
-  if (data.seenBy) store.seenBy.set(data.seenBy);
+  if (data.seenBy || data.name) {
+    const nameValue = data.seenBy || data.name;
+    if (store.doctorName) store.doctorName.set(nameValue);
+    // Note: seenBy in the store is often the ID, but we set the name for UI display
+    // The Gynac form uses doctorName for display
+  }
   if (data.visitCategory) store.visitCategory.set(data.visitCategory);
   if (data.branch) {
     // Try to find matching branch by name
@@ -453,10 +460,20 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
       (b.name || b.branchName || "").toLowerCase().includes(data.branch!.toLowerCase())
     );
     if (matchingBranch) {
-      // Set the entire object so SelectFormField can resolve it
-      store.branch.set(matchingBranch);
-      // Also update branchName for UI consistency
-      if (store.branchName) store.branchName.set(matchingBranch.name || matchingBranch.branchName);
+      const branchId = matchingBranch.branchId || matchingBranch.id;
+      // In Gynac UI, branchName field is used for the SelectFormField and expects branchId (ID)
+      if (store.formStore && store.formStore.branchName) {
+        store.formStore.branchName.set(branchId.toString());
+      } else if (store.branchName) {
+        store.branchName.set(branchId.toString());
+      }
+      
+      // Update the branch ID field as well
+      if (store.formStore && store.formStore.branch) {
+        store.formStore.branch.set(parseInt(branchId));
+      } else if (store.branch) {
+        store.branch.set(parseInt(branchId));
+      }
     }
   }
   if (data.complaints) {
