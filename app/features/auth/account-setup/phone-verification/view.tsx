@@ -214,27 +214,38 @@ function OtpVerificationPage() {
                                 maxLength={store.policy.otpLength}
                                 onComplete={() => store.verifyOtp()}
                                 required
+                                disabled={store.maxAttemptsReached}
                             />
 
-                            <div className="flex justify-center">
-                                {store.canResend ? (
-                                    <Button
-                                        type="button"
-                                        variant="link"
-                                        size="sm"
-                                        className="h-auto p-0"
-                                        onClick={() => store.resendOtp()}
-                                        loading={store.isResendingOtp}
-                                        disabled={store.isResendingOtp}
-                                    >
-                                        Resend Code
-                                    </Button>
-                                ) : (
-                                    <span className="text-sm text-secondary">
-                                        Resend in {formatCountdown(store.resendCountdown, { isShort: true })}
-                                    </span>
-                                )}
-                            </div>
+                            {store.maxAttemptsReached ? (
+                                <p className="text-center text-sm text-destructive font-medium">
+                                    Too many incorrect attempts. Please go back and try again.
+                                </p>
+                            ) : store.maxResendAttemptsReached ? (
+                                <p className="text-center text-sm text-destructive font-medium">
+                                    Maximum resend attempts reached. Please go back and try again.
+                                </p>
+                            ) : (
+                                <div className="flex justify-center">
+                                    {store.canResend ? (
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0"
+                                            onClick={() => store.resendOtp()}
+                                            loading={store.isResendingOtp}
+                                            disabled={store.isResendingOtp}
+                                        >
+                                            Resend Code
+                                        </Button>
+                                    ) : (
+                                        <span className="text-sm text-secondary">
+                                            Resend in {formatCountdown(store.resendCountdown, { isShort: true })}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
                 </Observer>
@@ -247,6 +258,7 @@ function OtpVerificationPage() {
                                 size="lg"
                                 className="w-full"
                                 loading={store.isVerifyingOtp}
+                                disabled={store.maxAttemptsReached || store.isVerifyingOtp}
                             >
                                 Verify Code
                                 {!store.isVerifyingOtp && <ArrowRight className="size-4" />}

@@ -67,6 +67,8 @@ export class PhoneVerificationStore {
     actionId: string | null = null;
     nextResendAt: Date | null = null;
     resendCountdown: number = 0;
+    otpAttemptCount: number = 0;
+    resendAttemptCount: number = 0;
 
     // Private
     private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -84,6 +86,8 @@ export class PhoneVerificationStore {
             isSkipping: observable,
             nextResendAt: observable.ref,
             resendCountdown: observable,
+            otpAttemptCount: observable,
+            resendAttemptCount: observable,
         });
         this.initFields();
         const policy = this.policy;
@@ -110,7 +114,19 @@ export class PhoneVerificationStore {
     }
 
     get canResend() {
-        return this.resendCountdown === 0;
+        return this.resendCountdown === 0 && !this.maxResendAttemptsReached;
+    }
+
+    get maxResendAttemptsReached() {
+        return this.resendAttemptCount >= this.policy.maxResendAttempts;
+    }
+
+    get maxAttemptsReached() {
+        return this.otpAttemptCount >= this.policy.maxOtpAttempts;
+    }
+
+    get remainingAttempts() {
+        return Math.max(0, this.policy.maxOtpAttempts - this.otpAttemptCount);
     }
 
     get canSkip() {
@@ -176,7 +192,7 @@ export class PhoneVerificationStore {
             runInAction(() => {
                 this.phoneField.setDisabled(true);
                 this.actionId = otpSessionId;
-                this.nextResendAt = new Date(Date.now() + 60_000);
+                this.nextResendAt = new Date(Date.now() + this.policy.resendCooldownSeconds * 1000);
                 this.currentStep = "OTP_INPUT";
             });
             this.startCountdownTimer();
@@ -205,7 +221,10 @@ export class PhoneVerificationStore {
             const { otpSessionId } = res.getOrThrow();
             runInAction(() => {
                 this.actionId = otpSessionId;
-                this.nextResendAt = new Date(Date.now() + 60_000);
+                this.nextResendAt = new Date(Date.now() + this.policy.resendCooldownSeconds * 1000);
+                this.resendAttemptCount += 1;
+                this.otpAttemptCount = 0;
+                this.otpField.set("");
             });
             this.startCountdownTimer();
             successToast("OTP resent to your mobile number");
@@ -223,6 +242,7 @@ export class PhoneVerificationStore {
     //#region Verify OTP
     async verifyOtp(): Promise<void> {
         if (!this.otpForm.validateForm() || !this.actionId) return;
+        if (this.maxAttemptsReached) return;
         try {
             runInAction(() => this.isVerifyingOtp = true);
             const res = await verifyMobileOtp({
@@ -236,7 +256,15 @@ export class PhoneVerificationStore {
         } catch (error) {
             logger.error("Error in verifyOtp:", error);
             const appError = toAppError(error);
-            errorToast(appError.message, { description: appError.description });
+            runInAction(() => { this.otpAttemptCount += 1; });
+            if (this.maxAttemptsReached) {
+                errorToast("Too many incorrect attempts. Please request a new OTP.");
+                runInAction(() => { this.otpField.set(""); });
+            } else {
+                errorToast(appError.message, {
+                    description: `${appError.description ?? ""} ${this.remainingAttempts} attempt${this.remainingAttempts === 1 ? "" : "s"} remaining.`.trim()
+                });
+            }
         } finally {
             runInAction(() => this.isVerifyingOtp = false);
         }
@@ -269,6 +297,8 @@ export class PhoneVerificationStore {
             this.phoneField.setDisabled(false);
             this.otpField.set("");
             this.actionId = null;
+            this.otpAttemptCount = 0;
+            this.resendAttemptCount = 0;
         });
         this.stopCountdownTimer();
     }
