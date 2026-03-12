@@ -1,11 +1,11 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
-import type { ApptDetails } from "@/domain/appt/models/appt-details";
-import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { queryAppointmentsAvailabilitySearch, verifySlotAvailability, getLastSuccessfulAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
+import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { PagedRes } from "@/domain/common/models/paged-res";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { errorToast } from "@/ui/components/toast";
@@ -14,10 +14,9 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "../store";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import type { SelectedPatient } from "../models/selected-patient";
 import { fromCurrentPatientUser } from "../models/selected-patient";
+import { CreateApptStepId, type CreateApptStore } from "../store";
 
 //#region Context and Hooks
 export const SlotSelectContext = createContext<PatientSlotSelectStore | null>(null);
@@ -48,7 +47,6 @@ export class PatientSlotSelectStore {
 
     // State
     doctorSlotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
-    lastApptState: DataState<ApptDetails | null> = DataState.init();
     isVerifyingSlot: boolean = false;
 
     private debouncedLoadSlots: DebouncedFn | null = null;
@@ -73,12 +71,10 @@ export class PatientSlotSelectStore {
             // Date, Patient and Slot Selection
             apptDate: observable.ref,
             doctorSlotsListState: observable.ref,
-            lastApptState: observable.ref,
             selectedPatient: observable.ref,
             selectedSlot: observable.ref,
             selectSlot: action,
             setDate: action,
-            loadLastAppointment: action,
             isVerifyingSlot: observable,
 
             // Navigation
@@ -92,8 +88,6 @@ export class PatientSlotSelectStore {
         if (this.doctorSlotsListState.isInit) {
             this.loadDoctors();
         }
-        // Load last appointment on mount since patient is auto-selected
-        this.loadLastAppointment();
     }
 
     unmount() {
@@ -116,34 +110,6 @@ export class PatientSlotSelectStore {
         const picked = date ? date : today;
         this.apptDate = picked;
         this.loadDoctors();
-    }
-    //#endregion
-
-    //#region Last Appointment
-    async loadLastAppointment() {
-        if (!this.selectedPatient) {
-            return;
-        }
-        try {
-            runInAction(() => {
-                this.lastApptState = DataState.loading();
-            });
-            const result = await getLastSuccessfulAppointment(this.selectedPatient.patientId);
-            runInAction(() => {
-                if (result.isError()) {
-                    this.lastApptState = DataState.error(result.getError());
-                } else {
-                    this.lastApptState = DataState.data(result.getData());
-                }
-            });
-        }
-        catch (error) {
-            logger.error("Error loading last appointment:", error);
-            const appError = toAppError(error);
-            runInAction(() => {
-                this.lastApptState = DataState.error(appError);
-            });
-        }
     }
     //#endregion
 

@@ -4,7 +4,7 @@ export function formatFullName(
     prefix?: string | null
 ): string {
     const fullName = lastName ? `${firstName} ${lastName}` : firstName;
-    return prefix ? `${prefix} ${fullName}` : fullName;
+    return prefix ? `${prefix.endsWith('.') ? prefix : `${prefix}.`} ${fullName}` : fullName;
 }
 
 export function formatMiddleDotSeparated(...args: (string | null | undefined)[]): string {

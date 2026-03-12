@@ -1,11 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
+import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
-import { queryAppointmentsAvailabilitySearch, verifySlotAvailability, getLastSuccessfulAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { getLastSuccessfulAppointment, queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { errorToast } from "@/ui/components/toast";
@@ -15,7 +16,6 @@ import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 
 //#region Context and Hooks
 export const SlotSelectContext = createContext<SlotSelectStore | null>(null);
@@ -134,6 +134,9 @@ export class SlotSelectStore {
         this.isPatientSelectModalOpen = open;
     }
 
+
+    
+    /** Loads the last successful appointment for the selected patient */
     async loadLastAppointment() {
         if (!this.selectedPatient) {
             return;
@@ -142,13 +145,9 @@ export class SlotSelectStore {
             runInAction(() => {
                 this.lastApptState = DataState.loading();
             });
-            const result = await getLastSuccessfulAppointment(this.selectedPatient.patientId);
+            const result = (await getLastSuccessfulAppointment(this.selectedPatient.patientId)).getOrThrow();
             runInAction(() => {
-                if (result.isError()) {
-                    this.lastApptState = DataState.error(result.getError());
-                } else {
-                    this.lastApptState = DataState.data(result.getData());
-                }
+                this.lastApptState = DataState.data(result);
             });
         }
         catch (error) {

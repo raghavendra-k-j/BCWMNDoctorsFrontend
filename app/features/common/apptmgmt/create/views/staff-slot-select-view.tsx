@@ -1,9 +1,12 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
-import { formatPhoneSafe } from "@/core/utils/phone-fmt";
+import { formatFullName } from "@/core/utils/name";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
+import { PatientSelector } from "@/features/admin/patient-selector/view";
+import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
-import { adminNewAppointmentRoute, adminNewPatientRoute } from "@/features/shared/routes/admin-routes";
+import { adminNewAppointmentRoute, adminNewPatientRoute, buildAppointmentDetailsRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
@@ -17,12 +20,9 @@ import { Plus, Search, User } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { PatientSelector } from "@/features/admin/patient-selector/view";
-import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
-import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
+import { LastApptDetailsView } from "../components/last-appt-card";
 import { useCreateApptStore } from "../store";
 import { SlotSelectContext, useSlotSelectStore, type SlotSelectStore } from "../stores/staff-slot-select-store";
-import { LastApptCard } from "../components/last-appt-card";
 
 
 //#region Component
@@ -123,11 +123,14 @@ function DateAndPatientView({ className }: { className?: string }) {
                 </Observer>
             </Field>
 
-            {/* Last Appointment Card */}
             <Observer>
                 {() => (
                     store.selectedPatient && (
-                        <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
+                        <LastApptDetailsView
+                            lastApptState={store.lastApptState}
+                            onRetry={() => store.loadLastAppointment()}
+                            detailsLink={(apptId) => buildRouteUrl(buildAppointmentDetailsRoute(apptId))}
+                        />
                     )
                 )}
             </Observer>
@@ -244,59 +247,36 @@ function SelectedPatientCard({
     const store = useSlotSelectStore();
     const t = store.t;
     return (
-        <div className="border border-default rounded-(--input-radius) overflow-hidden">
-            <div className="flex items-center gap-3 px-4 py-3">
-                <Avatar
-                    id={patient.patientId}
-                    name={patient.name}
-                    imageUrl={serverFileUrlSafe(patient.profilePictureUrl)}
-                    sizeClass="size-10"
-                    textSizeClass="text-base"
-                    className="rounded-md shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                    <div className="text-base font-semibold text-default truncate">
-                        {patient.name}
-                    </div>
-                    <div className="text-sm text-secondary">
-                        {t('labels.patientId')}: {formatPatientId(patient.patientId)}
-                    </div>
-                </div>
-            </div>
-
-            {/* Patient details */}
-            <div className="px-4 py-3 space-y-3">
-                <PatientDetailRow
-                    label={t('labels.phone')}
-                    value={formatPhoneSafe(patient.phone)}
-                />
-                <PatientDetailRow
-                    label={t('labels.email')}
-                    value={patient.email}
-                />
-            </div>
-
-            {/* Action buttons footer */}
-            <div className="flex items-center gap-2 px-4 py-2">
-                <Button
-                    variant="destructive-soft"
-                    size="sm"
-                    onClick={onRemove}
-                >
+        <div className="border border-default rounded-(--input-radius) overflow-hidden @container/selected-patient">
+            <div className="px-3 py-2 border-b border-default flex items-center justify-between">
+                <span className="text-sm font-semibold">{t('labels.patient')}</span>
+                <Button variant="link" size="sm" onClick={onRemove} className="h-auto p-0 text-xs text-destructive font-medium hover:text-destructive hover:no-underline">
                     {t('patientSelect.remove')}
                 </Button>
             </div>
+            
+            <div className="grid grid-cols-1 @xs/selected-patient:grid-cols-2 gap-y-4 gap-x-6 px-4 py-3">
+                <div className="flex items-center gap-3 min-w-0 @xs/selected-patient:col-span-2">
+                    <Avatar
+                        id={patient.patientId}
+                        name={patient.name}
+                        imageUrl={serverFileUrlSafe(patient.profilePictureUrl)}
+                        sizeClass="size-10"
+                        textSizeClass="text-base"
+                        className="rounded-md shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                        <div className="text-base-m font-semibold text-default truncate">
+                            {formatFullName(patient.name, null, patient.salutation)}
+                        </div>
+                        <div className="text-sm text-secondary">
+                            {t('labels.patientId')}: {formatPatientId(patient.patientId)}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }
 
-
-function PatientDetailRow({ label, value }: { label: string; value: string | null | undefined }) {
-    return (
-        <div className="flex flex-col gap-0.5">
-            <span className="text-secondary text-xs uppercase">{label}</span>
-            <span className="text-sm">{value ?? "-"}</span>
-        </div>
-    );
-}
 //#endregion

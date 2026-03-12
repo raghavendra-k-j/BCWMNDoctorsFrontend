@@ -2,7 +2,6 @@ import { facilityConfig } from '@/core/config/facility-config';
 import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
-import { z } from 'zod';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
 import { CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
@@ -13,6 +12,7 @@ import { PagedRes } from '@/domain/common/models/paged-res';
 import { appointmentsAvailabilitySearchEndpoint, apptSchedulingPolicyEndpoint, cancelAppointmentEndpoint, captureApptPaymentEndpoint, completeAppointmentEndpoint, confirmAppointmentEndpoint, createAppointmentEndpoint, getAppointmentDetailsEndpoint, getApptCancellationPreviewEndpoint, getApptPaymentInfoEndpoint, getLastSuccessfulAppointmentEndpoint, getOngoingAppointmentEndpoint, getRescheduleHistoryEndpoint, queryAppointmentsEndpoint, reconcileApptPaymentEndpoint, rescheduleAppointmentEndpoint, verifySlotAvailabilityEndpoint } from '@/features/shared/endpoints/apptmgmt';
 import { api } from '@/infra/api/api';
 import { parseApiError } from '@/infra/api/api-error-utils';
+import { z } from 'zod';
 import { ApptSchedulingPolicySchema, type ApptSchedulingPolicy } from '../models/appt-configurations';
 import { ApptListItemSchema, type ApptListItem } from '../models/appt-list-item';
 import { ApptPaymentInfoSchema, type ApptPaymentInfo } from '../models/appt-payment-info';
@@ -252,7 +252,8 @@ export async function getRescheduleHistory(apptId: string): Promise<ResEither<Ap
     }
 }
 
-// Retrieves the last successful (completed) appointment for a patient
+// Retrieves the last successful appointment for a patient
+// The decision of weather the completed or confirmed appoinment is made in backend
 export async function getLastSuccessfulAppointment(patientId: string): Promise<ResEither<AppError, ApptDetails | null>> {
     try {
         const response = await api.client.get(getLastSuccessfulAppointmentEndpoint(patientId));

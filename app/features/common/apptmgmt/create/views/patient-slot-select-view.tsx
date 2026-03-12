@@ -1,22 +1,21 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
-import { formatPatientId } from "@/domain/common/utils/format-user-id";
+import { formatFullName } from "@/core/utils/name";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
+import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
+import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
-import { Field } from "@/ui/components/field";
 import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
-import { PanelCard } from "@/features/shared/components/card/panel-card";
-import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
-import { SlotSelectContext, usePatientSlotSelectStore, type PatientSlotSelectStore } from "../stores/patient-slot-select-store";
 import { useCreateApptStore } from "../store";
-import { LastApptCard } from "../components/last-appt-card";
+import { SlotSelectContext, usePatientSlotSelectStore, type PatientSlotSelectStore } from "../stores/patient-slot-select-store";
 
 //#region Component
 export function PatientSlotSelectView() {
@@ -109,14 +108,13 @@ function SlotListMain({ className }: { className?: string }) {
                                     />
                                     <div className="flex-1 min-w-0">
                                         <div className="text-base font-semibold text-default truncate">
-                                            {store.selectedPatient.fullNameWithSalutation ?? store.selectedPatient.name}
+                                            {formatFullName(store.selectedPatient.name, null, store.selectedPatient.salutation)}
                                         </div>
                                         <div className="text-sm text-secondary">
-                                            Patient ID: {formatPatientId(store.selectedPatient.patientId)}
+                                            Patient ID: {formatHashedId(store.selectedPatient.patientId)}
                                         </div>
                                     </div>
                                 </div>
-                                <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
                             </>
                         )
                     )}
@@ -208,14 +206,13 @@ function SlotListMainWithStore({ store, className }: { store: PatientSlotSelectS
                                     />
                                     <div className="flex-1 min-w-0">
                                         <div className="text-base font-semibold text-default truncate">
-                                            {store.selectedPatient.fullNameWithSalutation ?? store.selectedPatient.name}
+                                            {formatFullName(store.selectedPatient.name, null, store.selectedPatient.salutation)}
                                         </div>
                                         <div className="text-sm text-secondary">
-                                            Patient ID: {formatPatientId(store.selectedPatient.patientId)}
+                                            Patient ID: {formatHashedId(store.selectedPatient.patientId)}
                                         </div>
                                     </div>
                                 </div>
-                                <LastApptCard lastApptState={store.lastApptState} onRetry={() => store.loadLastAppointment()} />
                             </>
                         )
                     )}
