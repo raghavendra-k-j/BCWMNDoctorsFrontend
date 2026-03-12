@@ -106,7 +106,7 @@ export default function PatientConsultationPage() {
                 <AdminPageHeaderBar>
                   <AdminTitleGroup>
                     <AdminPageCrumb
-                      title={t("pageTitle")}
+                      title={t("page.title")}
                       variant="active"
                       icon={FileText}
                     />
@@ -115,7 +115,7 @@ export default function PatientConsultationPage() {
                   <AdminActionsGroup className="flex-1 justify-end flex-col sm:flex-row gap-2 sm:gap-4">
                     <SearchInput
                       className="w-full sm:max-w-sm"
-                      placeholder={t("Search By VisitCategory..")}
+                      placeholder={t("search.by.category")}
                       onTextChanged={(text) => store.changeSearchQuery(text)}
                     />
                     <GenericFilterPopover
@@ -144,7 +144,7 @@ export default function PatientConsultationPage() {
                     {() =>
                       store.loadState.isLoading ? (
                         <div className="flex justify-center items-center h-64">
-                          <p className="text-slate-500">{t("loadingList")}</p>
+                          <p className="text-slate-500">{t("loading.list")}</p>
                         </div>
                       ) : (
                         <ConsultationTableContent

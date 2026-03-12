@@ -29,7 +29,7 @@ export function ConsultationTabs({ activeTab, setActiveTab }: ConsultationTabsPr
                     )}
                 >
                     <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">{t("visitForm")}</span>
+                    <span className="hidden sm:inline">{t("visit.form")}</span>
                     <span className="sm:hidden">{t("form")}</span>
                 </button>
                 <button
@@ -43,7 +43,7 @@ export function ConsultationTabs({ activeTab, setActiveTab }: ConsultationTabsPr
                     )}
                 >
                     <TestTube className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {t("labsScans")}
+                    {t("labs.scans")}
                 </button>
                 <button
                     type="button"

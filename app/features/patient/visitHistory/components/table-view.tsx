@@ -56,7 +56,7 @@ export function ConsultationTableContent({
                             isLoading={() => store.loadState.isLoading}
                             isError={() => store.loadState.isError}
                             isLoaded={() => store.loadState.isLoaded}
-                            getError={() => store.loadState.error ?? new Error(t("unknownError"))}
+                            getError={() => store.loadState.error ?? new Error(t("unknown.error"))}
                             getData={() => store.consultations as any}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);
@@ -69,7 +69,7 @@ export function ConsultationTableContent({
                                 );
                             }}
                             emptyRenderFn={() => (
-                                <DataTableEmpty description={t("noRecords")} />
+                                <DataTableEmpty description={t("no.records")} />
                             )}
                         />
                     )}

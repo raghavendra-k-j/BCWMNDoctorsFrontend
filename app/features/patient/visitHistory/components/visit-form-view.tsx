@@ -16,7 +16,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("visitInfo")}</FormSectionTitle>
+                        <FormSectionTitle>{t("visit.info")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
                         <FormDataItem
@@ -24,7 +24,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
                             value={renderValue(consultation.visitCategory)}
                         />
                         <FormDataItem
-                            label={t("nextAppointment")}
+                            label={t("next.appointment")}
                             value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
                         />
                     </FormSectionContent>
@@ -83,7 +83,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("planOfManagement")}</FormSectionTitle>
+                        <FormSectionTitle>{t("plan.of.management")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
                         {renderValue(consultation.planOfManagement)}

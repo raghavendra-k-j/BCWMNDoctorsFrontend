@@ -110,12 +110,12 @@ function ConsultationMobileCard({
             </p>
 
             <p className="text-gray-600 text-sm">
-                <span className="font-medium">{t("seenBy")}:</span> {record.doctorName || "-"}
+                <span className="font-medium">{t("seen.by")}:</span> {record.doctorName || "-"}
             </p>
 
             {record.complaints && (
                 <p className="text-gray-600 text-sm line-clamp-2">
-                    <span className="font-medium">{t("chiefComplaints")}:</span> {record.complaints}
+                    <span className="font-medium">{t("chief.complaints")}:</span> {record.complaints}
                 </p>
             )}
 
