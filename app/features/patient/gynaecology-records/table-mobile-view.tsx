@@ -3,9 +3,10 @@ import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
 import dayjs from "dayjs";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
-import { Eye, Calendar, Printer, MoreVertical, Edit, CalendarPlus } from "lucide-react";
+import { Eye, Printer, MoreVertical, Edit, CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Checkbox } from "@/ui/components/checkbox";
+import { Button } from "@/ui/components/button";
+import { cn } from "@/ui/utils/cn";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -30,8 +31,20 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
 
                 if (appointmentsState.isLoading) {
                     return (
-                        <div className="flex items-center justify-center h-full">
-                            <div className="text-gray-500">Loading...</div>
+                        <div className="px-4 pt-3 space-y-3">
+                            {[1, 2, 3].map((i) => (
+                                <div key={i} className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 animate-pulse">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <div className="h-4 bg-gray-200 rounded w-24" />
+                                        <div className="h-5 bg-gray-100 rounded-full w-16" />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3 mb-3">
+                                        <div className="h-8 bg-gray-100 rounded" />
+                                        <div className="h-8 bg-gray-100 rounded" />
+                                    </div>
+                                    <div className="h-8 bg-gray-100 rounded" />
+                                </div>
+                            ))}
                         </div>
                     );
                 }
@@ -64,9 +77,10 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                     const allSelected = records.length > 0 && records.every((item) => store.selectedItems.has(item.id));
 
                     return (
-                        <div className="flex flex-col h-full min-h-0">
-                            <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between shrink-0">
-                                <div className="flex items-center gap-3">
+                        <div className="flex flex-col">
+                            {/* Select All bar */}
+                            <div className="px-4 py-2.5 flex items-center justify-between border-b border-slate-100">
+                                <div className="flex items-center gap-2.5">
                                     <Checkbox
                                         checked={allSelected}
                                         onCheckedChange={(checked) => {
@@ -75,33 +89,34 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                                         }}
                                         id="select-all-mobile"
                                     />
-                                    <label htmlFor="select-all-mobile" className="text-sm font-semibold text-slate-700">
+                                    <label htmlFor="select-all-mobile" className="text-xs font-semibold text-slate-500 uppercase tracking-wide cursor-pointer">
                                         Select All
                                     </label>
                                 </div>
-                                {store.selectedItems.size > 0 && (
-                                    <button
-                                        onClick={() => store.printSelectedVisits()}
-                                        className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
-                                    >
-                                        Print ({store.selectedItems.size})
-                                    </button>
-                                )}
+                                <div className="flex items-center gap-2">
+                                    {store.selectedItems.size > 0 && (
+                                        <button
+                                            onClick={() => (store as any).printSelectedVisits()}
+                                            className="text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                                        >
+                                            Print ({store.selectedItems.size})
+                                        </button>
+                                    )}
+                                    <span className="text-xs text-slate-400">
+                                        {store.totalItems} {store.totalItems === 1 ? "record" : "records"}
+                                    </span>
+                                </div>
                             </div>
-                            <div className="flex-1 overflow-y-auto p-2 space-y-3">
+
+                            {/* Cards */}
+                            <div className="px-4 pt-3 space-y-3">
                                 {records.map((record) => (
                                     <ViewCard key={record.id} record={record} store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                                 ))}
                             </div>
-                            <div className="shrink-0 bg-white border-t border-slate-200">
-                                <DataTableFooterMobile
-                                    currentPage={store.currentPage}
-                                    pageSize={store.pageSize}
-                                    totalItems={store.totalItems}
-                                    onPageChange={(page) => store.changePage(page)}
-                                    onPageSizeChange={(size) => store.changePageSize(size)}
-                                />
-                            </div>
+
+                            {/* Pagination */}
+                            <GynaMobilePagination store={store} />
                         </div>
                     );
                 }
@@ -120,86 +135,167 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onTriage?: (id: number) => void
 }) {
     const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage);
+    const followUpDate = record.follow_up_date
+        ? dayjs(record.follow_up_date).format(facilityConfig.dateFormat)
+        : undefined;
 
     return (
-        <div className="border rounded-lg p-4 shadow-sm bg-white flex flex-col gap-3 relative">
-            {/* Header */}
-            <div className="flex justify-between items-start">
-                <div className="flex items-center gap-3">
-                    <Checkbox
-                        checked={store.selectedItems.has(record.id)}
-                        onCheckedChange={() => store.toggleItemSelection(record.id)}
-                    />
-                    <h3 className="font-semibold text-base">Visit #{record.id}</h3>
+        <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
+            <div className="px-4 pt-3.5 pb-3">
+                {/* Header row: checkbox + visit# + date + category badge + admin menu */}
+                <div className="flex items-start justify-between mb-1">
+                    <div className="flex items-center gap-2.5">
+                        <Checkbox
+                            checked={store.selectedItems.has(record.id)}
+                            onCheckedChange={() => store.toggleItemSelection(record.id)}
+                        />
+                        <div>
+                            <span className="font-bold text-base text-default">
+                                Visit #{record.id}
+                            </span>
+                            <p className="text-xs text-secondary mt-0.5">
+                                {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        {record.visit_category && (
+                            <CategoryBadge category={record.visit_category} />
+                        )}
+                        {hasAdminActions && (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="p-1 text-slate-400 hover:text-slate-700 focus:outline-none">
+                                        <MoreVertical className="w-4 h-4" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48 bg-white z-50">
+                                    {onEdit && (
+                                        <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
+                                            <Edit className="w-4 h-4 mr-2" /> Edit
+                                        </DropdownMenuItem>
+                                    )}
+                                    {onFollowUp && (
+                                        <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
+                                            <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
+                                        </DropdownMenuItem>
+                                    )}
+                                    {onTriage && (
+                                        <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
+                                            <CalendarPlus className="w-4 h-4 mr-2" /> Triage
+                                        </DropdownMenuItem>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
+                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500">
-                        {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
-                    </span>
-                    {hasAdminActions && (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button className="p-1 text-slate-400 hover:text-slate-700 focus:outline-none">
-                                    <MoreVertical className="w-4 h-4" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-48 bg-white z-50">
-                                {onEdit && (
-                                    <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
-                                        <Edit className="w-4 h-4 mr-2" /> Edit
-                                    </DropdownMenuItem>
-                                )}
-                                {onFollowUp && (
-                                    <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
-                                        <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
-                                    </DropdownMenuItem>
-                                )}
-                                {onTriage && (
-                                    <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
-                                        <CalendarPlus className="w-4 h-4 mr-2" /> Triage
-                                    </DropdownMenuItem>
-                                )}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+
+                {/* Info grid 2-col */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3 mt-3">
+                    <InfoCell label="Seen By" value={record.seen_by} highlight />
+                    <InfoCell label="Mode" value={record.consultation_mode} />
+                    {record.visit_category && (
+                        <InfoCell label="Category" value={record.visit_category} />
                     )}
+                    <InfoCell label="Next Visit" value={followUpDate} />
                 </div>
             </div>
 
-            {/* Content Fields */}
-            <p className="text-gray-600 text-sm">
-                <span className="font-medium">Category:</span> {record.visit_category || "-"}
-            </p>
-
-            <p className="text-gray-600 text-sm">
-                <span className="font-medium">Seen By:</span> {record.seen_by || "-"}
-            </p>
-
-            <p className="text-gray-600 text-sm">
-                <span className="font-medium">Next Visit:</span>{" "}
-                {record.follow_up_date ? dayjs(record.follow_up_date).format(facilityConfig.dateFormat) : "-"}
-            </p>
-
-            <p className="text-gray-600 text-sm">
-                <span className="font-medium">Mode:</span> {record.consultation_mode || "-"}
-            </p>
-
-            {/* Footer Buttons */}
-            <div className="grid grid-cols-2 gap-3 mt-1">
-                <button
+            {/* Action buttons */}
+            <div className={cn("border-t border-slate-100", mode === "patient" ? "grid grid-cols-2" : "flex")}>
+                <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => store.printSingleVisit(record.id)}
-                    className="flex items-center justify-center gap-2 py-2 px-4 bg-white text-slate-700 font-medium text-sm rounded-md border border-slate-300 hover:bg-slate-50 transition-colors"
+                    className={cn(
+                        "rounded-none h-10 text-xs font-medium text-slate-600 hover:bg-slate-50",
+                        mode === "patient" ? "rounded-bl-xl border-r border-slate-100" : "rounded-b-xl flex-1"
+                    )}
                 >
-                    <Printer className="w-4 h-4" /> Print
-                </button>
-
+                    <Printer className="w-3.5 h-3.5 mr-1.5" />
+                    Print
+                </Button>
                 {mode === "patient" && (
-                    <button
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-none rounded-br-xl h-10 text-xs font-semibold text-blue-600 hover:bg-blue-50"
                         onClick={() => store.viewVisit(record.id)}
-                        className="flex items-center justify-center gap-2 py-2 px-4 bg-blue-600 text-white font-medium text-sm rounded-md hover:bg-blue-700 transition-colors shadow-sm"
                     >
-                        <Eye className="w-4 h-4" /> View More
-                    </button>
+                        <Eye className="w-3.5 h-3.5 mr-1.5" />
+                        View More
+                    </Button>
                 )}
+            </div>
+        </div>
+    );
+}
+
+function CategoryBadge({ category }: { category: string }) {
+    const lower = category.toLowerCase();
+    const colorClass =
+        lower.includes("first") ? "bg-blue-50 text-blue-700" :
+        lower.includes("follow") ? "bg-purple-50 text-purple-700" :
+        lower.includes("normal") || lower.includes("routine") ? "bg-green-50 text-green-700" :
+        lower.includes("urgent") || lower.includes("emergency") ? "bg-red-50 text-red-700" :
+        "bg-slate-100 text-slate-600";
+
+    return (
+        <span className={cn("text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
+            {category}
+        </span>
+    );
+}
+
+function InfoCell({ label, value, highlight }: { label: string; value?: string | null; highlight?: boolean }) {
+    return (
+        <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</p>
+            <p className={cn("text-xs font-medium mt-0.5", highlight ? "text-primary" : "text-default")}>
+                {value || "—"}
+            </p>
+        </div>
+    );
+}
+
+function GynaMobilePagination({ store }: { store: IVisitTableStore }) {
+    const currentPage = store.currentPage;
+    const pageSize = store.pageSize;
+    const total = store.totalItems;
+
+    if (!total) return null;
+
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const startItem = (currentPage - 1) * pageSize + 1;
+    const endItem = Math.min(currentPage * pageSize, total);
+    const hasPrev = currentPage > 1;
+    const hasNext = currentPage < totalPages;
+
+    return (
+        <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
+            <span className="text-xs text-secondary">
+                {startItem}–{endItem} of {total}
+            </span>
+            <div className="flex items-center gap-2">
+                <button
+                    type="button"
+                    disabled={!hasPrev}
+                    onClick={() => store.changePage(currentPage - 1)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 active:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                    <ChevronLeft className="size-3.5" />
+                    Prev
+                </button>
+                <button
+                    type="button"
+                    disabled={!hasNext}
+                    onClick={() => store.changePage(currentPage + 1)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 active:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                >
+                    Next
+                    <ChevronRight className="size-3.5" />
+                </button>
             </div>
         </div>
     );

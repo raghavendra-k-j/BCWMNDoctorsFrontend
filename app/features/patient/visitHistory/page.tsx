@@ -103,7 +103,7 @@ export default function PatientConsultationPage() {
           <>
             {store.isListMode && (
               <>
-                <AdminPageHeaderBar>
+                <AdminPageHeaderBar className="flex-wrap gap-y-2 py-3">
                   <AdminTitleGroup>
                     <AdminPageCrumb
                       title={t("page.title")}
@@ -112,31 +112,41 @@ export default function PatientConsultationPage() {
                     />
                   </AdminTitleGroup>
 
-                  <AdminActionsGroup className="flex-1 justify-end flex-col sm:flex-row gap-2 sm:gap-4">
+                  {/* Desktop */}
+                  <div className="hidden sm:flex items-center gap-2">
                     <SearchInput
-                      className="w-full sm:max-w-sm"
-                      placeholder={t("search.by.category")}
+                      className="max-w-sm"
+                      placeholder={t("search.placeholder")}
                       onTextChanged={(text) => store.changeSearchQuery(text)}
                     />
-                    <GenericFilterPopover
-                      store={store}
-                      filterConfig={{ enableDate: true }}
-                    />
+                    <GenericFilterPopover store={store} filterConfig={{ enableDate: true }} />
                     <Observer>
-                      {() => (
-                        store.selectedItems.size > 0 ? (
-                          <Button
-                            variant="outline"
-                            onClick={() => store.printSelectedConsultations(sessionStore.patientUser.fullName)}
-                            className="mr-2 mb-2 sm:mb-0 w-full sm:w-auto"
-                          >
-                            <Printer className="w-4 h-4 mr-2" />
-                            Print Selected ({store.selectedItems.size})
-                          </Button>
-                        ) : null
-                      )}
+                      {() => store.selectedItems.size > 0 ? (
+                        <Button variant="outline" onClick={() => store.printSelectedConsultations(sessionStore.patientUser.fullName)}>
+                          <Printer className="w-4 h-4 mr-2" />
+                          Print Selected ({store.selectedItems.size})
+                        </Button>
+                      ) : null}
                     </Observer>
-                  </AdminActionsGroup>
+                  </div>
+
+                  {/* Mobile — w-full wraps to new line below the title */}
+                  <div className="flex sm:hidden items-center gap-2 w-full">
+                    <SearchInput
+                      className="flex-1"
+                      placeholder={t("search.placeholder")}
+                      onTextChanged={(text) => store.changeSearchQuery(text)}
+                    />
+                    <GenericFilterPopover store={store} filterConfig={{ enableDate: true }} />
+                    <Observer>
+                      {() => store.selectedItems.size > 0 ? (
+                        <Button variant="outline" size="sm" onClick={() => store.printSelectedConsultations(sessionStore.patientUser.fullName)} className="shrink-0">
+                          <Printer className="w-4 h-4" />
+                          <span className="ml-1">({store.selectedItems.size})</span>
+                        </Button>
+                      ) : null}
+                    </Observer>
+                  </div>
                 </AdminPageHeaderBar>
 
                 <AdminScrollableContainer>

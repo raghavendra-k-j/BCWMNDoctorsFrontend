@@ -3,7 +3,6 @@ import { Observer } from "mobx-react-lite";
 import { PatientConsultationStore } from "../store";
 import { toAppError } from "@/core/error/app-error-factory";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 
@@ -94,15 +93,6 @@ export function ConsultationTableContent({
                     <>
                         <div className="hidden sm:block">
                             <DataTableFooter
-                                currentPage={store.currentPage}
-                                pageSize={store.pageSize}
-                                totalItems={store.totalItems}
-                                onPageChange={(page) => store.changePage(page)}
-                                onPageSizeChange={(size) => store.changePageSize(size)}
-                            />
-                        </div>
-                        <div className="block sm:hidden">
-                            <DataTableFooterMobile
                                 currentPage={store.currentPage}
                                 pageSize={store.pageSize}
                                 totalItems={store.totalItems}
