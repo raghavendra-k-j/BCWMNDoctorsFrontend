@@ -207,7 +207,8 @@ function PageInner({ onBack }: AncAddPageProps) {
                         <RecordButton
                           prompt={() => generateFormFillingPrompt(
                             store.activeDiagnoses.map((d) => d.diagnosis),
-                            store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
+                            store.branchOptions.map((b) => (b as any).name || (b as any).branchName),
+                            store.diagnosisStore?.conditions?.map((c) => c.conditionName) || []
                           )}
                           onResult={handleTranscription}
                         />

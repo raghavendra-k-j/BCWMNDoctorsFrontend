@@ -88,6 +88,7 @@ function extractPrescriptionItems(result: TranscribeResult): any[] {
 export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editingIndex, entityName = 'Prescription' }: AddPrescriptionDrawerProps) {
     const { t } = useTranslation(prescriptionNamespace)
     const [showCancelWarning, setShowCancelWarning] = useState(false)
+    const [showSaveWarning, setShowSaveWarning] = useState(false)
     const [queue, setQueue] = useState<QueuedPrescription[]>([])
     const [queueError, setQueueError] = useState<string | null>(null)
     const [isSavingAll, setIsSavingAll] = useState(false)
@@ -210,17 +211,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (editingQueueId === id) { setEditingQueueId(null); store.initializePrescriptionModalFields() }
     }
 
-    const handleSave = async () => {
-        if (isEditing) {
-            try { if (await store.savePrescriptionModalData(editingIndex)) onClose() } catch (e) { console.error(e) }
-            return
-        }
-        if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
-        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
-        if (invalidEntry) {
-            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
-            return
-        }
+    const processSave = async () => {
         setQueueError(null); setIsSavingAll(true)
         try {
             for (const e of queue) {
@@ -233,6 +224,27 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             infoToast(`${queue.length} prescription${queue.length > 1 ? 's' : ''} added successfully`)
             setQueue([]); setEditingQueueId(null); onClose()
         } catch (e) { console.error(e) } finally { setIsSavingAll(false) }
+    }
+
+    const handleSave = async () => {
+        if (isEditing) {
+            try { if (await store.savePrescriptionModalData(editingIndex)) onClose() } catch (e) { console.error(e) }
+            return
+        }
+        if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
+        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
+        if (invalidEntry) {
+            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
+            return
+        }
+
+        // Show warning if there is unqueued data in the form (unsaved changes in the input fields)
+        if (store.hasUnsavedPrescriptionModalChanges) {
+            setShowSaveWarning(true)
+            return
+        }
+
+        await processSave()
     }
 
     const handleCancelClick = () => {
@@ -344,6 +356,15 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                 description={t('modal.unsaved.description')}
                 confirmLabel={t('modal.unsaved.confirm')} cancelLabel={t('modal.unsaved.cancel')}
                 onConfirm={handleDiscard} onCancel={() => setShowCancelWarning(false)} variant="destructive"
+            />
+
+            <ConfirmationDialog
+                open={showSaveWarning} onOpenChange={setShowSaveWarning}
+                title={t('modal.unsaved.title')}
+                description={t('modal.unsaved.description')}
+                confirmLabel={t('modal.unsaved.confirm')} cancelLabel={t('modal.unsaved.cancel')}
+                onConfirm={() => { setShowSaveWarning(false); processSave(); }}
+                onCancel={() => setShowSaveWarning(false)} variant="destructive"
             />
 
             {instructionModal && (

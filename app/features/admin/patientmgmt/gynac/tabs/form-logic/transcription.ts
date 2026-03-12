@@ -19,9 +19,13 @@ import {
 import { type MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
-export function generateFormFillingPrompt(activeDiagnoses: string[] = [], branchNames: string[] = []): string {
+export function generateFormFillingPrompt(activeDiagnoses: string[] = [], branchNames: string[] = [], systemDiagnoses: string[] = []): string {
   const diagnosisContext = activeDiagnoses.length > 0
     ? `\n**Existing Active Diagnoses for this patient:**\n${activeDiagnoses.map(name => `- ${name}`).join('\n')}\n`
+    : "";
+
+  const systemDiagnosisHint = systemDiagnoses.length > 0
+    ? `. Try to match these system names: ${systemDiagnoses.join(", ")}`
     : "";
 
   const branchContext = branchNames.length > 0
@@ -43,6 +47,7 @@ Available form fields and their valid values:
 - visitTime: string in HH:MM format
 - consultationMode: one of ["In-Person", "Online"]
 - seenBy: string (doctor's name)
+- name: string (doctor's name)
 - visitCategory: one of [${VisitCategory.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - branch: ${branchContext}
 **Present Complaint:**
@@ -112,7 +117,7 @@ Available form fields and their valid values:
 
 **New Diagnoses Capture:**
 - newDiagnosesCapture: array of objects with the following fields:
-  - diagnosis: string (Diagnosis Search/Name)
+  - diagnosis: string (Diagnosis Search/Name${systemDiagnosisHint})
   - icd: string (ICD Code)
   - status: one of ["CLINICAL", "CONFIRMED"]
   - plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"]
@@ -160,10 +165,14 @@ IMPORTANT: Return ONLY the JSON object, no other text.`;
 /**
  * Generate a simplified prompt specifically for capturing new diagnoses in the current encounter.
  */
-export function generateNewDiagnosisPrompt(): string {
+export function generateNewDiagnosisPrompt(systemDiagnoses: string[] = []): string {
+  const systemDiagnosisHint = systemDiagnoses.length > 0
+    ? `. Try to match these system names: ${systemDiagnoses.join(", ")}`
+    : "";
+
   return `You are a medical assistant extracting NEW diagnoses capture from a doctor's dictation.
 Extract the following fields for each diagnosis mentioned:
-- diagnosis: string (Name of the diagnosis)
+- diagnosis: string (Name of the diagnosis${systemDiagnosisHint})
 - icd: string (ICD-10 code if mentioned)
 - status: one of ["CLINICAL", "CONFIRMED"] (Origin, default to CLINICAL)
 - plan: one of ["Medical", "Surgery", "Mirena", "Conservative", "Referral"] (Treatment Plan)
@@ -205,6 +214,7 @@ export interface GynacFormFieldValues {
   visitTime?: string;
   consultationMode?: string;
   seenBy?: string;
+  name?: string;
   visitCategory?: string;
   branch?: string;
   complaints?: string;
@@ -437,7 +447,12 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   if (data.visitNumber) store.visitNumber.set(data.visitNumber);
   if (data.visitTime) store.visitTime.set(data.visitTime);
   if (data.consultationMode) store.consultationMode.set(data.consultationMode);
-  if (data.seenBy) store.seenBy.set(data.seenBy);
+  if (data.seenBy || data.name) {
+    const nameValue = data.seenBy || data.name;
+    if (store.doctorName) store.doctorName.set(nameValue);
+    // Note: seenBy in the store is often the ID, but we set the name for UI display
+    // The Gynac form uses doctorName for display
+  }
   if (data.visitCategory) store.visitCategory.set(data.visitCategory);
   if (data.branch) {
     // Try to find matching branch by name
@@ -445,10 +460,20 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
       (b.name || b.branchName || "").toLowerCase().includes(data.branch!.toLowerCase())
     );
     if (matchingBranch) {
-      // Set the entire object so SelectFormField can resolve it
-      store.branch.set(matchingBranch);
-      // Also update branchName for UI consistency
-      if (store.branchName) store.branchName.set(matchingBranch.name || matchingBranch.branchName);
+      const branchId = matchingBranch.branchId || matchingBranch.id;
+      // In Gynac UI, branchName field is used for the SelectFormField and expects branchId (ID)
+      if (store.formStore && store.formStore.branchName) {
+        store.formStore.branchName.set(branchId.toString());
+      } else if (store.branchName) {
+        store.branchName.set(branchId.toString());
+      }
+      
+      // Update the branch ID field as well
+      if (store.formStore && store.formStore.branch) {
+        store.formStore.branch.set(parseInt(branchId));
+      } else if (store.branch) {
+        store.branch.set(parseInt(branchId));
+      }
     }
   }
   if (data.complaints) {
@@ -524,12 +549,24 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
       // Check if the last row is empty (has no diagnosis name) to reuse it
       const lastRow = store.diagnosisRows.length > 0 ? store.diagnosisRows[store.diagnosisRows.length - 1] : null;
 
+      // Smart Mapping: Try to match transcribed diagnosis to system conditions
+      const matchedCondition = store.diagnosisStore?.conditions?.find(
+        (c: any) => c.conditionName.toLowerCase().trim() === d.diagnosis?.toLowerCase().trim()
+      );
+
+      const finalDiagnosisName = matchedCondition ? matchedCondition.conditionName : d.diagnosis;
+      const finalDiagCode = matchedCondition ? matchedCondition.conditionId : 0;
+
       if (lastRow && !lastRow.diagnosis) {
         targetRow = lastRow;
-        if (d.diagnosis) store.updateDiagnosisRow(targetRow.id, 'diagnosis', d.diagnosis);
+        if (finalDiagnosisName) {
+          store.updateDiagnosisRow(targetRow.id, 'diagnosis', finalDiagnosisName);
+          store.updateDiagnosisRow(targetRow.id, 'diagnosisName', finalDiagnosisName);
+        }
+        if (finalDiagCode) store.updateDiagnosisRow(targetRow.id, 'diagCode', finalDiagCode);
         if (d.icd) store.updateDiagnosisRow(targetRow.id, 'icd', d.icd);
       } else {
-        store.addDiagnosisRow(d.diagnosis || "", d.icd || "");
+        store.addDiagnosisRow(finalDiagnosisName || "", d.icd || "", finalDiagCode);
         targetRow = store.diagnosisRows[store.diagnosisRows.length - 1];
       }
 
@@ -684,7 +721,8 @@ export function useGynacTranscription(store: any) {
       name: "Gynac History Form",
       getPrompt: () => generateFormFillingPrompt(
         store.activeDiagnoses.map((d: any) => d.diagnosis),
-        store.branchOptions.map((b: any) => b.name || b.branchName)
+        store.branchOptions.map((b: any) => b.name || b.branchName),
+        store.diagnosisStore?.conditions?.map((c: any) => c.conditionName) || []
       ),
       handleData: (data: JsonObject) => {
         console.log("[GynacForm] Received transcription data:", data);
@@ -693,5 +731,5 @@ export function useGynacTranscription(store: any) {
     });
 
     return unregister;
-  }, [registerForm, store]);
+  }, [registerForm, store, store.diagnosisStore?.conditions]);
 }

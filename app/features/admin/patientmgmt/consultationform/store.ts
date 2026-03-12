@@ -99,6 +99,7 @@ export class ConsultationFormStore {
     outCome: string | null;
   } | null = null;
   pregnancyLoadState: DataState<void> = DataState.init();
+  parentVisitId: number = 0;
 
   // Previous Visit Data (for sidebar display)
   previousVisitData: ConsultationRecord | null = null;
@@ -738,6 +739,8 @@ export class ConsultationFormStore {
       this.labsScans.scansImaging.set("");
     }
 
+    this.parentVisitId = consultation.parentVisitId || 0;
+
     this.form.captureInitialState();
     logger.info("Form populated with consultation data");
   }
@@ -748,6 +751,7 @@ export class ConsultationFormStore {
     this.nextAppointment.reset();
 
     this.prescriptionStore.clearPrescriptions();
+    this.parentVisitId = 0;
 
     this.form.captureInitialState();
   }
@@ -1016,6 +1020,7 @@ export class ConsultationFormStore {
     const requestBody: CreateConsultationRequest = {
       visitHistoryId: 0,
       visitId: Number(this.visitForm.visitNumber.value) || 0,
+      parentVisitId: this.parentVisitId,
       appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
@@ -1141,6 +1146,7 @@ export class ConsultationFormStore {
     const requestBody: UpdateConsultationRequest = {
       visitHistoryId: Number(this.editingConsultationId),
       visitId: Number(this.visitForm.visitNumber.value),
+      parentVisitId: this.parentVisitId,
       appointmentId: apptId,
       visitCategory: this.visitForm.visitType.value || "",
       visitType: this.visitForm.visitCategory.value || "",
