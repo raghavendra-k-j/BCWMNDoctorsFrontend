@@ -74,11 +74,11 @@ function CreateVisitButton() {
 function VisitDetailsDisplay() {
   const store = usegyaneStore();
   return (
-    <div className="hidden sm:flex items-center gap-3 text-sm text-gray-600 font-medium">
+    <div className="flex flex-wrap items-center gap-1.5  text-xs sm:text-sm text-gray-600 font-medium">
       <Observer>
         {() => store.formStore.visitNumber.value ? (
-          <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-md">
-            <Hash className="w-3.5 h-3.5 text-slate-500" />
+          <div className="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">
+            <Hash className="w-3 h-3 text-slate-500" />
             <span>{store.formStore.visitNumber.value}</span>
           </div>
         ) : null}
@@ -86,16 +86,17 @@ function VisitDetailsDisplay() {
 
       <Observer>
         {() => store.formStore.visitDate.value ? (
-          <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md text-blue-700 border border-blue-100">
-            <Calendar className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-md text-blue-700 border border-blue-100 whitespace-nowrap">
+            <Calendar className="w-3 h-3" />
             <span>{formatDate(store.formStore.visitDate.value)}</span>
           </div>
         ) : null}
       </Observer>
+
       <Observer>
         {() => store.formStore.visitTime.value ? (
-          <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md text-orange-700 border border-orange-100">
-            <Clock className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1 bg-orange-50 px-2 py-0.5 rounded-md text-orange-700 border border-orange-100 whitespace-nowrap">
+            <Clock className="w-3 h-3" />
             <span>{dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}</span>
           </div>
         ) : null}
@@ -103,6 +104,7 @@ function VisitDetailsDisplay() {
     </div>
   );
 }
+
 
 // Breadcrumb navigation for add/edit/view pages
 function AddEditBreadcrumbs({
@@ -118,23 +120,25 @@ function AddEditBreadcrumbs({
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   return (
-    <AdminTitleGroup>
-      <AdminPageCrumb
-        title={t("header.title")}
-        variant="inactive"
-        to={to || buildGynecologyRecordsRoute(patientId)}
-        onClick={onBackClick}
-        icon={Calendar}
-      />
-      <AdminPageCrumbSeparator />
-      <AdminPageCrumb
-        title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
-        variant="active"
-        icon={Calendar}
-      />
-      <AdminPageCrumbSeparator />
-      <VisitDetailsDisplay />
-      <div className="w-2"></div>
+    <AdminTitleGroup className="flex-wrap gap-y-2">
+      <div className="flex flex-wrap items-center gap-1">
+        <AdminPageCrumb
+          title={t("header.title")}
+          variant="inactive"
+          to={to || buildGynecologyRecordsRoute(patientId)}
+          onClick={onBackClick}
+          icon={Calendar}
+        />
+        <AdminPageCrumbSeparator />
+        <AdminPageCrumb
+          title={mode === "add" ? t("header.add.visit") : mode === "edit" ? t("actions.update") : t("actions.view")}
+          variant="active"
+          icon={Calendar}
+        />
+      </div>
+      <div className="flex-shrink-0">
+        <VisitDetailsDisplay />
+      </div>
     </AdminTitleGroup>
   );
 }
