@@ -7,7 +7,7 @@ import type { UserType } from "@/domain/common/models/user-type";
 import { changePassword as changePasswordApi } from "@/domain/auth/services/auth-service";
 import { ResEither } from "@/core/utils/res-either";
 
-const USE_MOCK = true;
+const USE_MOCK = false;
 const MOCK_CURRENT_PASSWORD = "Test@1234";
 
 async function mockDelay() {
