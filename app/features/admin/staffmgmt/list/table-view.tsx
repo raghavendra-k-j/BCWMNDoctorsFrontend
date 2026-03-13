@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName, formatUsername } from "@/core/utils/name";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -7,7 +8,6 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";
-import { formatStaffUsername } from "@/features/shared/utils/staff-id-fmt";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Eye, PowerOff } from "lucide-react";
@@ -15,7 +15,6 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
-import { formatFullName } from "@/core/utils/name";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -35,7 +34,7 @@ export function StaffTableView() {
                             name={fullName}
                             profileAvatarName={user.firstName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
-                            secondaryText={formatStaffUsername(user.username)}
+                            secondaryText={formatUsername(user.username)}
                             onClick={() => store.navigateToStaffDetails(user.staffId)}
                         />
                     );
