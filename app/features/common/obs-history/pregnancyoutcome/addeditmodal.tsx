@@ -155,9 +155,13 @@ export function AddObstetricHistoryDrawer({
   ];
 
   useEffect(() => {
-    if (open && !prevOpenRef.current && !isEditing) {
-      const nextPregnancyNo = store.ObstetricHistory.length + 1;
-      store.initializeModalFields(nextPregnancyNo.toString());
+    if (open && !prevOpenRef.current) {
+      if (!isEditing) {
+        const nextPregnancyNo = store.ObstetricHistory.length + 1;
+        store.initializeModalFields(nextPregnancyNo.toString());
+      }
+      setComplicationSearchQuery("");
+      setIsRiskSummaryOpen(true);
     }
     prevOpenRef.current = open;
   }, [open, isEditing, store]);
