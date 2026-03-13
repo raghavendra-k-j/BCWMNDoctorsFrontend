@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { initiateMobileVerification, verifyMobileOtp } from "@/domain/auth/services/phone-verification-service";
+import { initiateMobileVerification, resendMobileOtp, verifyMobileOtp } from "@/domain/auth/services/phone-verification-service";
 import type { PhoneOtpChannel } from "@/domain/common/models/phone-otp-channel";
 import { buildOtpValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { authNamespace } from "@/i18n/namespaces";
@@ -210,14 +210,10 @@ export class PhoneVerificationStore {
 
     //#region Resend OTP
     async resendOtp(): Promise<void> {
-        if (!this.canResend) return;
+        if (!this.canResend || !this.actionId) return;
         try {
             runInAction(() => this.isResendingOtp = true);
-            const res = await initiateMobileVerification({
-                recipient: this.phoneField.value,
-                channelType: this.selectedChannel?.value ?? "SMS",
-                userType: this.accountSetupStore.sessionStore.currentUser.userType.value,
-            });
+            const res = await resendMobileOtp({ otpSessionId: this.actionId });
             const { otpSessionId } = res.getOrThrow();
             runInAction(() => {
                 this.actionId = otpSessionId;

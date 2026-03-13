@@ -14,4 +14,5 @@ export const emailVerificationVerifyOtpEndpoint = '/dev/api/verification/email/v
 //#region Mobile Verification Endpoints
 export const initiateMobileVerificationEndpoint = '/dev/api/verify/mobile/initiate';
 export const verifyMobileOtpEndpoint = '/dev/api/auth/verify-otp';
+export const resendMobileOtpEndpoint = '/dev/api/auth/resend-otp';
 //#endregion

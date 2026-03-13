@@ -3,13 +3,16 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import {
     InitiateMobileVerificationResSchema,
+    ResendMobileOtpResSchema,
     VerifyMobileOtpResSchema,
     type InitiateMobileVerificationReq,
     type InitiateMobileVerificationRes,
+    type ResendMobileOtpReq,
+    type ResendMobileOtpRes,
     type VerifyMobileOtpReq,
     type VerifyMobileOtpRes,
 } from "@/domain/auth/models/phone-verification-models";
-import { initiateMobileVerificationEndpoint, verifyMobileOtpEndpoint } from "@/features/shared/endpoints/identity-verification";
+import { initiateMobileVerificationEndpoint, resendMobileOtpEndpoint, verifyMobileOtpEndpoint } from "@/features/shared/endpoints/identity-verification";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 
@@ -23,6 +26,23 @@ export async function initiateMobileVerification(
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to initiate mobile verification:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+
+//#region Resend Mobile OTP
+export async function resendMobileOtp(
+    req: ResendMobileOtpReq
+): Promise<ResEither<AppError, ResendMobileOtpRes>> {
+    try {
+        const response = await api.client.post(resendMobileOtpEndpoint, req);
+        const data = ResendMobileOtpResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to resend mobile OTP:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

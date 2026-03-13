@@ -15,6 +15,19 @@ export type InitiateMobileVerificationRes = z.infer<typeof InitiateMobileVerific
 //#endregion
 
 
+//#region Resend Mobile OTP
+export interface ResendMobileOtpReq {
+    otpSessionId: string;
+}
+
+export const ResendMobileOtpResSchema = z.object({
+    otpSessionId: z.string(),
+});
+
+export type ResendMobileOtpRes = z.infer<typeof ResendMobileOtpResSchema>;
+//#endregion
+
+
 //#region Verify Mobile OTP
 export interface VerifyMobileOtpReq {
     otpSessionId: string;
