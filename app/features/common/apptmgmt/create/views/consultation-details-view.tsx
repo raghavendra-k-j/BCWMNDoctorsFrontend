@@ -2,9 +2,6 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
-import { RecordButton } from "@/features/transcribe";
-import { showApplyTranscriptionError } from "@/features/transcribe/toast";
-import { buildConsultationDetailsPrompt } from "@/features/common/apptmgmt/create/transcription-util";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { baseNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
@@ -34,14 +31,6 @@ export function ConsultationDetailsView() {
                             <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
                             <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
                         </div>
-                        {/* <RecordButton
-                            prompt={() => buildConsultationDetailsPrompt({
-                                clinicalCategories: store.clinicalCategories,
-                                apptTypes: store.apptTypes,
-                            })}
-                            onError={(appError) => showApplyTranscriptionError(appError)}
-                            onResult={(result) => store.applyConsultationDetailsTranscription(result)}
-                        /> */}
                     </div>
                 </PanelHeader>
 

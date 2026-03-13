@@ -45,7 +45,7 @@ export function ApptPersonView({
                 className="rounded-lg shrink-0"
             />
             <div className="flex-1 min-w-0">
-                <div className="text-xs text-secondary uppercase tracking-wide mb-0.5 flex items-center gap-1">
+                <div className="text-xs text-secondary tracking-wide mb-0.5 flex items-center gap-1">
                     <span>{typeLabel}</span>
                     <span className="opacity-50">|</span>
                     <span>{formatHashedId(id)}</span>

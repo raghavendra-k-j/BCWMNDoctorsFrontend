@@ -1,7 +1,7 @@
 import { formatFullName } from "@/core/utils/name";
 import { ApptCard, ApptCardHeader } from "@/features/common/apptmgmt/components/appt-card";
-import { ApptDoctorView, ApptPatientView } from "@/features/common/apptmgmt/components/appt-person-view";
-import { apptBaseNamespace } from "@/i18n/namespaces";
+import { ApptPersonView } from "@/features/common/apptmgmt/components/appt-person-view";
+import { apptBaseNamespace, baseNamespace } from "@/i18n/namespaces";
 import type { TFunction } from "i18next";
 import { CalendarDays } from "lucide-react";
 import { CreateApptDateInfoView } from "./create-app-date-info-view";
@@ -14,6 +14,7 @@ export interface CreateApptDetailsViewProps {
     doctorSpeciality: string | null;
     doctorProfilePictureUrl: string | null;
     patientId: string;
+    patientSalutation: string | null;
     patientName: string;
     patientProfilePictureUrl: string | null;
     apptStartDate: Date;
@@ -30,6 +31,7 @@ export function CreateApptDetailsView({
     doctorSpeciality,
     doctorProfilePictureUrl,
     patientId,
+    patientSalutation,
     patientName,
     patientProfilePictureUrl,
     apptStartDate,
@@ -44,20 +46,23 @@ export function CreateApptDetailsView({
                 icon={CalendarDays}
                 iconBgClass="bg-(--color-blue-soft)"
                 iconColorClass="text-(--color-blue-on-soft)"
+                headerFgClass="text-(--color-blue-on-soft)"
             />
 
             <div className="flex flex-col divide-y divide-default">
-                <ApptDoctorView
-                    doctorId={doctorId}
-                    fullName={formatFullName(doctorFirstName, doctorLastName, doctorSalutation)}
-                    speciality={doctorSpeciality}
-                    profilePictureUrl={doctorProfilePictureUrl}
+                <ApptPersonView
+                    id={doctorId}
+                    name={formatFullName(doctorFirstName, doctorLastName, doctorSalutation)}
+                    imageUrl={doctorProfilePictureUrl}
+                    typeLabel={t("labels.staff", { ns: baseNamespace })}
+                    subContent={doctorSpeciality ? <span className="text-sm text-secondary">{doctorSpeciality}</span> : null}
                 />
 
-                <ApptPatientView
-                    patientId={patientId}
-                    name={patientName}
-                    profilePictureUrl={patientProfilePictureUrl}
+                <ApptPersonView
+                    id={patientId}
+                    name={formatFullName(patientName, null, patientSalutation)}
+                    imageUrl={patientProfilePictureUrl}
+                    typeLabel={t("labels.patient", { ns: baseNamespace })}
                 />
 
                 <CreateApptDateInfoView

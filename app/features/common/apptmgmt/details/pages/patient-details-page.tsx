@@ -177,7 +177,6 @@ function ApptDetailsPageHeader() {
                     <PatientAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
-                        tooltip={t('actions.back', { ns: baseNamespace })}
                     />
                     <div className="flex flex-col md:flex-row md:items-center md:gap-2">
                         <PatientAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PatientAppBarTitle>

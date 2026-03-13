@@ -1,4 +1,6 @@
 import { CreateApptStepper } from "@/features/common/apptmgmt/create/components/create-appt-stepper";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageLoader } from "@/features/common/shared/components/page-loader";
 import { useSessionStore } from "@/features/session/context";
 import {
     PatientAppBarButton,
@@ -7,8 +9,6 @@ import {
     PatientPageAppBar
 } from "@/features/shared/components/patient-containers/page-appbar";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -21,7 +21,7 @@ import { useNavigate } from "react-router";
 import { CreateApptContext, CreateApptStepId, CreateApptStore, useCreateApptStore } from "../store";
 import type { PatientSlotSelectStore } from "../stores/patient-slot-select-store";
 import { ConsultationDetailsView } from "../views/consultation-details-view";
-import { PatientSlotSelectViewWithStore } from "../views/patient-slot-select-view";
+import { PatientSlotSelectView } from "../views/patient-slot-select-view";
 import { ConfirmCreateApptView } from "../views/review-view";
 
 export default function PatientCreateAppointmentPage() {
@@ -59,11 +59,11 @@ export default function PatientCreateAppointmentPage() {
                         switch (state.state) {
                             case DataStatus.INIT:
                             case DataStatus.LOADING:
-                                return (<AdminPageLoader />);
+                                return (<PageLoader />);
                             case DataStatus.LOADED:
                                 switch (store.currentStepId) {
                                     case CreateApptStepId.SLOT_AND_PATIENT:
-                                        return <PatientSlotSelectViewWithStore store={store.slotSelectionStore as PatientSlotSelectStore} />;
+                                        return <PatientSlotSelectView store={store.slotSelectionStore as PatientSlotSelectStore} />;
                                     case CreateApptStepId.CONSULTATION_DETAILS:
                                         return (
                                             <PatientViewContainer>
@@ -81,8 +81,8 @@ export default function PatientCreateAppointmentPage() {
                                         throw new Error(`Unknown view: ${_never}`);
                                 }
                             case DataStatus.ERROR:
-                                return (<AdminPageError
-                                    appError={state.error}
+                                return (<PageError
+                                    error={state.error}
                                     onRetry={() => store.loadInitData()}
                                 />);
                         }
@@ -105,7 +105,6 @@ function PatientCreatePageHeader() {
                     <PatientAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
-                        tooltip={t('actions.back', { ns: baseNamespace })}
                     />
                     <PatientAppBarTitle>{t('labels.newAppt', { ns: apptBaseNamespace })}</PatientAppBarTitle>
                 </PatientAppBarLeading>

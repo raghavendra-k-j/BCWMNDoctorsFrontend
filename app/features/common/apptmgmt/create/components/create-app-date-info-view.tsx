@@ -29,7 +29,7 @@ export function CreateApptDateInfoView({
                 className="rounded-lg"
             />
             <div className="flex-1">
-                <div className="text-xs text-secondary uppercase tracking-wide mb-0.5">
+                <div className="text-xs text-secondary tracking-wide mb-0.5">
                     {label}
                 </div>
                 <div className="text-base-m font-semibold">

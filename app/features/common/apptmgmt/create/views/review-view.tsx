@@ -29,6 +29,7 @@ export function ConfirmCreateApptView() {
                         doctorSpeciality={doctor.speciality}
                         doctorProfilePictureUrl={doctor.profilePictureUrl}
                         patientId={patient.patientId}
+                        patientSalutation={patient.salutation}
                         patientName={patient.name}
                         patientProfilePictureUrl={patient.profilePictureUrl}
                         apptStartDate={slot.startsAt}

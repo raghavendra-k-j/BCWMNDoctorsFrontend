@@ -25,6 +25,7 @@ type ApptCardHeaderProps = {
     icon: LucideIcon;
     iconBgClass?: string;
     iconColorClass?: string;
+    headerFgClass?: string;
 };
 
 /**
@@ -36,7 +37,8 @@ export function ApptCardHeader({
     title, 
     icon: Icon, 
     iconBgClass = "bg-primary-50", 
-    iconColorClass = "text-primary"
+    iconColorClass = "text-primary",
+    headerFgClass = "text-(--color-blue-600)"
 }: ApptCardHeaderProps) {
     return (
         <div className="px-3 py-2 border-b border-default rounded-t-(--card-radius)">
@@ -44,7 +46,7 @@ export function ApptCardHeader({
                 <div className={cn("flex items-center justify-center size-8 rounded-(--detail-icon-radius) shrink-0", iconBgClass)}>
                     <Icon className={cn("size-4", iconColorClass)} />
                 </div>
-                <h2 className="text-base font-semibold text-default">
+                <h2 className={cn("text-base font-semibold", headerFgClass)}>
                     {title}
                 </h2>
             </div>

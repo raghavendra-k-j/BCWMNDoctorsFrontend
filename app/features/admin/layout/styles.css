@@ -68,7 +68,7 @@
   --appbar-height: 48px;
   --appbar-padding-x: 12px;
   --appbar-gap: 8px;
-  --appbar-bg: var(--color-primary-500);
+  --appbar-bg: #2d438f;
   --appbar-button-size: 36px;
   --appbar-button-text: rgba(255, 255, 255, 0.8);
   --appbar-button-text-hover: rgb(255, 255, 255);
