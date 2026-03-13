@@ -1,49 +1,52 @@
 import { z } from "zod";
-import type { OtpChannel } from "./verification-models";
-import { UserType } from "@/domain/common/models/user-type";
 
+//#region Initiate Password Reset
 export interface InitiatePasswordResetReq {
-    facilityId: number;
-    userType: UserType;
-    email?: string;
-    phone?: string;
-    otpChannel?: OtpChannel;
+    recipient: string;
+    userType: string;
+    channelType: string;
 }
-
-export interface ResendPasswordResetOtpReq {
-    facilityId: number;
-    verificationId: number;
-    newChannel?: OtpChannel;
-}
-
-export interface VerifyPasswordResetOtpReq {
-    facilityId: number;
-    verificationId: number;
-    code: string;
-    maxAttempts?: number;
-}
-
-export interface ResetPasswordReq {
-    facilityId: number;
-    verificationId: number;
-    newPassword: string;
-}
-
-// ============================================================================
-// Response Models
-// ============================================================================
 
 export const InitiatePasswordResetResSchema = z.object({
-    verificationId: z.number(),
-    maskedIdentifier: z.string(),
-    channel: z.enum(["EMAIL", "SMS", "WHATSAPP"]),
+    otpSessionId: z.string(),
+    maskedIdentifier: z.string().optional(),
 });
 
 export type InitiatePasswordResetRes = z.infer<typeof InitiatePasswordResetResSchema>;
+//#endregion
+
+
+//#region Resend Password Reset OTP
+export interface ResendPasswordResetOtpReq {
+    otpSessionId: string;
+}
+
+export const ResendPasswordResetOtpResSchema = z.object({
+    otpSessionId: z.string().optional(),
+    message: z.string().optional(),
+});
+
+export type ResendPasswordResetOtpRes = z.infer<typeof ResendPasswordResetOtpResSchema>;
+//#endregion
+
+
+//#region Verify Password Reset OTP
+export interface VerifyPasswordResetOtpReq {
+    otpSessionId: string;
+    otp: string;
+}
 
 export const VerifyPasswordResetOtpResSchema = z.object({
-    verificationId: z.number(),
-    success: z.boolean(),
+    message: z.string().optional(),
 });
 
 export type VerifyPasswordResetOtpRes = z.infer<typeof VerifyPasswordResetOtpResSchema>;
+//#endregion
+
+
+//#region Set Password
+export interface SetPasswordReq {
+    otpSessionId: string;
+    password: string;
+}
+//#endregion

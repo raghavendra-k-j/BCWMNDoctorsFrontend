@@ -4,7 +4,7 @@ import {
     initiatePasswordReset,
     resendPasswordResetOtp,
     verifyPasswordResetOtp,
-    resetPassword
+    setPassword
 } from "@/domain/auth/services/forgot-password-service";
 import { toast } from "@/ui/components/toast";
 type OtpChannel = "EMAIL" | "SMS" | "WHATSAPP";
@@ -35,16 +35,19 @@ export class ForgotPasswordStore {
     // State
     isMobile: boolean = false;
     isLoading: boolean = false;
-    verificationId: number | null = null;
+    otpSessionId: string | null = null;
     maskedIdentifier: string = "";
     activeChannel: OtpChannel | null = null;
-    facilityId: number = 1;
     t: TFunction;
 
     // Countdown state
     resendCountdown: number = 0;
     nextResendAt: Date | null = null;
+    resendAttemptCount: number = 0;
     private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
+
+    private readonly MAX_RESEND_ATTEMPTS = 3;
+    private readonly RESEND_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
 
     constructor({ t }: { t: TFunction }) {
         this.t = t;
@@ -57,7 +60,9 @@ export class ForgotPasswordStore {
             activeChannel: observable,
             resendCountdown: observable,
             nextResendAt: observable.ref,
+            resendAttemptCount: observable,
             canResend: computed,
+            maxResendAttemptsReached: computed,
 
             submitIdentifier: action,
             selectMethod: action,
@@ -73,7 +78,11 @@ export class ForgotPasswordStore {
 
     //#region Computed
     get canResend(): boolean {
-        return this.resendCountdown === 0;
+        return this.resendCountdown === 0 && !this.maxResendAttemptsReached;
+    }
+
+    get maxResendAttemptsReached(): boolean {
+        return this.resendAttemptCount >= this.MAX_RESEND_ATTEMPTS;
     }
     //#endregion
 
@@ -107,8 +116,8 @@ export class ForgotPasswordStore {
 
     async submitIdentifier() {
         if (this.identifierField.hasError || !this.identifierField.value) {
-             this.identifierField.validate();
-             if (this.identifierField.hasError) return;
+            this.identifierField.validate();
+            if (this.identifierField.hasError) return;
         }
 
         const value = this.identifierField.value;
@@ -132,27 +141,24 @@ export class ForgotPasswordStore {
                 this.isLoading = false;
             });
         } else {
-            const req = {
-                facilityId: this.facilityId,
-                userType: UserType.PATIENT,
-                email: value
-            };
-
             try {
-                const res = await initiatePasswordReset(req);
+                const res = await initiatePasswordReset({
+                    recipient: value,
+                    userType: UserType.PATIENT.value,
+                    channelType: "email",
+                });
                 runInAction(() => {
                     this.isLoading = false;
-                    if (res.isData() && res.data) {
-                        const data = res.data;
-                        this.verificationId = data.verificationId;
-                        this.maskedIdentifier = data.maskedIdentifier;
+                    if (!res.isError() && res.data) {
+                        this.otpSessionId = res.data.otpSessionId;
+                        this.maskedIdentifier = res.data.maskedIdentifier ?? value;
                         this.activeChannel = "EMAIL";
                         this.step = "OTP_INPUT";
-                        this.nextResendAt = new Date(Date.now() + 60000);
+                        this.nextResendAt = new Date(Date.now() + this.RESEND_COOLDOWN_MS);
                         toast.success(this.t("forgotPassword.otpSentEmail", { ns: authNamespace, defaultValue: "OTP sent to your email" }));
                     } else if (res.isError()) {
-                         this.identifierField.error = res.error?.message || "Failed to send OTP";
-                         toast.error(res.error?.message || "Failed to send OTP");
+                        this.identifierField.error = res.error?.message || "Failed to send OTP";
+                        toast.error(res.error?.message || "Failed to send OTP");
                     }
                 });
                 this.startCountdownTimer();
@@ -168,32 +174,28 @@ export class ForgotPasswordStore {
     async selectMethod(method: "SMS" | "WHATSAPP") {
         runInAction(() => this.isLoading = true);
 
-        const req = {
-            facilityId: this.facilityId,
-            userType: UserType.PATIENT,
-            phone: this.identifierField.value,
-            otpChannel: method
-        };
-
         try {
-            const res = await initiatePasswordReset(req);
+            const res = await initiatePasswordReset({
+                recipient: this.identifierField.value,
+                userType: UserType.PATIENT.value,
+                channelType: method.toLowerCase(),
+            });
             runInAction(() => {
                 this.isLoading = false;
-                if (res.isData() && res.data) {
-                    const data = res.data;
-                    this.verificationId = data.verificationId;
-                    this.maskedIdentifier = data.maskedIdentifier;
+                if (!res.isError() && res.data) {
+                    this.otpSessionId = res.data.otpSessionId;
+                    this.maskedIdentifier = res.data.maskedIdentifier ?? this.identifierField.value;
                     this.activeChannel = method;
                     this.step = "OTP_INPUT";
-                    this.nextResendAt = new Date(Date.now() + 60000);
+                    this.nextResendAt = new Date(Date.now() + this.RESEND_COOLDOWN_MS);
                     toast.success(this.t(`forgotPassword.otpSent${method}`, { ns: authNamespace, defaultValue: `OTP sent via ${method}` }));
                 } else if (res.isError()) {
-                     toast.error(res.error?.message || "Failed to send OTP");
+                    toast.error(res.error?.message || "Failed to send OTP");
                 }
             });
             this.startCountdownTimer();
         } catch (err: any) {
-             runInAction(() => {
+            runInAction(() => {
                 this.isLoading = false;
                 toast.error(err.message || "Something went wrong");
             });
@@ -201,32 +203,28 @@ export class ForgotPasswordStore {
     }
 
     async resendOtp() {
-        if (!this.verificationId || !this.canResend) return;
+        if (!this.otpSessionId || !this.canResend) return;
 
         runInAction(() => this.isLoading = true);
 
-        const req = {
-            facilityId: this.facilityId,
-            verificationId: this.verificationId,
-        };
-
         try {
-            const res = await resendPasswordResetOtp(req);
-             runInAction(() => {
+            const res = await resendPasswordResetOtp({ otpSessionId: this.otpSessionId });
+            runInAction(() => {
                 this.isLoading = false;
-                if (res.isData() && res.data) {
-                     const data = res.data;
-                     this.verificationId = data.verificationId;
-                     this.maskedIdentifier = data.maskedIdentifier;
-                     this.nextResendAt = new Date(Date.now() + 60000);
-                     toast.success(this.t("forgotPassword.otpResent", { ns: authNamespace, defaultValue: "OTP resent successfully" }));
-                } else if (res.isError()) {
-                     toast.error(res.error?.message || "Failed to resend OTP");
+                if (!res.isError()) {
+                    if (res.data?.otpSessionId) {
+                        this.otpSessionId = res.data.otpSessionId;
+                    }
+                    this.nextResendAt = new Date(Date.now() + this.RESEND_COOLDOWN_MS);
+                    this.resendAttemptCount += 1;
+                    toast.success(this.t("forgotPassword.otpResent", { ns: authNamespace, defaultValue: "OTP resent successfully" }));
+                } else {
+                    toast.error(res.error?.message || "Failed to resend OTP");
                 }
             });
             this.startCountdownTimer();
         } catch (err: any) {
-             runInAction(() => {
+            runInAction(() => {
                 this.isLoading = false;
                 toast.error(err.message || "Something went wrong");
             });
@@ -234,36 +232,29 @@ export class ForgotPasswordStore {
     }
 
     async verifyOtp() {
-        if (!this.verificationId) return;
+        if (!this.otpSessionId) return;
 
         if (!this.otpField.value) {
-             this.otpField.validate();
-             return;
+            this.otpField.validate();
+            return;
         }
 
         runInAction(() => this.isLoading = true);
 
-        const req = {
-            facilityId: this.facilityId,
-            verificationId: this.verificationId,
-            code: this.otpField.value,
-            maxAttempts: 3
-        };
-
         try {
-            const res = await verifyPasswordResetOtp(req);
+            const res = await verifyPasswordResetOtp({
+                otpSessionId: this.otpSessionId,
+                otp: this.otpField.value,
+            });
             runInAction(() => {
                 this.isLoading = false;
-                if (res.isData() && res.data && res.data.success) {
+                if (!res.isError()) {
                     this.step = "RESET_PASSWORD";
                     this.stopCountdownTimer();
                     toast.success(this.t("forgotPassword.otpVerified", { ns: authNamespace, defaultValue: "OTP verified" }));
-                } else if (res.isError()) {
+                } else {
                     this.otpField.error = res.error?.message || "Invalid OTP";
                     toast.error(res.error?.message || "Invalid OTP");
-                } else {
-                     this.otpField.error = "Invalid OTP";
-                     toast.error("Invalid OTP");
                 }
             });
         } catch (err: any) {
@@ -279,30 +270,27 @@ export class ForgotPasswordStore {
         this.confirmPasswordField.validate();
 
         if (this.newPasswordField.hasError || this.confirmPasswordField.hasError) return;
-        if (!this.verificationId) return;
+        if (!this.otpSessionId) return;
 
         runInAction(() => this.isLoading = true);
 
-        const req = {
-            facilityId: this.facilityId,
-            verificationId: this.verificationId,
-            newPassword: this.newPasswordField.value
-        };
-
         try {
-            const res = await resetPassword(req);
-             runInAction(() => {
+            const res = await setPassword({
+                otpSessionId: this.otpSessionId,
+                password: this.newPasswordField.value,
+            });
+            runInAction(() => {
                 this.isLoading = false;
                 if (res.isError()) {
-                    this.newPasswordField.error = res.error?.message || "Failed to reset password";
-                    toast.error(res.error?.message || "Failed to reset password");
+                    this.newPasswordField.error = res.error?.message || "Failed to set password";
+                    toast.error(res.error?.message || "Failed to set password");
                 } else {
                     this.step = "SUCCESS";
                     toast.success(this.t("forgotPassword.passwordResetSuccess", { ns: authNamespace, defaultValue: "Password reset successfully" }));
                 }
             });
         } catch (err: any) {
-             runInAction(() => {
+            runInAction(() => {
                 this.isLoading = false;
                 toast.error(err.message || "Something went wrong");
             });
@@ -313,7 +301,8 @@ export class ForgotPasswordStore {
         this.step = "IDENTIFIER_INPUT";
         this.otpField.reset("");
         this.activeChannel = null;
-        this.verificationId = null;
+        this.otpSessionId = null;
+        this.resendAttemptCount = 0;
         this.newPasswordField.reset("");
         this.confirmPasswordField.reset("");
         this.stopCountdownTimer();
@@ -326,8 +315,9 @@ export class ForgotPasswordStore {
         this.newPasswordField.reset("");
         this.confirmPasswordField.reset("");
         this.activeChannel = null;
-        this.verificationId = null;
+        this.otpSessionId = null;
         this.isMobile = false;
+        this.resendAttemptCount = 0;
         this.stopCountdownTimer();
     }
 

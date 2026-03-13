@@ -200,7 +200,11 @@ function OtpInput() {
                 <Observer>
                     {() => (
                         <div className="flex justify-end">
-                            {store.canResend ? (
+                            {store.maxResendAttemptsReached ? (
+                                <span className="text-sm text-destructive">
+                                    Maximum resend attempts reached
+                                </span>
+                            ) : store.canResend ? (
                                 <button
                                     type="button"
                                     className="text-sm text-primary hover:underline"
