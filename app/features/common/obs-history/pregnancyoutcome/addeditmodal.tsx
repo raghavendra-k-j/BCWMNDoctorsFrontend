@@ -32,8 +32,8 @@ import { cn } from "@/ui/utils/cn";
 
 
 export function generateObstetricPrompt(knownComplications: string[] = []): string {
-  const complicationsHint = knownComplications.length > 0 
-    ? `. Try to match these system names: ${knownComplications.join(", ")}` 
+  const complicationsHint = knownComplications.length > 0
+    ? `. Try to match these system names: ${knownComplications.join(", ")}`
     : "";
 
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
@@ -387,6 +387,7 @@ export function AddObstetricHistoryDrawer({
                       <TextFormField
                         id="input-number-of-fetus"
                         label="# of Fetus"
+                        required
                         placeholder="Enter number of fetus"
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading}

@@ -201,7 +201,7 @@ export class ObstetricHistoryFormStore {
         });
         this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
         this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "", {
-            validator: buildNumberOfFetusValidator(false),
+            validator: buildNumberOfFetusValidator(true),
         });
         this.modalFields.outcomeField = this.form.field<string | null>("outcomeField", null);
         this.modalFields.gestationalAgeField = this.form.field<string>("gestationalAgeField", "", {
