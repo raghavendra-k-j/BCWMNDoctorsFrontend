@@ -25,6 +25,7 @@ import {
 import { AlertTriangle } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { ReadViewTable, type ReadViewTableColumn } from "@/features/shared/components/datatable";
+import { useMediaQuery } from "react-responsive";
 
 import { BabyImg } from "../pregnancyoutcome/addeditmodal";
 
@@ -45,6 +46,7 @@ export function ObstetricHistoryReadView({
 }: ObstetricHistoryReadViewProps) {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const store = useObstetricHistoryStore();
+    const isMobile = useMediaQuery({ maxWidth: 767 });
 
     if (rowIndex === null) return null;
 
@@ -55,10 +57,6 @@ export function ObstetricHistoryReadView({
 
     // Map data directly from response as requested
     const fetusDetails = apiData.fetusDetails || [];
-    // Use fetusCount from API if available, otherwise length of details
-    const fetusCountRaw = apiData.fetusCount ?? (Array.isArray(fetusDetails) ? fetusDetails.length : null);
-    const hasFetusData = (typeof fetusCountRaw === "number" && fetusCountRaw > 0);
-    const fetusCountDisplay = hasFetusData ? String(fetusCountRaw) : "-";
 
     const fetusColumns: ReadViewTableColumn<any>[] = [
         { id: "index", header: "#", width: "w-12", align: "center", cellRender: (_, i) => i + 1 },
@@ -107,9 +105,6 @@ export function ObstetricHistoryReadView({
         },
     ];
 
-    // Actually, let's keep the complication logic as is for now, just updated the fetus logic which was the specific request.
-
-
     return (
         <Drawer direction="right" open={open} onOpenChange={(val: boolean) => !val && onClose()}>
             <DrawerContent className="!max-w-3xl h-full flex flex-col">
@@ -121,13 +116,11 @@ export function ObstetricHistoryReadView({
                         <DetailPanelHeader>
                             <DetailPanelTitle>General Information</DetailPanelTitle>
                         </DetailPanelHeader>
-                        <div className="px-4 pt-4 flex flex-wrap gap-4 md:gap-6">
-                            <DetailPanelItem label="Pregnancy No" value={row.pregnancyNo.value} className="col-span-4" />
-                            <DetailPanelItem label="Year" value={row.pregnancyYear.value} className="col-span-4" />
-                            <DetailPanelItem label="Conception" value={row.conceptionMethod.value} className="col-span-4" />
-
-                            <DetailPanelItem label="GA" value={row.gestationalAge.value} className="col-span-4" />
-                            <DetailPanelItem label="# of Fetus" value={fetusCountDisplay} className="col-span-4" />
+                        <div className="px-4 pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <DetailPanelItem label="Pregnancy No" value={row.pregnancyNo.value} />
+                            <DetailPanelItem label="Year" value={row.pregnancyYear.value} />
+                            <DetailPanelItem label="Conception" value={row.conceptionMethod.value} />
+                            <DetailPanelItem label="GA" value={row.gestationalAge.value} />
                         </div>
                     </div>
 
@@ -139,13 +132,47 @@ export function ObstetricHistoryReadView({
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                         <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
-                                    <span className="text-sm font-semibold pl-[52px]">Fetus Details</span>
+                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">{t("drawer.fetus_details")}</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-0 border border-strong border-t-0">
-                                    <ReadViewTable
-                                        columns={fetusColumns}
-                                        data={fetusDetails}
-                                    />
+                                    {isMobile ? (
+                                        // Mobile: stacked cards
+                                        <div className="divide-y divide-default">
+                                            {fetusDetails.length === 0 ? (
+                                                <p className="text-center text-xs text-tertiary py-4">No entries</p>
+                                            ) : (
+                                                fetusDetails.map((item: any, i: number) => (
+                                                    <div key={i} className="p-3 space-y-2">
+                                                        <p className="text-xs font-bold text-primary">Fetus #{i + 1}</p>
+                                                        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                                                            <div>
+                                                                <p className="text-secondary font-medium">Outcome</p>
+                                                                <p className="font-semibold text-on-surface">{item.outCome || item.outcome || "-"}</p>
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-secondary font-medium">Delivery Mode</p>
+                                                                <p className="font-semibold text-on-surface">{item.deliveryMode || "-"}</p>
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-secondary font-medium">Gender</p>
+                                                                <p className="font-semibold text-on-surface capitalize">{item.gender || "-"}</p>
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-secondary font-medium">Birth Weight</p>
+                                                                <p className="font-semibold text-on-surface">{item.weight ? `${item.weight}g` : "-"}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    ) : (
+                                        // Desktop: standard table
+                                        <ReadViewTable
+                                            columns={fetusColumns}
+                                            data={fetusDetails}
+                                        />
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>
@@ -157,18 +184,50 @@ export function ObstetricHistoryReadView({
                             <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
                                 <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#BA4232] hover:bg-[#9a3729] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
-                                        <div className=" flex items-center justify-center">
-                                            <AlertTriangle className="w-4 h-4 " />
+                                        <div className="flex items-center justify-center">
+                                            <AlertTriangle className="w-4 h-4" />
                                         </div>
                                     </div>
-                                    <span className="text-sm font-semibold pl-[52px]">Previous Pregnancy Complications</span>
+                                    <span className="text-xs sm:text-sm font-semibold pl-[40px] sm:pl-[52px]">Previous Pregnancy Complications</span>
                                 </AccordionTrigger>
                                 <AccordionContent className="p-0 border border-strong border-t-0">
-                                    <ReadViewTable
-                                        columns={complicationColumns}
-                                        data={processedComplications}
-                                        emptyText="No complications"
-                                    />
+                                    {isMobile ? (
+                                        // Mobile: stacked cards
+                                        <div className="divide-y divide-default">
+                                            {processedComplications.length === 0 ? (
+                                                <p className="text-center text-xs text-tertiary py-4">No complications</p>
+                                            ) : (
+                                                processedComplications.map((comp: any, i: number) => (
+                                                    <div key={i} className="p-3 space-y-1.5">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="text-xs font-semibold text-destructive">{comp.name}</span>
+                                                            <span className={cn(
+                                                                "text-[10px] font-bold px-1.5 py-0.5 border uppercase shrink-0",
+                                                                comp.isRisk
+                                                                    ? "bg-green-100 text-green-700 border-green-300"
+                                                                    : "bg-gray-100 text-gray-500 border-gray-200"
+                                                            )}>
+                                                                {comp.isRisk ? "Risk: YES" : "Risk: NO"}
+                                                            </span>
+                                                        </div>
+                                                        {comp.management && comp.management !== "-" && (
+                                                            <div className="text-xs">
+                                                                <span className="text-secondary font-medium">Plan: </span>
+                                                                <span className="text-on-surface">{comp.management}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    ) : (
+                                        // Desktop: standard table
+                                        <ReadViewTable
+                                            columns={complicationColumns}
+                                            data={processedComplications}
+                                            emptyText="No complications"
+                                        />
+                                    )}
                                 </AccordionContent>
                             </AccordionItem>
                         </Accordion>

@@ -373,6 +373,20 @@ function BreakSlotsSection() {
             return "End time must be after start time.";
         }
 
+        const availStartTime = store.startTime.value;
+        const availEndTime = store.endTime.value;
+
+        if (!availStartTime || !availEndTime) {
+            return "Please set availability start and end times first.";
+        }
+
+        const availStartMins = availStartTime.hours * 60 + availStartTime.minutes;
+        const availEndMins = availEndTime.hours * 60 + availEndTime.minutes;
+
+        if (startMins < availStartMins || endMins > availEndMins) {
+            return `Break slot must be between ${formatTimeValue12h(availStartTime)} and ${formatTimeValue12h(availEndTime)}.`;
+        }
+
         const existingBreakSlots = store.breakSlots.value;
         for (let bIdx = 0; bIdx < existingBreakSlots.length; bIdx++) {
             const bs = existingBreakSlots[bIdx];

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 interface AdminPatientTableCellProps {
     patientId: string;
+    avatarName?: string;
     name: string;
     className?: string;
     asChild?: boolean;
@@ -15,6 +16,7 @@ interface AdminPatientTableCellProps {
 
 export function AdminPatientTableCell({
     patientId,
+    avatarName,
     name,
     className,
     asChild,
@@ -33,7 +35,7 @@ export function AdminPatientTableCell({
         >
             <Avatar
                 id={patientId}
-                name={name}
+                name={avatarName}
                 imageUrl={profileUrl}
                 sizeClass="size-7 shrink-0 rounded-lg"
             />

@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { Observer, useLocalObservable } from "mobx-react-lite";
-import { Eye } from "lucide-react";
+import { Eye, Lock } from "lucide-react";
+import { useSessionStore } from "@/features/session/context";
+import { canViewPatientReport } from "@/features/shared/permissions";
 
 import {
   DetailPanelCard,
@@ -9,6 +11,12 @@ import {
   DetailPanelTitle,
   DetailPanelContent,
 } from "@/features/shared/components/card/detail-panel-card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/ui/components/empty/empty";
 
 import {
   Table,
@@ -34,7 +42,11 @@ import { formatDate } from "@/core/utils/date-fmt";
 export const LabTestScanReport: React.FC = () => {
   const navigate = useNavigate();
   const patientDetailsStore = usePatientDetailsStore();
+  const sessionStore = useSessionStore();
   const patientId = patientDetailsStore.patientId;
+
+  const sessionRole = sessionStore.adminUser.sessionRole;
+  const hasPermission = canViewPatientReport(sessionRole);
 
   const store = useLocalObservable(() => ({
     state: DataState.init<LabRecord[]>(),
@@ -63,8 +75,10 @@ export const LabTestScanReport: React.FC = () => {
   }));
 
   useEffect(() => {
-    store.load();
-  }, [patientId]);
+    if (hasPermission) {
+      store.load();
+    }
+  }, [patientId, hasPermission]);
 
   return (
     <Observer>
@@ -84,20 +98,34 @@ export const LabTestScanReport: React.FC = () => {
               Recent Lab Reports, Tests & Scans
             </DetailPanelTitle>
 
-            <Button
-              size="sm"
-              className="self-start @md/lab:self-auto"
-              onClick={() => navigate("../medical-records")}
-            >
-              View More
-            </Button>
+            {hasPermission && (
+              <Button
+                size="sm"
+                className="self-start @md/lab:self-auto"
+                onClick={() => navigate("../medical-records")}
+              >
+                View More
+              </Button>
+            )}
           </DetailPanelHeader>
 
           {/* ================= CONTENT ================= */}
           <DetailPanelContent className="p-0">
 
+            {/* ---------- NO PERMISSION ---------- */}
+            {!hasPermission && (
+              <Empty className="p-8 md:p-10">
+                <EmptyHeader>
+                  <EmptyTitle className="font-semibold text-primary-950">Access Denied</EmptyTitle>
+                  <EmptyDescription className="text-base">
+                    You don’t have the required permissions to access this page.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )}
+
             {/* ---------- LOADING ---------- */}
-            {store.state.isLoading && (
+            {hasPermission && store.state.isLoading && (
               <div className="p-4 space-y-2">
                 <Skeleton className="h-8 w-full" />
                 <Skeleton className="h-8 w-full" />
@@ -106,7 +134,7 @@ export const LabTestScanReport: React.FC = () => {
             )}
 
             {/* ---------- DATA ---------- */}
-            {store.state.isLoaded && (
+            {hasPermission && store.state.isLoaded && (
               <>
                 {store.state.value.length === 0 ? (
                   <div className="p-6 text-center text-secondary">
@@ -122,7 +150,7 @@ export const LabTestScanReport: React.FC = () => {
                           Report Type
                         </TableHead>
 
-                        <TableHead  className="min-w-[130px] max-w-[150px]">
+                        <TableHead className="min-w-[130px] max-w-[150px]">
                           Test Date
                         </TableHead>
 
@@ -130,7 +158,7 @@ export const LabTestScanReport: React.FC = () => {
                           Report Name
                         </TableHead>
 
-                    
+
                       </TableRow>
                     </TableHeader>
 
@@ -148,8 +176,8 @@ export const LabTestScanReport: React.FC = () => {
                           <TableCell>
                             {formatDate(record.reportDoneAt)}
                           </TableCell>
-                            {/* Facility Name */}
-                            
+                          {/* Facility Name */}
+
 
                           {/* File */}
                           <TableCell className="align-top">
@@ -163,7 +191,6 @@ export const LabTestScanReport: React.FC = () => {
                                 whitespace-normal
                                 break-all
                                 leading-snug
-                                truncate
                                
                               "
                             >
@@ -172,7 +199,7 @@ export const LabTestScanReport: React.FC = () => {
                               </span>
                             </Button>
                           </TableCell>
-                          
+
 
                         </TableRow>
                       ))}
@@ -184,7 +211,7 @@ export const LabTestScanReport: React.FC = () => {
             )}
 
             {/* ---------- ERROR ---------- */}
-            {store.state.isError && (
+            {hasPermission && store.state.isError && (
               <div className="p-4 text-center text-danger">
                 Failed to load lab records.
               </div>

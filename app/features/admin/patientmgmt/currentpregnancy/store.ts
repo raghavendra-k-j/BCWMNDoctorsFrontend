@@ -108,7 +108,8 @@ export class CurrentPregnancyStore {
         this.pregnancyEndDate = this.form.field<Date | null>("pregnancyEndDate", null, {
             validator: buildPregnancyEndDateValidator(false, null, null),
         });
-
+        // Clear inline error by default so it doesn't show until user interaction
+        this.pregnancyEndDate.clearError();
         this.pregnancyOutcome = this.form.field<string | null>("pregnancyOutcome", null, {
             validator: buildPregnancyOutcomeValidator(false),
         });
@@ -192,6 +193,25 @@ export class CurrentPregnancyStore {
             () => {
                 // Recalculate Gestational Age when Scan EDD changes
                 this.recalculateGestationalAge();
+            }
+        );
+
+        // Reaction for Outcome changes
+        reaction(
+            () => this.pregnancyOutcome.value,
+            (outcome) => {
+                const isOutcomeSelected = !!outcome;
+                this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
+                    isOutcomeSelected,
+                    this.lmpDate.value,
+                    this.eddDate.value
+                );
+
+                if (!isOutcomeSelected && !this.pregnancyData?.endDate) {
+                    this.pregnancyEndDate.set(null);
+                }
+
+                this.pregnancyEndDate.clearError();
             }
         );
     }

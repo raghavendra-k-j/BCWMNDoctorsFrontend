@@ -1,8 +1,9 @@
 {
     "labels": {
-        "newAppt": "Book New Online Appointment",
+        "newAppt": "New Online Appointment",
         "apptDetails": "Appointment Details",
         "apptId": "Appointment ID",
+        "reportsStatus": "Medical Reports?",
         "medicalRecords": "Medical Records",
         "apptTime": "Appointment Time",
         "apptDateTime": "Appointment Date and Time",
@@ -29,6 +30,7 @@
         "inProgress": "In Progress",
         "previousSlot": "Previous Slot",
         "previousDoctor": "Previous Doctor",
+        "newSlot": "New Slot",
         "rescheduledAt": "Rescheduled At",
         "patient": "Patient",
         "doctor": "Doctor",
@@ -73,8 +75,8 @@
         "paymentLinkCopied": "Payment link copied to clipboard",
         "slotHoldExpired": "This appointment reservation has expired due to incomplete payment. The appointment will be automatically cancelled.",
         "slotHoldExpiredPatient": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
-        "apptExpiredStaff": "This appointment has expired as no action was taken before the end time. If you think this was a mistake, please reach out to the patient and book a new appointment with a suitable date and time.",
-        "apptExpiredPatient": "This appointment has expired as no action was taken before the end time. If you think this was a mistake by the clinic, please contact us to book a new appointment at a convenient date and time.",
+        "apptExpiredStaff": "This appointment has expired as no action was taken before the scheduled time.",
+        "apptExpiredPatient": "This appointment has expired as no action was taken before the scheduled time.",
         "completed": "Your appointment has been successfully completed. Thank you for using our service.",
         "freeApptPatient": "This appointment is free of charge. No payment is required.",
         "freeApptStaff": "This is a free appointment. No fee was collected.",
@@ -104,6 +106,8 @@
         "summaryMessage": "Previously scheduled for {{previousDate}} at {{previousTime}}."
     },
     "actions": {
+        "uploadReports": "Upload Reports",
+        "viewReports": "View Reports",
         "joinMeeting": "Join Meeting",
         "joinMeetingNewTab": "Join Meeting in New Tab",
         "copyMeetingLink": "Copy Meeting Link",
@@ -115,11 +119,14 @@
         "cartPaymentPendingWarning": "Payment pending",
         "copyPaymentLink": "Copy Payment Link",
         "viewRescheduleDetails": "View Reschedule Details",
+        "viewRescheduleHistory": "View Reschedule History",
         "cancelAppt": "Cancel Appointment",
         "completeAppt": "Complete Appointment",
         "rescheduleAppt": "Reschedule Appointment",
         "payNow": "Make Payment",
-        "reconcilePayment": "Verify Payment Status"
+        "reconcilePayment": "Verify Payment Status",
+        "close": "Close",
+        "retry": "Retry"
     },
     "paymentDomainStatus": {
         "pending": "Pending",
@@ -254,6 +261,11 @@
         "previousSlot": "Previous Slot",
         "reason": "Reason",
         "rescheduledAt": "Rescheduled At"
+    },
+    "rescheduleHistory": {
+        "title": "Reschedule History",
+        "empty": "No Reschedule History",
+        "emptyDescription": "This appointment has not been rescheduled yet."
     },
     "visitInfo": {
         "visitId": "Visit ID",

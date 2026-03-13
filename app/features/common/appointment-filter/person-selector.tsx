@@ -14,6 +14,7 @@ export interface PersonSelectorProps<T> {
     onSelectionChange: (ids: string[]) => void;
     getKey: (item: T) => string;
     getLabel: (item: T) => string;
+    getSecondaryLabel?: (item: T) => string;
     displayMode?: 'list' | 'count';
     pagination?: {
         currentPage: number;
@@ -24,6 +25,9 @@ export interface PersonSelectorProps<T> {
     };
     labelCache?: Record<string, string>;
     onLabelsLoaded?: (labels: Record<string, string>) => void;
+    maxSelection?: number;
+    limitErrorMessage?: string;
+    initialMessage?: string;
 }
 
 export function PersonSelector<T>({
@@ -34,10 +38,14 @@ export function PersonSelector<T>({
     onSelectionChange,
     getKey,
     getLabel,
+    getSecondaryLabel,
     displayMode = 'list',
     pagination,
     labelCache: externalLabelCache,
     onLabelsLoaded,
+    maxSelection,
+    limitErrorMessage,
+    initialMessage,
 }: PersonSelectorProps<T>) {
     const localLabelCacheRef = React.useRef<Record<string, string>>({});
     const effectiveLabelCache = { ...localLabelCacheRef.current, ...externalLabelCache };
@@ -64,6 +72,9 @@ export function PersonSelector<T>({
             currentPage={pagination?.currentPage}
             pageSize={pagination?.pageSize}
             onDataLoaded={handleDataLoaded}
+            maxSelection={maxSelection}
+            limitErrorMessage={limitErrorMessage}
+            initialMessage={initialMessage}
             /* footer={
                 pagination ? (
                     <DataTableFooterMobile
@@ -118,6 +129,7 @@ export function PersonSelector<T>({
                 <AsyncMultipleSelectListItem
                     key={getKey(item)}
                     label={getLabel(item)}
+                    secondaryLabel={getSecondaryLabel?.(item)}
                     isSelected={isSelected}
                     onToggle={toggle}
                 />

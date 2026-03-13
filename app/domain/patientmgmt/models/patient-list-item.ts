@@ -6,6 +6,7 @@ export const PatientListItemSchema = z.object({
     branchId: z.string().nullable(),
     hospitalNo: z.string().nullable(),
     name: z.string(),
+    salutation: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
     dob: z.string().transform(val => new Date(val)),
     age: z.number(),

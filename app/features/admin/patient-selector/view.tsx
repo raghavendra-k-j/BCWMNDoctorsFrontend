@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName } from "@/core/utils/name";
 import { formatPhone } from "@/core/utils/phone-fmt";
 import { formatPatientId } from "@/domain/common/utils/format-user-id";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
@@ -9,15 +10,16 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { AdminModalDataListFooter } from "@/features/shared/components/navigation/admin-model-list-footer";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
 import { patientManagementNamespace } from '@/i18n/namespaces';
+import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogCloseButton, ActionDialogContent, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 import { SearchInput } from "@/ui/components/search-input";
+import { Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PatientSelectorContext, PatientSelectorStore, type PatientSelectorProps } from "./store";
-import { serverFileUrlSafe } from "@/infra/api/server-file";
-import { Button } from "@/ui/components/button";
-import { Plus } from "lucide-react";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 
 
 //#region PatientSelector Component
@@ -43,17 +45,13 @@ export function PatientSelector({ onPatientSelect, onClose, onNewPatient }: Pati
             cellRenderFn: (patient: PatientListItem) => (
                 <AdminPatientTableCell
                     patientId={patient.patientId}
-                    name={patient.name}
+                    avatarName={patient.name}
+                    name={formatFullName(patient.name, null, patient.salutation)}
                     profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
+                    secondaryText={formatHashedId(patient.patientId)}
                 />
             ),
             width: { kind: "flex", weight: 1, min: 240 }
-        },
-        {
-            id: "patientId",
-            headerRenderFn: () => t('patientList.columns.patientId'),
-            cellRenderFn: (patient: PatientListItem) => formatPatientId(patient.patientId),
-            width: { kind: "flex", weight: 1, min: 140 }
         },
         {
             id: "hospitalNo",

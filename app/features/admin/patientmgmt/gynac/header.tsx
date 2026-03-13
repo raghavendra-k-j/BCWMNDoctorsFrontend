@@ -147,7 +147,8 @@ function AddEditTabs({
   onSubmit,
   hopiContent,
   examinationContent,
-  managementContent
+  managementContent,
+  error
 }: {
   activeTab: string;
   setActiveTab: (val: string) => void;
@@ -156,6 +157,7 @@ function AddEditTabs({
   hopiContent: ReactNode;
   examinationContent?: ReactNode;
   managementContent?: ReactNode;
+  error?: ReactNode;
 }) {
   const { t } = useTranslation(gynecologyNamespace);
   const store = usegyaneStore();
@@ -218,10 +220,20 @@ function AddEditTabs({
         </SquareTabContent>
 
         <SquareTabContent value="management" className="mt-0">
-          <div className="p-6 h-[calc(100vh-180px)] overflow-y-auto">
-            <form id={formId} onSubmit={onSubmit} className="space-y-8">
-              {managementContent}
-            </form>
+          <div className="h-[calc(100vh-180px)] overflow-y-auto">
+            {error ? (
+              <div className="h-full flex items-center justify-center">
+                <div className="max-w-md w-full p-6">
+                  {error}
+                </div>
+              </div>
+            ) : (
+              <div className="p-6">
+                <form id={formId} onSubmit={onSubmit} className="space-y-8">
+                  {managementContent}
+                </form>
+              </div>
+            )}
           </div>
         </SquareTabContent>
       </SquareTab>
@@ -244,6 +256,7 @@ interface AddEditHeaderProps {
   examinationContent?: ReactNode;
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
+  error?: ReactNode;
 }
 
 // Main header component for add/edit visit pages
@@ -259,7 +272,8 @@ export function AddEditHeader({
   headerActions,
   hopiContent,
   examinationContent,
-  managementContent
+  managementContent,
+  error
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeTab, setActiveTab] = useState("hopi");
@@ -276,14 +290,14 @@ export function AddEditHeader({
 
         {/* Action Buttons: Voice Input + Save */}
         <div className="flex gap-2">
-          {headerActions}
+          {!error && headerActions}
 
           <SaveButton
             text={submitButtonText || (mode === "add" ? t("actions.save") : t("actions.update"))}
             type="submit"
             form={formId}
             loading={isLoading}
-            disabled={isLoading}
+            disabled={isLoading || !!error}
           />
 
         </div>
@@ -297,6 +311,7 @@ export function AddEditHeader({
         hopiContent={hopiContent}
         examinationContent={examinationContent}
         managementContent={managementContent}
+        error={error}
       />
     </>
   );

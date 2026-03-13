@@ -6,6 +6,8 @@ import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-rout
 import { RecordButton, type TranscribeResult } from "@/features/transcribe"
 import { gynecologyNamespace } from "@/i18n/namespaces"
 import { Observer } from 'mobx-react-lite'
+import { runInAction } from "mobx"
+import { DataState } from "@/ui/utils/data-state"
 import { useEffect, useRef } from 'react'
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from 'react-router'
@@ -78,7 +80,7 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
   const { t } = useTranslation(gynecologyNamespace)
-  const { patientId, visitId } = useParams() // ✅ Capture visitId
+  const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
 
   useGynacTranscription(store)
@@ -155,6 +157,19 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
                 }}
               />
             )
+
+          if (store.submitState?.isError) {
+            return (
+              <AdminPageError
+                appError={store.submitState.error}
+                onRetry={() => {
+                  runInAction(() => {
+                    store.submitState = DataState.init();
+                  });
+                }}
+              />
+            );
+          }
 
           return (
             <AddEditHeader

@@ -87,7 +87,7 @@ export function validateStartTime(
         const effectiveDate = new Date(startDate);
         effectiveDate.setHours(0, 0, 0, 0);
 
-        if (effectiveDate.getTime() === startOfToday.getTime()) {
+        if (isSameDay && effectiveDate.getTime() === startOfToday.getTime()) {
             const isOriginalDate = originalStartDate && startDate.getTime() === originalStartDate.getTime();
             const isOriginalTime = originalStartTime && startTime.hours === originalStartTime.hours && startTime.minutes === originalStartTime.minutes;
             if (!(isOriginalDate && isOriginalTime)) {

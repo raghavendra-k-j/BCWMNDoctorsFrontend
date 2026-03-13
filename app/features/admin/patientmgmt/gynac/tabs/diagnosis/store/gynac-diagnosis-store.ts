@@ -1,5 +1,8 @@
-import { makeObservable, observable, action, computed } from "mobx";
+import { makeObservable, observable, action, computed, runInAction } from "mobx";
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { logger } from "@/core/utils/logger";
 
 export interface DiagnosisRow {
     id: string;
@@ -14,7 +17,7 @@ export interface DiagnosisRow {
     newNotes?: string;
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
-    diagId?: number; // Added
+    diagCode?: number; // Added
     notesError?: string;
     newNotesError?: string;
 }
@@ -23,6 +26,7 @@ export class GynacDiagnosisStore {
     diagnosisRows: DiagnosisRow[] = [];
     activeDiagnoses: DiagnosisRow[] = [];
     previousDiagnoses: DiagnosisRow[] = [];
+    conditions: DiagnosisCondition[] = [];
 
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
@@ -34,14 +38,30 @@ export class GynacDiagnosisStore {
             diagnosisRows: observable,
             activeDiagnoses: observable,
             previousDiagnoses: observable,
+            conditions: observable,
             addDiagnosisRow: action,
             removeDiagnosisRow: action,
             updateDiagnosisRow: action,
             clearAllDiagnoses: action,
             saveDiagnoses: action,
             updateActiveDiagnosisRow: action,
+            loadConditions: action,
             hasAdviceErrors: computed,
         });
+        this.loadConditions();
+    }
+
+    async loadConditions() {
+        try {
+            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
+            if (result.isData()) {
+                runInAction(() => {
+                    this.conditions = result.getData();
+                });
+            }
+        } catch (error) {
+            logger.error("Failed to load diagnosis conditions", error);
+        }
     }
 
     get hasAdviceErrors() {
@@ -49,11 +69,11 @@ export class GynacDiagnosisStore {
             this.activeDiagnoses.some(r => !!r.newNotesError);
     }
 
-    addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
+    addDiagnosisRow(diagnosis = "", icd = "", diagCode = 0) {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
             visitDiagnosisId: 0,
-            diagId: diagId,
+            diagCode: diagCode,
             diagnosis,
             diagnosisName: diagnosis,
             icd,
@@ -117,7 +137,7 @@ export class GynacDiagnosisStore {
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
-            diagId: row.diagId || 0,
+            diagCode: row.diagCode || 0,
             visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,

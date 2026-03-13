@@ -7,10 +7,8 @@ import {
 } from "@/domain/auth/services/auth-service";
 import type { LoginRes } from "@/domain/common/models/login-res";
 import { UserType } from "@/domain/common/models/user-type";
+import { adminLoginRoute, patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
-import { authNamespace } from "@/i18n/namespaces";
-import { successToast } from "@/ui/components/toast";
-import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
@@ -39,7 +37,6 @@ export const useTokenLoginStore = () => {
 export interface TokenLoginStoreProps {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
-    t: TFunction;
     token: string;
     redirectPath?: string;
 }
@@ -49,7 +46,6 @@ export interface TokenLoginStoreProps {
 export class TokenLoginStore {
     sessionStore: SessionStore;
     navigate: NavigateFunction;
-    t: TFunction;
 
     // UI State
     state: TokenLoginState = TokenLoginState.IDLE;
@@ -71,13 +67,11 @@ export class TokenLoginStore {
     constructor({
         sessionStore,
         navigate,
-        t,
         token,
         redirectPath,
     }: TokenLoginStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
-        this.t = t;
         this.token = token;
         this.redirectPath = redirectPath ?? getUserHomeRoute(UserType.STAFF) ?? "/";
         this.facilityId = parseInt(facilityConfig.facilityId, 10);
@@ -99,9 +93,6 @@ export class TokenLoginStore {
         }
     }
 
-    unmount() {
-        // No cleanup needed
-    }
     //#endregion
 
     //#region Actions
@@ -114,21 +105,12 @@ export class TokenLoginStore {
 
     //#region Token Validation
     async validateToken(): Promise<void> {
-        // Check for session conflicts first
-        if (this.sessionStore.isLoggedIn) {
-            const currentUser = this.sessionStore.currentUser;
-
-            // We'll try to determine the user type from the token response
-            // For now, we'll proceed with the API call and handle conflict after
-        }
-
         try {
             runInAction(() => {
                 this.state = TokenLoginState.VALIDATING;
                 this.error = "";
                 this.errorDescription = "";
             });
-
             const { loginRes, userType } = await this.attemptLogin();
 
             // Detect user type from response
@@ -220,9 +202,6 @@ export class TokenLoginStore {
             rememberMe: this.rememberMe,
         });
 
-        // Show success toast
-        successToast(this.t("commonLogin.success", { ns: authNamespace }));
-
         runInAction(() => {
             this.state = TokenLoginState.SUCCESS;
         });
@@ -243,8 +222,8 @@ export class TokenLoginStore {
 
     goToRegularLogin() {
         const loginRoute = this.detectedUserType?.isPatient
-            ? "/patient-login"
-            : "/admin-login";
+            ? patientLoginRoute
+            : adminLoginRoute;
         this.navigate(loginRoute);
     }
     //#endregion

@@ -10,7 +10,7 @@ export const CreateApptReqSchema = z.object({
     apptTypeId: z.string(),
     reason: z.string(),
     symptoms: z.string().optional().nullable(),
-    hasRecordsToUpload: z.boolean(),
+    hasMedicalRecordsToUpload: z.boolean(),
     totalAmount: z.number(),
 });
 export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
@@ -39,4 +39,17 @@ export type AddGuestParticipantReq = z.infer<typeof AddGuestParticipantReqSchema
 
 export const AddGuestParticipantResSchema = MeetingParticipantSchema;
 export type AddGuestParticipantRes = z.infer<typeof AddGuestParticipantResSchema>;
+//#endregion
+
+//#region Verify Slot Availability
+export const VerifySlotAvailabilityReqSchema = z.object({
+    slotId: z.string(),
+    patientId: z.string().optional(),
+});
+export type VerifySlotAvailabilityReq = z.infer<typeof VerifySlotAvailabilityReqSchema>;
+
+export const VerifySlotAvailabilityResSchema = z.object({
+    isAvailable: z.boolean(),
+});
+export type VerifySlotAvailabilityRes = z.infer<typeof VerifySlotAvailabilityResSchema>;
 //#endregion

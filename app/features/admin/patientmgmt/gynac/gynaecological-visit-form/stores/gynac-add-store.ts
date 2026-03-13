@@ -9,13 +9,12 @@ import { action, computed, makeObservable, observable, reaction, runInAction } f
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
-import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
-import type { DiagnosisReq } from "../../api/models/diagnosis-req";
-import type { ExaminationReq } from "../../api/models/examination-req";
-import type { GynaecologyReq } from "../../api/models/gynaecology-req";
-import type { InvestigationReq } from "../../api/models/investigation-req";
-import type { PrescriptionReq } from "../../api/models/prescription-req";
-import { GynacService } from "../../api/services/services";
+import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
+import type { DiagnosisReq } from "../../../api/models/gynac-models/diagnosis-req";
+import type { ExaminationReq } from "../../../api/models/gynac-models/examination-req";
+import type { GynaecologyReq } from "../../../api/models/gynac-models/gynaecology-req";
+import type { InvestigationReq } from "../../../api/models/gynac-models/investigation-req";
+import type { PrescriptionReq } from "../../../api/models/gynac-models/prescription-req";
 import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
 import { PrescriptionStore } from "../../presciption/prescription-store";
 import { buildDataProviders } from "../../../medical-history/utils";
@@ -25,6 +24,8 @@ import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
 import { errorToast, successToast } from "@/ui/components/toast";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
+import { GynacService } from "../../../api/services/gynac-services/services";
 
 export type { DiagnosisRow };
 
@@ -48,6 +49,8 @@ export class GynacAddStore {
   editData: VisitItem | null = null;
   currentPatientId: string = "";
   currentVisitId: number = 0;
+  //added parentVisitId for follow-up and triage visit 7-3-2026
+  parentVisitId: number | null = null;
   visitHeaderId: number = 0;
   gyneVisitId: number = 0;
   visitExaminationId: number = 0;
@@ -75,6 +78,7 @@ export class GynacAddStore {
       previousVisitLoadState: observable.ref,
       editData: observable,
       currentVisitId: observable,
+      parentVisitId: observable,
       investigationIds: observable,
       previousVisitData: observable.ref,
       isEdit: computed,
@@ -88,7 +92,7 @@ export class GynacAddStore {
     });
 
     this.setupChangeTracking();
-    this.branchStore.loadBranchOptions();
+    this.loadBranchOptions();
   }
 
   //region Common Getters (Proxying)
@@ -275,7 +279,18 @@ export class GynacAddStore {
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);
   updateActiveDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateActiveDiagnosisRow(id, f, v);
   clearAllDiagnoses = () => this.diagnosisStore.clearAllDiagnoses();
-  loadBranchOptions = () => this.branchStore.loadBranchOptions();
+  async loadBranchOptions() {
+    await this.branchStore.loadBranchOptions();
+    if (!this.isEdit) {
+      const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+      if (onlineBranch) {
+        runInAction(() => {
+          this.formStore.branchName.set(onlineBranch.branchId);
+          this.formStore.branch.set(parseInt(onlineBranch.branchId));
+        });
+      }
+    }
+  }
 
   //region Payload Proxies (for sub-stores or logic)
   /**

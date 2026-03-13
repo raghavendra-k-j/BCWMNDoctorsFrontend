@@ -2,6 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import { ActiveMeetingFetchPurpose } from "@/domain/appt/models/active-meeting-fetch-purpose";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
@@ -40,7 +41,7 @@ export class VisitApptStore {
     _isUnlinkable: boolean = false;
     _noLinkedApptContext: NoLinkedApptContext | null = null;
 
-    completeApptOnSave: boolean = true;
+    completeApptOnSave: boolean = false;
 
 
 
@@ -167,7 +168,7 @@ export class VisitApptStore {
     // Used for getting the appoinemtn details from the ongoing meeting for online appoinments
     private async getNotLinkedApptFromActiveMeeting(): Promise<ResEither<AppError, ApptDetails | null>> {
         try {
-            const activeMeeting = (await getActiveMeeting()).getOrThrow();
+            const activeMeeting = (await getActiveMeeting(ActiveMeetingFetchPurpose.ACTIVE_MEETING)).getOrThrow();
             if (activeMeeting == null) {
                 // No Active Meeting, No Appointment
                 return ResEither.data(null);
@@ -190,7 +191,7 @@ export class VisitApptStore {
     // Determines the context for why no appointment was found during auto-fetch
     private async determineNoApptContextFromMeeting(): Promise<NoLinkedApptContext> {
         try {
-            const activeMeeting = (await getActiveMeeting()).getOrThrow();
+            const activeMeeting = (await getActiveMeeting(ActiveMeetingFetchPurpose.ACTIVE_MEETING)).getOrThrow();
             if (activeMeeting == null) {
                 return NoLinkedApptContext.NO_ACTIVE_MEETING;
             }

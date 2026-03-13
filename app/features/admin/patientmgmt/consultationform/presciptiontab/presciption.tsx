@@ -16,9 +16,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useConsultationFormStore } from "../context";
 import { usePrescriptionColumns } from "./presciptioncolumn";
-import { AddPrescriptionDrawer } from "../../shared/prescription/components/AddPrescriptionDrawer";
+import { AddPrescriptionDrawer } from "../../shared/prescription/components/add-prescription-drawer";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import type { PrescriptionRow } from "../../shared/prescription/types";
+import { generatePrescriptionTabPrompt, handlePrescriptionTabTranscriptionResult } from "../transcription";
 
 export function PrescriptionSection() {
   const { t } = useTranslation();
@@ -60,20 +61,22 @@ export function PrescriptionSection() {
     <>
       <DetailPanelCard>
         <DetailPanelHeader>
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-2">
             <DetailPanelTitle>Prescriptions</DetailPanelTitle>
-            <Observer>
-              {() => (
-                <Button
-                  variant="default"
-                  type="button"
-                  onClick={handleAddNew}
-                  disabled={store.submitState.isLoading}
-                >
-                  Add Prescription
-                </Button>
-              )}
-            </Observer>
+            <div className="flex items-center gap-2">
+              <Observer>
+                {() => (
+                  <Button
+                    variant="default"
+                    type="button"
+                    onClick={handleAddNew}
+                    disabled={store.submitState.isLoading}
+                  >
+                    Add Prescription
+                  </Button>
+                )}
+              </Observer>
+            </div>
           </div>
         </DetailPanelHeader>
 

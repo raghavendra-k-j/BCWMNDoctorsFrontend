@@ -17,12 +17,12 @@ import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/
 import { adminAppointmentDetailsRoute, adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
 import { debounce } from '@/features/shared/utils/debounce';
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
+import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
-import { toast } from "sonner";
 
 
 
@@ -94,8 +94,6 @@ export class ApptListStore {
     // Error States
     apptDateError: string | null = null;
     createdDateError: string | null = null;
-    doctorFilterError: string | null = null;
-    patientFilterError: string | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];
@@ -160,8 +158,6 @@ export class ApptListStore {
 
             apptDateError: observable,
             createdDateError: observable,
-            doctorFilterError: observable,
-            patientFilterError: observable,
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
             changePaymentStatusFilter: action,
@@ -224,13 +220,13 @@ export class ApptListStore {
     }
 
     private hasValidationErrors(): boolean {
-        return !!(this.apptDateError || this.createdDateError || this.doctorFilterError || this.patientFilterError);
+        return !!(this.apptDateError || this.createdDateError);
     }
 
     //#region Lifecycle
     mount() {
         if (this.apptsListState.isInit) {
-            this.loadAppts();
+            this.changeSelectedDateFilter(DateFilterType.TODAY);
         }
         if (this.masterDataState.isInit) {
             this.loadMasterData();
@@ -645,8 +641,6 @@ export class ApptListStore {
 
         this.apptDateError = null;
         this.createdDateError = null;
-        this.doctorFilterError = null;
-        this.patientFilterError = null;
 
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
@@ -686,7 +680,7 @@ export class ApptListStore {
 
     async loadAppts(): Promise<boolean> {
         if (this.hasValidationErrors()) {
-            toast.error("Please fix validation errors before applying filters");
+            errorToast("Please fix validation errors before applying filters");
             return false;
         }
         try {
@@ -835,6 +829,7 @@ export class ApptListStore {
 
 
     onAppointmentRescheduled() {
+        logger.debug("onAppointmentRescheduled called");
         this.setApptRescheduleDialogOpen(null);
         this.loadAppts();
     }

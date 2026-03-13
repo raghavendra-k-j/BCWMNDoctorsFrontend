@@ -16,6 +16,7 @@
 
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { ActiveMeetingFetchPurpose } from "@/domain/appt/models/active-meeting-fetch-purpose";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/apptmgmt-service";
@@ -267,7 +268,7 @@ export class InAppMeetingStore {
 
             // Step 1: Fetch both APIs in parallel
             const [activeMeetingRes, ongoingApptRes] = await Promise.all([
-                getActiveMeeting(),
+                getActiveMeeting(ActiveMeetingFetchPurpose.UNCLOSED_NOTIFICATION),
                 getOngoingAppointment(),
             ]);
 
@@ -294,10 +295,12 @@ export class InAppMeetingStore {
             if (ongoingApptRes.isData()) {
                 const ongoingApptData = ongoingApptRes.getData();
                 logger.debug("Found Ongoing Appointment", ongoingApptData);
-                const isConfirmedOnline = ApptStatus.CONFIRMED === ongoingApptData.status && ConsultationMode.ONLINE === ongoingApptData.consultationMode;
-                // Only show if confirmed online, NOT expired, AND not same as active meeting (dedup)
-                if (isConfirmedOnline && !ongoingApptData.isExpired && (activeMeetingAppt == null || activeMeetingAppt.apptId !== ongoingApptData.apptId)) {
-                    ongoingAppt = ongoingApptData;
+                if (ongoingApptData != null) {
+                    const isConfirmedOnline = ApptStatus.CONFIRMED === ongoingApptData.status && ConsultationMode.ONLINE === ongoingApptData.consultationMode;
+                    // Only show if confirmed online, NOT expired, AND not same as active meeting (dedup)
+                    if (isConfirmedOnline && !ongoingApptData.isExpired && (activeMeetingAppt == null || activeMeetingAppt.apptId !== ongoingApptData.apptId)) {
+                        ongoingAppt = ongoingApptData;
+                    }
                 }
             }
 

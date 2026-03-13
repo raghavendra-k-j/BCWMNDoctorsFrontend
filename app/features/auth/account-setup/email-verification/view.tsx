@@ -4,7 +4,7 @@ import { Button } from "@/ui/components/button";
 import { OtpFormField } from "@/ui/components/otp-field/otp-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
-import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
@@ -205,6 +205,16 @@ function OtpVerificationPage() {
                                 onComplete={() => store.verifyOtp()}
                                 required
                             />
+
+                            {/* OTP Expiry Hint */}
+                            {store.otpExpiryMinutes != null && (
+                                <div className="flex items-center justify-center gap-1.5 text-xs text-secondary">
+                                    <Clock className="size-3 shrink-0" />
+                                    <span>
+                                        {t("emailVerification.otpExpiry", { ns: authNamespace, count: store.otpExpiryMinutes })}
+                                    </span>
+                                </div>
+                            )}
 
                             {/* Resend Button */}
                             <div className="flex justify-center">

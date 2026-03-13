@@ -1,7 +1,9 @@
-import { Center } from "@/ui/components/center";
-import { Spinner } from "@/ui/components/spinner";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from "@/ui/components/empty";
+import type { AppError } from "@/core/error/app-error";
+import { logger } from "@/core/utils/logger";
 import { Button } from "@/ui/components/button";
+import { Center } from "@/ui/components/center";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty";
+import { Spinner } from "@/ui/components/spinner";
 
 //#region Loading State
 //Code Review: COMPLETED
@@ -18,6 +20,7 @@ export type DataTableErrorProps = {
     icon?: React.ReactNode;
     message?: string;
     description?: string | null;
+    appError?: AppError;
     retryOptions?: {
         label?: string;
         onRetry: () => void;
@@ -28,8 +31,10 @@ export function DataTableError({
     icon,
     message,
     description,
+    appError,
     retryOptions,
 }: DataTableErrorProps) {
+    logger.debug("AppError.allowRetry", appError?.allowRetry);
     return (
         <Empty>
             <EmptyHeader>
@@ -37,7 +42,7 @@ export function DataTableError({
                 {message && <EmptyTitle>{message}</EmptyTitle>}
                 {description && <EmptyDescription>{description}</EmptyDescription>}
             </EmptyHeader>
-            {retryOptions && (
+            {retryOptions && (!appError || appError.allowRetry) && (
                 <EmptyContent>
                     <Button onClick={retryOptions.onRetry}>
                         {retryOptions.label || "Retry"}

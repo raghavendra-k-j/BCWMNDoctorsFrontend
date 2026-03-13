@@ -2,6 +2,7 @@ import type { AppError } from "@/core/error/app-error";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
 import { facilityConfig } from "@/core/config/facility-config";
+import { formatLocalDateTimeIso, formatStartOfDayIso } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import {
@@ -184,7 +185,7 @@ export async function uploadReportComplete(
 
     patientId: string;
     visitId?: number;
-    doctorId?: number;
+    doctorId?: string;
     reportId?: number;
     existingReportUrl?: string;
     existingReportName?: string;
@@ -215,7 +216,7 @@ export async function uploadReportComplete(
     if (reportData.reportId) {
       const updateDTO: PatientUploadedReportUpdateDTO = {
         patientUploadedReportId: reportData.reportId,
-        appointmentId: Number(reportData.appointmentId),
+        appointmentId: reportData.appointmentId,
 
         patientId,
         visitId: reportData.visitId,
@@ -225,10 +226,10 @@ export async function uploadReportComplete(
         reportName,
         reportUrl,
         reportOriginalName, // ✅ ADDED
-        reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
+        reportDoneAt: formatStartOfDayIso(reportData.dateOfTest),
         reportDoneLocation: reportData.testSource,
         reportDoneFacilityName: reportData.facilityName,
-        reviewedAt: new Date().toISOString(),
+        reviewedAt: formatLocalDateTimeIso(new Date()),
         description: reportData.description,
       };
 
@@ -243,7 +244,7 @@ export async function uploadReportComplete(
       reportName,
       reportUrl,
       reportOriginalName, // ✅ ADDED
-      reportDoneAt: new Date(reportData.dateOfTest).toISOString(),
+      reportDoneAt: formatStartOfDayIso(reportData.dateOfTest),
       reportDoneLocation: reportData.testSource,
       reportDoneFacilityName: reportData.facilityName,
       description: reportData.description ?? "",

@@ -26,7 +26,9 @@ export function AdminPageError({ appError, onRetry }: { appError: AppError, onRe
                 <EmptyDescription className="text-sm">{appError.description}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Button onClick={onRetry}>{t('actions.retry')}</Button>
+                {appError.allowRetry && (
+                    <Button onClick={onRetry}>{t('actions.retry')}</Button>
+                )}
             </EmptyContent>
         </Empty>
     );

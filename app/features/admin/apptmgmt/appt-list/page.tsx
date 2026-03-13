@@ -5,7 +5,6 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-// removed
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
 import { canViewPatientReport } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
@@ -32,9 +31,6 @@ import { PersonSelector } from "@/features/common/appointment-filter/person-sele
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
-import { toast } from "sonner";
-import { runInAction } from "mobx";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -168,70 +164,61 @@ function ApptPageHeader() {
 
                             <div className="h-8 w-px bg-default" />
 
-                            <div className="min-w-[200px]">
-                                <PersonSelector<StaffListItem>
-                                    title="Select Doctors"
-                                    placeholder="Search doctors..."
-                                    loadOptions={(query) =>
-                                        loadDoctors(
-                                            store.doctorPageNumber,
-                                            store.doctorPageSize,
-                                            query
-                                        ).then((res) => {
-                                            store.setDoctorTotalItems(
-                                                res.totalElements
-                                            );
-                                            return res.content;
-                                        })
-                                    }
-                                    selectedIds={store.doctorIdFilters}
-                                    labelCache={store.labelCache}
-                                    onLabelsLoaded={(labels) =>
-                                        store.updateLabels(labels)
-                                    }
-                                    onSelectionChange={(ids) => {
-                                        runInAction(() => {
-                                            store.doctorFilterError =
-                                                validatePersonSelectorLength(
-                                                    ids,
-                                                    PERSON_SELECTOR_MAX_LENGTH
+                            {!isDoctor && (
+                                <div className="min-w-[250px]">
+                                    <PersonSelector<StaffListItem>
+                                        title="Select Doctors"
+                                        placeholder="Search doctors..."
+                                        loadOptions={(query) =>
+                                            loadDoctors(
+                                                store.doctorPageNumber,
+                                                store.doctorPageSize,
+                                                query
+                                            ).then((res) => {
+                                                store.setDoctorTotalItems(
+                                                    res.totalElements
                                                 );
-                                        });
-
-                                        if (store.doctorFilterError) {
-                                            toast.error(
-                                                store.doctorFilterError
-                                            );
-                                        } else {
-                                            store.changeDoctorFilter(ids);
+                                                return res.content;
+                                            })
                                         }
-                                    }}
-                                    getKey={(d) => d.staffId}
-                                    getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`
-                                    }
-                                    displayMode={
-                                        store.doctorIdFilters.length > 0
-                                            ? "count"
-                                            : "list"
-                                    }
-                                    pagination={{
-                                        currentPage:
-                                            store.doctorPageNumber,
-                                        pageSize: store.doctorPageSize,
-                                        totalItems:
-                                            store.doctorTotalItems,
-                                        onPageChange: (page) =>
-                                            store.changeDoctorPageNumber(
-                                                page
-                                            ),
-                                        onPageSizeChange: (size) =>
-                                            store.changeDoctorPageSize(
-                                                size
-                                            ),
-                                    }}
-                                />
-                            </div>
+                                        selectedIds={store.doctorIdFilters}
+                                        labelCache={store.labelCache}
+                                        onLabelsLoaded={(labels) =>
+                                            store.updateLabels(labels)
+                                        }
+                                        onSelectionChange={(ids) => {
+                                            store.changeDoctorFilter(ids);
+                                        }}
+                                        maxSelection={PERSON_SELECTOR_MAX_LENGTH}
+                                        getKey={(d) => d.staffId}
+                                        getLabel={(d) =>
+                                            `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        }
+                                        getSecondaryLabel={(d) => d.staffId}
+                                        initialMessage="Please type the name to be searched in search bar"
+                                        displayMode={
+                                            store.doctorIdFilters.length > 0
+                                                ? "count"
+                                                : "list"
+                                        }
+                                        pagination={{
+                                            currentPage:
+                                                store.doctorPageNumber,
+                                            pageSize: store.doctorPageSize,
+                                            totalItems:
+                                                store.doctorTotalItems,
+                                            onPageChange: (page) =>
+                                                store.changeDoctorPageNumber(
+                                                    page
+                                                ),
+                                            onPageSizeChange: (size) =>
+                                                store.changeDoctorPageSize(
+                                                    size
+                                                ),
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </>
                     )}
                 </Observer>
@@ -241,7 +228,7 @@ function ApptPageHeader() {
                 <Observer>
                     {() => (
                         <Button
-                            variant="outline"
+                            variant="primary-outlined"
                             size="sm"
                             className="gap-2 h-9"
                             onClick={() =>
@@ -254,7 +241,7 @@ function ApptPageHeader() {
 
                             {store.filterCount > 0 && (
                                 <Badge
-                                    variant="secondary"
+                                    variant="default"
                                     className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
                                 >
                                     {store.filterCount}

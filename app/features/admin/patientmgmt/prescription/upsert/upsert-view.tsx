@@ -123,7 +123,7 @@ function Header() {
 // Code Review: COMPLETED
 function AddModeLayout() {
     return (
-        <ActionDialogBody className="p-0 flex h-full max-h-[450px]">
+        <ActionDialogBody className="p-0 flex flex-1 min-h-0">
             <QueueSidebar />
             <UpsertPrescriptionFormWrapper />
         </ActionDialogBody>

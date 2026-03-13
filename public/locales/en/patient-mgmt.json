@@ -130,7 +130,7 @@
   },
   "patientList": {
     "columns": {
-      "name": "Name",
+      "name": "Patient",
       "patientId": "Patient ID",
       "hospitalNo": "Hospital Number",
       "phone": "Phone",

@@ -7,7 +7,7 @@ import { usegyaneStore } from "../gynaecological-visit-form/context";
 import { CalendarDays, FileText, HeartPulse, History, MoreHorizontal } from "lucide-react";
 import { formatDate, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
-import type { VisitDetailsResponse } from "../api/model-schema";
+import type { VisitDetailsResponse } from "../../api/index/gynac-model-schema";
 //#region Helper Components
 
 // Displays a loading spinner with a message

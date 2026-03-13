@@ -22,7 +22,7 @@ import type { NavigateFunction } from "react-router";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
 
 //#region Context, Hooks and Types
@@ -85,7 +85,6 @@ export class ApptListStore {
     // Error States
     apptDateError: string | null = null;
     createdDateError: string | null = null;
-    doctorFilterError: string | null = null;
 
     // State: Master Data
     apptTypes: ApptType[] = [];
@@ -145,7 +144,6 @@ export class ApptListStore {
 
             apptDateError: observable,
             createdDateError: observable,
-            doctorFilterError: observable,
 
             changeDateFilter: action,
             changeApptUserStatusFilter: action,
@@ -177,6 +175,10 @@ export class ApptListStore {
             // Data
             apptsListState: observable.ref,
 
+            // Mobile pagination
+            hasMorePages: computed,
+            totalElements: computed,
+
             // Dialogs
             advancedFilterDrawerOpen: observable,
             setAdvancedFilterDrawerOpen: action,
@@ -195,7 +197,7 @@ export class ApptListStore {
     }
 
     private hasValidationErrors(): boolean {
-        return !!(this.apptDateError || this.createdDateError || this.doctorFilterError);
+        return !!(this.apptDateError || this.createdDateError);
     }
 
     updateLabels(newLabels: Record<string, string>) {
@@ -256,6 +258,20 @@ export class ApptListStore {
             completed: 0,
             expired: 0,
         };
+    }
+
+    /** Whether there are more pages to load (for mobile "Load More") */
+    get hasMorePages(): boolean {
+        if (!this.apptsListState.isLoaded) return false;
+        const total = this.apptsListState.value.totalElements;
+        const loaded = (this.currentPage + 1) * this.pageSize;
+        return loaded < total;
+    }
+
+    /** Safe accessor for total elements count */
+    get totalElements(): number {
+        if (!this.apptsListState.isLoaded) return 0;
+        return this.apptsListState.value.totalElements;
     }
     //#endregion
 
@@ -530,7 +546,6 @@ export class ApptListStore {
 
         this.apptDateError = null;
         this.createdDateError = null;
-        this.doctorFilterError = null;
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();

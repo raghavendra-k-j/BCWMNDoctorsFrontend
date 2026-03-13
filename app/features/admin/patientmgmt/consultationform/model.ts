@@ -133,6 +133,7 @@ export const ConsultationRecordSchema = z.object({
     name: z.string().optional().nullable(),
     age: z.number().optional().nullable(),
     phone: z.string().optional().nullable(),
+    parentVisitId: z.number().optional().nullable().transform(val => val ?? 0),
 });
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
@@ -193,6 +194,7 @@ export const ConsultationDetailResponseSchema = z.object({
         followUpMode: z.string().optional().nullable(),
         followUpUnit: z.string().optional().nullable(),
         followUpValue: z.number().optional().nullable(),
+        parentVisitId: z.number().optional().nullable(),
         tableName: z.string().optional().nullable(),
     }),
     prescriptions: z.array(PrescriptionApiSchema).default([]).nullable().transform(val => val ?? []),
@@ -257,6 +259,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         name: apiResponse.name || null,
         age: apiResponse.age || null,
         phone: apiResponse.phone || null,
+        parentVisitId: entity.parentVisitId || 0,
     };
 }
 
@@ -290,6 +293,7 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
 export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
+    parentVisitId: number;
     appointmentId: string | null;
     visitCategory: string;
     visitType: string;

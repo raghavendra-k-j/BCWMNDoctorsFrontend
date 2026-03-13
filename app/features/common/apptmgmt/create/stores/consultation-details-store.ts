@@ -3,19 +3,22 @@ import { logger } from "@/core/utils/logger";
 import { CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH } from "@/domain/common/const/consulation-const";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
+import { verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
 import { getDoctorFeeByApptType } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
 import { buildFeeAmountValidator } from "@/domain/validation/appointment-validations";
 import { buildNotNullValidator, buildStringValidatorFn } from "@/domain/validation/common-validations";
+import type { TranscribeResult } from "@/features/transcribe";
 import { ApiError } from "@/infra/api/api-error";
 import { errorToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CreateApptStepId, type CreateApptStore } from "../store";
-import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { ConsultationDetailsTranscriptionSchema } from "../transcription-util";
+import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 
 //region Context and Hooks
 export const ConsulationDetailsContext = createContext<ConsultationDetailsStore | null>(null);
@@ -43,6 +46,7 @@ export class ConsultationDetailsStore {
     isFeeLoading: boolean = false;
     isUsingFallbackFee: boolean = false;
     fallbackFeeModalOpen: boolean = false;
+    isVerifyingSlot: boolean = false;
 
     // Form Fields
     form = new FieldsController();
@@ -72,6 +76,7 @@ export class ConsultationDetailsStore {
             isUsingFallbackFee: observable,
             fallbackFeeModalOpen: observable,
             setFallbackFeeModalOpen: action,
+            isVerifyingSlot: observable,
         });
 
         // Initialize form fields
@@ -230,12 +235,90 @@ export class ConsultationDetailsStore {
     }
     //#endregion
 
+    //#region Transcription
+    /**
+     * Clears all form fields.
+     */
+    clearForm(): void {
+        runInAction(() => {
+            this.consultationMode.set(this.showConsultationModeField ? null : ConsultationMode.ONLINE);
+            this.clinicalCategory.set(null);
+            this.apptType.set(null);
+            this.reason.set('');
+            this.symptoms.set('');
+            this.fee.set('');
+            this.hasMedicalReports.set(null);
+            this.resetFeeState();
+        });
+    }
+
+    /**
+     * Handles transcription result by applying it to the form.
+     */
+    applyConsultationDetailsTranscription(transcriptionResult: TranscribeResult): void {
+        try {
+            const data = ConsultationDetailsTranscriptionSchema.parse(transcriptionResult.data);
+
+            // Handle clear command first, then populate with new data
+            if (data.clearForm) {
+                this.clearForm();
+            }
+
+            runInAction(() => {
+                // Set form values with inline lookup
+                if (data.clinicalCategoryId) {
+                    const category = this.clinicalCategories.find(c => c.clinicalCategoryId === data.clinicalCategoryId);
+                    if (category) this.clinicalCategory.set(category);
+                }
+                if (data.apptTypeId) {
+                    const type = this.apptTypes.find(t => t.apptTypeId === data.apptTypeId);
+                    if (type) {
+                        this.apptType.set(type);
+                        this.loadFeeInfo();
+                    }
+                }
+                if (data.consultationModeValue) {
+                    const mode = this.consultationModes.find(m => m.value === data.consultationModeValue);
+                    if (mode) this.consultationMode.set(mode);
+                }
+                if (data.reason) this.reason.set(data.reason);
+                if (data.symptoms) this.symptoms.set(data.symptoms);
+                if (data.fee) this.fee.set(data.fee);
+                if (data.hasMedicalReports !== null) this.hasMedicalReports.set(data.hasMedicalReports);
+            });
+
+            showApplyTranscriptionSuccess();
+        } catch (e) {
+            logger.error("Apply Consultation Details Transcription", e);
+            showApplyTranscriptionError(e);
+        }
+    }
+    //#endregion
+
     //#region Navigation
-    gotoReview() {
+    async gotoReview(): Promise<void> {
         if (!this.form.validateForm()) {
             return;
         }
-        this.parentStore.changeStepView(CreateApptStepId.REVIEW_AND_CONFIRM);
+        try {
+            runInAction(() => this.isVerifyingSlot = true);
+            const slotSelectionStore = this.parentStore.slotSelectionStore;
+            const result = await verifySlotAvailability({
+                slotId: slotSelectionStore.selectedSlot!.slot.slotId,
+                patientId: slotSelectionStore.selectedPatient!.patientId,
+            });
+            const response = result.getOrThrow();
+            if (!response.isAvailable) {
+                errorToast(this.t('errors.slotNotAvailable'));
+                return;
+            }
+            this.parentStore.changeStepView(CreateApptStepId.REVIEW_AND_CONFIRM);
+        } catch (error) {
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        } finally {
+            runInAction(() => this.isVerifyingSlot = false);
+        }
     }
 
     gotoSlotSelection(): void {

@@ -12,13 +12,14 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { SquareTab, SquareTabList, SquareTabTrigger, SquareTabContent } from "@/ui/components/tabs/square-tabs";
 import { Activity, History } from "lucide-react";
-import { GynacService } from "../api/services/services";
-import type { DiagnosisFlowItem } from "../api/model-schema";
+import type { DiagnosisFlowItem } from "../../api/index/gynac-model-schema";
 
 //Diagnosis Tabs Components
 import { ReviewActiveDiagnosis } from "./diagnosis/components/active-diagnosis-review";
 import { CurrentDiagnosis } from "./diagnosis/components/current-diagnosis";
 import DiagnosisHistoryTable from "./diagnosis/components/table-view-history";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { GynacService } from "../../api/services/gynac-services/services";
 
 export function DiagnosisView() {
     const store = usegyaneStore();
@@ -83,10 +84,12 @@ export function DiagnosisView() {
 
                         {previousDiagnosisData.length > 0 && (
                             <SquareTabContent value="history" className="p-0">
-                                <DiagnosisHistoryTable
-                                    data={previousDiagnosisData}
-                                    isLoading={isLoadingPreviousDiagnosis}
-                                />
+                                <TableModalProvider>
+                                    <DiagnosisHistoryTable
+                                        data={previousDiagnosisData}
+                                        isLoading={isLoadingPreviousDiagnosis}
+                                    />
+                                </TableModalProvider>
                             </SquareTabContent>
                         )}
                     </SquareTab>

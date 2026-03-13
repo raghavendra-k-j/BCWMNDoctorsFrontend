@@ -17,6 +17,7 @@ import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import { buildTranscriptionPrompt, handleTranscriptionResult as handlePatientTranscriptionResult } from "./transcription-utils";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -147,9 +148,9 @@ export class PatientUpsertStore {
             // Load Branch Options
             this.branchOptions = (await getBranchOptions()).getOrThrow();
 
-            // For self-registration, automatically set branch to "Online"
-            if (this.isSelfRegistration) {
-                const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === "online");
+            // For new patient creation (create/self-registration), automatically set branch to "Online"
+            if (!this.isUpdate) {
+                const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
                 if (onlineBranch) {
                     runInAction(() => {
                         this.formStore.branch.set(onlineBranch);
@@ -463,6 +464,7 @@ export class PatientUpsertStore {
             bloodTypeOptions: BloodType.values.map(bt => bt.label),
             menstrualCycleOptions: MenstrualCycle.values.map(mc => mc.label),
             emergencyContactRelationships: this.emergencyContactRelationships,
+            registrationModeOptions: this.registrationModeOptions,
             branchOptions: this.branchOptions.map(b => ({ name: b.name, branchId: b.branchId })),
             isSelfRegistration: this.isSelfRegistration,
             isUpdate: this.isUpdate,

@@ -31,7 +31,11 @@ import { TableWithForm, type TableWithFormColumn } from "@/features/shared/compo
 import { cn } from "@/ui/utils/cn";
 
 
-export function generateObstetricPrompt(): string {
+export function generateObstetricPrompt(knownComplications: string[] = []): string {
+  const complicationsHint = knownComplications.length > 0 
+    ? `. Try to match these system names: ${knownComplications.join(", ")}` 
+    : "";
+
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
@@ -40,7 +44,7 @@ Return ONLY a valid JSON object with the following fields (ONLY if mentioned in 
 - numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
 - complications: array of objects with:
-  - name: string (e.g., "Gestational Diabetes")
+  - name: string (e.g., "Gestational Diabetes"${complicationsHint})
   - isRisk: boolean (true if mentioned as a risk)
   - management: string (treatment plan for this specific complication)
 - remarks: string (any additional notes)
@@ -229,14 +233,28 @@ export function AddObstetricHistoryDrawer({
 
       if (data.complications && Array.isArray(data.complications)) {
         data.complications.forEach((comp: any) => {
-          if (comp.name) {
-            store.addRisk(comp.name);
-            const riskField = store.getRiskField(comp.name);
+          if (!comp.name) return;
+
+          // Map transcribed complication name to system conditions
+          const matchedCondition = store.conditions.find(
+            (c) => c.conditionName.toLowerCase().trim() === comp.name.toLowerCase().trim()
+          );
+
+          if (matchedCondition) {
+            // If matched, add specifically as a system complication
+            store.addRisk(matchedCondition.conditionName);
+            const riskField = store.getRiskField(matchedCondition.conditionName);
             if (comp.isRisk !== undefined) {
               riskField.marked.set(comp.isRisk ? "Yes" : "No");
             }
             if (comp.management) {
               riskField.management.set(comp.management);
+            }
+          } else {
+            // Not a direct match - populate the "other complications" input field
+            // This keeps the logic separate as requested
+            if (store.modalFields.riskInputField) {
+              store.modalFields.riskInputField.set(comp.name);
             }
           }
         });
@@ -300,7 +318,7 @@ export function AddObstetricHistoryDrawer({
             title={isEditing ? t("modals.edit.title") : t("modals.add.title")}
           >
             <RecordButton
-              prompt={generateObstetricPrompt()}
+              prompt={generateObstetricPrompt(store.conditions.map(c => c.conditionName))}
               onResult={handleTranscriptionResult}
             />
           </QuickDrawerHeader>

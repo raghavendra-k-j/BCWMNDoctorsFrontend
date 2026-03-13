@@ -1,11 +1,13 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { formatDateTime } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
-import { PresenceLocation } from "@/domain/appt/models/meeting-details";
+import { AttendeeRole, PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { joinMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { showEarlyJoinWarningToast } from "../components/toast";
 import type { MeetingStore } from "../store";
 import type { MeetingZoneStore } from "../zone-store";
 import { DeviceSetupStore } from "./device-setup-store";
@@ -38,6 +40,7 @@ export class PreCallStore {
     showJoinIssuesModal: boolean = false;
 
     private isMounted: boolean = false;
+    private skipEarlyJoinCheck: boolean = false;
     private disposers: (() => void)[] = [];
 
     constructor({ meetingStore, meetingZone }: { meetingStore: MeetingStore; meetingZone: MeetingZoneStore }) {
@@ -51,6 +54,7 @@ export class PreCallStore {
             joinState: observable.ref,
             showJoinIssuesModal: observable.ref,
             canJoinMeeting: computed,
+            isJoiningEarly: computed,
         });
     }
 
@@ -64,6 +68,20 @@ export class PreCallStore {
 
     get heartbeatStore() {
         return this.meetingZone.heartbeatStore;
+    }
+
+    get isJoiningEarly(): boolean {
+        if (this.skipEarlyJoinCheck) return false;
+
+        const role = this.meetingStore.meetingDetails.attendeeRole;
+        if (role !== AttendeeRole.DOCTOR) return false;
+
+        const startsAt = this.meetingStore.meetingDetails.startsAt;
+        const now = new Date();
+        const secondsUntilStart = (startsAt.getTime() - now.getTime()) / 1000;
+        const threshold = this.meetingStore.meetingConfig.earlyJoinWarningSeconds;
+
+        return secondsUntilStart > threshold;
     }
 
     mount(): void {
@@ -137,7 +155,33 @@ export class PreCallStore {
         });
     }
 
+    private showEarlyJoinWarning(): void {
+        const startsAt = this.meetingStore.meetingDetails.startsAt;
+        const scheduledTime = formatDateTime(startsAt);
+
+        showEarlyJoinWarningToast(
+            this.t,
+            scheduledTime,
+            () => this.confirmEarlyJoin()
+        );
+    }
+
+    private async confirmEarlyJoin(): Promise<void> {
+        this.skipEarlyJoinCheck = true;
+        return this.proceedWithJoin();
+    }
+
     async joinMeeting(): Promise<void> {
+        // Check for early join first (doctors only)
+        if (this.isJoiningEarly) {
+            this.showEarlyJoinWarning();
+            return;
+        }
+
+        return this.proceedWithJoin();
+    }
+
+    private async proceedWithJoin(): Promise<void> {
         const issues = this.getJoinIssues();
         if (issues.length > 0) {
             this.openJoinIssuesModal();

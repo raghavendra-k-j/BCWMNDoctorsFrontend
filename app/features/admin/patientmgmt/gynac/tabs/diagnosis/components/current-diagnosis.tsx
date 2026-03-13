@@ -12,29 +12,17 @@ import { TableWithForm, type TableWithFormColumn } from "@/features/shared/compo
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
-import { DiagnosisService } from "../../../api/services/diagnosis-service";
-import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { logger } from "@/core/utils/logger";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
 
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
-    const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
     const CLEAR_VALUE = "__CLEAR_SELECTION__";
-
-
-    useEffect(() => {
-        const fetchConditions = async () => {
-            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
-            if (result.isData()) {
-                setConditions(result.getData());
-            } else {
-                console.error("Failed to load diagnosis conditions");
-            }
-        };
-        fetchConditions();
-    }, []);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -44,22 +32,22 @@ export function CurrentDiagnosis() {
             cellRender: (row) => (
                 <DiagnosisSearchCell
                     value={row.diagnosis}
-                    conditions={conditions}
+                    conditions={store.diagnosisStore.conditions}
                     onUpdate={(val) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', val);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', val);
                         // Dynamic ID mapping: check if the typed name matches a known condition
-                        const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
+                        const match = store.diagnosisStore.conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
                         if (match) {
-                            store.updateDiagnosisRow(row.id, 'diagId', match.conditionId);
+                            store.updateDiagnosisRow(row.id, 'diagCode', match.conditionId);
                         } else {
-                            store.updateDiagnosisRow(row.id, 'diagId', 0);
+                            store.updateDiagnosisRow(row.id, 'diagCode', 0);
                         }
                     }}
                     onSelect={(c) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', c.conditionName);
-                        store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
+                        store.updateDiagnosisRow(row.id, 'diagCode', c.conditionId);
                     }}
                 />
             )
@@ -184,7 +172,7 @@ export function CurrentDiagnosis() {
                 </div>
             )
         }
-    ], [store, conditions]);
+    ], [store, store.diagnosisStore.conditions]);
 
     return (
         <Observer>
@@ -243,11 +231,13 @@ export function CurrentDiagnosis() {
                         </div>
 
                         <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden overflow-y-auto max-h-[250px]">
+
                             <TableWithForm
                                 columns={columns}
                                 data={store.diagnosisRows}
                                 compact
                             />
+
                         </div>
                     </>
                 );

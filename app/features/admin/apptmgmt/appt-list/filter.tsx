@@ -4,7 +4,7 @@ import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/ap
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 import { toggleItem } from "@/features/common/advance-filter/pill-group";
@@ -25,13 +25,17 @@ import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import React from "react";
 import { useApptListStore } from "./store";
+import { useSessionStore } from "@/features/session/context";
 
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
+    const sessionStore = useSessionStore();
     const [snapshot, setSnapshot] = React.useState<any>(null);
+
+    const isDoctor = sessionStore.isAdminLoggedIn && sessionStore.adminUser.sessionRole.type.isDoctor;
 
     React.useEffect(() => {
         if (store.advancedFilterDrawerOpen) {
@@ -54,8 +58,6 @@ export function ApptAdvancedFilterDrawer() {
                 medicalRecordsStatuses: [...store.medicalRecordsStatuses],
                 apptDateError: store.apptDateError,
                 createdDateError: store.createdDateError,
-                doctorFilterError: store.doctorFilterError,
-                patientFilterError: store.patientFilterError,
             });
         } else {
             setSnapshot(null);
@@ -120,7 +122,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             config.bgClassName,
                                                             config.fgClassName,
                                                             config.borderClassName,
-                                                            "ring-2",
+                                                            "ring-1",
                                                             config.borderClassName.replace("border-", "ring-")
                                                         )
                                                         : "bg-surface text-secondary border-default"
@@ -166,7 +168,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             config.badgeBgClassName,
                                                             config.badgeFgClassName,
                                                             config.borderClassName,
-                                                            "ring-2",
+                                                            "ring-1",
                                                             config.borderClassName.replace("border-", "ring-")
                                                         )
                                                         : "bg-surface text-secondary border-default"
@@ -211,9 +213,6 @@ export function ApptAdvancedFilterDrawer() {
                                                 onDateChange={(date) => {
                                                     runInAction(() => {
                                                         store.startDateValue = date;
-                                                        if (date) {
-                                                            store.endDateValue = date;
-                                                        }
                                                     });
 
                                                     let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
@@ -387,9 +386,6 @@ export function ApptAdvancedFilterDrawer() {
                                             onDateChange={(date) => {
                                                 runInAction(() => {
                                                     store.createdStartDateValue = date;
-                                                    if (date) {
-                                                        store.createdEndDateValue = date;
-                                                    }
                                                 });
 
                                                 let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
@@ -500,7 +496,7 @@ export function ApptAdvancedFilterDrawer() {
 
                         {/* ─── Patient Filter ─── */}
                         <FilterSection
-                            label="Patient"
+                            label="Patient search"
                             count={store.patientIdFilters.length}
                         >
                             <PersonSelector<PatientListItem>
@@ -515,16 +511,13 @@ export function ApptAdvancedFilterDrawer() {
                                 onLabelsLoaded={(labels) => store.updateLabels(labels)}
                                 displayMode="list"
                                 onSelectionChange={(ids) => {
-                                    runInAction(() => {
-                                        store.patientFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                    });
-                                    if (!store.patientFilterError) {
-                                        store.changePatientFilter(ids, false);
-                                    }
+                                    store.changePatientFilter(ids, false);
                                 }}
+                                maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                //getLabel={(p) => `${p.name}`}
-                                getLabel={(p) => `${p.name} (${p.patientId})`}
+                                getLabel={(p) => `${p.name}`}
+                                getSecondaryLabel={(p) => p.patientId}
+                                initialMessage="Please type the name to be searched in search bar"
                                 pagination={{
                                     currentPage: store.patientPageNumber,
                                     pageSize: store.patientPageSize,
@@ -533,50 +526,43 @@ export function ApptAdvancedFilterDrawer() {
                                     onPageSizeChange: (size) => store.changePatientPageSize(size),
                                 }}
                             />
-                            {store.patientFilterError && (
-                                <p className="text-xs text-destructive mt-1">{store.patientFilterError}</p>
-                            )}
                         </FilterSection>
 
                         {/* ─── Doctor Filter ─── */}
-                        <FilterSection
-                            label="Doctor"
-                            count={store.doctorIdFilters.length}
-                        >
-                            <PersonSelector<StaffListItem>
-                                title="Select Doctors"
-                                placeholder="Search doctors..."
-                                loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
-                                    store.setDoctorTotalItems(res.totalElements);
-                                    return res.content;
-                                })}
-                                selectedIds={store.doctorIdFilters}
-                                labelCache={store.labelCache}
-                                onLabelsLoaded={(labels) => store.updateLabels(labels)}
-                                displayMode="list"
-                                onSelectionChange={(ids) => {
-                                    runInAction(() => {
-                                        store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                    });
-                                    if (!store.doctorFilterError) {
+                        {!isDoctor && (
+                            <FilterSection
+                                label="Doctor search"
+                                count={store.doctorIdFilters.length}
+                            >
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                        store.setDoctorTotalItems(res.totalElements);
+                                        return res.content;
+                                    })}
+                                    selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) => store.updateLabels(labels)}
+                                    displayMode="list"
+                                    onSelectionChange={(ids) => {
                                         store.changeDoctorFilter(ids, false);
-                                    }
-                                }}
-                                getKey={(d) => d.staffId}
-                                //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
-                                getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
-                                pagination={{
-                                    currentPage: store.doctorPageNumber,
-                                    pageSize: store.doctorPageSize,
-                                    totalItems: store.doctorTotalItems,
-                                    onPageChange: (page) => store.changeDoctorPageNumber(page),
-                                    onPageSizeChange: (size) => store.changeDoctorPageSize(size),
-                                }}
-                            />
-                            {store.doctorFilterError && (
-                                <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
-                            )}
-                        </FilterSection>
+                                    }}
+                                    maxSelection={PERSON_SELECTOR_MAX_LENGTH}
+                                    getKey={(d) => d.staffId}
+                                    getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                                    getSecondaryLabel={(d) => d.staffId}
+                                    initialMessage="Please type the name to be searched in search bar"
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) => store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) => store.changeDoctorPageSize(size),
+                                    }}
+                                />
+                            </FilterSection>
+                        )}
 
 
                         {/* ─── Clinical Category ─── */}
@@ -604,7 +590,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary border-primary ring-1 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
@@ -640,7 +626,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 className={cn(
                                                     "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                     isSelected
-                                                        ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                        ? "bg-background text-primary border-primary ring-1 ring-primary/30"
                                                         : "bg-surface text-secondary border-default"
                                                 )}
                                             >
@@ -683,7 +669,7 @@ export function ApptAdvancedFilterDrawer() {
                                                             config.badgeBgClassName,
                                                             config.badgeFgClassName,
                                                             config.borderClassName,
-                                                            "ring-2",
+                                                            "ring-1",
                                                             config.borderClassName.replace("border-", "ring-")
                                                         )
                                                         : "bg-surface text-secondary border-default"

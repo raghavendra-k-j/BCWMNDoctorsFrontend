@@ -6,9 +6,11 @@ import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/doubleheaderwithexpand-collpase";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
-import { GynacService } from "../../../api/services/services";
 import { getActionColumns } from "./review-active-diagnosis-actions";
 import { getReadOnlyColumns } from "./read-only-review-active";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { logger } from "@/core/utils/logger";
+import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();
@@ -29,7 +31,7 @@ export function ReviewActiveDiagnosis() {
             try {
                 const result = await GynacService.getActiveDiagnosis(store.currentPatientId, store.currentVisitId);
                 if (result.isData()) {
-                    console.log("ReviewActiveDiagnosis: getActiveDiagnosis result", {
+                    logger.debug("ReviewActiveDiagnosis: getActiveDiagnosis result", {
                         patientId: store.currentPatientId,
                         visitId: store.currentVisitId,
                         count: result.data?.length ?? 0,
@@ -46,7 +48,7 @@ export function ReviewActiveDiagnosis() {
 
                         return {
                             visitDiagnosisId: item.visitDiagnosisId,
-                            diagId: item.diagId || 0,
+                            diagCode: item.diagCode || 0,
                             diagnosis: item.diagnosisName || item.icdCode || "Unknown Diagnosis",
                             diagnosisName: item.diagnosisName || item.icdCode || "",
                             icd: item.icdCode || "",
@@ -64,7 +66,7 @@ export function ReviewActiveDiagnosis() {
                     setExistingInfoMap(map);
                 }
             } catch (error) {
-                console.error("Failed to fetch active diagnoses", error);
+                logger.error("Failed to fetch active diagnoses", error);
             } finally {
                 setIsLoading(false);
             }
@@ -142,21 +144,23 @@ export function ReviewActiveDiagnosis() {
                                 onClick={() => setIsActiveDiagnosesExpanded(!isActiveDiagnosesExpanded)}
                                 className="h-8 px-2"
                             >
-                                <ChevronDown className={cn("w-4 h-4 transition-transform", isActiveDiagnosesExpanded ? "" : "rotate-180")} />
+                                {/* <ChevronDown className={cn("w-4 h-4 transition-transform", isActiveDiagnosesExpanded ? "" : "rotate-180")} /> */}
                             </Button>
                         </div>
                         {isActiveDiagnosesExpanded && (
-                            <TableWithForm
-                                columns={activeColumns}
-                                topHeaderGroups={[
-                                    { id: "info", title: "Existing Diagnosis Info", colSpan: 5, maximizable: true },
-                                    { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
-                                ]}
-                                data={allDiagnosesForReview}
-                                compact
-                                maxHeight="250px"
-                                className="border border-gray-300 rounded-lg bg-white shadow-sm"
-                            />
+                            <TableModalProvider>
+                                <TableWithForm
+                                    columns={activeColumns}
+                                    topHeaderGroups={[
+                                        { id: "info", title: "Existing Diagnosis Info", colSpan: 4, maximizable: true },
+                                        { id: "review", title: "Update Review", colSpan: 4, className: "border-l-2 border-slate-300 bg-gray-200", maximizable: true }
+                                    ]}
+                                    data={allDiagnosesForReview}
+                                    compact
+                                    maxHeight="250px"
+                                    className="border border-gray-300 rounded-lg bg-white shadow-sm"
+                                />
+                            </TableModalProvider>
                         )}
                     </>
                 );

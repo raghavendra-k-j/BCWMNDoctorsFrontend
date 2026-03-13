@@ -77,6 +77,17 @@ function QueueList() {
 }
 //#endregion
 
+//#region QueueItemField
+function QueueItemField({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="text-xs leading-tight line-clamp-1">
+            <span className="font-medium">{label}: </span>
+            <span>{value}</span>
+        </div>
+    );
+}
+//#endregion
+
 //#region QueueItem
 interface QueueItemProps {
     prescription: PrescriptionEditable;
@@ -107,17 +118,22 @@ function QueueItem({ prescription, index }: QueueItemProps) {
                         )}
                     >
                         <div className="flex-1 min-w-0 overflow-hidden">
-                            <span className={cn(
-                                "text-sm font-medium truncate block",
+                            <p className={cn(
+                                "text-sm font-semibold line-clamp-1 mb-1.5 m-0",
                                 isActive ? "text-primary" : isInvalid ? "text-destructive" : "text-foreground"
                             )}>
                                 {prescription.medicineName || t("queue.unnamedItem")}
-                            </span>
-                            {prescription.dose && (
-                                <span className={cn("text-xs block truncate", isActive ? "text-primary/60" : "text-neutral-400")}>
-                                    {prescription.dose}
-                                </span>
-                            )}
+                            </p>
+                            <div className={cn("grid gap-y-0.5", isActive ? "text-primary/70" : "text-neutral-500")}>
+                                <QueueItemField label={t("dataListLabels.dose")} value={prescription.dose} />
+                                <QueueItemField label={t("dataListLabels.whenToTake")} value={prescription.intakeTime?.label ?? ""} />
+                                <QueueItemField label={t("dataListLabels.frequency")} value={prescription.frequency} />
+                                <QueueItemField
+                                    label={t("dataListLabels.duration")}
+                                    value={[prescription.duration, prescription.durationUnit?.label].filter(Boolean).join(" ")}
+                                />
+                                <QueueItemField label={t("dataListLabels.instructions")} value={prescription.instructions} />
+                            </div>
                         </div>
 
                         {isInvalid && (

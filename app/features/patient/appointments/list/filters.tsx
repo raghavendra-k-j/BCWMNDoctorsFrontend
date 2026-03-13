@@ -21,7 +21,7 @@ import { PersonSelector } from "@/features/common/appointment-filter/person-sele
 import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
-import { validateDateFilterRange, validatePersonSelectorLength } from "@/domain/validation/date-filter-validations";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
 import type { DateRange } from "@/core/types/date-range";
@@ -53,7 +53,6 @@ export function ApptAdvancedFilterDrawer() {
                 medicalRecordsStatuses: [...store.medicalRecordsStatuses],
                 apptDateError: store.apptDateError,
                 createdDateError: store.createdDateError,
-                doctorFilterError: store.doctorFilterError,
             });
         } else {
             setSnapshot(null);
@@ -118,7 +117,7 @@ export function ApptAdvancedFilterDrawer() {
                                                         config.bgClassName,
                                                         config.fgClassName,
                                                         config.borderClassName,
-                                                        "ring-2",
+                                                        "ring-1",
                                                         config.borderClassName.replace("border-", "ring-")
                                                     )
                                                     : "bg-surface text-secondary border-default"
@@ -164,7 +163,7 @@ export function ApptAdvancedFilterDrawer() {
                                                         config.badgeBgClassName,
                                                         config.badgeFgClassName,
                                                         config.borderClassName,
-                                                        "ring-2",
+                                                        "ring-1",
                                                         config.borderClassName.replace("border-", "ring-")
                                                     )
                                                     : "bg-surface text-secondary border-default"
@@ -205,9 +204,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onDateChange={(date) => {
                                             runInAction(() => {
                                                 store.startDateValue = date;
-                                                if (date) {
-                                                    store.endDateValue = date;
-                                                }
                                             });
 
                                             let startDateTime = store.startDateValue ? new Date(store.startDateValue) : null;
@@ -380,9 +376,6 @@ export function ApptAdvancedFilterDrawer() {
                                         onDateChange={(date) => {
                                             runInAction(() => {
                                                 store.createdStartDateValue = date;
-                                                if (date) {
-                                                    store.createdEndDateValue = date;
-                                                }
                                             });
 
                                             let startDateTime = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
@@ -493,12 +486,12 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Doctor Filter ─── */}
                     <FilterSection
-                        label="Doctor"
+                        label="Staff"
                         count={store.doctorIdFilters.length}
                     >
                         <PersonSelector<StaffListItem>
-                            title="Select Doctors"
-                            placeholder="Search doctors..."
+                            title="Select Staff"
+                            placeholder="Search staff..."
                             loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
                                 store.setDoctorTotalItems(res.totalElements);
                                 return res.content;
@@ -507,16 +500,13 @@ export function ApptAdvancedFilterDrawer() {
                             labelCache={store.labelCache}
                             onLabelsLoaded={(labels) => store.updateLabels(labels)}
                             onSelectionChange={(ids) => {
-                                runInAction(() => {
-                                    store.doctorFilterError = validatePersonSelectorLength(ids, PERSON_SELECTOR_MAX_LENGTH);
-                                });
-                                if (!store.doctorFilterError) {
-                                    store.changeDoctorFilter(ids, false);
-                                }
+                                store.changeDoctorFilter(ids, false);
                             }}
+                            maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""} (${d.staffId})`}
-                            //getLabel={(d) => `Dr. ${d.firstName} ${d.lastName || ""}`}
+                            getLabel={(d) => `${d.firstName} ${d.lastName || ""}`}
+                            getSecondaryLabel={(d) => d.staffId}
+                            initialMessage="Please type the name to be searched in search bar"
                             pagination={{
                                 currentPage: store.doctorPageNumber,
                                 pageSize: store.doctorPageSize,
@@ -525,9 +515,6 @@ export function ApptAdvancedFilterDrawer() {
                                 onPageSizeChange: (size) => store.changeDoctorPageSize(size),
                             }}
                         />
-                        {store.doctorFilterError && (
-                            <p className="text-xs text-destructive mt-1">{store.doctorFilterError}</p>
-                        )}
                     </FilterSection>
 
 
@@ -556,7 +543,7 @@ export function ApptAdvancedFilterDrawer() {
                                             className={cn(
                                                 "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                 isSelected
-                                                    ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                    ? "bg-background text-primary border-primary ring-1 ring-primary/30"
                                                     : "bg-surface text-secondary border-default"
                                             )}
                                         >
@@ -592,7 +579,7 @@ export function ApptAdvancedFilterDrawer() {
                                             className={cn(
                                                 "inline-flex items-center justify-center border text-xs font-medium px-3 py-1 rounded-full cursor-pointer select-none transition-all duration-150 whitespace-nowrap",
                                                 isSelected
-                                                    ? "bg-background text-primary-foreground border-primary ring-2 ring-primary/30"
+                                                    ? "bg-background text-primary border-primary ring-1 ring-primary/30"
                                                     : "bg-surface text-secondary border-default"
                                             )}
                                         >
@@ -635,7 +622,7 @@ export function ApptAdvancedFilterDrawer() {
                                                         config.badgeBgClassName,
                                                         config.badgeFgClassName,
                                                         config.borderClassName,
-                                                        "ring-2",
+                                                        "ring-1",
                                                         config.borderClassName.replace("border-", "ring-")
                                                     )
                                                     : "bg-surface text-secondary border-default"

@@ -1,4 +1,4 @@
-// GynacFilter.tsx
+// GynacFilter.tsx - COMPLETE UPDATED VERSION WITH STANDARD SIZING
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Checkbox } from "@/ui/components/checkbox";
@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { FilterConsultationMode } from "@/domain/common/models/gyanerecord";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 
 export function GynacFilter() {
@@ -46,17 +47,15 @@ export function GynacFilter() {
         setOpen(false);
     };
 
-    // Generate active filters label
-    const getActiveFiltersLabel = () => {
-        const parts: string[] = [];
-        if (store.filterVisitType) {
-            parts.push(t("filter.mode"));
-        }
-        if (store.filterDateFrom || store.filterDateTo) {
-            parts.push(t("filter.date"));
-        }
-        return parts.length ? parts.join(" · ") : "Filters";
+    // Calculate total active filters count
+    const getActiveFiltersCount = () => {
+        let count = 0;
+        if (store.filterVisitType) count++;
+        if (store.filterDateFrom || store.filterDateTo) count++;
+        return count;
     };
+
+    const activeCount = getActiveFiltersCount();
 
     return (
         <Observer>
@@ -64,17 +63,18 @@ export function GynacFilter() {
                 <FilterCard
                     open={open}
                     onOpenChange={setOpen}
-                    activeFiltersLabel={getActiveFiltersLabel()}
+                    activeFiltersCount={activeCount}
                     onApply={apply}
                     onClear={clearAll}
                     clearLabel={t("filter.clear.all")}
                     applyLabel={t("filter.apply")}
+                    width="w-80"
                 >
                     {/* DATE RANGE */}
-                    <div>
-                        <h3 className="text-sm font-semibold text-gray-800 mb-3">
-                            Date Range
-                        </h3>
+                    <FilterSection
+                        label="Date Range"
+                        count={(dateFrom || dateTo) ? 1 : 0}
+                    >
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="text-xs font-medium text-gray-500 mb-1.5 block">
@@ -99,13 +99,13 @@ export function GynacFilter() {
                                 />
                             </div>
                         </div>
-                    </div>
+                    </FilterSection>
 
                     {/* Consultation Mode */}
-                    <div>
-                        <h4 className="font-medium text-sm mb-2">
-                            {t("filter.consultation.mode")}
-                        </h4>
+                    <FilterSection
+                        label={t("filter.consultation.mode")}
+                        count={selectedVisitType ? 1 : 0}
+                    >
                         <div className="space-y-2">
                             {FilterConsultationMode.values.map((mode) => (
                                 <label
@@ -122,7 +122,7 @@ export function GynacFilter() {
                                 </label>
                             ))}
                         </div>
-                    </div>
+                    </FilterSection>
                 </FilterCard>
             )}
         </Observer>
