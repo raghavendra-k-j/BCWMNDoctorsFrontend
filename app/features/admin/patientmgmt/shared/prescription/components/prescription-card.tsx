@@ -1,5 +1,5 @@
 import { SquarePen, Trash2, Mic } from 'lucide-react'
-import TruncatedCell from '@/features/shared/components/datatable/truncatedcell'
+import { TruncatedCell } from '@/features/shared/components/datatable/tablemodal'
 import type { QueuedPrescription } from '../types'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 
@@ -117,8 +117,13 @@ export function PrescriptionCard({
 
                     {/* Instructions */}
                     {entry.instructions?.trim() && (
-                        <div className="mt-1">
-                            <p className="text-sm ">📋 {entry.instructions.substring(0, 50)}{entry.instructions.length > 50 ? '...' : ''}</p>
+                        <div className="mt-1 flex items-center text-sm text-gray-700">
+                            <span className="mr-1 shrink-0">📋</span>
+                            <TruncatedCell
+                                text={entry.instructions}
+                                maxLength={50}
+                                title="Instructions"
+                            />
                         </div>
                     )}
                 </div>

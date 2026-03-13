@@ -17,6 +17,7 @@ import type { QueuedPrescription } from '../types'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
+import { TableModalProvider } from '@/features/shared/components/datatable/tablemodal'
 
 
 
@@ -316,16 +317,18 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
 
                                             <div className="space-y-3">
                                                 {queue.map((entry, idx) => (
-                                                    <PrescriptionCard
-                                                        key={entry.id}
-                                                        entry={entry} idx={idx}
-                                                        isActiveEdit={editingQueueId === entry.id}
-                                                        isFlashing={flashIds.has(entry.id)}
-                                                        isLoading={isLoading}
-                                                        onEdit={handleEditQueueEntry}
-                                                        onRemove={handleRemoveFromQueue}
-                                                        onShowInstruction={(title, content) => setInstructionModal({ title, content })}
-                                                    />
+                                                    <TableModalProvider>
+                                                        <PrescriptionCard
+                                                            key={entry.id}
+                                                            entry={entry} idx={idx}
+                                                            isActiveEdit={editingQueueId === entry.id}
+                                                            isFlashing={flashIds.has(entry.id)}
+                                                            isLoading={isLoading}
+                                                            onEdit={handleEditQueueEntry}
+                                                            onRemove={handleRemoveFromQueue}
+                                                            onShowInstruction={(title, content) => setInstructionModal({ title, content })}
+                                                        />
+                                                    </TableModalProvider>
                                                 ))}
                                             </div>
                                             <div ref={queueBottomRef} />
