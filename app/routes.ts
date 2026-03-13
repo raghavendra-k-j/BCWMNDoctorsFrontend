@@ -27,7 +27,6 @@ const authRoutes = [
 // Patient home routes
 const patientHomeRoutes = [
   index("./features/patient/home/redirect.tsx"),
-  route("home", "./features/patient/home/page.tsx"),
 ];
 
 // Patient appointment routes
@@ -42,7 +41,6 @@ const patientApptRoutes = [
 // Patient profile routes
 const patientProfileRoutes = [
   route("profile", "./features/patient/profile/page.tsx"),
-  route("me", "./features/patient/my-profile/page.tsx"),
 ];
 
 // Patient records routes

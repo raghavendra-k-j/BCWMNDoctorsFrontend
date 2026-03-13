@@ -1,13 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { ObstetricSummary } from "@/domain/patientmgmt/models/obs-summary";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import { getPatientDetailsById } from "@/domain/patientmgmt/services/patients-service";
+import { getPregnancyByPatientId, type PregnancyDetailsDto } from "@/features/admin/patientmgmt/currentpregnancy/service";
 import type { SessionStore } from "@/features/session/store";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from 'i18next';
 import { makeObservable, observable, runInAction } from "mobx";
-import { getPregnancyByPatientId, type PregnancyDetailsDto } from "@/features/admin/patientmgmt/currentpregnancy/service";
 import { ProfileViewMode } from "../../common/profile-view/types";
 
 export class PatientDetailsStore {
