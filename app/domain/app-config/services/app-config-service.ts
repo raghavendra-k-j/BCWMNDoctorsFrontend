@@ -1,6 +1,6 @@
 // features/admin/app-config/services/services.ts
 import { api } from "@/infra/api/api";
-import type { ConfigSection, SaveConfigPayload } from "../models/applicationconfigmodel";
+import type { ConfigSection, SaveConfigPayload } from "../models/app-config-models";
 import { AppError } from "@/core/error/app-error";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { ResEither } from "@/core/utils/res-either";

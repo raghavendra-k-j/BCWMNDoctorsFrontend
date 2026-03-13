@@ -1,6 +1,6 @@
 import { makeObservable, observable, action, runInAction, computed } from "mobx";
-import type { ConfigSection, SaveConfigPayload } from "@/domain/applicationconfigration/models/applicationconfigmodel";
-import { loadAppConfig, saveAppConfig } from "@/domain/applicationconfigration/services/applicationconfigservice";
+import type { ConfigSection, SaveConfigPayload } from "@/domain/app-config/models/app-config-models";
+import { loadAppConfig, saveAppConfig } from "@/domain/app-config/services/app-config-service";
 import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { toast } from "sonner";
