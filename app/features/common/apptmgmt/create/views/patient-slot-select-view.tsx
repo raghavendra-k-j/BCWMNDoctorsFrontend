@@ -2,6 +2,7 @@ import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFullName } from "@/core/utils/name";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { DoctorSlotList } from "@/features/common/apptmgmt/components/doctor-slot-list";
+import { MobileDoctorSlotList } from "@/features/common/apptmgmt/create/components/mobile-doctor-slot-list";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { PanelCard } from "@/features/shared/components/card/panel-card";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -16,38 +17,6 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateApptStore } from "../store";
 import { SlotSelectContext, usePatientSlotSelectStore, type PatientSlotSelectStore } from "../stores/patient-slot-select-store";
-
-//#region Component
-export function PatientSlotSelectView() {
-    const { t } = useTranslation([apptMgmtNamespace]);
-    const store = usePatientSlotSelectStore();
-
-    useEffect(() => {
-        store.mount();
-        return () => {
-            store.unmount();
-        };
-    }, [store]);
-
-    return (<SlotSelectContext.Provider value={store}>
-        <div className="grid grid-cols-12 px-4 pt-4 gap-4 h-full overflow-y-hidden">
-            <SlotListMain className="col-span-12" />
-        </div>
-        <CreateApptFooter>
-            <Observer>
-                {() => (
-                    <Button
-                        onClick={() => store.gotoConsultationDetails()}
-                        disabled={!store.canGoToConsulationDetails || store.isVerifyingSlot}
-                        loading={store.isVerifyingSlot}
-                    >
-                        {t('actions.next', { ns: baseNamespace })}
-                    </Button>
-                )}
-            </Observer>
-        </CreateApptFooter>
-    </SlotSelectContext.Provider>);
-}
 
 //#region Component with store prop (for use in page)
 export function PatientSlotSelectViewWithStore({ store }: { store: PatientSlotSelectStore }) {
@@ -153,8 +122,9 @@ function SlotListMain({ className }: { className?: string }) {
                 </div>
             </div>
 
-            {/* Doctor Slot List */}
+            {/* Doctor Slot List — Desktop */}
             <DoctorSlotList
+                containerClassName="hidden sm:flex"
                 isInit={() => store.doctorSlotsListState.isInit}
                 isLoading={() => store.doctorSlotsListState.isLoading}
                 isError={() => store.doctorSlotsListState.isError}
@@ -177,6 +147,32 @@ function SlotListMain({ className }: { className?: string }) {
                 onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
                 onRetry={() => store.loadDoctors()}
             />
+
+            {/* Doctor Slot List — Mobile */}
+            <div className="sm:hidden flex-1 overflow-y-auto">
+                <MobileDoctorSlotList
+                    isInit={() => store.doctorSlotsListState.isInit}
+                    isLoading={() => store.doctorSlotsListState.isLoading}
+                    isError={() => store.doctorSlotsListState.isError}
+                    isLoaded={() => store.doctorSlotsListState.isLoaded}
+                    getError={() => store.doctorSlotsListState.error}
+                    getItems={() => store.doctorList}
+                    hasSearchOrFilters={() => store.hasSearchOrFilters}
+                    onSlotSelect={(item, slot) => store.selectSlot(item, slot)}
+                    isSlotSelected={(item, slot) => store.isSlotSelected(item, slot)}
+                    isDoctorSelected={(item) => store.isDoctorSelected(item)}
+                    currentPage={() => store.currentPage}
+                    totalItems={() => {
+                        if (store.doctorSlotsListState.isLoaded) {
+                            return store.slotsQueryRes.totalElements;
+                        }
+                        return 0;
+                    }}
+                    onPageChange={(page) => store.changePage(page)}
+                    pageSize={() => store.pageSize}
+                    onRetry={() => store.loadDoctors()}
+                />
+            </div>
         </PanelCard>
     );
 }
@@ -251,8 +247,9 @@ function SlotListMainWithStore({ store, className }: { store: PatientSlotSelectS
                 </div>
             </div>
 
-            {/* Doctor Slot List */}
+            {/* Doctor Slot List — Desktop */}
             <DoctorSlotList
+                containerClassName="hidden sm:flex"
                 isInit={() => store.doctorSlotsListState.isInit}
                 isLoading={() => store.doctorSlotsListState.isLoading}
                 isError={() => store.doctorSlotsListState.isError}
@@ -275,6 +272,32 @@ function SlotListMainWithStore({ store, className }: { store: PatientSlotSelectS
                 onPageSizeChange={(pageSize) => store.changePageSize(pageSize)}
                 onRetry={() => store.loadDoctors()}
             />
+
+            {/* Doctor Slot List — Mobile */}
+            <div className="sm:hidden flex-1 overflow-y-auto">
+                <MobileDoctorSlotList
+                    isInit={() => store.doctorSlotsListState.isInit}
+                    isLoading={() => store.doctorSlotsListState.isLoading}
+                    isError={() => store.doctorSlotsListState.isError}
+                    isLoaded={() => store.doctorSlotsListState.isLoaded}
+                    getError={() => store.doctorSlotsListState.error}
+                    getItems={() => store.doctorList}
+                    hasSearchOrFilters={() => store.hasSearchOrFilters}
+                    onSlotSelect={(item, slot) => store.selectSlot(item, slot)}
+                    isSlotSelected={(item, slot) => store.isSlotSelected(item, slot)}
+                    isDoctorSelected={(item) => store.isDoctorSelected(item)}
+                    currentPage={() => store.currentPage}
+                    totalItems={() => {
+                        if (store.doctorSlotsListState.isLoaded) {
+                            return store.slotsQueryRes.totalElements;
+                        }
+                        return 0;
+                    }}
+                    onPageChange={(page) => store.changePage(page)}
+                    pageSize={() => store.pageSize}
+                    onRetry={() => store.loadDoctors()}
+                />
+            </div>
         </PanelCard>
     );
 }

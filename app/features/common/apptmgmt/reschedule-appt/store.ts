@@ -9,7 +9,7 @@ import { getApptDetails, getApptSchedulingPolicy, queryAppointmentsAvailabilityS
 import { checkRescheduleEligibility } from "@/domain/appt/utils/appt-helpers";
 import { PagedRes } from "@/domain/common/models/paged-res";
 import { buildStringValidator } from "@/domain/validation/common-validations";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
+import type { SelectedSlot } from "@/features/common/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { humanReadableMinutes } from "@/features/shared/utils/time-format";

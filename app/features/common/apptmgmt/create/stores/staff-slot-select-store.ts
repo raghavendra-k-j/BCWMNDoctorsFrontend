@@ -6,7 +6,7 @@ import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slot
 import { getLastSuccessfulAppointment, queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
 import type { PagedRes } from "@/domain/common/models/paged-res";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
+import type { SelectedSlot } from "@/features/common/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { errorToast } from "@/ui/components/toast";
