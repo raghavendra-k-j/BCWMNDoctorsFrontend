@@ -214,9 +214,9 @@ export class PhoneVerificationStore {
         try {
             runInAction(() => this.isResendingOtp = true);
             const res = await resendMobileOtp({ otpSessionId: this.actionId });
-            const { otpSessionId } = res.getOrThrow();
+            const result = res.getOrThrow();
             runInAction(() => {
-                this.actionId = otpSessionId;
+                if (result.otpSessionId) this.actionId = result.otpSessionId;
                 this.nextResendAt = new Date(Date.now() + this.policy.resendCooldownSeconds * 1000);
                 this.resendAttemptCount += 1;
                 this.otpAttemptCount = 0;

@@ -21,7 +21,8 @@ export interface ResendMobileOtpReq {
 }
 
 export const ResendMobileOtpResSchema = z.object({
-    otpSessionId: z.string(),
+    otpSessionId: z.string().optional(),
+    message: z.string().optional(),
 });
 
 export type ResendMobileOtpRes = z.infer<typeof ResendMobileOtpResSchema>;
