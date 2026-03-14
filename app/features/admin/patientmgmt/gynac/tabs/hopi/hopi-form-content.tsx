@@ -135,15 +135,12 @@ function VisitDetailsSection() {
                         {() => {
                             if (store.isEdit && store.branchName.value) {
                                 return (
-                                    <SelectFormField
+                                    <TextFormField
                                         id="input-branch-name"
                                         label="Branch"
                                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                         field={store.branchName}
-                                        options={store.branchOptions}
-                                        optionValue={(option: any) => option.branchId || option}
-                                        optionLabel={(option: any) => option.name || option}
-                                        disabled  // ← Disabled in edit mode
+                                        disabled
                                     />
                                 );
                             }
