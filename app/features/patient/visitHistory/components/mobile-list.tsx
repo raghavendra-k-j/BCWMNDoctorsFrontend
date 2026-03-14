@@ -1,4 +1,3 @@
-import React from "react";
 import { Eye, Printer, ChevronLeft, ChevronRight } from "lucide-react";
 import { Observer, observer } from "mobx-react-lite";
 import { PatientConsultationStore } from "../store";
@@ -70,7 +69,7 @@ export const ConsultationMobileList = observer(function ConsultationMobileList({
             </div>
 
             {/* Cards */}
-            <div className="px-4 pt-3 space-y-3">
+            <div className="px-4 pt-3 pb-3 space-y-3">
                 {store.consultations.length === 0 ? (
                     <DataTableEmpty description={t("no.records")} />
                 ) : (
@@ -112,17 +111,19 @@ function ConsultationMobileCard({
     return (
         <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="px-4 pt-3.5 pb-3">
-                {/* Header row: checkbox + visit# + date + category badge */}
-                <div className="flex items-start justify-between mb-1">
+                {/* Header row: checkbox + date + type + badge */}
+                <div className="flex items-start justify-between mb-2.5">
                     <div className="flex items-center gap-2.5">
                         <Checkbox checked={isSelected} onCheckedChange={onToggle} />
                         <div>
                             <span className="font-bold text-base text-default">
-                                {t("visit")} #{record.visitId}
-                            </span>
-                            <p className="text-xs text-secondary mt-0.5">
                                 {formatDate(new Date(record.visitDate))}
-                            </p>
+                            </span>
+                            {record.visitType && (
+                                <p className="text-[11px] text-secondary mt-0.5">
+                                    Type: {record.visitType}
+                                </p>
+                            )}
                         </div>
                     </div>
                     {record.visitCategory && (
@@ -130,26 +131,33 @@ function ConsultationMobileCard({
                     )}
                 </div>
 
-                {/* Info grid 2-col */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 mt-3">
-                    <InfoCell label={t("seen.by")} value={record.doctorName} highlight />
-                    <InfoCell label="Type" value={record.visitType} />
-                    {record.visitCategory && (
-                        <InfoCell label={t("category")} value={record.visitCategory} />
-                    )}
-                    <InfoCell
-                        label="Next Visit"
-                        value={record.followUpDate ? formatDate(new Date(record.followUpDate)) : undefined}
-                    />
+                {/* Compact inline rows */}
+                <div className="space-y-1.5">
+                    <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("seen.by")}:</span>
+                        <span className="text-xs font-medium text-primary truncate">
+                            {record.doctorName ? `Dr. ${record.doctorName}` : "—"}
+                        </span>
+                    </div>
                 </div>
 
-                {/* Chief complaints if present */}
+                {/* Chief complaints */}
                 {record.complaints && (
                     <div className="mt-2.5 pt-2.5 border-t border-slate-100">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">
                             {t("chief.complaints")}
                         </p>
-                        <p className="text-xs text-default line-clamp-1">{record.complaints}</p>
+                        <p className="text-xs text-default">{record.complaints}</p>
+                    </div>
+                )}
+
+                {/* Follow-up date */}
+                {record.followUpDate && (
+                    <div className="mt-1.5">
+                        <InlineRow
+                            label="Follow-up"
+                            value={formatDate(new Date(record.followUpDate))}
+                        />
                     </div>
                 )}
             </div>
@@ -195,13 +203,13 @@ function CategoryBadge({ category }: { category: string }) {
     );
 }
 
-function InfoCell({ label, value, highlight }: { label: string; value?: string | null; highlight?: boolean }) {
+function InlineRow({ label, value, highlight }: { label: string; value?: string | null; highlight?: boolean }) {
     return (
-        <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</p>
-            <p className={cn("text-xs font-medium mt-0.5", highlight ? "text-primary" : "text-default")}>
+        <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">{label}:</span>
+            <span className={cn("text-xs font-medium truncate", highlight ? "text-primary" : "text-default")}>
                 {value || "—"}
-            </p>
+            </span>
         </div>
     );
 }

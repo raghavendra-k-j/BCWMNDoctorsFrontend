@@ -142,26 +142,18 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     return (
         <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="px-4 pt-3.5 pb-3">
-                {/* Header row: checkbox + visit# + date + category badge + admin menu */}
-                <div className="flex items-start justify-between mb-1">
+                {/* Header row: checkbox + date (prominent) + admin menu */}
+                <div className="flex items-start justify-between mb-2.5">
                     <div className="flex items-center gap-2.5">
                         <Checkbox
                             checked={store.selectedItems.has(record.id)}
                             onCheckedChange={() => store.toggleItemSelection(record.id)}
                         />
-                        <div>
-                            <span className="font-bold text-base text-default">
-                                Visit #{record.id}
-                            </span>
-                            <p className="text-xs text-secondary mt-0.5">
-                                {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
-                            </p>
-                        </div>
+                        <span className="font-bold text-base text-default">
+                            {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
+                        </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        {record.visit_category && (
-                            <CategoryBadge category={record.visit_category} />
-                        )}
                         {hasAdminActions && (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -191,14 +183,24 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     </div>
                 </div>
 
-                {/* Info grid 2-col */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 mt-3">
-                    <InfoCell label="Seen By" value={record.seen_by} highlight />
-                    <InfoCell label="Mode" value={record.consultation_mode} />
-                    {record.visit_category && (
-                        <InfoCell label="Category" value={record.visit_category} />
-                    )}
-                    <InfoCell label="Next Visit" value={followUpDate} />
+                {/* Compact inline rows */}
+                <div className="space-y-1.5">
+                    {/* Seen By + Mode on same line */}
+                    <div className="flex items-center gap-4 min-w-0">
+                        <div className="flex items-center gap-1 min-w-0 flex-1">
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">Seen By:</span>
+                            <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Mode:</span>
+                            <span className="text-xs font-medium text-default">{record.consultation_mode || "—"}</span>
+                        </div>
+                    </div>
+                    {/* Next Visit */}
+                    <div className="flex items-center gap-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">Next Visit:</span>
+                        <span className="text-xs font-medium text-default">{followUpDate || "—"}</span>
+                    </div>
                 </div>
             </div>
 

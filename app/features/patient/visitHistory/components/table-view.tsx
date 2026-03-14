@@ -44,7 +44,7 @@ export function ConsultationTableContent({
     });
 
     return (
-        <DataTableContainer>
+        <DataTableContainer wrapperClassName="flex-none sm:flex-1 pb-4 sm:pb-0">
             {/* Desktop View */}
             <div className="hidden sm:flex flex-col min-h-0 flex-1">
                 <Observer>
@@ -76,7 +76,7 @@ export function ConsultationTableContent({
             </div>
 
             {/* Mobile View */}
-            <div className="block sm:hidden flex-1 overflow-hidden">
+            <div className="block sm:hidden">
                 <Observer>
                     {() => (
                         <ConsultationMobileList
