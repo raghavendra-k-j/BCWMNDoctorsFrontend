@@ -151,11 +151,7 @@ function DoctorUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => "Reason",
-                cellRenderFn: (item: DoctorUnavailabilityNew) => (
-                    <div className="break-words whitespace-normal max-w-xs">
-                        {item.reason}
-                    </div>
-                ),
+                cellRenderFn: (item: DoctorUnavailabilityNew) => item.reason,
                 width: { kind: "flex", weight: 1, min: 200 },
             }];
 

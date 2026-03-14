@@ -155,11 +155,7 @@ function FacilityUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => t("facilityHolidayListTable.reason"),
-                cellRenderFn: (item: FacilityUnavailability) => (
-                    <div className="break-words whitespace-normal max-w-xs">
-                        {item.reason}
-                    </div>
-                ),
+                cellRenderFn: (item: FacilityUnavailability) => item.reason,
                 width: { kind: "flex", weight: 1, min: 200 },
             },
         ];
