@@ -38,6 +38,7 @@ export const PatientTranscriptionSchema = z.object({
     emergencyContactRelationship: z.string().nullable().optional(),
     emergencyContactPhone: z.string().nullable().optional(),
     regMode: z.string().nullable().optional(),
+    sameaswhatsappnumber: z.boolean().nullable().optional(),
 });
 
 export type PatientTranscriptionData = z.infer<typeof PatientTranscriptionSchema>;
@@ -110,7 +111,8 @@ ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join(
     "emergencyContactName": "Emergency contact person's name",
     "emergencyContactRelationship": "Relationship (from options)",
     "emergencyContactPhone": "Emergency contact phone",
-    "regMode": "One of the registration mode options"
+    "regMode": "One of the registration mode options",
+    "sameaswhatsappnumber": true/false (Set to true if user says "same as whatsapp number" or "whatsapp same as primary phone number" or "whatsapp same as phone number")
 }
 
 # Rules
@@ -124,7 +126,8 @@ ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join(
 8. For branch field, return ONLY the branch ID (number or string), not the branch object
 9. Leave optional fields as null if not mentioned
 10. addressLine1, city, and pincode are typically required - extract them if mentioned
-${config.isUpdate ? "11. This is an UPDATE operation - extract only fields that the doctor wants to change" : "11. This is a NEW patient registration - extract all available information"}`,
+11. If the user indicates that the WhatsApp number is the same as the primary phone number (e.g., "same as whatsapp number", "whatsapp same as primary phone"), set "sameaswhatsappnumber" to true.
+${config.isUpdate ? "12. This is an UPDATE operation - extract only fields that the doctor wants to change" : "12. This is a NEW patient registration - extract all available information"}`,
     ];
 
     const prompt = sections.join("\n\n");
@@ -185,7 +188,7 @@ export function handleTranscriptionResult(
             if (patientData.age != null && patientData.age > 0) {
                 formStore.age.set(patientData.age.toString());
             }
-            if(patientData.accountCreatedBy) {
+            if (patientData.accountCreatedBy) {
                 formStore.accountCreatedBy.set(patientData.accountCreatedBy);
             }
             if (patientData.phone) {
@@ -193,6 +196,9 @@ export function handleTranscriptionResult(
             }
             if (patientData.whatsappNo) {
                 formStore.whatsappNo.set(patientData.whatsappNo);
+            }
+            if (patientData.sameaswhatsappnumber === true) {
+                formStore.onSameAsPhoneChange(true);
             }
             if (patientData.alternatePhone) {
                 formStore.phoneSecondary.set(patientData.alternatePhone);
