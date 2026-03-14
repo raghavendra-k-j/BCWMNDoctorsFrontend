@@ -155,8 +155,12 @@ function FacilityUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => t("facilityHolidayListTable.reason"),
-                cellRenderFn: (item: FacilityUnavailability) => item.reason,
-                width: { kind: "flex", weight: 1, min: 250 },
+                cellRenderFn: (item: FacilityUnavailability) => (
+                    <div className="break-words whitespace-normal max-w-xs">
+                        {item.reason}
+                    </div>
+                ),
+                width: { kind: "flex", weight: 1, min: 200 },
             },
         ];
 
@@ -167,6 +171,7 @@ function FacilityUnavailabilityTable() {
             baseColumns.push({
                 id: "actions",
                 headerRenderFn: () => t("facilityHolidayListTable.actions"),
+                sticky: 'right',
                 cellRenderFn: (item: FacilityUnavailability) => (
                     <ActionCell
                         actions={[
@@ -184,7 +189,7 @@ function FacilityUnavailabilityTable() {
                         ]}
                     />
                 ),
-                width: { kind: "fixed", value: 80, min: 80 },
+                width: { kind: "flex", min: 120 },
             });
         }
 
