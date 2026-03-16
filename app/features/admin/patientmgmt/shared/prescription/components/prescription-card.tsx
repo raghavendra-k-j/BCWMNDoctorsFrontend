@@ -21,12 +21,13 @@ interface PrescriptionCardProps {
     isLoading: boolean
     onEdit: (entry: QueuedPrescription) => void
     onRemove: (id: number) => void
+    onDelete: (id: number) => void
     onShowInstruction: (title: string, content: string) => void
 }
 
 export function PrescriptionCard({
     entry, idx, isActiveEdit, isFlashing, isLoading,
-    onEdit, onRemove, onShowInstruction,
+    onEdit, onRemove, onDelete, onShowInstruction,
 }: PrescriptionCardProps) {
     const accentColor = isActiveEdit ? '#F59E0B' : ACCENT_PALETTE[idx % ACCENT_PALETTE.length]
 
@@ -140,7 +141,7 @@ export function PrescriptionCard({
                     </button>
                     <button
                         type="button"
-                        onClick={(e) => { e.stopPropagation(); onRemove(entry.id) }}
+                        onClick={(e) => { e.stopPropagation(); onDelete(entry.id) }}
                         disabled={isLoading}
                         className="w-7 h-7 flex items-center justify-center rounded text-red-500 bg-red-50 border border-red-200 hover:bg-red-100 transition-all duration-200 disabled:opacity-50"
                     >
