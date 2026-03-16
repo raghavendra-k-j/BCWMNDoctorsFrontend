@@ -92,14 +92,6 @@ function VisitDetailsDisplay() {
           </div>
         ) : null}
       </Observer>
-
-      {/* <Observer>
-        {() => store.formStore.visitTime.value ? (
-          <div className="flex items-center gap-1 bg-orange-50 px-2 py-0.5 rounded-md text-orange-700 border border-orange-100 whitespace-nowrap">
-            <span>{dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}</span>
-          </div>
-        ) : null}
-      </Observer> */}
     </div>
   );
 }
