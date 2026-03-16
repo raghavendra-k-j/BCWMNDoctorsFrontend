@@ -35,6 +35,7 @@
     "phone": "Phone",
     "role": "Role",
     "status": "Status",
+    "accountSetup": "Account Setup",
     "qualification": "Qualification",
     "speciality": "Speciality",
     "registration": "Registration No",
@@ -168,6 +169,11 @@
     },
     "status": {
       "label": "Account Status"
+    },
+    "accountSetup": {
+      "label": "Account Setup",
+      "completed": "Completed",
+      "pending": "Pending"
     },
     "inactivereason": {
       "label": "Inactivated Reason"

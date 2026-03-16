@@ -3,6 +3,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { AccountSetupStatusBadge } from "@/features/shared/components/badges/account-setup-status-badge";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
@@ -62,6 +63,14 @@ export function StaffTableView() {
                     <ActiveStatusBadge isActive={user.isActive} />
                 ),
                 width: { kind: "flex", min: 100 },
+            },
+            {
+                id: "accountSetup",
+                headerRenderFn: () => t('listTable.accountSetup', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => (
+                    <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
+                ),
+                width: { kind: "flex", min: 140 },
             },
         ];
 

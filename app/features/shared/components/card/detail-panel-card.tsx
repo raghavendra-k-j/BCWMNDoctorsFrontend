@@ -1,6 +1,6 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
 import { cn } from "@/ui/utils/cn"
+import { Slot } from "@radix-ui/react-slot"
+import * as React from "react"
 
 interface PanelCardProps extends React.ComponentProps<"div"> {
     asChild?: boolean
@@ -115,7 +115,7 @@ function DetailPanelItem({
             <div className={cn("text-sm font-medium text-secondary", labelClassName)}>
                 {label}
             </div>
-            <div className={cn("text-base font-medium text-default wrap-break-word", valueClassName)}>
+            <div className={cn("text-base-m font-medium text-default wrap-break-word", valueClassName)}>
                 {value == null || value === "" ? "-" : value}
             </div>
         </div>
@@ -132,11 +132,6 @@ function DetailPanelSeparator({ className }: { className?: string }) {
 
 
 export {
-    DetailPanelCard,
-    DetailPanelHeader,
-    DetailPanelTitle,
-    DetailPanelDescription,
-    DetailPanelContent,
-    DetailPanelItem,
-    DetailPanelSeparator,
+    DetailPanelCard, DetailPanelContent, DetailPanelDescription, DetailPanelHeader, DetailPanelItem,
+    DetailPanelSeparator, DetailPanelTitle
 }

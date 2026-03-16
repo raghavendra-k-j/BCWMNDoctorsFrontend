@@ -27,6 +27,7 @@ export const StaffDetailsSchema = z.object({
 
     // Status
     isActive: z.boolean().nullable(),
+    accountSetupCompleted: z.boolean(),
     inactivatedAt: z.string().nullable().transform(val => val ? new Date(val) : null),
     inactivatedReason: z.string().nullable(),
 

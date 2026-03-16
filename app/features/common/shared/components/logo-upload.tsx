@@ -1,5 +1,5 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { useDisplayUrlWithPending } from "@/features/common/shared/hooks/use-display-url";
+import { useDisplayUrl } from "@/features/common/shared/hooks/use-display-url";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
@@ -14,13 +14,11 @@ export type LogoUploadTranslations = {
     readonly maxSize: string;
     readonly change: string;
     readonly remove: string;
-    readonly pending: string;
     readonly ns: string;
 };
 
 export type LogoUploadProps = {
     readonly image: File | string | null;
-    readonly isPending: boolean;
     readonly onImageSelected: (file: File) => void;
     readonly onImageRemoved: () => void;
 
@@ -79,7 +77,6 @@ export function LogoUpload(props: LogoUploadProps) {
 function LogoUploadContent(props: LogoUploadProps) {
     const {
         image,
-        isPending,
         onImageRemoved,
         translations,
         className
@@ -88,7 +85,7 @@ function LogoUploadContent(props: LogoUploadProps) {
     const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const { t } = useTranslation(translations.ns);
 
-    const { displayUrl, isPending: isPendingDisplay } = useDisplayUrlWithPending(image, isPending);
+    const displayUrl = useDisplayUrl(image);
 
     return (
         <div className={cn("flex flex-col", className)}>
@@ -102,12 +99,6 @@ function LogoUploadContent(props: LogoUploadProps) {
                             src={displayUrl}
                             alt="Logo"
                         />
-
-                        {isPendingDisplay && translations.pending && (
-                            <div className="absolute top-0 left-0 right-0 bg-primary/80 text-white text-xs text-center py-1 z-10 shadow-sm">
-                                {t(translations.pending)}
-                            </div>
-                        )}
 
                         <div className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-1.5 py-1 shadow-md border border-gray-200">
                             <TooltipView

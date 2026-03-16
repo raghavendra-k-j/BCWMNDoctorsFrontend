@@ -313,7 +313,6 @@ function FacilityLogoView() {
                 return (
                     <LogoUpload
                         image={store.getCurrentLogoImage()}
-                        isPending={!!store.formStore.pendingLogo}
                         onImageSelected={(file: File) => store.formStore.setLogo(file)}
                         onImageRemoved={() => store.formStore.removeLogo()}
                         maxFileSizeInBytes={store.logoUploadPolicy.maxFileSize}
@@ -325,7 +324,6 @@ function FacilityLogoView() {
                             maxSize: "uploadLogo.maxSize",
                             change: "uploadLogo.change",
                             remove: "uploadLogo.remove",
-                            pending: "uploadLogo.pending",
                             ns: facilityMgmtNamespace
                         }}
                         icon={<Building className="size-14 text-tertiary" />}
