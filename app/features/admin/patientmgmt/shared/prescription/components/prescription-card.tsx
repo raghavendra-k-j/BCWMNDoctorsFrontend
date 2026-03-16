@@ -1,5 +1,6 @@
 import { SquarePen, Trash2, Mic } from 'lucide-react'
 import { TruncatedCell } from '@/features/shared/components/datatable/tablemodal'
+import { TooltipView } from '@/ui/components/tooltip/tooltip'
 import type { QueuedPrescription } from '../types'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 
@@ -131,22 +132,32 @@ export function PrescriptionCard({
 
                 {/* Action buttons */}
                 <div className="flex items-center gap-1 px-2 py-2 flex-shrink-0">
-                    <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onEdit(entry) }}
-                        disabled={isLoading}
-                        className="w-7 h-7 flex items-center justify-center rounded text-slate-600 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-all duration-200 disabled:opacity-50"
-                    >
-                        <SquarePen size={13} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onDelete(entry.id) }}
-                        disabled={isLoading}
-                        className="w-7 h-7 flex items-center justify-center rounded text-red-500 bg-red-50 border border-red-200 hover:bg-red-100 transition-all duration-200 disabled:opacity-50"
-                    >
-                        <Trash2 size={13} />
-                    </button>
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onEdit(entry) }}
+                                disabled={isLoading}
+                                className="w-7 h-7 flex items-center justify-center rounded text-slate-600 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                            >
+                                <SquarePen size={13} />
+                            </button>
+                        }
+                        content="Edit"
+                    />
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onDelete(entry.id) }}
+                                disabled={isLoading}
+                                className="w-7 h-7 flex items-center justify-center rounded text-red-500 bg-red-50 border border-red-200 hover:bg-red-100 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                            >
+                                <Trash2 size={13} />
+                            </button>
+                        }
+                        content="Delete"
+                    />
                 </div>
             </div>
         </div>
