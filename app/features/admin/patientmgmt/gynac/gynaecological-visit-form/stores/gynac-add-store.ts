@@ -104,6 +104,8 @@ export class GynacAddStore {
   get advice() { return this.followUpStore.advice; }
   get followUpDate() { return this.followUpStore.followUpDate; }
   get nextVisitMode() { return this.followUpStore.nextVisitMode; }
+  get isInPerson() { return this.followUpStore.isInPerson; }
+  get isOnline() { return this.followUpStore.isOnline; }
   get instructionsForNextVisit() { return this.followUpStore.instructionsForNextVisit; }
   get followUpUnit() { return this.followUpStore.followUpUnit; }
   get followUpValue() { return this.followUpStore.followUpValue; }

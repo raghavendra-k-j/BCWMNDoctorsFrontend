@@ -9,6 +9,8 @@ import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldLabel } from "@/ui/components/field/field";
 import { formatDate } from "@/core/utils/date-fmt";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
+import { CheckFormField } from "@/ui/components/check-field/check-form-field";
+import { Label } from "@/ui/components/label/label";
 
 export default function FollowUpSection() {
     return (
@@ -56,7 +58,7 @@ function FollowUpSectionContent() {
                                                     store.nextAppointment.followUpDate.set(null);
                                                 }
                                             }}
-                                            className={`px-4 py-2 rounded border transition-all ${store.nextAppointment.followUpType.value === option.value
+                                            className={`px-4 py-2 rounded border transition-all cursor-pointer ${store.nextAppointment.followUpType.value === option.value
                                                 ? "bg-green-600 text-white border-green-600 font-semibold"
                                                 : "bg-white border-gray-300 hover:border-gray-400"
                                                 }`}
@@ -126,30 +128,20 @@ function FollowUpSectionContent() {
                             if (store.nextAppointment.followUpType.value !== "none" && store.nextAppointment.followUpType.value !== "") {
                                 return (
                                     <div className="flex flex-col gap-2">
-                                        <div className="text-sm font-semibold text-gray-700">{t("next.follow.up.mode")}</div>
-                                        <div className="flex items-center gap-4">
-                                            <label className="flex items-center gap-2 cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="nextVisitMode"
-                                                    value="In-Person"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "In-Person"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("In-Person")}
-                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                />
-                                                <span className="text-sm text-gray-700">{t("in.person")}</span>
-                                            </label>
-                                            <label className="flex items-center gap-2 cursor-pointer">
-                                                <input
-                                                    type="radio"
-                                                    name="nextVisitMode"
-                                                    value="Online"
-                                                    checked={store.nextAppointment.nextVisitMode.value === "Online"}
-                                                    onChange={() => store.nextAppointment.nextVisitMode.set("Online")}
-                                                    className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                />
-                                                <span className="text-sm text-gray-700">{t("online")}</span>
-                                            </label>
+                                        <Label>{t("next.follow.up.mode")}</Label>
+                                        <div className="flex items-center gap-6">
+                                            <CheckFormField
+                                                id="next-visit-in-person"
+                                                label={t("in.person")}
+                                                field={store.nextAppointment.isInPerson}
+                                                inline
+                                            />
+                                            <CheckFormField
+                                                id="next-visit-online"
+                                                label={t("online")}
+                                                field={store.nextAppointment.isOnline}
+                                                inline
+                                            />
                                         </div>
                                     </div>
                                 );
