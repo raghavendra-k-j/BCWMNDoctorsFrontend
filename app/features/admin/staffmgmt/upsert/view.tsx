@@ -1,14 +1,15 @@
 import { Gender } from "@/domain/common/models/gender";
 import type { StaffRoleBase } from "@/domain/common/models/staff-role-base";
 import {
-  DetailPanelCard,
-  DetailPanelContent,
-  DetailPanelHeader,
-  DetailPanelTitle
+    DetailPanelCard,
+    DetailPanelContent,
+    DetailPanelHeader,
+    DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { staffMgmtNamespace } from '@/i18n/namespaces';
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
+import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -16,9 +17,9 @@ import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { StaffDigitalSignatureView, StaffProfilePictureView, StaffRegistrationCertificateView } from "./media-view";
 import {
-  StaffUpsertContext,
-  useStaffUpsertStore,
-  type StaffUpsertStore
+    StaffUpsertContext,
+    useStaffUpsertStore,
+    type StaffUpsertStore
 } from "./store";
 
 
@@ -133,7 +134,7 @@ function BasicInformationView() {
               />
 
               {!store.isUpdate && (
-                <TextFormField
+                <PasswordFormField
                   id="input-password"
                   placeholder={store.t('fields.password.placeholder', { ns: staffMgmtNamespace })}
                   className="col-span-4"
@@ -141,7 +142,6 @@ function BasicInformationView() {
                   label={store.t('fields.password.label', { ns: staffMgmtNamespace })}
                   autoComplete="new-password"
                   field={store.formStore.password}
-                  type="password"
                 />
               )}
             </div>

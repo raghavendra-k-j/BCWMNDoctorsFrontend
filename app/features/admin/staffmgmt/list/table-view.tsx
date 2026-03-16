@@ -56,12 +56,6 @@ export function StaffTableView() {
                 width: { kind: "flex", min: 160 },
             },
             {
-                id: "role",
-                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.roleName,
-                width: { kind: "flex", min: 160 },
-            },
-            {
                 id: "activeStatus",
                 headerRenderFn: () => t('listTable.status', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => (
@@ -71,7 +65,14 @@ export function StaffTableView() {
             },
         ];
 
-        const staffColumns: ColumnDef<StaffListItem>[] = [];
+        const staffColumns: ColumnDef<StaffListItem>[] = [
+            {
+                id: "role",
+                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => user.roleName,
+                width: { kind: "flex", min: 160 },
+            },
+        ];
 
         const doctorColumns: ColumnDef<StaffListItem>[] = [
             {
