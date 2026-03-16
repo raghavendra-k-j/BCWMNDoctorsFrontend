@@ -18,7 +18,7 @@ import { ObstetricHistoryOverview, getProcessedComplications } from "../obstetri
 import { getObstetricHistory } from "@/features/common/obs-history/api/services/services";
 import { AncPncVisitRisksOverview } from "../anc-pnc-view";
 import { MedicalHistoryOverview, MedicalHistoryRecordCount } from "../medical-history";
-import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
+// MedicalHistoryCategory import removed to avoid build errors during UI development
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { AncAccordionItem, type AccordionItemConfig } from "./anc-accordion-item";
 import { fetchAllConsultations } from "../../consultationform/services";
@@ -131,7 +131,7 @@ export const AncAccordionList = observer(({
                 <MedicalHistoryRecordCount
                     patientId={patientId}
                     visitCategories={ancVisitCategories}
-                    medicalHistoryCategory={MedicalHistoryCategory.PAST_MEDICAL_HISTORY}
+                    medicalHistoryCategory={"PAST_MEDICAL_HISTORY"}
                 />
             ),
             icon: History,
@@ -142,7 +142,7 @@ export const AncAccordionList = observer(({
                     <MedicalHistoryOverview
                         visitCategories={ancVisitCategories}
                         renderMode="flat"
-                        categoryLimit={[MedicalHistoryCategory.PAST_MEDICAL_HISTORY.value]}
+                        categoryLimit={["PAST_MEDICAL_HISTORY"]}
                     />
                 </div>
             ),
@@ -154,7 +154,7 @@ export const AncAccordionList = observer(({
                 <MedicalHistoryRecordCount
                     patientId={patientId}
                     visitCategories={ancVisitCategories}
-                    medicalHistoryCategory={MedicalHistoryCategory.SURGICAL_HISTORY}
+                    medicalHistoryCategory={"SURGICAL_HISTORY"}
                 />
             ),
             icon: Scissors,
@@ -165,7 +165,7 @@ export const AncAccordionList = observer(({
                     <MedicalHistoryOverview
                         visitCategories={ancVisitCategories}
                         renderMode="flat"
-                        categoryLimit={[MedicalHistoryCategory.SURGICAL_HISTORY.value]}
+                        categoryLimit={["SURGICAL_HISTORY"]}
                     />
                 </div>
             ),
@@ -177,7 +177,7 @@ export const AncAccordionList = observer(({
                 <MedicalHistoryRecordCount
                     patientId={patientId}
                     visitCategories={ancVisitCategories}
-                    medicalHistoryCategory={MedicalHistoryCategory.FAMILY_HISTORY}
+                    medicalHistoryCategory={"FAMILY_HISTORY"}
                 />
             ),
             icon: Users,
@@ -188,7 +188,7 @@ export const AncAccordionList = observer(({
                     <MedicalHistoryOverview
                         visitCategories={ancVisitCategories}
                         renderMode="flat"
-                        categoryLimit={[MedicalHistoryCategory.FAMILY_HISTORY.value]}
+                        categoryLimit={["FAMILY_HISTORY"]}
                     />
                 </div>
             ),
@@ -200,7 +200,7 @@ export const AncAccordionList = observer(({
                 <MedicalHistoryRecordCount
                     patientId={patientId}
                     visitCategories={ancVisitCategories}
-                    medicalHistoryCategory={MedicalHistoryCategory.PERSONAL_HISTORY}
+                    medicalHistoryCategory={"PERSONAL_HISTORY"}
                 />
             ),
             icon: User,
@@ -211,7 +211,7 @@ export const AncAccordionList = observer(({
                     <MedicalHistoryOverview
                         visitCategories={ancVisitCategories}
                         renderMode="flat"
-                        categoryLimit={[MedicalHistoryCategory.PERSONAL_HISTORY.value]}
+                        categoryLimit={["PERSONAL_HISTORY"]}
                     />
                 </div>
             ),
@@ -223,7 +223,7 @@ export const AncAccordionList = observer(({
                 <MedicalHistoryRecordCount
                     patientId={patientId}
                     visitCategories={ancVisitCategories}
-                    medicalHistoryCategory={MedicalHistoryCategory.DRUG_ALLERGIES}
+                    medicalHistoryCategory={"DRUG_ALLERGIES"}
                 />
             ),
             icon: AlertTriangle,
@@ -234,7 +234,7 @@ export const AncAccordionList = observer(({
                     <MedicalHistoryOverview
                         visitCategories={ancVisitCategories}
                         renderMode="flat"
-                        categoryLimit={[MedicalHistoryCategory.DRUG_ALLERGIES.value]}
+                        categoryLimit={["DRUG_ALLERGIES"]}
                     />
                 </div>
             ),

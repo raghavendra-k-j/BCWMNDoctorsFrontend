@@ -15,9 +15,7 @@ import {
 import { Skeleton } from "@/ui/components/skeleton";
 import { usePatientDetailsStore } from "../details/context";
 import { DataState } from "@/ui/utils/data-state";
-import { fetchAllConsultations } from "../consultationform/services";
 import type { ConsultationRecord } from "../consultationform/model";
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { formatDate } from "@/core/utils/date-fmt";
 
 export const AncPncVisitRisksOverview = () => {
@@ -25,25 +23,34 @@ export const AncPncVisitRisksOverview = () => {
     const patientId = patientDetailsStore.patientId;
 
     const store = useLocalObservable(() => ({
-        visitsState: DataState.init<ConsultationRecord[]>(),
+        visitsState: DataState.data<ConsultationRecord[]>([
+            {
+                visitHistoryId: 1,
+                visitDate: "2024-03-15T10:00:00Z",
+                visitType: "ANC",
+                status: "Follow-up",
+                risks: "Mild anemia, Gestational diabetes risk",
+                planOfManagement: "Iron supplements, blood sugar monitoring"
+            } as any,
+            {
+                visitHistoryId: 2,
+                visitDate: "2024-03-01T14:30:00Z",
+                visitType: "ANC",
+                status: "Booking Visit",
+                risks: "Hyperemesis gravidarum",
+                planOfManagement: "Dietary advice, anti-emetics prescribed"
+            } as any
+        ]),
 
         async load(patientId: string) {
-            this.visitsState = DataState.loading();
-            const res = await fetchAllConsultations(
-                patientId,
-                VisitInternalCategory.ANC_PNC.value
-            );
-
-            this.visitsState = res.isData()
-                ? DataState.data(res.getData())
-                : DataState.error(res.getError());
+            // API calls removed for UI-first development
         },
     }));
 
     useEffect(() => {
-        if (patientId) {
-            store.load(patientId);
-        }
+        // if (patientId) {
+        //     store.load(patientId);
+        // }
     }, [patientId, store]);
 
     return (

@@ -20,10 +20,8 @@ import {
 import { Skeleton } from "@/ui/components/skeleton";
 import { usePatientDetailsStore } from "../details/context";
 import { DataState } from "@/ui/utils/data-state";
-import { getPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
-import { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import type { PatientMedicalHistory } from "@/domain/medical-history/models/patient-medical-history";
+
 
 export const MedicalHistoryOverview = ({
     visitCategories = [VisitInternalCategory.GYNAE, VisitInternalCategory.ANC_PNC],
@@ -40,82 +38,75 @@ export const MedicalHistoryOverview = ({
     const patientId = patientDetailsStore.patientId;
 
     const store = useLocalObservable(() => ({
-        pastHistoryState: DataState.init<PatientMedicalHistory[]>(),
-        personalHistoryState: DataState.init<PatientMedicalHistory[]>(),
-        familyHistoryState: DataState.init<PatientMedicalHistory[]>(),
-        surgicalHistoryState: DataState.init<PatientMedicalHistory[]>(),
-        drugAllergiesState: DataState.init<PatientMedicalHistory[]>(),
+        pastHistoryState: DataState.data<any[]>([
+            {
+                medicalHistoryDataId: 1,
+                name: "Diabetes Melitus",
+                meddSelectedOption: ["Type 2"],
+                meddPlanOfManagement: "Monitor blood sugar levels daily",
+                meddIsRisk: true
+            } as any,
+            {
+                medicalHistoryDataId: 2,
+                name: "Hypertension",
+                meddSelectedOption: ["Stage 1"],
+                meddPlanOfManagement: "Low salt diet, regular exercise",
+                meddIsRisk: true
+            } as any
+        ]),
+        personalHistoryState: DataState.data<any[]>([
+            {
+                medicalHistoryDataId: 3,
+                name: "Smoking",
+                meddSelectedOption: ["Ex-smoker"],
+                meddPlanOfManagement: "Cessation counseling provided",
+                meddIsRisk: true
+            } as any
+        ]),
+        familyHistoryState: DataState.data<any[]>([
+            {
+                medicalHistoryDataId: 4,
+                name: "Breast Cancer",
+                meddSelectedOption: ["Mother"],
+                meddPlanOfManagement: "Regular screening recommended",
+                meddIsRisk: true
+            } as any
+        ]),
+        surgicalHistoryState: DataState.data<any[]>([
+            {
+                medicalHistoryDataId: 5,
+                name: "Appendectomy",
+                meddSelectedOption: ["2015"],
+                meddPlanOfManagement: "No complications",
+                meddIsRisk: true
+            } as any
+        ]),
+        drugAllergiesState: DataState.data<any[]>([
+            {
+                medicalHistoryDataId: 6,
+                name: "Penicillin",
+                meddSelectedOption: ["Severe"],
+                meddPlanOfManagement: "Avoid all penicillin-based medications",
+                meddIsRisk: true
+            } as any
+        ]),
 
         async load(patientId: string, categories: VisitInternalCategory[]) {
-            this.pastHistoryState = DataState.loading();
-            this.personalHistoryState = DataState.loading();
-            this.familyHistoryState = DataState.loading();
-            this.surgicalHistoryState = DataState.loading();
-            this.drugAllergiesState = DataState.loading();
-
-            const fetchHistory = async (category: MedicalHistoryCategory) => {
-                const results = await Promise.all(
-                    categories.map(visitCategory =>
-                        getPatientMedicalHistory({
-                            patientId,
-                            visitCategory,
-                            medicalHistoryCategory: category,
-                        })
-                    )
-                );
-                const allData: PatientMedicalHistory[] = [];
-                let error = null;
-
-                for (const res of results) {
-                    if (res.isData()) {
-                        allData.push(...res.getData());
-                    } else {
-                        error = res.getError();
-                    }
-                }
-
-                if (error && allData.length === 0) {
-                    return DataState.error<PatientMedicalHistory[]>(error);
-                }
-
-                // Filter unique by medicalHistoryDataId
-                const uniqueData = Array.from(new Map(allData.map(item => [item.medicalHistoryDataId, item])).values());
-
-                // Filter by risk if requested
-                const finalData = showOnlyRisks
-                    ? uniqueData.filter(item => item.meddIsRisk === true)
-                    : uniqueData;
-
-                return DataState.data(finalData);
-            };
-
-            const [past, personal, family, surgical, drugAllergies] = await Promise.all([
-                fetchHistory(MedicalHistoryCategory.PAST_MEDICAL_HISTORY),
-                fetchHistory(MedicalHistoryCategory.PERSONAL_HISTORY),
-                fetchHistory(MedicalHistoryCategory.FAMILY_HISTORY),
-                fetchHistory(MedicalHistoryCategory.SURGICAL_HISTORY),
-                fetchHistory(MedicalHistoryCategory.DRUG_ALLERGIES),
-            ]);
-
-            this.pastHistoryState = past;
-            this.personalHistoryState = personal;
-            this.familyHistoryState = family;
-            this.surgicalHistoryState = surgical;
-            this.drugAllergiesState = drugAllergies;
+            // Logic removed for focus on UI
         },
     }));
 
     useEffect(() => {
-        if (patientId) {
-            store.load(patientId, visitCategories);
-        }
+        // if (patientId) {
+        //     store.load(patientId, visitCategories);
+        // }
     }, [patientId, visitCategories, store]);
 
     return (
         <Observer>
             {() => (
                 <div className={cn("flex flex-col", renderMode === "card" ? "gap-6" : "gap-0")}>
-                    {(!categoryLimit || categoryLimit.includes(MedicalHistoryCategory.PAST_MEDICAL_HISTORY.value)) && (
+                    {(!categoryLimit || categoryLimit.includes("PAST_MEDICAL_HISTORY")) && (
                         <MedicalHistoryTableWrapper
                             title="Past Medical History"
                             state={store.pastHistoryState}
@@ -125,7 +116,7 @@ export const MedicalHistoryOverview = ({
                             headerFg="text-blue-900"
                         />
                     )}
-                    {(!categoryLimit || categoryLimit.includes(MedicalHistoryCategory.PERSONAL_HISTORY.value)) && (
+                    {(!categoryLimit || categoryLimit.includes("PERSONAL_HISTORY")) && (
                         <MedicalHistoryTableWrapper
                             title="Personal History"
                             state={store.personalHistoryState}
@@ -135,7 +126,7 @@ export const MedicalHistoryOverview = ({
                             headerFg="text-orange-900"
                         />
                     )}
-                    {(!categoryLimit || categoryLimit.includes(MedicalHistoryCategory.FAMILY_HISTORY.value)) && (
+                    {(!categoryLimit || categoryLimit.includes("FAMILY_HISTORY")) && (
                         <MedicalHistoryTableWrapper
                             title="Family History"
                             state={store.familyHistoryState}
@@ -145,7 +136,7 @@ export const MedicalHistoryOverview = ({
                             headerFg="text-emerald-900"
                         />
                     )}
-                    {(!categoryLimit || categoryLimit.includes(MedicalHistoryCategory.SURGICAL_HISTORY.value)) && (
+                    {(!categoryLimit || categoryLimit.includes("SURGICAL_HISTORY")) && (
                         <MedicalHistoryTableWrapper
                             title="Surgical History"
                             state={store.surgicalHistoryState}
@@ -155,7 +146,7 @@ export const MedicalHistoryOverview = ({
                             headerFg="text-blue-900"
                         />
                     )}
-                    {(!categoryLimit || categoryLimit.includes(MedicalHistoryCategory.DRUG_ALLERGIES.value)) && (
+                    {(!categoryLimit || categoryLimit.includes("DRUG_ALLERGIES")) && (
                         <MedicalHistoryTableWrapper
                             title="Drug Allergies"
                             state={store.drugAllergiesState}
@@ -180,7 +171,7 @@ const MedicalHistoryTableWrapper = ({
     headerFg
 }: {
     title: string;
-    state: DataState<PatientMedicalHistory[]>;
+    state: DataState<any[]>;
     renderMode: "card" | "flat" | "accordion";
     icon: React.ComponentType<{ className?: string }>;
     headerBg: string;
@@ -213,7 +204,7 @@ const MedicalHistoryTable = ({
     renderMode = "card"
 }: {
     title: string;
-    state: DataState<PatientMedicalHistory[]>;
+    state: DataState<any[]>;
     renderMode?: "card" | "flat";
 }) => {
 
@@ -300,39 +291,20 @@ export const MedicalHistoryRecordCount = observer(({
 }: {
     patientId: string;
     visitCategories: VisitInternalCategory[];
-    medicalHistoryCategory: MedicalHistoryCategory;
+    medicalHistoryCategory: any;
 }) => {
     const store = useLocalObservable(() => ({
         count: 0,
         loaded: false,
         async load() {
-            const results = await Promise.all(
-                visitCategories.map(visitCategory =>
-                    getPatientMedicalHistory({
-                        patientId,
-                        visitCategory,
-                        medicalHistoryCategory,
-                    })
-                )
-            );
-            const allData: PatientMedicalHistory[] = [];
-            for (const res of results) {
-                if (res.isData()) {
-                    allData.push(...res.getData());
-                }
-            }
-            const uniqueData = Array.from(new Map(allData.map(item => [item.medicalHistoryDataId, item])).values());
-
-            // Previous logic: only count risks for summary
-            const riskData = uniqueData.filter(item => item.meddIsRisk === true);
-
-            this.count = riskData.length;
+            // Mocking count for UI
+            this.count = 2;
             this.loaded = true;
         }
     }));
 
     useEffect(() => {
-        if (patientId) store.load();
+        store.load();
     }, [patientId, visitCategories, medicalHistoryCategory, store]);
 
     if (!store.loaded) return <span className="animate-pulse opacity-50">...</span>;
