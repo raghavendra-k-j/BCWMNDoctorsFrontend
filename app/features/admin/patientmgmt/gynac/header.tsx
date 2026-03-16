@@ -86,21 +86,20 @@ function VisitDetailsDisplay() {
 
       <Observer>
         {() => store.formStore.visitDate.value ? (
-          <div className="flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-md text-blue-700 border border-blue-100 whitespace-nowrap">
-            <Calendar className="w-3 h-3" />
-            <span>{formatDate(store.formStore.visitDate.value)}</span>
+          <div className="flex items-center gap-1  px-2 py-0.5 rounded-md whitespace-nowrap">
+            <span className="text-blue-700 ">{formatDate(store.formStore.visitDate.value)}</span>
+            <span className="text-orange-700">{dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}</span>
           </div>
         ) : null}
       </Observer>
 
-      <Observer>
+      {/* <Observer>
         {() => store.formStore.visitTime.value ? (
           <div className="flex items-center gap-1 bg-orange-50 px-2 py-0.5 rounded-md text-orange-700 border border-orange-100 whitespace-nowrap">
-            <Clock className="w-3 h-3" />
             <span>{dayjs(store.formStore.visitTime.value, 'HH:mm').format('h:mm A')}</span>
           </div>
         ) : null}
-      </Observer>
+      </Observer> */}
     </div>
   );
 }
