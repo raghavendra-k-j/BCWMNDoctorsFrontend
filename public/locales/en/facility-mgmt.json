@@ -69,7 +69,8 @@
       "logoUploaded": "Logo uploaded successfully",
       "logoRemoving": "Removing logo...",
       "logoRemoved": "Logo removed successfully",
-      "logoUploadFailed": "Branch created, but logo upload failed. Please try again on the edit page."
+      "logoUploadFailed": "Branch created, but logo upload failed. Please try again on the edit page.",
+      "confirmLogoDelete": "Branch logo Delete Confirmation"
     }
   },
   "facilitySettings": {
@@ -95,7 +96,8 @@
       "logoUploaded": "Logo uploaded successfully",
       "logoRemoving": "Removing logo...",
       "logoRemoved": "Logo removed successfully",
-      "logoUploadFailed": "Facility saved, but logo upload failed. Please try again."
+      "logoUploadFailed": "Facility saved, but logo upload failed. Please try again.",
+      "confirmLogoDelete": "Facility logo Delete Confirmation"
     }
   },
   "facilityCreate": {
