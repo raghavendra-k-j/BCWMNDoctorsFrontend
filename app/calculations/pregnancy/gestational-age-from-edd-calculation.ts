@@ -91,7 +91,7 @@ export function formatGestationalAgeFromEDDLong(eddDateStr: string | null | unde
             const daysPastEDD = Math.abs(daysUntilEDD);
             const weeks = 40 + Math.floor(daysPastEDD / 7);
             const days = daysPastEDD % 7;
-            return `${weeks} Weeks ${days} Days`;
+            return `${weeks}w ${days}d`;
         }
 
         // Standard pregnancy is 280 days (40 weeks)
@@ -103,9 +103,9 @@ export function formatGestationalAgeFromEDDLong(eddDateStr: string | null | unde
         const weeks = Math.floor(currentDays / 7);
         const days = currentDays % 7;
 
-        if (weeks === 0 && days === 0) return "0 Weeks 0 Days";
+        if (weeks === 0 && days === 0) return "0w 0d";
 
-        return `${weeks} Weeks ${days} Days`;
+        return `${weeks}w ${days}d`;
     } catch {
         return "";
     }

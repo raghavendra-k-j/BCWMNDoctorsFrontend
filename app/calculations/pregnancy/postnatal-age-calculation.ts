@@ -42,11 +42,11 @@ export function calculatePostnatalAge(deliveryDateStr: string | null | undefined
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (diffDays === 0) return "0 days ";
-        if (weeks === 0) return `${days} days `;
-        if (days === 0) return `${weeks} weeks `;
+        if (diffDays === 0) return "0d ";
+        if (weeks === 0) return `${days} d `;
+        if (days === 0) return `${weeks} w `;
 
-        return `${weeks} weeks and ${days} days `;
+        return `${weeks}w ${days}d `;
     } catch {
         return "-";
     }

@@ -72,9 +72,9 @@ export function formatGestationalAgeLong(lmpDateStr: string | null | undefined, 
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (weeks === 0 && days === 0) return "0 Weeks 0 Days";
+        if (weeks === 0 && days === 0) return "0w 0d";
 
-        return `${weeks} Weeks ${days} Days`;
+        return `${weeks}w ${days}d`;
     } catch {
         return "";
     }
