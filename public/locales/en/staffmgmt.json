@@ -111,6 +111,9 @@
     }
   },
   "fields": {
+    "id": {
+      "label": "Staff Id"
+    },
     "firstname": {
       "label": "First name",
       "placeholder": "Enter first name"

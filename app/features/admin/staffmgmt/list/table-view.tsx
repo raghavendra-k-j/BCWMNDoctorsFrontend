@@ -1,6 +1,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
-import { formatFullName, formatUsername } from "@/core/utils/name";
+import { formatFullName } from "@/core/utils/name";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -34,7 +35,7 @@ export function StaffTableView() {
                             name={fullName}
                             profileAvatarName={user.firstName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
-                            secondaryText={formatUsername(user.username)}
+                            secondaryText={formatHashedId(user.staffId)}
                             onClick={() => store.navigateToStaffDetails(user.staffId)}
                         />
                     );

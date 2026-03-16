@@ -1,5 +1,6 @@
 import { formatDateSafe } from "@/core/utils/date-fmt";
 import { formatPhoneSafe } from "@/core/utils/phone-fmt";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { staffFullName } from "@/domain/usermgmt/models/staff-details";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
@@ -11,6 +12,7 @@ import {
     DetailPanelSeparator,
     DetailPanelTitle,
 } from "@/features/shared/components/card/detail-panel-card";
+import { canEditStaff } from "@/features/shared/permissions";
 import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -19,7 +21,6 @@ import { ReadMore } from "@/ui/components/readmore";
 import { Download, ExternalLink, Eye, FileText } from "lucide-react";
 import { useStaffDetailsStore } from "../details/context";
 import { useStaffProfileStore } from "./store";
-import { canEditStaff } from "@/features/shared/permissions";
 
 export function StaffProfileReadView() {
     const store = useStaffDetailsStore();
@@ -77,6 +78,10 @@ function BasicInformationView() {
                     </div>
 
                     <div className="grid grid-cols-1 @md/basic_fields:grid-cols-2 @xl/basic_fields:grid-cols-3 gap-4">
+                        <DetailPanelItem
+                            label={t('fields.id.label', { ns: staffMgmtNamespace })}
+                            value={formatHashedId(staffDetails.staffId)}
+                        />
                         <DetailPanelItem
                             label={t('fields.firstname.label', { ns: staffMgmtNamespace })}
                             value={staffDetails.firstName}
