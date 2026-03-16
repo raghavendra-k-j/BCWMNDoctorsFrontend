@@ -1,6 +1,6 @@
 import { ForgotPasswordContext, ForgotPasswordStore, useForgotPasswordStore } from "./store";
 import { Observer } from "mobx-react-lite";
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { authNamespace } from "@/i18n/namespaces";
 import { AuthPageContainer, AuthCardHeader, AuthHeroContent } from "../components/auth-container";
@@ -13,6 +13,9 @@ import { PasswordFormField } from "@/ui/components/password-field/password-form-
 import { PasswordRequirementsChecklist } from "@/ui/components/password-field/password-checklist";
 import { motion, AnimatePresence } from "motion/react";
 import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/domain/common/const/common-entity-const";
+import ReCAPTCHA from "react-google-recaptcha";
+
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
 
 const pageVariants = {
     initial: { opacity: 0, y: 10 },
@@ -77,6 +80,16 @@ function IdentifierInput() {
     const store = useForgotPasswordStore();
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
+    const recaptchaRef = useRef<ReCAPTCHA>(null);
+    const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!captchaToken) return;
+        await store.submitIdentifier();
+        recaptchaRef.current?.reset();
+        setCaptchaToken(null);
+    };
 
     return (
         <div className="w-full max-w-[400px] mx-auto">
@@ -95,7 +108,7 @@ function IdentifierInput() {
                 description={t("forgotPassword.description")}
             />
 
-            <form onSubmit={(e) => { e.preventDefault(); store.submitIdentifier(); }} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <TextFormField
                     id="input-identifier"
                     label={t("forgotPassword.unified.identifierLabel")}
@@ -103,9 +116,25 @@ function IdentifierInput() {
                     field={store.identifierField}
                     autoFocus
                 />
+
+                {/* reCAPTCHA */}
+                <div className="flex justify-center">
+                    <ReCAPTCHA
+                        ref={recaptchaRef}
+                        sitekey={RECAPTCHA_SITE_KEY}
+                        onChange={setCaptchaToken}
+                        onExpired={() => setCaptchaToken(null)}
+                    />
+                </div>
+
                 <Observer>
                     {() => (
-                        <Button type="submit" className="w-full" loading={store.isLoading}>
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            loading={store.isLoading}
+                            disabled={!captchaToken || store.isLoading}
+                        >
                             Continue
                             {!store.isLoading && <ArrowRight className="size-4" />}
                         </Button>

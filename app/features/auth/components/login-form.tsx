@@ -5,6 +5,10 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import type { FieldState } from "@/ui/forms/field-state";
 import { ArrowRight } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
+
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
 
 //#region Types
 /**
@@ -57,9 +61,15 @@ export function LoginForm({
     loginLabel,
     loginInProgressLabel
 }: LoginFormProps) {
+    const recaptchaRef = useRef<ReCAPTCHA>(null);
+    const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!captchaToken) return;
         await store.login();
+        recaptchaRef.current?.reset();
+        setCaptchaToken(null);
     };
 
     return (
@@ -108,6 +118,16 @@ export function LoginForm({
                 </Button>
             </div>
 
+            {/* reCAPTCHA */}
+            <div className="flex justify-center mt-1">
+                <ReCAPTCHA
+                    ref={recaptchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={setCaptchaToken}
+                    onExpired={() => setCaptchaToken(null)}
+                />
+            </div>
+
             {/* Submit Button */}
             <Observer>
                 {() => (
@@ -115,6 +135,7 @@ export function LoginForm({
                         type="submit"
                         size="lg"
                         loading={store.isLoggingIn}
+                        disabled={!captchaToken || store.isLoggingIn}
                         className="w-full mt-2"
                     >
                         {store.isLoggingIn
