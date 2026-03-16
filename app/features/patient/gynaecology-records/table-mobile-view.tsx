@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Observer } from "mobx-react-lite";
 import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
@@ -90,7 +91,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                                         id="select-all-mobile"
                                     />
                                     <label htmlFor="select-all-mobile" className="text-xs font-semibold text-slate-500 uppercase tracking-wide cursor-pointer">
-                                        Select All
+                                        {allSelected ? "Remove Selection" : "Select All"}
                                     </label>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -126,6 +127,8 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
     );
 }
 
+const COMPLAINTS_LIMIT = 20;
+
 function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     record: VisitTableItem,
     store: IVisitTableStore,
@@ -134,6 +137,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onFollowUp?: (id: number) => void,
     onTriage?: (id: number) => void
 }) {
+    const [complaintsExpanded, setComplaintsExpanded] = useState(false);
     const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage);
     const followUpDate = record.follow_up_date
         ? dayjs(record.follow_up_date).format(facilityConfig.dateFormat)
@@ -144,7 +148,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
             <div className="px-4 pt-3.5 pb-3">
                 {/* Header row: checkbox + date (prominent) + admin menu */}
                 <div className="flex items-start justify-between mb-2.5">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-1">
                         <Checkbox
                             checked={store.selectedItems.has(record.id)}
                             onCheckedChange={() => store.toggleItemSelection(record.id)}
@@ -152,6 +156,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                         <span className="font-bold text-base text-default">
                             {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
                         </span>
+                        <span className="ml-auto text-[10px] text-slate-400 font-medium">Visit #{record.id}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                         {hasAdminActions && (
@@ -185,22 +190,45 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
 
                 {/* Compact inline rows */}
                 <div className="space-y-1.5">
-                    {/* Seen By + Mode on same line */}
-                    <div className="flex items-center gap-4 min-w-0">
+                    {/* Seen By + Category badge on same line */}
+                    <div className="flex items-center justify-between gap-4 min-w-0">
                         <div className="flex items-center gap-1 min-w-0 flex-1">
                             <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">Seen By:</span>
                             <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
                         </div>
+                        {record.visit_category && <CategoryBadge category={record.visit_category} />}
+                    </div>
+                    {/* Mode + Next Visit on same line */}
+                    <div className="flex items-center justify-between min-w-0">
                         <div className="flex items-center gap-1 shrink-0">
                             <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Mode:</span>
                             <span className="text-xs font-medium text-default">{record.consultation_mode || "—"}</span>
                         </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Next Visit:</span>
+                            <span className="text-xs font-medium text-default">{followUpDate || "—"}</span>
+                        </div>
                     </div>
-                    {/* Next Visit */}
-                    <div className="flex items-center gap-1">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">Next Visit:</span>
-                        <span className="text-xs font-medium text-default">{followUpDate || "—"}</span>
-                    </div>
+                    {/* Present Complaints */}
+                    {record.complaints && (
+                        <div className="pt-1.5 border-t border-slate-100">
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">Present Complaints</p>
+                            <p className="text-xs text-default break-words">
+                                {complaintsExpanded || record.complaints.length <= COMPLAINTS_LIMIT
+                                    ? record.complaints
+                                    : `${record.complaints.slice(0, COMPLAINTS_LIMIT)}`}
+                                {record.complaints.length > COMPLAINTS_LIMIT && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setComplaintsExpanded(!complaintsExpanded)}
+                                        className="text-[10px] font-semibold text-primary ml-0.5"
+                                    >
+                                        {complaintsExpanded ? " show less" : "...more"}
+                                    </button>
+                                )}
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -211,21 +239,21 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     size="sm"
                     onClick={() => store.printSingleVisit(record.id)}
                     className={cn(
-                        "rounded-none h-10 text-xs font-medium text-slate-600 hover:bg-slate-50",
-                        mode === "patient" ? "rounded-bl-xl border-r border-slate-100" : "rounded-b-xl flex-1"
+                        "rounded-none h-10 text-xs font-medium text-primary border border-slate-200 hover:bg-slate-100",
+                        mode === "patient" ? "rounded-bl-xl border-r border-slate-200" : "rounded-b-xl flex-1"
                     )}
                 >
-                    <Printer className="w-3.5 h-3.5 mr-1.5" />
+                    <Printer className="w-3.5 h-3.5 mr-1.5 text-primary" />
                     Print
                 </Button>
                 {mode === "patient" && (
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="rounded-none rounded-br-xl h-10 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+                        className="rounded-none rounded-br-xl h-10 text-xs font-semibold bg-primary text-white hover:bg-primary/90 hover:text-white"
                         onClick={() => store.viewVisit(record.id)}
                     >
-                        <Eye className="w-3.5 h-3.5 mr-1.5" />
+                        <Eye className="w-3.5 h-3.5 mr-1.5 text-white" />
                         View More
                     </Button>
                 )}
@@ -247,17 +275,6 @@ function CategoryBadge({ category }: { category: string }) {
         <span className={cn("text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
             {category}
         </span>
-    );
-}
-
-function InfoCell({ label, value, highlight }: { label: string; value?: string | null; highlight?: boolean }) {
-    return (
-        <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</p>
-            <p className={cn("text-xs font-medium mt-0.5", highlight ? "text-primary" : "text-default")}>
-                {value || "—"}
-            </p>
-        </div>
     );
 }
 

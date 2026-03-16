@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Eye, Printer, ChevronLeft, ChevronRight } from "lucide-react";
 import { Observer, observer } from "mobx-react-lite";
 import { PatientConsultationStore } from "../store";
@@ -60,7 +61,7 @@ export const ConsultationMobileList = observer(function ConsultationMobileList({
                         id="select-all-mobile"
                     />
                     <label htmlFor="select-all-mobile" className="text-xs font-semibold text-slate-500 uppercase tracking-wide cursor-pointer">
-                        Select All
+                        {allSelected ? "Remove Selection" : "Select All"}
                     </label>
                 </div>
                 <span className="text-xs text-slate-400">
@@ -93,6 +94,8 @@ export const ConsultationMobileList = observer(function ConsultationMobileList({
     );
 });
 
+const COMPLAINTS_LIMIT = 20;
+
 function ConsultationMobileCard({
     record,
     t,
@@ -108,22 +111,23 @@ function ConsultationMobileCard({
     isSelected: boolean;
     onToggle: () => void;
 }) {
+    const [complaintsExpanded, setComplaintsExpanded] = useState(false);
     return (
         <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="px-4 pt-3.5 pb-3">
                 {/* Header row: checkbox + date + badge */}
                 <div className="flex items-start justify-between mb-2.5">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-1">
                         <Checkbox checked={isSelected} onCheckedChange={onToggle} />
                         <span className="font-bold text-base text-default">
                             {formatDate(new Date(record.visitDate))}
                         </span>
+                        <span className="ml-auto text-[10px] text-slate-400 font-medium">Visit #{record.visitId}</span>
                     </div>
                 </div>
 
-                {/* Compact inline rows */}
-                <div className="space-y-1.5">
-                    {/* Type | Category */}
+                {/* Type | Category on left, Seen By on right */}
+                <div className="flex items-center justify-between gap-2 min-w-0">
                     <div className="flex items-center gap-1 min-w-0">
                         <span className="text-xs font-medium text-default shrink-0">{record.visitType || "—"}</span>
                         {record.visitCategory && (
@@ -133,10 +137,9 @@ function ConsultationMobileCard({
                             </>
                         )}
                     </div>
-                    {/* Seen By */}
-                    <div className="flex items-center gap-1 min-w-0">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("seen.by")}:</span>
-                        <span className="text-xs font-medium text-primary truncate">
+                    <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{t("seen.by")}:</span>
+                        <span className="text-xs font-medium text-primary">
                             {record.doctorName ? `Dr. ${record.doctorName}` : "—"}
                         </span>
                     </div>
@@ -148,7 +151,20 @@ function ConsultationMobileCard({
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">
                             {t("chief.complaints")}
                         </p>
-                        <p className="text-xs text-default line-clamp-2 break-all">{record.complaints}</p>
+                        <p className="text-xs text-default break-all">
+                            {complaintsExpanded || record.complaints.length <= COMPLAINTS_LIMIT
+                                ? record.complaints
+                                : `${record.complaints.slice(0, COMPLAINTS_LIMIT)}`}
+                            {record.complaints.length > COMPLAINTS_LIMIT && (
+                                <button
+                                    type="button"
+                                    onClick={() => setComplaintsExpanded(!complaintsExpanded)}
+                                    className="text-[10px] font-semibold text-primary ml-0.5"
+                                >
+                                    {complaintsExpanded ? " show less" : "...more"}
+                                </button>
+                            )}
+                        </p>
                     </div>
                 )}
 
@@ -169,18 +185,18 @@ function ConsultationMobileCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => onPrint(record.visitId)}
-                    className="rounded-none rounded-bl-xl h-10 text-xs font-medium text-slate-600 border-r border-slate-100 hover:bg-slate-50"
+                    className="rounded-none rounded-bl-xl h-10 text-xs font-medium text-primary border border-slate-200 hover:bg-slate-100"
                 >
-                    <Printer className="w-3.5 h-3.5 mr-1.5" />
+                    <Printer className="w-3.5 h-3.5 mr-1.5 text-primary" />
                     Print
                 </Button>
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="rounded-none rounded-br-xl h-10 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+                    className="rounded-none rounded-br-xl h-10 text-xs font-semibold bg-primary text-white hover:bg-primary/90 hover:text-white"
                     onClick={() => onViewDetail(record.visitId)}
                 >
-                    <Eye className="w-3.5 h-3.5 mr-1.5" />
+                    <Eye className="w-3.5 h-3.5 mr-1.5 text-white" />
                     View Details
                 </Button>
             </div>
