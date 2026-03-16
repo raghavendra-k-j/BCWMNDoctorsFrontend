@@ -175,6 +175,7 @@
     "supportedFormats": "Supports {{extensions}}",
     "maxSize": "up to {{size}}",
     "change": "Change",
-    "remove": "Remove"
+    "remove": "Remove",
+    "confirmDelete": "Profile Picture Delete Confirmation"
   }
 }
