@@ -391,7 +391,7 @@ export function AddObstetricHistoryDrawer({
                       <TextFormField
                         id="input-number-of-fetus"
                         label="# of Fetus"
-                        required
+                        // required
                         placeholder="Enter number of fetus"
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading}
