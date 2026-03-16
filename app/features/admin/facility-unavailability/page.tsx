@@ -67,11 +67,16 @@ function PageInner() {
                     />
                 </AdminTitleGroup>
                 <div className="flex items-center gap-3">
-                    <SearchInput
-                        className="flex-1 min-w-80"
-                        placeholder={t("facilityHolidayListPage.searchPlaceholder")}
-                        onTextChanged={(text) => store.changeSearchQuery(text)}
-                    />
+                    <Observer>
+                        {() => (
+                            <SearchInput
+                                className="flex-1 min-w-80"
+                                value={store.searchQuery}
+                                placeholder={t("facilityHolidayListPage.searchPlaceholder")}
+                                onTextChanged={(text) => store.changeSearchQuery(text)}
+                            />
+                        )}
+                    </Observer>
                     {canCreateFacilityUnavailability(sessionRole) && (
                         <CreateButton
                             onClick={() => store.openUpsertDrawer()}
@@ -224,7 +229,7 @@ function FacilityUnavailabilityTable() {
                     <DataTableFooter
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
-                        totalItems={store.res.pageInfo.totalItems}
+                        totalItems={store.totalItems}
                         onPageChange={(page) => store.changePage(page)}
                         onPageSizeChange={(size) => store.changePageSize(size)}
                     />
