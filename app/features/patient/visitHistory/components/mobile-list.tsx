@@ -111,28 +111,29 @@ function ConsultationMobileCard({
     return (
         <div className="bg-white rounded-xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="px-4 pt-3.5 pb-3">
-                {/* Header row: checkbox + date + type + badge */}
+                {/* Header row: checkbox + date + badge */}
                 <div className="flex items-start justify-between mb-2.5">
                     <div className="flex items-center gap-2.5">
                         <Checkbox checked={isSelected} onCheckedChange={onToggle} />
-                        <div>
-                            <span className="font-bold text-base text-default">
-                                {formatDate(new Date(record.visitDate))}
-                            </span>
-                            {record.visitType && (
-                                <p className="text-[11px] text-secondary mt-0.5">
-                                    Type: {record.visitType}
-                                </p>
-                            )}
-                        </div>
+                        <span className="font-bold text-base text-default">
+                            {formatDate(new Date(record.visitDate))}
+                        </span>
                     </div>
-                    {record.visitCategory && (
-                        <CategoryBadge category={record.visitCategory} />
-                    )}
                 </div>
 
                 {/* Compact inline rows */}
                 <div className="space-y-1.5">
+                    {/* Type | Category */}
+                    <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-xs font-medium text-default shrink-0">{record.visitType || "—"}</span>
+                        {record.visitCategory && (
+                            <>
+                                <span className="text-gray-300 text-xs shrink-0">|</span>
+                                <CategoryBadge category={record.visitCategory} />
+                            </>
+                        )}
+                    </div>
+                    {/* Seen By */}
                     <div className="flex items-center gap-1 min-w-0">
                         <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("seen.by")}:</span>
                         <span className="text-xs font-medium text-primary truncate">
@@ -147,7 +148,7 @@ function ConsultationMobileCard({
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">
                             {t("chief.complaints")}
                         </p>
-                        <p className="text-xs text-default">{record.complaints}</p>
+                        <p className="text-xs text-default line-clamp-2 break-all">{record.complaints}</p>
                     </div>
                 )}
 
