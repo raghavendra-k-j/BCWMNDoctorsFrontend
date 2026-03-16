@@ -1,3 +1,5 @@
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
+
 /**
  * Gestational Age from EDD Calculation
  * 
@@ -23,11 +25,15 @@ export function calculateGestationalAgeFromEDD(eddDateStr: string | null | undef
 
     try {
         const eddDate = new Date(eddDateStr);
-        const today = referenceDate ? new Date(referenceDate) : new Date();
+        const refDate = referenceDate ? new Date(referenceDate) : new Date();
+
+        // Use formatLocalDateIso to ensure we're comparing based on local dates, ignoring time components
+        const d1 = new Date(formatLocalDateIso(eddDate));
+        const d2 = new Date(formatLocalDateIso(refDate));
 
         // Calculate days until EDD
-        const diffTime = eddDate.getTime() - today.getTime();
-        const daysUntilEDD = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const diffTime = d1.getTime() - d2.getTime();
+        const daysUntilEDD = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         // If EDD is in the past, pregnancy is complete
         if (daysUntilEDD < 0) {
@@ -70,11 +76,15 @@ export function formatGestationalAgeFromEDDLong(eddDateStr: string | null | unde
 
     try {
         const eddDate = new Date(eddDateStr);
-        const today = referenceDate ? new Date(referenceDate) : new Date();
+        const refDate = referenceDate ? new Date(referenceDate) : new Date();
+
+        // Use formatLocalDateIso to ensure we're comparing based on local dates, ignoring time components
+        const d1 = new Date(formatLocalDateIso(eddDate));
+        const d2 = new Date(formatLocalDateIso(refDate));
 
         // Calculate days until EDD
-        const diffTime = eddDate.getTime() - today.getTime();
-        const daysUntilEDD = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const diffTime = d1.getTime() - d2.getTime();
+        const daysUntilEDD = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         // If EDD is in the past, pregnancy is complete
         if (daysUntilEDD < 0) {

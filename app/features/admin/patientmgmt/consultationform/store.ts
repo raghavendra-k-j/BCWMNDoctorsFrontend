@@ -335,7 +335,7 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.loadState = DataState.error(appError);
       });
-      logger.error("❌ Error loading consultation:", appError);
+      logger.error(" Error loading consultation:", appError);
 
       errorToast(appError.message, {
         description: appError.description,
@@ -353,7 +353,7 @@ export class ConsultationFormStore {
     }
 
     const consultationData = result.data;
-    logger.info("✅ Consultation loaded successfully from API 4:", consultationData);
+    logger.info(" Consultation loaded successfully from API 4:", consultationData);
 
     runInAction(() => {
       // Update the record in allConsultations
@@ -1057,7 +1057,7 @@ export class ConsultationFormStore {
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });
-      logger.error("❌ Error adding consultation:", appError);
+      logger.error(" Error adding consultation:", appError);
       errorToast(appError.message, {
         description: appError.description,
       });
