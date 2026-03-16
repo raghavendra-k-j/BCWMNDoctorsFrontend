@@ -19,6 +19,7 @@ import { MiniPlayerStore } from "./mini-player-store";
 import { OpenedCallPanel } from "./models";
 import { ParticipantStore } from "./participant-store";
 import { SpotlightStore } from "./spotlight-store";
+import { MeetingTimerStore } from "./meeting-timer-store";
 
 //#region Context and Hook
 export const CallRoomContext = createContext<CallRoomStore | null>(null);
@@ -29,6 +30,8 @@ export const useCallRoomStore = () => {
     }
     return store;
 }
+/** Returns the CallRoomStore if inside CallRoomContext, or null otherwise. */
+export const useOptionalCallRoomStore = () => useContext(CallRoomContext);
 //#endregion
 
 
@@ -54,6 +57,7 @@ export class CallRoomStore {
     miniPlayerStore: MiniPlayerStore;
     spotlightStore: SpotlightStore;
     eventsManager: MeetingEventsManager;
+    timerStore: MeetingTimerStore;
 
     // Init, Join and Leave States
     clientSetupState: DataState<void> = DataState.init();
@@ -84,6 +88,7 @@ export class CallRoomStore {
         this.miniPlayerStore = new MiniPlayerStore({ callRoomStore: this });
         this.spotlightStore = new SpotlightStore({ callRoomStore: this });
         this.eventsManager = new MeetingEventsManager({ callRoomStore: this });
+        this.timerStore = new MeetingTimerStore({ callRoomStore: this });
 
         // Only observe high-level lifecycle state
         makeObservable(this, {
@@ -210,6 +215,13 @@ export class CallRoomStore {
     async leave(options?: { shouldEndMeeting?: boolean }) {
         try {
             logger.debug("Leaving meeting...");
+
+            // Exit PiP before leaving — ensures DOM is moved back to main window
+            // before React unmounts CallRoomView on phase transition to POST_CALL
+            if (this.miniPlayerStore.isInPipMode) {
+                this.miniPlayerStore.togglePip();
+            }
+
             runInAction(() => {
                 this.leaveState = DataState.loading();
             });
@@ -269,6 +281,9 @@ export class CallRoomStore {
 
         // Sync Health
         this.healthStore.startHealthCheckPolling();
+
+        // Start Timer
+        this.timerStore.startMeetingTimer();
     }
     //#endregion
 
@@ -287,6 +302,9 @@ export class CallRoomStore {
         if (this.miniPlayerStore.isInPipMode) {
             this.miniPlayerStore.togglePip();
         }
+
+        // Stop timer
+        this.timerStore.stopMeetingTimer();
     }
     //#endregion
 }

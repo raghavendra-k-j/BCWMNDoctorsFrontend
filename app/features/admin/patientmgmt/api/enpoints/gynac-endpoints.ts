@@ -1,0 +1,11 @@
+export const getVisitNumberEndpoint = (patientId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}`;
+export const createVisitEndpoint = `/dev/api/patient/gynaecologicalvisit`;
+export const updateVisitEndpoint = (patientId: string, visitId: string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/update`;
+export const getVisitHistoryEndpoint = (patientId: number | string, visitType: string) => `/dev/api/patient/gynaecologicalvisit/history/${patientId}/${visitType}`;
+export const getVisitDetailsEndpoint = (patientId: number | string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}`;
+export const getPatientDetailsEndpoint = (patientId: string) => `/dev/api/v2/patients/${patientId}`;
+export const getDiagnosisFlowEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/diagnosis-flow?visitId=${visitId}`;
+export const getActiveDiagnosisEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/activediagnosis`;
+export const getDiagnosisConditionsEndpoint = (applicable: string, type: string) => `/dev/api/conditions/${applicable}/${type}`;
+export const getMenarcheHeightEndpoint = (patientId: string, visitId: number | string) => `/dev/api/patient/gynaecologicalvisit/menarche-height/${patientId}/${visitId}?patientId=${patientId}&visitId=${visitId}`;
+export const getVisitSummaryForPrintEndpoint = (patientId: string | number, visitId: string | number) => `/dev/api/patient/gynaecologicalvisit/${patientId}/${visitId}/visitsummaryforprint`;

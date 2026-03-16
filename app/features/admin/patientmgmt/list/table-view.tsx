@@ -1,5 +1,6 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName } from "@/core/utils/name";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
@@ -27,7 +28,8 @@ export function PatientTableView() {
                 cellRenderFn: (patient) => (
                     <AdminPatientTableCell
                         patientId={patient.patientId}
-                        name={patient.name}
+                        avatarName={patient.name}
+                        name={formatFullName(patient.name, null, patient.salutation)}
                         secondaryText={undefined}
                         profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                     />
@@ -109,7 +111,7 @@ export function PatientTableView() {
                 getError={() => store.patientListState.error as any}
                 getData={() => store.patientsList}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}

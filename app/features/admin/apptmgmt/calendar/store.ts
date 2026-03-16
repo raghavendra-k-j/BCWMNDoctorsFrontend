@@ -59,7 +59,7 @@ export class CalendarViewStore {
   paymentStatusFilterValues: string[] = [];
   dateRangeFilter: any = null; // Added for compatibility with UnifiedApptFilter
 
-  doctorFilter: string | null = null;
+  doctorFilters: string[] = [];
   sidebarDoctorFilter: string | null = null;
   sidebarSearchQuery: string = "";
   sessionStore: SessionStore;
@@ -85,7 +85,7 @@ export class CalendarViewStore {
       paymentStatusFilter: observable.shallow,
       paymentStatusFilterValues: observable.shallow,
       dateRangeFilter: observable.ref,
-      doctorFilter: observable.ref,
+      doctorFilters: observable.shallow,
       sidebarDoctorFilter: observable.ref,
       sidebarSearchQuery: observable,
       changeSearchQuery: action,
@@ -177,8 +177,8 @@ export class CalendarViewStore {
     this.loadAppts();
   }
 
-  changeDoctorFilter(doctorId: string | null) {
-    this.doctorFilter = doctorId === "all" ? null : doctorId;
+  changeDoctorFilter(doctorIds: string[] | null) {
+    this.doctorFilters = doctorIds || [];
     this.loadAppts();
   }
 
@@ -233,8 +233,8 @@ export class CalendarViewStore {
         );
 
       const matchesDoctor =
-        !this.doctorFilter ||
-        String(apt.doctorId) === String(this.doctorFilter);
+        this.doctorFilters.length === 0 ||
+        this.doctorFilters.includes(String(apt.doctorId));
 
       return matchesSearch && matchesStatus && matchesPayment && matchesDoctor;
     }).sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -244,7 +244,7 @@ export class CalendarViewStore {
     if (this.searchQuery) return true;
     if (this.apptStatusFilter.length > 0) return true;
     if (this.paymentStatusFilter.length > 0) return true;
-    if (this.doctorFilter && !this.isUserDoctor) return true;
+    if (this.doctorFilters.length > 0 && !this.isUserDoctor) return true;
     return false;
   }
 
@@ -255,13 +255,15 @@ export class CalendarViewStore {
       });
 
       // If user is a doctor, automatically filter by their doctor ID
-      const doctorId = this.isUserDoctor ? this.currentUserDoctorId : this.doctorFilter;
+      const doctorIds = this.isUserDoctor
+        ? (this.currentUserDoctorId ? [this.currentUserDoctorId] : undefined)
+        : (this.doctorFilters.length > 0 ? this.doctorFilters : undefined);
 
       const result = await queryAppointmentsForCalendar({
         pageNumber: 0,
         pageSize: 1000,
         searchQuery: this.searchQuery || undefined,
-        doctorIds: doctorId ? [doctorId] : undefined,
+        doctorIds: doctorIds,
         statuses: this.apptStatusFilterValues.length > 0 ? this.apptStatusFilterValues : undefined,
         paymentStatuses: this.paymentStatusFilterValues.length > 0 ? this.paymentStatusFilterValues : undefined,
       });
@@ -276,7 +278,13 @@ export class CalendarViewStore {
       if (result.data) {
         runInAction(() => {
           this.appointments = result.data!.appointments;
-          this.doctors = result.data!.doctors;
+
+          // Merge new doctors into the existing list to prevent the filter list from shrinking when filtering by a specific doctor
+          const apiDoctors = result.data!.doctors;
+          const currentDoctorsMap = new Map(this.doctors.map(d => [d.id, d]));
+          apiDoctors.forEach(d => currentDoctorsMap.set(d.id, d));
+          this.doctors = Array.from(currentDoctorsMap.values());
+
           this.apptsListState = DataState.data(result.data!.appointments);
         });
       }

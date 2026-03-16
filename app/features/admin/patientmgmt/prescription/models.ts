@@ -1,22 +1,27 @@
+import type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 import { action, makeObservable, observable } from "mobx";
+import type { MedicineDurationUnitOptions as MedicineDurationUnit } from "./models";
+export type { MedicineDurationUnitOption as MedicineDurationUnitOptions } from "@/domain/prescriptions/models/medicine-duration-unit";
+export type { MedicineIntakeTiming } from "@/domain/prescriptions/models/medicine-intake-timing";
 
-/*
-* Data Model to hold the editable prescription data
-* Used by temporarily holding the data before save and editing
-* Code Review: COMPLETED
-*/
+/**
+ * Data model to hold the editable prescription
+ * Code Review: COMPLETED
+ */
 export class PrescriptionEditable {
+    tempId: string = crypto.randomUUID();
     prescriptionId: string | null = null;
     medicineName: string = "";
     dose: string = "";
     frequency: string = "";
     duration: string = "";
-    durationUnit: string = "";
-    intakeTime: string = "";
+    durationUnit: MedicineDurationUnit | null = null;
+    intakeTime: MedicineIntakeTiming | null = null;
     instructions: string = "";
 
     constructor() {
         makeObservable(this, {
+            // Observables
             medicineName: observable,
             dose: observable,
             frequency: observable,
@@ -24,6 +29,8 @@ export class PrescriptionEditable {
             durationUnit: observable,
             intakeTime: observable,
             instructions: observable,
+
+            // Actions
             setMedicineName: action,
             setDose: action,
             setFrequency: action,
@@ -34,9 +41,11 @@ export class PrescriptionEditable {
         });
     }
 
+
     setMedicineName(value: string) {
         this.medicineName = value;
     }
+
 
     setDose(value: string) {
         this.dose = value;
@@ -50,41 +59,26 @@ export class PrescriptionEditable {
         this.duration = value;
     }
 
-    setDurationUnit(value: string) {
+    setDurationUnit(value: MedicineDurationUnit | null) {
         this.durationUnit = value;
     }
 
-    setIntakeTime(value: string) {
+    setIntakeTime(value: MedicineIntakeTiming | null) {
         this.intakeTime = value;
     }
+
 
     setInstructions(value: string) {
         this.instructions = value;
     }
+
+    reset() {
+        this.medicineName = "";
+        this.dose = "";
+        this.frequency = "";
+        this.duration = "";
+        this.durationUnit = null;
+        this.intakeTime = null;
+        this.instructions = "";
+    }
 }
-
-
-//#region MedicineIntakeTiming
-//Code Review: COMPLETED
-export const MedicineIntakeTimingOptions = [
-    { value: "before_meal", label: "Before Meal" },
-    { value: "after_meal", label: "After Meal" },
-    { value: "with_meal", label: "With Meal" },
-    { value: "empty_stomach", label: "Empty Stomach" },
-    { value: "anytime", label: "Anytime" },
-];
-
-export type MedicineIntakeTimingOption = typeof MedicineIntakeTimingOptions[number];
-//#endregion
-
-//#region MedicineDurationUnit
-//Code Review: COMPLETED
-export const MedicineDurationUnitOptions = [
-    { value: "day", label: "Day" },
-    { value: "week", label: "Week" },
-    { value: "month", label: "Month" },
-    { value: "year", label: "Year" },
-];
-export type MedicineDurationUnitOption = typeof MedicineDurationUnitOptions[number];
-
-//#endregion

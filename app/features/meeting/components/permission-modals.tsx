@@ -1,9 +1,14 @@
 "use client";
 
 import { Camera, Mic } from "lucide-react";
-import { SimpleModal, SimpleModalIcon } from "./simple-modal";
+import { MeetingModal, MeetingModalIcon } from "./modal";
 
-export function CameraAndMicPermissionModal({ onClose, onClickAllow, onClickOpenBrowserSettings, isPermanentlyDenied }: {
+export function CameraAndMicPermissionModal({
+    onClose,
+    onClickAllow,
+    onClickOpenBrowserSettings,
+    isPermanentlyDenied
+}: {
     onClose: () => void,
     onClickAllow: () => void,
     onClickOpenBrowserSettings: () => void,
@@ -11,29 +16,40 @@ export function CameraAndMicPermissionModal({ onClose, onClickAllow, onClickOpen
 }) {
     const icon = (
         <div className="flex flex-row gap-4">
-            <SimpleModalIcon
+            <MeetingModalIcon
                 icon={<Mic className="size-8" aria-hidden />}
-                className="bg-primary/10 text-primary border border-primary/20"
+                variant="default"
             />
-            <SimpleModalIcon
+            <MeetingModalIcon
                 icon={<Camera className="size-8" aria-hidden />}
-                className="bg-destructive/10 text-destructive border border-destructive/20"
+                variant="error"
             />
         </div>
     );
-    const titleKey = isPermanentlyDenied ? "modals.mediaPermission.blockedTitle" : "modals.mediaPermission.title";
-    const descriptionKey = isPermanentlyDenied ? "modals.mediaPermission.blockedDescription" : "modals.mediaPermission.description";
-    const buttonKey = isPermanentlyDenied ? "modals.mediaPermission.openSettingsBtn" : "modals.mediaPermission.allowBtn";
-    const buttonAction = isPermanentlyDenied ? onClickOpenBrowserSettings : onClickAllow;
+
+    const titleKey = isPermanentlyDenied
+        ? "modals.mediaPermission.blockedTitle"
+        : "modals.mediaPermission.title";
+    const descriptionKey = isPermanentlyDenied
+        ? "modals.mediaPermission.blockedDescription"
+        : "modals.mediaPermission.description";
+    const buttonKey = isPermanentlyDenied
+        ? "modals.mediaPermission.openSettingsBtn"
+        : "modals.mediaPermission.allowBtn";
+    const buttonAction = isPermanentlyDenied
+        ? onClickOpenBrowserSettings
+        : onClickAllow;
+
     return (
-        <SimpleModal
+        <MeetingModal
+            icon={icon}
             titleKey={titleKey}
             descriptionKey={descriptionKey}
             buttonKey={buttonKey}
-            icon={icon}
-            onClose={onClose}
             buttonAction={buttonAction}
+            onClose={onClose}
             dismissible={true}
+            instructionKey={isPermanentlyDenied ? "modals.mediaPermission.refreshInstruction" : undefined}
         />
     );
 }
@@ -51,14 +67,14 @@ export function SingleMediaPermissionDeniedModal({
     const isMic = type === 'microphone';
 
     const icon = isMic ? (
-        <SimpleModalIcon
+        <MeetingModalIcon
             icon={<Mic className="size-8" aria-hidden />}
-            className="bg-primary/10 text-primary border border-primary/20"
+            variant="default"
         />
     ) : (
-        <SimpleModalIcon
+        <MeetingModalIcon
             icon={<Camera className="size-8" aria-hidden />}
-            className="bg-destructive/10 text-destructive border border-destructive/20"
+            variant="error"
         />
     );
 
@@ -70,15 +86,20 @@ export function SingleMediaPermissionDeniedModal({
         ? "modals.micPermission.blockedDescription"
         : "modals.cameraPermission.blockedDescription";
 
+    const instructionKey = isMic
+        ? "modals.micPermission.refreshInstruction"
+        : "modals.cameraPermission.refreshInstruction";
+
     return (
-        <SimpleModal
+        <MeetingModal
+            icon={icon}
             titleKey={titleKey}
             descriptionKey={descriptionKey}
             buttonKey="modals.mediaPermission.openSettingsBtn"
-            icon={icon}
-            onClose={onClose}
             buttonAction={buttonAction}
+            onClose={onClose}
             dismissible={true}
+            instructionKey={instructionKey}
         />
     );
 }

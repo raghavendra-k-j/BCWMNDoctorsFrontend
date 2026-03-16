@@ -2,6 +2,9 @@ import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
+import { RecordButton } from "@/features/transcribe";
+import { showApplyTranscriptionError } from "@/features/transcribe/toast";
+import { buildConsultationDetailsPrompt } from "@/features/common/apptmgmt/create/transcription-util";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { baseNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
@@ -26,8 +29,20 @@ export function ConsultationDetailsView() {
 
                 {/* Header */}
                 <PanelHeader>
-                    <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
-                    <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
+                    <div className="flex items-center justify-between w-full">
+                        <div>
+                            <PanelTitle>{t('consultationDetails.sectionTitle')}</PanelTitle>
+                            <PanelDescription>{t('consultationDetails.sectionDescription')}</PanelDescription>
+                        </div>
+                        <RecordButton
+                            prompt={() => buildConsultationDetailsPrompt({
+                                clinicalCategories: store.clinicalCategories,
+                                apptTypes: store.apptTypes,
+                            })}
+                            onError={(appError) => showApplyTranscriptionError(appError)}
+                            onResult={(result) => store.applyConsultationDetailsTranscription(result)}
+                        />
+                    </div>
                 </PanelHeader>
 
                 {/* Main Form */}
@@ -39,7 +54,17 @@ export function ConsultationDetailsView() {
         {/* Next and Prev Buttons - Fixed at bottom */}
         <CreateApptFooter>
             <Button variant="outline" onClick={() => store.gotoSlotSelection()}>{t('actions.back', { ns: baseNamespace })}</Button>
-            <Button onClick={() => store.gotoReview()}>{t('actions.next', { ns: baseNamespace })}</Button>
+            <Observer>
+                {() => (
+                    <Button
+                        onClick={() => store.gotoReview()}
+                        disabled={store.isVerifyingSlot}
+                        loading={store.isVerifyingSlot}
+                    >
+                        {t('actions.next', { ns: baseNamespace })}
+                    </Button>
+                )}
+            </Observer>
         </CreateApptFooter>
 
         {/* Fallback Fee Confirmation Dialog */}
@@ -140,7 +165,6 @@ function FeeInputField() {
     const t = store.t;
     return (<Observer>
         {() => {
-            const isFeeLoading = store.isFeeLoading;
             const feeInfo = store.feeInfo;
             let tooltip: string | undefined;
             if (feeInfo && store.allowFeeEditing) {

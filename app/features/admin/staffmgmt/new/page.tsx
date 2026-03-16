@@ -8,7 +8,7 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { canCreateStaff } from "@/features/shared/permissions";
 import { adminDoctorListRoute, adminStaffDetailsProfileRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
 import { buildRouteUrl } from "@/features/shared/utils/route-utils";
-import { baseNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffMgmtNamespace, staffMgmtNewNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Stethoscope, UserPlus, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -23,7 +23,7 @@ import { StaffUpsertForm } from "../upsert/view";
 export default function AdminNewUserPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
-    const { t } = useTranslation([staffMgmtNewNamespace, baseNamespace]);
+    const { t } = useTranslation([staffMgmtNewNamespace, staffMgmtNamespace, baseNamespace]);
 
     const location = useLocation();
     const routeType = findRouteTypeFromPath(location.pathname);
@@ -34,8 +34,9 @@ export default function AdminNewUserPage() {
             navigate(buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: staffDetails.staffId } }));
         },
         t,
-        sessionStore
-    }), [navigate, sessionStore, t]);
+        sessionStore,
+        defaultRouteType: routeType,
+    }), [navigate, sessionStore, t, routeType]);
 
     useEffect(() => {
         upsertStore.loadInitData();

@@ -1,6 +1,6 @@
 {
   "name": "wmn-react",
-  "version": "19.02.2026",
+  "version": "12-03-2026.1",
   "private": true,
   "type": "module",
   "appConfig": {
@@ -13,6 +13,7 @@
     "start": "node server.js",
     "start:local": "cross-env NODE_ENV=local node server.js",
     "start:dev": "cross-env NODE_ENV=dev node server.js",
+    "start:uat": "cross-env NODE_ENV=uat node server.js",
     "start:demo": "cross-env NODE_ENV=demo node server.js",
     "start:test": "cross-env NODE_ENV=test node server.js",
     "start:prod": "cross-env NODE_ENV=prod node server.js",
@@ -41,6 +42,7 @@
     "@radix-ui/react-visually-hidden": "^1.2.3",
     "@react-router/node": "^7.9.2",
     "@react-router/serve": "^7.9.2",
+    "@sentry/react": "^10.42.0",
     "@tanstack/react-table": "^8.21.3",
     "@tiptap/extension-color": "^3.7.0",
     "@tiptap/extension-highlight": "^3.7.0",
@@ -65,7 +67,6 @@
     "gsap": "^3.13.0",
     "i18next": "^25.6.0",
     "i18next-http-backend": "^3.0.2",
-    "internet-speed-tester": "^1.0.1",
     "isbot": "^5.1.31",
     "js-cookie": "^3.0.5",
     "libphonenumber-js": "^1.12.26",

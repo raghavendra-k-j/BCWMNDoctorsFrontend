@@ -1,6 +1,11 @@
 import { Bool3 } from "@/core/utils/bool3";
-import type { MedicalHistoryCategory, MedicalHistoryInputType, MedicalHistoryMaster } from "@/domain/medical-history/models/medical-history-master";
-import type { PatientMedicalHistory } from "@/domain/medical-history/models/patient-medical-history";
+import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
+import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import type { MedHistoryMasterListItem, MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
+import type { MedicalHistoryUpsertPolicy } from "@/domain/medical-history/models/med-history-upsert-policy";
+import type { PatientMedHistoryItem } from "@/domain/medical-history/models/patient-med-history";
+import { getMedicalHistoryUpsertPolicy } from "@/domain/medical-history/services/patient-med-history-service";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 
 export class MedicalHistoryEditable {
@@ -8,202 +13,291 @@ export class MedicalHistoryEditable {
     readonly medicalHistoryMasterId: string;
     readonly name: string;
     readonly inputType: MedicalHistoryInputType;
-    readonly options: string[];
+    readonly masterOptions: MedHistoryMasterOptionItem[];
+    readonly noOptionLabel: string | null;
+    readonly noOptionPosition: NoOptionPosition | null;
     readonly displayDefault: boolean;
     readonly displayOrder: number;
-    selectedOptions: string[];
+    readonly createdAt: Date | null;
+    readonly policy: MedicalHistoryUpsertPolicy;
+
+    selectedOptionIds: string[];
+    textValue: string;
     since: string;
     isRisk: Bool3;
     notes: string;
     planOfManagement: string;
-    readonly isNoDataItem: boolean;
-    isVisible: boolean;
-    manuallyAdded: boolean;
+    isManuallyAdded: boolean;
 
     constructor({
         patientMedicalHistoryId,
         medicalHistoryMasterId,
         name,
         inputType,
-        options,
+        masterOptions,
+        noOptionLabel,
+        noOptionPosition,
         displayDefault,
         displayOrder,
+        createdAt,
         selectedOptions,
+        textValue,
         since,
         isRisk,
         notes,
-        planOfManagement,
-        isNoDataItem,
-        isVisible,
-        manuallyAdded,
+        planOfManagement
     }: {
         patientMedicalHistoryId: string | null;
         medicalHistoryMasterId: string;
         name: string;
         inputType: MedicalHistoryInputType;
-        options: string[];
+        masterOptions: MedHistoryMasterOptionItem[];
+        noOptionLabel: string | null;
+        noOptionPosition: NoOptionPosition | null;
         displayDefault: boolean;
         displayOrder: number;
+        createdAt: Date | null;
         selectedOptions: string[];
+        textValue: string;
         since: string;
         isRisk: boolean;
         notes: string;
         planOfManagement: string;
-        isNoDataItem: boolean;
-        isVisible: boolean;
-        manuallyAdded: boolean;
     }) {
         this.patientMedicalHistoryId = patientMedicalHistoryId;
         this.medicalHistoryMasterId = medicalHistoryMasterId;
         this.name = name;
         this.inputType = inputType;
-        this.options = options;
+        this.masterOptions = masterOptions;
+        this.noOptionLabel = noOptionLabel;
+        this.noOptionPosition = noOptionPosition;
         this.displayDefault = displayDefault;
         this.displayOrder = displayOrder;
-        this.selectedOptions = selectedOptions;
+        this.createdAt = createdAt;
+        this.policy = getMedicalHistoryUpsertPolicy();
+        this.selectedOptionIds = selectedOptions;
+        this.textValue = textValue;
         this.since = since;
         this.isRisk = Bool3.fromBoolean(isRisk);
         this.notes = notes;
         this.planOfManagement = planOfManagement;
-        this.isNoDataItem = isNoDataItem;
-        this.isVisible = isVisible;
-        this.manuallyAdded = manuallyAdded;
+        this.isManuallyAdded = false;
         makeObservable(this, {
-            name: observable.ref,
-            selectedOptions: observable.shallow,
+            selectedOptionIds: observable.shallow,
+            textValue: observable.ref,
             since: observable.ref,
             isRisk: observable.ref,
             notes: observable.ref,
             planOfManagement: observable.ref,
-            isVisible: observable.ref,
-            manuallyAdded: observable.ref,
+            isManuallyAdded: observable.ref,
             isSelected: computed,
+            visibleOptions: computed,
         });
     }
 
     get isSelected() {
-        if (this.selectedOptions.length === 0) {
-            return false;
+        if (this.inputType === MedicalHistoryInputType.FREE_TEXT) {
+            return this.textValue.trim() !== "";
         }
-        if (this.selectedOptions.length === 1) {
-            const value = this.selectedOptions[0];
-            if (!value || value.trim() === "") {
-                return false;
-            }
-            return value.toLowerCase() !== "no";
+        if (this.inputType === MedicalHistoryInputType.MULTI_SELECT || this.inputType === MedicalHistoryInputType.SINGLE_SELECT) {
+            return this.selectedOptionIds.length > 0;
         }
-        return true;
+        throw new Error(`Invalid input type: ${this.inputType}`);
+    }
+
+    /**
+     * Options visible in the select dropdown:
+     * - All ACTIVE options are always shown
+     * - INACTIVE options are only shown if the patient already has them selected
+     *   (so the user can see what was previously chosen, but can't pick new inactive options)
+     */
+    get visibleOptions(): MedHistoryMasterOptionItem[] {
+        if (!this.masterOptions) return [];
+        const selectedSet = new Set(this.selectedOptionIds);
+        return this.masterOptions.filter(opt =>
+            opt.isActive || selectedSet.has(opt.medHistoryMasterOptionId)
+        );
     }
 
     toggleRisk() {
-        this.isRisk = this.isRisk.toggle();
+        runInAction(() => {
+            this.isRisk = this.isRisk.toggle();
+        });
     }
 
-    static fromMasterAndPatient(master: MedicalHistoryMaster, patient: PatientMedicalHistory | null | undefined, category: MedicalHistoryCategory) {
-        let selectedOptions: string[] = [];
+    markAsManuallyAdded() {
+        runInAction(() => {
+            this.isManuallyAdded = true;
+        });
+    }
+
+    static fromMasterAndPatient(master: MedHistoryMasterListItem, patient: PatientMedHistoryItem | null, category: MedicalHistoryCategory) {
+        let selectedOptionIds: string[] = [];
         let since: string = "";
         let isRisk: boolean = false;
         let notes: string = "";
         let planOfManagement: string = "";
         if (patient) {
-            selectedOptions = patient.meddSelectedOption;
-            since = patient.meddSince ?? "";
-            isRisk = patient.meddIsRisk ?? false;
-            notes = patient.meddNotes ?? "";
-            planOfManagement = patient.meddPlanOfManagement ?? "";
+            selectedOptionIds = patient.selectedOptionIds ?? [];
+            since = patient.since ?? "";
+            isRisk = patient.isRisk ?? false;
+            notes = patient.notes ?? "";
+            planOfManagement = patient.planOfManagement ?? "";
         }
-        const isNoDataItem = master.name === category.noDataName;
-        // Visible by default if: displayDefault is true, OR the item has prior patient data, OR it's the noDataItem
-        const isVisible = master.displayDefault || patient != null || isNoDataItem;
+
         return new MedicalHistoryEditable({
-            patientMedicalHistoryId: patient?.medicalHistoryDataId ?? null,
-            medicalHistoryMasterId: master.medicalHistoryMasterId,
+            patientMedicalHistoryId: patient?.patientMedHistoryId ?? null,
+            medicalHistoryMasterId: master.medHistoryMasterId,
             name: master.name,
             inputType: master.inputType,
-            options: master.options,
+            masterOptions: master.options ?? [],
+            noOptionLabel: master.noOptionLabel,
+            noOptionPosition: master.noOptionPosition,
             displayDefault: master.displayDefault,
             displayOrder: master.displayOrder,
-            selectedOptions: selectedOptions,
+            createdAt: patient?.createdAt ?? null,
+            selectedOptions: selectedOptionIds,
             since: since,
             isRisk: isRisk,
             notes: notes,
             planOfManagement: planOfManagement,
-            isNoDataItem: isNoDataItem,
-            isVisible: isVisible,
-            manuallyAdded: false,
-        });
-    }
-
-    setVisible(value: boolean): void {
-        runInAction(() => {
-            this.isVisible = value;
-        });
-    }
-
-    setManuallyAdded(value: boolean): void {
-        runInAction(() => {
-            this.manuallyAdded = value;
+            textValue: patient?.textValue ?? '',
         });
     }
 
 
     setSince(value: string): void {
         runInAction(() => {
-            this.since = value;
+            this.since = value.slice(0, this.policy.sinceMaxLength);
         });
     }
 
     setNotes(value: string): void {
         runInAction(() => {
-            this.notes = value;
+            this.notes = value.slice(0, this.policy.notesMaxLength);
         });
     }
 
     setPlanOfManagement(value: string): void {
         runInAction(() => {
-            this.planOfManagement = value;
+            this.planOfManagement = value.slice(0, this.policy.planOfManagementMaxLength);
         });
     }
 
-    setSelectedOptions(value: string | string[]): void {
+    clearData(): void {
         runInAction(() => {
-            if (this.inputType === "Multi Select") {
-                this.selectedOptions = Array.isArray(value) ? value : [value];
+            this.textValue = "";
+            this.selectedOptionIds = [];
+            this.since = "";
+            this.notes = "";
+            this.planOfManagement = "";
+            this.isRisk = Bool3.fromBoolean(false);
+        });
+    }
+
+    setValue(value: string | string[]): void {
+        runInAction(() => {
+            if (this.inputType === MedicalHistoryInputType.FREE_TEXT) {
+                this.setTextValue(value as string);
             }
-            else if (this.inputType === "Free Text") {
-                const textValue = Array.isArray(value) ? (value[0] || "") : value;
-                this.selectedOptions = [textValue];
+            else if (this.inputType === MedicalHistoryInputType.SINGLE_SELECT) {
+                // onChange fires with a plain string for single-select; wrap it in an array
+                this.setSelectedOptions(typeof value === "string" ? (value ? [value] : []) : value);
+            }
+            else if (this.inputType === MedicalHistoryInputType.MULTI_SELECT) {
+                this.setSelectedOptions(Array.isArray(value) ? value : []);
             }
             else {
-                this.selectedOptions = Array.isArray(value) ? (value.length > 0 ? [value[0]] : []) : [value];
+                throw new Error(`Invalid input type: ${this.inputType}`);
             }
+
+            // Clear dependent fields if the item is no longer selected
+            if (!this.isSelected) {
+                this.since = "";
+                this.notes = "";
+                this.planOfManagement = "";
+                this.isRisk = Bool3.fromBoolean(false);
+            }
+        });
+    }
+
+    private setTextValue(value: string): void {
+        runInAction(() => {
+            this.textValue = value.slice(0, this.policy.textValueMaxLength);
+        });
+    }
+
+    private setSelectedOptions(value: string[]): void {
+        runInAction(() => {
+            this.selectedOptionIds = value;
         });
     }
 }
 
-
-export function prepareEditableData(masterData: MedicalHistoryMaster[], patientData: PatientMedicalHistory[], category: MedicalHistoryCategory): MedicalHistoryEditable[] {
+export function prepareEditableData(masterDataArray: MedHistoryMasterListItem[], patientDataArray: PatientMedHistoryItem[], category: MedicalHistoryCategory): MedicalHistoryEditable[] {
+    // Initialize the array to store the prepared items
     const editableDataArray: MedicalHistoryEditable[] = [];
-    const patientMap = new Map<string, PatientMedicalHistory>();
-    for (const patientItem of patientData) {
-        patientMap.set(patientItem.medicalHistoryMasterId, patientItem);
+
+    // Create a map of patient data with medHistoryMasterId as key for quick lookup
+    const patientMedHistoryIdMap = new Map<string, PatientMedHistoryItem>();
+    for (const patientItem of patientDataArray) {
+        patientMedHistoryIdMap.set(patientItem.medHistoryMasterId, patientItem);
     }
-    for (const master of masterData) {
-        const patientItem = patientMap.get(master.medicalHistoryMasterId);
-        if (patientData == undefined && !master.isActive) {
+
+    // Loop through master data and create editable items
+    for (const masterItem of masterDataArray) {
+        // Find the patient item using medHistoryMasterId
+        const patientItem = patientMedHistoryIdMap.get(masterItem.medHistoryMasterId) ?? null;
+
+        // If master item is not active, skip it
+        if (!masterItem.isActive) {
             continue;
         }
-        const editableData = MedicalHistoryEditable.fromMasterAndPatient(master, patientItem, category);
+
+        // Create editable data from master and patient item
+        const editableData = MedicalHistoryEditable.fromMasterAndPatient(masterItem, patientItem, category);
+
+        // Add editable data to the array
         editableDataArray.push(editableData);
     }
-    editableDataArray.sort((a, b) => a.displayOrder - b.displayOrder);
-    return editableDataArray;
-}
 
-export function findNoDataItem(editableDataArray: MedicalHistoryEditable[]): MedicalHistoryEditable | null {
-    const nonEditableItem = editableDataArray.find((item) => item.isNoDataItem);
-    if (nonEditableItem) {
-        return nonEditableItem;
-    }
-    return null;
+    // Apply Sorting
+    editableDataArray.sort((a, b) => {
+        // Default items always stay at the very top
+        if (a.displayDefault && !b.displayDefault) return -1;
+        if (!a.displayDefault && b.displayDefault) return 1;
+        
+        // If both are default items, sort them by displayOrder
+        if (a.displayDefault && b.displayDefault) {
+            return a.displayOrder - b.displayOrder;
+        }
+
+        // Identify if items have existing patient data
+        const aHasPatientData = a.patientMedicalHistoryId !== null;
+        const bHasPatientData = b.patientMedicalHistoryId !== null;
+
+        // Items with patient data float above items without patient data
+        if (aHasPatientData && !bHasPatientData) return -1;
+        if (!aHasPatientData && bHasPatientData) return 1;
+
+        // If both are non-default but have patient data, sort by createdAt date
+        if (aHasPatientData && bHasPatientData) {
+            // Fallback to 0 if date is missing so the math doesn't break
+            const timeA = a.createdAt?.getTime() ?? 0; 
+            const timeB = b.createdAt?.getTime() ?? 0;
+            
+            if (timeA !== timeB) {
+                // Oldest first
+                return timeA - timeB;
+            }
+            
+            // If they were created at the exact same millisecond, fallback to displayOrder
+            return a.displayOrder - b.displayOrder;
+        }
+
+        // If neither have patient data (empty master items), sort by displayOrder
+        return a.displayOrder - b.displayOrder;
+    });
+
+    return editableDataArray;
 }

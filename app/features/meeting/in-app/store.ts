@@ -1,30 +1,88 @@
+/**
+ * In-App Meeting Store
+ *
+ * Manages the state for the in-app meeting experience, including:
+ * - Meeting lifecycle (join, close, display mode)
+ * - Recommendation polling (active meeting and ongoing appointment detection)
+ * - Filtering recommendations against the currently open call room
+ *
+ * The store polls two APIs in parallel every {@link MEETING_CONST.RECOMMENDATION_POLL_INTERVAL}:
+ * 1. `getActiveMeeting()` — finds meetings left open (tab closed / not ended properly)
+ * 2. `getOngoingAppointment()` — finds confirmed online appointments for the current time slot
+ *
+ * Recommendations are deduplicated (same apptId → active meeting priority) and filtered
+ * (appointments the doctor is already in are excluded).
+ */
+
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { ActiveMeetingFetchPurpose } from "@/domain/appt/models/active-meeting-fetch-purpose";
+import type { ApptDetails } from "@/domain/appt/models/appt-details";
+import { ApptStatus } from "@/domain/appt/models/appt-status";
+import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/apptmgmt-service";
+import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
+import { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { MEETING_CONST } from "@/features/meeting/constants";
+import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
+
 //#region Type Definitions
-//Code Review: COMPLETED
+
+/** Display mode for the in-app meeting window */
 export enum DisplayMode {
     MINIMIZED = "minimized",
     MAXIMIZED = "maximized",
 }
 
+/** Parameters required to join a meeting via the in-app call room */
 export type JoinMeetingParams = {
+    /** The meeting ID used as the room link (apptMeetingId) */
     meetingLink: string;
+    /** The doctor's participant ID in the meeting */
     participantId: string;
+    /** The doctor's password for the meeting room */
     password: string;
 };
+
 //#endregion
 
-//#region Class
-//Code Review: COMPLETED
+
+//#region InAppMeetingStore
+
 export class InAppMeetingStore {
+
+    //#region Observable Fields
+
+    /** Parameters for the currently active call room. `null` if no meeting is open. */
     joinParams: JoinMeetingParams | null = null;
+
+    /** Current display mode of the floating meeting window */
     displayMode: DisplayMode = DisplayMode.MAXIMIZED;
+
+    /** Whether the doctor has navigated to the patient profile during this session */
+    hasNavigatedToPatientProfile: boolean = false;
+
+    /** Loading/error state for the recommendation fetch */
+    recommendationState: DataState<void> = DataState.init();
+
+    /** Appointment with an active (unclosed) meeting session. `null` if none or filtered. */
+    activeMeetingAppt: ApptDetails | null = null;
+
+    /** Appointment scheduled for the current time slot. `null` if none or filtered. */
+    ongoingAppt: ApptDetails | null = null;
+
+    //#endregion
+
+    /** Timer ID for the recommendation polling interval */
+    private pollTimerId: ReturnType<typeof setInterval> | null = null;
+
 
     constructor() {
         makeObservable(this, {
             joinParams: observable,
             displayMode: observable,
+            hasNavigatedToPatientProfile: observable,
             isMinimized: computed,
             isMaximized: computed,
             isOpen: computed,
@@ -33,33 +91,85 @@ export class InAppMeetingStore {
             toggleMaximize: action,
             close: action,
             joinMeeting: action,
+            markNavigatedToPatientProfile: action,
+            recommendationState: observable,
+            activeMeetingAppt: observable.ref,
+            ongoingAppt: observable.ref,
+            hasAnyRecommendation: computed,
         });
     }
 
+
+    //#region Lifecycle
+
+    /** Initialize the store: fetch recommendations immediately and start polling */
     mount() {
         logger.debug("Mounting InApp Meeting Store");
+        this.fetchRecommendations();
+        this.startPolling();
     }
 
+    /** Cleanup: stop polling timer */
     unmount() {
         logger.debug("Unmounting InApp Meeting Store");
+        this.stopPolling();
     }
+
+    /** Start periodic polling for recommendation updates */
+    private startPolling() {
+        this.stopPolling(); // Ensure no duplicate timers
+        this.pollTimerId = setInterval(() => {
+            this.fetchRecommendations();
+        }, MEETING_CONST.RECOMMENDATION_POLL_INTERVAL);
+        logger.debug("Started recommendation polling", { intervalMs: MEETING_CONST.RECOMMENDATION_POLL_INTERVAL });
+    }
+
+    /** Stop the polling timer and clean up */
+    private stopPolling() {
+        if (this.pollTimerId != null) {
+            clearInterval(this.pollTimerId);
+            this.pollTimerId = null;
+            logger.debug("Stopped recommendation polling");
+        }
+    }
+
+    //#endregion
 
 
     //#region Computed Properties
+
+    /** Whether the meeting window is in minimized (floating) mode */
     get isMinimized() {
         return this.displayMode === DisplayMode.MINIMIZED;
     }
 
+    /** Whether the meeting window is in full-screen mode */
     get isMaximized() {
         return this.displayMode === DisplayMode.MAXIMIZED;
     }
 
+    /** Whether the call room is currently open (doctor is in a meeting) */
     get isOpen() {
         return !!this.joinParams;
     }
+
+    /**
+     * Whether there are any recommendations to display in the app bar indicator.
+     * Returns `false` if both are `null` (none found, or all filtered out).
+     */
+    get hasAnyRecommendation() {
+        return this.activeMeetingAppt != null || this.ongoingAppt != null;
+    }
+
     //#endregion
 
+
     //#region Meeting Lifecycle
+
+    /**
+     * Open the call room with the given parameters.
+     * Sets the display mode to maximized (full screen).
+     */
     joinMeeting({ meetingLink, participantId, password }: JoinMeetingParams) {
         logger.debug("Joining InApp Meeting");
         runInAction(() => {
@@ -68,6 +178,7 @@ export class InAppMeetingStore {
         });
     }
 
+    /** Close the call room and reset display mode */
     close() {
         logger.debug("Closing InApp Meeting");
         runInAction(() => {
@@ -75,19 +186,54 @@ export class InAppMeetingStore {
             this.displayMode = DisplayMode.MAXIMIZED;
         });
     }
+
+    /**
+     * Extract doctor participant credentials from an appointment and join directly.
+     * Finds the staff participant by `userType.isStaff`, then calls `joinMeeting()`.
+     * @returns `true` if join was initiated, `false` if meeting details are missing
+     */
+    joinMeetingFromAppt(appt: ApptDetails): boolean {
+        const meetingDetails = appt.meetingDetails;
+        if (!meetingDetails) {
+            logger.warn("No meeting details found for appointment", appt.apptId);
+            return false;
+        }
+
+        // Find the staff participant (doctor) by userType
+        const doctorParticipant = meetingDetails.participants.find(
+            (p) => p.userType?.isStaff === true
+        );
+        if (!doctorParticipant || !doctorParticipant.password) {
+            logger.warn("No doctor participant found for appointment", appt.apptId);
+            return false;
+        }
+
+        this.joinMeeting({
+            meetingLink: meetingDetails.apptMeetingId,
+            participantId: doctorParticipant.meetingParticipantId,
+            password: doctorParticipant.password,
+        });
+        return true;
+    }
+
     //#endregion
 
+
     //#region Display Actions
+
+    /** Switch the meeting window to minimized (floating picture-in-picture) mode */
     minimize() {
         logger.debug("Minimizing InApp Meeting");
         this.displayMode = DisplayMode.MINIMIZED;
     }
 
+    /** Switch the meeting window to maximized (full screen) mode */
     maximize() {
         logger.debug("Maximizing InApp Meeting");
         this.displayMode = DisplayMode.MAXIMIZED;
     }
 
+    /** Toggle between minimized and maximized display mode */
     toggleMaximize() {
         if (this.isMaximized) {
             this.minimize();
@@ -95,5 +241,99 @@ export class InAppMeetingStore {
             this.maximize();
         }
     }
+
+    /** Mark that the doctor has navigated to the patient profile during this session */
+    markNavigatedToPatientProfile() {
+        this.hasNavigatedToPatientProfile = true;
+    }
+
+    //#endregion
+
+
+    //#region Fetch Recommendations
+
+    /**
+     * Fetch active meeting and ongoing appointment data from the server.
+     *
+     * Processing pipeline:
+     * 1. Fetch both APIs in parallel
+     * 2. Resolve active meeting → its appointment details (only confirmed online appointments)
+     * 3. Deduplicate: if both reference the same apptId, active meeting takes priority
+     * 4. Filter: exclude appointments the doctor is currently in (call room open)
+     * 5. Update observables
+     */
+    async fetchRecommendations() {
+        try {
+            logger.debug("Fetching meeting recommendations");
+
+            // Step 1: Fetch both APIs in parallel
+            const [activeMeetingRes, ongoingApptRes] = await Promise.all([
+                getActiveMeeting(ActiveMeetingFetchPurpose.UNCLOSED_NOTIFICATION),
+                getOngoingAppointment(),
+            ]);
+
+            let activeMeetingAppt: ApptDetails | null = null;
+            let ongoingAppt: ApptDetails | null = null;
+
+            // Step 2: Resolve active meeting → its full appointment details
+            if (activeMeetingRes.isData()) {
+                const activeMeeting = activeMeetingRes.getData();
+                if (activeMeeting != null) {
+                    logger.debug("Found Active Meeting", activeMeeting);
+                    const apptRes = await getApptDetails(activeMeeting.apptId);
+                    if (apptRes.isData()) {
+                        const appt = apptRes.getData();
+                        const isConfirmedOnline = ApptStatus.CONFIRMED === appt.status && ConsultationMode.ONLINE === appt.consultationMode;
+                        if (isConfirmedOnline && !appt.isExpired) {
+                            activeMeetingAppt = appt;
+                        }
+                    }
+                }
+            }
+
+            // Step 3: Resolve ongoing appointment — only CONFIRMED + ONLINE, with deduplication
+            if (ongoingApptRes.isData()) {
+                const ongoingApptData = ongoingApptRes.getData();
+                logger.debug("Found Ongoing Appointment", ongoingApptData);
+                if (ongoingApptData != null) {
+                    const isConfirmedOnline = ApptStatus.CONFIRMED === ongoingApptData.status && ConsultationMode.ONLINE === ongoingApptData.consultationMode;
+                    // Only show if confirmed online, NOT expired, AND not same as active meeting (dedup)
+                    if (isConfirmedOnline && !ongoingApptData.isExpired && (activeMeetingAppt == null || activeMeetingAppt.apptId !== ongoingApptData.apptId)) {
+                        ongoingAppt = ongoingApptData;
+                    }
+                }
+            }
+
+            // Step 4: Filter out appointments the doctor is already in
+            const currentMeetingId = this.joinParams?.meetingLink ?? null;
+            if (currentMeetingId != null) {
+                if (activeMeetingAppt?.meetingDetails?.apptMeetingId === currentMeetingId) {
+                    logger.debug("Filtering active meeting — doctor is already in this meeting");
+                    activeMeetingAppt = null;
+                }
+                if (ongoingAppt?.meetingDetails?.apptMeetingId === currentMeetingId) {
+                    logger.debug("Filtering ongoing appt — doctor is already in this meeting");
+                    ongoingAppt = null;
+                }
+            }
+
+            // Step 5: Update observables
+            runInAction(() => {
+                this.recommendationState = DataState.data(undefined);
+                this.activeMeetingAppt = activeMeetingAppt;
+                this.ongoingAppt = ongoingAppt;
+            });
+        }
+        catch (error) {
+            logger.error("Error fetching meeting recommendations", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.recommendationState = DataState.error(appError);
+            });
+        }
+    }
+
     //#endregion
 }
+
+//#endregion

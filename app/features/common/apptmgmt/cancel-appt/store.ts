@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { formatDateTime } from "@/core/utils/date-fmt";
 import type { ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
 import { RefundTier } from "@/domain/appt/models/refund-tier";
 import { cancelAppointment, getCancellationPreview } from "@/domain/appt/services/apptmgmt-service";
@@ -130,9 +131,43 @@ export class CancelApptStore {
 
     /**
      * The reason why cancellation is not allowed, if applicable.
+     * If the backend provides a message, uses that.
+     * Otherwise, generates a user-friendly message based on timing data using translations.
      */
     get cannotCancelReason(): string | null {
-        return this.previewData?.cancellationWindow.notAllowedMessage ?? null;
+        const cancellationWindow = this.previewData?.cancellationWindow;
+
+        if (!cancellationWindow) {
+            return null;
+        }
+
+        // Use backend-provided message if available
+        if (cancellationWindow.notAllowedMessage) {
+            return cancellationWindow.notAllowedMessage;
+        }
+
+        const prefix = this.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+        const { deadline, wrtDateTime, leadTimeMinutes } = cancellationWindow;
+
+        // Generate message based on timing data
+        if (deadline && wrtDateTime) {
+            // Check if deadline has passed
+            if (wrtDateTime > deadline) {
+                const deadlineTime = formatDateTime(deadline);
+                return this.t(`${prefix}.blocked.deadlinePassed`, {
+                    deadlineTime,
+                });
+            }
+        }
+
+        // If we have lead time info
+        if (leadTimeMinutes && leadTimeMinutes > 0) {
+            return this.t(`${prefix}.blocked.leadTimeRequired`, {
+                leadTimeMinutes,
+            });
+        }
+
+        return null;
     }
 
     /**

@@ -30,14 +30,14 @@ export function PatientDetailsSidebar() {
                                 {obstetricSummary && (
                                     <ObstetricSummary data={obstetricSummary} />
                                 )}
-                                {/* {allergies && (
+                                {allergies && (
                                     <AllergiesSummary
                                         allergies={allergies}
                                         t={store.t}
                                         onViewMore={handleViewMoreAllergies}
                                     />
                                 )}
-                                {risks && store.hasActivePregnancy && (
+                                {/* {risks && store.hasActivePregnancy && (
                                     <RisksSummary
                                         t={store.t}
                                         onViewMore={handleViewMoreRisks}

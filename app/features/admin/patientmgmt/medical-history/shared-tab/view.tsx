@@ -1,20 +1,39 @@
 import type { AppError } from "@/core/error/app-error";
+import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
+import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
 import { Checkbox, Select, TextArea, TextInput } from "./components";
-import { SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedicalHistoryStore } from "./store";
+import { NoDataAnswer, SharedMedicalHistoryContext, SharedMedicalHistoryStore, useSharedMedicalHistoryStore } from "./store";
 import { MhTable, MhTbody, MhTd, MhTh, MhThead, MhTr } from "./table";
 import { TableFooter } from "./table-footer";
 
-export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMedicalHistoryStore; tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+export function SharedMedicalHistoryView({
+    store,
+    tabConfig,
+    showHeader = true
+}: {
+    store: SharedMedicalHistoryStore;
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+    showHeader?: boolean;
+}) {
+    
+    useEffect(() => {
+        store.mount();
+        return () => {
+            store.unmount();
+        };
+    }, [store]);
+    
     return (
         <SharedMedicalHistoryContext.Provider value={store}>
             <Observer>
@@ -35,7 +54,7 @@ export function SharedMedicalHistoryView({ store, tabConfig }: { store: SharedMe
                             return <ErrorView appError={appError!} />;
                         }
                         case DataStatus.LOADED: {
-                            return <TableContainer tabConfig={tabConfig} />;
+                            return <TableContainer tabConfig={tabConfig} showHeader={showHeader} />;
                         }
                         default:
                             return null;
@@ -61,35 +80,76 @@ function ErrorView({ appError }: { appError: AppError }) {
 }
 
 
+function ToggleButton({ 
+    label, 
+    isActive, 
+    activeClassName, 
+    position, 
+    onClick 
+}: { 
+    label: string, 
+    isActive: boolean, 
+    activeClassName: string, 
+    position: "left" | "right", 
+    onClick: () => void 
+}) {
+    const defaultClassName = "bg-white text-gray-700 border-gray-300 hover:bg-gray-50";
+    const borderClass = position === "left" ? "border" : "border-t border-b border-r";
+    const radiusClass = position === "left" ? "rounded-l-md" : "rounded-r-md";
+    
+    return (
+        <button
+            type="button"
+            className={`px-3 py-1 text-sm font-semibold cursor-pointer transition-colors ${borderClass} ${radiusClass} ${isActive ? activeClassName : defaultClassName}`}
+            onClick={onClick}
+        >
+            {label}
+        </button>
+    );
+}
+
 function NoDataToggle() {
     const store = useSharedMedicalHistoryStore();
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+
+    const handleNoClick = async () => {
+        if (store.noDataAnswer === NoDataAnswer.YES && store.selectedCount > 0) {
+            const confirmed = await confirm({
+                title: "Clear all entered data?",
+                description: `You have ${store.selectedCount} ${store.selectedCount === 1 ? "item" : "items"} filled in. Selecting "No" will clear all entered data. Are you sure you want to continue?`,
+                confirmLabel: "Yes, clear data",
+                cancelLabel: "Cancel",
+                variant: "destructive",
+            });
+            if (!confirmed) return;
+        }
+        store.setNoDataAnswer(NoDataAnswer.NO);
+    };
+
     return (
-        <Observer>
-            {() => (
-                <div className="flex flex-row">
-                    <button
-                        type="button"
-                        className={`px-3 py-1 text-sm font-semibold border cursor-pointer transition-colors ${store.noDataAnswer === "Yes"
-                            ? "bg-green-600 text-white border-green-600"
-                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            } rounded-l-md`}
-                        onClick={() => store.setNoDataAnswer("Yes")}
-                    >
-                        Yes
-                    </button>
-                    <button
-                        type="button"
-                        className={`px-3 py-1 text-sm font-semibold border-t border-b border-r cursor-pointer transition-colors ${store.noDataAnswer !== "Yes"
-                            ? "bg-red-600 text-white border-red-600"
-                            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            } rounded-r-md`}
-                        onClick={() => store.setNoDataAnswer("No")}
-                    >
-                        No
-                    </button>
-                </div>
-            )}
-        </Observer>
+        <>
+            <Observer>
+                {() => (
+                    <div className="flex flex-row">
+                        <ToggleButton 
+                            label="Yes" 
+                            isActive={store.noDataAnswer === NoDataAnswer.YES} 
+                            activeClassName="bg-green-600 text-white border-green-600"
+                            position="left"
+                            onClick={() => store.setNoDataAnswer(NoDataAnswer.YES)}
+                        />
+                        <ToggleButton 
+                            label="No" 
+                            isActive={store.noDataAnswer === NoDataAnswer.NO} 
+                            activeClassName="bg-red-600 text-white border-red-600"
+                            position="right"
+                            onClick={handleNoClick}
+                        />
+                    </div>
+                )}
+            </Observer>
+            <ConfirmDialogComponent />
+        </>
     );
 }
 
@@ -98,11 +158,21 @@ function QuestionRow() {
     return (
         <Observer>
             {() => (
-                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center">
+                <div className="min-h-11 bg-surface border-b border-default py-2 px-4 flex flex-row items-center justify-between">
                     <div className="flex flex-row items-center gap-3">
                         <span className="text-sm text-secondary">{store.category.confirmationQuestion}</span>
                         <NoDataToggle />
                     </div>
+                    {store.showTable && store.selectedCount > 0 && (
+                        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                            <Checkbox
+                                checked={store.showOnlySelected}
+                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
+                                accentColor="primary"
+                            />
+                            <span className="text-secondary">Show filled only ({store.selectedCount})</span>
+                        </label>
+                    )}
                 </div>
             )}
         </Observer>
@@ -110,18 +180,19 @@ function QuestionRow() {
 }
 
 
-function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHistoryTab> }) {
+function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig<MedicalHistoryTab>, showHeader: boolean }) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-
-
     return (
         <div className="flex flex-col flex-1 h-full">
             <Observer>
                 {() => {
-                    const selectedCount = store.visibleEditableData.filter(item => item.selectedOptions.length > 0).length;
-                    const badgeText = selectedCount > 0 ? `${selectedCount}` : undefined;
+                    const badgeText = store.selectedCount > 0 ? `${store.selectedCount}` : undefined;
+
+                    if (!showHeader) {
+                        return null;
+                    }
+
                     return (
                         <MedHistoryTitleBar
                             icon={tabConfig.icon}
@@ -133,7 +204,7 @@ function TableContainer({ tabConfig }: { tabConfig: NavTabItemConfig<MedicalHist
                             rightContent={
                                 store.showTable ? (
                                     <RecordButton
-                                        key={store.category.internalValue}
+                                        key={store.category.value}
                                         prompt={() => store.getTranscriptionPrompt()}
                                         onResult={(e) => store.handleTranscriptionResult(e)}
                                     />
@@ -160,14 +231,19 @@ function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTM
 
     const handleItemAdded = () => {
         // Scroll to bottom of the table container when a new item is added
-        if (scrollContainerRef.current) {
-            setTimeout(() => {
-                scrollContainerRef.current?.scrollTo({
-                    top: scrollContainerRef.current.scrollHeight,
-                    behavior: 'smooth'
-                });
-            }, 150);
-        }
+        // Use double requestAnimationFrame to ensure:
+        // 1. First RAF: React has committed changes to DOM
+        // 2. Second RAF: Browser has painted, scrollHeight is accurate
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                if (scrollContainerRef.current) {
+                    scrollContainerRef.current.scrollTo({
+                        top: scrollContainerRef.current.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
     };
 
     return (
@@ -213,90 +289,132 @@ function TableRow({ item }: { item: MedicalHistoryEditable }) {
     return (
         <Observer>
             {() => (
-                <MhTr key={item.medicalHistoryMasterId} className={item.isSelected ? "bg-yellow-50/80" : ""}>
-                    <MhTd style={{ minWidth: "200px", maxWidth: "240px" }} className="text-sm-m font-medium">
-                        {item.name}
-                    </MhTd>
-                    <MhTd>
-                        <Observer>
-                            {() => {
-                                if (item.inputType === "Free Text") {
-                                    return (
-                                        <TextInput
-                                            value={item.selectedOptions[0] ?? ""}
-                                            onChange={(value) => item.setSelectedOptions(value)}
-                                            placeholder="Enter text"
-                                        />
-                                    );
-                                }
-                                const isMultiSelect = item.inputType === "Multi Select";
-                                return (
-                                    <Select
-                                        options={item.options}
-                                        value={isMultiSelect ? item.selectedOptions : (item.selectedOptions[0] ?? "")}
-                                        onChange={(value) => item.setSelectedOptions(value)}
-                                        placeholder="Select"
-                                        multiple={isMultiSelect}
-                                    />
-                                );
-                            }}
-                        </Observer>
-                    </MhTd>
-                    {store.columnConfig.showSinceColumn && (
-                        <MhTd>
-                            <Observer>
-                                {() => (<TextInput
-                                    value={item.since}
-                                    onChange={(value) => item.setSince(value)}
-                                    placeholder={store.columnConfig.sinceLabel || "Since"}
-                                    disabled={!item.isSelected}
-                                />)}
-                            </Observer>
-                        </MhTd>
-                    )}
-                    {store.columnConfig.showNotesColumn && (
-                        <MhTd>
-                            <Observer>
-                                {() => (<TextArea
-                                    value={item.notes}
-                                    onChange={(value) => item.setNotes(value)}
-                                    placeholder="Notes"
-                                    minRows={1}
-                                    disabled={!item.isSelected}
-                                />)}
-                            </Observer>
-                        </MhTd>
-                    )}
-                    {store.columnConfig.showRiskColumn && (
-                        <MhTd>
-                            <Observer>
-                                {() => (
-                                    <div className="flex items-center justify-center h-full w-full">
-                                        <Checkbox
-                                            checked={item.isRisk.isTrue}
-                                            onChange={() => item.toggleRisk()}
-                                            disabled={!item.isSelected}
-                                        />
-                                    </div>
-                                )}
-                            </Observer>
-                        </MhTd>
-                    )}
-                    {store.columnConfig.showPlanOfManagementColumn && (
-                        <MhTd>
-                            <Observer>
-                                {() => (<TextArea
-                                    value={item.planOfManagement}
-                                    onChange={(value) => item.setPlanOfManagement(value)}
-                                    placeholder="Plan of management"
-                                    minRows={1}
-                                    disabled={!item.isSelected}
-                                />)}
-                            </Observer>
-                        </MhTd>
-                    )}
+                <MhTr 
+                    key={item.medicalHistoryMasterId} 
+                    className={item.isRisk.isTrue ? "bg-red-50" : item.isSelected ? "bg-yellow-50/80" : ""}
+                >
+                    <NameCell item={item} />
+                    <OptionsCell item={item} />
+                    {store.columnConfig.showSinceColumn && <SinceCell item={item} />}
+                    {store.columnConfig.showNotesColumn && <NotesCell item={item} />}
+                    {store.columnConfig.showRiskColumn && <RiskCell item={item} />}
+                    {store.columnConfig.showPlanOfManagementColumn && <PlanOfManagementCell item={item} />}
                 </MhTr>
             )}
         </Observer>
+    );
+}
+
+function NameCell({ item }: { item: MedicalHistoryEditable }) {
+    return (
+        <MhTd 
+            style={{ minWidth: "200px", maxWidth: "240px" }} 
+            className="text-sm font-medium break-words"
+        >
+            {item.name}
+        </MhTd>
+    );
+}
+
+function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
+    return (
+        <MhTd>
+            <Observer>
+                {() => {
+                    if (item.inputType === MedicalHistoryInputType.FREE_TEXT) {
+                        return (
+                            <TextArea
+                                value={item.textValue}
+                                onChange={(value) => item.setValue(value)}
+                                placeholder="Enter text"
+                                minRows={1}
+                            />
+                        );
+                    }
+                    const isMultiSelect = item.inputType === MedicalHistoryInputType.MULTI_SELECT;
+                    return (
+                        <Select<MedHistoryMasterOptionItem>
+                            options={item.visibleOptions}
+                            value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
+                            onChange={(value) => item.setValue(value)}
+                            getLabel={(opt) => opt.name}
+                            getValue={(opt) => opt.medHistoryMasterOptionId}
+                            placeholder={item.noOptionLabel ?? "Select Option"}
+                            multiple={isMultiSelect}
+                            clearOptionLabel={item.noOptionLabel ?? "Select Option"}
+                            clearOptionPosition={item.noOptionPosition ?? "TOP"}
+                        />
+                    );
+                }}
+            </Observer>
+        </MhTd>
+    );
+}
+
+function SinceCell({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
+    return (
+        <MhTd>
+            <Observer>
+                {() => (<TextInput
+                    value={item.since}
+                    onChange={(value) => item.setSince(value)}
+                    placeholder={store.columnConfig.sinceLabel || "Since"}
+                    disabled={!item.isSelected}
+                />)}
+            </Observer>
+        </MhTd>
+    );
+}
+
+function NotesCell({ item }: { item: MedicalHistoryEditable }) {
+    return (
+        <MhTd>
+            <Observer>
+                {() => (<TextArea
+                    value={item.notes}
+                    onChange={(value) => item.setNotes(value)}
+                    placeholder="Notes"
+                    minRows={1}
+                    maxRows={4}
+                    disabled={!item.isSelected}
+                />)}
+            </Observer>
+        </MhTd>
+    );
+}
+
+function RiskCell({ item }: { item: MedicalHistoryEditable }) {
+    return (
+        <MhTd>
+            <Observer>
+                {() => (
+                    <div className="flex items-center justify-center h-full w-full">
+                        <Checkbox
+                            checked={item.isRisk.isTrue}
+                            onChange={() => item.toggleRisk()}
+                            disabled={!item.isSelected}
+                        />
+                    </div>
+                )}
+            </Observer>
+        </MhTd>
+    );
+}
+
+function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
+    return (
+        <MhTd>
+            <Observer>
+                {() => (<TextArea
+                    value={item.planOfManagement}
+                    onChange={(value) => item.setPlanOfManagement(value)}
+                    placeholder="Plan of management"
+                    minRows={1}
+                    maxRows={4}
+                    disabled={!item.isSelected}
+                />)}
+            </Observer>
+        </MhTd>
     );
 }

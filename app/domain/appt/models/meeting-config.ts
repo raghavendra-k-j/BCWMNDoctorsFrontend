@@ -8,6 +8,7 @@ export const DevicePermissionSchema = z.enum([
 
 export const MeetingConfigSchema = z.object({
     startWarningSeconds: z.number(),
+    earlyJoinWarningSeconds: z.number(),
     minDownloadBandwidthMbps: z.number(),
     minUploadBandwidthMbps: z.number(),
     blockJoinOnLowBandwidth: z.boolean(),

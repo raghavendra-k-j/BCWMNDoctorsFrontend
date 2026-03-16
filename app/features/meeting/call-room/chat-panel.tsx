@@ -2,6 +2,7 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { MessageSquare, RefreshCw, Send } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { reaction } from "mobx";
 import React, { useEffect, useRef, useState } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { MeetingButton } from "../components/button";
@@ -23,19 +24,22 @@ import { useCallRoomStore } from "./store";
  */
 export function ChatPanel() {
     const callRoomStore = useCallRoomStore();
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
-        // Add a small delay to ensure DOM is updated with new message
-        setTimeout(() => {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
+        // Double rAF ensures React has flushed DOM updates before we scroll
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const el = scrollContainerRef.current;
+                if (el) el.scrollTop = el.scrollHeight;
+            });
+        });
     };
 
     return (
         <CallRoomPanel>
             <ChatHeader />
-            <ChatMessageList messagesEndRef={messagesEndRef} />
+            <ChatMessageList scrollContainerRef={scrollContainerRef} scrollToBottom={scrollToBottom} />
             <ChatInput onMessageSent={scrollToBottom} />
         </CallRoomPanel>
     );
@@ -97,21 +101,30 @@ function ChatHeader() {
  * Lists all chat messages or shows an empty state.
  * Handles auto-scrolling to the bottom when new messages arrive.
  */
-function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<HTMLDivElement | null> }) {
+function ChatMessageList({ scrollContainerRef, scrollToBottom }: {
+    scrollContainerRef: React.RefObject<HTMLDivElement | null>;
+    scrollToBottom: () => void;
+}) {
     const callRoomStore = useCallRoomStore();
     const { t } = callRoomStore;
     const messagesLengthRef = useRef(0);
 
-    // Auto-scroll to bottom when new messages arrive
+    // Auto-scroll to bottom when new messages arrive using MobX reaction
     useEffect(() => {
-        if (callRoomStore.chatStore.messages.length > messagesLengthRef.current) {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-            messagesLengthRef.current = callRoomStore.chatStore.messages.length;
-        }
-    }, [callRoomStore.chatStore.messages.length, messagesEndRef]);
+        const dispose = reaction(
+            () => callRoomStore.chatStore.messages.length,
+            (length) => {
+                if (length > messagesLengthRef.current) {
+                    messagesLengthRef.current = length;
+                    scrollToBottom();
+                }
+            }
+        );
+        return dispose;
+    }, [callRoomStore.chatStore, scrollToBottom]);
 
     return (
-        <CallRoomPanelBody className="flex flex-col gap-4 p-4">
+        <CallRoomPanelBody ref={scrollContainerRef} className="flex flex-col gap-4 p-4">
             <Observer>
                 {() => (
                     <>
@@ -128,7 +141,6 @@ function ChatMessageList({ messagesEndRef }: { messagesEndRef: React.RefObject<H
                                 ))}
                             </>
                         )}
-                        <div ref={messagesEndRef} />
                     </>
                 )}
             </Observer>
@@ -265,14 +277,14 @@ function ChatMessageItem({
             )}>
                 {/* Sender Name (Only for others) */}
                 {!isCurrentUser && (
-                    <span className="text-[11px] font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block truncate w-full">
+                    <span className="text-xs-m font-medium text-(--meeting-panel-text-secondary) ml-1 mb-1 block truncate w-full">
                         {message.sender.name}
                     </span>
                 )}
 
                 {/* Message Bubble */}
                 <div className={cn(
-                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm break-words whitespace-pre-wrap break-all`,
+                    `relative px-3.5 py-2 text-sm leading-relaxed shadow-sm wrap-break-word whitespace-pre-wrap break-all`,
                     // break-words + whitespace-pre-wrap handles normal text.
                     // break-all forces wrapping for long continuous strings (like URLs or gibberish) that would otherwise overflow.
                     isCurrentUser

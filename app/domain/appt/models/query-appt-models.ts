@@ -3,6 +3,7 @@ import { PagedReqSchema } from '@/domain/common/models/paged-req';
 import { PagedRes } from '@/domain/common/models/paged-res';
 import { SortCriteriaSchema } from '@/domain/common/models/sort-criteria';
 import { z } from 'zod';
+import { formatLocalDateTimeIso, formatLocalDateIso } from '@/core/utils/date-fmt';
 
 
 export const QueryApptListReqSchema = PagedReqSchema.extend({
@@ -24,16 +25,18 @@ export const QueryApptListReqSchema = PagedReqSchema.extend({
     medicalRecordsStatuses: z.array(z.string()).nullable(),
 
     // Date filters
-    apptDateTimeFrom: z.date().nullable(),
-    apptDateTimeTo: z.date().nullable(),
-    createdFrom: z.date().nullable(),
-    createdTo: z.date().nullable(),
+    apptDateFrom: z.date().transform(formatLocalDateIso).nullable().optional(),
+    apptDateTo: z.date().transform(formatLocalDateIso).nullable().optional(),
+    apptDateTimeFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
+    apptDateTimeTo: z.date().transform(formatLocalDateTimeIso).nullable(),
+    createdFrom: z.date().transform(formatLocalDateTimeIso).nullable(),
+    createdTo: z.date().transform(formatLocalDateTimeIso).nullable(),
 
     // Sort parameters
     sortCriteria: z.array(SortCriteriaSchema).nullable(),
 });
 
-export type QueryApptListReq = z.infer<typeof QueryApptListReqSchema>;
+export type QueryApptListReq = z.input<typeof QueryApptListReqSchema>;
 
 //#region Appointment List Response
 export const ApptStatusCountsSchema = z.object({
@@ -42,6 +45,13 @@ export const ApptStatusCountsSchema = z.object({
     confirmed: z.number(),
     cancelled: z.number(),
     completed: z.number(),
+    expired: z.number(),
+});
+
+export const DateCountsSchema = z.object({
+    today: z.number(),
+    upcoming: z.number(),
+    past: z.number(),
 });
 
 export enum ApptStaffListTabStatus {
@@ -49,31 +59,37 @@ export enum ApptStaffListTabStatus {
     PENDING_PAYMENT = "Pending Payment",
     CONFIRMED = "Confirmed",
     COMPLETED = "Completed",
-    CANCELLED = "Cancelled"
+    CANCELLED = "Cancelled",
+    EXPIRED = "Expired"
 }
 
 export enum ApptPatientListTabStatus {
     ALL = "All",
-    PENDING_PAYMENT = "Pending Payment",
     CONFIRMED = "Confirmed",
+    PENDING_PAYMENT = "Pending Payment",
     COMPLETED = "Completed",
-    CANCELLED = "Cancelled"
+    CANCELLED = "Cancelled",
+    EXPIRED = "Expired"
 }
 
 export type ApptStatusCounts = z.infer<typeof ApptStatusCountsSchema>;
+export type DateCounts = z.infer<typeof DateCountsSchema>;
 
 export class ApptListPagedRes<T> extends PagedRes<T> {
     statusCounts: ApptStatusCounts;
+    dateCounts: DateCounts;
 
-    constructor({ content, totalElements, pageNumber, pageSize, statusCounts }: {
+    constructor({ content, totalElements, pageNumber, pageSize, statusCounts, dateCounts }: {
         content: T[];
         totalElements: number;
         pageNumber: number;
         pageSize: number;
         statusCounts: ApptStatusCounts;
+        dateCounts: DateCounts;
     }) {
         super({ content, totalElements, pageNumber, pageSize });
         this.statusCounts = statusCounts;
+        this.dateCounts = dateCounts;
     }
 
     static fromJsonWithCounts<T>(json: JsonObject, parser: (item: JsonObject) => T): ApptListPagedRes<T> {
@@ -82,7 +98,8 @@ export class ApptListPagedRes<T> extends PagedRes<T> {
             totalElements: json.totalElements,
             pageNumber: json.pageNumber,
             pageSize: json.pageSize,
-            statusCounts: ApptStatusCountsSchema.parse(json.statusCounts)
+            statusCounts: ApptStatusCountsSchema.parse(json.statusCounts),
+            dateCounts: DateCountsSchema.parse(json.dateCounts ?? { today: 0, upcoming: 0, past: 0 })
         });
     }
 }

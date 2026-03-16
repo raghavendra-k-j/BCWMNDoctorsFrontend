@@ -29,6 +29,9 @@
   --color-primary-950: var(--color-wmn-blue-950);
   --color-primary-1000: var(--color-wmn-blue-1000);
   --color-primary: var(--color-wmn-blue-500);
+  --color-ring: var(--color-wmn-blue-400);
+  --color-primary-rgb: 123, 117, 223;
+
 
   /* Semantic - Error/Destructive */
   --color-error-50: var(--color-red-50);

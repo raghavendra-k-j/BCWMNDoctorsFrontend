@@ -3,10 +3,12 @@ import { logger } from "@/core/utils/logger";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
+import { isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
 import { viewLabReport } from "@/domain/patients/labrecords/services/lab_record_service";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { deletePatientUploadedReport, fetchPatientReportDetails, fetchPatientReportsByAppointment, uploadReportComplete } from "@/domain/patients/reports_upload/services/services";
+import { formatLocalDateIso, formatLocalDateTimeIso, formatStartOfDayIso } from "@/core/utils/date-fmt";
 import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 import {
     validateDateOfTest,
@@ -36,17 +38,11 @@ export interface UploadedReport {
     branchId?: number;
     patientId?: string;
     visitId?: number;
-    doctorId?: number;
+    doctorId?: string;
     reportOriginalName?: string;
 }
 
-function formatDateForInput(date: Date | string): string {
-    const d = typeof date === 'string' ? new Date(date) : date;
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
+
 
 export class UploadFileStore {
     t: TFunction;
@@ -295,7 +291,7 @@ export class UploadFileStore {
             this.isExistingFileRemoved = false;
             this.modalReportType = report.reportType;
             this.modalFile = null;
-            this.modalDateOfTest = report.dateOfTest ? formatDateForInput(report.dateOfTest) : "";
+            this.modalDateOfTest = report.dateOfTest ? formatLocalDateIso(report.dateOfTest) : "";
             this.modalFacilityName = report.facilityName;
             this.modalDescription = report.description || "";
             this.modalTestSource = report.testSource;
@@ -316,7 +312,6 @@ export class UploadFileStore {
             const res = await fetchPatientReportDetails(this.patientId, reportId);
             if (res.isData()) {
                 const report = res.getData();
-
                 // Map API response to UploadedReport format
                 const mappedReport: UploadedReport = {
                     id: report.patientUploadedReportId,
@@ -334,7 +329,7 @@ export class UploadFileStore {
                     branchId: report.branchId,
                     patientId: report.patientId ? String(report.patientId) : undefined,
                     visitId: report.visitId || undefined,
-                    doctorId: report.doctorId || undefined,
+                    doctorId: report.doctorId ? String(report.doctorId) : undefined,
                     reportOriginalName: report.reportOriginalName || undefined,
                 };
 
@@ -410,12 +405,25 @@ export class UploadFileStore {
     }
 
     async handleSaveReport(onSave: () => void) {
+        if (!this.appointment || !isReportsUploadableInThisState(this.appointment.status, this.appointment.isExpired)) {
+            toast.error("Reports cannot be uploaded or modified in this appointment state");
+            return;
+        }
+
         // Mark all fields as touched on submit
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
         });
         logger.debug("Final submit Patient Id:", this.patientId, "Appt Id:", this.appointmentId);
 
+        const reportDoneAtStr = this.modalDateOfTest;
+        logger.debug("Report Done At (raw):", reportDoneAtStr);
+
+        const reportDoneAt = reportDoneAtStr ? new Date(reportDoneAtStr) : null;
+        logger.debug("Report Done At (parsed):", reportDoneAt);
+
+        const reportDoneAtIso = reportDoneAt ? formatStartOfDayIso(reportDoneAt) : null;
+        logger.debug("Report Done At (ISO):", reportDoneAtIso);
 
         const fieldErrors = validateReportForm({
             reportType: this.modalReportType,
@@ -513,6 +521,11 @@ export class UploadFileStore {
     }
 
     async removeRowFromServer(id: number): Promise<boolean> {
+        if (!this.appointment || !isReportsUploadableInThisState(this.appointment.status, this.appointment.isExpired)) {
+            toast.error("Reports cannot be deleted in this appointment state");
+            return false;
+        }
+
         const res = await deletePatientUploadedReport(id);
 
         if (res.isError()) {
@@ -555,7 +568,7 @@ export class UploadFileStore {
                 branchId: report.branchId ?? undefined,
                 patientId: report.patientId ?? undefined,
                 visitId: report.visitId ?? undefined,
-                doctorId: report.doctorId ?? undefined,
+                doctorId: report.doctorId ? String(report.doctorId) : undefined,
                 reportOriginalName: report.reportOriginalName || undefined,
             } as UploadedReport;
         });

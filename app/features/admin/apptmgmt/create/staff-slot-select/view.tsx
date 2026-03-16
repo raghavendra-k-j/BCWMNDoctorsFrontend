@@ -59,6 +59,7 @@ export function SlotSelectView() {
                             store.selectPatient(patient);
                             store.setPatientSelectModalOpen(false);
                         }}
+                        onNewPatient={() => store.parentStore.navigate(buildRouteUrl(adminNewPatientRoute, { ref: adminNewAppointmentRoute }))}
                     />);
                 }}
             </Observer>

@@ -12,27 +12,17 @@ import { TableWithForm, type TableWithFormColumn } from "@/features/shared/compo
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { Textarea } from "@/ui/components/textarea/textarea";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
-import { DiagnosisService } from "../../../api/services/diagnosis-service";
-import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { logger } from "@/core/utils/logger";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
 
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
-    const [conditions, setConditions] = useState<DiagnosisCondition[]>([]);
-
-    useEffect(() => {
-        const fetchConditions = async () => {
-            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
-            if (result.isData()) {
-                setConditions(result.getData());
-            } else {
-                console.error("Failed to load diagnosis conditions");
-            }
-        };
-        fetchConditions();
-    }, []);
+    const CLEAR_VALUE = "__CLEAR_SELECTION__";
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -42,22 +32,22 @@ export function CurrentDiagnosis() {
             cellRender: (row) => (
                 <DiagnosisSearchCell
                     value={row.diagnosis}
-                    conditions={conditions}
+                    conditions={store.diagnosisStore.conditions}
                     onUpdate={(val) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', val);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', val);
                         // Dynamic ID mapping: check if the typed name matches a known condition
-                        const match = conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
+                        const match = store.diagnosisStore.conditions.find(c => c.conditionName.toLowerCase() === val.toLowerCase().trim());
                         if (match) {
-                            store.updateDiagnosisRow(row.id, 'diagId', match.conditionId);
+                            store.updateDiagnosisRow(row.id, 'diagCode', match.conditionId);
                         } else {
-                            store.updateDiagnosisRow(row.id, 'diagId', 0);
+                            store.updateDiagnosisRow(row.id, 'diagCode', 0);
                         }
                     }}
                     onSelect={(c) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', c.conditionName);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', c.conditionName);
-                        store.updateDiagnosisRow(row.id, 'diagId', c.conditionId);
+                        store.updateDiagnosisRow(row.id, 'diagCode', c.conditionId);
                     }}
                 />
             )
@@ -94,24 +84,24 @@ export function CurrentDiagnosis() {
                     <div className="inline-flex bg-gray-100 rounded-md p-0.5">
                         <button
                             type="button"
-                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CLINICAL')}
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', row.status === 'CLINICAL' ? '' : 'CLINICAL')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CLINICAL'
                                     ? "bg-white text-indigo-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Clinical
                         </button>
                         <button
                             type="button"
-                            onClick={() => store.updateDiagnosisRow(row.id, 'status', 'CONFIRMED')}
+                            onClick={() => store.updateDiagnosisRow(row.id, 'status', row.status === 'CONFIRMED' ? '' : 'CONFIRMED')}
                             className={cn(
                                 "px-2 py-1 text-[10px] font-bold rounded uppercase transition-colors",
                                 row.status === 'CONFIRMED'
                                     ? "bg-white text-green-600 shadow-sm"
-                                    : "text-gray-400 hover:text-gray-600"
+                                    : " hover:text-gray-600"
                             )}
                         >
                             Confirmed
@@ -125,15 +115,22 @@ export function CurrentDiagnosis() {
             header: "Treatment / Plan",
             width: "20%",
             cellRender: (row) => (
+                // Plan select in CurrentDiagnosis & getActionColumns
                 <Select
-                    value={row.plan}
-                    onValueChange={(val) => store.updateDiagnosisRow(row.id, 'plan', val)}
+                    value={row.plan || CLEAR_VALUE}
+                    onValueChange={(val) =>
+                        store.updateDiagnosisRow(row.id, 'plan', val === CLEAR_VALUE ? "" : val)
+                    }
                 >
                     <SelectTrigger className="h-9 w-full">
                         <SelectValue placeholder="Select Plan..." />
                     </SelectTrigger>
                     <SelectContent>
-                        {["Select option", "Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
+                        {/* Deselect — mirrors SelectFormField's clearable pattern */}
+                        <SelectItem value={CLEAR_VALUE} className="text-(--input-placeholder-color)">
+                            Select Plan...
+                        </SelectItem>
+                        {["Medical", "Surgery", "Mirena", "Conservative", "Referral"].map(opt => (
                             <SelectItem key={opt} value={opt}>{opt}</SelectItem>
                         ))}
                     </SelectContent>
@@ -145,27 +142,37 @@ export function CurrentDiagnosis() {
             header: "Advice",
             // width: "25%", // remaining
             cellRender: (row) => (
-                <div className="flex items-center gap-2">
-                    <Textarea
-                        rows={1}
-                        placeholder="Add Advice..."
-                        value={row.notes}
-                        onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
-                        className="min-h-[36px] text-xs py-1"
-                    />
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
-                        onClick={() => store.removeDiagnosisRow(row.id)}
-                    >
-                        <Trash2 className="w-4 h-4" />
-                    </Button>
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                        <Textarea
+                            rows={1}
+                            placeholder="Add Advice..."
+                            value={row.notes}
+                            onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
+                            className={cn(
+                                "min-h-[36px] text-xs py-1",
+                                row.notesError && "border-red-500 focus-visible:ring-red-500"
+                            )}
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
+                            onClick={() => store.removeDiagnosisRow(row.id)}
+                        >
+                            <Trash2 className="w-4 h-4" />
+                        </Button>
+                    </div>
+                    {row.notesError && (
+                        <span className="text-[10px] text-red-500 font-medium px-1">
+                            {row.notesError}
+                        </span>
+                    )}
                 </div>
             )
         }
-    ], [store, conditions]);
+    ], [store, store.diagnosisStore.conditions]);
 
     return (
         <Observer>
@@ -224,11 +231,13 @@ export function CurrentDiagnosis() {
                         </div>
 
                         <div className="border border-gray-300 rounded-lg bg-white shadow-sm overflow-hidden overflow-y-auto max-h-[250px]">
+
                             <TableWithForm
                                 columns={columns}
                                 data={store.diagnosisRows}
                                 compact
                             />
+
                         </div>
                     </>
                 );

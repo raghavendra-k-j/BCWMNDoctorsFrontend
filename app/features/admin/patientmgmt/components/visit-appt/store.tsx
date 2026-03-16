@@ -2,12 +2,16 @@ import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import { ActiveMeetingFetchPurpose } from "@/domain/appt/models/active-meeting-fetch-purpose";
 import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import type { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
+import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
+import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
+import { DEFAULT_LARGE_DATASET_PAGE_SIZE, DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { NoLinkedApptContext, VisitApptViewState } from "./models";
 
@@ -31,10 +35,14 @@ export class VisitApptStore {
     autoFetcherState: DataState<void> = DataState.init();
     lastVisitApptLoadState: DataState<void> = DataState.init();
     manualApptLoadState: DataState<void> = DataState.init();
+    medicalRecordsState: DataState<MedicalRecordListItem[]> = DataState.init();
 
     _apptDetails: ApptDetails | null = null;
     _isUnlinkable: boolean = false;
     _noLinkedApptContext: NoLinkedApptContext | null = null;
+
+    completeApptOnSave: boolean = false;
+
 
 
     constructor({ patientId, visitInternalCategory, visitId }: { patientId: string, visitInternalCategory: VisitInternalCategory, visitId: string | null }) {
@@ -47,9 +55,12 @@ export class VisitApptStore {
             autoFetcherState: observable.ref,
             lastVisitApptLoadState: observable.ref,
             manualApptLoadState: observable.ref,
+            medicalRecordsState: observable.ref,
             _apptDetails: observable.ref,
             _isUnlinkable: observable,
             _noLinkedApptContext: observable.ref,
+            completeApptOnSave: observable,
+            setCompleteApptOnSave: action,
         });
     }
 
@@ -61,6 +72,10 @@ export class VisitApptStore {
 
     unmount() {
 
+    }
+
+    setCompleteApptOnSave(complete: boolean) {
+        this.completeApptOnSave = complete;
     }
 
 
@@ -153,7 +168,7 @@ export class VisitApptStore {
     // Used for getting the appoinemtn details from the ongoing meeting for online appoinments
     private async getNotLinkedApptFromActiveMeeting(): Promise<ResEither<AppError, ApptDetails | null>> {
         try {
-            const activeMeeting = (await getActiveMeeting()).getOrThrow();
+            const activeMeeting = (await getActiveMeeting(ActiveMeetingFetchPurpose.ACTIVE_MEETING)).getOrThrow();
             if (activeMeeting == null) {
                 // No Active Meeting, No Appointment
                 return ResEither.data(null);
@@ -176,7 +191,7 @@ export class VisitApptStore {
     // Determines the context for why no appointment was found during auto-fetch
     private async determineNoApptContextFromMeeting(): Promise<NoLinkedApptContext> {
         try {
-            const activeMeeting = (await getActiveMeeting()).getOrThrow();
+            const activeMeeting = (await getActiveMeeting(ActiveMeetingFetchPurpose.ACTIVE_MEETING)).getOrThrow();
             if (activeMeeting == null) {
                 return NoLinkedApptContext.NO_ACTIVE_MEETING;
             }
@@ -270,6 +285,53 @@ export class VisitApptStore {
             this._noLinkedApptContext = NoLinkedApptContext.MANUALLY_UNLINKED;
         });
         logger.debug("Appointment unlinked successfully");
+    }
+
+    //#endregion
+
+    //#region Medical Records
+
+    async loadMedicalRecords(apptId: string) {
+        if (this.medicalRecordsState.isLoading) return;
+        if (!apptId) return;
+        try {
+            runInAction(() => {
+                this.medicalRecordsState = DataState.loading();
+            });
+            //TODO: Add Ignore Pagination param instead of using pageNumber and pageSize
+            const result = (await queryMedicalRecords({ apptId, pageNumber: DEFAULT_PAGE_NUMBER, pageSize: DEFAULT_LARGE_DATASET_PAGE_SIZE })).getOrThrow();
+            runInAction(() => {
+                this.medicalRecordsState = DataState.data(result.content);
+            });
+        }
+        catch (error) {
+            logger.error("Failed to load medical records", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.medicalRecordsState = DataState.error(appError);
+            });
+        }
+    }
+
+    async refreshMedicalRecords(apptId: string) {
+        if (!apptId) return;
+        runInAction(() => {
+            this.medicalRecordsState = DataState.loading();
+        });
+        try {
+            //TODO: Add Ignore Pagination param instead of using pageNumber and pageSize
+            const result = (await queryMedicalRecords({ apptId, pageNumber: DEFAULT_PAGE_NUMBER, pageSize: DEFAULT_LARGE_DATASET_PAGE_SIZE })).getOrThrow();
+            runInAction(() => {
+                this.medicalRecordsState = DataState.data(result.content);
+            });
+        }
+        catch (error) {
+            logger.error("Failed to refresh medical records", error);
+            const appError = toAppError(error);
+            runInAction(() => {
+                this.medicalRecordsState = DataState.error(appError);
+            });
+        }
     }
 
     //#endregion

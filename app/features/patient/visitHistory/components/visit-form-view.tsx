@@ -1,5 +1,5 @@
 import React from "react";
-import type { ConsultationRecord } from "../model";
+import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { FormCard, FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 import { formatDate } from "@/core/utils/date-fmt";
@@ -35,7 +35,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("chiefComplaints")}</FormSectionTitle>
+                        <FormSectionTitle>Presenting Complaints</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm">
                         {renderValue(consultation.complaints)}

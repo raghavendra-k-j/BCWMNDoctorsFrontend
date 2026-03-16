@@ -1,6 +1,7 @@
+import { logger } from "@/core/utils/logger";
+import { CompleteAppointmentDialog } from "@/features/admin/apptmgmt/complete";
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
 import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
-import { CompleteAppointmentDialog } from "@/features/admin/apptmgmt/complete";
 import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
@@ -83,7 +84,10 @@ function MainContentBody({
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
                         apptId={apptDetails.apptId}
-                        onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        onApptRescheduled={() => {
+                            logger.debug("onAppointmentRescheduled called from view");
+                            store.onAppointmentRescheduled();
+                        }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
                     />
                 ) : null}
@@ -122,6 +126,8 @@ function MainContentBody({
                     )}>
                         <ApptOverviewCard />
                         <ConsultationDetails
+                            apptId={apptDetails.apptId}
+                            consultationMode={apptDetails.consultationMode}
                             clinicalCategory={apptDetails.clinicalCategory}
                             apptType={apptDetails.apptType}
                             reason={apptDetails.reason}

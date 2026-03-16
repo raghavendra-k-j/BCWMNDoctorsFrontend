@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Observer, observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
 // Import your actual components
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
@@ -11,6 +12,8 @@ import {
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
@@ -44,6 +47,7 @@ import { PregnancyDataInline } from "./pregnancy-data-inline";
 import { useAppStore } from "@/features/app-shell/context";
 import VisitApptContextProvider from "../components/visit-appt/view";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { useVisitApptStore } from "../components/visit-appt/store";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -53,20 +57,39 @@ const buildConsultationFormAddRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form/add`;
 };
 
-// Main component
+// Main component - wraps with VisitApptContextProvider
 export default function ConsultationFormPage() {
   const { patientId } = useParams<{ patientId: string }>();
+  if (!patientId) {
+    throw new Error("Patient ID is required");
+  }
+
+  return (
+    <VisitApptContextProvider
+      patientId={patientId}
+      visitInternalCategory={VisitInternalCategory.OBSTETRICS}
+      visitId={null}
+    >
+      <ConsultationFormPageInner patientId={patientId} />
+    </VisitApptContextProvider>
+  );
+}
+
+// Inner component - creates store where visitApptStore is available
+function ConsultationFormPageInner({ patientId }: { patientId: string }) {
   const location = useLocation();
   const storeRef = useRef<ConsultationFormStore | null>(null);
   const sessionStore = useSessionStore();
   const appStore = useAppStore();
+  const visitApptStore = useVisitApptStore();
 
+  // Initialize store only once - prevents store recreation on re-renders
   if (!storeRef.current) {
-    storeRef.current = new ConsultationFormStore(sessionStore, appStore);
+    storeRef.current = new ConsultationFormStore(sessionStore, appStore, visitApptStore);
   }
 
   useEffect(() => {
-    if (!patientId || !storeRef.current) return;
+    if (!storeRef.current) return;
 
     const store = storeRef.current;
     const isAddRoute = location.pathname.endsWith('/add');
@@ -107,6 +130,7 @@ export default function ConsultationFormPage() {
 
 function PageInner() {
   const store = useConsultationFormStore();
+  const { t } = useTranslation("visithistory");
   const navigate = useNavigate();
   const location = useLocation();
   const { patientId } = useParams<{ patientId: string }>();
@@ -210,7 +234,7 @@ function PageInner() {
                   {store.isViewMode && (
                     <AdminPageCrumb
 
-                      title="Visit History"
+                      title={t("visit.history")}
                       variant="active"
                       icon={FileText}
                     />
@@ -220,7 +244,7 @@ function PageInner() {
                   {store.isAddMode && (
                     <>
                       <AdminPageCrumb
-                        title="Visit History"
+                        title={t("visit.history")}
                         variant="inactive"
                         icon={FileText}
                         onClick={handleCancel}   // 👈 Click behaves like Cancel button
@@ -229,7 +253,7 @@ function PageInner() {
                       <AdminPageCrumbSeparator />
 
                       <AdminPageCrumb
-                        title="Add Visit "
+                        title={t("add.visit")}
                         variant="active"
                         icon={FileText}
                       />
@@ -240,7 +264,7 @@ function PageInner() {
                   {store.isEditMode && (
                     <>
                       <AdminPageCrumb
-                        title="Visit History"
+                        title={t("visit.history")}
                         variant="inactive"
                         icon={FileText}
                         onClick={handleCancel}   // 👈 Click behaves like Cancel button
@@ -249,7 +273,7 @@ function PageInner() {
                       <AdminPageCrumbSeparator />
 
                       <AdminPageCrumb
-                        title="Edit Visit"
+                        title={t("edit.visit")}
                         variant="active"
                         icon={FileText}
                       />
@@ -285,16 +309,16 @@ function PageInner() {
                       onClick={handleCancel}
                       disabled={store.submitState.isLoading}
                     >
-                      Cancel
+                      {t("cancel")}
                     </Button>
 
                     <SaveButton
                       text={
                         store.submitState.isLoading
-                          ? "Saving..."
+                          ? t("saving")
                           : store.isEditMode
-                            ? "Update Visit"
-                            : "Save Visit"
+                            ? t("update.visit")
+                            : t("save.visit")
                       }
                       type="submit"
                       loading={store.submitState.isLoading}
@@ -308,7 +332,7 @@ function PageInner() {
                 <AdminActionsGroup className="flex-1 justify-end">
                   <SearchInput
                     className="w-full max-w-sm"
-                    placeholder="Search by  VisitCategory ..."
+                    placeholder={t("search.by.category")}
                     onTextChanged={(text) => store.changeSearchQuery(text)}
                   />
                   <GenericFilterPopover
@@ -323,7 +347,7 @@ function PageInner() {
                       store.selectedItems.size > 0 ? (
                         <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
                           <Printer className="h-4 w-4 mr-2" />
-                          Print Selected ({store.selectedItems.size})
+                          {t("print.selected", { count: store.selectedItems.size })}
                         </Button>
                       ) : null
                     }
@@ -333,7 +357,7 @@ function PageInner() {
                     variant="default"
                     onClick={handleAddNew}
                   >
-                    Add Visit
+                    {t("add.visit")}
                   </Button>
                 </AdminActionsGroup>
               );
@@ -343,40 +367,68 @@ function PageInner() {
 
         <AdminScrollableContainer>
           <Observer>
-            {() =>
-              store.loadState.isLoading ? (
-                <div className="flex justify-center items-center h-64">
-                  <p className="text-slate-500">Loading...</p>
-                </div>
-              ) : store.isFormOpen ? (
-                <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-                  <VisitApptContextProvider
-                    patientId={store.currentPatientId || ""}
-                    visitInternalCategory={VisitInternalCategory.ANC_PNC}
-                    visitId={store.editingConsultationId || null}
-                  >
-                    <ConsultationFormContent />
-                  </VisitApptContextProvider>
-                </UnsavedChangesGuard>
-              ) : (
+            {() => {
+              if (store.loadState.isLoading || store.visitNumberLoadState.isLoading) {
+                return (
+                  <div className="flex justify-center items-center h-64">
+                    <p className="text-slate-500">{t("loading")}</p>
+                  </div>
+                );
+              }
+
+              if (store.isFormOpen) {
+                const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
+
+                if (formError) {
+                  if ((formError as any).statusCode === 403 || formError.code === "403") {
+                    return <AdminPageForbidden />;
+                  }
+                  return (
+                    <AdminPageError
+                      appError={formError}
+                      onRetry={() => {
+                        if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
+                          store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
+                        } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
+                          store.fetchVisitNumberForPatient(store.currentPatientId);
+                        }
+                      }}
+                    />
+                  );
+                }
+
+                return (
+                  <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
+                    <VisitApptContextProvider
+                      patientId={store.currentPatientId || ""}
+                      visitInternalCategory={VisitInternalCategory.OBSTETRICS}
+                      visitId={store.editingConsultationId || null}
+                    >
+                      <ConsultationFormContent />
+                    </VisitApptContextProvider>
+                  </UnsavedChangesGuard>
+                );
+              }
+
+              return (
                 <ConsultationTableContent
                   handleEdit={handleEdit}
                   handleRetry={handleRetry}
                   handleViewMore={handleViewMore}
                   handlePrint={handlePrint}
                 />
-              )
-            }
+              );
+            }}
           </Observer>
         </AdminScrollableContainer>
 
         <ConfirmationDialog
           open={showUnsavedChangesDialog}
           onOpenChange={setShowUnsavedChangesDialog}
-          title="Leave without saving?"
-          description="Your unsaved changes will be lost. Are you sure you want to leave?"
-          confirmLabel="Leave without Saving"
-          cancelLabel="Stay on Page"
+          title={t("leave.without.saving")}
+          description={t("unsaved.changes.warning")}
+          confirmLabel={t("leave.without.saving.button")}
+          cancelLabel={t("stay.on.page")}
           onConfirm={handleDiscardChanges}
           variant="destructive"
         />
@@ -388,7 +440,7 @@ function PageInner() {
                 {viewMoreData?.title}
                 {viewMoreData?.visitNumber && (
                   <span className="text-sm text-muted-foreground ml-2">
-                    (Visit #{viewMoreData.visitNumber})
+                     ({t("visit")} #{viewMoreData.visitNumber})
                   </span>
                 )}
               </DialogTitle>
@@ -401,7 +453,7 @@ function PageInner() {
                 variant="outline"
                 onClick={() => setViewMoreData(null)}
               >
-                Close
+                {t("close")}
               </Button>
             </div>
           </DialogContent>
@@ -428,6 +480,7 @@ function ConsultationTableContent({
   handlePrint: (visitId: number) => void;
 }) {
   const store = useConsultationFormStore();
+  const { t } = useTranslation("visithistory");
 
   const columns = useConsultationColumns({
     onEdit: handleEdit,
@@ -460,7 +513,7 @@ function ConsultationTableContent({
               );
             }}
             emptyRenderFn={() => (
-              <DataTableEmpty description="No consultation records found. Click 'Add Consultation' to create a new record." />
+              <DataTableEmpty description={t("no.consultation.records")} />
             )}
           />
         )}
@@ -483,6 +536,7 @@ function ConsultationTableContent({
 
 export const ConsultationFormContent = observer(function ConsultationFormContent() {
   const store = useConsultationFormStore();
+  const { t } = useTranslation("visithistory");
   const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
 
 
@@ -492,10 +546,10 @@ export const ConsultationFormContent = observer(function ConsultationFormContent
       <div className="bg-white shadow-sm mb-4">
         <nav className="flex">
           {[
-            { key: "form", label: "Visit Form", icon: FileText },
-            { key: "TestsScansSection", label: "Labs/Scans", icon: TestTube },
-            { key: "prescriptions", label: "Prescriptions", icon: Pill },
-            { key: "Nextappointment", label: "Next Appointment", icon: Calendar },
+            { key: "form", label: t("visit.form"), icon: FileText },
+            { key: "TestsScansSection", label: t("labs.scans"), icon: TestTube },
+            { key: "prescriptions", label: t("prescriptions"), icon: Pill },
+            { key: "Nextappointment", label: t("next.appointment"), icon: Calendar },
           ].map(({ key, label, icon: Icon }) => (
             <button
               key={key}

@@ -1,7 +1,12 @@
 import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
+import { fetchAllConsultations as fetchPatientConsultations } from "@/features/admin/patientmgmt/consultationform/services";
+import { getPregnancyByPatientId } from "@/features/admin/patientmgmt/currentpregnancy/service";
+import { getObstetricHistory, getObstetricSummary } from "@/features/common/obs-history/api/services/services";
+import { logger } from "@/core/utils/logger";
+import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 
 type PatientLayoutStoreProps = {
     sessionStore: SessionStore;
@@ -13,13 +18,28 @@ export class PatientLayoutStore {
     navigate: NavigateFunction;
     isDrawerOpen: boolean = false;
 
+    // Visibility flags for menus
+    hasGynaeVisits: boolean = false;
+    hasAncVisits: boolean = false;
+    hasVisitHistory: boolean = false;
+    hasCurrentPregnancy: boolean = false;
+    hasObsHistory: boolean = false;
+    isLoadingVisits: boolean = false;
+
     constructor({ sessionStore, navigate }: PatientLayoutStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         makeObservable(this, {
             isDrawerOpen: observable,
+            hasGynaeVisits: observable,
+            hasAncVisits: observable,
+            hasVisitHistory: observable,
+            hasCurrentPregnancy: observable,
+            hasObsHistory: observable,
+            isLoadingVisits: observable,
             openDrawer: action,
             closeDrawer: action,
+            fetchVisitVisibility: action,
         });
     }
 
@@ -33,5 +53,51 @@ export class PatientLayoutStore {
 
     closeDrawer() {
         this.isDrawerOpen = false;
+    }
+
+    async fetchVisitVisibility() {
+        if (!this.user?.userId) return;
+
+        runInAction(() => {
+            this.isLoadingVisits = true;
+        });
+
+        try {
+            // Parallel fetch for different visit types to determine visibility
+            // Gynae records use the specialized GynacService
+            // All other visits and ANC profile use their respective services
+            const [allRes, ancRes, gynaeRes, pregRes, obsHistoryRes, obsSummaryRes] = await Promise.all([
+                fetchPatientConsultations(this.user.userId, "All"),
+                fetchPatientConsultations(this.user.userId, "ANC"),
+                GynacService.getVisitHistory(this.user.userId, "Gynae", { page: 0, size: 1 }),
+                getPregnancyByPatientId(this.user.userId),
+                getObstetricHistory(this.user.userId),
+                getObstetricSummary(this.user.userId)
+            ]);
+
+            runInAction(() => {
+                this.hasVisitHistory = !allRes.isError() && (allRes.data?.length ?? 0) > 0;
+                this.hasAncVisits = !ancRes.isError() && (ancRes.data?.length ?? 0) > 0;
+                this.hasGynaeVisits = !gynaeRes.isError() && (gynaeRes.getData()?.totalElements ?? 0) > 0;
+                this.hasCurrentPregnancy = !pregRes.isError() && !!pregRes.data;
+
+                // Obstetric history shows if either the summary (G/P system) exists or the history rows list has items
+                const hasHistoryRows = !obsHistoryRes.isError() && (obsHistoryRes.data?.length ?? 0) > 0;
+                const summaryData = obsSummaryRes.data;
+                const hasSummary = !obsSummaryRes.isError() && !!summaryData && (
+                    !!summaryData.obsSummaryId ||
+                    summaryData.gravida !== null ||
+                    summaryData.para !== null
+                );
+                this.hasObsHistory = hasHistoryRows || hasSummary;
+
+                this.isLoadingVisits = false;
+            });
+        } catch (error) {
+            logger.error('Failed to fetch visit visibility', error);
+            runInAction(() => {
+                this.isLoadingVisits = false;
+            });
+        }
     }
 }

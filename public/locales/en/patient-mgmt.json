@@ -118,7 +118,7 @@
   "patient_updated_success_message": "Patient updated successfully",
   "deactivate_patient_modal_title": "Deactivate Patient",
   "deactivate_patient_success_message": "Patient deactivated successfully",
-  "field_age_label": "Age",
+  "field_age_label": "Age (in years)",
   "field_age_placeholder": "Age",
   "field_age_action_use_dob": "Use Date of Birth instead",
   "field_dob_action_use_age": "Use Age instead",
@@ -130,7 +130,8 @@
   },
   "patientList": {
     "columns": {
-      "name": "Name",
+      "name": "Patient",
+      "patientId": "Patient ID",
       "hospitalNo": "Hospital Number",
       "phone": "Phone",
       "email": "Email",
@@ -167,7 +168,7 @@
     "previousObstetricHistory": "Obstetric History",
     "medicalHistory": "Medical History",
     "ancVisits": "ANC/PNC Visits",
-    "medicalRecord": "Medical Record"
+    "medicalRecord": "Medical Records History"
   },
   "photoUpload": {
     "placeholder": "Drag and drop or <1>browse</1>",

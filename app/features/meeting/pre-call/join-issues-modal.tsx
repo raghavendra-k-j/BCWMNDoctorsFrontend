@@ -1,6 +1,8 @@
-import { AlertTriangle, Camera, Mic, Wifi, X } from "lucide-react";
+import { AlertTriangle, Camera, Mic, Wifi } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { Dialog, DialogContent } from "@/ui/components/dialog";
 import { MeetingButton } from "../components/button";
+import { MeetingModalCloseButton } from "../components/modal";
 import { JoinIssueType, type JoinIssue } from "./models";
 import { usePreCallStore } from "./store";
 
@@ -17,24 +19,20 @@ export function JoinIssuesModal() {
                 const issues = preCallStore.getJoinIssues();
 
                 return (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        <div
-                            className="absolute inset-0 bg-black/60"
-                            onClick={() => preCallStore.closeJoinIssuesModal()}
-                        />
-                        <div className="relative bg-(--meeting-surface) rounded-2xl border border-(--meeting-border-strong) w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col">
+                    <Dialog open={true} onOpenChange={(isOpen) => { if (!isOpen) preCallStore.closeJoinIssuesModal(); }}>
+                        <DialogContent
+                            overlayClassName="bg-(--meeting-modal-overlay-bg)"
+                            className="relative max-w-md gap-0 p-0 bg-(--meeting-surface) border-(--meeting-border-strong) rounded-2xl shadow-(--meeting-modal-shadow) max-h-[80vh] overflow-hidden flex flex-col"
+                        >
+                            {/* Header */}
                             <div className="flex items-center justify-between px-6 py-4 border-b border-(--meeting-border-default)">
                                 <h2 className="text-lg font-bold text-(--meeting-text-strong)">
                                     {t("joinIssues.modalTitle")}
                                 </h2>
-                                <button
-                                    onClick={() => preCallStore.closeJoinIssuesModal()}
-                                    className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
-                                >
-                                    <X className="size-5 text-(--meeting-text-secondary)" />
-                                </button>
+                                <MeetingModalCloseButton className="p-1.5 rounded-lg hover:bg-white/10" />
                             </div>
 
+                            {/* Content */}
                             <div className="p-4 overflow-y-auto flex flex-col gap-3">
                                 {issues.map((issue, index) => (
                                     <IssueCard
@@ -49,6 +47,7 @@ export function JoinIssuesModal() {
                                 ))}
                             </div>
 
+                            {/* Footer */}
                             <div className="p-4 border-t border-(--meeting-border-default)">
                                 <MeetingButton
                                     variant="secondary"
@@ -58,8 +57,8 @@ export function JoinIssuesModal() {
                                     {t("joinIssues.closeBtn")}
                                 </MeetingButton>
                             </div>
-                        </div>
-                    </div>
+                        </DialogContent>
+                    </Dialog>
                 );
             }}
         </Observer>

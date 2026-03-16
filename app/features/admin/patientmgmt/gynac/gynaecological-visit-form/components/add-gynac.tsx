@@ -3,9 +3,14 @@ import { AdminFixedMain } from "@/features/shared/components/admin-containers/ad
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
+import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
+import { runInAction } from "mobx";
+import { DataState } from "@/ui/utils/data-state";
+import { ApiError } from "@/infra/api/api-error";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -91,15 +96,24 @@ function PageInner({ onBack }: AncAddPageProps) {
     if (visitCategory) {
       store.visitCategory.set(visitCategory);
     }
+    //added parentVisitId for follow-up and triage visit 7-3-2026
+    // the source visit's ID is passed in the URL to specify which visit this new one follows chronologically.
+    const parentVisitId = searchParams.get("parentVisitId");
+    if (parentVisitId) {
+      store.parentVisitId = parseInt(parentVisitId);
+    }
 
     if (patientId) {
-      store.loadAppointmentDetails(patientId, false);
+      store.loadAppointmentDetails(patientId, false).then(() => {
+        store.setupMedicalHistoryDataProvider();
+        store.markAsSaved();
+      });
     }
   }, [store, patientId, searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // ✅ Pass navigation callback to submit
+    //  Pass navigation callback to submit
     await store.submit(() => {
       // Navigate back using the same logic as the back button
       if (onBack) {
@@ -121,7 +135,7 @@ function PageInner({ onBack }: AncAddPageProps) {
       <Observer>
         {() => (
           <GlobalNavigationBlocker
-            when={store.hasUnsavedChanges}
+            when={!store.initDataLoadState?.isLoading && !store.initDataLoadState?.isError && store.hasUnsavedChanges}
             onProceed={() => store.markAsSaved()}
             onCancel={() => { }}
           />
@@ -132,13 +146,47 @@ function PageInner({ onBack }: AncAddPageProps) {
       <Observer>
         {() => {
           if (store.initDataLoadState?.isLoading) return <AdminPageLoader />;
-          if (store.initDataLoadState?.isError)
+
+          // Calculate error component if initDataLoadState has an error
+          let inlineError: React.ReactNode = null;
+          if (store.initDataLoadState?.isError) {
+            const error = store.initDataLoadState.error;
+            if (error instanceof ApiError) {
+              if (error.statusCode === 403) {
+                inlineError = <AdminPageForbidden />;
+              } else if (error.statusCode === 404) {
+                inlineError = (
+                  <AdminPageEmpty
+                    message="Patient Records Not Found"
+                    description="We couldn't find the requested patient information. Please verify the patient ID or try again."
+                  />
+                );
+              }
+            }
+
+            // Fallback to standard error component if not handled above
+            if (!inlineError) {
+              inlineError = (
+                <AdminPageError
+                  appError={error}
+                  onRetry={() => store.loadAppointmentDetails(patientId!, false)}
+                />
+              );
+            }
+          }
+
+          if (store.submitState?.isError) {
             return (
               <AdminPageError
-                appError={store.initDataLoadState.error}
-                onRetry={() => store.resetForm()}
+                appError={store.submitState.error}
+                onRetry={() => {
+                  runInAction(() => {
+                    store.submitState = DataState.init();
+                  });
+                }}
               />
             );
+          }
 
           return (
             <>
@@ -151,6 +199,7 @@ function PageInner({ onBack }: AncAddPageProps) {
                   store.submitState.isLoading ? t("actions.saving") : t("actions.save")
                 }
                 isLoading={store.submitState.isLoading}
+                error={inlineError}
                 headerActions={
                   <Observer>
                     {() =>
@@ -158,7 +207,8 @@ function PageInner({ onBack }: AncAddPageProps) {
                         <RecordButton
                           prompt={() => generateFormFillingPrompt(
                             store.activeDiagnoses.map((d) => d.diagnosis),
-                            store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
+                            store.branchOptions.map((b) => (b as any).name || (b as any).branchName),
+                            store.diagnosisStore?.conditions?.map((c) => c.conditionName) || []
                           )}
                           onResult={handleTranscription}
                         />
@@ -168,7 +218,7 @@ function PageInner({ onBack }: AncAddPageProps) {
                 }
                 hopiContent={
                   <>
-                    <HOPiFormView />
+                    <HOPiFormView error={inlineError} />
                   </>
                 }
                 examinationContent={

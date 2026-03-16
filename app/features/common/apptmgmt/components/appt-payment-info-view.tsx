@@ -1,4 +1,4 @@
-import { formatDate } from "@/core/utils/date-fmt";
+import { formatDate, formatDateTime } from "@/core/utils/date-fmt";
 import { ApptComputedPaymentStatus, ApptComputedPaymentStatusCategory } from "@/domain/appt/models/appt-common-types";
 import type { ApptPaymentInfo } from "@/domain/appt/models/appt-payment-info";
 import type { ApptRefundInfo } from "@/domain/appt/models/appt-refund-info";
@@ -129,9 +129,10 @@ function PaidApptPaymentInfoView({
     return (
         <div className="flex flex-col divide-y divide-default">
             
-            <PaymentHeaderRow 
+            <PaymentHeaderRow
                 totalAmount={totalAmount}
                 pgPaymentId={paymentInfo.pgPaymentId}
+                paidAt={paymentInfo.paidAt}
                 badgeConfig={badgeConfig}
                 t={t}
             />
@@ -163,7 +164,7 @@ function PaidApptPaymentInfoView({
 }
 
 //#region Sub-Components
-function PaymentHeaderRow({ totalAmount, pgPaymentId, badgeConfig, t }: { totalAmount: number, pgPaymentId: string | null, badgeConfig: PaymentBadgeData, t: TFunction }) {
+function PaymentHeaderRow({ totalAmount, pgPaymentId, paidAt, badgeConfig, t }: { totalAmount: number, pgPaymentId: string | null, paidAt: Date | null, badgeConfig: PaymentBadgeData, t: TFunction }) {
     return (
         <div className="px-4 py-3">
             <div className="flex items-center justify-between">
@@ -177,6 +178,11 @@ function PaymentHeaderRow({ totalAmount, pgPaymentId, badgeConfig, t }: { totalA
                     {pgPaymentId && (
                         <span className="text-xs text-secondary">
                             {t("labels.transactionId", { ns: apptBaseNamespace })}: {pgPaymentId}
+                        </span>
+                    )}
+                    {paidAt && (
+                        <span className="text-xs text-secondary">
+                            {t("labels.paymentDate", { ns: apptBaseNamespace })}: {formatDateTime(paidAt)}
                         </span>
                     )}
                 </div>
@@ -198,8 +204,8 @@ function PaymentStatusMessage({ message }: { message: string | null }) {
 function RefundProgressMessageView({ message }: { message: string | null }) {
     if (!message) return null;
     return (
-        <div className="px-4 py-3 bg-amber-50">
-            <p className="text-sm text-amber-900 border-l-2 border-amber-500 pl-3 py-1">
+        <div className="bg-amber-50">
+            <p className="p-4 text-sm text-amber-900 border-l-4 border-amber-500">
                 {message}
             </p>
         </div>
@@ -420,7 +426,6 @@ export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refun
                 </div>
                 <ApptRefundStatusBadge
                     status={refundInfo.refundStatus}
-                    variant="filled"
                     showIcon
                     className="font-semibold"
                 />

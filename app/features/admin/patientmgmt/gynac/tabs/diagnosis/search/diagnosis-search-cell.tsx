@@ -3,7 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover
 import { SearchInput } from "@/ui/components/search-input/search-input";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
-import type { DiagnosisCondition } from "../../../api/models/diagnosis-search-schema";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 
 
 interface DiagnosisSearchCellProps {
@@ -44,7 +44,7 @@ export function DiagnosisSearchCell({ value, conditions, onUpdate, onSelect }: D
                     <PopoverTrigger asChild>
                         <div>
                             <SearchInput
-                                placeholder="Search… (e.g., PCOS)"
+                                placeholder="Search… (e.g., Menopause)"
                                 value={value}
                                 onTextChanged={handleTextChange}
                                 className="h-9 text-sm"

@@ -1,17 +1,16 @@
 import { makeAutoObservable, observable, runInAction } from "mobx";
 import { toast } from "sonner";
 import {
-    fetchPatientConsultations,
-    fetchPatientConsultationDetail,
-} from "./services";
-import type { ConsultationRecord } from "./model";
-import { AppError } from "@/core/error/app-error";
+    fetchAllConsultations as fetchPatientConsultations,
+    fetchConsultationByVisitId as fetchPatientConsultationDetail,
+} from "@/features/admin/patientmgmt/consultationform/services";
+import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { generateConsultationPrintHTML } from "@/features/admin/patientmgmt/consultationform/print-utils";
 import dayjs from "dayjs";
-import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import { printWithIframe } from "@/features/shared/utils/print-iframe-anc-helper";
 
 type ViewMode = "list" | "detail";
 
@@ -75,12 +74,10 @@ export class PatientConsultationStore {
     async printConsultation(visitId: number, patientName: string) {
         if (!this.currentPatientId) return;
 
-        const toastId = toast.loading("Preparing print...");
         try {
             const result = await fetchPatientConsultationDetail(this.currentPatientId, visitId);
 
             if (result.isError() || !result.data) {
-                toast.dismiss(toastId);
                 toast.error("Failed to load visit details");
                 return;
             }
@@ -106,12 +103,9 @@ export class PatientConsultationStore {
                 patientName
             );
 
-            toast.dismiss(toastId);
-
             // Print using iframe
             printWithIframe(html);
         } catch (e) {
-            toast.dismiss(toastId);
             toast.error("Print failed");
             console.error(e);
         }
@@ -120,7 +114,6 @@ export class PatientConsultationStore {
     async printSelectedConsultations(patientName: string) {
         if (!this.currentPatientId || this.selectedItems.size === 0) return;
 
-        const toastId = toast.loading("Preparing print...");
         try {
             const selectedIds = Array.from(this.selectedItems);
             const promises = selectedIds.map(id => fetchPatientConsultationDetail(this.currentPatientId!, id));
@@ -134,7 +127,6 @@ export class PatientConsultationStore {
             }
 
             if (validRecords.length === 0) {
-                toast.dismiss(toastId);
                 toast.error("No data found for selected visits");
                 return;
             }
@@ -158,12 +150,9 @@ export class PatientConsultationStore {
                 patientName
             );
 
-            toast.dismiss(toastId);
-
             // Print using iframe
             printWithIframe(html);
         } catch (e) {
-            toast.dismiss(toastId);
             toast.error("Print failed");
             console.error(e);
         }

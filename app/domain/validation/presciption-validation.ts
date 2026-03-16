@@ -1,14 +1,14 @@
 // validation.ts
-import { 
-  MEDICINE_NAME_MIN_LENGTH, 
-  MEDICINE_NAME_MAX_LENGTH, 
-  DOSE_MAX_LENGTH, 
-  MED_INTAKE_TIMING_MAX_LENGTH, 
-  FREQUENCY_MAX_LENGTH, 
-  DURATION_MAX_LENGTH, 
-  ROUTE_MAX_LENGTH, 
+import {
+  MEDICINE_NAME_MIN_LENGTH,
+  MEDICINE_NAME_MAX_LENGTH,
+  DOSE_MAX_LENGTH,
+  MED_INTAKE_TIMING_MAX_LENGTH,
+  FREQUENCY_MAX_LENGTH,
+  DURATION_MAX_LENGTH,
+  ROUTE_MAX_LENGTH,
   INSTRUCTIONS_MIN_LENGTH,
-  INSTRUCTIONS_MAX_LENGTH 
+  INSTRUCTIONS_MAX_LENGTH
 } from "../common/const/presciption-const";
 
 export const buildMedicineNameValidator = () => {
@@ -70,7 +70,7 @@ export const buildDurationValidator = () => {
     if (!value || !value.trim()) {
       return null;
     }
-    
+
     const trimmed = value.trim();
     if (trimmed.length > DURATION_MAX_LENGTH) {
       return `Duration must not exceed ${DURATION_MAX_LENGTH} characters`;
@@ -79,7 +79,7 @@ export const buildDurationValidator = () => {
     // Strict validation: must have positive number and a unit
     const durationRegex = /^([1-9][0-9]*)\s*(days?|days?\(s\)|weeks?|months?|years?|d|w|m|y)$/i;
     const match = trimmed.match(durationRegex);
-    
+
     if (!match) {
       const numberOnlyRegex = /^(\d+)$/;
       if (numberOnlyRegex.test(trimmed)) {
@@ -97,9 +97,9 @@ export const buildDurationValidator = () => {
     if ((unit.startsWith('d')) && num > 31) {
       return "Exceeds 31 days. Please use weeks or months";
     }
-    
+
     if (unit.startsWith('w') && num > 4) {
-      return "Exceeds 4 weeks. Please use months";
+      return "Max 4 weeks (use months)";
     }
 
     if (unit.startsWith('m') && num > 12) {

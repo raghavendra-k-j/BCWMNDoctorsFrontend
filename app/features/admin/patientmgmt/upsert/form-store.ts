@@ -1,7 +1,7 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { formatLocalDateIso, formatTimeIso } from "@/core/utils/date-fmt";
 import type { TimeValue } from "@/core/utils/date-input-format";
-import { PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
+import { PATIENT_MAX_AGE, PATIENT_MIN_AGE, PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import { calculateAge } from "@/domain/common/utils/calender-util";
@@ -117,25 +117,25 @@ export class PatientFormStore {
             validator: (val) => {
                 // Skip validation for self-registration as branch is auto-set to "Online"
                 if (this.parentStore.isSelfRegistration) return null;
-                return !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is required" }) : null;
+                return !val ? this.t('field_branch_validation_required', { ns: patientManagementNamespace, defaultValue: "Branch is Required" }) : null;
             }
         });
         this.registrationDate = this.form.field<Date | null>("registrationDate", new Date(), {
             validator: (val) => {
                 if (!val) {
-                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is required" });
+                    return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is Required" });
                 }
-                
+
                 // Check if date is in the future
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const selectedDate = new Date(val);
                 selectedDate.setHours(0, 0, 0, 0);
-                
+
                 if (selectedDate > today) {
                     return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
                 }
-                
+
                 return null;
             }
         });
@@ -143,7 +143,30 @@ export class PatientFormStore {
         const now = new Date();
         const initialTimeValue: TimeValue = { hours: now.getHours(), minutes: now.getMinutes() };
         this.registrationTime = this.form.field<TimeValue | null>("registrationTime", initialTimeValue, {
-            validator: (val) => !val ? this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is required" }) : null
+            validator: (val) => {
+                if (!val) return this.t('field_registration_time_validation_required', { ns: patientManagementNamespace, defaultValue: "Time is Required" });
+
+                // If registration date is today, time cannot be in the future
+                const regDate = this.registrationDate.value;
+                if (regDate) {
+                    const now = new Date();
+                    const selectedDate = new Date(regDate);
+                    const isToday =
+                        selectedDate.getFullYear() === now.getFullYear() &&
+                        selectedDate.getMonth() === now.getMonth() &&
+                        selectedDate.getDate() === now.getDate();
+
+                    if (isToday) {
+                        const selectedMinutes = val.hours * 60 + val.minutes;
+                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                        if (selectedMinutes > currentMinutes) {
+                            return this.t('field_registration_time_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration time cannot be in the future" });
+                        }
+                    }
+                }
+
+                return null;
+            }
         });
 
         this.patientId = this.form.field<string>("patientId", "");
@@ -162,6 +185,7 @@ export class PatientFormStore {
                 // If DOB is provided, validate it
                 return buildPatientDobValidator({
                     isUpdate: this.parentStore.isUpdate,
+                    minAgeYears: 0,
                     //createdAt: this.parentStore.isUpdate ? this.parentStore.patientDetails?.createdAt : undefined
                 })(value);
             },
@@ -170,7 +194,9 @@ export class PatientFormStore {
             validator: (value: string) => {
                 // Age is always required
                 return buildAgeValidator({
-                    label: this.t('field_age_label', { ns: patientManagementNamespace })
+                    label: "Age",
+                    minAge: PATIENT_MIN_AGE,
+                    maxAge: PATIENT_MAX_AGE,
                 })(value);
             },
         });
@@ -228,13 +254,13 @@ export class PatientFormStore {
             validator: buildCityValidator({}),
         });
         this.state = this.form.field<string>("state", "", {
-            validator: buildStateValidator(),
+            validator: buildStateValidator({ required: () => false }),
         });
-        this.country = this.form.field<string>("country", "", {
-            validator: buildCountryValidator(),
+        this.country = this.form.field<string>("country", "India", {
+            validator: buildCountryValidator({ required: () => false }),
         });
         this.pincode = this.form.field<string>("pincode", "", {
-            validator: buildPincodeValidator(),
+            validator: buildPincodeValidator({ required: () => false }),
         });
 
         // Husband Details
@@ -315,10 +341,10 @@ export class PatientFormStore {
             if (this.parentStore.isSelfRegistration) {
                 const errors: Record<string, string> = {};
                 if (!this.authorize.value) {
-                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent' });
+                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
                 }
                 if (!this.agree.value) {
-                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'please accept the consent for notification' });
+                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
                 }
                 return Object.keys(errors).length ? errors : null;
             }
@@ -335,6 +361,25 @@ export class PatientFormStore {
             (phoneValue) => {
                 if (this.sameAsPhone.value) {
                     this.whatsappNo.set(phoneValue || "");
+                }
+            }
+        );
+
+        // Auto-check 'sameAsPhone' if WhatsApp matches Phone, uncheck otherwise
+        reaction(
+            () => this.whatsappNo.value,
+            (whatsappValue) => {
+                const phoneValue = (this.phone.value || "").trim();
+                const currentWhatsapp = (whatsappValue || "").trim();
+
+                if (currentWhatsapp && currentWhatsapp === phoneValue) {
+                    if (!this.sameAsPhone.value) {
+                        this.sameAsPhone.set(true);
+                    }
+                } else {
+                    if (this.sameAsPhone.value) {
+                        this.sameAsPhone.set(false);
+                    }
                 }
             }
         );
@@ -368,6 +413,42 @@ export class PatientFormStore {
                 }
             }
         );
+
+        // Re-validate registrationTime when registrationDate changes
+        // (time validator checks if date is today — error must clear for past dates)
+        reaction(
+            () => this.registrationDate.value,
+            () => {
+                this.registrationTime.validate();
+            }
+        );
+    }
+    //endregion
+
+    //region Age Warning
+    get dobWarning(): string | null {
+        const dob = this.dob.value;
+        const ageStr = this.age.value;
+
+        // Don't show warning if DOB is today or in the future
+        if (dob) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dobDate = new Date(dob);
+            dobDate.setHours(0, 0, 0, 0);
+            if (dobDate >= today) return null;
+        }
+
+        const age = parseInt(ageStr);
+        if (isNaN(age) || age < 0) return null;
+
+        if (age < 5) {
+            return "Age is below 5 years. Please verify. OB-GYN registration may not be applicable for this age group.";
+        }
+        if (age < 10) {
+            return "Age is below 10 years. Please verify before proceeding.";
+        }
+        return null;
     }
     //endregion
 
@@ -420,8 +501,8 @@ export class PatientFormStore {
             addressLine2: toOptionalString(this.addressLine2.value),
             city: this.city.value,
             state: this.state.value,
-            country: this.country.value,
-            pincode: this.pincode.value,
+            country: toOptionalString(this.country.value),
+            pincode: toOptionalString(this.pincode.value || ""),
 
             // Husband Details
             husbandName: toOptionalString(this.husbandName.value),
@@ -499,7 +580,7 @@ export class PatientFormStore {
             (patientDetails.branchName && b.name === patientDetails.branchName)
         );
         this.branch.set(selectedBranch || null);
-        
+
         // Set Registration Date from regDate
         if (patientDetails.regDate) {
             this.registrationDate.set(new Date(patientDetails.regDate));
@@ -507,7 +588,7 @@ export class PatientFormStore {
             // Fallback to createdAt if regDate is not available
             this.registrationDate.set(patientDetails.createdAt);
         }
-        
+
         // Set Registration Time from regTime
         if (patientDetails.regTime) {
             const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
@@ -558,9 +639,9 @@ export class PatientFormStore {
         this.addressLine1.set(patientDetails.addressLine1);
         this.addressLine2.set(patientDetails.addressLine2 || "");
         this.city.set(patientDetails.city);
-        this.state.set(patientDetails.state);
-        this.country.set(patientDetails.country);
-        this.pincode.set(patientDetails.pincode);
+        this.state.set(patientDetails.state||"");
+        this.country.set(patientDetails.country || "");
+        this.pincode.set(patientDetails.pincode || "");
 
         // Husband Details
         this.husbandName.set(patientDetails.husbandName || "");

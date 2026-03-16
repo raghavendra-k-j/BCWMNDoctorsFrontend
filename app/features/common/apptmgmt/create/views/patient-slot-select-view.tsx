@@ -34,7 +34,9 @@ export function PatientSlotSelectView() {
                 {() => (
                     <Button
                         onClick={() => store.gotoConsultationDetails()}
-                        disabled={!store.canGoToConsulationDetails}>
+                        disabled={!store.canGoToConsulationDetails || store.isVerifyingSlot}
+                        loading={store.isVerifyingSlot}
+                    >
                         {t('actions.next', { ns: baseNamespace })}
                     </Button>
                 )}
@@ -63,7 +65,9 @@ export function PatientSlotSelectViewWithStore({ store }: { store: PatientSlotSe
                 {() => (
                     <Button
                         onClick={() => store.gotoConsultationDetails()}
-                        disabled={!store.canGoToConsulationDetails}>
+                        disabled={!store.canGoToConsulationDetails || store.isVerifyingSlot}
+                        loading={store.isVerifyingSlot}
+                    >
                         {t('actions.next', { ns: baseNamespace })}
                     </Button>
                 )}

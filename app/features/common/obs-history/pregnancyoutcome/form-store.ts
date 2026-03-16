@@ -13,11 +13,12 @@ import {
     buildRisksValidator,
     buildRemarksValidator,
     buildNumberOfFetusValidator,
+    buildOtherComplicationsValidator,
 } from "@/domain/validation/obshistory-validation";
 import type { FetusDetail, ObstetricHistoryRow, ModalFieldsState, RiskFieldState } from "./types";
 import { buildHistoryPayload, buildUpdatedApiData, parseRowToFormValues } from "./converters";
 import { validateObstetricHistoryModal } from "./validators";
-import { buildBabyWeightValidator as buildWeightValidator } from "@/domain/validation/obshistory-validation";
+import { buildBabyWeightValidator as buildWeightValidator, buildPlanOfManagementValidator } from "@/domain/validation/obshistory-validation";
 
 export class ObstetricHistoryFormStore {
     t: TFunction;
@@ -65,8 +66,9 @@ export class ObstetricHistoryFormStore {
             runInAction(() => {
                 this.riskFields.set(risk, {
                     marked: new FieldState<string | null>("No"),
-                    complication: new FieldState<string>(""),
-                    management: new FieldState<string>(""),
+                    // complication: new FieldState<string>(""),
+                    complication: new FieldState<string>("", { validator: buildOtherComplicationsValidator(false) }),
+                    management: new FieldState<string>("", { validator: buildPlanOfManagementValidator(false) }),
                 });
             });
         }
@@ -182,6 +184,8 @@ export class ObstetricHistoryFormStore {
             this.t,
             this.modalFields,
             this.fetusDetails,
+            this.riskFields,
+            this.selectedRisks,
             existingHistory,
             editingIndex
         );
@@ -211,13 +215,17 @@ export class ObstetricHistoryFormStore {
         this.modalFields.risksField = this.form.field<string>("risksField", "", {
             validator: buildRisksValidator(false),
         });
-        this.modalFields.riskInputField = this.form.field<string>("riskInputField", "");
+        this.modalFields.riskInputField = this.form.field<string>("riskInputField", "", {
+            validator: buildOtherComplicationsValidator(false),
+        });
         this.modalFields.remarksField = this.form.field<string>("remarksField", "", {
             validator: buildRemarksValidator(false),
         });
         this.selectedRisks = [];
         this.riskFields.clear();
-        this.modalFields.planofmangementField = this.form.field<string>("planofmangementField", "");
+        this.modalFields.planofmangementField = this.form.field<string>("planofmangementField", "", {
+            validator: buildPlanOfManagementValidator(false),
+        });
 
         // Setup reaction for fetus count
         if (this.fetusCountDisposer) this.fetusCountDisposer();

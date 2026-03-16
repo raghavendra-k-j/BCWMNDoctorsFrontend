@@ -1,307 +1,209 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { formatDate } from '@/core/utils/date-fmt';
-import { cn } from "@/ui/utils/cn";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
-import { SearchInput } from '@/ui/components/search-input/search-input';
-import { FilterCard } from '@/ui/components/filter/card';
-import { CheckboxItem } from '@/ui/components/checkbox/checkbox';
-import type { DiagnosisFlowItem } from '../../../api/model-schema';
-import './table-view-history.css';
+'use client';
 
-const ReadMoreDialog = ({
-    title,
-    content,
-    className,
-}: {
-    title: string;
-    content: string,
-    className?: string;
-}) => {
-    if (!content || content === "-") return <span className={className}>-</span>;
+import { DiagnosisTable, DiagnosisTableErrorBoundary, ErrorState, FilterSection, TableSkeleton } from '@/features/admin/patientmgmt/diagnosis-history/components';
+import type { FilterValue } from '@/features/admin/patientmgmt/diagnosis-history/constants';
+import type { DiagnosisHistoryTableProps } from '@/features/admin/patientmgmt/diagnosis-history/types';
+import { normalizeStatus, transformData } from '@/features/admin/patientmgmt/diagnosis-history/utils';
+import React, { useState, useMemo, useCallback } from 'react';
+/**
+ * Main diagnosis history table component
+ * 
+ * This is the page-level component that:
+ * - Manages all state (expanded rows, search, filters)
+ * - Handles data transformation and filtering
+ * - Renders the complete diagnosis history table with all features
+ * 
+ * @param data - Array of diagnosis flow items
+ * @param isLoading - Whether data is currently loading
+ * @param error - Error object if data loading failed
+ */
+const DiagnosisHistoryTableInner = ({
+    data,
+    isLoading,
+    error,
+}: DiagnosisHistoryTableProps) => {
+    // ===================================================================
+    // STATE MANAGEMENT
+    // ===================================================================
 
-    const isLong = content.length > 50;
-    const displayContent = isLong ? content.substring(0, 50) : content;
-
-    return (
-        <Dialog>
-            <div className="flex items-center gap-1 overflow-hidden w-full">
-                <span className={cn("leading-none", className)}>
-                    {displayContent}
-                </span>
-                {isLong && (
-                    <DialogTrigger asChild>
-                        <button
-                            type="button"
-                            className="text-[10px] font-black text-blue-500 hover:text-blue-700 hover:underline shrink-0"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            ...more
-                        </button>
-                    </DialogTrigger>
-                )}
-            </div>
-            <DialogContent className="max-w-md" onClick={(e) => e.stopPropagation()}>
-                <DialogHeader className="border-b pb-3">
-                    <DialogTitle>{title}</DialogTitle>
-                </DialogHeader>
-                <div className="pt-2 text-sm text-slate-700 whitespace-pre-wrap">
-                    {content}
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-};
-
-interface DiagnosisHistoryTableProps {
-    data: DiagnosisFlowItem[];
-    isLoading?: boolean;
-}
-
-const DiagnosisHistoryTable = ({ data, isLoading }: DiagnosisHistoryTableProps) => {
+    /**
+     * Set of expanded diagnosis IDs for expandable rows
+     */
     const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
-    const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState('all');
-    const [isFilterOpen, setIsFilterOpen] = useState(false);
-    const [tempFilterStatus, setTempFilterStatus] = useState('all');
 
-    const toggleRow = (id: string) => {
-        setExpandedRows(prev => {
+    /**
+     * User's search query text
+     */
+    const [searchTerm, setSearchTerm] = useState('');
+
+    /**
+     * Currently applied status filter
+     */
+    const [filterStatus, setFilterStatus] = useState<FilterValue>('all');
+
+    /**
+     * Whether the filter dropdown is open
+     */
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+    /**
+     * Temporary filter status while dropdown is open (before apply)
+     */
+    const [tempFilterStatus, setTempFilterStatus] = useState<FilterValue>('all');
+
+    // ===================================================================
+    // EVENT HANDLERS
+    // ===================================================================
+
+    /**
+     * Toggle the expanded/collapsed state of a diagnosis row
+     */
+    const toggleRow = useCallback((id: string) => {
+        setExpandedRows((prev) => {
             const next = new Set(prev);
             next.has(id) ? next.delete(id) : next.add(id);
             return next;
         });
-    };
+    }, []);
 
-    const getStatusBadge = (status: string | null | undefined) => {
-        const s = status?.toUpperCase();
-        if (s === 'RESOLVED') return (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Resolved
-            </span>
-        );
-        if (s === 'ACTIVE') return (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Active
-            </span>
-        );
-        if (s === 'RULED-OUT' || s === 'RULED_OUT') return (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Ruled-Out
-            </span>
-        );
-        return <span className="text-xs text-slate-600">{status}</span>;
-    };
+    /**
+     * Handle keyboard navigation (Enter/Space to expand rows)
+     */
+    const handleRowKeyDown = useCallback(
+        (e: React.KeyboardEvent, id: string) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleRow(id);
+            }
+        },
+        [toggleRow],
+    );
 
-    const getOriginBadge = (origin: string | null | undefined) => {
-        const o = origin?.toUpperCase();
-        if (o === 'CLINICAL') return <span className="text-xs font-medium text-blue-600">Clinical</span>;
-        if (o === 'CONFIRMED') return <span className="text-xs font-medium text-emerald-600">Confirmed</span>;
-        return <span className="text-xs text-slate-600">{origin}</span>;
-    };
+    /**
+     * Apply the temporary filter status and close the filter dropdown
+     */
+    const handleApplyFilter = useCallback(() => {
+        setFilterStatus(tempFilterStatus);
+        setIsFilterOpen(false);
+    }, [tempFilterStatus]);
 
-    const formatDateDisplay = (dateString: string | null | undefined) => {
-        if (!dateString) return '-';
-        return formatDate(new Date(dateString));
-    };
+    /**
+     * Clear all filters and close the filter dropdown
+     */
+    const handleClearFilter = useCallback(() => {
+        setTempFilterStatus('all');
+        setFilterStatus('all');
+        setIsFilterOpen(false);
+    }, []);
 
-    const transformedData = (data || []).map((item: DiagnosisFlowItem) => {
-        const visitsList: any[] = [{
-            visitId: item.visitId,
-            date: formatDateDisplay(item.visitDate),
-            status: item.status,
-            origin: item.initialOrigin,
-            treatment: '-',
-            notes: '-'
-        }];
+    /**
+     * Handle filter status change - wrap setter for type compatibility
+     * Converts string value to FilterValue type
+     */
+    const handleFilterChange = useCallback((value: string) => {
+        setFilterStatus(value as FilterValue);
+    }, []);
 
-        if (Array.isArray(item.followUpChildDetails) && item.followUpChildDetails.length > 0) {
-            item.followUpChildDetails.forEach((followup: any) => {
-                visitsList.push({
-                    visitId: followup.finalVisitId,
-                    date: formatDateDisplay(followup.followUpVisitDate),
-                    status: followup.diagnosisStatus,
-                    origin: followup.origin,
-                    treatment: followup.treatment,
-                    notes: followup.notes
-                });
-            });
-        }
+    /**
+     * Handle temporary filter status change - wrap setter for type compatibility
+     * Converts string value to FilterValue type
+     */
+    const handleTempFilterChange = useCallback((value: string) => {
+        setTempFilterStatus(value as FilterValue);
+    }, []);
 
-        const latestVisit = visitsList[visitsList.length - 1];
+    // ===================================================================
+    // DATA TRANSFORMATION & FILTERING
+    // ===================================================================
 
-        return {
-            id: item.visitDiagnosisId.toString(),
-            diagnosisName: item.diagnosisName,
-            currentStatus: latestVisit.status,
-            currentOrigin: latestVisit.origin,
-            currentTreatment: latestVisit.treatment,
-            firstDiagnosed: visitsList[0].date,
-            visits: visitsList
-        };
-    });
+    /**
+     * Transform raw API data into structured format
+     * Memoized to avoid unnecessary recalculations
+     */
+    const transformedData = useMemo(
+        () => transformData(data ?? []),
+        [data]
+    );
 
-    const filteredData = transformedData.filter((d: any) => {
-        const matchesSearch = d.diagnosisName?.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesFilter = filterStatus === 'all' || d.currentStatus === filterStatus;
-        return matchesSearch && matchesFilter;
-    });
+    /**
+     * Filter transformed data based on search term and status filter
+     * Memoized to avoid unnecessary recalculations
+     */
+    const filteredData = useMemo(() => {
+        const search = searchTerm.toLowerCase().trim();
 
+        return transformedData.filter((diagnosis) => {
+            // Check if diagnosis name matches search term
+            const matchesSearch =
+                !search || diagnosis.diagnosisName?.toLowerCase().includes(search);
+
+            // Check if status matches selected filter
+            const matchesFilter =
+                filterStatus === 'all' ||
+                normalizeStatus(diagnosis.currentStatus) === filterStatus;
+
+            return matchesSearch && matchesFilter;
+        });
+    }, [transformedData, searchTerm, filterStatus]);
+
+    // ===================================================================
+    // RENDER STATES
+    // ===================================================================
+
+    // Show loading skeleton while fetching data
     if (isLoading) {
+        return <TableSkeleton />;
+    }
+
+    // Show error message if data fetch failed
+    if (error) {
         return (
-            <div className="p-8 text-center">
-                <div className="inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                <p className="mt-2 text-sm text-slate-500">Loading history...</p>
-            </div>
+            <ErrorState
+                message={`Failed to load diagnosis history: ${error.message}`}
+            />
         );
     }
 
+    // ===================================================================
+    // MAIN RENDER
+    // ===================================================================
+
     return (
-        <div className="p-4">
-            {/* Filters */}
-            <div className="flex items-center justify-between gap-4 mb-4">
-                <div className="flex-1 max-w-md">
-                    <SearchInput
-                        placeholder="Search by diagnosis..."
-                        value={searchTerm}
-                        onTextChanged={(val) => setSearchTerm(val)}
-                    />
-                </div>
-                <FilterCard
-                    open={isFilterOpen}
-                    onOpenChange={setIsFilterOpen}
-                    activeFiltersLabel={filterStatus === 'all' ? "Filter Status" : `Status: ${filterStatus}`}
-                    onApply={() => {
-                        setFilterStatus(tempFilterStatus);
-                        setIsFilterOpen(false);
-                    }}
-                    onClear={() => {
-                        setTempFilterStatus('all');
-                        setFilterStatus('all');
-                        setIsFilterOpen(false);
-                    }}
-                >
-                    <div className="space-y-4">
-                        <h4 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
-                            Filter by Status
-                        </h4>
-                        <div className="space-y-2">
-                            {['all', 'Active', 'RESOLVED', 'Ruled-Out'].map((status) => (
-                                <CheckboxItem
-                                    key={status}
-                                    id={`status-${status}`}
-                                    label={status === 'all' ? "All Status" : status}
-                                    checked={tempFilterStatus === status}
-                                    onCheckedChange={(checked) => {
-                                        if (checked) setTempFilterStatus(status);
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </FilterCard>
-            </div>
+        <div className="p-2 md:p-4 lg:p-6">
+            {/* Filter & Search Section */}
+            <FilterSection
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                filterStatus={filterStatus}
+                onFilterChange={handleFilterChange}
+                isFilterOpen={isFilterOpen}
+                onFilterOpenChange={setIsFilterOpen}
+                tempFilterStatus={tempFilterStatus}
+                onTempFilterChange={handleTempFilterChange}
+                onApplyFilter={handleApplyFilter}
+                onClearFilter={handleClearFilter}
+            />
 
-            {/* Main Table */}
-            <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-                <table className="w-full compact-table">
-                    <thead className="bg-slate-50 border-b border-slate-200">
-                        <tr>
-                            <th className="w-8"></th>
-                            <th className="text-left">Diagnosis</th>
-                            <th className="text-left w-28">Status</th>
-                            <th className="text-left w-28">Origin</th>
-                            <th className="text-left w-32">Plan</th>
-                            <th className="text-left w-32">First Diagnosed</th>
-                            <th className="text-left w-24">Visits</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {filteredData.map((diagnosis) => {
-                            const isExpanded = expandedRows.has(diagnosis.id);
-                            return (
-                                <React.Fragment key={diagnosis.id}>
-                                    <tr
-                                        className="border-b border-slate-200 hover-row cursor-pointer"
-                                        onClick={() => toggleRow(diagnosis.id)}
-                                    >
-                                        <td className="text-center">
-                                            {isExpanded
-                                                ? <ChevronDown className="w-4 h-4 text-slate-400 inline" />
-                                                : <ChevronRight className="w-4 h-4 text-slate-400 inline" />
-                                            }
-                                        </td>
-                                        <td className="font-medium text-slate-900">
-
-                                            <ReadMoreDialog title="Diagnosis Name" content={diagnosis.diagnosisName || "-"} />
-                                        </td>
-                                        <td>{getStatusBadge(diagnosis.currentStatus)}</td>
-                                        <td>{getOriginBadge(diagnosis.currentOrigin)}</td>
-                                        <td className="text-slate-700">
-                                            <ReadMoreDialog title="Treatment Plan" content={diagnosis.currentTreatment || "-"} />
-                                        </td>
-                                        <td className="text-slate-600">{diagnosis.firstDiagnosed}</td>
-                                        <td><span className="text-xs text-slate-600">{diagnosis.visits.length} visit{diagnosis.visits.length !== 1 ? 's' : ''}</span></td>
-                                    </tr>
-
-                                    {isExpanded && (
-                                        <tr className="bg-slate-50">
-                                            <td colSpan={7} className="p-0">
-                                                <div className="px-1 py-1">
-                                                    <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Visit History</div>
-                                                    <div className="bg-white rounded border border-slate-200 overflow-hidden">
-                                                        <table className="w-full nested-table">
-                                                            <thead>
-                                                                <tr className="border-b border-slate-200">
-                                                                    <th className="text-left w-20">#</th>
-                                                                    <th className="text-left">Date</th>
-                                                                    <th className="text-left">Status</th>
-                                                                    <th className="text-left">Origin</th>
-                                                                    <th className="text-left">Treatment Plan</th>
-                                                                    <th className="text-left">Clinical Notes</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {diagnosis.visits.map((visit, idx) => (
-                                                                    <tr key={idx} className={`${idx !== diagnosis.visits.length - 1 ? 'border-b border-slate-100' : ''} hover:bg-slate-50`}>
-                                                                        <td className="text-slate-500 font-mono text-[10px]">{visit.visitId}</td>
-                                                                        <td className="text-slate-900 font-medium">{visit.date}</td>
-                                                                        <td>{getStatusBadge(visit.status)}</td>
-                                                                        <td>{getOriginBadge(visit.origin)}</td>
-                                                                        <td className="text-slate-700">
-                                                                            <ReadMoreDialog title="Treatment Plan" content={visit.treatment || "-"} />
-                                                                        </td>
-                                                                        <td className="text-slate-600">
-                                                                            <ReadMoreDialog title="Clinical Notes" content={visit.notes || "-"} />
-                                                                        </td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </React.Fragment>
-                            );
-                        })}
-
-                        {filteredData.length === 0 && (
-                            <tr>
-                                <td colSpan={7} className="px-3 py-10 text-center text-sm text-slate-400">
-                                    No diagnosis history found
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
+            {/* Main Diagnosis Table */}
+            <DiagnosisTable
+                filteredData={filteredData}
+                expandedRows={expandedRows}
+                onToggleRow={toggleRow}
+                onRowKeyDown={handleRowKeyDown}
+                hasFilters={searchTerm !== '' || filterStatus !== 'all'}
+            />
         </div>
     );
 };
+
+/**
+ * Main exported component with error boundary wrapper
+ * Protects the entire table from unhandled errors
+ */
+export const DiagnosisHistoryTable = (props: DiagnosisHistoryTableProps) => (
+    <DiagnosisTableErrorBoundary>
+        <DiagnosisHistoryTableInner {...props} />
+    </DiagnosisTableErrorBoundary>
+);
 
 export default DiagnosisHistoryTable;

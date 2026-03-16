@@ -4,7 +4,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import type { FieldState } from "@/ui/forms/field-state";
 import dayjs from "dayjs";
 import * as GynacValidators from "@/domain/validation/gynac-validations";
-import type { ExaminationReq, GynaecologyReq } from "../../api/model-schema";
+import type { ExaminationReq, GynaecologyReq } from "../../../api/index/gynac-model-schema";
 export class GynecologyStore {
     form = new FieldsController();
     //region Obstetric History Fields
@@ -100,7 +100,7 @@ export class GynecologyStore {
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
-            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "post Menarche" })
+            validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "Post Menarche" })
         });
         this.lmp = this.form.field<string>("lmp", "", {
             validator: (value) => {
@@ -208,7 +208,7 @@ export class GynecologyStore {
                     if (status !== "Reproductive") {
                         this.lmp.set("");
                     }
-                    if (status !== "post Menarche") {
+                    if (status !== "Post Menarche") {
                         this.menopauseAttainedYear.set("");
                     }
                     if (status === "Pre-Menarche" || !status) {
@@ -321,14 +321,14 @@ export class GynecologyStore {
 
             menarche: this.menarcheAge.value ? parseInt(this.menarcheAge.value) : undefined,
             flow: this.flow.value,
-            cycleLength: this.cycleLength.value ? parseInt(this.cycleLength.value) : undefined,
+            cycleLength: this.cycleLength.value || undefined,
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
 
             // Derive painDuration from durationOfPain array length, or undefined if empty
             painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
-            interMenstrualSpotting: this.interMenstrualBleeding.value === "yes",
-            postcoitalBleeding: this.postCoitalBleeding.value === "yes",
+            interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
+            postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
             micturition: this.micturition.value,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,

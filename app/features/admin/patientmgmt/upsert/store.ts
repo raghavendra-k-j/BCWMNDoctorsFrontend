@@ -17,6 +17,7 @@ import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import { buildTranscriptionPrompt, handleTranscriptionResult as handlePatientTranscriptionResult } from "./transcription-utils";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -102,6 +103,7 @@ export class PatientUpsertStore {
             saveState: observable.ref,
             emergencyContactGroupError: observable,
             hasUnsavedChanges: computed,
+            hasUserInput: computed,
             isFormValid: computed,
 
             // OTP Observables
@@ -146,9 +148,9 @@ export class PatientUpsertStore {
             // Load Branch Options
             this.branchOptions = (await getBranchOptions()).getOrThrow();
 
-            // For self-registration, automatically set branch to "Online"
-            if (this.isSelfRegistration) {
-                const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === "online");
+            // For new patient creation (create/self-registration), automatically set branch to "Online"
+            if (!this.isUpdate) {
+                const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
                 if (onlineBranch) {
                     runInAction(() => {
                         this.formStore.branch.set(onlineBranch);
@@ -390,6 +392,45 @@ export class PatientUpsertStore {
         return this.formStore.form.hasChanges;
     }
 
+    get hasUserInput(): boolean {
+        const fs = this.formStore;
+        return (
+            this.profilePictureFile !== null ||
+            !!fs.hospitalNo.value.trim() ||
+            !!fs.name.value.trim() ||
+            fs.dob.value !== null ||
+            !!fs.age.value.trim() ||
+            !!fs.phone.value.trim() ||
+            !!fs.whatsappNo.value.trim() ||
+            !!fs.phoneSecondary.value.trim() ||
+            !!fs.email.value.trim() ||
+            !!fs.occupation.value.trim() ||
+            fs.maritalStatus.value !== null ||
+            fs.bloodType.value !== null ||
+            !!fs.addressLine1.value.trim() ||
+            !!fs.addressLine2.value.trim() ||
+            !!fs.city.value.trim() ||
+            !!fs.state.value.trim() ||
+            !!fs.country.value.trim() ||
+            !!fs.pincode.value.trim() ||
+            !!fs.husbandName.value.trim() ||
+            !!fs.husbandOccupation.value.trim() ||
+            fs.husbandBloodType.value !== null ||
+            !!fs.emergencyContactName.value.trim() ||
+            fs.emergencyContactRelationship.value !== null ||
+            !!fs.emergencyContactPhone.value.trim() ||
+            fs.authorize.value ||
+            fs.agree.value
+        );
+    }
+
+    clearForm() {
+        this.formStore.form.resetForm();
+        runInAction(() => {
+            this.profilePictureFile = null;
+        });
+    }
+
     get isFormValid(): boolean {
         const formValid = this.formStore.form.isValid;
         this.validateEmergencyContactGroup();
@@ -423,6 +464,7 @@ export class PatientUpsertStore {
             bloodTypeOptions: BloodType.values.map(bt => bt.label),
             menstrualCycleOptions: MenstrualCycle.values.map(mc => mc.label),
             emergencyContactRelationships: this.emergencyContactRelationships,
+            registrationModeOptions: this.registrationModeOptions,
             branchOptions: this.branchOptions.map(b => ({ name: b.name, branchId: b.branchId })),
             isSelfRegistration: this.isSelfRegistration,
             isUpdate: this.isUpdate,

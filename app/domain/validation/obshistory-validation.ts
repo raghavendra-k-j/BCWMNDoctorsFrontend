@@ -23,12 +23,16 @@ import {
   RISKS_MAX_LENGTH,
   REMARKS_MIN_LENGTH,
   REMARKS_MAX_LENGTH,
+  PLAN_OF_MANAGEMENT_MIN_LENGTH,
+  PLAN_OF_MANAGEMENT_MAX_LENGTH,
   EXTREMELY_LOW_BIRTH_WEIGHT,
   VERY_LOW_BIRTH_WEIGHT,
   LOW_BIRTH_WEIGHT,
   NORMAL_BIRTH_WEIGHT_MAX,
   HIGH_MACROSOMIA_THRESHOLD,
   EXTREME_MACROSOMIA_THRESHOLD,
+  OTHER_COMPLICATIONS_MIN_LENGTH ,
+ OTHER_COMPLICATIONS_MAX_LENGTH ,
 } from '../common/const/obshistory';
 
 
@@ -448,6 +452,28 @@ export function buildRemarksValidator(isRequired: boolean = false) {
   return composeRules<string>(rules);
 }
 
+/**
+ * Validator for Plan of Management field
+ */
+export function buildPlanOfManagementValidator(isRequired: boolean = false) {
+  const rules: any[] = [];
+  if (isRequired) {
+    rules.push(required('Plan of management is required'));
+  }
+  rules.push(min(PLAN_OF_MANAGEMENT_MIN_LENGTH, `Plan of management must be at least ${PLAN_OF_MANAGEMENT_MIN_LENGTH} characters`));
+  rules.push(max(PLAN_OF_MANAGEMENT_MAX_LENGTH, `Plan of management must be at most ${PLAN_OF_MANAGEMENT_MAX_LENGTH} characters`));
+  return composeRules<string>(rules);
+}
+
+export function buildOtherComplicationsValidator(isRequired: boolean = false) {
+  const rules: any[] = [];
+  if (isRequired) {
+    rules.push(required('Other complication is required'));
+  }
+  rules.push(min(OTHER_COMPLICATIONS_MIN_LENGTH, `Other complication must be at least ${OTHER_COMPLICATIONS_MIN_LENGTH} characters`));
+  rules.push(max(OTHER_COMPLICATIONS_MAX_LENGTH , `Other complication must be at most ${OTHER_COMPLICATIONS_MAX_LENGTH } characters`));
+  return composeRules<string>(rules);
+}
 /**
  * Validator for Number of Fetus
  * Medical Context:

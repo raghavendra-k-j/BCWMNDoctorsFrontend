@@ -58,7 +58,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                                     <tr className="divide-x divide-slate-200">
                                         <th className="px-4 py-3 text-left w-1/4 whitespace-nowrap">Medicine</th>
                                         <th className="px-4 py-3 text-left whitespace-nowrap">Dose</th>
-                                        <th className="px-4 py-3 text-left whitespace-nowrap">Freq / Duration</th>
+                                        <th className="px-4 py-3 text-left whitespace-nowrap">Frequency / Duration</th>
                                         <th className="px-4 py-3 text-left whitespace-nowrap">Timing</th>
                                         <th className="px-4 py-3 text-left whitespace-nowrap">Instructions</th>
                                     </tr>

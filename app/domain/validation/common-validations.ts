@@ -30,7 +30,7 @@ export function buildEmailValidator({
     required?: () => boolean;
 } = {}) {
     return composeRules<string>([
-        isRequired() ? required(`${label} is required`) : () => null,
+        isRequired() ? required(`${label} is Required`) : () => null,
         email(`Enter a valid ${label}`),
         max(EMAIL_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
@@ -45,7 +45,7 @@ export function buildOtpValidator({
 } = {}) {
     const lengthValue = typeof length === 'function' ? length() : length;
     return composeRules<string>([
-        required(`${label} is required`),
+        required(`${label} is Required`),
         (value: string) => {
             const trimmed = value?.trim() || '';
             if (trimmed.length === 0) return null;
@@ -71,7 +71,7 @@ export function buildPhoneValidator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
     rules.push(phone(defaultCountry, `Enter a valid ${label}`));
     return composeRules<string>(rules);
@@ -91,7 +91,7 @@ export function buildNamePartValidator(
     }
 ) {
     return composeRules<string>([
-        isRequired() ? required(`${label} is required`) : () => null,
+        isRequired() ? required(`${label} is Required`) : () => null,
         min(minLength, `${label} must be at least {{min}} characters`),
         max(maxLength, `${label} must be at most {{max}} characters`)
     ]);
@@ -106,7 +106,7 @@ export function buildNotNullValidator<T>(message: string) {
 
 export function buildPasswordValidator({ label = "Password", required: isRequired = () => true }: { label?: string; required?: () => boolean } = {}) {
     return composeRules<string>([
-        isRequired() ? required(`${label} is required`) : () => null,
+        isRequired() ? required(`${label} is Required`) : () => null,
         min(PASSWORD_MIN_LENGTH, `${label} must be at least {{min}} characters`),
         max(PASSWORD_MAX_LENGTH, `${label} must be at most {{max}} characters`)
     ]);
@@ -208,7 +208,7 @@ export function buildFullNameValidator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required.`));
+        rules.push(required(`${label} is Required.`));
     }
     rules.push(
         noConsecutiveSpaces(`${label} cannot contain consecutive spaces.`),
@@ -237,7 +237,7 @@ export function buildAddressLine1Validator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
     rules.push(
         min(ADDRESS_LINE_MIN_LENGTH, `${label} must be at least {{min}} characters`),
@@ -255,7 +255,7 @@ export function buildAddressLine2Validator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
     rules.push((value: string | null | undefined) => {
         if (!value || value.length === 0) return null;
@@ -287,7 +287,7 @@ export function buildLocationValidator({
     const rules: Rule<string>[] = [];
 
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push(
@@ -352,7 +352,7 @@ export function buildStringValidator({
 } = {}) {
     const rules: Rule<string>[] = [];
     if (isRequired()) {
-        rules.push(required(`${label} is required.`));
+        rules.push(required(`${label} is Required.`));
     }
     rules.push(
         min(minLength, `${label} must be at least {{min}} characters.`),
@@ -375,7 +375,7 @@ export function buildStringValidatorFn({
     const rules: Rule<string>[] = [];
     const requiredValue = typeof isRequired === 'function' ? isRequired() : isRequired;
     if (requiredValue) {
-        rules.push(required(`${label} is required.`));
+        rules.push(required(`${label} is Required.`));
     }
     const minLengthValue = typeof minLengthFn === 'function' ? minLengthFn() : minLengthFn;
     const maxLengthValue = typeof maxLengthFn === 'function' ? maxLengthFn() : maxLengthFn;
@@ -393,7 +393,7 @@ export function buildStringValidatorFn({
 
 export function buildPincodeValidator({
     label = "Pincode",
-    required: isRequired = () => true,
+    required: isRequired = () => false,
     minLength = PINCODE_MIN_LENGTH,
     maxLength = PINCODE_MAX_LENGTH
 }: {
@@ -405,7 +405,7 @@ export function buildPincodeValidator({
     const rules: Rule<string>[] = [];
 
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push((value: string | null | undefined) => {
@@ -467,7 +467,7 @@ export function buildNumberRangeValidator({
     required?: () => boolean;
 } = {}) {
     return composeRules<string>([
-        isRequired() ? required(`${label} is required`) : () => null,
+        isRequired() ? required(`${label} is Required`) : () => null,
         (value: string) => {
             if (!value) return null;
             const num = Number(value);

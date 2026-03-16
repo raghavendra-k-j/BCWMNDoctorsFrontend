@@ -21,6 +21,12 @@ interface StatusConfig {
 }
 
 const statusConfigs: Record<ApptComputedStatus, StatusConfig> = {
+    [ApptComputedStatus.EXPIRED]: {
+        bg: "bg-neutral-500",
+        text: "text-white",
+        icon: Clock,
+        labelKey: "apptStatus.expired",
+    },
     [ApptComputedStatus.RESERVATION_EXPIRED]: {
         bg: "bg-neutral-500",
         text: "text-white",

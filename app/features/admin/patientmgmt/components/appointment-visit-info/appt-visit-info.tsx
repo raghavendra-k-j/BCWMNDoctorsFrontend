@@ -3,10 +3,13 @@ import type { ApptDetails } from "@/domain/appt/models/appt-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { apptBaseNamespace, commonNamespace } from "@/i18n/namespaces";
 import { useTranslation } from "react-i18next";
-import { FileText } from "lucide-react";
-import { useEffect, useState } from "react";
-import { queryMedicalRecords } from "@/domain/medical-records/services/medical-records-service";
-import type { MedicalRecordListItem } from "@/domain/medical-records/models/medical-records-query-models";
+import { FileText, RefreshCw } from "lucide-react";
+import { useEffect } from "react";
+import { Observer } from "mobx-react-lite";
+import { Spinner } from "@/ui/components/spinner";
+import { Button } from "@/ui/components/button";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { useVisitApptStore } from "../visit-appt/store";
 
 export function ApptVisitInfoView({ appt }: { appt: ApptDetails }) {
     return (
@@ -54,41 +57,68 @@ function ApptInfoItem({ label, value }: { label: string; value: React.ReactNode 
 }
 
 function MedicalRecordsListView({ apptId }: { apptId: string }) {
-    const [records, setRecords] = useState<MedicalRecordListItem[]>([]);
-    const [loading, setLoading] = useState(false);
+    const store = useVisitApptStore();
 
     useEffect(() => {
-        if (!apptId) return;
-
-        const fetchRecords = async () => {
-            setLoading(true);
-            // Assuming apptId is a string representation of a number, we parse it. 
-            // If it can be non-numeric string (e.g. UUID), this needs adjustment based on API expectation.
-            // The schema expects number for apptId, so we parse it.
-            const result = await queryMedicalRecords({ apptId: apptId, pageNumber: 0, pageSize: 100 });
-            if (result.isData()) {
-                setRecords(result.data.content);
-            }
-            setLoading(false);
-        };
-
-        fetchRecords();
-    }, [apptId]);
-
-    if (loading) return <div className="text-xs text-secondary">Loading records...</div>;
-    if (records.length === 0) return null;
+        store.loadMedicalRecords(apptId);
+    }, [apptId, store]);
 
     return (
-        <div className="space-y-2">
-            <h4 className="text-sm font-medium text-secondary">Medical Records</h4>
-            <div className="flex flex-col gap-2">
-                {records.map(record => (
-                    <div key={record.medicalRecordId} className="flex items-center gap-2 text-sm border p-2 rounded-md bg-gray-50">
-                        <FileText className="h-4 w-4 text-secondary" />
-                        <span className="font-medium">{record.reportOriginalName || record.reportType}</span>
+        <Observer>
+            {() => {
+                const { medicalRecordsState } = store;
+
+                if (medicalRecordsState.isLoading) {
+                    return (
+                        <div className="flex items-center justify-center py-4">
+                            <Spinner className="size-5" />
+                        </div>
+                    );
+                }
+
+                if (medicalRecordsState.isError) {
+                    return (
+                        <AdminPageError
+                            appError={medicalRecordsState.error}
+                            onRetry={() => store.refreshMedicalRecords(apptId)}
+                        />
+                    );
+                }
+
+                if (!medicalRecordsState.isLoaded) {
+                    return null;
+                }
+
+                const records = medicalRecordsState.value || [];
+
+                if (records.length === 0) {
+                    return null;
+                }
+
+                return (
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                            <h4 className="text-sm font-medium text-secondary">Medical Records</h4>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => store.refreshMedicalRecords(apptId)}
+                                title="Refresh records"
+                            >
+                                <RefreshCw className="size-4" />
+                            </Button>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            {records.map(record => (
+                                <div key={record.medicalRecordId} className="flex items-center gap-2 text-sm border p-2 rounded-md bg-gray-50">
+                                    <FileText className="h-4 w-4 text-secondary" />
+                                    <span className="font-medium">{record.reportOriginalName || record.reportType}</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                ))}
-            </div>
-        </div>
+                );
+            }}
+        </Observer>
     );
 }

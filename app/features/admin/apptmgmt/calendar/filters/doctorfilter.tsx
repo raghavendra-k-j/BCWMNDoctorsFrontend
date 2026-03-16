@@ -5,6 +5,7 @@ import { Checkbox } from "@/ui/components/checkbox";
 import { ChevronDown } from "lucide-react";
 import { Input } from "@/ui/components/input";
 import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 
 export function CalendarDoctorFilter() {
@@ -16,14 +17,9 @@ export function CalendarDoctorFilter() {
   // Sync state when popover opens
   useEffect(() => {
     if (open) {
-      // If no filter is set, consider all doctors selected
-      if (!store.doctorFilter) {
-        setSelectedDoctors([]);
-      } else {
-        setSelectedDoctors([store.doctorFilter]);
-      }
+      setSelectedDoctors([...store.doctorFilters]);
     }
-  }, [open, store.doctorFilter]);
+  }, [open, store.doctorFilters]);
 
   // Reset search when closed
   useEffect(() => {
@@ -33,37 +29,39 @@ export function CalendarDoctorFilter() {
   }, [open]);
 
   const apply = () => {
-    // If no doctors selected or multiple selected, show all
-    if (selectedDoctors.length === 0 || selectedDoctors.length > 1) {
-      store.changeDoctorFilter(null);
-    } else {
-      store.changeDoctorFilter(selectedDoctors[0]);
-    }
+    store.changeDoctorFilter(selectedDoctors);
     setOpen(false);
   };
 
   const clearAll = () => {
     setSelectedDoctors([]);
-    store.changeDoctorFilter(null);
+    store.changeDoctorFilter([]);
     setOpen(false);
   };
 
   return (
     <Observer>
       {() => {
-        const selectedDoctor = store.doctors.find(
-          (d) => d.id === store.doctorFilter
+        const selectedDoctorsList = store.doctors.filter((d) =>
+          store.doctorFilters.includes(d.id)
         );
 
         const filteredDoctors = store.doctors.filter((doc) =>
           doc.doctorName.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
+        let activeFiltersLabel = "Select Doctors";
+        if (selectedDoctorsList.length === 1) {
+          activeFiltersLabel = ` ${selectedDoctorsList[0].doctorName}`;
+        } else if (selectedDoctorsList.length > 1) {
+          activeFiltersLabel = `${selectedDoctorsList.length}  Selected`;
+        }
+
         return (
           <FilterCard
             open={open}
             onOpenChange={setOpen}
-            activeFiltersLabel={selectedDoctor ? selectedDoctor.doctorName : "All Doctors"}
+            activeFiltersCount={selectedDoctorsList.length}
             onApply={apply}
             onClear={clearAll}
             clearLabel="Clear All"
@@ -71,18 +69,19 @@ export function CalendarDoctorFilter() {
             customTrigger={
               <button className="h-9 px-3 py-1.5 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 transition-colors flex items-center justify-between min-w-[140px] gap-2">
                 <span className="text-sm font-medium text-gray-700 truncate">
-                  {selectedDoctor ? selectedDoctor.doctorName : "All Doctors"}
+                  {activeFiltersLabel}
                 </span>
                 <ChevronDown className="w-4 h-4 text-gray-500" />
               </button>
             }
           >
             {/* Doctor Filter */}
-            <div>
-              <h4 className="font-medium text-sm mb-1">Filter by Doctor</h4>
-
+            <FilterSection
+              label="Filter by Doctor"
+              count={selectedDoctorsList.length}
+            >
               {/* Search Input */}
-              <div className="mb-3">
+              <div className="mb-1">
                 <Input
                   type="text"
                   placeholder="Search doctor..."
@@ -91,26 +90,13 @@ export function CalendarDoctorFilter() {
                 />
               </div>
 
-              <div className="space-y-2">
-                {/* All Doctors Option */}
-                <label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={selectedDoctors.length === 0}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
-                        setSelectedDoctors([]);
-                      }
-                    }}
-                  />
-                  <span className="text-sm font-medium">All Doctors</span>
-                </label>
-
+              <div className="space-y-1.5 mt-1">
                 {/* Individual Doctor Options */}
                 {filteredDoctors.length > 0 ? (
                   filteredDoctors.map((doctor) => (
                     <label
                       key={doctor.id}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded"
                     >
                       <Checkbox
                         checked={selectedDoctors.includes(doctor.id)}
@@ -131,7 +117,7 @@ export function CalendarDoctorFilter() {
                   </div>
                 )}
               </div>
-            </div>
+            </FilterSection>
           </FilterCard>
         );
       }}

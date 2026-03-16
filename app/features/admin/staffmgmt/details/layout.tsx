@@ -1,4 +1,4 @@
-import { staffFullName } from "@/domain/usermgmt/models/staff-details";
+import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
@@ -9,8 +9,8 @@ import { AdminPageForbidden } from "@/features/shared/components/states/admin-pa
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
-import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
-import { Users } from "lucide-react";
+import { adminNamespace, baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { UserCircle, Users } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,6 @@ import { findRouteTypeFromPath } from "../route-type";
 import { StaffDetailsContext, useStaffDetailsStore } from "./context";
 import { StaffDetailsStore } from "./store";
 import { staffDetailsTabRoute, useStaffIdFromPath } from "./utils";
-import { formatFullName } from "@/core/utils/name";
 
 //Code Review: COMPLETED
 export default function StaffDetailsLayout() {
@@ -38,8 +37,10 @@ export default function StaffDetailsLayout() {
         });
     }
     const store = storeRef.current;
-
-    if (!canViewStaff(store.sessionStore.adminUser.sessionRole)) {
+    const isOwnProfile = store.staffId === store.actor.staffId;
+    const hasPermission = canViewStaff(store.sessionStore.adminUser.sessionRole);
+    const isPageViewAllowed = isOwnProfile || hasPermission;
+    if (!isPageViewAllowed) {
         return (
             <AdminMain scrollable={true} centered={true}>
                 <AdminPageForbidden />
@@ -80,23 +81,35 @@ export default function StaffDetailsLayout() {
 
 export function Header() {
     const store = useStaffDetailsStore();
+    const { t: tAdmin } = useTranslation(adminNamespace);
     const t = store.t;
     const staffDetails = store.staffDetails;
+    const isMyProfile = String(store.staffId) === String(store.actor.staffId);
 
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
-                <AdminPageCrumb
-                    title={t('staffDetailsLayout.breadcrumbs.allStaff')}
-                    variant="inactive"
-                    to={adminStaffsListRoute}
-                    icon={Users}
-                />
-                <AdminPageCrumbSeparator />
-                <AdminPageCrumb
-                    title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
-                    variant="active"
-                />
+                {isMyProfile ? (
+                    <AdminPageCrumb
+                        title={tAdmin('navmenu.my-profile')}
+                        variant="active"
+                        icon={UserCircle}
+                    />
+                ) : (
+                    <>
+                        <AdminPageCrumb
+                            title={t('staffDetailsLayout.breadcrumbs.allStaff')}
+                            variant="inactive"
+                            to={adminStaffsListRoute}
+                            icon={Users}
+                        />
+                        <AdminPageCrumbSeparator />
+                        <AdminPageCrumb
+                            title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
+                            variant="active"
+                        />
+                    </>
+                )}
             </AdminTitleGroup>
             {store.staffDetails.role.type.isDoctor && <NavigationSection />}
         </AdminTabbedPageHeaderBar>

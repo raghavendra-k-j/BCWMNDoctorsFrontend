@@ -10,8 +10,12 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
+import { adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
+import { PatientUploadReportsRoute } from "@/features/shared/routes/patient-routes";
+import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import type { NavigateFunction } from "react-router";
 import type { ApptDetailsStoreProps } from "./types";
+import { logger } from "@/core/utils/logger";
 
 //#region Constants
 /** Polling interval for refreshing appointment details (in milliseconds) */
@@ -52,6 +56,7 @@ export class ApptDetailsStore {
     isCancellationDetailsDialogOpen: boolean = false;
     isCompleteDialogOpen: boolean = false;
     isVisitDetailsDialogOpen: boolean = false;
+    isRescheduleHistoryDialogOpen: boolean = false;
 
     //#region Constructor
     constructor(props: ApptDetailsStoreProps) {
@@ -70,6 +75,7 @@ export class ApptDetailsStore {
             isCancellationDetailsDialogOpen: observable,
             isCompleteDialogOpen: observable,
             isVisitDetailsDialogOpen: observable,
+            isRescheduleHistoryDialogOpen: observable,
         });
     }
     //#endregion
@@ -112,6 +118,7 @@ export class ApptDetailsStore {
     }
 
     onAppointmentRescheduled() {
+        logger.debug("onAppointmentRescheduled called");
         this.setRescheduleDialogOpen(false);
         this.loadAppointmentDetails();
     }
@@ -130,6 +137,12 @@ export class ApptDetailsStore {
     setVisitDetailsDialogOpen(isOpen: boolean) {
         runInAction(() => {
             this.isVisitDetailsDialogOpen = isOpen;
+        });
+    }
+
+    setRescheduleHistoryDialogOpen(isOpen: boolean) {
+        runInAction(() => {
+            this.isRescheduleHistoryDialogOpen = isOpen;
         });
     }
     //#endregion
@@ -166,7 +179,7 @@ export class ApptDetailsStore {
             runInAction(() => {
                 this.initDataState = DataState.loading();
             });
-            await this.fetchAndUpdateAppointmentDetails(/* shouldUpdateDataState */ false);
+            await this.fetchAndUpdateAppointmentDetails(true);
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });
@@ -180,9 +193,26 @@ export class ApptDetailsStore {
         }
     }
 
+    /** Recursively sorts object keys for consistent JSON serialization */
+    private sortObjectKeys(obj: unknown): unknown {
+        if (obj === null || typeof obj !== 'object') {
+            return obj;
+        }
+        if (Array.isArray(obj)) {
+            return obj.map(item => this.sortObjectKeys(item));
+        }
+        const sortedObj: Record<string, unknown> = {};
+        const sortedKeys = Object.keys(obj).sort();
+        for (const key of sortedKeys) {
+            sortedObj[key] = this.sortObjectKeys((obj as Record<string, unknown>)[key]);
+        }
+        return sortedObj;
+    }
+
     /** Generates a SHA-256 hash from an object using Web Crypto API */
     private async generateObjectHash(obj: unknown): Promise<string> {
-        const jsonString = JSON.stringify(obj, Object.keys(obj as Record<string, unknown>).sort());
+        const sortedObj = this.sortObjectKeys(obj);
+        const jsonString = JSON.stringify(sortedObj);
         const encoder = new TextEncoder();
         const data = encoder.encode(jsonString);
         const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -191,8 +221,13 @@ export class ApptDetailsStore {
     }
 
     private async fetchAndUpdateAppointmentDetails(shouldUpdateDataState: boolean) {
+        logger.debug({
+            "STATE_WHEN": "BEFORE FETCHING FROM SERVER",
+            "Current Appoinment Details": JSON.stringify(this._apptDetails),
+            "Old Hash": this._lastDataHash,
+        });
         const details = (await getApptDetails(this.apptId)).getOrThrow();
-        const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true);
+        const computedStatus = computeApptComputedStatus(details.status, details.slotInfo.isHoldExpired === true, details.isExpired);
         let computedApptPaymentStatus: ApptComputedPaymentStatus;
         let computedApptPaymentStatusCategory: ApptComputedPaymentStatusCategory;
         if (details.isFreeAppointment) {
@@ -217,6 +252,11 @@ export class ApptDetailsStore {
             computedApptPaymentStatus,
             computedApptPaymentStatusCategory
         });
+        logger.debug({
+            "STATE_WHEN": "NEW DATA FETCHED FROM SERVER",
+            "newHash": newDataHash,
+            "Reschedule Appoinment Details": JSON.stringify(details),
+        })
 
         if (this._lastDataHash !== newDataHash) {
             this._lastDataHash = newDataHash;
@@ -279,6 +319,18 @@ export class ApptDetailsStore {
     viewVisit() {
         if (this.apptDetails.visitInfo) {
             this.setVisitDetailsDialogOpen(true);
+        }
+    }
+
+    goToReportsRoute() {
+        if (this.actor.isStaff) {
+            this.navigate(buildRouteUrl(adminAppointmentReportUploadRoute, {
+                pathParams: { apptId: this.apptId }
+            }));
+        } else {
+            this.navigate(buildRouteUrl(PatientUploadReportsRoute, {
+                pathParams: { apptId: this.apptId }
+            }));
         }
     }
     //#endregion

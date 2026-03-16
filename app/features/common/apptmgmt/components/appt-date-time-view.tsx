@@ -1,6 +1,6 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { apptBaseNamespace } from "@/i18n/namespaces";
-import { CalendarClock, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, History, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
@@ -10,13 +10,14 @@ interface ApptDateTimeViewProps {
     startsAt: Date;
     endsAt?: Date;
     lastRescheduleInfo?: LastRescheduleInfo;
+    onViewRescheduleHistory?: () => void;
 }
 
 /**
  * Displays appointment date and time with optional reschedule history.
  * Code Review: COMPLETED
  */
-export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo }: ApptDateTimeViewProps) {
+export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewRescheduleHistory }: ApptDateTimeViewProps) {
     const { t } = useTranslation(apptBaseNamespace);
     const [isRescheduleDetailsExpanded, setIsRescheduleDetailsExpanded] = useState(false);
 
@@ -49,7 +50,7 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo }: ApptD
                         <>
                             <button
                                 onClick={() => setIsRescheduleDetailsExpanded(!isRescheduleDetailsExpanded)}
-                                className="mt-2 text-xs text-primary font-medium hover:underline flex items-center gap-1"
+                                className="mt-2 text-xs text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer"
                             >
                                 <Info className="size-3.5" />
                                 {t("actions.viewRescheduleDetails", { ns: apptBaseNamespace })}
@@ -93,6 +94,17 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo }: ApptD
                                             </p>
                                         </div>
                                     </div>
+
+                                    {/* View Full History Button */}
+                                    {onViewRescheduleHistory && (
+                                        <button
+                                            onClick={onViewRescheduleHistory}
+                                            className="mt-3 text-xs text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <History className="size-3.5" />
+                                            {t("actions.viewRescheduleHistory", { ns: apptBaseNamespace })}
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </>

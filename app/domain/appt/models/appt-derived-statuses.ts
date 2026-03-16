@@ -6,7 +6,17 @@ export enum ApptDerivedStatus {
     CONFIRMED = "CONFIRMED",
     COMPLETED = "COMPLETED",
     CANCELLED = "CANCELLED",
+    EXPIRED = "EXPIRED",
 }
+
+export enum ApptDerivedUserStatus {
+    PAYMENT_PENDING = "PAYMENT_PENDING",
+    CONFIRMED = "CONFIRMED",
+    COMPLETED = "COMPLETED",
+    CANCELLED = "CANCELLED",
+    EXPIRED = "EXPIRED",
+}
+
 
 export enum ApptDerivedPaymentStatus {
     NO_CHARGE = "NO_CHARGE",
@@ -17,12 +27,23 @@ export enum ApptDerivedPaymentStatus {
     REFUNDED = "REFUNDED",
 }
 
+
+export enum ApptPaymentDerivedUserStatus {
+    NO_CHARGE = "NO_CHARGE",
+    PENDING = "PENDING",
+    PAID = "PAID",
+    CANCELLED = "CANCELLED",
+    REFUNDED = "REFUNDED",
+}
+
+
 export const apptDerivedUserStatuses: Record<ApptDerivedStatus, string> = {
     [ApptDerivedStatus.PAYMENT_PENDING]: "Pending Payment",
     [ApptDerivedStatus.RESERVATION_EXPIRED]: "Cancelled",
     [ApptDerivedStatus.CONFIRMED]: "Confirmed",
     [ApptDerivedStatus.COMPLETED]: "Completed",
     [ApptDerivedStatus.CANCELLED]: "Cancelled",
+    [ApptDerivedStatus.EXPIRED]: "Expired",
 };
 
 export const apptPaymentDerivedStatuses: Record<ApptDerivedPaymentStatus, string> = {

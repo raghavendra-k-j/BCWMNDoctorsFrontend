@@ -1,22 +1,20 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from '@/core/utils/name';
+import { ApptDerivedStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { ApptDerivedPaymentStatus, apptPaymentStatusFilterOptions } from '@/domain/appt/models/appt-derived-statuses';
-import { MedicalRecordsStatus, medicalRecordsStatusFilterOptions } from '@/domain/appt/models/medical-records-status';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
 import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-status-badge';
-import { AscDescSort, AscDescSortValue, DateRangeSelector, DateRangeSortValue, MultiSelectFilter } from '@/features/shared/components/datatable';
-import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { TFunction } from "i18next";
 import { ArrowDownAZ, ArrowDownZA, Edit, RotateCcw, UploadCloud, X } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
@@ -53,21 +51,9 @@ export interface ApptListTableProps {
     // Sorting props
     patientNameSort: SortDirection | null;
     doctorNameSort: SortDirection | null;
-    onSortChange: (field: 'patientName' | 'doctorName', direction: SortDirection | null) => void;
-
-    // Date filter props
-    apptDateRange: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null;
-    onApptDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
-    createdDateRange: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null;
-    onCreatedDateFilterChange: (result: { dateRange: { startDate: Date; endDate: Date } | null; sort: DateRangeSortValue } | null) => void;
-
-    // Payment status filter props
-    paymentStatusFilter?: ApptDerivedPaymentStatus[];
-    onPaymentStatusFilterChange: (statuses: ApptDerivedPaymentStatus[] | null) => void;
-
-    // Medical records status filter props
-    medicalRecordsStatusFilter?: MedicalRecordsStatus[];
-    onMedicalRecordsStatusFilterChange: (statuses: MedicalRecordsStatus[] | null) => void;
+    apptDateSort?: SortDirection | null;
+    createdDateSort?: SortDirection | null;
+    onSortChange: (field: 'patientName' | 'doctorName' | 'apptStartsAt' | 'createdAt', direction: SortDirection | null) => void;
 }
 
 export function ApptListTable(props: ApptListTableProps) {
@@ -97,15 +83,9 @@ export function ApptListTable(props: ApptListTableProps) {
         onPageSizeChange,
         patientNameSort,
         doctorNameSort,
+        apptDateSort,
+        createdDateSort,
         onSortChange,
-        apptDateRange,
-        onApptDateFilterChange,
-        createdDateRange,
-        onCreatedDateFilterChange,
-        paymentStatusFilter,
-        onPaymentStatusFilterChange,
-        medicalRecordsStatusFilter,
-        onMedicalRecordsStatusFilterChange,
     } = props;
 
     // Check if any action is visible (based on permissions/config)
@@ -114,37 +94,6 @@ export function ApptListTable(props: ApptListTableProps) {
     const columns = useMemo((): ColumnDef<ApptListItem>[] => {
         const cols: ColumnDef<ApptListItem>[] = [];
 
-        if (showPatientColumn) {
-            cols.push({
-                id: 'patientName',
-                headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <AscDescSort
-                        value={patientNameSort === 'ASC' ? AscDescSortValue.ASC : patientNameSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
-                        onChange={(v) => onSortChange('patientName', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
-                        icons={{
-                            none: undefined,
-                            asc: ArrowDownAZ,
-                            desc: ArrowDownZA,
-                        }}
-                    />
-                ),
-                cellRenderFn: (appt) => (
-                    <div className="flex flex-row gap-2 items-center">
-                        <Avatar
-                            id={appt.patientId}
-                            name={appt.patientName}
-                            imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
-                        />
-                        <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-secondary font-semibold">{appt.patientName}</span>
-                            <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
-                        </div>
-                    </div>
-                ),
-                width: { kind: "auto", whitespace: "nowrap", max: 250 },
-            });
-        }
 
         if (showDoctorColumn) {
             cols.push({
@@ -168,10 +117,11 @@ export function ApptListTable(props: ApptListTableProps) {
                             <Avatar
                                 id={appt.doctorId}
                                 name={appt.doctorFirstName}
+                                className="shrink-0"
                                 imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
-                            <div className="flex flex-col gap-0.5 justify-center">
-                                <span className="text-secondary font-semibold">{doctorFullName}</span>
-                                <span className="text-secondary text-sm-m">{appt.doctorSpeciality}</span>
+                            <div className="flex flex-col gap-0.5 justify-center min-w-0">
+                                <span className="text-default font-medium truncate">{doctorFullName}</span>
+                                <span className="text-secondary text-sm-m truncate" title={appt.doctorSpeciality ?? undefined}>{appt.doctorSpeciality}</span>
                             </div>
                         </div>
                     );
@@ -185,56 +135,114 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'apptDateTime',
                 headerRenderFn: () => t("apptListTable.appointmentDate", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <DateRangeSelector
-                        heading="Appointment Date"
-                        sortLabel="Sort By"
-                        value={apptDateRange ?? undefined}
-                        onDateRangeSelected={onApptDateFilterChange}
+                    <AscDescSort
+                        value={apptDateSort === 'ASC' ? AscDescSortValue.ASC : apptDateSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('apptStartsAt', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
                     />
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-secondary font-semibold">{formatDate(appt.slotStartsAt)}</span>
+                        <span className="text-default font-medium">{formatDate(appt.slotStartsAt)}</span>
                         <span className="text-secondary text-sm-m">{formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}</span>
                     </div>
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },
             },
+        );
+
+        if (showPatientColumn) {
+            cols.push({
+                id: 'patientName',
+                headerRenderFn: () => t("apptListTable.patientName", { ns: apptMgmtNamespace }),
+                headerTrailing: (
+                    <AscDescSort
+                        value={patientNameSort === 'ASC' ? AscDescSortValue.ASC : patientNameSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('patientName', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
+                    />
+                ),
+                cellRenderFn: (appt) => (
+                    <div className="flex flex-row gap-2 items-center">
+                        <Avatar
+                            id={appt.patientId}
+                            name={appt.patientName}
+                            className="shrink-0"
+                            imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
+                        />
+                        <div className="flex flex-col gap-0.5 justify-center">
+                            <span className="text-default font-medium">{appt.patientName}</span>
+                            <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
+                        </div>
+                    </div>
+                ),
+                width: { kind: "auto", whitespace: "nowrap", max: 250 },
+            });
+        }
+
+        cols.push(
             {
                 id: 'derivedStatus',
                 headerRenderFn: () => t("apptListTable.status", { ns: apptMgmtNamespace }),
-                cellRenderFn: (appt) => <div className="flex"><ApptDerivedStatusBadge
-                    status={appt.derivedStatus}
-                /></div>,
+                cellRenderFn: (appt) => (
+                    <div className="flex flex-col gap-1 items-start">
+                        <ApptDerivedStatusBadge status={appt.derivedStatus} />
+                        <span className="text-secondary text-sm-m">{formatHashedId(appt.apptId)}</span>
+                    </div>
+                ),
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {
                 id: 'derivedPaymentStatus',
                 headerRenderFn: () => t("apptListTable.paymentStatus", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <MultiSelectFilter<ApptDerivedPaymentStatus>
-                        heading="Payment Status"
-                        options={apptPaymentStatusFilterOptions}
-                        value={paymentStatusFilter}
-                        onFilterSelected={onPaymentStatusFilterChange}
-                    />
-                ),
                 cellRenderFn: (appt) => <div className="flex"><ApptPaymentDerivedStatusBadge
                     status={appt.derivedPaymentStatus}
                 /></div>,
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {
+                id: 'clinicalCategory',
+                headerRenderFn: () => t("apptListTable.clinicalCategoryName", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    appt.clinicalCategoryName ? (
+                        <div className="flex">
+                            <span className="text-default font-medium">
+                                {appt.clinicalCategoryName}
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-default">-</span>
+                    )
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
+            },
+            {
+                id: 'appointmentType',
+                headerRenderFn: () => t("apptListTable.apptTypeName", { ns: apptMgmtNamespace }),
+                cellRenderFn: (appt) => (
+                    appt.apptTypeName ? (
+                        <div className="flex">
+                            <span className="text-default font-medium">
+                                {appt.apptTypeName}
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-default">-</span>
+                    )
+                ),
+                width: { kind: "auto", whitespace: "nowrap" },
+            },
+            {
                 id: 'reports',
                 headerRenderFn: () => t("apptListTable.reports", { ns: apptMgmtNamespace }),
-                headerTrailing: (
-                    <MultiSelectFilter<MedicalRecordsStatus>
-                        heading="Reports Status"
-                        options={medicalRecordsStatusFilterOptions}
-                        value={medicalRecordsStatusFilter}
-                        onFilterSelected={onMedicalRecordsStatusFilterChange}
-                    />
-                ),
                 cellRenderFn: (appt) => <div className="flex"><ReportsStatusBadge
                     medicalRecordsStatus={appt.medicalRecordsStatus}
                 /></div>,
@@ -244,16 +252,19 @@ export function ApptListTable(props: ApptListTableProps) {
                 id: 'createdAt',
                 headerRenderFn: () => t("apptListTable.createdAt", { ns: apptMgmtNamespace }),
                 headerTrailing: (
-                    <DateRangeSelector
-                        heading="Created Date"
-                        sortLabel="Sort By"
-                        value={createdDateRange ?? undefined}
-                        onDateRangeSelected={onCreatedDateFilterChange}
+                    <AscDescSort
+                        value={createdDateSort === 'ASC' ? AscDescSortValue.ASC : createdDateSort === 'DESC' ? AscDescSortValue.DESC : AscDescSortValue.NONE}
+                        onChange={(v) => onSortChange('createdAt', v === AscDescSortValue.NONE ? null : v === AscDescSortValue.ASC ? 'ASC' : 'DESC')}
+                        icons={{
+                            none: undefined,
+                            asc: ArrowDownAZ,
+                            desc: ArrowDownZA,
+                        }}
                     />
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-secondary font-semibold">{formatDate(appt.createdAt)}</span>
+                        <span className="text-default font-medium">{formatDate(appt.createdAt)}</span>
                         <span className="text-secondary text-sm-m">{formatTime(appt.createdAt)}</span>
                     </div>
                 ),
@@ -276,7 +287,7 @@ export function ApptListTable(props: ApptListTableProps) {
         }
 
         return cols;
-    }, [t, showDoctorColumn, hasAnyAction, showPatientColumn, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports, patientNameSort, doctorNameSort, onSortChange, apptDateRange, onApptDateFilterChange, createdDateRange, onCreatedDateFilterChange, paymentStatusFilter, onPaymentStatusFilterChange, medicalRecordsStatusFilter, onMedicalRecordsStatusFilterChange]);
+    }, [t, showDoctorColumn, hasAnyAction, showPatientColumn, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports, patientNameSort, doctorNameSort, apptDateSort, createdDateSort, onSortChange]);
 
     return (
         <div className={cn(`
@@ -334,8 +345,8 @@ function ApptActions({ appt, props }: { appt: ApptListItem, props: ApptListTable
     const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
     const actions = [];
     if (showViewAppt) actions.push({ label: t("apptListTable.actionView", { ns: apptMgmtNamespace }), icon: Edit, onClick: () => onViewAppt(appt.apptId) });
-    if (showCancelAppt && isCancellableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
-    if (showRescheduleAppt && isReschedulableInThisState(appt.status)) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
+    if (showCancelAppt && isCancellableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
+    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
     if (showViewReports && isReportsAccessibleInThisState(appt.status)) actions.push({ label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }), icon: UploadCloud, onClick: () => onUploadReports(appt.apptId) });
     return actions.length ? <ActionCell actions={actions} /> : null;
 }

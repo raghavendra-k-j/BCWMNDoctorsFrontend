@@ -50,8 +50,8 @@ function PageInner() {
     <meta name="description" content={store.homePageMeta.homePageDescription} />
     <div>
       <HeroView />
-      <DoctorsList />
       <ServicesGrid />
+      <DoctorsList />
     </div>
   </>);
 }

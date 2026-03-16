@@ -10,6 +10,7 @@ export const adminStaffDetailsProfileRoute = "/admin/staffs/:staffId/profile";
 export const adminStaffDetailsAvailabilityRoute = "/admin/staffs/:staffId/availability";
 export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unavailability";
 export const adminCreateStaffRoute = "/admin/staffs/new";
+export const adminCreateDoctorRoute = "/admin/doctors/new";
 export const adminRolesListRoute = "/admin/roles";
 //#endregion
 
@@ -18,6 +19,7 @@ export const adminNewAppointmentRoute = "/admin/new-appointment";
 export const adminAppointmentsListRoute = "/admin/appointments";
 export const adminAppointmentsCalendarRoute = "/admin/calendar";
 export const adminAppointmentDetailsRoute = "/admin/appointments/:apptId";
+export const buildAppointmentDetailsRoute = (apptId: string) => `/admin/appointments/${apptId}`;
 export const adminAppointmentReportUploadRoute = "/admin/patient-report-upload/:apptId";
 //#endregion
 
@@ -26,6 +28,7 @@ export const adminPatientsListRoute = "/admin/patients";
 export const adminNewPatientRoute = "/admin/new-patient";
 export const adminPatientDetailsRoute = "/admin/patients/:patientId";
 export const adminPatientDetailsProfileRoute = "/admin/patients/:patientId/profile";
+export const buildPatientDetailsProfileRoute = (patientId: string) => `/admin/patients/${patientId}/profile`;
 export const adminPatientDetailsOverviewRoute = "/admin/patients/:patientId/overview";
 //#endregion
 

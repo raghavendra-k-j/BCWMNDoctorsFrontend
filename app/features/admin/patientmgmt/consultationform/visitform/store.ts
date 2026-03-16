@@ -172,5 +172,9 @@ export class VisitFormStore {
         this.prescriptions.set("");
         this.doctorNotes.set("");
         this.visibleToPatient.set(false);
+
+        // Clear errors after resetting values so they don't show by default
+        this.visitType.clearError();
+        this.visitCategory.clearError();
     }
 }

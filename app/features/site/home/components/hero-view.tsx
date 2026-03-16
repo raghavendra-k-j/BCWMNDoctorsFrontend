@@ -88,7 +88,7 @@ function MobileDeviceMockup() {
               </div>
 
               <video
-                src="/videos/doctor-video.mp4"
+                src="/videos/doctor-video-2.mp4"
                 className="w-full h-full object-cover object-top"
                 autoPlay
                 muted
@@ -109,18 +109,20 @@ function MobileDeviceMockup() {
                 </div>
               </div>
 
-              <Link
-  to={NEW_APPOINTMENT_PATH}
-  className="absolute top-14 sm:top-14 left-1/2 transform -translate-x-1/2 z-20"
->
-  <div className="bg-black/50 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20 hover:bg-black/60 min-w-[200px] sm:min-w-[220px] cursor-pointer transition-colors">
-    <div className="text-center space-y-1">
-      <div className="text-white text-xs sm:text-sm font-semibold leading-tight">
-        {t('hero.call.schedule')} Click Here / Call {contactInfo.bookingPhone}
-      </div>
-    </div>
-  </div>
-</Link>
+              <div className="absolute bottom-2 sm:bottom-4 left-2 right-2 z-20">
+                <a href={`tel:${contactInfo.bookingPhone}`}>
+                  <div className="bg-black/50 backdrop-blur-sm rounded-lg px-3 py-2 border border-white/20 hover:bg-black/60 cursor-pointer transition-colors w-full">
+                    <div className="text-center space-y-1">
+                      <div className="text-white text-xs sm:text-sm font-semibold leading-tight">
+                        {t('hero.call.schedule')} Call
+                      </div>
+                      <div className="text-white text-xs sm:text-sm font-semibold leading-tight">
+                        {contactInfo.bookingPhone}
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              </div>
             </div>
           </div>
 

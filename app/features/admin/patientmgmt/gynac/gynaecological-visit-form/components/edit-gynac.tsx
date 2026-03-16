@@ -6,6 +6,8 @@ import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-rout
 import { RecordButton, type TranscribeResult } from "@/features/transcribe"
 import { gynecologyNamespace } from "@/i18n/namespaces"
 import { Observer } from 'mobx-react-lite'
+import { runInAction } from "mobx"
+import { DataState } from "@/ui/utils/data-state"
 import { useEffect, useRef } from 'react'
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from 'react-router'
@@ -78,28 +80,35 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
   const { t } = useTranslation(gynecologyNamespace)
-  const { patientId, visitId } = useParams() // ✅ Capture visitId
+  const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
 
   useGynacTranscription(store)
 
 
   useEffect(() => {
-    // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
-    if (editData) {
-      store.loadEditData(editData)
-    } else if (visitId && patientId) {
-      // Fetch from API
-      store.loadVisitData(patientId, visitId);
-    } else {
-      store.resetForm()
-    }
+    const loadData = async () => {
+      // Priority: 1. editData prop, 2. visitId from URL, 3. Reset (Add Mode)
+      if (editData) {
+        store.loadEditData(editData);
+      } else if (visitId && patientId) {
+        // Fetch from API
+        await store.loadVisitData(patientId, visitId);
+      } else {
+        store.resetForm();
+      }
 
-    if (patientId) {
-      store.currentPatientId = patientId;
-      store.loadBranchOptions();
-      store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
-    }
+      if (patientId) {
+        store.currentPatientId = patientId;
+        store.loadBranchOptions();
+        store.dataLoader.loadActiveDiagnoses(patientId, visitId || 0);
+      }
+
+      // Setup medical history data provider after visit data is loaded
+      store.setupMedicalHistoryDataProvider();
+    };
+
+    loadData();
   }, [editData, visitId, store, patientId])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -148,6 +157,19 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
                 }}
               />
             )
+
+          if (store.submitState?.isError) {
+            return (
+              <AdminPageError
+                appError={store.submitState.error}
+                onRetry={() => {
+                  runInAction(() => {
+                    store.submitState = DataState.init();
+                  });
+                }}
+              />
+            );
+          }
 
           return (
             <AddEditHeader

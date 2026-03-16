@@ -129,7 +129,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                                     >
                                         <div className="flex items-center justify-between gap-4">
                                             <div className="flex items-center gap-2 flex-1 justify-start">
-                                                {group.maximizable && (
+                                                {/* {group.maximizable && (
                                                     <button
                                                         type="button"
                                                         onClick={() => toggleMaximized(group.id)}
@@ -142,7 +142,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                                                             <Maximize2 className="w-3.5 h-3.5 text-gray-500" />
                                                         )}
                                                     </button>
-                                                )}
+                                                )} */}
                                                 <span>{group.title}</span>
                                             </div>
                                         </div>

@@ -7,6 +7,23 @@
             "stop": "Stop and transcribe",
             "discard": "Discard recording"
         },
+        "tooltips": {
+            "startRecording": "Start voice recording",
+            "pauseRecording": "Pause recording",
+            "resumeRecording": "Resume recording",
+            "stopAndTranscribe": "Stop and transcribe audio",
+            "discardRecording": "Discard recording"
+        },
+        "notifications": {
+            "maxDurationReached": {
+                "message": "Maximum recording duration reached",
+                "description": "You've hit the recording limit. Tap Done to transcribe."
+            },
+            "resumeBlocked": {
+                "message": "Cannot resume recording",
+                "description": "Maximum duration reached. Tap Done to transcribe."
+            }
+        },
         "status": {
             "processing": "Processing..."
         },
@@ -44,6 +61,13 @@
         "selector": {
             "title": "Select Form",
             "subtitle": "Choose which form to fill with voice"
+        },
+        "tooltips": {
+            "startRecording": "Start voice recording to fill form",
+            "pauseRecording": "Pause recording",
+            "resumeRecording": "Resume recording",
+            "stopAndTranscribe": "Stop and transcribe audio",
+            "discardRecording": "Discard recording"
         },
         "errors": {
             "noForms": {

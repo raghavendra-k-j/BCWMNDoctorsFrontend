@@ -16,17 +16,20 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { obstetricHistoryNamespace } from "@/i18n/namespaces";
+import { obstetricHistoryNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
 import { AddObstetricHistoryDrawer } from "./addeditmodal";
 import { useObstetricHistoryColumns } from "./table-column";
 import { useObstetricHistoryStore } from "../context";
 import type { ObstetricHistoryRow } from "./store";
 import { ObstetricHistoryReadView } from "../view-modal-pregoutcome/read-view";
+import { useMediaQuery } from "react-responsive";
+import { Edit, Eye, Trash2 } from "lucide-react";
 
 export function ObstetricHistorySection({ readonly = false }: { readonly?: boolean }) {
-  const { t } = useTranslation([obstetricHistoryNamespace]);
+  const { t } = useTranslation([obstetricHistoryNamespace, baseNamespace]);
   const store = useObstetricHistoryStore();
+  const isMobile = useMediaQuery({ maxWidth: 767 });
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
@@ -92,7 +95,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
 
   return (
     <>
-      <DetailPanelCard className="pb-8">
+      <DetailPanelCard className="pb-4">
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("sections.history.title")}</DetailPanelTitle>
@@ -109,34 +112,191 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
           </div>
         </DetailPanelHeader>
 
-        <DataTableContainer>
+        {isMobile ? (
+          // Mobile: card-based list view
           <Observer>
-            {() => (
-              <DataTable
-                columns={columns}
-                isInit={() => store.loadState.isInit}
-                isLoading={() => store.loadState.isLoading}
-                isError={() => store.loadState.isError}
-                isLoaded={() => store.loadState.isLoaded}
-                getError={() => store.loadState.error}
-                getData={() => store.ObstetricHistory}
-                errorRenderFn={(error) => {
-                  const appError = toAppError(error);
-                  return (
+            {() => {
+              if (store.loadState.isLoading || store.loadState.isInit) {
+                return (
+                  <div className="p-6 text-center text-sm text-secondary">
+                    {t("messages.loading", { ns: baseNamespace })}
+                  </div>
+                );
+              }
+
+              if (store.loadState.isError) {
+                const appError = toAppError(store.loadState.error);
+                return (
+                  <div className="p-4">
                     <DataTableError
                       message={appError.message}
                       description={appError.description}
                       retryOptions={{ onRetry: handleRetry }}
                     />
-                  );
-                }}
-                emptyRenderFn={() => (
-                  <DataTableEmpty description={t("table.empty")} />
-                )}
-              />
-            )}
+                  </div>
+                );
+              }
+
+              if (store.ObstetricHistory.length === 0) {
+                return (
+                  <div className="p-8 text-center">
+                    <p className="text-sm text-secondary">{t("table.empty")}</p>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="p-2.5 space-y-2.5">
+                  {store.ObstetricHistory.map((row, index) => {
+                    const pregnancyNo = row.pregnancyNo.value || String(index + 1);
+                    const year = row.pregnancyYear.value || "-";
+                    const gestAge = row.gestationalAge.value;
+                    const outcomes = (row.pregnancyOutcome.value || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const genders = (row.babyGender.value || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const weights = (row.babyWeight.value || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const babyCount = Math.max(outcomes.length, genders.length, weights.length);
+                    const hasBabyDetails = babyCount > 0;
+                    const risks = row.risks.value;
+                    const remarks = row.remarks.value;
+
+                    const deliveries = (row.modeOfDelivery.value || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const allSameDelivery = deliveries.length > 0 && deliveries.every(d => d === deliveries[0]);
+                    const deliveryDisplay = allSameDelivery
+                      ? (deliveries.length > 1 ? `${deliveries[0]} ×${deliveries.length}` : deliveries[0])
+                      : null;
+                    const mixedDeliveries = !allSameDelivery && deliveries.length > 1;
+
+                    return (
+                      <div key={index} className="rounded-lg border border-default px-3 py-3 space-y-1.5">
+
+                        {/* Header: title + year + actions */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-primary">
+                            {t("table.columns.pregnancy_no")} #{pregnancyNo}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[13px] font-medium text-secondary bg-muted/60 border border-default px-2 py-1 rounded">
+                              {year}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              type="button"
+                              className="h-[30px] px-2.5 text-[13px] gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              onClick={() => handleView(index, row)}
+                            >
+                              <Eye size={11} />
+                              {t("table.actions.view")}
+                            </Button>
+                            {!readonly && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  type="button"
+                                  className="h-6 w-6 p-0"
+                                  onClick={() => handleEdit(index, row)}
+                                >
+                                  <Edit size={12} />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  type="button"
+                                  className="h-6 w-6 p-0"
+                                  onClick={() => handleDelete(index)}
+                                >
+                                  <Trash2 size={12} />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Info: single fetus = inline compact, multi fetus = labeled rows */}
+                        {babyCount <= 1 ? (
+                          (gestAge || deliveries.length > 0) && (
+                            <div className="flex flex-wrap items-center gap-x-1.5 text-xs">
+                              {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
+                              {gestAge && deliveries.length > 0 && <span className="text-secondary">·</span>}
+                              {deliveries.length > 0 && <span className="text-default">{deliveryDisplay}</span>}
+                            </div>
+                          )
+                        ) : (
+                          (gestAge || deliveries.length > 0) && (
+                            <div className="flex items-center justify-between text-sm">
+                              {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
+                              {deliveries.length > 0 && allSameDelivery && (
+  <span className="font-semibold text-default">
+    {deliveryDisplay}
+  </span>
+)}
+                            </div>
+                          )
+                        )}
+
+                        {/* Baby details — per-fetus delivery shown for mixed modes */}
+                        {hasBabyDetails && (
+                          <div className="text-sm leading-[1.3] space-y-0.5">
+                            {Array.from({ length: babyCount }).map((_, i) => (
+                              <div key={i} className="flex flex-wrap gap-x-1 text-default">
+                                <span className="font-medium text-secondary">{i + 1}.</span>
+                                <span>{outcomes[i] || "-"}</span>
+                                {genders[i] && <><span className="text-default/40">|</span><span>{genders[i]}</span></>}
+                                {weights[i] && <><span className="text-default/40">|</span><span>{weights[i]}g</span></>}
+                                {mixedDeliveries && deliveries[i] && (
+                                  <><span className="text-default/30">·</span><span className="text-secondary">{deliveries[i]}</span></>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Risks & Remarks with dashed separator */}
+                        {/* {(risks || remarks) && (
+                          <div className="flex flex-wrap gap-x-3 text-[13px] text-secondary border-t border-default/30 pt-2 mt-0.5">
+                            {risks && <span><span className="text-tertiary">Risks:</span> {risks}</span>}
+                            {remarks && <span><span className="text-tertiary">Remarks:</span> {remarks}</span>}
+                          </div>
+                        )} */}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            }}
           </Observer>
-        </DataTableContainer>
+        ) : (
+          // Desktop: standard table view
+          <DataTableContainer>
+            <Observer>
+              {() => (
+                <DataTable
+                  columns={columns}
+                  isInit={() => store.loadState.isInit}
+                  isLoading={() => store.loadState.isLoading}
+                  isError={() => store.loadState.isError}
+                  isLoaded={() => store.loadState.isLoaded}
+                  getError={() => store.loadState.error}
+                  getData={() => store.ObstetricHistory}
+                  errorRenderFn={(error) => {
+                    const appError = toAppError(error);
+                    return (
+                      <DataTableError
+                        message={appError.message}
+                        description={appError.description}
+                        retryOptions={{ onRetry: handleRetry }}
+                      />
+                    );
+                  }}
+                  emptyRenderFn={() => (
+                    <DataTableEmpty description={t("table.empty")} />
+                  )}
+                />
+              )}
+            </Observer>
+          </DataTableContainer>
+        )}
       </DetailPanelCard>
 
       {/* View Modal for Risks/Remarks */}

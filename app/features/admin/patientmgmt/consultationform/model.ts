@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { PrescriptionData } from '../shared/prescription/types';
+
 // ============ PRESCRIPTION MODELS ============
 
 // Raw API response schema for prescriptions
@@ -35,25 +37,10 @@ export const PrescriptionApiSchema = z.object({
     duration: data.duration,
     instructions: data.instructions,
     url: data.url ?? undefined,
-}));
+    isCurrentMedication: (data as any).isCurrentMedication,
+}) as PrescriptionData);
 
-export const PrescriptionDataSchema = z.object({
-    id: z.number().nullable().optional(),
-    patientId: z.union([z.string(), z.number()]).optional().transform(val => val ? String(val) : undefined),
-    doctorId: z.number().optional(),
-    noteId: z.number().optional(),
-    visitDate: z.string().optional().nullable(),
-    medName: z.string().default(""),
-    medIntakeTiming: z.string().optional().nullable(),
-    dose: z.string().default(""),
-    frequency: z.string().default(""),
-    duration: z.string().default(""),
-    instructions: z.string().default(""),
-    url: z.string().optional().nullable(),
-    visitType: z.string().optional(),
-});
-
-export type PrescriptionData = z.infer<typeof PrescriptionDataSchema>;
+export type { PrescriptionData };
 
 // ============ INVESTIGATION MODELS ============
 
@@ -136,7 +123,7 @@ export const ConsultationRecordSchema = z.object({
     followUpValue: z.number().optional().nullable().transform(val => val ?? 0),
     paymentStatus: z.string().optional().nullable().transform(val => val ?? ""),
     paymentAmount: z.number().optional().nullable().transform(val => val ?? 0),
-    prescriptions: z.array(PrescriptionDataSchema).default([]).nullable().transform(val => val ?? []),
+    prescriptions: z.array(PrescriptionApiSchema).default([]).nullable().transform(val => val ?? []),
     investigations: z.array(InvestigationDataSchema).default([]).nullable().transform(val => val ?? []),
     lmp: z.string().optional().nullable(),
     scanEdd: z.string().optional().nullable(),
@@ -146,6 +133,7 @@ export const ConsultationRecordSchema = z.object({
     name: z.string().optional().nullable(),
     age: z.number().optional().nullable(),
     phone: z.string().optional().nullable(),
+    parentVisitId: z.number().optional().nullable().transform(val => val ?? 0),
 });
 
 export type ConsultationRecord = z.infer<typeof ConsultationRecordSchema>;
@@ -206,6 +194,7 @@ export const ConsultationDetailResponseSchema = z.object({
         followUpMode: z.string().optional().nullable(),
         followUpUnit: z.string().optional().nullable(),
         followUpValue: z.number().optional().nullable(),
+        parentVisitId: z.number().optional().nullable(),
         tableName: z.string().optional().nullable(),
     }),
     prescriptions: z.array(PrescriptionApiSchema).default([]).nullable().transform(val => val ?? []),
@@ -270,6 +259,7 @@ export function parseConsultationDetail(apiResponse: ConsultationDetailResponse)
         name: apiResponse.name || null,
         age: apiResponse.age || null,
         phone: apiResponse.phone || null,
+        parentVisitId: entity.parentVisitId || 0,
     };
 }
 
@@ -303,7 +293,8 @@ export function parseConsultationList(apiResponse: any): ConsultationRecord[] {
 export interface CreateConsultationRequest {
     visitHistoryId: number;
     visitId: number;
-    appointmentId: number | null;
+    parentVisitId: number;
+    appointmentId: string | null;
     visitCategory: string;
     visitType: string;
     patientId: string;
@@ -326,6 +317,8 @@ export interface CreateConsultationRequest {
     patientStatus?: string;
     prescriptions: PrescriptionData[];
     investigations: InvestigationData[];
+    apptId: string | null;
+    completeAppt: boolean | null;
 }
 
 export interface UpdateConsultationRequest extends CreateConsultationRequest {

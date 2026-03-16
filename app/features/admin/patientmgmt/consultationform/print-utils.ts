@@ -1,9 +1,8 @@
-
-import dayjs from "dayjs";
 import type { ConsultationRecord } from "./model";
 import { getPrintLogoHTML } from "@/features/shared/utils/print-branding";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { ObstetricSummaryResponse } from "@/features/common/obs-history/api/model/obs-summary-response";
+import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 
 // Define a minimal PatientDetails interface if not importing from Gynac to avoid circular deps or tight coupling
 // or import it if appropriate. Here we mirror the structure expected.
@@ -30,9 +29,12 @@ export function generateConsultationPrintHTML(
     currentUserFullName: string,
     logoUrl?: string
 ) {
-    const formatDate = (dateString: string | null | undefined): string => {
+    const HOSPITAL_NAME = "WMN HEALTHCARE";
+    const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
+
+    const formatDateDisplay = (dateString: string | null | undefined): string => {
         if (!dateString) return '-';
-        return dayjs(dateString).format('DD-MM-YYYY');
+        return formatDate(new Date(dateString));
     };
 
     const formatTiming = (timing: string | null | undefined): string => {
@@ -41,12 +43,11 @@ export function generateConsultationPrintHTML(
     };
 
     // Format patient details
-    const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || 'Unknown'}`.trim();
+    const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || '-'}`.trim();
     const age = patientDetails?.age ? `${patientDetails.age}y` : '';
     const gender = "Female";
-    const bloodGroup = patientDetails?.bloodGroup ? `| Blood: ${patientDetails.bloodGroup}${patientDetails.bloodRhFactor || ''}` : '';
-    const patientInfo = `${age} / ${gender} ${bloodGroup}`.trim();
-    const dob = patientDetails?.dob ? formatDate(patientDetails.dob) : '-';
+    const patientInfo = `${age} / ${gender}`.trim();
+
 
     // Format Obs Summary for Header
     let obsSummaryString = '';
@@ -71,214 +72,373 @@ export function generateConsultationPrintHTML(
         // Complaints processing
         const complaintsContent = visit.complaints
             ? visit.complaints.split('\n').filter(c => c.trim()).map(c => `<div>${c}</div>`).join('')
-            : '<span class="text-gray-500 italic">-</span>';
+            : '<span style="color:#6b7280;font-style:italic;">-</span>';
 
         // Investigations split
         const labTestsRaw = visit.investigations?.filter(i => i.test).map(i => i.test).join(', ');
-        const labTestsContent = labTestsRaw || '<span class="text-gray-500 italic">-</span>';
+        const labTestsContent = labTestsRaw || '<span style="color:#6b7280;font-style:italic;">-</span>';
 
         const scansRaw = visit.investigations?.filter(i => i.scans).map(i => i.scans).join(', ');
-        const scansContent = scansRaw || '<span class="text-gray-500 italic">-</span>';
+        const scansContent = scansRaw || '<span style="color:#6b7280;font-style:italic;">-</span>';
 
         return `
-        <div class="max-w-4xl mx-auto bg-white p-6 ${index > 0 ? 'page-break mt-8 border-t-4 border-dashed border-gray-300 pt-8' : ''}" style="${index > 0 ? 'page-break-before: always;' : ''}">
+        <div class="print-page ${index > 0 ? 'page-break-before' : ''}">
             <!-- Header -->
-            <div class="mb-2">
-                <div class="relative flex justify-between items-start mb-2 pt-2">
-                    <div class="flex flex-col gap-2 relative z-10">
-                        <!-- Visit Information (Left Aligned) -->
-                        <div class="text-left flex flex-col gap-0.5">
-                            <div class="text-xs text-black"><span class="font-light mr-1">Consulted by:</span> <span class="font-medium">${seenBy}</span></div>
-                            <div class="text-xs text-black"><span class="font-bold">Date:</span> ${formatDate(visit.visitDate)} <span class="font-bold ml-2">Time:</span> ${visit.visitTime ? dayjs(`2000-01-01 ${visit.visitTime}`).format("hh:mm A") : "-"}</div>
-                            <div class="text-xs text-black"><span class="font-bold">Category:</span> ${visit.visitCategory || '-'}</div>
-                            <div class="text-xs text-black"><span class="font-bold">Type:</span> ${visit.visitType || '-'}</div>
-                            <div class="text-xs text-black">
-                                <span class="font-bold">Obs Score:</span> ${obsSummaryString || '-'}
-                                ${visit.lmp ? `<span class="ml-2"><span class="font-bold">LMP:</span> ${formatDate(visit.lmp)}</span>` : ''}
-                                ${visit.scanEdd ? `<span class="ml-2"><span class="font-bold">EDD:</span> ${formatDate(visit.scanEdd)}</span>` : ''}
-                                <span class="ml-2"><span class="font-bold">Status:</span> ${visit.patientStatus || '-'}</span>
-                            </div>
+            <div class="header-section">
+                <div class="header-content">
+                    <!-- Left: Visit Information -->
+                    <div class="visit-info">
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:300;margin-right:4px;">Consulted by:</span> 
+                            <span style="font-weight:bold;">${seenBy}</span>
+                        </div>
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:bold;">Date:</span> ${formatDateDisplay(visit.visitDate)} 
+                            <span style="font-weight:bold;margin-left:8px;">Time:</span> ${formatTimeFromString(visit.visitTime)}
+                        </div>
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:bold;">Category:</span> ${visit.visitCategory || '-'}
+                        </div>
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:bold;">Type:</span> ${visit.visitType || '-'}
+                        </div>
+                        <div style="font-size:10px;color:black;">
+                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
+                            ${visit.lmp ? `<span style="margin-left:8px;"><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
+                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
+                            <span style="margin-left:8px;"><span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}</span>
                         </div>
                     </div>
                     
-                    <!-- Centered Heading with Logo -->
-                    <div class="absolute inset-x-0 top-0 flex flex-col items-center justify-center pointer-events-none">
-                        ${getPrintLogoHTML(logoUrl)}
-                        <h1 class="text-xl font-bold text-gray-900 uppercase tracking-tight pointer-events-auto">Consultation Visit Summary</h1>
-                        
+                    <!-- Center: Logo & Title -->
+                    <div class="center-logo">
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px;">
+                            <div class="logo-wrap">${getPrintLogoHTML(logoUrl)}</div>
+                            <h1 style="font-size:16px;font-weight:bold;color:#111827;text-transform:uppercase;letter-spacing:-0.025em;margin-top:6px;text-align:center;white-space:nowrap;">
+                                CONSULTATION VISIT SUMMARY
+                            </h1>
+                        </div>
                     </div>
 
-                    <div class="text-right relative z-10 w-48">
-                        <div class="text-[10px] font-bold text-black uppercase tracking-wider mb-0.5">Patient Information</div>
-                        <h2 class="text-lg font-bold text-black leading-tight">${patientName}</h2>
-                        <div class="text-xs text-black">${patientInfo}</div>
-                        <div class="text-[10px] text-black mt-0.5">WNID: ${patientDetails?.patientId || '-'}</div>
-                        <div class="text-[10px] text-black">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
-                        
+                    <!-- Right: Patient Information -->
+                    <div class="patient-info">
+                        <div style="font-size:9px;font-weight:bold;color:black;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px;">
+                            PATIENT INFORMATION
+                        </div>
+                        <h2 style="font-size:16px;font-weight:bold;color:black;line-height:1.1;text-transform:uppercase;">${patientName}</h2>
+                        <div style="font-size:10px;color:black;margin-top:2px;">${patientInfo}</div>
+                        <div style="font-size:10px;color:black;margin-top:2px;">WNID: ${patientDetails?.patientId || '-'}</div>
+                        <div style="font-size:10px;color:black;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
                     </div>
                 </div>
+                <hr style="border-color:#e5e7eb;margin:16px 0;">
             </div>
 
-            <hr class="border-gray-200 mb-4">
-
-            <!-- Clinical Information -->
-            <div class="mb-4">
-                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Clinical Information</div>
-                <div class="border border-gray-200 rounded-md overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Presenting Complaints</td>
-                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${complaintsContent}
-                            </td>
-                        </tr>
-                        <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Diagnosis</td>
-                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${visit.diagnosis || '<span class="text-gray-500 italic">-</span>'}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase border-r border-gray-200 align-top">Plan of Management</td>
-                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${visit.planOfManagement || '<span class="text-gray-500 italic">-</span>'}
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Investigations -->
-             <div class="mb-4">
-                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Investigations</div>
-                <div class="border border-gray-200 rounded-md overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <tr class="border-b border-gray-200">
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200 align-top">Laboratory Tests</td>
-                            <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${labTestsContent}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase border-r border-gray-200 align-top">Scans/Imaging</td>
-                             <td class="px-3 py-1.5 text-xs text-gray-900 align-top">
-                                ${scansContent}
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Prescriptions -->
-            <div class="mb-4">
-                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Prescriptions</div>
-                <div class="border border-gray-200 rounded-md overflow-hidden">
-                    <table class="w-full text-left">
-                        <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200">
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-1/4 border-r border-gray-200">Medicine Name</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-16 border-r border-gray-200">Dose</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-20 border-r border-gray-200">Timing</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-20 border-r border-gray-200">Frequency</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase w-16 border-r border-gray-200">Duration</th>
-                                <th class="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase">Instructions</th>
+            <!-- Content -->
+            <div class="content-body">
+                <!-- Clinical Information -->
+                <div class="section mb-4">
+                    <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                        Clinical Information
+                    </div>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
+                        <table style="width:100%;border-collapse:collapse;">
+                            <tr style="border-bottom:1px solid #e5e7eb;">
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
+                                    Presenting Complaints
+                                </td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                                    ${complaintsContent}
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white">
-                            ${visit.prescriptions && visit.prescriptions.length > 0 ? visit.prescriptions.map(p => `
-                                <tr>
-                                    <td class="px-3 py-1.5 text-xs font-bold text-gray-900 border-r border-gray-200 uppercase">
-                                        ${p.medName || '-'}
-                                    </td>
-                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${p.dose || '-'}</td>
-                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${formatTiming(p.medIntakeTiming)}</td>
-                                    <td class="px-3 py-1.5 text-xs text-gray-900 font-mono border-r border-gray-200">${p.frequency || '-'}</td>
-                                    <td class="px-3 py-1.5 text-xs text-gray-900 border-r border-gray-200">${p.duration || '-'}</td>
-                                    <td class="px-3 py-1.5 text-xs text-gray-900">${p.instructions || '-'}</td>
+                            <tr style="border-bottom:1px solid #e5e7eb;">
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
+                                    Diagnosis
+                                </td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                                    ${visit.diagnosis || '<span style="color:#6b7280;font-style:italic;">-</span>'}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;border-right:1px solid #e5e7eb;vertical-align:top;">
+                                    Plan of Management
+                                </td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                                    ${visit.planOfManagement || '<span style="color:#6b7280;font-style:italic;">-</span>'}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Investigations -->
+                <div class="section mb-4">
+                    <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                        Investigations
+                    </div>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
+                        <table style="width:100%;border-collapse:collapse;">
+                            <tr style="border-bottom:1px solid #e5e7eb;">
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
+                                    Laboratory Tests
+                                </td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                                    ${labTestsContent}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;border-right:1px solid #e5e7eb;vertical-align:top;">
+                                    Scans/Imaging
+                                </td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
+                                    ${scansContent}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Prescriptions -->
+                <div class="section mb-4">
+                    <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                        Prescriptions
+                    </div>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
+                        <table style="width:100%;border-collapse:collapse;table-layout:auto;">
+                            <thead>
+                                <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Medicine Name</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Dose</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Timing</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Frequency</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;border-right:1px solid #e5e7eb;white-space:nowrap;word-break:keep-all;">Duration</th>
+                                    <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;white-space:nowrap;word-break:keep-all;">Instructions</th>
                                 </tr>
-                            `).join('') : `
-                                <tr>
-                                    <td colspan="6" class="px-3 py-4 text-center text-xs text-gray-500">No prescriptions recorded for this visit.</td>
-                                </tr>
-                            `}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody style="border-spacing:0;">
+                                ${visit.prescriptions && visit.prescriptions.length > 0 ? visit.prescriptions.map(p => `
+                                    <tr style="border-bottom:1px solid #e5e7eb;">
+                                        <td style="padding:6px 12px;font-size:11px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;text-transform:uppercase;word-break:break-word;overflow-wrap:break-word;">
+                                            ${p.medName || '-'}
+                                        </td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.dose || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${formatTiming(p.medIntakeTiming)}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;font-family:monospace;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.frequency || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;border-right:1px solid #e5e7eb;word-break:break-word;overflow-wrap:break-word;">${p.duration || '-'}</td>
+                                        <td style="padding:6px 12px;font-size:11px;color:#111827;word-break:break-word;overflow-wrap:break-word;">${p.instructions || '-'}</td>
+                                    </tr>
+                                `).join('') : `
+                                    <tr>
+                                        <td colspan="6" style="padding:16px;text-align:center;font-size:12px;color:#6b7280;">No prescriptions recorded for this visit.</td>
+                                    </tr>
+                                `}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="section mb-6">
+                    <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                        Follow-up Plan
+                    </div>
+                    <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
+                        <table style="width:100%;border-collapse:collapse;">
+                            <tr style="border-bottom:1px solid #e5e7eb;">
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Recommended Date</td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;border-right:1px solid #e5e7eb;">
+                                    ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
+                                </td>
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Follow Up In</td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;">
+                                    ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
+                                </td>
+                            </tr>
+                            <tr style="border-bottom:1px solid #e5e7eb;">
+                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Mode</td>
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:75%;" colspan="3">
+                                    ${formatTiming(visit.followUpMode)}
+                                </td>
+                            </tr>
+                            <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
+                                <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">Instructions</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" style="padding:6px 12px;font-size:12px;color:#111827;">
+                                    ${visit.followUpInstructions || '-'}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- Follow-up -->
-            <div class="mb-6">
-                <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-2">Follow-up Plan</div>
-                <div class="border border-gray-200 rounded-md overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <tr class="border-b border-gray-200">
-                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Recommended Date</td>
-                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4 border-r border-gray-200">
-                                ${visit.followUpDate ? formatDate(visit.followUpDate) : '-'}
-                             </td>
-                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Follow Up In</td>
-                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-1/4">
-                                ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
-                             </td>
-                        </tr>
-                        <tr class="border-b border-gray-200">
-                             <td class="bg-gray-50 px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase w-1/4 border-r border-gray-200">Mode</td>
-                             <td class="px-3 py-1.5 text-xs font-medium text-gray-900 w-3/4" colspan="3">
-                                ${formatTiming(visit.followUpMode)}
-                             </td>
-                        </tr>
-                        <tr class="bg-gray-50 border-b border-gray-200">
-                             <td colspan="4" class="px-3 py-1.5 text-[10px] font-bold text-gray-900 uppercase">Instructions</td>
-                        </tr>
-                        <tr>
-                            <td colspan="4" class="px-3 py-1.5 text-xs text-gray-900">
-                                ${visit.followUpInstructions || '-'}
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-
-            <hr class="border-gray-800 mb-4">
-
-            <!-- Footer -->
-            <div class="flex justify-between items-end w-full">
-                <div class="text-[10px] text-black font-bold w-1/3">
-                   Report Generated: ${printDateTime}<br>
-                   WMN HEALTHCARE
-                </div>
-                <div class="text-[10px] text-black font-bold text-center w-1/3">
-                   Page ${index + 1} of ${visits.length}
-                </div>
-                <div class="text-right flex flex-col items-end w-1/3">
-                    ${visit.doctorSignature ? `<img src="${serverFileUrlSafe(visit.doctorSignature)}" alt="Signature" class="h-12 w-auto mb-1 object-contain" />` : ''}
-                    <div class="text-sm font-bold text-gray-900 border-t border-gray-300 pt-1 inline-block min-w-[120px]">Dr. ${seenBy}</div>
-                    ${visit.doctorQualification ? `<div class="text-[10px] text-gray-600">${visit.doctorQualification}</div>` : ''}
-                    ${visit.doctorRegistrationNo ? `<div class="text-[10px] text-gray-600">Reg No: ${visit.doctorRegistrationNo}</div>` : ''}
+    
+          <!-- Footer -->
+            <div class="footer-section">
+                <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
+                <div style="display:flex;justify-content:flex-start;align-items:flex-end;">
+                    <div style="text-align:left;">
+                        <div style="font-size:10px;font-weight:bold;color:#1e40af;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+                            CONSULTANT DETAILS
+                        </div>
+                        <div style="margin-bottom:4px;display:flex;justify-content:flex-start;">
+                            ${visit.doctorSignature ? `<img src="${serverFileUrlSafe(visit.doctorSignature)}" style="height:48px;object-fit:contain;" alt="Dr Signature" />` : ""}
+                        </div>
+                        <div style="text-align:left;">
+                            <div style="font-size:14px;font-weight:bold;color:#111827;border-top:1px solid #d1d5db;padding-top:4px;display:inline-block;min-width:120px;">
+                                ${seenBy}
+                            </div>
+                           <div style="font-size:10px;color:#4b5563;margin-top:2px;">${visit.doctorQualification || '-'}</div>
+                            <div style="font-size:10px;color:#4b5563;">Reg. No: ${visit.doctorRegistrationNo || '-'}</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
         `;
     }).join('');
 
+    const documentTitle = `Consultation_Visits-${printDateFull}`;
+
     return `
         <!DOCTYPE html>
         <html>
             <head>
                 <meta charset="UTF-8">
-                <title>Consultation Visits - ${printDateFull}</title>
-                <script src="https://cdn.tailwindcss.com"></script>
+                <title>${documentTitle}</title>
+                <script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>
                 <style>
-                    @page { margin: 0; size: A4; }
-                    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background-color: #f3f4f6; }
-                    @media print { 
-                        body { background-color: white; }
-                        .page-break { page-break-before: always; } 
-                        .max-w-4xl { max-width: none; width: 100%; box-shadow: none; border: none; padding: 1cm !important; }
+                    /* Print Styles */
+                    @page { 
+                        margin: 1.5cm !important; 
+                        size: A4;
+                        @bottom-left { content: element(print-footer-left); }
+                        @bottom-center { content: "Page " counter(page) " of " counter(pages); }
+                        @bottom-right { content: element(print-footer-right); }
+                    }
+                    
+                    * { box-sizing: border-box; }
+                    
+                    body { 
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                        margin: 0; 
+                        padding: 20px;
+                        background-color: #f3f4f6;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        color: #111827;
+                        line-height: 1.5;
+                    }
+                    
+                    .print-page {
+                        max-width: 800px;
+                        margin: 0 auto 40px auto;
+                        background: white;
+                        padding: 24px;
+                        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                        page-break-after: always;
+                        page-break-inside: auto;
+                    }
+                    
+                    .page-break-before { page-break-before: always; }
+                    
+                    .header-section { margin-bottom: 0; }
+                    .header-content { 
+                        position: relative;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                        margin-bottom: 8px;
+                        padding-top: 4px;
+                    }
+                    
+                    .visit-info { width: 30%; }
+                    .center-logo {
+                        width: 40%;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        text-align: center;
+                    }
+                    .center-logo .logo-wrap img,
+                    .center-logo img,
+                    .center-logo svg {
+                        max-height: 50px !important;
+                        height: 50px !important;
+                        width: auto !important;
+                    }
+                    .patient-info { width: 30%; text-align: right; }
+                    
+                    .content-body { margin-bottom: 24px; }
+                    .section { margin-bottom: 20px; }
+                    .mb-4 { margin-bottom: 16px; }
+                    .mb-6 { margin-bottom: 24px; }
+                    
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { text-align: left; vertical-align: top; }
+                    
+                    /* FOOTER STYLING - Shows on ALL pages */
+                    #print-footer-left {
+                        position: running(print-footer-left);
+                        font-size: 8px;
+                        color: #111827;
+                        text-align: left;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        display: block;
+                    }
+                    
+                    .print-footer-right {
+                        position: running(print-footer-right);
+                        font-size: 8px;
+                        color: #111827;
+                        text-align: right;
+                        white-space: nowrap;
+                    }
+                    
+                    @media print {
+                        body { 
+                            background: white !important; 
+                            padding: 0 !important;
+                            font-size: 12px;
+                        }
+                        
+                        .print-page { 
+                            box-shadow: none !important;
+                            margin: 0 !important;
+                            padding: 20px !important;
+                            page-break-after: always;
+                            orphans: 3;
+                            widows: 3;
+                        }
+                        
+                        .page-break-before { page-break-before: always; }
+                        
+                        thead { display: table-header-group; }
+                        tbody { display: table-row-group; }
+                        
+                        tr { page-break-inside: avoid; }
+                        table { table-layout: fixed; }
+                        th, td { word-break: break-word; overflow-wrap: anywhere; }
+                        div[style*="overflow:hidden"] { overflow: visible !important; }
+                    }
+                    
+                    @media screen {
+                        .print-page:last-child { page-break-after: auto; margin-bottom: 0; }
+                        .print-footer-right { display: none; }
                     }
                 </style>
             </head>
-            <body class="py-2">
+            <body>
+                <!-- LEFT: Report Generated Timestamp -->
+                <div id="print-footer-left">Report Generated: ${printDateTime}</div>
+                
+                <!-- RIGHT: Hospital Info -->
+                <div class="print-footer-right">${HOSPITAL_NAME} • ${HOSPITAL_ADDRESS}</div>
+                
                 ${visitsHTML}
             </body>
         </html>

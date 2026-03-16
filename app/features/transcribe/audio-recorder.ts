@@ -139,10 +139,16 @@ export class AudioRecorder {
         }
     }
 
-    /**
-     * Cancels the recording and discards all data.
-     */
     cancel(): void {
+        if (this.recorder && this.recorder.state !== "inactive") {
+            // Prevent onstop from firing after we cancel
+            this.recorder.onstop = null;
+            try {
+                this.recorder.stop();
+            } catch (e) {
+                // Ignore errors if it's already stopping
+            }
+        }
         this.cleanup();
     }
 

@@ -1,13 +1,14 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { MedicalHistoryCategory } from "@/domain/medical-history/models/medical-history-master";
-import type { PatientMedicalHistorySaveReq } from "@/domain/medical-history/models/patient-medical-history";
+import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
+import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
+import type { PatientMedHistoryUpsertItem } from "@/domain/medical-history/models/patient-med-history-upsert";
 import type { TranscribeResult } from "@/features/transcribe";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import type { MedicalHistoryDataProvider } from "../store";
-import { findNoDataItem, MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
+import { MedicalHistoryEditable, prepareEditableData } from "../medical-history-editable";
+import type { MedicalHistoryDataProvider } from "../models";
 import { getColumnConfigForCategory, type ColumnConfig } from "./column-config";
 import { buildTranscriptionPrompt, handleTranscriptionResult } from "./transcription-utils";
 
@@ -22,6 +23,10 @@ export function useSharedMedicalHistoryStore() {
 }
 //#endregion
 
+export enum NoDataAnswer {
+   YES = "Yes",
+   NO = "No",
+}
 
 
 //#region Store
@@ -30,8 +35,9 @@ export class SharedMedicalHistoryStore {
     readonly category: MedicalHistoryCategory;
     readonly columnConfig: ColumnConfig;
     private readonly _editableData: MedicalHistoryEditable[] = [];
-    private _noDataItem: MedicalHistoryEditable | null = null;
-    private _noDataAnswer: "Yes" | "No" | null = null;
+    
+    noDataAnswer: NoDataAnswer | null = null;
+    showOnlySelected: boolean = false;
 
     initDataState: DataState<void> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
@@ -43,24 +49,34 @@ export class SharedMedicalHistoryStore {
     }) {
         this.category = category;
         this.columnConfig = getColumnConfigForCategory(category);
-        makeObservable<SharedMedicalHistoryStore, "_editableData" | "_noDataItem" | "_noDataAnswer">(this, {
+        makeObservable<SharedMedicalHistoryStore, "_editableData">(this, {
             initDataState: observable.ref,
             _editableData: observable.ref,
-            _noDataItem: observable.ref,
-            _noDataAnswer: observable.ref,
+            noDataAnswer: observable.ref,
+            showOnlySelected: observable.ref,
             editableData: computed,
             visibleEditableData: computed,
             searchableItems: computed,
-            showTable: computed,
+            selectedCount: computed,
             setEditableData: action,
             setNoDataAnswer: action,
+            setShowOnlySelected: action,
             addItem: action,
         });
     }
 
     setDataProvider(dataProvider: MedicalHistoryDataProvider) {
         this._dataProvider = dataProvider;
-        this.loadInitData();
+    }
+
+    mount() {
+        if(this.initDataState.isInit) {
+            this.loadInitData();
+        }
+    }
+
+    unmount() {
+
     }
 
     get isDataProviderReady() {
@@ -78,99 +94,94 @@ export class SharedMedicalHistoryStore {
         return this._editableData;
     }
 
-    /** Items that are visible in the table (displayDefault=true, has patient data, or manually added). Excludes noDataItem. */
-    get visibleEditableData(): MedicalHistoryEditable[] {
-        const items = this._editableData.filter((item) => item.isVisible && !item.isNoDataItem);
-        const defaultItems = items.filter((item) => !item.manuallyAdded);
-        const manuallyAddedItems = items.filter((item) => item.manuallyAdded);
-        return [...defaultItems, ...manuallyAddedItems];
-    }
+    /**
+     * Items visible in the table:
+     * 1. Default items (displayDefault=true) — always shown, sorted by displayOrder
+     * 2. Non-default items that have patient data (patientMedicalHistoryId != null) — shown sorted by createdAt
+     * 3. Non-default items manually added via the search bar during this session
+     * 4. When showOnlySelected is true, only selected items are shown
+     */
+    get visibleEditableData() {
+        let items = this._editableData.filter(item => item.displayDefault || item.isSelected || item.patientMedicalHistoryId != null || item.isManuallyAdded);
 
-    /** Hidden items available for searching and adding via the footer search bar. */
-    get searchableItems(): MedicalHistoryEditable[] {
-        return this._editableData.filter((item) => !item.isVisible && !item.isNoDataItem);
-    }
-
-    get optNoDataItem(): MedicalHistoryEditable | null {
-        return this._noDataItem;
-    }
-
-    get noDataItem(): MedicalHistoryEditable {
-        if (!this._noDataItem) {
-            throw new Error("No data item not set");
-        }
-        return this._noDataItem;
-    }
-
-    get noDataAnswer(): "Yes" | "No" | null {
-        return this._noDataAnswer;
-    }
-
-    get showTable(): boolean {
-        return this._noDataAnswer === "Yes";
-    }
-
-    setNoDataAnswer(answer: "Yes" | "No") {
-        this._noDataAnswer = answer;
-        if (this._noDataItem) {
-            this._noDataItem.setSelectedOptions([answer]);
+        // Filter to show only selected items when toggle is on
+        if (this.showOnlySelected) {
+            items = items.filter(item => item.isSelected);
         }
 
-        // When "No" is selected, clear all other item data
-        if (answer === "No") {
-            this._editableData.forEach((item) => {
-                if (!item.isNoDataItem) {
-                    item.setSelectedOptions([]);
-                    item.setSince("");
-                    item.setNotes("");
-                    item.setPlanOfManagement("");
-                    if (item.isRisk.isTrue) {
-                        item.toggleRisk(); // Reset to false
-                    }
-                }
-            });
+        return items;
+    }
+
+    /**
+     * Items that can be searched and added via the footer search bar.
+     * These are non-default items that are NOT already visible
+     * (i.e., they have no patient data and haven't been manually added yet).
+     */
+    get searchableItems() {
+        return this._editableData.filter(item => !item.displayDefault && item.patientMedicalHistoryId == null && !item.isManuallyAdded);
+    }
+
+    /**
+     * Count of items that are currently selected.
+     * Uses isSelected which properly handles all input types (FREE_TEXT, SINGLE_SELECT, MULTI_SELECT).
+     */
+    get selectedCount() {
+        return this._editableData.filter(item => item.isSelected).length;
+    }
+
+    get showTable() {
+        return this.noDataAnswer === NoDataAnswer.YES;
+    }
+
+    setNoDataAnswer(value: NoDataAnswer) {
+        this.noDataAnswer = value;
+        if (value === NoDataAnswer.NO) {
+            this._editableData.forEach(item => item.clearData());
+            // Reset the filter when user clicks "No" to avoid confusion
+            this.showOnlySelected = false;
         }
     }
 
-    /** Makes a hidden item visible in the table (used by the footer search bar). */
+    setShowOnlySelected(value: boolean) {
+        this.showOnlySelected = value;
+    }
+
     addItem(item: MedicalHistoryEditable) {
-        item.setVisible(true);
-        item.setManuallyAdded(true);
+        item.markAsManuallyAdded();
+        // Trigger reactivity by replacing the array reference
+        this._editableData.splice(0, this._editableData.length, ...this._editableData);
     }
 
-
-    getData({ patientId, visitType, visitId }: { patientId: string, visitType: string, visitId: string }): PatientMedicalHistorySaveReq[] {
-        const reqArray: PatientMedicalHistorySaveReq[] = [];
-        this._editableData.forEach((item) => {
+    /**
+     * Returns only items that have been changed (selected, deselected, or modified).
+     * - Items with prior patient data (patientMedicalHistoryId != null) must ALWAYS be sent
+     *   so the backend can track removals/updates.
+     * - Newly selected items (isSelected = true) must be sent as new data.
+     * - Unselected items with no prior data are skipped to avoid unnecessary storage.
+     */
+    getUpsertItems(): PatientMedHistoryUpsertItem[] {
+        const items: PatientMedHistoryUpsertItem[] = [];
+        for (const item of this._editableData) {
             // Skip items that have no prior patient data and are not currently selected.
-            // - Items with prior data (patientMedicalHistoryId != null) must always be sent
-            //   so the backend can track removals/updates.
-            // - Newly selected items (isSelected = true) must be sent as new data.
-            // - Unselected items with no prior data are skipped to avoid unnecessary storage.
             if (item.patientMedicalHistoryId == null && !item.isSelected) {
-                return;
+                continue;
             }
-            reqArray.push({
-                medicalHistoryDataId: item.patientMedicalHistoryId,
-                patientId: patientId,
-                visitType: visitType,
-                visitId: visitId,
-                medicalHistoryMasterId: item.medicalHistoryMasterId,
-                category: this.category.internalValue,
-                name: item.name,
-                meddSelectedOption: item.selectedOptions.join(","),
-                meddSince: item.since,
-                meddIsRisk: item.isRisk.isTrue,
-                meddNotes: item.notes,
-                meddPlanOfManagement: item.planOfManagement
+            items.push({
+                patientMedHistoryId: item.patientMedicalHistoryId,
+                medHistoryMasterId: item.medicalHistoryMasterId,
+                textValue: item.inputType === MedicalHistoryInputType.FREE_TEXT ? item.textValue : null,
+                selectedOptionIds: item.selectedOptionIds.length > 0 ? item.selectedOptionIds : null,
+                since: item.since || null,
+                notes: item.notes || null,
+                isRisk: item.isRisk.isTrue ? true : null,
+                planOfManagement: item.planOfManagement || null,
             });
-        });
-        return reqArray;
+        }
+        return items;
     }
 
     setEditableData(value: MedicalHistoryEditable[]) {
-        this._editableData.splice(0, this._editableData.length);
-        this._editableData.push(...value);
+        this._editableData.splice(0, this._editableData.length, ...value);
     }
 
     async loadInitData() {
@@ -181,15 +192,14 @@ export class SharedMedicalHistoryStore {
             const masterDataResult = (await this.dataProvider.loadMasterData()).getOrThrow();
             const patientDataResult = (await this.dataProvider.loadPatientData()).getOrThrow();
             runInAction(() => {
-                const editableData = prepareEditableData(masterDataResult, patientDataResult, this.category);
-                const nonEditableItem = findNoDataItem(editableData);
+                const editableData = prepareEditableData(masterDataResult, patientDataResult.items, this.category);
                 this.setEditableData(editableData);
-                this._noDataItem = nonEditableItem;
-                // Initialize noDataAnswer from prior patient data
-                if (nonEditableItem && nonEditableItem.selectedOptions.length > 0) {
-                    const selected = nonEditableItem.selectedOptions[0];
-                    this._noDataAnswer = selected === "Yes" || selected === "No" ? selected : null;
-                }
+                
+                // Initialize noDataAnswer based on data presence
+                // If any item is selected (meaning it has data), default to "Yes", otherwise "No"
+                const hasData = editableData.some(item => item.isSelected);
+                this.noDataAnswer = hasData ? NoDataAnswer.YES : NoDataAnswer.NO;
+                
                 this.initDataState = DataState.data(undefined);
             });
         }

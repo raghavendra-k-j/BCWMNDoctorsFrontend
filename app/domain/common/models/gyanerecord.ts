@@ -40,8 +40,8 @@ export class GynacOption {
 }
 
 export class YesNo extends GynacOption {
-    static YES = new YesNo({ value: "yes", label: "Yes" });
-    static NO = new YesNo({ value: "no", label: "No" });
+    static YES = new YesNo({ value: "Yes", label: "Yes" });
+    static NO = new YesNo({ value: "No", label: "No" });
 
     static readonly values = [YesNo.YES, YesNo.NO];
     private static readonly _optionsMap = new Map<string, YesNo>(
@@ -49,23 +49,15 @@ export class YesNo extends GynacOption {
     );
 }
 
-export class ConsultationMode extends GynacOption {
-    static IN_PERSON = new ConsultationMode({ value: "In-person", label: "In-person" });
-    static ONLINE = new ConsultationMode({ value: "Online", label: "Online" });
 
-    static readonly values = [ConsultationMode.IN_PERSON, ConsultationMode.ONLINE];
-    private static readonly _optionsMap = new Map<string, ConsultationMode>(
-        ConsultationMode.values.map(o => [o.value, o])
-    );
-}
 
 export class Contraception extends GynacOption {
-    static NONE = new Contraception({ value: "none", label: "None" });
-    static PILL = new Contraception({ value: "pill", label: "Oral Contraceptive Pill" });
-    static IUD = new Contraception({ value: "iud", label: "IUD" });
-    static IMPLANT = new Contraception({ value: "implant", label: "Implant" });
-    static INJECTION = new Contraception({ value: "injection", label: "Injection" });
-    static OTHER = new Contraception({ value: "other", label: "Other" });
+    static NONE = new Contraception({ value: "None", label: "None" });
+    static PILL = new Contraception({ value: "Pill", label: "Oral Contraceptive Pill" });
+    static IUD = new Contraception({ value: "IUD", label: "IUD" });
+    static IMPLANT = new Contraception({ value: "Implant", label: "Implant" });
+    static INJECTION = new Contraception({ value: "Injection", label: "Injection" });
+    static OTHER = new Contraception({ value: "Other", label: "Other" });
 
     static readonly values = [
         Contraception.NONE,
@@ -75,15 +67,12 @@ export class Contraception extends GynacOption {
         Contraception.INJECTION,
         Contraception.OTHER
     ];
-    private static readonly _optionsMap = new Map<string, Contraception>(
-        Contraception.values.map(o => [o.value, o])
-    );
 }
 
 export class MenstrualStatus extends GynacOption {
     static PRE_MENARCHE = new MenstrualStatus({ value: "Pre-Menarche", label: "Pre-Menarche" });
     static REPRODUCTIVE = new MenstrualStatus({ value: "Reproductive", label: "Reproductive" });
-    static POST_MENARCHE = new MenstrualStatus({ value: "post Menarche", label: "post Menarche" });
+    static POST_MENARCHE = new MenstrualStatus({ value: "Post Menarche", label: "Post Menarche" });
 
     static readonly values = [
         MenstrualStatus.PRE_MENARCHE,
@@ -96,8 +85,8 @@ export class MenstrualStatus extends GynacOption {
 }
 
 export class MenstrualPattern extends GynacOption {
-    static REGULAR = new MenstrualPattern({ value: "regular", label: "Regular" });
-    static IRREGULAR = new MenstrualPattern({ value: "irregular", label: "Irregular" });
+    static REGULAR = new MenstrualPattern({ value: "Regular", label: "Regular" });
+    static IRREGULAR = new MenstrualPattern({ value: "Irregular", label: "Irregular" });
 
     static readonly values = [MenstrualPattern.REGULAR, MenstrualPattern.IRREGULAR];
     private static readonly _optionsMap = new Map<string, MenstrualPattern>(
@@ -106,25 +95,23 @@ export class MenstrualPattern extends GynacOption {
 }
 
 export class MenstrualFlow extends GynacOption {
-    static LIGHT = new MenstrualFlow({ value: "light", label: "Light" });
-    static MODERATE = new MenstrualFlow({ value: "moderate", label: "Moderate" });
-    static HEAVY = new MenstrualFlow({ value: "heavy", label: "Heavy" });
+    static LIGHT = new MenstrualFlow({ value: "Light", label: "Light" });
+    static MODERATE = new MenstrualFlow({ value: "Moderate", label: "Moderate" });
+    static HEAVY = new MenstrualFlow({ value: "Heavy", label: "Heavy" });
 
     static readonly values = [
         MenstrualFlow.LIGHT,
         MenstrualFlow.MODERATE,
         MenstrualFlow.HEAVY
     ];
-    private static readonly _optionsMap = new Map<string, MenstrualFlow>(
-        MenstrualFlow.values.map(o => [o.value, o])
-    );
+
 }
 
 export class PainSeverity extends GynacOption {
-    static NONE = new PainSeverity({ value: "none", label: "None" });
-    static MILD = new PainSeverity({ value: "mild", label: "Mild" });
-    static MODERATE = new PainSeverity({ value: "moderate", label: "Moderate" });
-    static SEVERE = new PainSeverity({ value: "severe", label: "Severe" });
+    static NONE = new PainSeverity({ value: "None", label: "None" });
+    static MILD = new PainSeverity({ value: "Mild", label: "Mild" });
+    static MODERATE = new PainSeverity({ value: "Moderate", label: "Moderate" });
+    static SEVERE = new PainSeverity({ value: "Severe", label: "Severe" });
 
     static readonly values = [
         PainSeverity.NONE,
@@ -132,17 +119,15 @@ export class PainSeverity extends GynacOption {
         PainSeverity.MODERATE,
         PainSeverity.SEVERE
     ];
-    private static readonly _optionsMap = new Map<string, PainSeverity>(
-        PainSeverity.values.map(o => [o.value, o])
-    );
+
 }
 
 export class MicturitionStatus extends GynacOption {
-    static NORMAL = new MicturitionStatus({ value: "normal", label: "Normal" });
-    static FREQUENCY = new MicturitionStatus({ value: "frequency", label: "Frequency" });
-    static URGENCY = new MicturitionStatus({ value: "urgency", label: "Urgency" });
-    static DYSURIA = new MicturitionStatus({ value: "dysuria", label: "Dysuria" });
-    static INCONTINENCE = new MicturitionStatus({ value: "incontinence", label: "Incontinence" });
+    static NORMAL = new MicturitionStatus({ value: "Normal", label: "Normal" });
+    static FREQUENCY = new MicturitionStatus({ value: "Frequency", label: "Frequency" });
+    static URGENCY = new MicturitionStatus({ value: "Urgency", label: "Urgency" });
+    static DYSURIA = new MicturitionStatus({ value: "Dysuria", label: "Dysuria" });
+    static INCONTINENCE = new MicturitionStatus({ value: "Incontinence", label: "Incontinence" });
 
     static readonly values = [
         MicturitionStatus.NORMAL,
@@ -151,16 +136,14 @@ export class MicturitionStatus extends GynacOption {
         MicturitionStatus.DYSURIA,
         MicturitionStatus.INCONTINENCE
     ];
-    private static readonly _optionsMap = new Map<string, MicturitionStatus>(
-        MicturitionStatus.values.map(o => [o.value, o])
-    );
+
 }
 
 export class BowelsStatus extends GynacOption {
-    static NORMAL = new BowelsStatus({ value: "normal", label: "Normal" });
-    static CONSTIPATION = new BowelsStatus({ value: "constipation", label: "Constipation" });
-    static DIARRHEA = new BowelsStatus({ value: "diarrhea", label: "Diarrhea" });
-    static IRREGULAR = new BowelsStatus({ value: "irregular", label: "Irregular" });
+    static NORMAL = new BowelsStatus({ value: "Normal", label: "Normal" });
+    static CONSTIPATION = new BowelsStatus({ value: "Constipation", label: "Constipation" });
+    static DIARRHEA = new BowelsStatus({ value: "Diarrhea", label: "Diarrhea" });
+    static IRREGULAR = new BowelsStatus({ value: "Irregular", label: "Irregular" });
 
     static readonly values = [
         BowelsStatus.NORMAL,
@@ -168,9 +151,7 @@ export class BowelsStatus extends GynacOption {
         BowelsStatus.DIARRHEA,
         BowelsStatus.IRREGULAR
     ];
-    private static readonly _optionsMap = new Map<string, BowelsStatus>(
-        BowelsStatus.values.map(o => [o.value, o])
-    );
+
 }
 
 export class RecentWeightChange extends GynacOption {
@@ -228,17 +209,15 @@ export class PainDuration extends GynacOption {
         PainDuration.DAY_4,
         PainDuration.DAY_5
     ];
-    private static readonly _optionsMap = new Map<string, PainDuration>(
-        PainDuration.values.map(o => [o.value, o])
-    );
+
 }
 
 export class MedicineTiming extends GynacOption {
-    static BEFORE_MEAL = new MedicineTiming({ value: "before_meal", label: "Before Meal" });
-    static AFTER_MEAL = new MedicineTiming({ value: "after_meal", label: "After Meal" });
-    static WITH_MEAL = new MedicineTiming({ value: "with_meal", label: "With Meal" });
-    static EMPTY_STOMACH = new MedicineTiming({ value: "empty_stomach", label: "Empty Stomach" });
-    static ANYTIME = new MedicineTiming({ value: "anytime", label: "Anytime" });
+    static BEFORE_MEAL = new MedicineTiming({ value: "Before Meal", label: "Before Meal" });
+    static AFTER_MEAL = new MedicineTiming({ value: "After Meal", label: "After Meal" });
+    static WITH_MEAL = new MedicineTiming({ value: "With Meal", label: "With Meal" });
+    static EMPTY_STOMACH = new MedicineTiming({ value: "Empty Stomach", label: "Empty Stomach" });
+    static ANYTIME = new MedicineTiming({ value: "Anytime", label: "Anytime" });
 
     static readonly values = [
         MedicineTiming.BEFORE_MEAL,
@@ -287,29 +266,23 @@ export class VisitCategory extends GynacOption {
         VisitCategory.FOLLOW_UP,
         VisitCategory.TRIAGE
     ];
-    private static readonly _optionsMap = new Map<string, VisitCategory>([
-        [VisitCategory.NORMAL.value, VisitCategory.NORMAL],
-        [VisitCategory.FOLLOW_UP.value, VisitCategory.FOLLOW_UP],
-        [VisitCategory.TRIAGE.value, VisitCategory.TRIAGE],
-    ]);
-}
 
+}
+//filters options
 export class FilterConsultationMode extends GynacOption {
     static ONLINE = new FilterConsultationMode({ value: "Online", label: "Online" });
-    static IN_PERSON = new FilterConsultationMode({ value: "In-Person", label: "In-person" });
+    static IN_PERSON = new FilterConsultationMode({ value: "In-Person", label: "In-Person" });
 
     static readonly values = [FilterConsultationMode.ONLINE, FilterConsultationMode.IN_PERSON];
-    private static readonly _optionsMap = new Map<string, FilterConsultationMode>(
-        FilterConsultationMode.values.map(o => [o.value, o])
-    );
 }
+//consultation mode options for dropdown
+export class ConsultationMode extends GynacOption {
+    static ONLINE = new ConsultationMode({ value: "Online", label: "Online" });
+    static IN_PERSON = new ConsultationMode({ value: "In-Person", label: "In-Person" });
 
-export class FilterSeenBy extends GynacOption {
-    static DR_SARAH = new FilterSeenBy({ value: "dr_sarah_johnson", label: "Dr. Sarah Johnson" });
-    static DR_MICHAEL = new FilterSeenBy({ value: "dr_michael_chen", label: "Dr. Michael Chen" });
 
-    static readonly values = [FilterSeenBy.DR_SARAH, FilterSeenBy.DR_MICHAEL];
-    private static readonly _optionsMap = new Map<string, FilterSeenBy>(
-        FilterSeenBy.values.map(o => [o.value, o])
+    static readonly values = [ConsultationMode.IN_PERSON, ConsultationMode.ONLINE];
+    private static readonly _optionsMap = new Map<string, ConsultationMode>(
+        ConsultationMode.values.map(o => [o.value, o])
     );
 }

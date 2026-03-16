@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import {
   Links,
   Meta,
@@ -138,5 +139,6 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  Sentry.captureException(error);
   return <AppErrorBoundary error={error} />;
 }

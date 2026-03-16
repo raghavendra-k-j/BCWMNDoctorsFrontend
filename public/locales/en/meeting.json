@@ -29,10 +29,24 @@
         "schedule": "Schedule",
         "date": "Date",
         "time": "Time",
+        "apptDateTime": "Appointment Date and Time",
         "endTime": "End Time",
         "duration": "Duration",
         "meetingInfo": "Meeting Info",
         "timerTooltip": "Time remaining in this session"
+    },
+    "timer": {
+        "remaining": "Remaining Duration",
+        "overtime": "Overtime",
+        "tooltipOvertime": "Overtime",
+        "timingInfo": "Timing Info",
+        "date": "Date",
+        "startedAt": "Start Time",
+        "endsAt": "End Time",
+        "scheduledDuration": "Scheduled Duration",
+        "sessionDuration": "Session Duration",
+        "overtimeToastTitle": "Meeting Time Exceeded",
+        "overtimeToastMessage": "The scheduled duration of {{duration}} has been exceeded."
     },
     "roles": {
         "doctor": "Doctor",
@@ -69,7 +83,7 @@
         "internet": {
             "label": "Internet Speed",
             "idleDesc": "Test your internet connection",
-            "testingDesc": "Testing connection...",
+            "testingDesc": "Testing speed...",
             "completedDesc": "↓ {{download}} Mbps  ↑ {{upload}} Mbps",
             "errorDesc": "Speed test failed",
             "lastTested": "Tested {{time}}"
@@ -220,15 +234,18 @@
             "blockedTitle": "Camera & Microphone Blocked",
             "blockedDescription": "Access to your camera and microphone has been blocked. Please update your browser settings to allow access.",
             "allowBtn": "Allow Access",
-            "openSettingsBtn": "Open Browser Settings"
+            "openSettingsBtn": "Open Browser Settings",
+            "refreshInstruction": "After allowing access, refresh the page to apply changes."
         },
         "cameraPermission": {
             "blockedTitle": "Camera Access Blocked",
-            "blockedDescription": "Please update your browser settings to allow camera access."
+            "blockedDescription": "Please update your browser settings to allow camera access.",
+            "refreshInstruction": "After allowing camera access, refresh the page to apply changes."
         },
         "micPermission": {
             "blockedTitle": "Microphone Access Blocked",
-            "blockedDescription": "Please update your browser settings to allow microphone access."
+            "blockedDescription": "Please update your browser settings to allow microphone access.",
+            "refreshInstruction": "After allowing microphone access, refresh the page to apply changes."
         },
         "screenShareNotSupported": {
             "title": "Screen Sharing Not Available",
@@ -240,16 +257,8 @@
             "description": "Picture-in-picture mode is not supported in this browser. Please try using a different browser.",
             "okBtn": "Got it"
         },
-        "timeEnded": {
-            "title": "Meeting Time Ended",
-            "description": "The scheduled time for this meeting has ended. You can continue or end the call now.",
-            "scheduledTimeLabel": "Scheduled Time",
-            "continueBtn": "Continue",
-            "endCallBtn": "End Call"
-        },
         "noParticipants": {
-            "title": "No One Has Joined Yet",
-            "description": "You've been waiting for {{minutes}} minutes. Would you like to leave the meeting?",
+            "toastMessage": "No other participants in the meeting",
             "leaveBtn": "Leave Meeting",
             "keepWaitingBtn": "Keep Waiting"
         }
@@ -287,10 +296,26 @@
         "allowCameraBtn": "Allow Camera",
         "allowMicrophoneBtn": "Allow Microphone"
     },
+    "earlyJoinWarning": {
+        "title": "Join Before Scheduled Time?",
+        "description": "You are trying to join this meeting before the scheduled start time ({{scheduledTime}}). The patient may not be ready yet. Do you want to continue?",
+        "continueBtn": "Yes, Join Now",
+        "cancelBtn": "Wait"
+    },
     "postCall": {
         "completed": {
-            "title": "Meeting Ended",
-            "description": "Thank you for joining! Your consultation has been successfully completed."
+            "doctor": {
+                "title": "Meeting Completed",
+                "description": "The meeting has been completed successfully."
+            },
+            "patient": {
+                "title": "Meeting Completed",
+                "description": "Your meeting has been completed. Thank you for joining!"
+            },
+            "default": {
+                "title": "Meeting Ended",
+                "description": "The meeting has been completed."
+            }
         },
         "ended": {
             "title": "You Left the Meeting",
@@ -309,8 +334,8 @@
             "description": "Lost connection to the meeting. Please check your internet and try again."
         },
         "joinedAnotherSession": {
-            "title": "Meeting Ended",
-            "description": "It looks like you joined this meeting from another device or browser tab. For security reasons, we only support one active connection at a time, so this session was closed."
+            "title": "Session Disconnected",
+            "description": "You were disconnected because you joined from another device or tab."
         },
         "noParticipants": {
             "title": "Meeting Ended",

@@ -169,6 +169,7 @@ export class UpsertFacilityUnavailabilityStore {
             () => {
                 if (this.toDate.error) this.toDate.validate();
                 if (this.startTime.error || this.fromDate.value) this.startTime.validate();
+                if (this.endTime.error) this.endTime.validate();
             }
         );
 
@@ -180,12 +181,10 @@ export class UpsertFacilityUnavailabilityStore {
                     today.setHours(0, 0, 0, 0);
                     const endDateOnly = new Date(value);
                     endDateOnly.setHours(0, 0, 0, 0);
-
-                    if (endDateOnly < today) {
-                        errorToast("Past date is now allowed please enter the future date.");
-                    }
                 }
                 if (this.fromDate.error) this.fromDate.validate();
+                if (this.startTime.error || this.toDate.value) this.startTime.validate();
+                if (this.endTime.error) this.endTime.validate();
             }
         );
 

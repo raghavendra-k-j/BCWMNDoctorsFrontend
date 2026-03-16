@@ -55,15 +55,21 @@ export interface RecordButtonConfig {
 export interface RecordButtonCallbacks {
     /** Called when transcription completes successfully */
     onResult?: (result: TranscribeResult) => void;
-    
+
     /** Called when any error occurs (recording or transcription) */
     onError?: (error: AppError) => void;
-    
+
     /** Called with retry/discard options when transcription fails */
     onTranscriptionError?: (handler: TranscriptionErrorHandler) => void;
-    
+
     /** Called when recording state changes (active/inactive) */
     onStateChange?: (isActive: boolean) => void;
+
+    /** Called when max recording duration is reached */
+    onMaxDurationReached?: () => void;
+
+    /** Called when user tries to resume but max duration was reached */
+    onResumeBlocked?: () => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

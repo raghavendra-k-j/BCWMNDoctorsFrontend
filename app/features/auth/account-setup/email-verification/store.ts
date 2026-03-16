@@ -65,6 +65,7 @@ export class EmailVerificationStore {
     actionId: string | null = null;
     nextResendAt: Date | null = null;
     resendCountdown: number = 0;
+    otpExpiryMinutes: number | null = null;
 
     // Private
     private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -81,6 +82,7 @@ export class EmailVerificationStore {
             isSkipping: observable,
             nextResendAt: observable.ref,
             resendCountdown: observable,
+            otpExpiryMinutes: observable,
         });
         this.initFields();
     }
@@ -197,6 +199,7 @@ export class EmailVerificationStore {
                 this.emailField.setDisabled(true);
                 this.actionId = result.actionId;
                 this.nextResendAt = result.nextResendAt;
+                this.otpExpiryMinutes = result.otpExpiryMinutes;
                 this.currentStep = "OTP_INPUT";
             });
             this.startCountdownTimer();
@@ -224,6 +227,7 @@ export class EmailVerificationStore {
             const result = (await resendEmailOtp({ actionId: this.actionId })).getOrThrow();
             runInAction(() => {
                 this.nextResendAt = result.nextResendAt;
+                this.otpExpiryMinutes = result.otpExpiryMinutes;
             });
             this.startCountdownTimer();
             successToast(this.t("emailVerification.messages.otpResent", { ns: authNamespace }));

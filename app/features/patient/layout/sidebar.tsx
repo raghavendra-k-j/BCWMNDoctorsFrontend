@@ -19,55 +19,105 @@ import styles from "./styles.module.css";
 export const PatientMenuList = observer(() => {
     const { t } = useTranslation(patientNamespace);
     const sessionStore = useSessionStore();
+    const layoutStore = usePatientLayoutStore();
     const patientId = sessionStore.patientUser.userId;
+
+    useEffect(() => {
+        if (patientId) {
+            layoutStore.fetchVisitVisibility();
+        }
+    }, [patientId, layoutStore]);
 
     const location = useLocation();
     const [isAncPncOpen, setIsAncPncOpen] = useState(() => {
-        return location.pathname.includes("patient-obstetric-history");
+        const ancPncRoutes = [
+            "/patient/current-pregnancy",
+            "/patient/patient-obstetric-history",
+            "/patient/visit-history"
+        ];
+        return ancPncRoutes.some((route) => location.pathname.startsWith(route));
     });
 
-    return (
-        <div className={clsx("flex flex-col", styles.menuList)}>
-            <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
-            <NavLinkItem to="/patient/new-appointment" label="New Appointment" icon={CalendarPlus} />
-            <NavLinkItem to="/patient/appointments" label="Appointments" icon={Calendar} />
-            <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
-            <NavLinkItem to="/patient/gynaecology-records" label="Gynaecology Records" icon={FileText} />
-
-            {/* ANC/PNC visits group */}
-            <div className="flex flex-col">
-                <button
-                    onClick={() => setIsAncPncOpen(!isAncPncOpen)}
-                    className={clsx(
-                        styles.navItem,
-                        "flex items-center justify-between gap-2 px-3 py-2 rounded-md transition-colors cursor-pointer"
-                    )}
-                >
-                    <div className="flex items-center gap-2">
-                        <Baby className="shrink-0" size={18} />
-                        <span className={styles.navItemLabel}>ANC/PNC visits</span>
-                    </div>
-                    <div className="shrink-0 transition-transform duration-200">
-                        {isAncPncOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                    </div>
-                </button>
-
-                {isAncPncOpen && (
-                    <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
-                        <NavLinkItem
-                            to="/patient/current-pregnancy"
-                            label="Current Obstetric Profile"
-                            icon={Baby}
-                        />
-                        <NavLinkItem
-                            to="/patient/patient-obstetric-history"
-                            label="Obstetric History"
-                            icon={History}
-                        />
-                        <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
-                    </div>
+    const NavLinkItem = ({
+        to,
+        label,
+        icon: Icon,
+    }: {
+        to: string;
+        label: string;
+        icon: any;
+    }) => {
+        const isActive = location.pathname.startsWith(to);
+        return (
+            <NavLink
+                to={to}
+                className={clsx(
+                    styles.navItem,
+                    isActive && styles.active,
+                    "flex items-center gap-2 px-3 py-2 rounded-md transition-colors"
                 )}
-            </div>
+            >
+                <Icon className="shrink-0" size={18} />
+                <span className={styles.navItemLabel}>{label}</span>
+            </NavLink>
+        );
+    };
+
+    return (
+        <div className="flex flex-col gap-1 py-4 px-3">
+            <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
+            <NavLinkItem to="/patient/new-appointment" label="New Online Appointment" icon={CalendarPlus} />
+            <NavLinkItem to="/patient/appointments" label="Appointment History" icon={Calendar} />
+            <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
+
+            {/* Gynaecology Records - Independent and Conditional */}
+            {layoutStore.hasGynaeVisits && (
+                <NavLinkItem to="/patient/gynaecology-records" label="Gynaecological Visits" icon={FileText} />
+            )}
+
+            {/* ANC/PNC visits group - Conditional */}
+            {(layoutStore.hasAncVisits || layoutStore.hasCurrentPregnancy || layoutStore.hasObsHistory || layoutStore.hasVisitHistory) && (
+                <div className="flex flex-col">
+                    <button
+                        onClick={() => setIsAncPncOpen(!isAncPncOpen)}
+                        className={clsx(
+                            styles.navItem,
+                            "flex items-center justify-between gap-2 px-3 py-2 rounded-md transition-colors cursor-pointer"
+                        )}
+                    >
+                        <div className="flex items-center gap-2">
+                            <Baby className="shrink-0" size={18} />
+                            <span className={styles.navItemLabel}>ANC/PNC visits</span>
+                        </div>
+                        <div className="shrink-0 transition-transform duration-200">
+                            {isAncPncOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        </div>
+                    </button>
+
+                    {isAncPncOpen && (
+                        <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
+                            {layoutStore.hasCurrentPregnancy && (
+                                <NavLinkItem
+                                    to="/patient/current-pregnancy"
+                                    label="Current Obstetric Profile"
+                                    icon={Baby}
+                                />
+                            )}
+                            {layoutStore.hasObsHistory && (
+                                <NavLinkItem
+                                    to="/patient/patient-obstetric-history"
+                                    label="Obstetric History"
+                                    icon={History}
+                                />
+                            )}
+                            {/* Visit History - Inside ANC/PNC group as requested */}
+                            {layoutStore.hasVisitHistory && (
+                                <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
 
             <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
         </div>

@@ -1,18 +1,28 @@
-import { useSessionStore } from "@/features/session/context";
 import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
-import { ApptStatusTabs, type StatusTabOption } from "@/features/common/apptmgmt/appt-list/appt-status-tabs";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { useSessionStore } from "@/features/session/context";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { DateRangeSortValue } from "@/features/shared/components/datatable";
+import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
-import { PatientPageAppBar, PatientAppBarLeading, PatientAppBarTitle } from "@/features/shared/components/patient-containers/page-appbar";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
-import { Calendar } from "lucide-react";
+import { Calendar, SlidersHorizontal } from "lucide-react";
 import { Observer } from 'mobx-react-lite';
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
+import { loadDoctors } from "@/features/common/appointment-filter/store";
+import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { Badge } from "@/ui/components/badge";
+import { Button } from "@/ui/components/button";
+import { SearchInput } from "@/ui/components/search-input/search-input";
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
+import { ApptAdvancedFilterDrawer } from "./filters";
+import { MobileFilterChips } from "./mobile-filter-chips";
+import { MobileApptList } from "./mobile-list";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 
 export default function PatientApptListPage() {
@@ -32,84 +42,189 @@ export default function PatientApptListPage() {
         <ApptListContext.Provider value={store}>
             <PatientPageContainer scrollable={false}>
                 <ApptPageHeader />
-                <DataTableContainer>
-                    <ApptFiltersBar />
-                    <Observer>
-                        {() => {
-                            return (
-                                <ApptListTable
-                                    t={t}
-                                    showPatientColumn={false}
-                                    showDoctorColumn={true}
-                                    showViewAppt={true}
-                                    showCancelAppt={false}
-                                    showRescheduleAppt={false}
-                                    showViewReports={true}
 
-                                    isInit={() => store.apptsListState.isInit}
-                                    isLoading={() => store.apptsListState.isLoading}
-                                    isError={() => store.apptsListState.isError}
-                                    isLoaded={() => store.apptsListState.isLoaded}
-                                    getError={() => store.apptsListState.error}
-                                    getData={() => store.apptsListState.value.content}
+                {/* ─── Mobile View ─── */}
+                <div className="sm:hidden flex-1 flex flex-col overflow-hidden">
+                    <MobileFilterChips />
+                    <div className="flex-1 overflow-y-auto">
+                        <MobileApptList
+                            store={store}
+                            onViewAppt={(id) => store.navigateToAppointmentDetails(id)}
+                        />
+                    </div>
+                </div>
 
-                                    hasSearchOrFilters={() => store.hasSearchOrFilters}
+                {/* ─── Desktop View (unchanged) ─── */}
+                <div className="hidden sm:flex flex-col flex-1 min-h-0">
+                    <DataTableContainer>
+                        <ApptFiltersBar />
+                        <div className="flex flex-col flex-1 overflow-hidden">
+                            <Observer>
+                                {() => (
+                                    <ApptListTable
+                                        t={t}
+                                        showPatientColumn={false}
+                                        showDoctorColumn={true}
+                                        showViewAppt={true}
+                                        showCancelAppt={false}
+                                        showRescheduleAppt={false}
+                                        showViewReports={true}
 
-                                    onRetry={() => store.loadAppts()}
-                                    onViewAppt={(id) => store.navigateToAppointmentDetails(id)}
-                                    onCancelAppt={() => { }}
-                                    onRescheduleAppt={() => { }}
-                                    onUploadReports={(id) => store.navigateToUploadReport(id)}
+                                        isInit={() => store.apptsListState.isInit}
+                                        isLoading={() => store.apptsListState.isLoading}
+                                        isError={() => store.apptsListState.isError}
+                                        isLoaded={() => store.apptsListState.isLoaded}
+                                        getError={() => store.apptsListState.error}
+                                        getData={() => store.apptsListState.value.content}
 
-                                    currentPage={() => store.currentPage}
-                                    pageSize={() => store.pageSize}
-                                    totalItems={() => store.apptListStateValue.totalElements}
-                                    onPageChange={(page: number) => store.changePageNumber(page)}
-                                    onPageSizeChange={(size: number) => store.changePageSize(size)}
+                                        hasSearchOrFilters={() => store.hasSearchOrFilters}
 
-                                    patientNameSort={null}
-                                    doctorNameSort={store.doctorNameSort}
-                                    onSortChange={(field, direction) => store.changeSort(field as 'doctorName', direction)}
+                                        onRetry={() => store.loadAppts()}
+                                        onViewAppt={(id) => store.navigateToAppointmentDetails(id)}
+                                        onCancelAppt={() => { }}
+                                        onRescheduleAppt={() => { }}
+                                        onUploadReports={(id) => store.navigateToUploadReport(id)}
 
-                                    apptDateRange={store.apptDateRange !== null || store.apptDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.apptDateRange, sort: store.apptDateSort }
-                                        : null}
-                                    onApptDateFilterChange={(result) => store.changeDateFilter('apptDate', result)}
+                                        currentPage={() => store.currentPage}
+                                        pageSize={() => store.pageSize}
+                                        totalItems={() => store.apptListStateValue.totalElements}
+                                        onPageChange={(page: number) => store.changePageNumber(page)}
+                                        onPageSizeChange={(size: number) => store.changePageSize(size)}
 
-                                    createdDateRange={store.createdDateRange !== null || store.createdDateSort !== DateRangeSortValue.NONE
-                                        ? { dateRange: store.createdDateRange, sort: store.createdDateSort }
-                                        : null}
-                                    onCreatedDateFilterChange={(result) => store.changeDateFilter('created', result)}
+                                        patientNameSort={null}
+                                        doctorNameSort={store.doctorNameSort}
+                                        apptDateSort={store.apptDateSort}
+                                        createdDateSort={store.createdDateSort}
+                                        onSortChange={(field, direction) => store.changeSort(field as any, direction)}
+                                    />
+                                )}
+                            </Observer>
+                        </div>
+                    </DataTableContainer>
+                </div>
 
-                                    paymentStatusFilter={store.apptDerivedPaymentStatuses.length > 0 ? store.apptDerivedPaymentStatuses : undefined}
-                                    onPaymentStatusFilterChange={(statuses) => store.changePaymentStatusFilter(statuses)}
-
-                                    medicalRecordsStatusFilter={store.medicalRecordsStatuses.length > 0 ? store.medicalRecordsStatuses : undefined}
-                                    onMedicalRecordsStatusFilterChange={(statuses) => store.changeMedicalRecordsStatusFilter(statuses)}
-                                />
-                            );
-                        }}
-                    </Observer>
-                </DataTableContainer>
+                <ApptAdvancedFilterDrawer />
             </PatientPageContainer>
         </ApptListContext.Provider>
     );
 }
 
+// ─── App Bar ─────────────────────────────────────────────────────────────────
+
 function ApptPageHeader() {
     const { t } = useTranslation([patientNamespace, apptMgmtNamespace]);
+    const store = useApptListStore();
 
     return (
         <PatientPageAppBar
             leading={
                 <PatientAppBarLeading>
-                    <Calendar className="size-4"/>
-                    <PatientAppBarTitle>{t('appointments.title', { ns: apptMgmtNamespace, defaultValue: 'Appointments' })}</PatientAppBarTitle>
+                    <Calendar className="size-4" />
+                    <PatientAppBarTitle>
+                        {t('appointments.title', {
+                            ns: apptMgmtNamespace,
+                            defaultValue: 'Appointments'
+                        })}
+                    </PatientAppBarTitle>
                 </PatientAppBarLeading>
             }
-        />
+            className="gap-4"
+        >
+            {/* Hidden on mobile, visible from md and above */}
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
+                <Observer>
+                    {() => (
+                        <>
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) =>
+                                    store.changeSelectedDateFilter(type)
+                                }
+                            />
+
+                            <div className="h-8 w-px bg-default" />
+
+                            <div className="relative min-w-[250px]">
+                                <PersonSelector<StaffListItem>
+                                    title="Select Doctors"
+                                    placeholder="Search doctors..."
+                                    loadOptions={(query) =>
+                                        loadDoctors(
+                                            store.doctorPageNumber,
+                                            store.doctorPageSize,
+                                            query
+                                        ).then((res) => {
+                                            store.setDoctorTotalItems(res.totalElements);
+                                            return res.content;
+                                        })
+                                    }
+                                    selectedIds={store.doctorIdFilters}
+                                    labelCache={store.labelCache}
+                                    onLabelsLoaded={(labels) =>
+                                        store.updateLabels(labels)
+                                    }
+                                    onSelectionChange={(ids) => {
+                                        store.changeDoctorFilter(ids);
+                                    }}
+                                    maxSelection={PERSON_SELECTOR_MAX_LENGTH}
+                                    getKey={(d) => d.staffId}
+                                    getLabel={(d) =>
+                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                    }
+                                    getSecondaryLabel={(d) => d.staffId}
+                                    initialMessage="Please type the name to be searched in search bar"
+                                    displayMode={
+                                        store.doctorIdFilters.length > 0
+                                            ? "count"
+                                            : "list"
+                                    }
+                                    pagination={{
+                                        currentPage: store.doctorPageNumber,
+                                        pageSize: store.doctorPageSize,
+                                        totalItems: store.doctorTotalItems,
+                                        onPageChange: (page) =>
+                                            store.changeDoctorPageNumber(page),
+                                        onPageSizeChange: (size) =>
+                                            store.changeDoctorPageSize(size),
+                                    }}
+                                />
+                            </div>
+                        </>
+                    )}
+                </Observer>
+            </div>
+
+            {/* Actions section (visible on all screen sizes) */}
+            <div className="flex items-center gap-2">
+                <Observer>
+                    {() => (
+                        <Button
+                            variant="primary-outlined"
+                            size="sm"
+                            className="gap-2 h-9"
+                            onClick={() =>
+                                store.setAdvancedFilterDrawerOpen(true)
+                            }
+                        >
+                            <SlidersHorizontal className="size-4" />
+
+                            {store.filterCount > 0 && (
+                                <Badge
+                                    variant="default"
+                                    className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                                >
+                                    {store.filterCount}
+                                </Badge>
+                            )}
+                        </Button>
+                    )}
+                </Observer>
+            </div>
+        </PatientPageAppBar>
     );
 }
+
+// ─── Desktop Filters Bar (unchanged, hidden on mobile) ───────────────────────
 
 function ApptFiltersBar() {
     const store = useApptListStore();
@@ -118,7 +233,7 @@ function ApptFiltersBar() {
         const counts = store.statusCounts;
         switch (status) {
             case ApptPatientListTabStatus.ALL:
-                return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired;
+                return counts.paymentPending + counts.confirmed + counts.completed + counts.cancelled + counts.reservationExpired + counts.expired;
             case ApptPatientListTabStatus.PENDING_PAYMENT:
                 return counts.paymentPending;
             case ApptPatientListTabStatus.CONFIRMED:
@@ -127,6 +242,8 @@ function ApptFiltersBar() {
                 return counts.completed;
             case ApptPatientListTabStatus.CANCELLED:
                 return counts.cancelled + counts.reservationExpired;
+            case ApptPatientListTabStatus.EXPIRED:
+                return counts.expired;
             default:
                 return 0;
         }
@@ -154,6 +271,10 @@ function ApptFiltersBar() {
                 activeText = "text-red-700";
                 activeBadge = "bg-red-100 text-red-800";
                 break;
+            case ApptPatientListTabStatus.EXPIRED:
+                activeText = "text-gray-700";
+                activeBadge = "bg-gray-100 text-gray-800";
+                break;
             case ApptPatientListTabStatus.ALL:
             default:
                 activeText = "text-primary-700";
@@ -169,12 +290,13 @@ function ApptFiltersBar() {
     return (
         <Observer>
             {() => {
-                const tabs: StatusTabOption<ApptPatientListTabStatus>[] = [
+                const tabs: FilterTabOption<ApptPatientListTabStatus>[] = [
                     { label: "All", value: ApptPatientListTabStatus.ALL },
                     { label: "Pending Payment", value: ApptPatientListTabStatus.PENDING_PAYMENT },
                     { label: "Confirmed", value: ApptPatientListTabStatus.CONFIRMED },
                     { label: "Completed", value: ApptPatientListTabStatus.COMPLETED },
                     { label: "Cancelled", value: ApptPatientListTabStatus.CANCELLED },
+                    { label: "Expired", value: ApptPatientListTabStatus.EXPIRED },
                 ].map(tab => {
                     const style = getTabStyle(tab.value);
                     return {
@@ -186,12 +308,22 @@ function ApptFiltersBar() {
                 });
 
                 return (
-                    <div className="overflow-x-auto snap-x scrollbar-hide">
-                        <div className="flex items-center gap-3 px-3 py-2 border-b border-default min-w-max sm:min-w-0">
-                            <ApptStatusTabs
-                                tabs={tabs}
-                                activeTab={store.activeTabStatus}
-                                onTabChange={(status) => store.changeActiveTabStatus(status)}
+                    <div className="flex items-center border-b border-default pr-3">
+                        <div className="overflow-x-auto snap-x scrollbar-hide flex-1">
+                            <div className="flex items-center gap-3 px-3 py-2 min-w-max sm:min-w-0">
+                                <FilterTabs
+                                    tabs={tabs}
+                                    activeTab={store.activeTabStatus}
+                                    onTabChange={(status) => store.changeActiveTabStatus(status)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                            <SearchInput
+                                placeholder="Appointment Id, Doctor Name"
+                                value={store.searchQuery}
+                                onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
                         </div>
                     </div>

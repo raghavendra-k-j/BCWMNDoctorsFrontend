@@ -7,20 +7,12 @@ import {
     Users
 } from "lucide-react";
 import { NavTabItem, type NavTabItemConfig } from "./components";
+import { MedicalHistoryTab } from "./models";
 
-export enum MedicalHistoryTab {
-    OVERVIEW = "overview",
-    PAST_HISTORY = "past-history",
-    SURGICAL_HISTORY = "surgical-history",
-    FAMILY_HISTORY = "family-history",
-    PERSONAL_HISTORY = "personal-history",
-    CURRENT_MEDICATIONS = "current-medications",
-    DRUG_ALLERGIES = "drug-allergies",
-}
 
 export const TABS: NavTabItemConfig<MedicalHistoryTab>[] = [
     {
-        id: MedicalHistoryTab.PAST_HISTORY,
+        id: MedicalHistoryTab.PAST_MEDICAL_HISTORY,
         label: "Past Medical History",
         icon: History,
         iconFg: "text-red-600",
@@ -93,3 +85,5 @@ export function MedicalHistorySidebar({
         </div>
     );
 }
+
+export { MedicalHistoryTab };

@@ -28,7 +28,9 @@ export class GynacFollowUpStore {
             if (this.followUpUnit.value !== unit) {
                 this.followUpUnit.set(unit);
                 this.followUpValue.set("");
+                this.followUpValue.clearError();
                 this.followUpDate.set(null);
+                this.followUpDate.clearError();
             }
         });
     }

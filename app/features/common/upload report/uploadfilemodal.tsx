@@ -19,6 +19,8 @@ import type { ReportFormErrors } from "@/domain/validation/reportvalidations";
 import { TestType } from "@/domain/patients/reports_upload/models/test-type";
 import { TestLocation } from "@/domain/patients/reports_upload/models/test-location";
 import { patientNamespace } from "@/i18n/namespaces";
+import { useSessionStore } from "@/features/session/context";
+import { canCreateMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -293,7 +295,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* Description */}
-                                <div className="col-span-2">
+                                <div className="col-span-2 space-y-2">
                                     <Label>{store.t("description_optional_label", { ns: patientNamespace })}</Label>
                                     <Textarea
                                         rows={3}
@@ -313,13 +315,31 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                             <Button variant="outline" onClick={closeModalSafely}>
                                 {store.t("cancel_button", { ns: patientNamespace })}
                             </Button>
-                            <Button disabled={store.isSaving} onClick={() => store.handleSaveReport(onSave)}>
-                                {store.isSaving
-                                    ? store.t("saving_button", { ns: patientNamespace })
-                                    : store.isEditMode
-                                        ? store.t("update_report_button", { ns: patientNamespace })
-                                        : store.t("upload_report_button", { ns: patientNamespace, defaultValue: "Upload Report" })}
-                            </Button>
+                            {(() => {
+                                const sessionStore = useSessionStore();
+                                let hasPermission = false;
+
+                                if (sessionStore.isPatientLoggedIn) {
+                                    hasPermission = true;
+                                } else if (sessionStore.isAdminLoggedIn) {
+                                    const sessionRole = sessionStore.adminUser.sessionRole;
+                                    hasPermission = store.isEditMode
+                                        ? canEditMedicalReport(sessionRole)
+                                        : canCreateMedicalReport(sessionRole);
+                                }
+
+                                if (!hasPermission) return null;
+
+                                return (
+                                    <Button disabled={store.isSaving} onClick={() => store.handleSaveReport(onSave)}>
+                                        {store.isSaving
+                                            ? store.t("saving_button", { ns: patientNamespace })
+                                            : store.isEditMode
+                                                ? store.t("update_report_button", { ns: patientNamespace })
+                                                : store.t("upload_report_button", { ns: patientNamespace, defaultValue: "Upload Report" })}
+                                    </Button>
+                                );
+                            })()}
                         </ActionDialogFooter>
                     </ActionDialogContent>
                 </ActionDialog>

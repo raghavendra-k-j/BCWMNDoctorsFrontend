@@ -1,8 +1,7 @@
 import { PortalContainerProvider } from "@/ui/components/portal-provider";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef } from "react";
 import { useMeetingStore } from "../context";
 import { ZoomMeetingClient } from "../core";
 import type { CallRoomParams } from "../models";
@@ -17,6 +16,7 @@ import { CallRoomContext, CallRoomStore, useCallRoomStore } from "./store";
 export function CallRoomView(callRoomParams: CallRoomParams) {
     const meetingStore = useMeetingStore();
     const meetingZone = useMeetingZone();
+    const contentRef = useRef<HTMLDivElement>(null);
 
     const callRoomStore = useMemo(() => {
         return new CallRoomStore({
@@ -36,40 +36,53 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
         return () => callRoomStore.unmount();
     }, [callRoomStore]);
 
+    // Register content element ref with MiniPlayerStore for PiP DOM transfer
+    useEffect(() => {
+        callRoomStore.miniPlayerStore.setContentElement(contentRef.current);
+        return () => callRoomStore.miniPlayerStore.setContentElement(null);
+    }, [callRoomStore]);
+
     return (
         <CallRoomContext.Provider value={callRoomStore}>
             <MiniPlayerNotSupportedModalContainer />
+            {/*
+             * Content wrapper — always mounted in React tree.
+             * When PiP is active, MiniPlayerStore physically moves this DOM element
+             * to the PiP window via DOM transfer, preserving Zoom SDK's <video-player>
+             * bindings. React's fiber tree stays intact, so MobX-triggered updates
+             * (participant joins/leaves, video toggles, etc.) continue to work.
+             * Uses CSS "contents" so the wrapper is layout-transparent in the main window.
+             */}
+            <div ref={contentRef} className="contents">
+                {/*
+                 * PortalContainerProvider: Only applied in PiP mode to redirect
+                 * Radix UI portals (tooltips, popovers, dialogs) into the PiP window.
+                 * When NOT in PiP, we don't wrap — this lets the parent's provider
+                 * (e.g. DraggableWindowFrame's containerEl) be inherited naturally.
+                 */}
+                <Observer>
+                    {() => {
+                        const miniPlayer = callRoomStore.miniPlayerStore;
+                        if (miniPlayer.isInPipMode && miniPlayer.pipWindow) {
+                            return (
+                                <PortalContainerProvider container={miniPlayer.pipWindow.document.body}>
+                                    <CallRoomInner />
+                                </PortalContainerProvider>
+                            );
+                        }
+                        return <CallRoomInner />;
+                    }}
+                </Observer>
+            </div>
+            {/* Placeholder shown in main window when meeting content is in PiP */}
             <Observer>
-                {() => {
-                    const miniPlayerStore = callRoomStore.miniPlayerStore;
-                    if (miniPlayerStore.isInPipMode && miniPlayerStore.pipWindow) {
-                        return <PipModeInner />;
-                    }
-                    return (<CallRoomInner />);
-                }}
+                {() => callRoomStore.miniPlayerStore.isInPipMode ? <CallRoomPipModeView /> : null}
             </Observer>
         </CallRoomContext.Provider>
     );
 }
 //#endregion
 
-
-// UI for PiP mode
-function PipModeInner() {
-    const callRoomStore = useCallRoomStore();
-    const miniPlayerStore = callRoomStore.miniPlayerStore;
-    return (
-        <>
-            <CallRoomPipModeView />
-            {createPortal(
-                <PortalContainerProvider container={miniPlayerStore.pipWindow!.document.body}>
-                    <CallRoomInner />
-                </PortalContainerProvider>,
-                miniPlayerStore.pipWindow!.document.body
-            )}
-        </>
-    );
-}
 
 /*
  * Shows setup loading/error states and proceeds to load the meeting client.

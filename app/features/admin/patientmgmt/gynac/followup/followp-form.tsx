@@ -71,6 +71,7 @@ export function FollowUpView() {
                                                 type="number"
                                                 field={store.followUpValue}
                                                 placeholder={`Enter ${store.followUpUnit.value === "days" ? "days" : "weeks"}`}
+                                                required
                                             />
                                             <Field className="col-span-12 md:col-span-6 gap-1">
                                                 <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>
@@ -123,7 +124,7 @@ export function FollowUpView() {
                                                         onChange={() => store.nextVisitMode.set("In-Person")}
                                                         className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
                                                     />
-                                                    <span className="text-sm text-gray-700">In-person</span>
+                                                    <span className="text-sm text-gray-700">In-Person</span>
                                                 </label>
                                                 <label className="flex items-center gap-2 cursor-pointer">
                                                     <input

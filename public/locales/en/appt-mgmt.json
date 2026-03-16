@@ -2,6 +2,9 @@
   "pageBreadCrumbs": {
     "rootPage": "Appointments"
   },
+  "appointments": {
+    "title": "Appointment History"
+  },
   "apptsList": {
     "pageTitle": "Online Appointments",
     "myApptsPageTitle": "My Online Appointments",
@@ -186,7 +189,10 @@
       "selectedslot": "Selected reschedule slot"
     },
     "blocked": {
-      "title": "Cannot Reschedule"
+      "title": "Cannot Reschedule",
+      "description": "This appointment cannot be rescheduled at this time.",
+      "deadlinePassed": "The rescheduling window for this appointment closed at {{deadlineTime}}.",
+      "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}."
     },
     "actions": {
       "reviewconfirm": "Review & Confirm",
@@ -232,9 +238,10 @@
       "descriptionWithRefund": "Please share your reason for cancelling. Don't worry, your refund of {{amount}} will be credited within 5-7 business days.",
       "loading": "Just a moment...",
       "blocked": {
-        "title": "Cancellation Not Available",
-        "description": "This appointment cannot be cancelled online at this time.",
-        "helpText": "Need help? Please contact our support team."
+        "title": "Cancellation Unavailable",
+        "description": "We're sorry, but this appointment can no longer be cancelled.",
+        "deadlinePassed": "The cancellation window for this appointment closed at {{deadlineTime}}.",
+        "leadTimeRequired": "Appointments must be cancelled at least {{leadTimeMinutes}} minutes in advance to give us time to adjust."
       },
       "fields": {
         "reason": "Why are you cancelling?",
@@ -252,9 +259,10 @@
       "descriptionWithRefund": "Document the cancellation reason. Refund of {{amount}} will be processed.",
       "loading": "Loading cancellation details...",
       "blocked": {
-        "title": "Cannot Cancel",
-        "description": "This appointment cannot be cancelled.",
-        "helpText": "Check appointment status or contact admin."
+        "title": "Cancellation Unavailable",
+        "description": "We're sorry, but this appointment can no longer be cancelled.",
+        "deadlinePassed": "The cancellation window for this appointment closed at {{deadlineTime}}.",
+        "leadTimeRequired": "Appointments must be cancelled at least {{leadTimeMinutes}} minutes in advance to give us time to adjust."
       },
       "fields": {
         "reason": "Cancellation Reason",
@@ -298,6 +306,8 @@
     "appointmentDate": "Appointment Date",
     "startTime": "Start Time",
     "endTime": "End Time",
+    "apptTypeName": "Appointment Type",
+    "clinicalCategoryName": "Clinical Category",
     "reports": "Medical Reports?",
     "status": "Status",
     "paymentStatus": "Payment Status",

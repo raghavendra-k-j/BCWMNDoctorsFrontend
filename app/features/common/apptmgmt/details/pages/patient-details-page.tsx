@@ -1,4 +1,11 @@
+import { logger } from "@/core/utils/logger";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
+import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
+import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
+import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { useApptId } from "@/features/common/apptmgmt/utils/use-appt-id";
+import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
 import { useSessionStore } from "@/features/session/context";
 import {
@@ -13,16 +20,12 @@ import { PatientPageLoader } from "@/features/shared/components/states/patient-p
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
 import { apptBaseNamespace, baseNamespace, patientApptNamespace } from "@/i18n/namespaces";
+import { DataStatus } from "@/ui/utils/data-state";
 import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { DataStatus } from "@/ui/utils/data-state";
-import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
-import { ApptPaymentInfoView } from "@/features/common/apptmgmt/components/appt-payment-info-view";
-import { ConsultationDetails } from "@/features/common/apptmgmt/components/consulation-details";
-import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { ApptOverviewCard } from "../components/appt-overview-card";
 import { ApptDetailsContext, ApptDetailsStore, useApptDetailsStore } from "../store";
 
@@ -102,8 +105,22 @@ function MainContentBody() {
                 {() => store.resheduleDialogOpen ? (
                     <RescheduleAppointmentModel
                         apptId={apptDetails.apptId}
-                        onApptRescheduled={() => { store.onAppointmentRescheduled(); }}
+                        onApptRescheduled={() => {
+                            debugger;
+                            logger.debug("onAppointmentRescheduled called");
+                            store.onAppointmentRescheduled();
+                        }}
                         onClose={() => store.setRescheduleDialogOpen(false)}
+                    />
+                ) : null}
+            </Observer>
+
+            {/* Visit Details Modal */}
+            <Observer>
+                {() => (store.isVisitDetailsDialogOpen && apptDetails.visitInfo) ? (
+                    <VisitDetailsDialog
+                        visitInfo={apptDetails.visitInfo}
+                        onClose={() => store.setVisitDetailsDialogOpen(false)}
                     />
                 ) : null}
             </Observer>
@@ -117,6 +134,8 @@ function MainContentBody() {
                         <div className="flex flex-col gap-6 @4xl/appt-details:col-span-7">
                             <ApptOverviewCard />
                             <ConsultationDetails
+                                apptId={apptDetails.apptId}
+                                consultationMode={apptDetails.consultationMode}
                                 clinicalCategory={apptDetails.clinicalCategory}
                                 apptType={apptDetails.apptType}
                                 reason={apptDetails.reason}
@@ -160,7 +179,15 @@ function ApptDetailsPageHeader() {
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
                         tooltip={t('actions.back', { ns: baseNamespace })}
                     />
-                    <PatientAppBarTitle>{t('apptDetails.pageTitle')}</PatientAppBarTitle>
+                    <div className="flex flex-col md:flex-row md:items-center md:gap-2">
+                        <PatientAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PatientAppBarTitle>
+                        <div className="flex items-center gap-2">
+                            <span className="hidden md:inline text-secondary text-sm">/</span>
+                            <span className="text-xs md:text-lg text-muted-foreground md:text-default font-normal md:font-semibold whitespace-nowrap">
+                                {formatHashedId(store.apptId)}
+                            </span>
+                        </div>
+                    </div>
                 </PatientAppBarLeading>
             }
         />

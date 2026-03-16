@@ -9,6 +9,7 @@ import { DataTableError, DataTableEmpty } from "@/features/shared/components/dat
 
 import { useConsultationColumns } from "@/features/admin/patientmgmt/consultationform/columtable";
 import { ConsultationMobileList } from "./mobile-list";
+import { useSessionStore } from "@/features/session/context";
 
 interface ConsultationTableContentProps {
     store: PatientConsultationStore;
@@ -30,10 +31,16 @@ export function ConsultationTableContent({
     t
 }: ConsultationTableContentProps) {
 
+    const sessionStore = useSessionStore();
+
     const columns = useConsultationColumns({
         onEdit: (id) => handleViewDetail(Number(id)),
         store,
         onViewMore: handleViewMore,
+        onPrint: (visitId) => {
+            const patientName = sessionStore.patientUser?.fullName || "";
+            store.printConsultation(visitId, patientName);
+        },
         isPatientContext: true
     });
 

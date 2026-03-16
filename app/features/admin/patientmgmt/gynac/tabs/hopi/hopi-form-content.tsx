@@ -1,25 +1,12 @@
 import {
-    BowelsStatus,
-    CervicalScreeningResult,
-    CervicalScreeningType,
-    ConsultationMode,
-    Contraception,
-    MenstrualFlow,
-    MenstrualPattern,
-    MenstrualStatus,
-    MicturitionStatus,
-    PainDuration,
-    RecentWeightChange,
-    VisitCategory,
-    YesNo
+    BowelsStatus, CervicalScreeningResult, CervicalScreeningType,
+    ConsultationMode, Contraception, MenstrualFlow, MenstrualPattern,
+    MenstrualStatus, MicturitionStatus, PainDuration, RecentWeightChange,
+    VisitCategory, YesNo
 } from "@/domain/common/models/gyanerecord";
 import {
-    FormCard,
-    FormCardSection,
-    FormSectionContent,
-    FormSectionHeader,
-    FormSectionSeparator,
-    FormSectionTitle
+    FormCardSection, FormSectionContent,
+    FormSectionHeader, FormSectionTitle
 } from "@/features/shared/components/card/form-card";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
@@ -35,19 +22,30 @@ import { useTranslation } from "react-i18next";
 import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
-import { logger } from "@/core/utils/logger";
-// Inner form component without scroll containers
+import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
+
 export function HOPiFormContent() {
+    return (
+        <>
+            <VisitDetailsSection />
+            <PresentComplaintSection />
+            <CervicalScreeningSection />
+            <MenstrualDetailsSection />
+            <BleedingSection />
+            <OtherDetailsSection />
+        </>
+    );
+}
+
+// ─── Visit Details ────────────────────────────────────────────────────────────
+function VisitDetailsSection() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
-    // Transcription logic moved to useGynacTranscription hook logic
 
     useEffect(() => {
         const apptDetails = store.visitApptStore.optApptDetails;
-
         if (apptDetails?.consultationMode?.value) {
             let mode = apptDetails.consultationMode.value;
-            // Map variations to "Online"
             if (mode && mode.toLowerCase() === "online") {
                 mode = ConsultationMode.ONLINE.value;
             }
@@ -57,172 +55,171 @@ export function HOPiFormContent() {
         }
     }, [store.visitApptStore.optApptDetails]);
 
-
-
     return (
-        <FormCard>
-            {/* Visit Details Section */}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="p-6">
-                    <div className="flex flex-wrap gap-x-6 gap-y-4 items-start">
-                        <TextFormField
-                            id="input-visit-number"
-                            label={t("visit.details.number")}
-                            required
-                            className="flex-1 min-w-[200px] gap-1"
-                            field={store.formStore.visitNumber}
-                            disabled
-                        />
-                        <DateFormField
-                            id="input-visit-date"
-                            label={t("visit.details.date")}
-                            required
-                            className="flex-1 min-w-[200px] gap-1"
-                            field={store.formStore.visitDate}
-                            disabled
-                        />
-
-                        <TextFormField
-                            id="input-visit-time"
-                            label={t("visit.details.time")}
-                            type="time"
-                            required
-                            className="flex-1 min-w-[200px] gap-1"
-                            field={store.formStore.visitTime}
-                            placeholder="HH:MM"
-                            disabled
-                        />
-
-                        <Observer>
-                            {() => (
-                                <SelectFormField
-                                    id="input-consultation-mode"
-                                    label={t("visit.details.consultation.mode")}
-                                    required
-                                    className="flex-1 min-w-[200px]"
-                                    field={store.formStore.consultationMode}
-                                    options={ConsultationMode.getValues()}
-                                    optionValue={(value: string) => value}
-                                    optionLabel={(value: string) => ConsultationMode.getLabel(value)}
-                                // disabled={!!store.visitApptStore.optApptDetails}
-                                />
-                            )}
-                        </Observer>
-
-                        <TextFormField
-                            id="input-seen-by"
-                            placeholder="Enter provider name"
-                            className="flex-1 min-w-[200px]"
-                            required
-                            label={t("visit.details.seen.by")}
-                            field={store.formStore.doctorName}
-                            disabled
-                        />
-
-                        <Observer>{() => {
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>{t("visit.details.title")}</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="@container/vd">
+                <div className="grid grid-cols-12 gap-4 p-4 @lg/vd:p-6">
+                    <TextFormField
+                        id="input-visit-number"
+                        label={t("visit.details.number")}
+                        required
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        field={store.formStore.visitNumber}
+                        disabled
+                    />
+                    <DateFormField
+                        id="input-visit-date"
+                        label={t("visit.details.date")}
+                        required
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        field={store.formStore.visitDate}
+                        disabled
+                    />
+                    <TextFormField
+                        id="input-visit-time"
+                        label={t("visit.details.time")}
+                        type="time"
+                        required
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        field={store.formStore.visitTime}
+                        placeholder="HH:MM"
+                        disabled
+                    />
+                    <Observer>
+                        {() => (
+                            <SelectFormField
+                                id="input-consultation-mode"
+                                label={t("visit.details.consultation.mode")}
+                                required
+                                className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                field={store.formStore.consultationMode}
+                                options={ConsultationMode.getValues()}
+                                optionValue={(value: string) => value}
+                                optionLabel={(value: string) => ConsultationMode.getLabel(value)}
+                            />
+                        )}
+                    </Observer>
+                    <TextFormField
+                        id="input-seen-by"
+                        placeholder="Enter provider name"
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        required
+                        label={t("visit.details.seen.by")}
+                        field={store.formStore.doctorName}
+                        disabled
+                    />
+                    <Observer>
+                        {() => {
                             const currentValue = store.formStore.visitCategory.value;
                             const isSpecialCategory = currentValue === "Follow-up" || currentValue === "Triage";
-                            const baseOptions = VisitCategory.getValues();
-
-                            // If it's a special category (Follow-up or Triage pre-filled),
-                            // we show ONLY that category and disable the field.
-                            const options = isSpecialCategory ? [currentValue] : baseOptions;
-
+                            const options = isSpecialCategory ? [currentValue] : VisitCategory.getValues();
                             return (
                                 <SelectFormField
                                     id="input-visit-category"
                                     label="Visit Category"
                                     required
-                                    className="flex-1 min-w-[200px]"
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                     field={store.formStore.visitCategory}
                                     options={options}
                                     optionValue={(value: string) => value}
                                     optionLabel={(value: string) => VisitCategory.getLabel(value)}
-                                    // disabled={isSpecialCategory}
-                                    disabled
-
                                 />
                             );
-                        }}</Observer>
+                        }}
+                    </Observer>
+                    <Observer>
 
-
-
-                        <Observer>{() => {
-                            // In edit mode, show branch name as disabled text field
+                        {() => {
                             if (store.isEdit && store.branchName.value) {
                                 return (
-                                    <TextFormField
+                                    <SelectFormField
                                         id="input-branch-name"
                                         label="Branch"
-                                        className="flex-1 min-w-[200px]"
+                                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                         field={store.branchName}
-                                        disabled
+                                        options={store.branchOptions}
+                                        optionValue={(option: any) => option.branchId || option}
+                                        optionLabel={(option: any) => option.name || option}
+                                        disabled  // ← Disabled in edit mode
                                     />
                                 );
                             }
 
-                            // In add mode, show branch selector
                             return (
                                 <SelectFormField
-                                    id="input-branch"
+                                    id="input-branch-name"
                                     label="Branch"
                                     placeholder="Select Branch"
-                                    className="flex-1 min-w-[200px]"
-                                    field={store.formStore.branch}
-                                    options={store.branchOptions}
-                                    optionValue={(option: any) => parseInt(option.branchId)}
-                                    optionLabel={(option: any) => option.name}
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                    field={store.formStore.branchName}
+                                    options={store.branchOptions}  // ← Uses branch options array
+                                    optionValue={(option: any) => option.branchId || option}
+                                    optionLabel={(option: any) => option.name || option}
+                                // Enabled for selection
                                 />
                             );
-                        }}</Observer>
-                    </div>
-                </FormSectionContent>
-            </FormCardSection>
+                        }}
+                    </Observer>
+                </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
 
-            <FormSectionSeparator />
+// ─── Present Complaint ────────────────────────────────────────────────────────
+function PresentComplaintSection() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
-            {/* Present Complaint Section */}
-            <FormCardSection>
-                <FormSectionContent className="p-6">
-                    <div className="grid grid-cols-12 gap-6">
-                        <TextareaFormField
-                            id="input-complaints"
-                            className="col-span-12 md:col-span-6"
-                            label={t("present.complaint.label")}
-                            field={store.formStore.complaints}
-                            placeholder="Enter complaints..."
-                            rows={4}
-                        />
+    return (
+        <FormCardSection>
+            <FormSectionContent className="@container/pc">
+                <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
+                    <TextareaFormField
+                        id="input-complaints"
+                        className="@2xl/pc:col-span-6"
+                        label={t("present.complaint.label")}
+                        field={store.formStore.complaints}
+                        placeholder="Enter complaints..."
+                        rows={4}
+                    />
+                    <TextareaFormField
+                        id="input-doctor-private-notes"
+                        className="@2xl/pc:col-span-6"
+                        label="Doctor Private Notes"
+                        field={store.formStore.doctorPrivateNotes}
+                        placeholder="Enter private notes (not visible to patient)..."
+                        rows={4}
+                    />
+                </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
 
-                        <TextareaFormField
-                            id="input-doctor-private-notes"
-                            className="col-span-12 md:col-span-6"
-                            label="Doctor Private Notes"
-                            field={store.formStore.doctorPrivateNotes}
-                            placeholder="Enter private notes (not visible to patient)..."
-                            rows={4}
-                        />
-                    </div>
-                </FormSectionContent>
-            </FormCardSection>
-            {/* Cervical Cancer Screening Section */}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="p-6">
-                    <Observer>{() => {
-                        const isDone = store.formStore.cervicalScreeningDone.value === "yes";
+// ─── Cervical Screening ───────────────────────────────────────────────────────
+function CervicalScreeningSection() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
+
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="@container/cs">
+                <Observer>
+                    {() => {
+                        const isDone = store.formStore.cervicalScreeningDone.value === "Yes";
                         const hasType = !!store.formStore.cervicalScreeningType.value;
-
                         return (
-                            <div className="grid grid-cols-12 gap-6">
+                            <div className="grid grid-cols-12 gap-4 p-4 @lg/cs:p-6">
                                 <SelectFormField
                                     id="input-cervical-screening-done"
-                                    className="col-span-12 md:col-span-6 xl:col-span-3"
+                                    className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                     label={t("cervical.screening.done")}
                                     field={store.formStore.cervicalScreeningDone}
                                     options={YesNo.getValues()}
@@ -230,11 +227,10 @@ export function HOPiFormContent() {
                                     optionLabel={(value: string) => YesNo.getLabel(value)}
                                     placeholder="Select..."
                                 />
-
                                 {isDone && (
                                     <SelectFormField
                                         id="input-cervical-screening-type"
-                                        className="col-span-12 md:col-span-6 xl:col-span-3"
+                                        className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                         label={t("cervical.screening.type")}
                                         required
                                         field={store.formStore.cervicalScreeningType}
@@ -244,19 +240,18 @@ export function HOPiFormContent() {
                                         placeholder="Select type..."
                                     />
                                 )}
-
                                 {isDone && hasType && (
                                     <>
                                         <DateFormField
                                             id="input-cervical-screening-date"
-                                            className="col-span-12 md:col-span-6 xl:col-span-3"
+                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
-                                            className="col-span-12 md:col-span-6 xl:col-span-3"
+                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.result")}
                                             required
                                             field={store.formStore.cervicalScreeningResult}
@@ -269,38 +264,44 @@ export function HOPiFormContent() {
                                 )}
                             </div>
                         );
-                    }}</Observer>
-                </FormSectionContent>
-            </FormCardSection>
-            <FormSectionSeparator />
+                    }}
+                </Observer>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
 
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="p-6">
-                    <div className="grid grid-cols-12 gap-6">
-                        <SelectFormField
-                            id="input-menstrual-status"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("menstrual.details.status")}
-                            field={store.formStore.menstrualStatus}
-                            options={MenstrualStatus.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => MenstrualStatus.getLabel(value)}
-                            placeholder="Select..."
-                        />
+// ─── Menstrual Details ────────────────────────────────────────────────────────
+function MenstrualDetailsSection() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
-                        <Observer>{() => {
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="@container/md">
+                <div className="grid grid-cols-12 gap-4 p-4 @lg/md:p-6">
+                    <SelectFormField
+                        id="input-menstrual-status"
+                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
+                        label={t("menstrual.details.status")}
+                        field={store.formStore.menstrualStatus}
+                        options={MenstrualStatus.getValues()}
+                        optionValue={(value: string) => value}
+                        optionLabel={(value: string) => MenstrualStatus.getLabel(value)}
+                        placeholder="Select..."
+                    />
+
+                    <Observer>
+                        {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
                             const showLmp = menstrualStatus === "Reproductive";
-                            const showMenopauseYear = menstrualStatus === "post Menarche";
-                            const showParaAndContraception = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                            const showMenopauseYear = menstrualStatus === "Post Menarche";
+                            const showParaAndContraception = showLmp || showMenopauseYear;
 
-                            // For Pre-Menarche or no selection, show nothing
-                            if (!showParaAndContraception) {
-                                return null;
-                            }
+                            if (!showParaAndContraception) return null;
 
                             return (
                                 <>
@@ -312,29 +313,27 @@ export function HOPiFormContent() {
                                         />
                                     )}
                                     {showMenopauseYear && (
-                                        <TextFormField
-                                            id="input-menopause-year"
-                                            className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        <MenopauseYearField
+                                            className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                             label={t("menstrual.details.menopause.year")}
                                             required
                                             field={store.formStore.menopauseAttainedYear}
-                                            placeholder="e.g. 2020"
+                                            allowClear={true}
+                                            disableFutureYears
                                         />
                                     )}
-
                                     <TextFormField
                                         id="input-para"
                                         inputFormatters={[alphanumericFormatter()]}
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.para")}
                                         required
                                         field={store.formStore.para}
                                         placeholder="e.g. 2"
                                     />
-
                                     <SelectFormField
                                         id="input-contraception"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.contraception")}
                                         required
                                         field={store.formStore.contraception}
@@ -345,23 +344,21 @@ export function HOPiFormContent() {
                                     />
                                 </>
                             );
-                        }}</Observer>
+                        }}
+                    </Observer>
 
-                        <Observer>{() => {
-                            // Show menstrual pattern fields only for Reproductive and post Menarche
-                            // Hide when Pre-Menarche or nothing is selected
+                    <Observer>
+                        {() => {
                             const menstrualStatus = store.formStore.menstrualStatus.value;
-                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
+                            const showMenstrualDetails = menstrualStatus === "Reproductive" || menstrualStatus === "Post Menarche";
 
-                            if (!showMenstrualDetails) {
-                                return null;
-                            }
+                            if (!showMenstrualDetails) return null;
 
                             return (
                                 <>
                                     <SelectFormField
                                         id="input-menstrual-pattern"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.pattern")}
                                         required
                                         field={store.formStore.menstrualPattern}
@@ -372,7 +369,7 @@ export function HOPiFormContent() {
                                     />
                                     <TextFormField
                                         id="input-menarche-age"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.menarche.age")}
                                         required
                                         field={store.formStore.menarcheAge}
@@ -381,7 +378,7 @@ export function HOPiFormContent() {
                                     />
                                     <SelectFormField
                                         id="input-flow"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.flow")}
                                         required
                                         field={store.formStore.flow}
@@ -392,16 +389,15 @@ export function HOPiFormContent() {
                                     />
                                     <TextFormField
                                         id="input-cycle-length"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.cycle.length")}
                                         required
-                                        inputFormatters={[digitsOnlyFormatter()]}
                                         field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
                                     />
                                     <TextFormField
                                         id="input-bleeding-duration"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.bleeding.duration")}
                                         required
                                         inputFormatters={[digitsOnlyFormatter()]}
@@ -410,7 +406,7 @@ export function HOPiFormContent() {
                                     />
                                     <SelectFormField
                                         id="input-pain-with-periods"
-                                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.pain.present")}
                                         required
                                         field={store.formStore.painWithPeriods}
@@ -421,56 +417,58 @@ export function HOPiFormContent() {
                                     />
                                     <Observer>
                                         {() => {
-                                            if (store.formStore.painWithPeriods.value !== "yes") {
-                                                return null
-                                            }
-
+                                            if (store.formStore.painWithPeriods.value !== "Yes") return null;
                                             return (
                                                 <MultiSelectFormField
                                                     id="input-duration-of-pain"
-                                                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                                                    className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                                     label={t("menstrual.details.pain.duration")}
                                                     field={store.formStore.durationOfPain}
                                                     options={PainDuration.getValues()}
+                                                    maxDisplay={PainDuration.getValues().length}
                                                     placeholder="Select day..."
                                                 />
-                                            )
+                                            );
                                         }}
                                     </Observer>
                                 </>
                             );
-                        }}</Observer>
-                    </div>
-                </FormSectionContent>
-            </FormCardSection>
+                        }}
+                    </Observer>
+                </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}
 
-            {/* Inter-menstrual Spotting/Bleeding & Post Coital Bleeding Section */}
-            <Observer>{() => {
-                // Show bleeding section only for Reproductive and post Menarche
-                // Hide when Pre-Menarche or nothing is selected
+// ─── Bleeding Section ─────────────────────────────────────────────────────────
+function BleedingSection() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
+
+    return (
+        <Observer>
+            {() => {
                 const menstrualStatus = store.formStore.menstrualStatus.value;
                 const showBleedingSection = menstrualStatus === "Reproductive" || menstrualStatus === "post Menarche";
 
-                if (!showBleedingSection) {
-                    return null;
-                }
+                if (!showBleedingSection) return null;
 
                 return (
                     <FormCardSection>
-                        <FormSectionContent className="p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:divide-x divide-gray-200">
-                                {
-                                    /* Inter-menstrual Spotting/Bleeding */
-                                }
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                                    <div className="text-sm font-medium">{t("menstrual.details.inter.menstrual.bleeding")}</div>
+                        <FormSectionContent>
+                            <div className="flex flex-col sm:flex-row sm:items-start gap-4 p-4 lg:p-6">
+
+                                {/* Inter-menstrual Spotting/Bleeding */}
+                                <div className="flex flex-col gap-2 min-w-0">
+                                    <div className="text-sm font-medium">
+                                        {t("menstrual.details.inter.menstrual.bleeding")}
+                                    </div>
                                     <Observer>
                                         {() => (
                                             <RadioGroup
                                                 value={store.formStore.interMenstrualBleeding.value || ""}
-                                                onValueChange={(value) => {
-                                                    store.formStore.interMenstrualBleeding.set(value);
-                                                }}
+                                                onValueChange={(value) => store.formStore.interMenstrualBleeding.set(value)}
                                                 className="flex flex-row gap-3"
                                             >
                                                 <RadioField value="yes" label="Yes" id="inter-bleeding-yes" />
@@ -480,16 +478,18 @@ export function HOPiFormContent() {
                                     </Observer>
                                 </div>
 
+                                <div className="hidden sm:block w-px self-stretch bg-gray-200" />
+
                                 {/* Post Coital Bleeding */}
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:pl-4">
-                                    <div className="text-sm font-medium">{t("menstrual.details.post.coital.bleeding")}</div>
+                                <div className="flex flex-col gap-2 min-w-0">
+                                    <div className="text-sm font-medium">
+                                        {t("menstrual.details.post.coital.bleeding")}
+                                    </div>
                                     <Observer>
                                         {() => (
                                             <RadioGroup
                                                 value={store.formStore.postCoitalBleeding.value || ""}
-                                                onValueChange={(value) => {
-                                                    store.formStore.postCoitalBleeding.set(value);
-                                                }}
+                                                onValueChange={(value) => store.formStore.postCoitalBleeding.set(value)}
                                                 className="flex flex-row gap-3"
                                             >
                                                 <RadioField value="yes" label="Yes" id="post-coital-bleeding-yes" />
@@ -498,84 +498,84 @@ export function HOPiFormContent() {
                                         )}
                                     </Observer>
                                 </div>
+
                             </div>
                         </FormSectionContent>
                     </FormCardSection>
                 );
-            }}</Observer>
-
-            <FormSectionSeparator />
-
-            {/* Micturition, Bowels & Weight Changes*/}
-            <FormCardSection>
-                <FormSectionHeader>
-                    <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
-                </FormSectionHeader>
-                <FormSectionContent className="p-6">
-                    <div className="grid grid-cols-12 gap-6">
-                        <SelectFormField
-                            id="input-micturition"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other.details.micturition.label")}
-                            field={store.formStore.micturition}
-                            options={MicturitionStatus.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
-                            placeholder="Select..."
-                        />
-                        <SelectFormField
-                            id="input-bowels"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other.details.bowels.label")}
-                            field={store.formStore.bowels}
-                            options={BowelsStatus.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => BowelsStatus.getLabel(value)}
-                            placeholder="Select..."
-                        />
-                        <SelectFormField
-                            id="input-recent-weight-change"
-                            label={t("other.details.weight.change.recent")}
-                            field={store.formStore.recentWeightChange}
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            options={RecentWeightChange.getValues()}
-                            optionValue={(value: string) => value}
-                            optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
-                            placeholder="Select..."
-                        />
-                        <TextareaFormField
-                            id="input-micturition-comments"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other.details.micturition.comments")}
-                            field={store.formStore.micturitionComments}
-                            placeholder="Additional comments..."
-                            rows={3}
-                        />
-
-                        <TextareaFormField
-                            id="input-bowels-comments"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other.details.bowels.comments")}
-                            field={store.formStore.bowelsComments}
-                            placeholder="Additional comments..."
-                            rows={3}
-                        />
-
-                        <TextareaFormField
-                            id="v-wcc"
-                            className="col-span-12 md:col-span-6 xl:col-span-4"
-                            label={t("other.details.weight.change.comments")}
-                            field={store.formStore.recentWeightChangeComments}
-                            placeholder="Enter details..."
-                            rows={3}
-                        />
-                    </div>
-                </FormSectionContent>
-            </FormCardSection>
-        </FormCard>
+            }}
+        </Observer>
     );
 }
 
+// ─── Other Details ────────────────────────────────────────────────────────────
+function OtherDetailsSection() {
+    const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
-
-
+    return (
+        <FormCardSection>
+            <FormSectionHeader>
+                <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
+            </FormSectionHeader>
+            <FormSectionContent className="@container/od">
+                <div className="grid grid-cols-12 gap-4 p-4 @lg/od:p-6">
+                    <SelectFormField
+                        id="input-micturition"
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        label={t("other.details.micturition.label")}
+                        field={store.formStore.micturition}
+                        options={MicturitionStatus.getValues()}
+                        optionValue={(value: string) => value}
+                        optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
+                        placeholder="Select..."
+                    />
+                    <SelectFormField
+                        id="input-bowels"
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        label={t("other.details.bowels.label")}
+                        field={store.formStore.bowels}
+                        options={BowelsStatus.getValues()}
+                        optionValue={(value: string) => value}
+                        optionLabel={(value: string) => BowelsStatus.getLabel(value)}
+                        placeholder="Select..."
+                    />
+                    <SelectFormField
+                        id="input-recent-weight-change"
+                        label={t("other.details.weight.change.recent")}
+                        field={store.formStore.recentWeightChange}
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        options={RecentWeightChange.getValues()}
+                        optionValue={(value: string) => value}
+                        optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
+                        placeholder="Select..."
+                    />
+                    <TextareaFormField
+                        id="input-micturition-comments"
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        label={t("other.details.micturition.comments")}
+                        field={store.formStore.micturitionComments}
+                        placeholder="Additional comments..."
+                        rows={3}
+                    />
+                    <TextareaFormField
+                        id="input-bowels-comments"
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        label={t("other.details.bowels.comments")}
+                        field={store.formStore.bowelsComments}
+                        placeholder="Additional comments..."
+                        rows={3}
+                    />
+                    <TextareaFormField
+                        id="input-weight-change-comments"
+                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        label={t("other.details.weight.change.comments")}
+                        field={store.formStore.recentWeightChangeComments}
+                        placeholder="Enter details..."
+                        rows={3}
+                    />
+                </div>
+            </FormSectionContent>
+        </FormCardSection>
+    );
+}

@@ -52,6 +52,9 @@ export const PLAN_OF_MANAGEMENT_MAX_LENGTH = 500;
 export const DOCTOR_NOTES_MIN_LENGTH = 2;
 export const DOCTOR_NOTES_MAX_LENGTH = 500;
 
+export const ADVICE_MIN_LENGTH = 2;
+export const ADVICE_MAX_LENGTH = 500;
+
 // Investigations & Prescriptions
 export const TESTS_MIN_LENGTH = 2;
 export const TESTS_MAX_LENGTH = 500;
@@ -75,3 +78,10 @@ export const AMOUNT_TO_COLLECT_MAX_LENGTH = 10;
 
 export const INSTRUCTIONS_MIN_LENGTH = 2;
 export const INSTRUCTIONS_MAX_LENGTH = 500;
+
+export const COMMENTS_MIN_LENGTH = 2;
+export const COMMENTS_MAX_LENGTH = 500;
+
+// Menstrual Details - Cycle Length (characters)
+export const CYCLE_LENGTH_MIN_LENGTH = 1;
+export const CYCLE_LENGTH_MAX_LENGTH = 15;

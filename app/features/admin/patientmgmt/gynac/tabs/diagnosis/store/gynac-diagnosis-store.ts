@@ -1,4 +1,8 @@
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, computed, runInAction } from "mobx";
+import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
+import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
+import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { logger } from "@/core/utils/logger";
 
 export interface DiagnosisRow {
     id: string;
@@ -6,24 +10,27 @@ export interface DiagnosisRow {
     diagnosis: string;
     diagnosisName?: string;
     icd: string;
-    status: 'CLINICAL' | 'CONFIRMED';
+    status: 'CLINICAL' | 'CONFIRMED' | null;
     plan: string;
     notes: string;
     newPlan?: string;
     newNotes?: string;
-    newStatus?: 'CLINICAL' | 'CONFIRMED';
+    newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
-    diagId?: number; // Added
+    diagCode?: number; // Added
+    notesError?: string;
+    newNotesError?: string;
 }
 
 export class GynacDiagnosisStore {
     diagnosisRows: DiagnosisRow[] = [];
     activeDiagnoses: DiagnosisRow[] = [];
     previousDiagnoses: DiagnosisRow[] = [];
+    conditions: DiagnosisCondition[] = [];
 
     // Entity IDs for Update Operations
     diagnosisEntityIds: Map<string, number> = new Map(); // diagnosis row id -> visitDiagnosisId
-    diagnosisFollowupIds: Map<string, number> = new Map(); // active diagnosis row id -> diagnosisFollowupId
+    diagnosisFollowupIds: Map<number, number> = new Map(); // visitDiagnosisId -> diagnosisFollowupId (from visit-details GET)
     activeDiagnosisVisitIds: Map<string, number> = new Map(); // active diagnosis row id -> visitDiagnosisId (from active diagnosis api)
 
     constructor() {
@@ -31,26 +38,49 @@ export class GynacDiagnosisStore {
             diagnosisRows: observable,
             activeDiagnoses: observable,
             previousDiagnoses: observable,
+            conditions: observable,
             addDiagnosisRow: action,
             removeDiagnosisRow: action,
             updateDiagnosisRow: action,
             clearAllDiagnoses: action,
             saveDiagnoses: action,
             updateActiveDiagnosisRow: action,
+            loadConditions: action,
+            hasAdviceErrors: computed,
         });
+        this.loadConditions();
     }
 
-    addDiagnosisRow(diagnosis = "", icd = "", diagId = 0) {
+    async loadConditions() {
+        try {
+            const result = await DiagnosisService.searchConditions("Gynae", "Diagnosis");
+            if (result.isData()) {
+                runInAction(() => {
+                    this.conditions = result.getData();
+                });
+            }
+        } catch (error) {
+            logger.error("Failed to load diagnosis conditions", error);
+        }
+    }
+
+    get hasAdviceErrors() {
+        return this.diagnosisRows.some(r => !!r.notesError) ||
+            this.activeDiagnoses.some(r => !!r.newNotesError);
+    }
+
+    addDiagnosisRow(diagnosis = "", icd = "", diagCode = 0) {
         this.diagnosisRows.push({
             id: crypto.randomUUID(),
             visitDiagnosisId: 0,
-            diagId: diagId,
+            diagCode: diagCode,
             diagnosis,
             diagnosisName: diagnosis,
             icd,
-            status: 'CLINICAL',
+            status: null,
             plan: "",
             notes: "",
+            notesError: "",
 
         });
     }
@@ -59,14 +89,16 @@ export class GynacDiagnosisStore {
         this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
     }
 
+    // AFTER
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
-            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED')) return;
+            if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== null)) return;
             (row as any)[field] = value;
-            // Sync diagnosisName if diagnosis is updated
-            if (field === 'diagnosis') {
-                row.diagnosisName = value;
+
+            if (field === 'notes') {
+                const validator = buildAdviceValidator();
+                row.notesError = validator(value) || "";
             }
         }
     }
@@ -91,35 +123,60 @@ export class GynacDiagnosisStore {
             } else {
                 (row as any)[field] = value;
             }
+
+            if (field === 'newNotes') {
+                const validator = buildAdviceValidator();
+                row.newNotesError = validator(value) || "";
+            }
         }
     }
-    //region Payload Methods
-    //region Payload Methods
+
+    //payload for new diagnosis
     getDiagnosisPayload(patientId: string, visitId: number) {
         return this.diagnosisRows.map(row => ({
             visitDiagnosisId: row.visitDiagnosisId || null,
             patientId,
             visitId: visitId || null,
-            diagId: row.diagId || 0,
+            diagCode: row.diagCode || 0,
             visitType: "Gynae",
             icdCode: row.icd,
             diagnosisName: row.diagnosisName || row.diagnosis,
             diagnosisInitialStatus: row.status,
             diagnosisTreatment: row.plan,
-            diagnosisFinalStatus: "Active", // Default for new diagnosis
+            //removed the ids active
+            diagnosisFinalStatus: "", // Default for new diagnosis
             diagnosisFinalVisitId: null,
             notes: row.notes,
 
         }));
     }
 
-    getFollowUpPayload(patientId: string, visitId: number) {
-        return this.activeDiagnoses
-            .filter(d => d.action && d.action !== "No Action")
-            .map(d => ({
-                diagnosisFollowupId: this.diagnosisFollowupIds.get(d.id) || null,
+    getFollowUpPayload(patientId: string, visitId: number, isEdit: boolean = false) {
+        // Always send follow-up payload for every active diagnosis row.
+        // Do NOT hardcode "ACTIVE" as diagnosisStatus; only send explicit
+        // statuses when user has selected a terminal state.
+        return this.activeDiagnoses.map(d => {
+            const visitDiagnosisId = this.activeDiagnosisVisitIds.get(d.id) ?? d.visitDiagnosisId ?? null;
+
+            // In Add mode, diagnosisFollowupId must be null as we are creating new follow-up records.
+            // In Edit mode, we must provide the ID of the follow-up record for this visit to update it.
+            const diagnosisFollowupId = isEdit
+                ? (visitDiagnosisId !== null ? (this.diagnosisFollowupIds.get(visitDiagnosisId) ?? null) : null)
+                : null;
+
+            let diagnosisStatus: string | undefined;
+            if (d.action && d.action.toLowerCase().includes('resolved')) {
+                diagnosisStatus = 'RESOLVED';
+            } else if (d.action && d.action.toLowerCase().includes('ruled')) {
+                diagnosisStatus = 'Ruled-Out';
+            } else {
+                diagnosisStatus = undefined;
+            }
+
+            return {
+                diagnosisFollowupId,
                 patientId,
-                visitDiagnosisId: this.activeDiagnosisVisitIds.get(d.id) || d.visitDiagnosisId || null,
+                visitDiagnosisId,
                 visitId: visitId || null,
                 visitType: "Gynae",
                 initialOrigin: d.newStatus || d.status,
@@ -127,10 +184,13 @@ export class GynacDiagnosisStore {
                     ? 'RESOLVED'
                     : (d.action && d.action.toLowerCase().includes('ruled'))
                         ? 'Ruled-Out'
-                        : 'ACTIVE',
+                        : (d.action && d.action.toLowerCase().includes('active'))
+                            ? 'ACTIVE'
+                            : null,
                 treatment: d.newPlan || "",
                 notes: d.newNotes || ""
-            }));
+            };
+        });
     }
     //endregion
     //endregion

@@ -1,32 +1,31 @@
 
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import { createPatientMedicalHistory } from "@/domain/medical-history/services/medical-history-service";
-import { createPrescriptions } from "@/domain/prescriptions/services/prescription-service";
 import type { SessionStore } from "@/features/session/store";
-import { errorToast } from "@/ui/components/toast";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
-import type { DiagnosisFollowUpReq } from "../../api/models/diagnosis-followup-schema";
-import type { DiagnosisReq } from "../../api/models/diagnosis-req";
-import type { ExaminationReq } from "../../api/models/examination-req";
-import type { GynaecologyReq } from "../../api/models/gynaecology-req";
-import type { InvestigationReq } from "../../api/models/investigation-req";
-import type { MedicalHistoryData } from "../../api/models/medical-history-data";
-import type { PrescriptionReq } from "../../api/models/prescription-req";
-import { GynacService } from "../../api/services/services";
+import type { DiagnosisFollowUpReq } from "../../../api/models/gynac-models/diagnosis-followup-schema";
+import type { DiagnosisReq } from "../../../api/models/gynac-models/diagnosis-req";
+import type { ExaminationReq } from "../../../api/models/gynac-models/examination-req";
+import type { GynaecologyReq } from "../../../api/models/gynac-models/gynaecology-req";
+import type { InvestigationReq } from "../../../api/models/gynac-models/investigation-req";
+import type { PrescriptionReq } from "../../../api/models/gynac-models/prescription-req";
 import { GynacFollowUpStore } from "../../followup/gynac-followup-store";
 import { PrescriptionStore } from "../../presciption/prescription-store";
+import { buildDataProviders } from "../../../medical-history/utils";
 import type { VisitItem } from "../../store";
 import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
-import type { MedicalHistoryDataPayload } from "../../utils/context/gynac-medical-history-context";
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
+import { errorToast, successToast } from "@/ui/components/toast";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
+import { GynacService } from "../../../api/services/gynac-services/services";
 
 export type { DiagnosisRow };
 
@@ -48,17 +47,16 @@ export class GynacAddStore {
   initDataLoadState: DataState<void> = DataState.init();
   previousVisitLoadState: DataState<any> = DataState.init();
   editData: VisitItem | null = null;
-  medicalHistoryDataList: MedicalHistoryDataPayload[] = [];
-  currentMedicationsList: PrescriptionReq[] = [];
   currentPatientId: string = "";
   currentVisitId: number = 0;
+  //added parentVisitId for follow-up and triage visit 7-3-2026
+  parentVisitId: number | null = null;
   visitHeaderId: number = 0;
   gyneVisitId: number = 0;
   visitExaminationId: number = 0;
   investigationIds: Map<number, number> = new Map();
   previousVisitData: any | null = null;
   isSubmitting: boolean = false;
-  completeAppt: boolean = false;
 
   visitApptStore: VisitApptStore;
   medicalHistoryStore: MedicalHistoryDataStore;
@@ -79,8 +77,8 @@ export class GynacAddStore {
       initDataLoadState: observable.ref,
       previousVisitLoadState: observable.ref,
       editData: observable,
-      medicalHistoryDataList: observable,
       currentVisitId: observable,
+      parentVisitId: observable,
       investigationIds: observable,
       previousVisitData: observable.ref,
       isEdit: computed,
@@ -88,15 +86,13 @@ export class GynacAddStore {
       activeDiagnoses: computed,
       diagnosisRows: computed,
       isSubmitting: observable,
-      completeAppt: observable,
       submit: action,
       resetForm: action,
       loadBranchOptions: action,
-      setCompleteAppt: action,
     });
 
     this.setupChangeTracking();
-    this.branchStore.loadBranchOptions();
+    this.loadBranchOptions();
   }
 
   //region Common Getters (Proxying)
@@ -184,7 +180,7 @@ export class GynacAddStore {
         .map(([field, error]) => `${field}: ${error}`)
         .join("\n");
       // console.log("Validation Errors:", errors); // Keep for debugging if needed
-      toast.error(`Please correct the following errors:\n${errorMessages}`);
+      errorToast(`Please correct the following errors:\n${errorMessages}`);
       return;
     }
 
@@ -192,35 +188,21 @@ export class GynacAddStore {
     if (this.diagnosisStore.diagnosisRows.length > 0) {
       const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
       if (hasEmptyDiagnosis) {
-        toast.error("Please select a diagnosis name for all added rows before saving.");
+        errorToast("Please select a diagnosis name for all added rows before saving.");
         return;
       }
     }
 
-
-    try {
-      const medicalHistory = this.medicalHistoryStore.getData({
-        patientId: this.currentPatientId,
-        visitId: "0",
-        visitType: VisitInternalCategory.GYNAE.medicalHistoryInternalValue,
-        doctorId: this.sessionStore.adminUser.userId,
-      });
-      const allMedicalHistory = [
-        ...medicalHistory.pastHistory,
-        ...medicalHistory.surgicalHistory,
-        ...medicalHistory.familyHistory,
-        ...medicalHistory.personalHistory,
-        ...medicalHistory.drugAllergies,
-      ];
-      const saveMedicalHistoryRes = (await createPatientMedicalHistory(allMedicalHistory)).getOrThrow();
-      const savedCurrentMedications = (await createPrescriptions({ prescriptions: medicalHistory.currentMedications }));
-    }
-    catch (error) {
-      logger.debug("Failed to save medical history", error);
-      errorToast("Failed to save medical history");
+    if (this.diagnosisStore.hasAdviceErrors) {
+      errorToast("Advice must be between 2 and 500 characters.");
       return;
     }
 
+    if (this.prescriptionStore.hasPrescriptionErrors) {
+      const errs = this.prescriptionStore.getPrescriptionErrorMessages();
+      errorToast(`Please fix the following prescription errors:\n${errs.join("\n")}`);
+      return;
+    }
 
     try {
       runInAction(() => {
@@ -237,17 +219,19 @@ export class GynacAddStore {
       }
       if (result.isError()) throw result.getError();
       runInAction(() => this.submitState = DataState.data(undefined));
-      toast.success(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
+      successToast(this.isEdit ? "Gynac visit updated successfully" : "Gynac visit created successfully");
       this.markAsSaved();
       onSuccess();
     } catch (error) {
+      logger.error("Error submitting gynac visit:", error);
+      const appError = toAppError(error);
       runInAction(() => {
-        this.submitState = DataState.error(AppError.fromAny(error));
+        this.submitState = DataState.error(appError);
         this.isSubmitting = false;
       });
-      const errorMessage = this.submitState.error?.message || "Failed to save gynac visit";
-      toast.error(errorMessage);
-      console.error("Gynac form submission error:", error);
+      errorToast(appError.message, {
+        description: appError.description,
+      });
     }
   }
 
@@ -274,6 +258,18 @@ export class GynacAddStore {
   async loadVisitData(patientId: string, visitId: string) { await this.dataLoader.loadVisitData(patientId, visitId); }
   async loadPreviousVisitData(patientId: string, visitId: number) { await this.dataLoader.loadPreviousVisitData(patientId, visitId); }
   async loadMenarcheHeight(patientId: string, visitId: number | string) { await this.dataLoader.loadMenarcheHeight(patientId, visitId); }
+
+  setupMedicalHistoryDataProvider() {
+    const visitHeaderId = this.isEdit ? this.visitHeaderId!.toString() : null;
+    const dataProviders = buildDataProviders({
+      patientId: this.currentPatientId,
+      visitCategory: VisitInternalCategory.GYNAE,
+      visitHeaderId: visitHeaderId,
+      visitId: this.currentVisitId?.toString() ?? null,
+      pregnancyEpisodeId: null,
+    });
+    this.medicalHistoryStore.setDataProvider(dataProviders);
+  }
   //endregion
 
   //region Sub-store delegates (Additions)
@@ -283,32 +279,77 @@ export class GynacAddStore {
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);
   updateActiveDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateActiveDiagnosisRow(id, f, v);
   clearAllDiagnoses = () => this.diagnosisStore.clearAllDiagnoses();
-  setMedicalHistoryData = (data: MedicalHistoryDataPayload[]) => {
-    const cats = new Set(data.map(i => i.category));
-    this.medicalHistoryDataList = [...this.medicalHistoryDataList.filter(i => !cats.has(i.category)), ...data];
-  };
-  setCurrentMedicationsData = (data: PrescriptionReq[]) => {
-    this.currentMedicationsList = data;
-  };
-  clearMedicalHistoryData = () => {
-    this.medicalHistoryDataList = [];
-    this.currentMedicationsList = [];
-  };
-  loadBranchOptions = () => this.branchStore.loadBranchOptions();
-
-  //region completeAppt Management
-  setCompleteAppt(value: boolean) {
-    this.completeAppt = value;
+  async loadBranchOptions() {
+    await this.branchStore.loadBranchOptions();
+    if (!this.isEdit) {
+      const onlineBranch = this.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+      if (onlineBranch) {
+        runInAction(() => {
+          this.formStore.branchName.set(onlineBranch.branchId);
+          this.formStore.branch.set(parseInt(onlineBranch.branchId));
+        });
+      }
+    }
   }
-  //endregion
 
   //region Payload Proxies (for sub-stores or logic)
+  /**
+   * Combines standard prescriptions and current medications into a single
+   * payload for the visit submission.
+   */
   get prescriptionReqListPayload(): PrescriptionReq[] {
-    return [
-      ...this.prescriptionStore.getPrescriptionsForAPI(this.currentPatientId, this.currentVisitId || null),
-      ...this.currentMedicationsList
-    ];
+    // 1. Get standard prescriptions - explicitly marked as NOT current medication
+    const standardPrescriptions: PrescriptionReq[] = this.prescriptionStore.prescriptionsList
+      .filter(p => !p.isCurrentMedication)
+      .map(p => ({
+        id: p.id ?? null,
+        patientId: this.currentPatientId,
+        doctorId: this.sessionStore.adminUser?.userId ? parseInt(this.sessionStore.adminUser.userId) : null,
+        visitId: this.currentVisitId || null,
+        visitType: "Gynae",
+        noteId: null,
+        isCurrentMedication: false,
+        visitDate: this.visitDate.value ? this.visitDate.value.toISOString() : new Date().toISOString(),
+        medName: p.medicineName.value,
+        dose: p.dose.value,
+        frequency: p.frequency.value,
+        duration: p.duration.value,
+        instructions: p.instructions.value,
+        url: "",
+        medIntakeTiming: p.medIntakeTiming.value,
+      }));
+
+    // 2. Get current medications from medical history store
+    // This call retrieves only medications explicitly marked as current (isCurrentMedication: true)
+    const currentMedicationsRaw = this.medicalHistoryStore.prescriptionStore.getData({
+      doctorId: this.sessionStore.adminUser?.userId || "",
+      patientId: this.currentPatientId,
+      visitId: this.currentVisitId?.toString() ?? "",
+      visitCategory: VisitInternalCategory.GYNAE.value,
+      isCurrentMedication: true,
+    });
+
+    // 3. Map to PrescriptionReq format
+    const currentMedications: PrescriptionReq[] = currentMedicationsRaw.map(med => ({
+      id: med.id ? parseInt(med.id) : null,
+      patientId: med.patientId ?? undefined,
+      doctorId: med.doctorId ? parseInt(med.doctorId) : null,
+      visitId: med.visitId ? parseInt(med.visitId) : null,
+      visitType: med.visitType,
+      isCurrentMedication: true, // Mandatory flag for API to identify these as current medications
+      medName: med.medName,
+      dose: med.dose,
+      frequency: med.frequency,
+      duration: med.duration,
+      instructions: med.instructions,
+      medIntakeTiming: med.medIntakeTiming
+    }));
+
+    // 4. Merge
+    return [...standardPrescriptions, ...currentMedications];
   }
+
+
   get investigationReqListPayload(): InvestigationReq[] {
     if (!this.labTest.value && !this.scans.value) return [];
 
@@ -325,22 +366,7 @@ export class GynacAddStore {
     }];
   }
   get diagnosisReqListPayload(): DiagnosisReq[] { return this.diagnosisStore.getDiagnosisPayload(this.currentPatientId, this.currentVisitId); }
-  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] { return this.diagnosisStore.getFollowUpPayload(this.currentPatientId, this.currentVisitId); }
-  get medicalHistoryDataListPayload(): MedicalHistoryData[] {
-    return this.medicalHistoryDataList.map(i => ({
-      medicalHistoryDataId: 0,
-      facilityId: 0,
-      branchId: 0,
-      pregnancyNo: 0,
-      medicalHistoryMasterId: 0,
-      patientId: this.currentPatientId,
-      visitId: this.currentVisitId,
-      category: i.category,
-      name: i.name,
-      meddSelectedOption: i.meddSelectedOption,
-      meddIsRisk: i.meddIsRisk
-    }));
-  }
+  get diagnosisFollowUpReqListPayload(): DiagnosisFollowUpReq[] { return this.diagnosisStore.getFollowUpPayload(this.currentPatientId, this.currentVisitId, this.isEdit); }
   // Placeholder for base payloads referenced in builder (if needed)
   get examinationReqPayloadBase(): Partial<ExaminationReq> { return {}; }
   get gynaecologyReqPayloadBase(): Partial<GynaecologyReq> { return {}; }

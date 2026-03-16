@@ -68,9 +68,9 @@ export const StaffUpsertPolicySchema = z.object({
     
     // Field Length Constraints
     firstNameMaxLength: z.number(),
-    firstNameMinLength: z.number().default(2),
+    firstNameMinLength: z.number().default(1),
     lastNameMaxLength: z.number(),
-    lastNameMinLength: z.number().default(2),
+    lastNameMinLength: z.number().default(1),
     usernameMaxLength: z.number(),
     usernameMinLength: z.number().default(2),
     qualificationMaxLength: z.number(),

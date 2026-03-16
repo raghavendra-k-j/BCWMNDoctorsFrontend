@@ -226,7 +226,7 @@ function RegistrationCertificateView({ url, t }: { url?: string | null, t: typeo
                     onClick={() => window.open(fullUrl || '', '_blank')}
                 >
                     <Eye className="size-3.5" />
-                    {t('common.view', { ns: baseNamespace })}
+                    {t('actions.view', { ns: baseNamespace })}
                 </Button>
                 <Button
                     variant="outline"
@@ -240,7 +240,7 @@ function RegistrationCertificateView({ url, t }: { url?: string | null, t: typeo
                     }}
                 >
                     <Download className="size-3.5" />
-                    {t('common.download', { ns: baseNamespace })}
+                    {t('actions.download', { ns: baseNamespace })}
                 </Button>
             </div>
         </div>

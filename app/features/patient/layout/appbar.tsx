@@ -1,4 +1,7 @@
+import { appEnv } from "@/core/config/app-env";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
+import { useSessionStore } from "@/features/session/context";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
@@ -14,6 +17,12 @@ import styles from "./styles.module.css";
 export function PatientAppBar() {
     const { t } = useTranslation(patientNamespace);
     const layoutStore = usePatientLayoutStore();
+    const sessionStore = useSessionStore();
+    const isDemoMode = appEnv.isDemoMode;
+
+    const patientId = sessionStore.isLoggedIn && sessionStore.currentUser.isPatient
+        ? formatHashedId(sessionStore.currentUser.idString)
+        : null;
 
     return (
         <div className={cn("shadow-xs z-50 flex items-center justify-between px-4 relative", styles.appbar)}>
@@ -33,16 +42,29 @@ export function PatientAppBar() {
                         textClassName="text-lg lg:text-xl"
                         imageClassName="h-7 w-auto"
                     />
-                    <span className="text-[11px] leading-3 text-on-primary font-medium sm:hidden pl-0.5 opacity-90">
-                        {t("rootLayout.pageTitle")}
-                    </span>
+                    {(isDemoMode || patientId) && (
+                        <div className="flex items-center gap-1.5 sm:hidden pl-0.5">
+                            {isDemoMode && (
+                                <span className="text-[11px] leading-3 text-on-primary font-medium opacity-90">
+                                    {t("rootLayout.pageTitle")}
+                                </span>
+                            )}
+                            {patientId && (
+                                <span className="text-[11px] leading-3 text-on-primary font-medium opacity-90">
+                                    {patientId}
+                                </span>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
 
             <div className="absolute inset-0 hidden sm:flex items-center justify-center pointer-events-none">
-                <span className="text-on-primary font-semibold text-lg md:text-xl tracking-tight">
-                    {t("rootLayout.pageTitle")}
-                </span>
+                {isDemoMode && (
+                    <span className="text-on-primary font-semibold text-lg md:text-xl tracking-tight">
+                        {t("rootLayout.pageTitle")}
+                    </span>
+                )}
             </div>
 
             <AppBarUserProfile isDarkBg={true} />

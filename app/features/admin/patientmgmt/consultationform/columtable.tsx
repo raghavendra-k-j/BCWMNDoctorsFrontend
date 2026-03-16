@@ -2,14 +2,12 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
 import { Edit, Eye, Printer } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
-import type { ConsultationFormStore, ConsultationRecord } from "./store";
-import { formatDate } from "@/core/utils/date-fmt";
+import { useTranslation } from "react-i18next";
+import type { ConsultationRecord } from "./store";
+import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Observer } from "mobx-react-lite";
 import { useSessionStore } from "@/features/session/context";
-import { generateConsultationPrintHTML } from "./print-utils";
-import dayjs from "dayjs";
-
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
@@ -26,6 +24,7 @@ export function useConsultationColumns({
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
   const sessionStore = useSessionStore();
+  const { t } = useTranslation("visithistory");
 
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
@@ -117,17 +116,16 @@ export function useConsultationColumns({
       {
         id: "visitDateTime",
         width: { kind: "flex", min: 200 },
-        headerRenderFn: () => "Visit Date & Time",
+        headerRenderFn: () => t("visit.date"),
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.visitDate) return "-";
-
           const dateStr = formatDate(new Date(row.visitDate));
-          // Use visitTime if available, else empty (do not extract from visitDate)
-          // Convert 24h backend format to 12h for display
-          const timeStr = row.visitTime
-            ? dayjs(`2000-01-01 ${row.visitTime}`).format("hh:mm A")
-            : "";
-          const dateTimeStr = timeStr ? `${dateStr} ${timeStr}` : dateStr;
+          // Use centralized formatter
+          const timeStr = formatTimeFromString(row.visitTime);
+
+          const dateTimeStr = timeStr && timeStr !== "-"
+            ? `${dateStr} ${timeStr}`
+            : dateStr;
 
           return renderTruncatedCell(
             dateTimeStr,
@@ -138,44 +136,15 @@ export function useConsultationColumns({
         },
       },
 
-      // {
-      //   id: "visitDate",
-      //   width: { kind: "flex", min: 160 },
-      //   headerRenderFn: () => "Visit Date",
-      //   cellRenderFn: (row: ConsultationRecord) => {
-      //     const dateStr = formatDate(new Date(row.visitDate));
-      //     return renderTruncatedCell(
-      //       dateStr,
-      //       "Visit Date",
-      //       row.visitId.toString(),
-      //       18
-      //     );
-      //   }
-      // },
-      // {
-      //   id: "visitTime",
-      //   width: { kind: "flex", min: 160 },
-      //   headerRenderFn: () => "Time",
-      //   cellRenderFn: (row: ConsultationRecord) => {
-      //     const timeStr = row.visitDate
-      //       ? new Date(row.visitDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      //       : "-";
-      //     return renderTruncatedCell(
-      //       timeStr,
-      //       "Time",
-      //       row.visitId.toString(),
-      //       18
-      //     );
-      //   }
-      // },
+
       {
         id: "visitCategory",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "V Category",
+        headerRenderFn: () => t("visit.category"),
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.visitCategory || "",
-            "Consultation Type",
+            t("visit.category"),
             row.visitId.toString(),
             18
           )
@@ -183,11 +152,11 @@ export function useConsultationColumns({
       {
         id: "visitType",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Visit Type",
+        headerRenderFn: () => t("visit.type"),
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.visitType || "",
-            "Visit Type",
+            t("visit.type"),
             row.visitId.toString(),
             18
           )
@@ -195,12 +164,12 @@ export function useConsultationColumns({
       {
         id: "status",
         width: { kind: "flex", min: 200 },
-        headerRenderFn: () => "Status",
+        headerRenderFn: () => t("status"),
         cellRenderFn: (row: ConsultationRecord) => {
           const display = row.patientStatus || "-";
           return renderTruncatedCell(
             display,
-            "Status",
+            t("status"),
             row.visitId.toString(),
             18
           );
@@ -210,11 +179,11 @@ export function useConsultationColumns({
       {
         id: "complaints",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Presenting Complaints",
+        headerRenderFn: () => t("presenting.complaints"),
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             row.complaints || "",
-            "Presenting Complaints",
+            t("presenting.complaints"),
             row.visitId.toString(),
             18
           )
@@ -222,11 +191,11 @@ export function useConsultationColumns({
       {
         id: "risks",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Risks",
+        headerRenderFn: () => t("risks"),
         cellRenderFn: (row: ConsultationRecord) =>
           renderTruncatedCell(
             ` ${row.risks}`,
-            "risks",
+            t("risks"),
             row.visitId.toString(),
             18
           )
@@ -234,11 +203,11 @@ export function useConsultationColumns({
       {
         id: "labs",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Labs",
+        headerRenderFn: () => t("labs.scans"),
         cellRenderFn: (row: ConsultationRecord) => {
           return renderTruncatedCell(
             row.test || "-",
-            "Labs",
+            t("lab.tests"),
             row.visitId.toString(),
             18
           );
@@ -247,11 +216,11 @@ export function useConsultationColumns({
       {
         id: "scans",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Scans",
+        headerRenderFn: () => t("scans.imaging"),
         cellRenderFn: (row: ConsultationRecord) => {
           return renderTruncatedCell(
             row.scans || "-",
-            "Scans",
+            t("scans.imaging"),
             row.visitId.toString(),
             18
           );
@@ -260,13 +229,13 @@ export function useConsultationColumns({
       {
         id: "followUpDate",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Follow-up Date",
+        headerRenderFn: () => t("follow.up.date"),
         cellRenderFn: (row: ConsultationRecord) => {
           if (!row.followUpDate) return "-";
           const dateStr = formatDate(new Date(row.followUpDate));
           return renderTruncatedCell(
             dateStr,
-            "Follow-up Date",
+            t("follow.up.date"),
             row.visitId.toString(),
             18
           );
@@ -275,7 +244,7 @@ export function useConsultationColumns({
       {
         id: "SeenBy",
         width: { kind: "flex", min: 160 },
-        headerRenderFn: () => "Seen By",
+        headerRenderFn: () => t("seen.by"),
         cellRenderFn: (row: ConsultationRecord) => {
           // Show row's doctor name, or fallback to current logged-in user if NOT patient context
           const fallback = !isPatientContext ? store.sessionStore?.adminUser?.fullName : "";
@@ -283,7 +252,7 @@ export function useConsultationColumns({
 
           return renderTruncatedCell(
             displayDoctor,
-            "Seen By",
+            t("seen.by"),
             row.visitId.toString(),
             18
           );
@@ -294,8 +263,8 @@ export function useConsultationColumns({
       {
         id: "actions",
         sticky: 'right',
-        width: { kind: "flex", min: 120 },
-        headerRenderFn: () => "Actions",
+        width: { kind: "flex", min: 0 },
+        headerRenderFn: () => t("actions"),
         cellRenderFn: (row: ConsultationRecord) => {
           // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
           const recordId = row.visitHistoryId || row.visitId;
@@ -304,7 +273,7 @@ export function useConsultationColumns({
             <ActionCell
               actions={[
                 {
-                  label: isPatientContext ? "View" : "Edit",
+                  label: isPatientContext ? t("view.details") : t("edit.visit"),
                   icon: isPatientContext ? Eye : Edit,
                   onClick: () => {
                     // For patient context, onEdit is mapped to handleViewDetail
@@ -312,7 +281,7 @@ export function useConsultationColumns({
                   }
                 },
                 ...((onPrint || isPatientContext) && row.visitId ? [{
-                  label: "Print",
+                  label: t("print"),
                   icon: Printer,
                   onClick: () => {
                     if (isPatientContext) {

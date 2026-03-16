@@ -1,4 +1,5 @@
 import type { MultiSelectFilterOption } from '@/features/shared/components/datatable';
+import { logger } from '@sentry/react';
 
 export enum MedicalRecordsStatus {
     NO = "NO",
@@ -31,11 +32,16 @@ export function computeMedicalRecordsStatus(
     hasMedicalRecordsToUpload: boolean,
     isMedicalRecordsUploaded: boolean
 ): MedicalRecordsStatus {
-    if (!hasMedicalRecordsToUpload) {
-        return MedicalRecordsStatus.NO;
-    }
+    console.log("hasMedicalRecordsToUpload", hasMedicalRecordsToUpload);
+    console.log("isMedicalRecordsUploaded", isMedicalRecordsUploaded);
+    let result: MedicalRecordsStatus;
     if (isMedicalRecordsUploaded) {
-        return MedicalRecordsStatus.UPLOADED;
+        result = MedicalRecordsStatus.UPLOADED;
+    } else if (hasMedicalRecordsToUpload) {
+        result = MedicalRecordsStatus.PENDING;
+    } else {
+        result = MedicalRecordsStatus.NO;
     }
-    return MedicalRecordsStatus.PENDING;
+    logger.debug(`computeMedicalRecordsStatus result: ${result}`);
+    return result;
 }

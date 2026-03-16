@@ -4,7 +4,7 @@ import { Button } from "@/ui/components/button";
 import { OtpFormField } from "@/ui/components/otp-field/otp-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
-import { ArrowLeft, ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
@@ -170,10 +170,10 @@ function OtpVerificationPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
                     >
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Mail className="size-4 text-primary-600" />
-                                <span className="text-sm font-medium text-primary-700">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <Mail className="size-4 text-primary-600 shrink-0" />
+                                <span className="text-sm font-medium text-primary-700 truncate">
                                     {store.emailField.value}
                                 </span>
                             </div>
@@ -181,7 +181,7 @@ function OtpVerificationPage() {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100"
+                                className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100 shrink-0"
                                 onClick={() => store.goBackToEmail()}
                             >
                                 <ArrowLeft className="size-3 mr-1" />
@@ -205,6 +205,16 @@ function OtpVerificationPage() {
                                 onComplete={() => store.verifyOtp()}
                                 required
                             />
+
+                            {/* OTP Expiry Hint */}
+                            {store.otpExpiryMinutes != null && (
+                                <div className="flex items-center justify-center gap-1.5 text-xs text-secondary">
+                                    <Clock className="size-3 shrink-0" />
+                                    <span>
+                                        {t("emailVerification.otpExpiry", { ns: authNamespace, count: store.otpExpiryMinutes })}
+                                    </span>
+                                </div>
+                            )}
 
                             {/* Resend Button */}
                             <div className="flex justify-center">

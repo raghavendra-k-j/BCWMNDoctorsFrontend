@@ -62,9 +62,9 @@ export default function DoctorAvailabilityPage() {
                         onOpenChange={(open) => {
                             if (!open) store.closeDeleteConfirmation();
                         }}
-                        title="Confirm Deletion"
-                        description="Are you sure you want to delete this availability entry? This action cannot be undone."
-                        onConfirm={() => store.deleteAvailability(deleteId)}
+                    // title="Confirm Deletion"
+                    // description="Are you sure you want to delete this availability entry? This action cannot be undone."
+                    // onConfirm={() => store.deleteAvailability(deleteId)}
                     />);
                 }}
             </Observer>
@@ -102,6 +102,22 @@ function DoctorAvailabilityTable() {
     const store = useDoctorAvailabilityStore();
     const columns = useMemo<ColumnDef<DoctorAvailability>[]>(() => [
         {
+            id: "effectiveFrom",
+            headerRenderFn: () => "Effective From",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
+            ),
+            width: { kind: "fixed", value: 150, min: 150 },
+        },
+        {
+            id: "effectiveTo",
+            headerRenderFn: () => "Effective To",
+            cellRenderFn: (item: DoctorAvailability) => (
+                <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
+            ),
+            width: { kind: "fixed", value: 150, min: 150 },
+        },
+        {
             id: "days",
             headerRenderFn: () => "Days",
             cellRenderFn: (item: DoctorAvailability) => (
@@ -133,7 +149,7 @@ function DoctorAvailabilityTable() {
         },
         {
             id: "slotDuration",
-            headerRenderFn: () => "Slot Duration",
+            headerRenderFn: () => "Consultation Duration",
             cellRenderFn: (item: DoctorAvailability) => (
                 <div className="text-center text-sm">{item.slotDuration} min</div>
             ),
@@ -161,32 +177,17 @@ function DoctorAvailabilityTable() {
             },
             width: { kind: "fixed", value: 120, min: 100 },
         },
-        {
-            id: "effectiveFrom",
-            headerRenderFn: () => "Effective From",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center font-medium text-sm">{formatDate(item.effectiveFrom)}</div>
-            ),
-            width: { kind: "fixed", value: 150, min: 110 },
-        },
-        {
-            id: "effectiveTo",
-            headerRenderFn: () => "Effective To",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center font-medium text-sm">{formatDate(item.effectiveTo)}</div>
-            ),
-            width: { kind: "fixed", value: 150, min: 110 },
-        },
-        {
-            id: "recurring",
-            headerRenderFn: () => "Recurring",
-            cellRenderFn: (item: DoctorAvailability) => (
-                <div className="text-center flex items-center justify-center">
-                    {item.isRecurring ? "Yes" : "No"}
-                </div>
-            ),
-            width: { kind: "fixed", value: 100, min: 80 },
-        }
+
+        // {
+        //     id: "recurring",
+        //     headerRenderFn: () => "Recurring",
+        //     cellRenderFn: (item: DoctorAvailability) => (
+        //         <div className="text-center flex items-center justify-center">
+        //             {item.isRecurring ? "Yes" : "No"}
+        //         </div>
+        //     ),
+        //     width: { kind: "fixed", value: 100, min: 80 },
+        // }
     ], [store]);
 
     return (
@@ -250,7 +251,7 @@ function UpsertModal() {
                             }
                         }}
                     >
-                        <DrawerContent className="max-w-lg">
+                        <DrawerContent className="max-w-lg!">
                             <UpsertDoctorAvailabilityView
                                 staffId={store.staffId}
                                 id={store.upsertAvailabilityId}

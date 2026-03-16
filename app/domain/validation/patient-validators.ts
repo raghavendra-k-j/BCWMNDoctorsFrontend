@@ -38,7 +38,7 @@ export function buildPatientDobValidator({
     const rules: Rule<Date | null | undefined>[] = [];
 
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push(validDate(`Enter a valid ${label}`));
@@ -50,11 +50,13 @@ export function buildPatientDobValidator({
     maxAgeDate.setFullYear(maxAgeDate.getFullYear() - maxAgeYears);
     rules.push(after(maxAgeDate, `${label} cannot be more than ${maxAgeYears} years ago`));
 
-    const minAgeDate = new Date(baseDate);
-    minAgeDate.setFullYear(minAgeDate.getFullYear() - minAgeYears);
-    rules.push(
-        before(minAgeDate, `${label} cannot be less than ${minAgeYears} years ago`)
-    );
+    if (minAgeYears > 0) {
+        const minAgeDate = new Date(baseDate);
+        minAgeDate.setFullYear(minAgeDate.getFullYear() - minAgeYears);
+        rules.push(
+            before(minAgeDate, `${label} cannot be less than ${minAgeYears} years ago`)
+        );
+    }
 
     return composeRules<Date | null | undefined>(rules);
 }
@@ -76,7 +78,7 @@ export function buildOccupationValidator({ label = "Occupation" }: { label?: str
 export function buildAgeValidator({
     label = "Age",
     required: isRequired = () => true,
-    minAge = 10,
+    minAge = 0,
     maxAge = 100
 }: {
     label?: string;
@@ -87,13 +89,13 @@ export function buildAgeValidator({
     const rules: Rule<string>[] = [];
     
     if (isRequired()) {
-        rules.push(required(`${label} is required`));
+        rules.push(required(`${label} is Required`));
     }
 
     rules.push((value: string | null | undefined) => {
         const str = value?.trim() || '';
         if (str.length === 0 && !isRequired()) return null;
-        if (str.length === 0 && isRequired()) return `${label} is required`;
+        if (str.length === 0 && isRequired()) return `${label} is Required`;
 
         // Check if it's a valid number
         const age = parseInt(str);

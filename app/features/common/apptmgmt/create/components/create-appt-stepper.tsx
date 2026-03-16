@@ -10,23 +10,28 @@ export interface CreateApptStepperProps {
     steps: StepItem[];
     currentStepIndex: number;
     completedStepIndices: Set<number>;
+    onStepClick?: (stepId: string, stepIndex: number) => void;
 }
 
-function Step({ label, isCompleted, isCurrent, index, isLast }: {
+function Step({ label, isCompleted, isCurrent, index, isLast, isClickable, onClick }: {
     label: string;
     isCompleted: boolean;
     isCurrent: boolean;
     index: number;
     isLast: boolean;
+    isClickable?: boolean;
+    onClick?: () => void;
 }) {
     return (
         <div className="flex items-center gap-1.5">
             <div
+                onClick={isClickable ? onClick : undefined}
                 className={cn(
                     "size-6 rounded-full flex items-center justify-center text-sm font-semibold transition-colors",
                     isCompleted && "bg-success text-on-success",
                     isCurrent && "bg-primary text-on-primary",
-                    !isCompleted && !isCurrent && "bg-neutral-200 text-neutral-600"
+                    !isCompleted && !isCurrent && "bg-neutral-200 text-neutral-600",
+                    isClickable && "cursor-pointer hover:bg-success/80"
                 )}
             >
                 {isCompleted ? (
@@ -37,10 +42,12 @@ function Step({ label, isCompleted, isCurrent, index, isLast }: {
             </div>
 
             <span
+                onClick={isClickable ? onClick : undefined}
                 className={cn(
                     "text-sm font-medium whitespace-nowrap",
                     (isCompleted || isCurrent) && "text-strong",
-                    !isCompleted && !isCurrent && "text-secondary"
+                    !isCompleted && !isCurrent && "text-secondary",
+                    isClickable && "cursor-pointer"
                 )}
             >
                 {label}
@@ -51,13 +58,14 @@ function Step({ label, isCompleted, isCurrent, index, isLast }: {
     );
 }
 
-export function CreateApptStepper({ steps, currentStepIndex, completedStepIndices }: CreateApptStepperProps) {
+export function CreateApptStepper({ steps, currentStepIndex, completedStepIndices, onStepClick }: CreateApptStepperProps) {
     return (
         <div className="flex items-center gap-1">
             {steps.map((step, index) => {
                 const isCompleted = completedStepIndices.has(index);
                 const isCurrent = index === currentStepIndex;
                 const isLast = index === steps.length - 1;
+                const isClickable = isCompleted && !!onStepClick;
                 return (
                     <Step
                         key={step.id}
@@ -66,6 +74,8 @@ export function CreateApptStepper({ steps, currentStepIndex, completedStepIndice
                         isCurrent={isCurrent}
                         index={index}
                         isLast={isLast}
+                        isClickable={isClickable}
+                        onClick={isClickable ? () => onStepClick!(step.id, index) : undefined}
                     />
                 );
             })}

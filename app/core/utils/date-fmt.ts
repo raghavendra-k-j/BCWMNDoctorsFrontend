@@ -1,6 +1,9 @@
 import type { Time } from "@/domain/common/types/time";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import { facilityConfig } from "../config/facility-config";
+
+dayjs.extend(customParseFormat);
 
 export function formatDate(date: Date): string {
     return dayjs(date).format(facilityConfig.dateFormat);
@@ -86,6 +89,13 @@ export function formatLocalDateIso(date: Date): string {
 }
 
 /**
+ * Formats a Date or date string to YYYY-MM-DDTHH:mm:ss with time reset to 00:00:00
+ */
+export function formatStartOfDayIso(date: Date | string): string {
+    return dayjs(date).format("YYYY-MM-DD") + "T00:00:00";
+}
+
+/**
  * Formats a Time object as a string.
  * Example output: "14:30".
  */
@@ -94,4 +104,13 @@ export function formatTimeIso(time: Time | null | undefined): string {
     const hours = String(time.hours).padStart(2, '0');
     const minutes = String(time.minutes).padStart(2, '0');
     return `${hours}:${minutes}`;
+}
+
+// Formats a backend time string (e.g., "14:30" or "14:30:00") into the
+// facility-configured display format (typically 12-hour with AM/PM).
+// Returns "-" when the input is null/undefined/empty.
+// Uses explicit parsing to avoid timezone or date-related side effects.
+export function formatTimeFromString(time?: string | null): string {
+    if (!time) return "-";
+    return dayjs(time, ["HH:mm", "HH:mm:ss"]).format(facilityConfig.timeFormat);
 }

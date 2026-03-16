@@ -1,8 +1,9 @@
 {
     "labels": {
-        "newAppt": "New Appointment",
+        "newAppt": "New Online Appointment",
         "apptDetails": "Appointment Details",
         "apptId": "Appointment ID",
+        "reportsStatus": "Medical Reports?",
         "medicalRecords": "Medical Records",
         "apptTime": "Appointment Time",
         "apptDateTime": "Appointment Date and Time",
@@ -29,6 +30,7 @@
         "inProgress": "In Progress",
         "previousSlot": "Previous Slot",
         "previousDoctor": "Previous Doctor",
+        "newSlot": "New Slot",
         "rescheduledAt": "Rescheduled At",
         "patient": "Patient",
         "doctor": "Doctor",
@@ -57,13 +59,13 @@
         "LATE": "Late Refund",
         "FULL_REFUND": "Full Refund"
     },
-
     "apptStatus": {
         "tentative": "Payment Pending",
         "confirmed": "Appointment Confirmed",
         "completed": "Appointment Completed",
         "cancelled": "Appointment Cancelled",
-        "slotExpired": "Reservation Expired"
+        "slotExpired": "Reservation Expired",
+        "expired": "Appointment Expired"
     },
     "messages": {
         "noFeeCollected": "No payment was collected for this appointment.",
@@ -73,6 +75,8 @@
         "paymentLinkCopied": "Payment link copied to clipboard",
         "slotHoldExpired": "This appointment reservation has expired due to incomplete payment. The appointment will be automatically cancelled.",
         "slotHoldExpiredPatient": "Your reservation has expired as payment was not completed in time. This appointment will be automatically cancelled. If you made a payment just before expiration, you will receive a confirmation shortly or a refund will be processed.",
+        "apptExpiredStaff": "This appointment has expired as no action was taken before the scheduled time.",
+        "apptExpiredPatient": "This appointment has expired as no action was taken before the scheduled time.",
         "completed": "Your appointment has been successfully completed. Thank you for using our service.",
         "freeApptPatient": "This appointment is free of charge. No payment is required.",
         "freeApptStaff": "This is a free appointment. No fee was collected.",
@@ -83,12 +87,12 @@
         "reconcileSuccess": "Payment status verified successfully.",
         "reconcileError": "Failed to verify payment status. Please try again.",
         "refundInitiated": {
-            "patient": "Refund was initiated on {{date}}. It will be credited to your account within 5-7 business days.",
-            "staff": "Refund was initiated on {{date}}. It will be credited to the patient's account within 5-7 business days."
+            "patient": "Your refund was initiated on {{date}} and will be credited back to the same account you used to make the payment. You should receive it within 5–7 business days. If you don't receive it by then, please contact our support team for assistance.",
+            "staff": "A refund was initiated for this patient on {{date}}. It will be credited back to the same card or account they used for the payment within 5–7 business days. If the patient reports not receiving it after this period, please escalate to the payment gateway support team for further investigation."
         },
         "refundProcessedOrOverdue": {
-            "patient": "Refund has been processed to your account. If it was not processed, please contact the support team for further guidance.",
-            "staff": "Refund has been processed to the patient's account. If reported otherwise, please contact the support team for further guidance."
+            "patient": "Your refund has been successfully processed to the same account you used to make the payment. If you haven't received it within 5–7 business days, please contact our support team for assistance.",
+            "staff": "The refund for this patient has been marked as processed to the same card or account they used for the payment. If the patient reports not receiving it, please escalate to the payment gateway support team for further investigation."
         }
     },
     "countdown": {
@@ -102,6 +106,8 @@
         "summaryMessage": "Previously scheduled for {{previousDate}} at {{previousTime}}."
     },
     "actions": {
+        "uploadReports": "Upload Reports",
+        "viewReports": "View Reports",
         "joinMeeting": "Join Meeting",
         "joinMeetingNewTab": "Join Meeting in New Tab",
         "copyMeetingLink": "Copy Meeting Link",
@@ -113,11 +119,14 @@
         "cartPaymentPendingWarning": "Payment pending",
         "copyPaymentLink": "Copy Payment Link",
         "viewRescheduleDetails": "View Reschedule Details",
+        "viewRescheduleHistory": "View Reschedule History",
         "cancelAppt": "Cancel Appointment",
         "completeAppt": "Complete Appointment",
         "rescheduleAppt": "Reschedule Appointment",
         "payNow": "Make Payment",
-        "reconcilePayment": "Verify Payment Status"
+        "reconcilePayment": "Verify Payment Status",
+        "close": "Close",
+        "retry": "Retry"
     },
     "paymentDomainStatus": {
         "pending": "Pending",
@@ -252,6 +261,11 @@
         "previousSlot": "Previous Slot",
         "reason": "Reason",
         "rescheduledAt": "Rescheduled At"
+    },
+    "rescheduleHistory": {
+        "title": "Reschedule History",
+        "empty": "No Reschedule History",
+        "emptyDescription": "This appointment has not been rescheduled yet."
     },
     "visitInfo": {
         "visitId": "Visit ID",

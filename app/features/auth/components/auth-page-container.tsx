@@ -8,7 +8,7 @@ import { Center } from "@/ui/components/center";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty/empty";
 import { Spinner } from "@/ui/components/spinner";
 import { cn } from "@/ui/utils/cn";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Home } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -37,7 +37,19 @@ export function AuthHeader({ className, disableNavigation = false }: { className
       <Link to={siteHomeRoute} className="flex items-center">
         <BrandLogoImage className="h-9 lg:h-10 w-auto" />
       </Link>
-      <SiteUserProfile disableNavigation={disableNavigation} />
+
+      <div className="flex items-center gap-2 lg:gap-4">
+        <SiteUserProfile disableNavigation={disableNavigation} />
+
+        <div className="h-6 w-px bg-default/10 mx-1 hidden sm:block" />
+
+        <Button variant="ghost" size="sm" asChild className="text-default hover:text-primary-600 hover:bg-primary-50">
+          <Link to={siteHomeRoute} className="flex items-center gap-2">
+            <Home className="size-4" />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+        </Button>
+      </div>
     </header>
   );
 }
@@ -128,7 +140,7 @@ interface AuthFormHeaderProps {
  */
 export function AuthFormHeader({ title, description, icon, className }: AuthFormHeaderProps) {
   if (!title && !icon) return null;
-  
+
   return (
     <div className={cn("mb-8 flex items-center gap-4", className)}>
       {icon && (

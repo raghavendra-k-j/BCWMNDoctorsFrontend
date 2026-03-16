@@ -1,7 +1,6 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import type { ApptCancellationInfo } from "@/domain/appt/models/appt-cancellation-info";
 import type { CurrentUser } from "@/domain/common/models/current-user";
-import { UserType } from "@/domain/common/models/user-type";
 import { formatAmtWithSymbol } from "@/domain/common/utils/amount-fmt";
 import { apptPgFullURL, apptPgURL } from "@/features/common/apptmgmt/pg/utils";
 import { apptBaseNamespace } from "@/i18n/namespaces";
@@ -193,7 +192,7 @@ export function ApptCancellationSection({ cancellationInfo, t, actor }: {
                         {isSystemCancelled 
                             ? t("cancellationDetails.system", { ns: apptBaseNamespace }) 
                             : (cancellationInfo.cancelledBy 
-                                ? `${cancellationInfo.cancelledBy.name} (${UserType.requireFromValue(cancellationInfo.cancelledBy.userType).label})`
+                                ? `${cancellationInfo.cancelledBy.name} (${cancellationInfo.cancelledBy.userType.label})`
                                 : "-")}
                     </p>
                 </div>

@@ -2,60 +2,9 @@
 import { type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { formatDate } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/ui/components/dialog/dialog";
+import { TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
 
-const ReadMoreDialog = ({
-    title,
-    content,
-    className,
-    lineClamp = 1
-}: {
-    title: string;
-    content: string,
-    className?: string;
-    lineClamp?: number;
-}) => {
-    if (!content || content === "-") return <span className={className}>-</span>;
-
-    // Threshold for showing "more" - set to 19 characters as requested
-    const isLong = content.length > 19;
-
-    // Strictly show only 19 characters if it's long
-    const displayContent = isLong ? content.substring(0, 19) : content;
-
-    return (
-        <Dialog>
-            <div className="flex items-center gap-1 overflow-hidden w-full">
-                <span className={cn(
-                    "leading-none",
-                    className
-                )}>
-                    {displayContent}
-                </span>
-                {isLong && (
-                    <DialogTrigger asChild>
-                        <button
-                            type="button"
-                            className="text-[10px] font-black text-blue-500 hover:text-blue-700 hover:underline shrink-0"
-                        >
-                            ...more
-                        </button>
-                    </DialogTrigger>
-                )}
-            </div>
-            <DialogContent className="max-w-md">
-                <DialogHeader className="border-b pb-3">
-                    <DialogTitle >
-                        {title}
-                    </DialogTitle>
-                </DialogHeader>
-                <div  >
-                    {content}
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-};
+// ReadMoreDialog removed; TruncatedCell is used instead.
 
 export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
     {
@@ -122,14 +71,18 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         minWidth: 110,
         cellRender: (row) => (
             <div className="flex justify-center">
-                <span className={cn(
-                    "px-2 py-1 text-[10px] font-bold rounded uppercase border",
-                    row.status === 'CLINICAL'
-                        ? "bg-indigo-50 text-indigo-700 border-indigo-200"
-                        : "bg-green-50 text-green-700 border-green-200"
-                )}>
-                    {row.status}
-                </span>
+                {row.status ? (
+                    <span className={cn(
+                        "px-2 py-1 text-[10px] font-bold rounded uppercase border",
+                        row.status === 'CLINICAL'
+                            ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                            : "bg-green-50 text-green-700 border-green-200"
+                    )}>
+                        {row.status}
+                    </span>
+                ) : (
+                    <span>-</span>
+                )}
             </div>
         )
     },
@@ -139,12 +92,8 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         width: "180px",
         minWidth: 150,
         cellRender: (row) => (
-            <div className="flex items-center h-full overflow-hidden">
-                <ReadMoreDialog
-                    title="Treatment / Plan Detail"
-                    content={row.plan}
-
-                />
+            <div className="flex items-start h-full">
+                <TruncatedCell text={row.plan} maxLength={30} title="Treatment / Plan Detail" />
             </div>
         )
     },
@@ -154,13 +103,8 @@ export const getReadOnlyColumns = (): TableWithFormColumn<any>[] => [
         width: "220px",
         minWidth: 180,
         cellRender: (row) => (
-            <div className="flex items-center h-full overflow-hidden">
-                <ReadMoreDialog
-                    title="Advice Detail"
-                    content={row.notes}
-                    lineClamp={1}
-
-                />
+            <div className="flex items-start h-full">
+                <TruncatedCell text={row.notes} maxLength={30} title="Advice Detail" />
             </div>
         )
     }

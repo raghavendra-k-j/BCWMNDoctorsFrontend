@@ -20,7 +20,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
     };
 
     return (
-        <Field className="gap-1 col-span-12 md:col-span-6 xl:col-span-4" >
+        <Field className="gap-1 col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4">
             <FieldLabel>
                 {label}
                 {required && <FieldReqMark />}
@@ -30,7 +30,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
                     <div className="relative">
                         <InputGroup>
                             <InputGroupInput
-                                placeholder="DD-MM-YYYY or NOV 2026"
+                                placeholder="DD-MM-YYYY "
                                 value={field.value}
                                 onChange={(e) => field.set(e.target.value)}
                                 onBlur={() => field.touch()}

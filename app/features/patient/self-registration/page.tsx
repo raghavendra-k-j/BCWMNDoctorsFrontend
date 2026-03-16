@@ -12,6 +12,9 @@ import { RecordButton } from "@/features/transcribe";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { Button } from "@/ui/components/button";
+import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
+import { Observer } from "mobx-react-lite";
 
 export default function PatientSelfRegistrationPage() {
     const { t } = useTranslation([patientManagementNamespace, commonNamespace]);
@@ -49,12 +52,22 @@ export default function PatientSelfRegistrationPage() {
                         variant="active"
                     />
                 </AdminTitleGroup>
-                <div className="flex gap-2">
+                <AdminSubAppBarActions>
                     <RecordButton
                         prompt={() => store.getTranscriptionPrompt()}
                         onResult={(result) => store.handleTranscriptionResult(result)}
                     />
-                </div>
+                    <Observer>
+                        {() => store.hasUserInput ? (
+                            <Button variant="outline" onClick={() => store.clearForm()} className="hidden sm:inline-flex">
+                                Clear
+                            </Button>
+                        ) : null}
+                    </Observer>
+                    <Button onClick={() => store.savePatient()}>
+                        Complete Registration
+                    </Button>
+                </AdminSubAppBarActions>
             </AdminPageHeaderBar>
             <AdminScrollableContainer className="p-6 pb-24">
                 <PatientUpsertView store={store} />

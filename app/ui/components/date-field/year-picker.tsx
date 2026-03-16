@@ -19,6 +19,7 @@ export interface YearFormFieldProps {
     disabled?: boolean
     allowClear?: boolean
     className?: string
+    maxYear?: number  // ✅ new prop
 }
 
 const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
@@ -35,6 +36,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
             disabled = false,
             allowClear = true,
             className,
+            maxYear,  // ✅ new prop
         },
         ref
     ) => {
@@ -45,8 +47,9 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
         const years = Array.from({ length: 10 }, (_, i) => startYear + i);
 
         const handleYearSelect = (year: number) => {
+            if (maxYear !== undefined && year > maxYear) return;  // ✅ block future years
+
             const currentYear = field.value ? field.value.getFullYear() : null;
-            // If clicking the same year and allowClear is true, deselect it
             if (allowClear && currentYear === year) {
                 field.set(null);
                 field.touch();
@@ -55,7 +58,6 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
             }
 
             const oldDate = field.value ?? new Date();
-            // Keep month/day, change year
             const newDate = new Date(oldDate);
             newDate.setFullYear(year);
             field.set(newDate);
@@ -136,19 +138,23 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
 
                                     {/* Year grid (5 columns) */}
                                     <div className="grid grid-cols-5 gap-2 mb-3">
-                                        {years.map((year) => (
-                                            <Button
-                                                key={year}
-                                                type="button"
-                                                variant={currentYear === year ? "default" : "secondary"}
-                                                size="sm"
-                                                onClick={() => handleYearSelect(year)}
-                                                className="h-10"
-                                                title={currentYear === year && allowClear ? "Click again to deselect" : ""}
-                                            >
-                                                {year}
-                                            </Button>
-                                        ))}
+                                        {years.map((year) => {
+                                            const isFuture = maxYear !== undefined && year > maxYear;  // ✅
+                                            return (
+                                                <Button
+                                                    key={year}
+                                                    type="button"
+                                                    variant={currentYear === year ? "default" : "secondary"}
+                                                    size="sm"
+                                                    onClick={() => handleYearSelect(year)}
+                                                    className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}  // ✅
+                                                    disabled={isFuture}  // ✅
+                                                    title={currentYear === year && allowClear ? "Click again to deselect" : ""}
+                                                >
+                                                    {year}
+                                                </Button>
+                                            );
+                                        })}
                                     </div>
 
                                     {/* Clear and Close buttons */}

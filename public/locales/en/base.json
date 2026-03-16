@@ -1,5 +1,6 @@
 {
     "actions": {
+        "create": "Create",
         "save": "Save",
         "cancel": "Cancel",
         "back": "Back",
@@ -21,7 +22,9 @@
         "logout": "Log Out",
         "more": "More Options",
         "viewDetails": "View details",
-        "deactivate": "Deactivate"
+        "deactivate": "Deactivate",
+        "view": "View",
+        "download": "Download"
     },
     "common": {
         "yes": "Yes",
@@ -61,6 +64,7 @@
         "actionDismiss": "Dismiss"
     },
     "messages": {
+        "loading": "Loading...",
         "uploading": "Uploading...",
         "removing": "Removing..."
     },
