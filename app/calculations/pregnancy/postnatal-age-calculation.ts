@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 /**
 * Postnatal Age Calculations
@@ -20,14 +21,19 @@ export function calculatePostnatalAge(deliveryDateStr: string | null | undefined
     if (!deliveryDateStr) return "-";
 
     try {
-        const deliveryDate = dayjs(deliveryDateStr);
-        const today = referenceDate ? dayjs(referenceDate) : dayjs();
+        const deliveryDateObj = new Date(deliveryDateStr);
+        if (isNaN(deliveryDateObj.getTime())) return "-";
 
-        if (!deliveryDate.isValid()) return "-";
+        const refDateObj = referenceDate ? (typeof referenceDate === 'string' ? new Date(referenceDate) : referenceDate) : new Date();
+        if (isNaN(refDateObj.getTime())) return "-";
 
-        // Reset hours for accurate day difference
-        const start = deliveryDate.startOf('day');
-        const end = today.startOf('day');
+        // Normalize to local ISO string (YYYY-MM-DD) to ignore time
+        const deliveryNormalized = formatLocalDateIso(deliveryDateObj);
+        const refNormalized = formatLocalDateIso(refDateObj);
+
+        // Convert back to dayjs for difference calculation
+        const start = dayjs(deliveryNormalized);
+        const end = dayjs(refNormalized);
 
         const diffDays = end.diff(start, 'day');
 
@@ -36,11 +42,11 @@ export function calculatePostnatalAge(deliveryDateStr: string | null | undefined
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (diffDays === 0) return "0 days postnatal";
-        if (weeks === 0) return `${days} days postnatal`;
-        if (days === 0) return `${weeks} weeks postnatal`;
+        if (diffDays === 0) return "0 days ";
+        if (weeks === 0) return `${days} days `;
+        if (days === 0) return `${weeks} weeks `;
 
-        return `${weeks} weeks and ${days} days postnatal`;
+        return `${weeks} weeks and ${days} days `;
     } catch {
         return "-";
     }

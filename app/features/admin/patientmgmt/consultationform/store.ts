@@ -8,6 +8,7 @@ import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
 import type { VisitApptStore } from "../components/visit-appt/store";
 import { PrescriptionStore } from "../shared/prescription/prescription-store";
+import { generateConsultationPrintHTML } from "./print-utils";
 
 // Import services
 import {
@@ -19,7 +20,6 @@ import {
 } from "./services";
 import { getObstetricSummary } from "@/features/common/obs-history/api/services/services";
 import { getPregnancyByPatientId } from "../currentpregnancy/service";
-import { generateConsultationPrintHTML } from "./print-utils";
 import dayjs from "dayjs";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 
@@ -46,6 +46,7 @@ import {
 import { MedicineTiming } from "@/domain/common/models/gyanerecord";
 import { formatLocalDateIso, formatLocalDateTimeIso } from "@/core/utils/date-fmt";
 import { GynacService } from "../api/services/gynac-services/services";
+
 
 // ============ INTERFACES ============
 type FormMode = "view" | "add" | "edit";
@@ -464,6 +465,17 @@ export class ConsultationFormStore {
 
           if (this.isAddMode) {
             this.updateVisitStatusBasedOnCategory();
+            // Automatically set to PNC, ANC, or Others based on stage
+            if (!this.visitForm.visitCategory.value) {
+              const outcome = data.outCome?.toLowerCase();
+              if (outcome === "delivery") {
+                this.visitForm.visitCategory.set("PNC");
+              } else if (outcome && outcome !== "") {
+                this.visitForm.visitCategory.set("Others");
+              } else if (data.lmpDate || data.eddDate || data.scanEDD) {
+                this.visitForm.visitCategory.set("ANC");
+              }
+            }
           }
         } else {
           this.pregnancyData = null;
@@ -677,6 +689,17 @@ export class ConsultationFormStore {
 
     if (this.currentPatientId) {
       this.fetchVisitNumberForPatient(this.currentPatientId);
+      // Pre-set ANC or PNC based on stage if pregnancy data exists
+      if (this.pregnancyData) {
+        const outcome = this.pregnancyData.outCome?.toLowerCase();
+        if (outcome === "delivery") {
+          this.visitForm.visitCategory.set("PNC");
+        } else if (outcome && outcome !== "") {
+          this.visitForm.visitCategory.set("Others");
+        } else if (this.pregnancyData.lmpDate || this.pregnancyData.eddDate || this.pregnancyData.scanEDD) {
+          this.visitForm.visitCategory.set("ANC");
+        }
+      }
     }
   }
 
@@ -1034,14 +1057,14 @@ export class ConsultationFormStore {
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
       visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
-      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
-      followUpMode: this.nextAppointment.nextVisitMode.value,
-      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value || "",
+      followUpMode: this.nextAppointment.nextVisitMode.value || "",
+      followUpUnit: this.nextAppointment.followUpType.value || "",
       followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: localFollowUpDate,
-      patientStatus: this.visitForm.status.value || undefined,
+      patientStatus: this.visitForm.status.value || "",
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,
@@ -1160,16 +1183,16 @@ export class ConsultationFormStore {
       planOfManagement: this.visitForm.planOfManagement.value,
       doctorPrivateNotes: this.visitForm.doctorNotes.value,
       visitTime: this.formatTimeTo24h(this.visitForm.visitTime.value),
-      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value,
-      followUpMode: this.nextAppointment.nextVisitMode.value,
-      followUpUnit: this.nextAppointment.followUpType.value,
+      followUpInstructions: this.nextAppointment.instructionsForNextVisit.value || "",
+      followUpMode: this.nextAppointment.nextVisitMode.value || "",
+      followUpUnit: this.nextAppointment.followUpType.value || "",
       followUpValue: Number(this.nextAppointment.followUpValue.value) || 0,
       paymentStatus: "Pending",
       paymentAmount: 0,
       followUpDate: this.nextAppointment.followUpDate.value
         ? formatLocalDateIso(this.nextAppointment.followUpDate.value)
         : undefined,
-      patientStatus: this.visitForm.status.value || undefined,
+      patientStatus: this.visitForm.status.value || "",
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,

@@ -80,7 +80,17 @@ function VisitInformationSection() {
                                     label={t("visit.type")}
                                     placeholder={t("select.visit.type")}
                                     field={store.visitForm.visitCategory as any}
-                                    options={VisitCategory.values.map(t => t.value)}
+                                    options={VisitCategory.values
+                                        .filter(opt => {
+                                            const outcome = (store.pregnancyData?.outCome || "").toLowerCase();
+                                            const hasOutcome = outcome !== "";
+                                            const isDelivered = outcome === "delivery";
+
+                                            if (opt.value === "ANC") return !hasOutcome;
+                                            if (opt.value === "PNC") return isDelivered;
+                                            return true; // "Others" always available
+                                        })
+                                        .map(t => t.value)}
                                     optionValue={(value) => value}
                                     optionLabel={(value) => VisitCategory.values.find(t => t.value === value)?.label || value}
                                     required
