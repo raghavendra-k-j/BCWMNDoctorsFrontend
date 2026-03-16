@@ -9,7 +9,7 @@ import type { CurrentPatientUser } from "@/domain/common/models/current-patient-
 import type { DoctorConsultationFee } from "@/domain/common/models/doctor-consultation-fee";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import { getFallbackFee } from "@/domain/usermgmt/services/doctor-consultation-fee-service";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
+import type { SelectedSlot } from "@/features/common/apptmgmt/models/selected-slot";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";

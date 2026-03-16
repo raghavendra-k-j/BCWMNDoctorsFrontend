@@ -107,7 +107,7 @@ function MenuItem({ to, label, icon: Icon, iconColor = "default", end = false, i
     } : undefined;
 
     const link = (
-        <NavLink to={to} end={end} className={className} style={itemStyle}>
+        <NavLink to={to} end={end} className={cn(className, "cursor-pointer")} style={itemStyle}>
             <div className="sidebar-item__icon-wrapper" style={iconStyle}>
                 <Icon className="sidebar-item__icon" />
             </div>
@@ -149,7 +149,7 @@ function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel
         <button
             onClick={onToggle}
             className={cn(
-                "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors",
+                "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors cursor-pointer",
                 "h-[var(--sidebar-item-height)]",
                 isCollapsed
                     ? "justify-center w-full p-0"

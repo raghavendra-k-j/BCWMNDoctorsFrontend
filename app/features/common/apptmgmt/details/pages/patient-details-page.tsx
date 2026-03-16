@@ -177,13 +177,12 @@ function ApptDetailsPageHeader() {
                     <PatientAppBarButton
                         icon={ArrowLeft}
                         onClick={() => navigateBackOrFallback(navigate, patientAppointmentListRoute)}
-                        tooltip={t('actions.back', { ns: baseNamespace })}
                     />
                     <div className="flex flex-col md:flex-row md:items-center md:gap-2">
                         <PatientAppBarTitle className="text-secondary font-medium">{t('apptDetails.pageTitle')}</PatientAppBarTitle>
                         <div className="flex items-center gap-2">
                             <span className="hidden md:inline text-secondary text-sm">/</span>
-                            <span className="text-xs md:text-lg text-muted-foreground md:text-default font-normal md:font-semibold whitespace-nowrap">
+                            <span className="text-xs md:text-base-m text-muted-foreground md:text-default font-normal md:font-semibold whitespace-nowrap">
                                 {formatHashedId(store.apptId)}
                             </span>
                         </div>

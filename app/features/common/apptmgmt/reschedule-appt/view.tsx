@@ -1,11 +1,10 @@
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFullName } from "@/core/utils/name";
-import { ApptPersonInfoItem } from "@/features/admin/apptmgmt/components/appt-person-info-item";
+import { ApptDoctorView } from "../components/appt-person-view";
 import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
-import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { DateInput } from "@/ui/components/date-input";
 import { Dialog, DialogContent, DialogFooter } from "@/ui/components/dialog";
@@ -307,13 +306,11 @@ function RescheduleConfirmView() {
                     </div>
 
                     {/* New Doctor */}
-                    <ApptPersonInfoItem
-                        personId={String(doctor.doctorId)}
-                        profilePictureUrl={doctor.profilePictureUrl}
-                        profileAvatarName={doctor.firstName}
+                    <ApptDoctorView
+                        doctorId={String(doctor.doctorId)}
                         fullName={formatFullName(doctor.firstName, doctor.lastName, doctor.salutation)}
-                        label={t('labels.doctor')}
-                        subtitle={doctor.speciality && <Badge variant="secondary">{doctor.speciality}</Badge>}
+                        speciality={doctor.speciality}
+                        profilePictureUrl={doctor.profilePictureUrl}
                     />
 
                     {/* New Date & Time */}

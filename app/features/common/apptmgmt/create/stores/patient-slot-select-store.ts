@@ -1,10 +1,11 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
-import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { QueryDoctorSlotsReq } from "@/domain/appt/models/query-doctor-slots-models";
 import { queryAppointmentsAvailabilitySearch, verifySlotAvailability } from "@/domain/appt/services/apptmgmt-service";
+import type { CurrentPatientUser } from "@/domain/common/models/current-patient-user";
 import type { PagedRes } from "@/domain/common/models/paged-res";
+import type { SelectedSlot } from "@/features/common/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import { errorToast } from "@/ui/components/toast";
@@ -13,10 +14,9 @@ import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { CreateApptStepId, type CreateApptStore } from "../store";
-import type { SelectedSlot } from "@/features/admin/apptmgmt/models/selected-slot";
 import type { SelectedPatient } from "../models/selected-patient";
 import { fromCurrentPatientUser } from "../models/selected-patient";
+import { CreateApptStepId, type CreateApptStore } from "../store";
 
 //#region Context and Hooks
 export const SlotSelectContext = createContext<PatientSlotSelectStore | null>(null);

@@ -1,6 +1,7 @@
+import { UserType } from "@/domain/common/models/user-type";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { Navigate } from "react-router";
-import { getPatientHomePath } from "../utils/nav-utils";
 
 export default function RedirectPage() {
-    return <Navigate to={getPatientHomePath()} replace />;
+    return <Navigate to={getUserHomeRoute(UserType.PATIENT)} replace />;
 }

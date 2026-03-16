@@ -1,3 +1,4 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { makeObservable, observable } from "mobx";
 
 export class AppStore {
@@ -6,6 +7,7 @@ export class AppStore {
     _slogan: string = "Your trusted healthcare management solution";
 
     constructor() {
+        this._appName = facilityConfig.brandLogoName;
         makeObservable(this, {
             _appName: observable,
             _logoPath: observable,

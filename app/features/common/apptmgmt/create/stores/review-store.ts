@@ -81,7 +81,6 @@ export class ConfirmCreateApptStore {
             const req = this.buildCreateApptReq();
             const apptDetails = (await createAppointment(req)).getOrThrow();
             successToast(this.t('messages.apptCreateSuccess'));
-            await new Promise((resolve) => setTimeout(resolve, 500));
             // Use patient route if patientUser exists, otherwise use admin route
             const detailsRoute = this.parentStore.patientUser
                 ? patientAppointmentDetailsRoute

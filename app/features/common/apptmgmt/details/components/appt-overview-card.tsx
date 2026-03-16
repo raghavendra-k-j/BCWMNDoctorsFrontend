@@ -85,7 +85,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
-                onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
+                // onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
             />
 
             {/* Medical Records Reports */}
