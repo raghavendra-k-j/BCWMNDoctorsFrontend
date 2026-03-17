@@ -49,52 +49,52 @@ export const GynaeAccordionList = observer(({
                 </div>
             ),
         },
-        {
-            title: "SURGICAL HISTORY",
-            key: "surgical",
-            count: (
-                <MedicalHistoryRecordCount
-                    patientId={patientId}
-                    visitCategories={gynaeVisitCategories}
-                    medicalHistoryCategory={"SURGICAL_HISTORY"}
-                />
-            ),
-            icon: Scissors,
-            dotColor: "bg-purple-500",
-            labelColor: "text-purple-600",
-            content: (
-                <div className="bg-white border-t border-slate-50">
-                    <MedicalHistoryOverview
-                        visitCategories={gynaeVisitCategories}
-                        renderMode="flat"
-                        categoryLimit={["SURGICAL_HISTORY"]}
-                    />
-                </div>
-            ),
-        },
-        {
-            title: "FAMILY HISTORY",
-            key: "family",
-            count: (
-                <MedicalHistoryRecordCount
-                    patientId={patientId}
-                    visitCategories={gynaeVisitCategories}
-                    medicalHistoryCategory={"FAMILY_HISTORY"}
-                />
-            ),
-            icon: Users,
-            dotColor: "bg-green-500",
-            labelColor: "text-green-600",
-            content: (
-                <div className="bg-white border-t border-slate-50">
-                    <MedicalHistoryOverview
-                        visitCategories={gynaeVisitCategories}
-                        renderMode="flat"
-                        categoryLimit={["FAMILY_HISTORY"]}
-                    />
-                </div>
-            ),
-        },
+        // {
+        //     title: "SURGICAL HISTORY",
+        //     key: "surgical",
+        //     count: (
+        //         <MedicalHistoryRecordCount
+        //             patientId={patientId}
+        //             visitCategories={gynaeVisitCategories}
+        //             medicalHistoryCategory={"SURGICAL_HISTORY"}
+        //         />
+        //     ),
+        //     icon: Scissors,
+        //     dotColor: "bg-purple-500",
+        //     labelColor: "text-purple-600",
+        //     content: (
+        //         <div className="bg-white border-t border-slate-50">
+        //             <MedicalHistoryOverview
+        //                 visitCategories={gynaeVisitCategories}
+        //                 renderMode="flat"
+        //                 categoryLimit={["SURGICAL_HISTORY"]}
+        //             />
+        //         </div>
+        //     ),
+        // },
+        // {
+        //     title: "FAMILY HISTORY",
+        //     key: "family",
+        //     count: (
+        //         <MedicalHistoryRecordCount
+        //             patientId={patientId}
+        //             visitCategories={gynaeVisitCategories}
+        //             medicalHistoryCategory={"FAMILY_HISTORY"}
+        //         />
+        //     ),
+        //     icon: Users,
+        //     dotColor: "bg-green-500",
+        //     labelColor: "text-green-600",
+        //     content: (
+        //         <div className="bg-white border-t border-slate-50">
+        //             <MedicalHistoryOverview
+        //                 visitCategories={gynaeVisitCategories}
+        //                 renderMode="flat"
+        //                 categoryLimit={["FAMILY_HISTORY"]}
+        //             />
+        //         </div>
+        //     ),
+        // },
         {
             title: "PERSONAL HISTORY",
             key: "personal",
@@ -118,29 +118,29 @@ export const GynaeAccordionList = observer(({
                 </div>
             ),
         },
-        {
-            title: "DRUG ALLERGIES",
-            key: "allergies",
-            count: (
-                <MedicalHistoryRecordCount
-                    patientId={patientId}
-                    visitCategories={gynaeVisitCategories}
-                    medicalHistoryCategory={"DRUG_ALLERGIES"}
-                />
-            ),
-            icon: AlertTriangle,
-            dotColor: "bg-amber-500",
-            labelColor: "text-amber-600",
-            content: (
-                <div className="bg-white border-t border-slate-50">
-                    <MedicalHistoryOverview
-                        visitCategories={gynaeVisitCategories}
-                        renderMode="flat"
-                        categoryLimit={["DRUG_ALLERGIES"]}
-                    />
-                </div>
-            ),
-        },
+        // {
+        //     title: "DRUG ALLERGIES",
+        //     key: "allergies",
+        //     count: (
+        //         <MedicalHistoryRecordCount
+        //             patientId={patientId}
+        //             visitCategories={gynaeVisitCategories}
+        //             medicalHistoryCategory={"DRUG_ALLERGIES"}
+        //         />
+        //     ),
+        //     icon: AlertTriangle,
+        //     dotColor: "bg-amber-500",
+        //     labelColor: "text-amber-600",
+        //     content: (
+        //         <div className="bg-white border-t border-slate-50">
+        //             <MedicalHistoryOverview
+        //                 visitCategories={gynaeVisitCategories}
+        //                 renderMode="flat"
+        //                 categoryLimit={["DRUG_ALLERGIES"]}
+        //             />
+        //         </div>
+        //     ),
+        // },
     ];
 
     return (

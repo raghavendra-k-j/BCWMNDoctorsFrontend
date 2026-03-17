@@ -5,10 +5,10 @@ export const MedicalHistoryItemSchema = z.object({
     medHistoryMasterId: z.number(),
     patientId: z.string(),
     name: z.string(),
-    planOfManagement: z.string(),
+    planOfManagement: z.string().nullish(),
     isRisk: z.boolean(),
-    since: z.string(),
-    selectedOptions: z.string(),
+    since: z.string().nullish(),
+    selectedOptions: z.string().nullish(),
 });
 
 export type MedicalHistoryItem = z.infer<typeof MedicalHistoryItemSchema>;

@@ -21,9 +21,10 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { usePatientDetailsStore } from "../details/context";
 import { DataState } from "@/ui/utils/data-state";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { usePatientOverviewStore } from "./store";
 
 
-export const MedicalHistoryOverview = ({
+export const MedicalHistoryOverview = observer(({
     visitCategories = [VisitInternalCategory.GYNAE, VisitInternalCategory.ANC_PNC],
     renderMode = "card",
     categoryLimit,
@@ -34,133 +35,30 @@ export const MedicalHistoryOverview = ({
     categoryLimit?: string[];
     showOnlyRisks?: boolean;
 }) => {
-    const patientDetailsStore = usePatientDetailsStore();
-    const patientId = patientDetailsStore.patientId;
+    const overviewStore = usePatientOverviewStore();
 
-    const store = useLocalObservable(() => ({
-        pastHistoryState: DataState.data<any[]>([
-            {
-                medicalHistoryDataId: 1,
-                name: "Diabetes Melitus",
-                meddSelectedOption: ["Type 2"],
-                meddPlanOfManagement: "Monitor blood sugar levels daily",
-                meddIsRisk: true
-            } as any,
-            {
-                medicalHistoryDataId: 2,
-                name: "Hypertension",
-                meddSelectedOption: ["Stage 1"],
-                meddPlanOfManagement: "Low salt diet, regular exercise",
-                meddIsRisk: true
-            } as any
-        ]),
-        personalHistoryState: DataState.data<any[]>([
-            {
-                medicalHistoryDataId: 3,
-                name: "Smoking",
-                meddSelectedOption: ["Ex-smoker"],
-                meddPlanOfManagement: "Cessation counseling provided",
-                meddIsRisk: true
-            } as any
-        ]),
-        familyHistoryState: DataState.data<any[]>([
-            {
-                medicalHistoryDataId: 4,
-                name: "Breast Cancer",
-                meddSelectedOption: ["Mother"],
-                meddPlanOfManagement: "Regular screening recommended",
-                meddIsRisk: true
-            } as any
-        ]),
-        surgicalHistoryState: DataState.data<any[]>([
-            {
-                medicalHistoryDataId: 5,
-                name: "Appendectomy",
-                meddSelectedOption: ["2015"],
-                meddPlanOfManagement: "No complications",
-                meddIsRisk: true
-            } as any
-        ]),
-        drugAllergiesState: DataState.data<any[]>([
-            {
-                medicalHistoryDataId: 6,
-                name: "Penicillin",
-                meddSelectedOption: ["Severe"],
-                meddPlanOfManagement: "Avoid all penicillin-based medications",
-                meddIsRisk: true
-            } as any
-        ]),
-
-        async load(patientId: string, categories: VisitInternalCategory[]) {
-            // Logic removed for focus on UI
-        },
-    }));
-
-    useEffect(() => {
-        // if (patientId) {
-        //     store.load(patientId, visitCategories);
-        // }
-    }, [patientId, visitCategories, store]);
+    const pastHistoryState = {
+        isLoading: overviewStore.isLoading,
+        isLoaded: overviewStore.overviewData !== null,
+        isError: overviewStore.error !== null,
+        value: overviewStore.overviewData?.medHisMap?.["Gynae-Past-Medical-History"] || []
+    };
 
     return (
-        <Observer>
-            {() => (
-                <div className={cn("flex flex-col", renderMode === "card" ? "gap-6" : "gap-0")}>
-                    {(!categoryLimit || categoryLimit.includes("PAST_MEDICAL_HISTORY")) && (
-                        <MedicalHistoryTableWrapper
-                            title="Past Medical History"
-                            state={store.pastHistoryState}
-                            renderMode={renderMode}
-                            icon={History}
-                            headerBg="bg-blue-50/30"
-                            headerFg="text-blue-900"
-                        />
-                    )}
-                    {(!categoryLimit || categoryLimit.includes("PERSONAL_HISTORY")) && (
-                        <MedicalHistoryTableWrapper
-                            title="Personal History"
-                            state={store.personalHistoryState}
-                            renderMode={renderMode}
-                            icon={User}
-                            headerBg="bg-orange-50/30"
-                            headerFg="text-orange-900"
-                        />
-                    )}
-                    {(!categoryLimit || categoryLimit.includes("FAMILY_HISTORY")) && (
-                        <MedicalHistoryTableWrapper
-                            title="Family History"
-                            state={store.familyHistoryState}
-                            renderMode={renderMode}
-                            icon={Users}
-                            headerBg="bg-emerald-50/30"
-                            headerFg="text-emerald-900"
-                        />
-                    )}
-                    {(!categoryLimit || categoryLimit.includes("SURGICAL_HISTORY")) && (
-                        <MedicalHistoryTableWrapper
-                            title="Surgical History"
-                            state={store.surgicalHistoryState}
-                            renderMode={renderMode}
-                            icon={Scissors}
-                            headerBg="bg-blue-50/30"
-                            headerFg="text-blue-900"
-                        />
-                    )}
-                    {(!categoryLimit || categoryLimit.includes("DRUG_ALLERGIES")) && (
-                        <MedicalHistoryTableWrapper
-                            title="Drug Allergies"
-                            state={store.drugAllergiesState}
-                            renderMode={renderMode}
-                            icon={ShieldAlert}
-                            headerBg="bg-rose-50/30"
-                            headerFg="text-rose-900"
-                        />
-                    )}
-                </div>
+        <div className={cn("flex flex-col", renderMode === "card" ? "gap-6" : "gap-0")}>
+            {(!categoryLimit || categoryLimit.includes("PAST_MEDICAL_HISTORY")) && (
+                <MedicalHistoryTableWrapper
+                    title="Past Medical History"
+                    state={pastHistoryState as any}
+                    renderMode={renderMode}
+                    icon={History}
+                    headerBg="bg-blue-50/30"
+                    headerFg="text-blue-900"
+                />
             )}
-        </Observer>
+        </div>
     );
-};
+});
 
 const MedicalHistoryTableWrapper = ({
     title,
@@ -240,19 +138,17 @@ const MedicalHistoryTable = ({
 
                     <TableBody>
                         {state.value.map((record) => (
-                            <TableRow key={record.medicalHistoryDataId}>
+                            <TableRow key={record.patientMedHistoryId}>
                                 <TableCell className="font-semibold align-top">
                                     <span className="text-strong">{record.name}</span>
                                 </TableCell>
 
-                                <TableCell className="align-top">
-                                    {record.meddSelectedOption?.length > 0
-                                        ? record.meddSelectedOption.join(", ")
-                                        : "-"}
+                                <TableCell className="align-top whitespace-pre-wrap">
+                                    {record.selectedOptions || "-"}
                                 </TableCell>
 
                                 <TableCell className="align-top text-default italic whitespace-normal break-words">
-                                    {record.meddPlanOfManagement || "-"}
+                                    {record.planOfManagement || "-"}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -293,20 +189,12 @@ export const MedicalHistoryRecordCount = observer(({
     visitCategories: VisitInternalCategory[];
     medicalHistoryCategory: any;
 }) => {
-    const store = useLocalObservable(() => ({
-        count: 0,
-        loaded: false,
-        async load() {
-            // Mocking count for UI
-            this.count = 2;
-            this.loaded = true;
-        }
-    }));
+    const overviewStore = usePatientOverviewStore();
 
-    useEffect(() => {
-        store.load();
-    }, [patientId, visitCategories, medicalHistoryCategory, store]);
+    if (overviewStore.isLoading || !overviewStore.overviewData) {
+        return <span className="animate-pulse opacity-50">...</span>;
+    }
 
-    if (!store.loaded) return <span className="animate-pulse opacity-50">...</span>;
-    return <>{store.count}</>;
+    const pastHistory = overviewStore.overviewData.medHisMap?.["Gynae-Past-Medical-History"] || [];
+    return <>{pastHistory.length}</>;
 });
