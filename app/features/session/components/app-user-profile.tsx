@@ -1,8 +1,7 @@
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { CurrentUser } from "@/domain/common/models/current-user";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
-import { getPatientHomePath } from "@/features/patient/utils/nav-utils";
-import { getAdminHomePath } from "@/features/shared/utils/auth-nav-util";
+import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -55,13 +54,8 @@ function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
     const user = sessionStore.currentUser;
 
     const handleLogout = () => {
-        const isAdmin = user.isStaff;
         sessionStore.logout();
-        if (isAdmin) {
-            navigate(getAdminHomePath());
-        } else {
-            navigate(getPatientHomePath());
-        }
+        navigate(getUserHomeRoute(user.userType));
     };
 
     const roleName = user.isStaff ? sessionStore.adminUser.sessionRole.name : undefined;

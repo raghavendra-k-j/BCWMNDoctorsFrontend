@@ -1,5 +1,6 @@
 import { ApptPatientListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
+import { formatFullName } from "@/core/utils/name";
 import { useSessionStore } from "@/features/session/context";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/features/shared/components/patient-containers/page-appbar";
@@ -146,8 +147,8 @@ function ApptPageHeader() {
 
                             <div className="relative min-w-[250px]">
                                 <PersonSelector<StaffListItem>
-                                    title="Select Doctors"
-                                    placeholder="Search doctors..."
+                                    title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
+                                    placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
                                     loadOptions={(query) =>
                                         loadDoctors(
                                             store.doctorPageNumber,
@@ -169,10 +170,10 @@ function ApptPageHeader() {
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
                                     getLabel={(d) =>
-                                        `Dr. ${d.firstName} ${d.lastName || ""}`
+                                        formatFullName(d.firstName, d.lastName, "Dr.")
                                     }
                                     getSecondaryLabel={(d) => d.staffId}
-                                    initialMessage="Please type the name to be searched in search bar"
+                                    initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     displayMode={
                                         store.doctorIdFilters.length > 0
                                             ? "count"
@@ -228,6 +229,7 @@ function ApptPageHeader() {
 
 function ApptFiltersBar() {
     const store = useApptListStore();
+    const { t } = store;
 
     const getCountForStatus = (status: ApptPatientListTabStatus): number => {
         const counts = store.statusCounts;
@@ -291,12 +293,12 @@ function ApptFiltersBar() {
         <Observer>
             {() => {
                 const tabs: FilterTabOption<ApptPatientListTabStatus>[] = [
-                    { label: "All", value: ApptPatientListTabStatus.ALL },
-                    { label: "Pending Payment", value: ApptPatientListTabStatus.PENDING_PAYMENT },
-                    { label: "Confirmed", value: ApptPatientListTabStatus.CONFIRMED },
-                    { label: "Completed", value: ApptPatientListTabStatus.COMPLETED },
-                    { label: "Cancelled", value: ApptPatientListTabStatus.CANCELLED },
-                    { label: "Expired", value: ApptPatientListTabStatus.EXPIRED },
+                    { label: t("filters.statusTabs.all", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.ALL },
+                    { label: t("filters.statusTabs.pendingPayment", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.PENDING_PAYMENT },
+                    { label: t("filters.statusTabs.confirmed", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.CONFIRMED },
+                    { label: t("filters.statusTabs.completed", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.COMPLETED },
+                    { label: t("filters.statusTabs.cancelled", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.CANCELLED },
+                    { label: t("filters.statusTabs.expired", { ns: apptMgmtNamespace }), value: ApptPatientListTabStatus.EXPIRED },
                 ].map(tab => {
                     const style = getTabStyle(tab.value);
                     return {
@@ -321,7 +323,7 @@ function ApptFiltersBar() {
 
                         <div className="ml-4 w-full max-w-[300px] hidden sm:block">
                             <SearchInput
-                                placeholder="Appointment Id, Doctor Name"
+                                placeholder={t("filters.patientListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
                                 value={store.searchQuery}
                                 onTextChanged={(query) => store.changeSearchQuery(query)}
                             />

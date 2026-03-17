@@ -307,15 +307,18 @@ function AdminSetupSection() {
 // Code Review: COMPLETED
 function FacilityLogoView() {
     const store = useFacilityUpsertStore();
+    const { t } = store;
     return (
         <Observer>
             {() => {
+                const hasLogo = !!store.getCurrentLogoImage();
                 return (
                     <LogoUpload
                         image={store.getCurrentLogoImage()}
-                        isPending={!!store.formStore.pendingLogo}
                         onImageSelected={(file: File) => store.formStore.setLogo(file)}
                         onImageRemoved={() => store.formStore.removeLogo()}
+                        confirmRemove={hasLogo}
+                        confirmRemoveTitle={t("facilityUpsert.messages.confirmLogoDelete", { ns: facilityMgmtNamespace })}
                         maxFileSizeInBytes={store.logoUploadPolicy.maxFileSize}
                         extensions={store.logoUploadPolicy.supportedExtensions}
                         aspectRatio={store.logoUploadPolicy.aspectRatio}
@@ -325,7 +328,6 @@ function FacilityLogoView() {
                             maxSize: "uploadLogo.maxSize",
                             change: "uploadLogo.change",
                             remove: "uploadLogo.remove",
-                            pending: "uploadLogo.pending",
                             ns: facilityMgmtNamespace
                         }}
                         icon={<Building className="size-14 text-tertiary" />}

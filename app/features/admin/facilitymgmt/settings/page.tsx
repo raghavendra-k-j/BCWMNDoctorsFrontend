@@ -11,6 +11,7 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canEditFacilitySettings } from "@/features/shared/permissions";
+import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Button } from "@/ui/components/button";
@@ -336,17 +337,19 @@ function StaffProfilePictureContent() {
                         {/* Action Buttons */}
                         {profilePictureUrl && (
                             <div className="flex gap-3 mt-3">
-                                <TooltipView
-                                    trigger={<Button
-                                        type="button"
-                                        variant="destructive-outline"
-                                        size="icon"
-                                        onClick={() => store.updateFacilityLogo(null)}
-                                    >
-                                        <Trash2 className="size-4" />
-                                    </Button>}
-                                    content={store.t('facilitySettings.logo.actions.remove', { ns: facilityMgmtNamespace })}>
-                                </TooltipView>
+                                <DeleteConfirmationTrigger
+                                    title={store.t('facilityUpsert.messages.confirmLogoDelete', { ns: facilityMgmtNamespace })}
+                                    onConfirm={() => store.updateFacilityLogo(null)}
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            variant="destructive-outline"
+                                            size="icon"
+                                        >
+                                            <Trash2 className="size-4" />
+                                        </Button>
+                                    }
+                                />
                                 <Button
                                     type="button"
                                     variant="outline"

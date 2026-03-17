@@ -14,8 +14,8 @@ import {
     ApptTentativeView
 } from "@/features/common/apptmgmt/components/appt-state-views";
 import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
-import { reportUploadStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
 import { RescheduleHistoryDialog } from "@/features/common/apptmgmt/components/reschedule-history-dialog";
+import { reportUploadStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
@@ -85,7 +85,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
-                onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
+                // onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
             />
 
             {/* Medical Records Reports */}

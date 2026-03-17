@@ -1,13 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
+import { formatFullName } from "@/core/utils/name";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { AccountSetupStatusBadge } from "@/features/shared/components/badges/account-setup-status-badge";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";
-import { formatStaffUsername } from "@/features/shared/utils/staff-id-fmt";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Eye, PowerOff } from "lucide-react";
@@ -15,7 +17,6 @@ import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { StaffListRouteType } from "../../staffmgmt/route-type";
 import { useStaffListStore } from "./store";
-import { formatFullName } from "@/core/utils/name";
 
 export function StaffTableView() {
     const store = useStaffListStore();
@@ -35,7 +36,7 @@ export function StaffTableView() {
                             name={fullName}
                             profileAvatarName={user.firstName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
-                            secondaryText={formatStaffUsername(user.username)}
+                            secondaryText={formatHashedId(user.staffId)}
                             onClick={() => store.navigateToStaffDetails(user.staffId)}
                         />
                     );
@@ -56,12 +57,6 @@ export function StaffTableView() {
                 width: { kind: "flex", min: 160 },
             },
             {
-                id: "role",
-                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.roleName,
-                width: { kind: "flex", min: 160 },
-            },
-            {
                 id: "activeStatus",
                 headerRenderFn: () => t('listTable.status', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => (
@@ -69,9 +64,24 @@ export function StaffTableView() {
                 ),
                 width: { kind: "flex", min: 100 },
             },
+            {
+                id: "accountSetup",
+                headerRenderFn: () => t('listTable.accountSetup', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => (
+                    <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
+                ),
+                width: { kind: "flex", min: 140 },
+            },
         ];
 
-        const staffColumns: ColumnDef<StaffListItem>[] = [];
+        const staffColumns: ColumnDef<StaffListItem>[] = [
+            {
+                id: "role",
+                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => user.roleName,
+                width: { kind: "flex", min: 160 },
+            },
+        ];
 
         const doctorColumns: ColumnDef<StaffListItem>[] = [
             {

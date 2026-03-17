@@ -45,12 +45,12 @@ export function PatientAppBar() {
                     {(isDemoMode || patientId) && (
                         <div className="flex items-center gap-1.5 sm:hidden pl-0.5">
                             {isDemoMode && (
-                                <span className="text-[11px] leading-3 text-on-primary font-medium opacity-90">
+                                <span className="text-xs-m leading-3 text-on-primary font-medium opacity-90">
                                     {t("rootLayout.pageTitle")}
                                 </span>
                             )}
                             {patientId && (
-                                <span className="text-[11px] leading-3 text-on-primary font-medium opacity-90">
+                                <span className="text-xs-m leading-3 text-on-primary font-medium opacity-90">
                                     {patientId}
                                 </span>
                             )}

@@ -1,6 +1,7 @@
 import { PassThrough } from "node:stream";
 
 import { createReadableStreamFromReadable } from "@react-router/node";
+import { logger } from "@sentry/react";
 import { isbot } from "isbot";
 import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
@@ -19,7 +20,7 @@ const env = {
   isDemoMode: process.env.APP_DEMO_MODE === "true",
 };
 
-console.log("Server starting with env:", env);
+logger.debug("Server starting with env:", env);
 setAppEnv(env);
 createServerApi({ baseURL: env.apiUrl });
 

@@ -160,7 +160,7 @@
     "overview": "Overview",
     "actions": "Actions",
     "visits": "Visits",
-    "addPregnancy": "Add Pregnancy",
+    "addPregnancy": "Add Current Obstetric Profile",
     "currentPregnancy": "Current Obstetric Profile ",
     "gynaecologicalVisits": "Gynaecological Visits",
     "gynaecHistory": "History",
@@ -175,6 +175,7 @@
     "supportedFormats": "Supports {{extensions}}",
     "maxSize": "up to {{size}}",
     "change": "Change",
-    "remove": "Remove"
+    "remove": "Remove",
+    "confirmDelete": "Profile Picture Delete Confirmation"
   }
 }

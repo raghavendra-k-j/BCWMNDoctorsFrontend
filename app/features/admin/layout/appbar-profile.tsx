@@ -6,12 +6,13 @@ import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user
 import type { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { useSessionStore } from "@/features/session/context";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
+import { changePasswordRoute } from "@/features/shared/routes/auth-routes";
 import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { ActionPopover } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
-import { Briefcase, ChevronDown, LogOut, type LucideIcon, ShieldUser, Stethoscope } from "lucide-react";
+import { Briefcase, ChevronDown, KeyRound, LogOut, type LucideIcon, ShieldUser, Stethoscope } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -143,6 +144,7 @@ function ProfilePopoverContent({
     user,
     roleName,
     onLogout,
+    onChangePassword,
     logoutLabel,
     isSuperAdmin,
     roleType
@@ -150,6 +152,7 @@ function ProfilePopoverContent({
     user: any;
     roleName?: string;
     onLogout: () => void;
+    onChangePassword: () => void;
     logoutLabel: string;
     isSuperAdmin: boolean;
     roleType: StaffRoleType;
@@ -194,6 +197,7 @@ function ProfilePopoverContent({
 
             {/* Actions */}
             <div className="py-[var(--profile-popover-menu-padding-container)]">
+                <MenuItem icon={KeyRound} label="Change Password" onClick={onChangePassword} />
                 <MenuItem icon={LogOut} label={logoutLabel} onClick={onLogout} variant="danger" bold />
             </div>
         </div>
@@ -212,6 +216,10 @@ export function AdminUserProfile() {
         const homeRoute = getUserHomeRoute(adminUser.userType);
         sessionStore.logout();
         navigate(homeRoute);
+    };
+
+    const handleChangePassword = () => {
+        navigate(changePasswordRoute);
     };
 
     const sessionRole = adminUser.sessionRole;
@@ -241,6 +249,7 @@ export function AdminUserProfile() {
                 isSuperAdmin={isSuperAdmin}
                 roleType={roleType}
                 onLogout={handleLogout}
+                onChangePassword={handleChangePassword}
                 logoutLabel={t('actions.logout')}
             />
         </ActionPopover>

@@ -11,6 +11,7 @@ export const StaffListItemSchema = z.object({
     profilePictureUrl: z.string().nullable(),
     roleName: z.string(),
     isActive: z.boolean(),
+    accountSetupCompleted: z.boolean(),
     speciality: z.string().nullable(),
     qualification: z.string().nullable(),
     registrationNo: z.string().nullable(),

@@ -1,9 +1,9 @@
-import { formatApptId } from "@/features/shared/utils/appt-formatter";
+import { AttendeeRole } from "@/domain/appt/models/meeting-details";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { Calendar, Clock, Hash, type LucideIcon } from "lucide-react";
-import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { useMeetingStore } from "../context";
 import type { LocalParticipant } from "../models";
 import { formatApptDateTime, formatApptTime, formatDuration } from "../ui-utils";
@@ -59,7 +59,7 @@ export function InfoPanel() {
                     <InfoTile
                         icon={Hash}
                         label={t("labels.apptId")}
-                        value={formatApptId(meetingDetails.apptId)}
+                        value={formatHashedId(meetingDetails.apptId)}
                         valueClassName="font-mono"
                     />
                     <InfoTile

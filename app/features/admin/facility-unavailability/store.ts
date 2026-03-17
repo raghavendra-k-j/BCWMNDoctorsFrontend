@@ -1,17 +1,17 @@
 import { AppError } from "@/core/error/app-error";
 import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { DataState } from "@/ui/utils/data-state";
-import { debounce } from "@/features/shared/utils/debounce";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction, computed } from "mobx";
 import { queryFacilityUnavailabilities, deleteFacilityUnavailability } from "@/domain/availability/services/availability-service";
 import { logger } from "@/core/utils/logger";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
+import { ClientSidePagination } from "@/features/shared/utils/pagination";
+import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 
 export class FacilityUnavailabilityStore {
     searchQuery: string = '';
-    currentPage: number = 1;
-    pageSize: number = 10;
+    pagination = new ClientSidePagination<FacilityUnavailability>();
     unavailabilityListState: DataState<QueryFacilityUnavailabilityRes> = DataState.init();
 
     isUpsertDrawerOpen: boolean = false;
@@ -21,15 +21,12 @@ export class FacilityUnavailabilityStore {
     deletingTransId: number | null = null;
     isDeleteInProgress: boolean = false;
 
-    private debouncedLoadList: () => void;
     private t: TFunction;
 
     constructor(t: TFunction) {
         this.t = t;
         makeObservable(this, {
             searchQuery: observable,
-            currentPage: observable,
-            pageSize: observable,
             unavailabilityListState: observable.ref,
             isUpsertDrawerOpen: observable,
             unavailabilityTransId: observable,
@@ -44,8 +41,12 @@ export class FacilityUnavailabilityStore {
             isDeleteInProgress: observable,
             openDeleteConfirmation: action,
             closeDeleteConfirmation: action,
+
+            items: computed,
+            currentPage: computed,
+            pageSize: computed,
+            totalItems: computed,
         });
-        this.debouncedLoadList = debounce({ callback: () => this.loadUnavailabilityList() });
     }
 
     get res(): QueryFacilityUnavailabilityRes {
@@ -53,24 +54,35 @@ export class FacilityUnavailabilityStore {
     }
 
     get items() {
-        return this.res.items;
+        return this.pagination.pagedItems;
+    }
+
+    get currentPage() {
+        return this.pagination.currentPage;
+    }
+
+    get pageSize() {
+        return this.pagination.pageSize;
+    }
+
+    get totalItems() {
+        return this.pagination.totalItems;
     }
 
     changeSearchQuery(query: string) {
         this.searchQuery = query;
-        this.currentPage = 1;
-        this.debouncedLoadList();
+        this.pagination.setFilter((item) => {
+            if (!query) return true;
+            return item.reason.toLowerCase().includes(query.toLowerCase());
+        });
     }
 
     changePageSize(pageSize: number) {
-        this.pageSize = pageSize;
-        this.currentPage = 1;
-        this.loadUnavailabilityList();
+        this.pagination.changePageSize(pageSize);
     }
 
     changePage(page: number) {
-        this.currentPage = page;
-        this.loadUnavailabilityList();
+        this.pagination.changePage(page);
     }
 
     async loadUnavailabilityList() {
@@ -79,13 +91,16 @@ export class FacilityUnavailabilityStore {
                 this.unavailabilityListState = DataState.loading();
             });
             const req: QueryFacilityUnavailabilityReq = new QueryFacilityUnavailabilityReq({
-                page: this.currentPage,
-                pageSize: this.pageSize,
-                searchQuery: this.searchQuery,
+                page: 1,
+                pageSize: 1000,
+                searchQuery: '',
             });
             const res = (await queryFacilityUnavailabilities(req)).getOrThrow();
             runInAction(() => {
                 this.unavailabilityListState = DataState.data(res);
+                this.pagination.setItems(res.items);
+                // Apply current search filter
+                this.changeSearchQuery(this.searchQuery);
             });
         }
         catch (error) {
@@ -97,7 +112,7 @@ export class FacilityUnavailabilityStore {
     }
 
     onClickEdit(transId: number) {
-        const item = this.items.find((i) => i.transId === transId);
+        const item = this.res.items.find((i) => i.transId === transId);
         if (item) {
             const today = new Date();
             today.setHours(0, 0, 0, 0);

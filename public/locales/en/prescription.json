@@ -51,7 +51,7 @@
             "title": "Unsaved Changes",
             "description": "You have unsaved changes in the modal. Are you sure you want to discard them?",
             "confirm": "Discard Changes",
-            "cancel": "Keep Editing"
+            "cancel": "Stay on Page"
         }
     },
     "section": {

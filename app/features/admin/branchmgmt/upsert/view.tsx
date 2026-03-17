@@ -229,15 +229,18 @@ function AddressSection() {
 // Code Review: COMPLETED
 function BranchLogoView() {
     const store = useBranchUpsertStore();
+    const { t } = store;
     return (
         <Observer>
             {() => {
+                const hasLogo = !!store.getCurrentLogoImage();
                 return (
                     <LogoUpload
                         image={store.getCurrentLogoImage()}
-                        isPending={!!store.formStore.pendingLogo}
                         onImageSelected={(file) => store.formStore.setLogo(file)}
                         onImageRemoved={() => store.formStore.removeLogo()}
+                        confirmRemove={hasLogo}
+                        confirmRemoveTitle={t("branchUpsert.messages.confirmLogoDelete", { ns: facilityMgmtNamespace })}
                         maxFileSizeInBytes={store.logoUploadPolicy.maxFileSize}
                         extensions={store.logoUploadPolicy.supportedExtensions}
                         aspectRatio={store.logoUploadPolicy.aspectRatio}
@@ -247,7 +250,6 @@ function BranchLogoView() {
                             maxSize: "uploadLogo.maxSize",
                             change: "uploadLogo.change",
                             remove: "uploadLogo.remove",
-                            pending: "uploadLogo.pending",
                             ns: facilityMgmtNamespace
                         }}
                         icon={<Building className="size-14 text-tertiary" />}

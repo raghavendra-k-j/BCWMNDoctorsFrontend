@@ -89,6 +89,10 @@ export class ApptListStore {
     useApptTime: boolean = false;
     apptStartTime: TimeValue | null = null;
     apptEndTime: TimeValue | null = null;
+
+    useCreatedTime: boolean = false;
+    createdStartTime: TimeValue | null = null;
+    createdEndTime: TimeValue | null = null;
     labelCache: Record<string, string> = {};
 
     // Error States
@@ -156,6 +160,10 @@ export class ApptListStore {
             apptStartTime: observable.shallow,
             apptEndTime: observable.shallow,
 
+            useCreatedTime: observable,
+            createdStartTime: observable.shallow,
+            createdEndTime: observable.shallow,
+
             apptDateError: observable,
             createdDateError: observable,
             changeDateFilter: action,
@@ -182,6 +190,12 @@ export class ApptListStore {
             toggleUseApptTime: action,
             changeApptStartTime: action,
             changeApptEndTime: action,
+
+            toggleUseCreatedTime: action,
+            changeCreatedStartTime: action,
+            changeCreatedEndTime: action,
+
+            setColumnDateToToday: action,
             clearAllFilters: action,
             hasSearchOrFilters: computed,
             filterCount: computed,
@@ -532,6 +546,56 @@ export class ApptListStore {
         }
     }
 
+    toggleUseCreatedTime(load: boolean = true) {
+        this.useCreatedTime = !this.useCreatedTime;
+        if (this.useCreatedTime) {
+            if (!this.createdStartTime) this.createdStartTime = { hours: 0, minutes: 0 };
+            if (!this.createdEndTime) this.createdEndTime = { hours: 23, minutes: 59 };
+        }
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
+    }
+
+    changeCreatedStartTime(time: TimeValue | null, load: boolean = true) {
+        this.createdStartTime = time;
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
+    }
+
+    changeCreatedEndTime(time: TimeValue | null, load: boolean = true) {
+        this.createdEndTime = time;
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
+    }
+
+    setColumnDateToToday(column: 'apptDate' | 'created', load: boolean = true) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+        if (column === 'apptDate') {
+            this.startDateValue = todayStart;
+            this.endDateValue = todayEnd;
+            this.apptDateRange = { startDate: todayStart, endDate: todayEnd };
+            this.syncDateFilterTabs();
+        } else if (column === 'created') {
+            this.createdStartDateValue = todayStart;
+            this.createdEndDateValue = todayEnd;
+            this.createdDateRange = { startDate: todayStart, endDate: todayEnd };
+        }
+
+        if (load) {
+            this.currentPage = DEFAULT_PAGE_NUMBER;
+            this.loadAppts();
+        }
+    }
+
     changeSelectedDateFilter(type: DateFilterType) {
         this.selectedDateFilter = type === this.selectedDateFilter ? null : type;
 
@@ -639,6 +703,10 @@ export class ApptListStore {
         this.apptStartTime = null;
         this.apptEndTime = null;
 
+        this.useCreatedTime = false;
+        this.createdStartTime = null;
+        this.createdEndTime = null;
+
         this.apptDateError = null;
         this.createdDateError = null;
 
@@ -744,12 +812,12 @@ export class ApptListStore {
                 clinicalCategoryIds: this.clinicalCategoryFilters.length > 0 ? this.clinicalCategoryFilters : null,
                 apptTypeIds: this.apptTypeFilters.length > 0 ? this.apptTypeFilters : null,
                 medicalRecordsStatuses: this.medicalRecordsStatuses.length > 0 ? this.medicalRecordsStatuses : null,
-                apptDateTimeFrom: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime) : null,
-                apptDateTimeTo: this.useApptTime ? this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime) : null,
+                apptDateTimeFrom: this.getCombinedDateTime(this.apptDateRange?.startDate, this.apptStartTime, this.useApptTime),
+                apptDateTimeTo: this.getCombinedDateTime(this.apptDateRange?.endDate, this.apptEndTime, this.useApptTime),
                 apptDateFrom: !this.useApptTime ? (this.apptDateRange?.startDate ?? null) : null,
                 apptDateTo: !this.useApptTime ? (this.apptDateRange?.endDate ?? null) : null,
-                createdFrom: this.createdDateRange?.startDate ?? null,
-                createdTo: this.createdDateRange?.endDate ?? null,
+                createdFrom: this.getCombinedDateTime(this.createdDateRange?.startDate, this.createdStartTime, this.useCreatedTime),
+                createdTo: this.getCombinedDateTime(this.createdDateRange?.endDate, this.createdEndTime, this.useCreatedTime),
             };
             const apptListRes = (await queryApptList(req)).getOrThrow();
             runInAction(() => {
@@ -847,9 +915,9 @@ export class ApptListStore {
     navigateToUploadReport(apptId: string) {
         this.navigate(buildRouteUrl(adminAppointmentReportUploadRoute, { pathParams: { apptId: apptId } }));
     }
-    private getCombinedDateTime(date: Date | undefined | null, time: TimeValue | null): Date | null {
+    private getCombinedDateTime(date: Date | undefined | null, time: TimeValue | null, useTime: boolean): Date | null {
         if (!date) return null;
-        if (!this.useApptTime || !time) return date;
+        if (!useTime || !time) return date;
 
         const combined = new Date(date);
         combined.setHours(time.hours, time.minutes, 0, 0);

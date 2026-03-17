@@ -5,21 +5,23 @@ import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import {
     InitiatePasswordResetResSchema,
+    ResendPasswordResetOtpResSchema,
     VerifyPasswordResetOtpResSchema,
     type InitiatePasswordResetReq,
     type InitiatePasswordResetRes,
     type ResendPasswordResetOtpReq,
-    type ResetPasswordReq,
+    type ResendPasswordResetOtpRes,
+    type SetPasswordReq,
     type VerifyPasswordResetOtpReq,
-    type VerifyPasswordResetOtpRes
+    type VerifyPasswordResetOtpRes,
 } from "../models/forgot-password-models";
 
 
 // Endpoints
-const initiatePasswordResetEndpoint = '/dev/api/password-reset/initiate';
-const resendPasswordResetOtpEndpoint = '/dev/api/password-reset/resend';
-const verifyPasswordResetOtpEndpoint = '/dev/api/password-reset/verify-otp';
-const resetPasswordEndpoint = '/dev/api/password-reset/reset';
+const initiatePasswordResetEndpoint = '/dev/api/auth/forget-password/initiate';
+const resendPasswordResetOtpEndpoint = '/dev/api/auth/resend-otp';
+const verifyPasswordResetOtpEndpoint = '/dev/api/auth/verify-otp';
+const setPasswordEndpoint = '/dev/api/auth/set-password';
 
 
 //#region Initiate Password Reset
@@ -32,27 +34,27 @@ export async function initiatePasswordReset(
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to initiate password reset:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
+        return ResEither.error(parseApiError(error));
     }
 }
 //#endregion
 
+
 //#region Resend Password Reset OTP
 export async function resendPasswordResetOtp(
     req: ResendPasswordResetOtpReq
-): Promise<ResEither<AppError, InitiatePasswordResetRes>> {
+): Promise<ResEither<AppError, ResendPasswordResetOtpRes>> {
     try {
         const response = await api.client.post(resendPasswordResetOtpEndpoint, req);
-        const data = InitiatePasswordResetResSchema.parse(response.data);
+        const data = ResendPasswordResetOtpResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to resend password reset OTP:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
+        return ResEither.error(parseApiError(error));
     }
 }
 //#endregion
+
 
 //#region Verify Password Reset OTP
 export async function verifyPasswordResetOtp(
@@ -64,23 +66,22 @@ export async function verifyPasswordResetOtp(
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to verify password reset OTP:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
+        return ResEither.error(parseApiError(error));
     }
 }
 //#endregion
 
-//#region Reset Password
-export async function resetPassword(
-    req: ResetPasswordReq
+
+//#region Set Password
+export async function setPassword(
+    req: SetPasswordReq
 ): Promise<ResEither<AppError, void>> {
     try {
-        await api.client.post(resetPasswordEndpoint, req);
+        await api.client.post(setPasswordEndpoint, req);
         return ResEither.data(undefined);
     } catch (error) {
-        logger.error("Failed to reset password:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
+        logger.error("Failed to set password:", error);
+        return ResEither.error(parseApiError(error));
     }
 }
 //#endregion

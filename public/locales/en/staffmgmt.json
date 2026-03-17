@@ -35,6 +35,7 @@
     "phone": "Phone",
     "role": "Role",
     "status": "Status",
+    "accountSetup": "Account Setup",
     "qualification": "Qualification",
     "speciality": "Speciality",
     "registration": "Registration No",
@@ -80,13 +81,15 @@
       "loading": "Uploading profile picture...",
       "success": "Profile picture uploaded successfully",
       "change": "Change",
-      "remove": "Remove"
+      "remove": "Remove",
+      "confirmDelete": "Profile Picture Delete Confirmation"
     },
     "certUpload": {
       "label": "Registration Certificate",
       "placeholder": "Click to upload registration certificate",
       "change": "Change Certificate",
       "delete": "Delete Certificate",
+      "confirmDelete": "Registration Certificate Delete Confirmation",
       "view": "View / Download Certificate",
       "uploaded": "Uploaded",
       "empty": "No certificate uploaded",
@@ -98,6 +101,7 @@
       "placeholder": "Drag and drop or click to upload signature",
       "change": "Change Signature",
       "delete": "Delete Signature",
+      "confirmDelete": "Digital Signature Delete Confirmation",
       "empty": "No signature uploaded",
       "loading": "Uploading digital signature...",
       "success": "Digital signature uploaded successfully"
@@ -111,6 +115,9 @@
     }
   },
   "fields": {
+    "id": {
+      "label": "Staff Id"
+    },
     "firstname": {
       "label": "First name",
       "placeholder": "Enter first name"
@@ -165,6 +172,11 @@
     },
     "status": {
       "label": "Account Status"
+    },
+    "accountSetup": {
+      "label": "Account Setup",
+      "completed": "Completed",
+      "pending": "Pending"
     },
     "inactivereason": {
       "label": "Inactivated Reason"

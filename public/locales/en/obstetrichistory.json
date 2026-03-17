@@ -91,7 +91,8 @@
     "discard": "Discard Changes",
     "stay": "Stay on Page",
     "delete": "Delete",
-    "keep_editing": "Keep Editing"
+    "keep_editing": "Keep Editing",
+    "expand_collapse": "Click to expand/collapse"
   },
   "modals": {
     "add": {
@@ -167,6 +168,7 @@
     "missing_patient_id": "Patient ID is missing. Please reload.",
     "delete_failed": "Failed to delete obstetric history record.",
     "at_least_one_row": "At least one row is required",
-    "invalid_index": "Invalid index for deletion"
+    "invalid_index": "Invalid index for deletion",
+    "duplicate_complication": "This complication is already added"
   }
 }

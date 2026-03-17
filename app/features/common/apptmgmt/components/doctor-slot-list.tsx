@@ -2,8 +2,8 @@ import { AppError } from "@/core/error/app-error";
 import { formatFullName } from "@/core/utils/name";
 import type { DoctorSlotListItem, SlotInfo } from "@/domain/appt/models/doctor-slot";
 import { formatSlotTimeFromSlotInfo } from "@/domain/appt/utils/time-utils";
+import { ComponentError } from "@/features/common/shared/components/component-error";
 import { AdminDataListFooter } from "@/features/shared/components/navigation/admin-data-list-footer";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -49,7 +49,6 @@ export interface DoctorSlotListProps {
 //#region DoctorSlotList
 export function DoctorSlotList(props: DoctorSlotListProps) {
     const { t } = useTranslation([apptMgmtNamespace]);
-
     return (
         <div className={cn("overflow-y-hidden flex flex-col flex-1", props.containerClassName)}>
             {/* List Content */}
@@ -64,11 +63,7 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
                                     ? t('slotSelection.empty.withSearch')
                                     : t('slotSelection.empty.default');
 
-                                return (
-                                    <div className="flex items-center justify-center py-16 px-6">
-                                        <p className="text-secondary">{message}</p>
-                                    </div>
-                                );
+                                return <DoctorSlotEmptyState message={message} />;
                             }
 
                             return (
@@ -87,20 +82,11 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
                         }
 
                         if (props.isInit() || props.isLoading()) {
-                            return (
-                                <div>
-                                    {Array.from({ length: 5 }, (_, index) => (
-                                        <DoctorItemSkeleton key={index} />
-                                    ))}
-                                </div>
-                            );
+                            return <DoctorSlotListLoadingState count={5} />;
                         }
 
                         if (props.isError()) {
-                            return <AdminPageError
-                                appError={props.getError()}
-                                onRetry={props.onRetry}
-                            />;
+                            return <ComponentError error={props.getError()} onRetry={props.onRetry} />;
                         }
 
                         return null;
@@ -131,23 +117,41 @@ export function DoctorSlotList(props: DoctorSlotListProps) {
 //#endregion
 
 
+//#region States
+export function DoctorSlotEmptyState({ message }: { message: string }) {
+    return (
+        <div className="flex items-center justify-center py-16 px-6">
+            <p className="text-secondary">{message}</p>
+        </div>
+    );
+}
+
+export function DoctorSlotListLoadingState({ count = 5 }: { count?: number }) {
+    return (
+        <div>
+            {Array.from({ length: count }, (_, index) => (
+                <DoctorItemSkeleton key={index} />
+            ))}
+        </div>
+    );
+}
+//#endregion
+
+
 //#region DoctorItemView
-function DoctorItemView({
-    item,
-    onSlotSelect,
-    isSlotSelected,
-    isDoctorSelected,
-}: {
+export interface DoctorItemViewProps {
     item: DoctorSlotListItem;
     onSlotSelect: (item: DoctorSlotListItem, slot: SlotInfo) => void;
     isSlotSelected: (item: DoctorSlotListItem, slot: SlotInfo) => boolean;
     isDoctorSelected: (item: DoctorSlotListItem) => boolean;
-}) {
-    const { t } = useTranslation([apptMgmtNamespace]);
-    const doctor = item.doctor;
-    const slots = item.slots;
-    const fullName = formatFullName(doctor.firstName, doctor.lastName, doctor.salutation);
+}
 
+export function DoctorItemView({
+    item,
+    onSlotSelect,
+    isSlotSelected,
+    isDoctorSelected,
+}: DoctorItemViewProps) {
     return (
         <Observer>
             {() => {
@@ -159,63 +163,13 @@ function DoctorItemView({
                             isSelected && "bg-primary-50 border-l-4 border-l-primary!",
                         )}
                     >
-                        {/* Doctor Info */}
-                        <div className="flex flex-row gap-3 items-center">
-                            <Avatar
-                                id={doctor.doctorId}
-                                name={doctor.firstName}
-                                imageUrl={doctor.profilePictureUrl && serverFileUrl(doctor.profilePictureUrl)}
-                                sizeClass="size-12"
-                                textSizeClass="text-base"
-                                className="rounded"
-                            />
-                            <div>
-                                <div className="font-semibold text-base-m">{fullName}</div>
-                                <div className="space-x-2">
-                                    {doctor.speciality && (
-                                        <Badge variant="secondary">{doctor.speciality}</Badge>
-                                    )}
-                                    {doctor.yearsOfExperience != null && (
-                                        <Badge variant="secondary">
-                                            {t('slotSelection.doctor.experience', { years: doctor.yearsOfExperience })}
-                                        </Badge>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Time Slots */}
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {slots.map((slot, index) => {
-                                const selected = isSlotSelected(item, slot);
-                                const durationMins = Math.round((slot.endsAt.getTime() - slot.startsAt.getTime()) / 60000);
-
-                                return (
-                                    <TooltipView
-                                        key={slot.slotId ?? index}
-                                        trigger={
-                                            <Button
-                                                variant={selected ? "default" : "outline"}
-                                                size="sm"
-                                                className={selected ? "font-semibold" : ""}
-                                                onClick={() => onSlotSelect(item, slot)}
-                                            >
-                                                {formatSlotTimeFromSlotInfo(slot)}
-                                            </Button>
-                                        }
-                                        contentProps={{ side: "bottom" }}
-                                        content={
-                                            <span className="text-xs">
-                                                {slot.startsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                {' - '}
-                                                {slot.endsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                {' '}({durationMins} mins)
-                                            </span>
-                                        }
-                                    />
-                                );
-                            })}
-                        </div>
+                        <DoctorProfileInfo doctor={item.doctor} />
+                        <DoctorSlotGrid 
+                            item={item}
+                            slots={item.slots}
+                            isSlotSelected={isSlotSelected}
+                            onSlotSelect={onSlotSelect}
+                        />
                     </div>
                 );
             }}
@@ -225,8 +179,102 @@ function DoctorItemView({
 //#endregion
 
 
-//#region DoctorItemSkeleton
-function DoctorItemSkeleton() {
+//#region Sub-components
+export function DoctorProfileInfo({ doctor }: { doctor: DoctorSlotListItem['doctor'] }) {
+    const { t } = useTranslation([apptMgmtNamespace]);
+    const fullName = formatFullName(doctor.firstName, doctor.lastName, doctor.salutation);
+
+    return (
+        <div className="flex flex-row gap-3 items-center">
+            <Avatar
+                id={doctor.doctorId}
+                name={doctor.firstName}
+                imageUrl={doctor.profilePictureUrl && serverFileUrl(doctor.profilePictureUrl)}
+                sizeClass="size-12"
+                textSizeClass="text-lg"
+                className="rounded"
+            />
+            <div>
+                <div className="font-semibold text-base-m">{fullName}</div>
+                <div className="space-x-2">
+                    {doctor.speciality && (
+                        <Badge variant="secondary">{doctor.speciality}</Badge>
+                    )}
+                    {doctor.yearsOfExperience != null && (
+                        <Badge variant="secondary">
+                            {t('slotSelection.doctor.experience', { years: doctor.yearsOfExperience })}
+                        </Badge>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export interface DoctorSlotGridProps {
+    item: DoctorSlotListItem;
+    slots: SlotInfo[];
+    isSlotSelected: (item: DoctorSlotListItem, slot: SlotInfo) => boolean;
+    onSlotSelect: (item: DoctorSlotListItem, slot: SlotInfo) => void;
+}
+
+export function DoctorSlotGrid({ item, slots, isSlotSelected, onSlotSelect }: DoctorSlotGridProps) {
+    return (
+        <Observer>
+            {() => (
+                <div className="mt-3 flex flex-wrap gap-2">
+                    {slots.map((slot, index) => (
+                        <DoctorSlotButton 
+                            key={slot.slotId ?? index}
+                            slot={slot}
+                            isSelected={isSlotSelected(item, slot)}
+                            onClick={() => onSlotSelect(item, slot)}
+                        />
+                    ))}
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+export interface DoctorSlotButtonProps {
+    slot: SlotInfo;
+    isSelected: boolean;
+    onClick: () => void;
+}
+
+export function DoctorSlotButton({ slot, isSelected, onClick }: DoctorSlotButtonProps) {
+    const durationMins = Math.round((slot.endsAt.getTime() - slot.startsAt.getTime()) / 60000);
+
+    return (
+        <TooltipView
+            trigger={
+                <Button
+                    variant={isSelected ? "default" : "outline"}
+                    size="sm"
+                    className={isSelected ? "font-semibold" : ""}
+                    onClick={onClick}
+                >
+                    {formatSlotTimeFromSlotInfo(slot)}
+                </Button>
+            }
+            contentProps={{ side: "bottom" }}
+            content={
+                <span className="text-xs">
+                    {slot.startsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {' - '}
+                    {slot.endsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {' '}({durationMins} mins)
+                </span>
+            }
+        />
+    );
+}
+//#endregion
+
+
+//#region Skeletons
+export function DoctorItemSkeleton() {
     return (
         <div className="px-6 py-4 border-b border-default">
             <div className="flex flex-row gap-3 items-center">

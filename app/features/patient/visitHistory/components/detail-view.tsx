@@ -17,7 +17,7 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                 if (store.detailLoadState.isLoading) {
                     return (
                         <div className="flex justify-center items-center h-64">
-                            <p className="text-slate-500 text-sm">{t("loadingDetails")}</p>
+                            <p className="text-slate-500 text-sm">{t("loading.details")}</p>
                         </div>
                     );
                 }
@@ -26,9 +26,9 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                     return (
                         <div className="flex justify-center items-center h-64">
                             <div className="text-center">
-                                <p className="text-red-600 font-semibold mb-2 text-sm">{t("errorLoading")}</p>
+                                <p className="text-red-600 font-semibold mb-2 text-sm">{t("error.loading")}</p>
                                 <p className="text-xs text-slate-500">
-                                    {store.detailLoadState.error?.message || t("unknownError")}
+                                    {store.detailLoadState.error?.message || t("unknown.error")}
                                 </p>
                             </div>
                         </div>

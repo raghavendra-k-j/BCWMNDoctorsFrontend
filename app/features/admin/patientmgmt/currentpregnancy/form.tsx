@@ -4,6 +4,7 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { Observer } from "mobx-react-lite";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { AlertTriangle } from "lucide-react";
 import { pregnancyNamespace } from "@/i18n/namespaces";
 import { useCurrentPregnancyStore } from "./context";
 import { MODE_OF_CONCEPTION_OPTIONS } from "./config";
@@ -128,7 +129,7 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             placeholder={t("field_lmp_date_placeholder")}
                             field={store.lmpDate}
                             disabled={disabled}
-                            // required
+                            // required={store.lmpOrScanEddRequired}
                             max={formatInputDateString(new Date())}
                         />
 
@@ -137,16 +138,28 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                             label={t("field_edd_date_label")}
                             placeholder={t("field_edd_date_placeholder")}
                             field={store.eddDate}
-                            disabled={disabled}
+                            // disabled={disabled}
+                            disabled={true}
                         />
 
-                        <DateFormField
-                            id={`${idPrefix}-scan-edd-date`}
-                            label={t("field_scan_edd_date_label")}
-                            placeholder={t("field_scan_edd_date_placeholder")}
-                            field={store.scanEddDate}
-                            disabled={disabled}
-                        />
+                        <div className="flex flex-col gap-1">
+                            <DateFormField
+                                id={`${idPrefix}-scan-edd-date`}
+                                label={t("field_scan_edd_date_label")}
+                                placeholder={t("field_scan_edd_date_placeholder")}
+                                field={store.scanEddDate}
+                                disabled={disabled}
+                            // required={store.lmpOrScanEddRequired}
+                            />
+                            <Observer>
+                                {() => store.scanEddWarning ? (
+                                    <p className="text-sm text-amber-500 font-normal mt-1 flex items-center gap-1">
+                                        <AlertTriangle className="size-3" />
+                                        {store.scanEddWarning}
+                                    </p>
+                                ) : null}
+                            </Observer>
+                        </div>
 
                         <TextField
                             id={`${idPrefix}-gestational-age`}

@@ -14,7 +14,7 @@ export { PatientSlotSelectStore, SlotSelectContext as PatientSlotSelectContext, 
 export { ConsultationDetailsView } from './views/consultation-details-view';
 export { ConfirmCreateApptView } from './views/review-view';
 export { SlotSelectView } from './views/staff-slot-select-view';
-export { PatientSlotSelectView, PatientSlotSelectViewWithStore } from './views/patient-slot-select-view';
+export { PatientSlotSelectView as PatientSlotSelectViewWithStore } from './views/patient-slot-select-view';
 
 // Pages
 export { default as StaffCreateAppointmentPage } from './pages/staff-create-page';

@@ -1,2 +1,1 @@
-export const APPT_MAX_FUTURE_DAYS = 7;
 export const PERSON_SELECTOR_MAX_LENGTH = 10;

@@ -1,5 +1,6 @@
 import { SquarePen, Trash2, Mic } from 'lucide-react'
-import TruncatedCell from '@/features/shared/components/datatable/truncatedcell'
+import { TruncatedCell } from '@/features/shared/components/datatable/tablemodal'
+import { TooltipView } from '@/ui/components/tooltip/tooltip'
 import type { QueuedPrescription } from '../types'
 import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 
@@ -21,12 +22,13 @@ interface PrescriptionCardProps {
     isLoading: boolean
     onEdit: (entry: QueuedPrescription) => void
     onRemove: (id: number) => void
+    onDelete: (id: number) => void
     onShowInstruction: (title: string, content: string) => void
 }
 
 export function PrescriptionCard({
     entry, idx, isActiveEdit, isFlashing, isLoading,
-    onEdit, onRemove, onShowInstruction,
+    onEdit, onRemove, onDelete, onShowInstruction,
 }: PrescriptionCardProps) {
     const accentColor = isActiveEdit ? '#F59E0B' : ACCENT_PALETTE[idx % ACCENT_PALETTE.length]
 
@@ -117,30 +119,45 @@ export function PrescriptionCard({
 
                     {/* Instructions */}
                     {entry.instructions?.trim() && (
-                        <div className="mt-1">
-                            <p className="text-sm ">📋 {entry.instructions.substring(0, 50)}{entry.instructions.length > 50 ? '...' : ''}</p>
+                        <div className="mt-1 flex items-center text-sm text-gray-700">
+                            <span className="mr-1 shrink-0">📋</span>
+                            <TruncatedCell
+                                text={entry.instructions}
+                                maxLength={50}
+                                title="Instructions"
+                            />
                         </div>
                     )}
                 </div>
 
                 {/* Action buttons */}
                 <div className="flex items-center gap-1 px-2 py-2 flex-shrink-0">
-                    <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onEdit(entry) }}
-                        disabled={isLoading}
-                        className="w-7 h-7 flex items-center justify-center rounded text-slate-600 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-all duration-200 disabled:opacity-50"
-                    >
-                        <SquarePen size={13} />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onRemove(entry.id) }}
-                        disabled={isLoading}
-                        className="w-7 h-7 flex items-center justify-center rounded text-red-500 bg-red-50 border border-red-200 hover:bg-red-100 transition-all duration-200 disabled:opacity-50"
-                    >
-                        <Trash2 size={13} />
-                    </button>
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onEdit(entry) }}
+                                disabled={isLoading}
+                                className="w-7 h-7 flex items-center justify-center rounded text-slate-600 bg-gray-100 border border-gray-200 hover:bg-gray-200 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                            >
+                                <SquarePen size={13} />
+                            </button>
+                        }
+                        content="Edit"
+                    />
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onDelete(entry.id) }}
+                                disabled={isLoading}
+                                className="w-7 h-7 flex items-center justify-center rounded text-red-500 bg-red-50 border border-red-200 hover:bg-red-100 transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                            >
+                                <Trash2 size={13} />
+                            </button>
+                        }
+                        content="Delete"
+                    />
                 </div>
             </div>
         </div>

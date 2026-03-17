@@ -1,8 +1,8 @@
 import { formatDate, formatTime } from "@/core/utils/date-fmt";
 import { apptBaseNamespace } from "@/i18n/namespaces";
-import { CalendarClock, ChevronDown, ChevronUp, History, Info } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { CalendarClock, ChevronDown, ChevronUp, Info } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { LastRescheduleInfo } from "@/domain/appt/models/last-reschedule-info";
 
@@ -96,7 +96,7 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewR
                                     </div>
 
                                     {/* View Full History Button */}
-                                    {onViewRescheduleHistory && (
+                                    {/* {onViewRescheduleHistory && (
                                         <button
                                             onClick={onViewRescheduleHistory}
                                             className="mt-3 text-xs text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer"
@@ -104,7 +104,7 @@ export function ApptDateTimeView({ startsAt, endsAt, lastRescheduleInfo, onViewR
                                             <History className="size-3.5" />
                                             {t("actions.viewRescheduleHistory", { ns: apptBaseNamespace })}
                                         </button>
-                                    )}
+                                    )} */}
                                 </div>
                             )}
                         </>

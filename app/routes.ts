@@ -20,6 +20,7 @@ const authRoutes = [
   route("account-setup", "./features/auth/account-setup/page.tsx"),
   route("forgot-password", "./features/auth/forgot-password/page.tsx"),
   route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
+  route("change-password", "./features/auth/change-password/page.tsx"),
   route("patient-signup", "./features/patient/self-registration/page.tsx"),
   route("token-login", "./features/auth/token-login/page.tsx"),
 ];
@@ -27,7 +28,6 @@ const authRoutes = [
 // Patient home routes
 const patientHomeRoutes = [
   index("./features/patient/home/redirect.tsx"),
-  route("home", "./features/patient/home/page.tsx"),
 ];
 
 // Patient appointment routes
@@ -42,7 +42,6 @@ const patientApptRoutes = [
 // Patient profile routes
 const patientProfileRoutes = [
   route("profile", "./features/patient/profile/page.tsx"),
-  route("me", "./features/patient/my-profile/page.tsx"),
 ];
 
 // Patient records routes
@@ -88,20 +87,7 @@ const adminHomeRoutes = [
   index("./features/admin/home/redirect.tsx"),
   route("home", "./features/admin/home/page.tsx"),
   route("demo-form", "./features/transcribe/demo-form/page.tsx"),
-  route(
-    "doctor-fee-management",
-    "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx",
-    { id: "doctor-fee-management" },
-  ),
-  route(
-    "doctor-fee-management-list",
-    "./features/admin/doctor-fee-management/list/page.tsx",
-    { id: "doctor-fee-management-list" },
-  ),
   route("patient-report-upload/:id", "./features/admin/report-upload/page.tsx"),
-  // route("doctordashboard", "./features/admin/doctor-dashboard/page.tsx"),
-  // route("admin-dashboard", "./features/admin/admin-dashboard/admin.tsx")
-  // route("patient-list", "./features/admin/home3/PatientListPage.tsx")
 ];
 
 // Admin Dashboard Routes
@@ -131,10 +117,6 @@ const adminStaffManagementRoutes = [
       route("new", "./features/admin/staffmgmt/new/page.tsx", {
         id: "new-staff",
       }),
-      // route("patient-report-upload/:id", "./features/admin/report-upload/page.tsx"),
-      // route("fee-management", "./features/admin/doctor-fee-management/create-edit-bulk/page.tsx",{
-      //     id: "doctor-fee-management"
-      // }),
       route(
         ":staffId",
         "./features/admin/staffmgmt/details/layout.tsx",

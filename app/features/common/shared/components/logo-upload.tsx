@@ -1,7 +1,8 @@
 import { formatFileSize } from "@/core/utils/file-size-fmt";
-import { useDisplayUrlWithPending } from "@/features/common/shared/hooks/use-display-url";
+import { useDisplayUrl } from "@/features/common/shared/hooks/use-display-url";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { TooltipView } from "@/ui/components/tooltip";
+import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
 import { Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -14,15 +15,16 @@ export type LogoUploadTranslations = {
     readonly maxSize: string;
     readonly change: string;
     readonly remove: string;
-    readonly pending: string;
     readonly ns: string;
 };
 
 export type LogoUploadProps = {
     readonly image: File | string | null;
-    readonly isPending: boolean;
     readonly onImageSelected: (file: File) => void;
     readonly onImageRemoved: () => void;
+    readonly confirmRemove?: boolean;
+    readonly confirmRemoveTitle?: string;
+    readonly confirmRemoveDescription?: string | ReactNode;
 
     readonly maxFileSizeInBytes: number;
     readonly extensions: string[];
@@ -57,7 +59,10 @@ export function LogoUpload(props: LogoUploadProps) {
         onImageRemoved,
         maxFileSizeInBytes,
         extensions,
-        aspectRatio
+        aspectRatio,
+        confirmRemove,
+        confirmRemoveTitle,
+        confirmRemoveDescription
     } = props;
 
     const numericAspectRatio = parseAspectRatio(aspectRatio);
@@ -79,8 +84,10 @@ export function LogoUpload(props: LogoUploadProps) {
 function LogoUploadContent(props: LogoUploadProps) {
     const {
         image,
-        isPending,
         onImageRemoved,
+        confirmRemove,
+        confirmRemoveTitle,
+        confirmRemoveDescription,
         translations,
         className
     } = props;
@@ -88,7 +95,7 @@ function LogoUploadContent(props: LogoUploadProps) {
     const { open: openFileDialog, getInputProps, getRootProps, isDragActive } = useImagePickerWithCropper();
     const { t } = useTranslation(translations.ns);
 
-    const { displayUrl, isPending: isPendingDisplay } = useDisplayUrlWithPending(image, isPending);
+    const displayUrl = useDisplayUrl(image);
 
     return (
         <div className={cn("flex flex-col", className)}>
@@ -103,12 +110,6 @@ function LogoUploadContent(props: LogoUploadProps) {
                             alt="Logo"
                         />
 
-                        {isPendingDisplay && translations.pending && (
-                            <div className="absolute top-0 left-0 right-0 bg-primary/80 text-white text-xs text-center py-1 z-10 shadow-sm">
-                                {t(translations.pending)}
-                            </div>
-                        )}
-
                         <div className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-1.5 py-1 shadow-md border border-gray-200">
                             <TooltipView
                                 trigger={
@@ -122,18 +123,34 @@ function LogoUploadContent(props: LogoUploadProps) {
                                 }
                                 content={t(translations.change)}
                             />
-                            <TooltipView
-                                trigger={
-                                    <button
-                                        type="button"
-                                        className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
-                                        onClick={onImageRemoved}
-                                    >
-                                        <Trash2 className="size-3.5 text-red-600" />
-                                    </button>
-                                }
-                                content={t(translations.remove)}
-                            />
+                            {confirmRemove ? (
+                                <DeleteConfirmationTrigger
+                                    trigger={
+                                        <button
+                                            type="button"
+                                            className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
+                                        >
+                                            <Trash2 className="size-3.5 text-red-600" />
+                                        </button>
+                                    }
+                                    title={confirmRemoveTitle}
+                                    description={confirmRemoveDescription}
+                                    onConfirm={onImageRemoved}
+                                />
+                            ) : (
+                                <TooltipView
+                                    trigger={
+                                        <button
+                                            type="button"
+                                            className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
+                                            onClick={onImageRemoved}
+                                        >
+                                            <Trash2 className="size-3.5 text-red-600" />
+                                        </button>
+                                    }
+                                    content={t(translations.remove)}
+                                />
+                            )}
                         </div>
                     </div>
                 ) : (

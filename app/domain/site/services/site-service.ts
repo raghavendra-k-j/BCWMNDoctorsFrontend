@@ -215,54 +215,7 @@ const SERVICES: Service[] = [
 
 
 const TESTIMONIALS: Testimonial[] = [
-  {
-    text: "Dr Sri Lakshmi and Dr Prakruthi madam are well trained professional will guide the patients superb.. Mother and baby are doing good. Thank you so much WMN doctors. Even staff and attending nurses are very helpful.",
-    name: "Kiran Patel",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wmnhealthcareservices.com/wp-content/plugins/elementor/assets/images/placeholder.png.bv.webp?bv_host=wmnhealthcareservices.com",
-    rating: 5,
-  },
-  {
-    text: "I would like to express my heartfelt gratitude to the entire WMN team for their excellent care and support. A special thanks to Dr. Saritha ma'am for her dedicated attention and reassuring presence throughout. Her professionalism, warmth, and clear communication made a world of difference. Everything was well-organized and smooth, making us feel truly cared for. We are deeply thankful for such a positive experience.",
-    name: "Srikantha N",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wordpress.themeholy.com//mediax/wp-content/uploads/2023/12/testi_1_1.jpg.bv.webp?bv_host=wordpress.themeholy.com",
-    rating: 5,
-  },
-  {
-    text: "To dear WMN doctors, It felt so fortunate for choosing WMN.I started my consultation with Dr Bhargavi. She was really practical and thoughtful. Through this process I was so confident that they would take and make decisions that would be in favor of me. It was a long labour for me,but the patience and support that every doctors in the team had was great. After, a long wait they still pushed for a normal delivery, which in today's time is really rare. Thanks to Dr Bhargavi, Dr Ramya,Dr Geethanjali ,Dr Latha Venkatraman and the other doctors who took their time and efforts to support the process. Thanks to the WMN team.",
-    name: "Tejashwini B",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wordpress.themeholy.com//mediax/wp-content/uploads/2023/12/testi_1_2.jpg.bv.webp?bv_host=wordpress.themeholy.com",
-    rating: 5,
-  },
-  {
-    text: "I strongly recommend this team of doctors—especially Dr. Sarita ma'am, who truly stands out as a legend in her field, handling all complications smoothly and efficiently. A special mention goes to the nursing staff, particularly the supportive nurses Indramma (aged 60+) and Bhakyama. They are truly compassionate individuals who took excellent care of both my baby and his mother, ensuring we were kept well-informed at all times. The duty doctors on the floor were equally commendable, Overall, an outstanding medical team that inspires confidence and trust. Thanks for all your support",
-    name: "Rajath Chandrasekar",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wordpress.themeholy.com//mediax/wp-content/uploads/2023/12/testi_1_1.jpg.bv.webp?bv_host=wordpress.themeholy.com",
-    rating: 5,
-  },
-  {
-    text: "Best in the area of Women, Mom and Newborn care...! If someone is looking for the best of what the modern medicine / health care practice can offer along with a healthy blend of traditional health care methods / wisdom, then WMN Doctors are recommended. Our experience with WMN team has been awesome through out the period of pregnancy and the care / approach the doctors have taken is highly commendable...! Would like to thank WMN Doctors especially Dr Latha Venkatraman, Dr Ramya and Dr Bhargavi for all the care and support during critical times..!",
-    name: "Raveendra Eturu",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wordpress.themeholy.com//mediax/wp-content/uploads/2023/12/testi_1_2.jpg.bv.webp?bv_host=wordpress.themeholy.com",
-    rating: 5,
-  },
-  {
-    text: "The WMN Doctors r just amazing. Dr. Bhargavi had been very patient and stayed there until the delivery of my wife. And carefully examined everything. And even after the operation she has been very helpful. Completely Satisfied:)",
-    name: "Sachin Bafna",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wmnhealthcareservices.com/wp-content/plugins/elementor/assets/images/placeholder.png.bv.webp?bv_host=wmnhealthcareservices.com",
-    rating: 5,
-  },
-  {
-    text: "Group of doctors here are very friendly and supportive. The best part of the delivery was being positive throughout the journey. I really recommend WMN doctors because of their hospitality and care. I would really thank Ramya Priya doctor for the positive support throughout my lovely pregnancy journey",
-    name: "Spoorthi R",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wmnhealthcareservices.com/wp-content/plugins/elementor/assets/images/placeholder.png.bv.webp?bv_host=wmnhealthcareservices.com",
-    rating: 5,
-  },
-  {
-    text: "Hospital has maintained very good doctors and very hygiene... And especially Indramma and Bhagyamma the baby nursing staff are too friendly and informative and very helpful. As a first time Parenting we were very tensed but they both were very helpful and we never felt that difficulties in handling the baby.. Thank you, WMN DOCTORS, STAFF AND FACULTY.",
-    name: "Sachin S Raykar",
-    img: "https://wmnhealthcareservices.com/wp-content/uploads/al_opt_content/IMAGE/wmnhealthcareservices.com/wp-content/plugins/elementor/assets/images/placeholder.png.bv.webp?bv_host=wmnhealthcareservices.com",
-    rating: 5,
-  },
+  
 ];
 
 const HOME_PAGE_META: HomePageMeta = {

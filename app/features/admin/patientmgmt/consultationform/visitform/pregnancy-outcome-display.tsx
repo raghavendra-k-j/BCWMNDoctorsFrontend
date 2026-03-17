@@ -7,9 +7,9 @@
 
 import { useEffect, useState } from "react";
 import { Observer } from "mobx-react-lite";
+import dayjs from "dayjs";
 import { getPregnancyByPatientId } from "../../currentpregnancy/service";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { formatDate } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { FieldsController } from "@/ui/forms/fields-controller";
 
@@ -78,7 +78,7 @@ export function PregnancyOutcomeDisplay({ patientId }: PregnancyOutcomeDisplayPr
                         outcomeField.set(data.outCome);
                     }
                     if (data.endDate) {
-                        endDateField.set(formatDate(new Date(data.endDate)));
+                        endDateField.set(dayjs(data.endDate).format('DD/MM/YYYY'));
                     }
                 } else {
                     setOutcomeData(null);

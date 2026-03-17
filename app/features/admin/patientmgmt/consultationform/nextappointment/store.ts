@@ -10,7 +10,9 @@ export class NextAppointmentStore {
     followUpDate!: FieldState<Date | null>;
     followUpType!: FieldState<string>;
     followUpValue!: FieldState<string>;
-    nextVisitMode!: FieldState<string>;
+    nextVisitMode!: FieldState<string | null>;
+    isInPerson!: FieldState<boolean>;
+    isOnline!: FieldState<boolean>;
     instructionsForNextVisit!: FieldState<string>;
 
     constructor(
@@ -42,9 +44,12 @@ export class NextAppointmentStore {
             })
         });
 
-        this.nextVisitMode = this.form.field<string>("nextVisitMode", "", {
-            validator: composeRules<string>([])
+        this.nextVisitMode = this.form.field<string | null>("nextVisitMode", null, {
+            validator: composeRules<string | null>([])
         });
+
+        this.isInPerson = this.form.field<boolean>("isInPerson", false);
+        this.isOnline = this.form.field<boolean>("isOnline", false);
 
         this.instructionsForNextVisit = this.form.field<string>("instructionsForNextVisit", "", {
             validator: GynacValidators.buildInstructionsValidator({ label: "Instructions for Next Visit" })
@@ -58,6 +63,45 @@ export class NextAppointmentStore {
                 this.calculateFollowUpDate();
             }
         );
+
+        // Mutual exclusivity for visit mode
+        reaction(() => this.isInPerson.value, (val) => {
+            if (val) {
+                runInAction(() => {
+                    this.isOnline.set(false);
+                    this.nextVisitMode.set("In-Person");
+                });
+            } else if (!this.isOnline.value) {
+                runInAction(() => this.nextVisitMode.set(null));
+            }
+        });
+
+        reaction(() => this.isOnline.value, (val) => {
+            if (val) {
+                runInAction(() => {
+                    this.isInPerson.set(false);
+                    this.nextVisitMode.set("Online");
+                });
+            } else if (!this.isInPerson.value) {
+                runInAction(() => this.nextVisitMode.set(null));
+            }
+        });
+
+        // Sync nextVisitMode back to boolean fields
+        reaction(() => this.nextVisitMode.value, (val) => {
+            runInAction(() => {
+                if (val === "In-Person") {
+                    if (!this.isInPerson.value) this.isInPerson.set(true);
+                    if (this.isOnline.value) this.isOnline.set(false);
+                } else if (val === "Online") {
+                    if (!this.isOnline.value) this.isOnline.set(true);
+                    if (this.isInPerson.value) this.isInPerson.set(false);
+                } else if (val === null || val === "") {
+                    if (this.isInPerson.value) this.isInPerson.set(false);
+                    if (this.isOnline.value) this.isOnline.set(false);
+                }
+            });
+        });
     }
 
     public updateValidators(mode: "view" | "add" | "edit") {
@@ -164,7 +208,7 @@ export class NextAppointmentStore {
         }
 
         this.followUpValue.set(consultation.followUpValue ? String(consultation.followUpValue) : "");
-        this.nextVisitMode.set(consultation.followUpMode || "");
+        this.nextVisitMode.set(consultation.followUpMode || null);
         this.instructionsForNextVisit.set(consultation.followUpInstructions || "");
 
         if (consultation.followUpUnit) {
@@ -176,7 +220,9 @@ export class NextAppointmentStore {
         this.followUpDate.set(null);
         this.followUpType.set("");
         this.followUpValue.set("");
-        this.nextVisitMode.set("");
+        this.nextVisitMode.set(null);
+        this.isInPerson.set(false);
+        this.isOnline.set(false);
         this.instructionsForNextVisit.set("");
     }
 }

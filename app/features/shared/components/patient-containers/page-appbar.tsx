@@ -1,5 +1,5 @@
-import { cn } from "@/ui/utils/cn";
 import { TooltipView } from "@/ui/components/tooltip";
+import { cn } from "@/ui/utils/cn";
 import { type LucideIcon } from "lucide-react";
 
 /** Base container for patient page app bar with bg, border, and padding. */
@@ -38,7 +38,7 @@ export function PatientAppBarButton({
             aria-label={ariaLabel ?? tooltip}
             className={cn(
                 "flex items-center justify-center size-9 rounded-lg",
-                "text-default hover:text-default",
+                "text-default hover:text-default cursor-pointer",
                 "hover:bg-neutral-100 active:bg-neutral-200",
                 "transition-colors duration-150",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
@@ -62,7 +62,7 @@ export function PatientAppBarTitle({ children, className }: {
     className?: string;
 }) {
     return (
-        <h1 className={cn("text-base md:text-lg font-semibold text-default", className)}>
+        <h1 className={cn("text-base font-semibold text-default", className)}>
             {children}
         </h1>
     );

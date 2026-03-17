@@ -23,6 +23,8 @@ export function ProfilePictureUpload() {
                         remove: 'photoUpload.remove',
                         ns: patientManagementNamespace
                     }}
+                    confirmRemove={!!(store.profilePictureFile || store.patientDetails?.profilePictureUrl)}
+                    confirmRemoveTitle={store.t('photoUpload.confirmDelete', { ns: patientManagementNamespace })}
                 />
             )}
         </Observer>

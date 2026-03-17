@@ -44,6 +44,7 @@ export function ConsultationDetails({
                 icon={Stethoscope}
                 iconBgClass="bg-(--color-emerald-soft)"
                 iconColorClass="text-(--color-emerald-on-soft)"
+                headerFgClass="text-(--color-emerald-on-soft)"
             />
 
             <div className="flex flex-col divide-y divide-default">

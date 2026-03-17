@@ -1,4 +1,5 @@
 import { useAppStore } from "@/features/app-shell/context";
+import { OverflowText } from "@/ui/components/overflow-text";
 import { cn } from "@/ui/utils/cn";
 
 export function BrandLogoImage({ className, inverted = false }: { className?: string; inverted?: boolean }) {
@@ -22,9 +23,11 @@ export type BrandLogoProps = {
 export function BrandTextLogo({ className }: { className?: string }) {
     const appStore = useAppStore();
     return (
-        <div className={cn("text-sm lg:text-base font-bold tracking-tight", className)}>
-            {appStore.appName}
-        </div>
+        <OverflowText
+            text={appStore.appName}
+            maxWidth="16rem"
+            className={cn("text-sm lg:text-base font-bold tracking-tight", className)}
+        />
     );
 }
 
@@ -46,13 +49,17 @@ export function BrandLogo({
                     className={cn("h-8 w-auto", inverted && "brightness-0 invert", imageClassName)}
                 />
             )}
-            <div className={cn(
-                "text-lg lg:text-2xl font-bold",
-                inverted ? "text-white hover:text-white" : "text-default hover:text-strong",
-                hideText && "sr-only",
-                textClassName)}>
-                {appStore.appName}
-            </div>
+            {!hideText && (
+                <OverflowText
+                    text={appStore.appName}
+                    maxWidth="12rem"
+                    className={cn(
+                        "text-lg lg:text-2xl font-bold",
+                        inverted ? "text-white hover:text-white" : "text-default hover:text-strong",
+                        textClassName
+                    )}
+                />
+            )}
         </div>
     );
 }

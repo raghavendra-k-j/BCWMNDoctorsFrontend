@@ -25,6 +25,8 @@ export function StaffProfilePictureView() {
                     remove: 'staffUpsert.photoUpload.remove',
                     ns: staffMgmtNamespace
                 }}
+                confirmRemove={!!store.staffDetails?.profilePictureUrl}
+                confirmRemoveTitle={store.t('staffUpsert.photoUpload.confirmDelete', { ns: staffMgmtNamespace })}
             />)}
         </Observer>
     );
@@ -36,18 +38,20 @@ export function StaffRegistrationCertificateView() {
     return (
         <Observer>
             {() => (<DocumentUpload
-            label={store.t('staffUpsert.certUpload.label', { ns: staffMgmtNamespace })}
-            fileUrl={store.staffDetails?.doctorDetails?.registrationCertificateUrl}
-            onFileSelected={(file) => store.handleRegistrationCertificateSelect(file)}
-            onDelete={() => store.handleRegistrationCertificateSelect(null)}
+                label={store.t('staffUpsert.certUpload.label', { ns: staffMgmtNamespace })}
+                fileUrl={store.staffDetails?.doctorDetails?.registrationCertificateUrl}
+                onFileSelected={(file) => store.handleRegistrationCertificateSelect(file)}
+                onDelete={() => store.handleRegistrationCertificateSelect(null)}
 
-            changeLabel={store.t('staffUpsert.certUpload.change', { ns: staffMgmtNamespace })}
-            deleteTooltip={store.t('staffUpsert.certUpload.delete', { ns: staffMgmtNamespace })}
-            viewLabel={store.t('staffUpsert.certUpload.view', { ns: staffMgmtNamespace })}
+                changeLabel={store.t('staffUpsert.certUpload.change', { ns: staffMgmtNamespace })}
+                deleteTooltip={store.t('staffUpsert.certUpload.delete', { ns: staffMgmtNamespace })}
+                viewLabel={store.t('staffUpsert.certUpload.view', { ns: staffMgmtNamespace })}
 
-            allowedFileTypes={store.registrationCertificateAllowedExtensions}
-            maxSize={store.registrationCertificateMaxFileSize}
-        />)}
+                allowedFileTypes={store.registrationCertificateAllowedExtensions}
+                maxSize={store.registrationCertificateMaxFileSize}
+                confirmDelete={!!store.staffDetails?.doctorDetails?.registrationCertificateUrl}
+                confirmDeleteTitle={store.t('staffUpsert.certUpload.confirmDelete', { ns: staffMgmtNamespace })}
+            />)}
         </Observer>
     );
 }
@@ -78,6 +82,8 @@ export function StaffDigitalSignatureView() {
 
                         extensions={store.digitalSignatureAllowedExtensions}
                         maxFileSizeInBytes={store.digitalSignatureMaxFileSize}
+                        confirmRemove={!!store.staffDetails?.doctorDetails?.digitalSignatureUrl}
+                        confirmRemoveTitle={store.t('staffUpsert.signUpload.confirmDelete', { ns: staffMgmtNamespace })}
                     />
                 </div>
             )}

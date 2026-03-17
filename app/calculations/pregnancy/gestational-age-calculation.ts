@@ -1,3 +1,5 @@
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
+
 /**
  * Gestational Age Calculations
  * 
@@ -19,10 +21,14 @@ export function calculateGestationalAge(lmpDateStr: string | null | undefined, r
 
     try {
         const lmpDate = new Date(lmpDateStr);
-        const today = referenceDate ? new Date(referenceDate) : new Date();
+        const refDate = referenceDate ? new Date(referenceDate) : new Date();
 
-        const diffTime = today.getTime() - lmpDate.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        // Use formatLocalDateIso to ensure we're comparing based on local dates, ignoring time components
+        const d1 = new Date(formatLocalDateIso(lmpDate));
+        const d2 = new Date(formatLocalDateIso(refDate));
+
+        const diffTime = d2.getTime() - d1.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) return "-";
 
@@ -52,19 +58,23 @@ export function formatGestationalAgeLong(lmpDateStr: string | null | undefined, 
 
     try {
         const lmpDate = new Date(lmpDateStr);
-        const today = referenceDate ? new Date(referenceDate) : new Date();
+        const refDate = referenceDate ? new Date(referenceDate) : new Date();
 
-        const diffTime = today.getTime() - lmpDate.getTime();
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        // Use formatLocalDateIso to ensure we're comparing based on local dates, ignoring time components
+        const d1 = new Date(formatLocalDateIso(lmpDate));
+        const d2 = new Date(formatLocalDateIso(refDate));
+
+        const diffTime = d2.getTime() - d1.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) return "";
 
         const weeks = Math.floor(diffDays / 7);
         const days = diffDays % 7;
 
-        if (weeks === 0 && days === 0) return "0 Weeks 0 Days";
+        if (weeks === 0 && days === 0) return "0w 0d";
 
-        return `${weeks} Weeks ${days} Days`;
+        return `${weeks}w ${days}d`;
     } catch {
         return "";
     }

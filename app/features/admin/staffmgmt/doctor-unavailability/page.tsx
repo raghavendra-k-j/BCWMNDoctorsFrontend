@@ -133,32 +133,33 @@ function DoctorUnavailabilityTable() {
         const canDelete = canDeleteDoctorUnavailability(sessionRole);
 
         const baseColumns: ColumnDef<DoctorUnavailabilityNew>[] = [
-        {
-            id: "unavailabilityDates",
-            headerRenderFn: () => "Unavailability Period",
-            cellRenderFn: (item: DoctorUnavailabilityNew) => (
-                <div className="flex flex-row gap-4 items-center">
-                    <CalendarAvatar
-                        textSizeClass="text-sm"
-                        date={item.startDate}
-                        monthClassName="text-[10px]"
-                    />
-                    <DateCell item={item} />
-                </div>
-            ),
-            width: { kind: "fixed", value: 350, min: 300 },
-        },
-        {
-            id: "reason",
-            headerRenderFn: () => "Reason",
-            cellRenderFn: (item: DoctorUnavailabilityNew) => item.reason,
-            width: { kind: "flex", weight: 1, min: 250 },
-        }];
+            {
+                id: "unavailabilityDates",
+                headerRenderFn: () => "Unavailability Period",
+                cellRenderFn: (item: DoctorUnavailabilityNew) => (
+                    <div className="flex flex-row gap-4 items-center">
+                        <CalendarAvatar
+                            textSizeClass="text-sm"
+                            date={item.startDate}
+                            monthClassName="text-[10px]"
+                        />
+                        <DateCell item={item} />
+                    </div>
+                ),
+                width: { kind: "fixed", value: 350, min: 300 },
+            },
+            {
+                id: "reason",
+                headerRenderFn: () => "Reason",
+                cellRenderFn: (item: DoctorUnavailabilityNew) => item.reason,
+                width: { kind: "flex", weight: 1, min: 200 },
+            }];
 
         if (canEdit || canDelete) {
             baseColumns.push({
                 id: "actions",
                 headerRenderFn: () => "Actions",
+                sticky: 'right',
                 cellRenderFn: (item: DoctorUnavailabilityNew) => (
                     <ActionCell
                         actions={[
@@ -176,7 +177,7 @@ function DoctorUnavailabilityTable() {
                         ]}
                     />
                 ),
-                width: { kind: "fixed", value: 120, min: 120 },
+                width: { kind: "flex", min: 120 },
             });
         }
         return baseColumns;

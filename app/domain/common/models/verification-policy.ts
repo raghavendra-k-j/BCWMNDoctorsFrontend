@@ -7,6 +7,9 @@ export const PhoneVerificationPolicySchema = z.object({
     otpChannels: z.array(PhoneOtpChannelSchema),
     defaultOtpChannel: PhoneOtpChannelSchema.nullable(),
     otpLength: z.number(),
+    resendCooldownSeconds: z.number().optional().default(300),
+    maxOtpAttempts: z.number().optional().default(3),
+    maxResendAttempts: z.number().optional().default(3),
 });
 
 export type PhoneVerificationPolicy = z.infer<typeof PhoneVerificationPolicySchema>;

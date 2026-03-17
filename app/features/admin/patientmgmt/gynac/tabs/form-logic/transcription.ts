@@ -669,7 +669,13 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   }
 
   // Follow-up Details
-  if (data.followUpUnit) store.followUpUnit.set(data.followUpUnit);
+  if (data.followUpUnit) {
+    if (typeof store.setFollowUpUnit === 'function') {
+      store.setFollowUpUnit(data.followUpUnit);
+    } else {
+      store.followUpUnit.set(data.followUpUnit);
+    }
+  }
   if (data.followUpValue) store.followUpValue.set(data.followUpValue);
   if (data.followUpDate) {
     const fuDate = dayjs(data.followUpDate);
@@ -681,7 +687,7 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
   }
   if (data.nextVisitMode) {
     // Normalize to capitalization used in domain (In-Person / Online)
-    const mode = data.nextVisitMode.toLowerCase().includes("person") ? "In-Person" : "Online";
+    const mode = data.nextVisitMode.toLowerCase().includes("online") ? "Online" : "In-Person";
     store.nextVisitMode.set(mode);
   }
   if (data.instructionsForNextVisit) store.instructionsForNextVisit.set(data.instructionsForNextVisit);

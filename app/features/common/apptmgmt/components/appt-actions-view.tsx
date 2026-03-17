@@ -76,7 +76,7 @@ export function ApptActionsView({
     // Status Logic
     const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
     const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
-    const showViewVisit = !!hasVisitInfo && status.isCompleted;
+    const showViewVisit = !!hasVisitInfo && status.isCompleted && false;
 
     let primaryActionConfig: ActionButtonConfig | null = null;
 

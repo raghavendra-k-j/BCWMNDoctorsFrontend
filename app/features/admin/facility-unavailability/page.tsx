@@ -67,11 +67,16 @@ function PageInner() {
                     />
                 </AdminTitleGroup>
                 <div className="flex items-center gap-3">
-                    <SearchInput
-                        className="flex-1 min-w-80"
-                        placeholder={t("facilityHolidayListPage.searchPlaceholder")}
-                        onTextChanged={(text) => store.changeSearchQuery(text)}
-                    />
+                    <Observer>
+                        {() => (
+                            <SearchInput
+                                className="flex-1 min-w-80"
+                                value={store.searchQuery}
+                                placeholder={t("facilityHolidayListPage.searchPlaceholder")}
+                                onTextChanged={(text) => store.changeSearchQuery(text)}
+                            />
+                        )}
+                    </Observer>
                     {canCreateFacilityUnavailability(sessionRole) && (
                         <CreateButton
                             onClick={() => store.openUpsertDrawer()}
@@ -156,7 +161,7 @@ function FacilityUnavailabilityTable() {
                 id: "reason",
                 headerRenderFn: () => t("facilityHolidayListTable.reason"),
                 cellRenderFn: (item: FacilityUnavailability) => item.reason,
-                width: { kind: "flex", weight: 1, min: 250 },
+                width: { kind: "flex", weight: 1, min: 200 },
             },
         ];
 
@@ -167,6 +172,7 @@ function FacilityUnavailabilityTable() {
             baseColumns.push({
                 id: "actions",
                 headerRenderFn: () => t("facilityHolidayListTable.actions"),
+                sticky: 'right',
                 cellRenderFn: (item: FacilityUnavailability) => (
                     <ActionCell
                         actions={[
@@ -184,7 +190,7 @@ function FacilityUnavailabilityTable() {
                         ]}
                     />
                 ),
-                width: { kind: "fixed", value: 80, min: 80 },
+                width: { kind: "flex", min: 120 },
             });
         }
 
@@ -223,7 +229,7 @@ function FacilityUnavailabilityTable() {
                     <DataTableFooter
                         currentPage={store.currentPage}
                         pageSize={store.pageSize}
-                        totalItems={store.res.pageInfo.totalItems}
+                        totalItems={store.totalItems}
                         onPageChange={(page) => store.changePage(page)}
                         onPageSizeChange={(size) => store.changePageSize(size)}
                     />
