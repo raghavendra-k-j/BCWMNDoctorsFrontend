@@ -1,3 +1,4 @@
+import { formatOtpTimer } from "@/features/shared/utils/time-format";
 import { ForgotPasswordContext, ForgotPasswordStore, useForgotPasswordStore } from "./store";
 import { Observer } from "mobx-react-lite";
 import { useMemo, useEffect, useRef, useState } from "react";
@@ -244,7 +245,7 @@ function OtpInput() {
                                 </button>
                             ) : (
                                 <span className="text-sm text-muted-foreground">
-                                    Resend in {store.resendCountdown}s
+                                    OTP expires in {formatOtpTimer(store.resendCountdown)}
                                 </span>
                             )}
                         </div>
