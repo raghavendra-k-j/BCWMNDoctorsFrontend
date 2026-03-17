@@ -80,7 +80,8 @@
         },
         "actions": {
             "dashboard": "Dashboard",
-            "myProfile": "My Profile"
+            "myProfile": "My Profile",
+            "changePassword": "Change Password"
         }
     },
     "labels": {

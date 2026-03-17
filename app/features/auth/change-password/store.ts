@@ -3,6 +3,16 @@ import { DataState } from "@/ui/utils/data-state";
 import { toast } from "@/ui/components/toast";
 import { AppError } from "@/core/error/app-error";
 import type { NavigateFunction } from "react-router";
+import type { UserType } from "@/domain/common/models/user-type";
+import { changePassword as changePasswordApi } from "@/domain/auth/services/auth-service";
+import { ResEither } from "@/core/utils/res-either";
+
+const USE_MOCK = false;
+const MOCK_CURRENT_PASSWORD = "Test@1234";
+
+async function mockDelay() {
+  return new Promise((res) => setTimeout(res, 800));
+}
 
 export class ChangePasswordStore {
   currentPassword = "";
@@ -10,9 +20,11 @@ export class ChangePasswordStore {
   confirmPassword = "";
   updateState = DataState.init<void>();
   navigate: NavigateFunction;
+  userType: UserType;
 
-  constructor({ navigate }: { navigate: NavigateFunction }) {
+  constructor({ navigate, userType }: { navigate: NavigateFunction; userType: UserType }) {
     this.navigate = navigate;
+    this.userType = userType;
     makeObservable(this, {
       currentPassword: observable,
       newPassword: observable,
@@ -48,11 +60,28 @@ export class ChangePasswordStore {
         this.updateState = DataState.loading();
       });
 
-      // Simulate API call and validate current password
-      await new Promise((res) => setTimeout(res, 1000));
-      const isCurrentPasswordCorrect = this.currentPassword === "oldpassword"; // replace with API
-      if (!isCurrentPasswordCorrect) {
-        toast.error("Current password is incorrect");
+      let res: ResEither<AppError, void>;
+
+      if (USE_MOCK) {
+        await mockDelay();
+        if (this.currentPassword !== MOCK_CURRENT_PASSWORD) {
+          res = ResEither.error(AppError.fromAny(new Error("Current password is incorrect")));
+        } else {
+          res = ResEither.data(undefined);
+        }
+      } else {
+        res = await changePasswordApi({
+          userType: this.userType,
+          req: {
+            currentPassword: this.currentPassword,
+            newPassword: this.newPassword,
+          },
+        });
+      }
+
+      if (res.isError()) {
+        const err = res.getError();
+        toast.error(err.message, { description: err.description });
         runInAction(() => {
           this.updateState = DataState.init();
         });
@@ -64,15 +93,13 @@ export class ChangePasswordStore {
       });
 
       toast.success("Password changed successfully!");
-      this.navigate("/admin-login"); // redirect after success
+      this.navigate(-1);
     } catch (error) {
       const appError = AppError.fromAny(error);
       runInAction(() => {
         this.updateState = DataState.error(appError);
       });
-      toast.error(appError.message, {
-        description: appError.description,
-      });
+      toast.error(appError.message, { description: appError.description });
     }
   }
 }

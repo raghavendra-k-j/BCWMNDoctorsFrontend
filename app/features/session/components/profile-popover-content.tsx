@@ -7,7 +7,8 @@ import { baseNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
-import { LayoutDashboard, LogOut, User, type LucideIcon } from "lucide-react";
+import { changePasswordRoute } from "@/features/shared/routes/auth-routes";
+import { KeyRound, LayoutDashboard, LogOut, User, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -200,8 +201,17 @@ export function ProfilePopoverContent({
                     />
                 )}
                 
+                {/* Change Password - Patients only */}
+                {!disableActions && user.isPatient && (
+                    <NavigationMenuItem
+                        icon={KeyRound}
+                        label="Change Password"
+                        to={changePasswordRoute}
+                    />
+                )}
+
                 {/* Logout */}
-                <MenuItem 
+                <MenuItem
                     icon={LogOut}
                     label={t('actions.logout')}
                     onClick={onLogout}
