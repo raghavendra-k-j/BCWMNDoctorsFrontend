@@ -11,7 +11,7 @@ import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import type { NavigateFunction } from "react-router";
 import { AccountSetupStep } from "./models";
-import { shouldRequestDoctorProfileSetup, shouldRequestEmailVerification } from "./utils";
+import { shouldRequestDoctorProfileSetup, shouldRequestEmailVerification, shouldRequestPhoneVerification } from "./utils";
 
 export interface AccountSetupStoreProps {
     navigate: NavigateFunction;
@@ -34,6 +34,7 @@ export class AccountSetupStore {
     private _accountSetupPolicy: AccountSetupPolicy | null = null;
     private _accountSetupStatus: AccountSetupStatus | null = null;
     private _currentStep: AccountSetupStep | null = null;
+    private _phoneVerificationDone: boolean = false;
 
     constructor({ navigate, sessionStore, t, shouldResetAccountSetup = false, onResetComplete }: AccountSetupStoreProps) {
         this.navigate = navigate;
@@ -41,12 +42,13 @@ export class AccountSetupStore {
         this.t = t;
         this.shouldResetAccountSetup = shouldResetAccountSetup;
         this.onResetComplete = onResetComplete;
-        makeObservable<AccountSetupStore, "_accountSetupPolicy" | "_accountSetupStatus" | "_currentStep">(this, {
+        makeObservable<AccountSetupStore, "_accountSetupPolicy" | "_accountSetupStatus" | "_currentStep" | "_phoneVerificationDone">(this, {
             initDataState: observable.ref,
             redirectPath: observable,
             _accountSetupPolicy: observable.ref,
             _currentStep: observable.ref,
             _accountSetupStatus: observable.ref,
+            _phoneVerificationDone: observable,
             setRedirectPath: action,
             currentStep: computed,
         });
@@ -81,6 +83,10 @@ export class AccountSetupStore {
     //#region Common Actions
     setRedirectPath(path: string) {
         this.redirectPath = path;
+    }
+
+    markPhoneVerificationDone() {
+        this._phoneVerificationDone = true;
     }
     //#endregion
 
@@ -139,6 +145,9 @@ export class AccountSetupStore {
     computeCurrentStep(): AccountSetupStep {
         if (isPasswordChangeRequired(this.accountSetupStatus.passwordChangeRequirement)) {
             return AccountSetupStep.PASSWORD_CHANGE;
+        }
+        if (!this._phoneVerificationDone && shouldRequestPhoneVerification(this.accountSetupStatus.phoneVerification, this.accountSetupPolicy.phoneVerification)) {
+            return AccountSetupStep.PHONE_VERIFICATION;
         }
         if (shouldRequestEmailVerification(this.accountSetupStatus.emailVerification, this.accountSetupPolicy.emailVerification)) {
             return AccountSetupStep.EMAIL_VERIFICATION;
