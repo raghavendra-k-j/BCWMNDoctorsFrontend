@@ -147,23 +147,20 @@ export function buildScanEddDateValidator(
         return null;
     });
 
-    // Cross-validation with calculated EDD
-    if (eddDate) {
-        rules.push((value: Date | null) => {
-            if (value === null) return null;
+    return composeRules<Date | null>(rules);
+}
 
-            const diffInMs = Math.abs(value.getTime() - eddDate.getTime());
-            const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+export function checkScanEddVariance(scanEdd: Date | null, edd: Date | null): string | null {
+    if (!scanEdd || !edd) return null;
 
-            if (diffInDays > SCAN_EDD_VARIANCE_DAYS) {
-                return `Scan EDD differs significantly from calculated EDD (${diffInDays} days). Expected within ±${SCAN_EDD_VARIANCE_DAYS} days of ${formatDate(eddDate)}`;
-            }
+    const diffInMs = Math.abs(scanEdd.getTime() - edd.getTime());
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
 
-            return null;
-        });
+    if (diffInDays > SCAN_EDD_VARIANCE_DAYS) {
+        return `Scan EDD differs significantly from calculated EDD. `;
     }
 
-    return composeRules<Date | null>(rules);
+    return null;
 }
 //no any validation
 
@@ -181,7 +178,15 @@ export function buildPregnancyEndDateValidator(
 
     rules.push(validDate('Pregnancy end date must be a valid date'));
 
-    // All other validations removed - any date can be selected
+    if (lmpDate) {
+        rules.push((value: Date | null) => {
+            if (!value) return null;
+            if (value <= lmpDate) {
+                return `Pregnancy End Date must be after the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
+            }
+            return null;
+        });
+    }
 
     return composeRules<Date | null>(rules);
 }

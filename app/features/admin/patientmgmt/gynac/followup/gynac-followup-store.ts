@@ -10,6 +10,8 @@ export class GynacFollowUpStore {
     amountToCollect!: FieldState<string>;
     nextVisitDate!: FieldState<Date | null>;
     nextVisitMode!: FieldState<string | null>;
+    isInPerson!: FieldState<boolean>;
+    isOnline!: FieldState<boolean>;
     followUpUnit!: FieldState<string>;
     followUpValue!: FieldState<string>;
     instructionsForNextVisit!: FieldState<string>;
@@ -46,7 +48,50 @@ export class GynacFollowUpStore {
         this.amountToCollect = this.form.field<string>("amountToCollect", "", { validator: GynacValidators.buildAmountToCollectValidator() });
 
         this.nextVisitDate = this.form.field<Date | null>("nextVisitDate", null);
-        this.nextVisitMode = this.form.field<string | null>("nextVisitMode", "");
+        this.nextVisitMode = this.form.field<string | null>("nextVisitMode", null);
+        this.isInPerson = this.form.field<boolean>("isInPerson", false);
+        this.isOnline = this.form.field<boolean>("isOnline", false);
+
+        // Mutual exclusivity for visit mode
+        reaction(() => this.isInPerson.value, (val) => {
+            if (val) {
+                runInAction(() => {
+                    this.isOnline.set(false);
+                    this.nextVisitMode.set("In-Person");
+                });
+            } else if (!this.isOnline.value) {
+                runInAction(() => this.nextVisitMode.set(null));
+            }
+        });
+
+        reaction(() => this.isOnline.value, (val) => {
+            if (val) {
+                runInAction(() => {
+                    this.isInPerson.set(false);
+                    this.nextVisitMode.set("Online");
+                });
+            } else if (!this.isInPerson.value) {
+                runInAction(() => this.nextVisitMode.set(null));
+            }
+        });
+
+        // Sync nextVisitMode back to boolean fields (for voice/mapping)
+        reaction(() => this.nextVisitMode.value, (val) => {
+            runInAction(() => {
+                if (val === "In-Person") {
+                    if (!this.isInPerson.value) this.isInPerson.set(true);
+                    if (this.isOnline.value) this.isOnline.set(false);
+                } else if (val === "Online") {
+                    if (!this.isOnline.value) this.isOnline.set(true);
+                    if (this.isInPerson.value) this.isInPerson.set(false);
+                } else if (val === null || val === "") {
+                    if (this.isInPerson.value) this.isInPerson.set(false);
+                    if (this.isOnline.value) this.isOnline.set(false);
+                }
+            });
+        });
+
+
         this.followUpUnit = this.form.field<string>("followUpUnit", "none");
         this.followUpValue = this.form.field<string>("followUpValue", "", {
             validator: GynacValidators.buildNumberOfDaysValidator({
@@ -105,10 +150,6 @@ export class GynacFollowUpStore {
             this.followUpDate.value = null;
             this.followUpValue.value = "";
             this.nextVisitMode.set(null);
-        } else {
-            if (!this.nextVisitMode.value) {
-                this.nextVisitMode.set("In-Person");
-            }
         }
 
         if (option === "specificDate") {

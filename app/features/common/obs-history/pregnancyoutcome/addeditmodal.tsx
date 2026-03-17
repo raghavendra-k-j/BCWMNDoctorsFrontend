@@ -28,12 +28,14 @@ import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_
 import { REMARKS_MAX_LENGTH, OTHER_COMPLICATIONS_MIN_LENGTH, OTHER_COMPLICATIONS_MAX_LENGTH } from "@/domain/common/const/obshistory";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
+import { errorToast, toast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 
 
 export function generateObstetricPrompt(knownComplications: string[] = []): string {
-  const complicationsHint = knownComplications.length > 0 
-    ? `. Try to match these system names: ${knownComplications.join(", ")}` 
+  const complicationsHint = knownComplications.length > 0
+    ? `. Try to match these system names: ${knownComplications.join(", ")}`
     : "";
 
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
@@ -117,7 +119,7 @@ export function AddObstetricHistoryDrawer({
               <button
                 type="button"
                 onClick={() => riskField.marked.set(isMarked ? "No" : "Yes")}
-                className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
+                className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none cursor-pointer ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
               >
                 {isMarked ? "YES" : "NO"}
               </button>
@@ -141,23 +143,31 @@ export function AddObstetricHistoryDrawer({
       headerRenderFn: () => <div className="text-center font-bold text-[10px]">DELETE</div>,
       cellRender: (risk) => (
         <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => store.removeRisk(risk)}
-            className="text-tertiary hover:text-destructive p-0.5 transition-colors rounded-none"
-            title="Remove"
-          >
-            <TrashIcon size={14} />
-          </button>
+          <TooltipView
+            trigger={
+              <button
+                type="button"
+                onClick={() => store.removeRisk(risk)}
+                className="text-tertiary hover:text-destructive p-0.5 transition-colors rounded-none cursor-pointer"
+              >
+                <TrashIcon size={14} />
+              </button>
+            }
+            content={t("actions.delete")}
+          />
         </div>
       ),
     },
   ];
 
   useEffect(() => {
-    if (open && !prevOpenRef.current && !isEditing) {
-      const nextPregnancyNo = store.ObstetricHistory.length + 1;
-      store.initializeModalFields(nextPregnancyNo.toString());
+    if (open && !prevOpenRef.current) {
+      if (!isEditing) {
+        const nextPregnancyNo = store.ObstetricHistory.length + 1;
+        store.initializeModalFields(nextPregnancyNo.toString());
+      }
+      setComplicationSearchQuery("");
+      setIsRiskSummaryOpen(true);
     }
     prevOpenRef.current = open;
   }, [open, isEditing, store]);
@@ -387,6 +397,7 @@ export function AddObstetricHistoryDrawer({
                       <TextFormField
                         id="input-number-of-fetus"
                         label="# of Fetus"
+                        // required
                         placeholder="Enter number of fetus"
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading}
@@ -436,12 +447,17 @@ export function AddObstetricHistoryDrawer({
                         <div className="w-full">
                           <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full">
                             <AccordionItem value="fetus-details" className="border-0 rounded-none overflow-hidden shadow-sm">
-                              <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#2D74C4] hover:bg-[#2563a3] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#2D74C4]">
-                                <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
-                                  <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
-                                </div>
-                                <span className="text-sm font-semibold pl-[52px]">Fetus Details</span>
-                              </AccordionTrigger>
+                              <TooltipView
+                                trigger={
+                                  <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#2D74C4] hover:bg-[#2563a3] text-white transition-colors cursor-pointer [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#2D74C4]">
+                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
+                                      <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
+                                    </div>
+                                    <span className="text-sm font-semibold pl-[52px]">Fetus Details</span>
+                                  </AccordionTrigger>
+                                }
+                                content={t("actions.expand_collapse")}
+                              />
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="col-span-1 text-xs font-semibold">#</div>
@@ -527,14 +543,19 @@ export function AddObstetricHistoryDrawer({
                   <div className="w-full">
                     <Accordion type="single" collapsible defaultValue="complications" className="w-full">
                       <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
-                        <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-red-50 hover:bg-red-100 text-red-700 border border-gray-200 transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
-                          <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
-                            <div className=" flex items-center justify-center">
-                              <AlertTriangle className="w-4 h-4 " />
-                            </div>
-                          </div>
-                          <span className="text-sm font-semibold pl-[52px]">Previous Pregnancy Complications</span>
-                        </AccordionTrigger>
+                        <TooltipView
+                          trigger={
+                            <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-red-50 hover:bg-red-100 text-red-700 border border-gray-200 transition-colors cursor-pointer [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
+                              <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
+                                <div className=" flex items-center justify-center">
+                                  <AlertTriangle className="w-4 h-4 " />
+                                </div>
+                              </div>
+                              <span className="text-sm font-semibold pl-[52px]">Previous Pregnancy Complications</span>
+                            </AccordionTrigger>
+                          }
+                          content={t("actions.expand_collapse")}
+                        />
                         <AccordionContent className="pt-4 pb-1 border-x border-b border-strong space-y-2 overflow-visible">
                           <div className="space-y-4">
                             {store.selectedRisks.some((risk) => store.riskFields.get(risk)?.marked.value === "Yes") && (
@@ -582,6 +603,10 @@ export function AddObstetricHistoryDrawer({
                                       }
                                       const trimmed = (val ?? "").trim();
                                       if (trimmed) {
+                                        if (store.selectedRisks.includes(trimmed)) {
+                                          errorToast(t("errors.duplicate_complication"));
+                                          return;
+                                        }
                                         store.addRisk(trimmed);
                                         field.set("");
                                       }

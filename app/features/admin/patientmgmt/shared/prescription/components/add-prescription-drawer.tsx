@@ -18,6 +18,7 @@ import type { QueuedPrescription } from '../types'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
+import { TableModalProvider } from '@/features/shared/components/datatable/tablemodal'
 
 
 
@@ -309,7 +310,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                                                 <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
                                                     <Pencil size={11} /> Editing queued entry
                                                 </div>
-                                                <button type="button" onClick={handleCancelQueueEdit} className="text-amber-500 hover:text-amber-700"><X size={13} /></button>
+                                                <button type="button" onClick={handleCancelQueueEdit} className="text-amber-500 hover:text-amber-700 cursor-pointer"><X size={13} /></button>
                                             </div>
                                         )}
 
@@ -338,17 +339,19 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
 
                                             <div className="space-y-3">
                                                 {queue.map((entry, idx) => (
-                                                    <PrescriptionCard
-                                                        key={entry.id}
-                                                        entry={entry} idx={idx}
-                                                        isActiveEdit={editingQueueId === entry.id}
-                                                        isFlashing={flashIds.has(entry.id)}
-                                                        isLoading={isLoading}
-                                                        onEdit={handleEditQueueEntry}
-                                                        onRemove={handleRemoveFromQueue}
-                                                        onDelete={handleDeleteClick}
-                                                        onShowInstruction={(title, content) => setInstructionModal({ title, content })}
-                                                    />
+                                                    <TableModalProvider>
+                                                        <PrescriptionCard
+                                                            key={entry.id}
+                                                            entry={entry} idx={idx}
+                                                            isActiveEdit={editingQueueId === entry.id}
+                                                            isFlashing={flashIds.has(entry.id)}
+                                                            isLoading={isLoading}
+                                                            onEdit={handleEditQueueEntry}
+                                                            onRemove={handleRemoveFromQueue}
+                                                            onDelete={handleDeleteClick}
+                                                            onShowInstruction={(title, content) => setInstructionModal({ title, content })}
+                                                        />
+                                                    </TableModalProvider>
                                                 ))}
                                             </div>
                                             <div ref={queueBottomRef} />
@@ -404,7 +407,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                     <div className="bg-background rounded-xl shadow-xl border border-border max-w-sm w-full mx-4 p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-foreground">{instructionModal.title}</p>
-                            <button onClick={() => setInstructionModal(null)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"><X size={15} /></button>
+                            <button onClick={() => setInstructionModal(null)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"><X size={15} /></button>
                         </div>
                         <p className="text-sm text-muted-foreground leading-relaxed break-words whitespace-pre-wrap max-h-60 overflow-y-auto">{instructionModal.content}</p>
                     </div>

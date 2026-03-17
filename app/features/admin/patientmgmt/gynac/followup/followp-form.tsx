@@ -11,10 +11,13 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldLabel } from "@/ui/components/field/field";
+import { CheckFormField } from "@/ui/components/check-field/check-form-field";
 import { formatDate } from "@/core/utils/date-fmt";
 import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { Label } from "@/ui/components/label/label";
+
 // Section: Follow-up Details
 export function FollowUpView() {
     const store = usegyaneStore();
@@ -43,7 +46,7 @@ export function FollowUpView() {
                                                     e.stopPropagation();
                                                     store.setFollowUpUnit(option.value);
                                                 }}
-                                                className={`px-4 py-2 rounded border transition-all ${store.followUpUnit.value === option.value
+                                                className={`px-4 py-2 rounded border transition-all cursor-pointer ${store.followUpUnit.value === option.value
                                                     ? "bg-green-600 text-white border-green-600 font-semibold"
                                                     : "bg-white  border-gray-300 hover:border-gray-400"
                                                     }`}
@@ -55,8 +58,6 @@ export function FollowUpView() {
                                 )}
                             </Observer>
                         </div>
-
-
 
                         {/* Row 2: Days/Weeks Input + Follow-up Date Display OR Specific Date */}
                         <Observer>
@@ -107,36 +108,27 @@ export function FollowUpView() {
                                 return null;
                             }}
                         </Observer>
-                        {/* Row 1.5: Next Follow up Mode */}
+
+                        {/* Row 1.5: Next Follow up Mode - UPDATED with inline prop */}
                         <Observer>
                             {() => {
                                 if (store.followUpUnit.value !== "none") {
                                     return (
                                         <div className="flex flex-col gap-2">
-                                            <div className="text-sm font-semibold text-gray-700">Next follow up Mode</div>
-                                            <div className="flex items-center gap-4">
-                                                <label className="flex items-center gap-2 cursor-pointer">
-                                                    <input
-                                                        type="radio"
-                                                        name="nextVisitMode"
-                                                        value="In-Person"
-                                                        checked={store.nextVisitMode.value === "In-Person"}
-                                                        onChange={() => store.nextVisitMode.set("In-Person")}
-                                                        className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                    />
-                                                    <span className="text-sm text-gray-700">In-Person</span>
-                                                </label>
-                                                <label className="flex items-center gap-2 cursor-pointer">
-                                                    <input
-                                                        type="radio"
-                                                        name="nextVisitMode"
-                                                        value="Online"
-                                                        checked={store.nextVisitMode.value === "Online"}
-                                                        onChange={() => store.nextVisitMode.set("Online")}
-                                                        className="w-4 h-4 text-green-600 focus:ring-green-500 border-gray-300"
-                                                    />
-                                                    <span className="text-sm text-gray-700">Online</span>
-                                                </label>
+                                            <Label >Next follow up Mode</Label>
+                                            <div className="flex items-center gap-6">
+                                                <CheckFormField
+                                                    id="next-visit-in-person"
+                                                    label="In-Person"
+                                                    field={store.isInPerson}
+                                                    inline
+                                                />
+                                                <CheckFormField
+                                                    id="next-visit-online"
+                                                    label="Online"
+                                                    field={store.isOnline}
+                                                    inline
+                                                />
                                             </div>
                                         </div>
                                     );
@@ -144,6 +136,7 @@ export function FollowUpView() {
                                 return null;
                             }}
                         </Observer>
+
                         {/* Row 3: Instructions for Next Visit */}
                         <Observer>
                             {() => {

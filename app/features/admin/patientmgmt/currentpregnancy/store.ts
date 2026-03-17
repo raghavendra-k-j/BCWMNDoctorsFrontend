@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { toast, errorToast, successToast } from "@/ui/components/toast";
+import { toast, errorToast, successToast, warningToast, dismissToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -14,6 +14,7 @@ import {
     buildScanEddDateValidator,
     buildPregnancyEndDateValidator,
     // buildPregnancyOutcomeValidator 
+    checkScanEddVariance
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
 import { formatGestationalAgeFromEDDLong } from "@/domain/current-pregnancy";
@@ -93,8 +94,11 @@ export class CurrentPregnancyStore {
 
     // Initialize form fields
     private initFields() {
+        // Initial state: mandatory if it's a new form and both are currently empty (which they are)
+        const initialRequired = true;
+
         this.lmpDate = this.form.field<Date | null>("lmpDate", null, {
-            validator: buildLmpDateValidator(false, this.regDate),
+            validator: buildLmpDateValidator(initialRequired, this.regDate),
         });
 
         this.eddDate = this.form.field<Date | null>("eddDate", null, {
@@ -102,7 +106,7 @@ export class CurrentPregnancyStore {
         });
 
         this.scanEddDate = this.form.field<Date | null>("scanEddDate", null, {
-            validator: buildScanEddDateValidator(false, null),
+            validator: buildScanEddDateValidator(initialRequired, null),
         });
 
         this.pregnancyEndDate = this.form.field<Date | null>("pregnancyEndDate", null, {
@@ -160,7 +164,16 @@ export class CurrentPregnancyStore {
 
                     this.scanEddDate.set(null);
                     this.scanEddDate.clearError();
+                }
 
+                // Update validators for either-or requirement
+                const isRequired = !lmpValue && !this.scanEddDate.value;
+                this.lmpDate.validator = buildLmpDateValidator(isRequired, this.regDate);
+                this.scanEddDate.validator = buildScanEddDateValidator(isRequired, this.eddDate.value);
+
+                if (!isRequired) {
+                    if (this.lmpDate.value) this.lmpDate.validate(); else this.lmpDate.clearError();
+                    if (this.scanEddDate.value) this.scanEddDate.validate(); else this.scanEddDate.clearError();
                 }
 
                 // Validate remaining fields if they have values
@@ -193,6 +206,16 @@ export class CurrentPregnancyStore {
             () => {
                 // Recalculate Gestational Age when Scan EDD changes
                 this.recalculateGestationalAge();
+
+                // Update validators for either-or requirement
+                const isRequired = !this.lmpDate.value && !this.scanEddDate.value;
+                this.lmpDate.validator = buildLmpDateValidator(isRequired, this.regDate);
+                this.scanEddDate.validator = buildScanEddDateValidator(isRequired, this.eddDate.value);
+
+                if (!isRequired) {
+                    if (this.lmpDate.value) this.lmpDate.validate(); else this.lmpDate.clearError();
+                    if (this.scanEddDate.value) this.scanEddDate.validate(); else this.scanEddDate.clearError();
+                }
             }
         );
 
@@ -212,6 +235,21 @@ export class CurrentPregnancyStore {
                 }
 
                 this.pregnancyEndDate.clearError();
+            }
+        );
+
+        // Reaction for Scan EDD Warning (Toast)
+        reaction(
+            () => this.scanEddWarning,
+            (warning) => {
+                if (warning && !this.isReadOnly) {
+                    warningToast(warning, { 
+                        id: "scan-edd-variance-warning",
+                        duration: 5000 
+                    });
+                } else if (!warning) {
+                    dismissToast("scan-edd-variance-warning");
+                }
             }
         );
     }
@@ -285,8 +323,16 @@ export class CurrentPregnancyStore {
         return this.mode === "create";
     }
 
+    get lmpOrScanEddRequired(): boolean {
+        return !this.lmpDate.value && !this.scanEddDate.value;
+    }
+
     get isLoading(): boolean {
         return this.submitState.isLoading;
+    }
+
+    get scanEddWarning(): string | null {
+        return checkScanEddVariance(this.scanEddDate.value, this.eddDate.value);
     }
 
     /**
@@ -427,6 +473,15 @@ export class CurrentPregnancyStore {
 
     // Validate form
     validateForm(): boolean {
+        // First check the mandatory cross-field requirement
+        if (this.lmpOrScanEddRequired) {
+            errorToast("Either Last Menstrual Period (LMP) or Scan EDD is required.");
+            // Also trigger validation on fields to show inline errors if needed
+            this.lmpDate.validate();
+            this.scanEddDate.validate();
+            return false;
+        }
+
         const isValid = this.form.validateForm();
         if (!isValid) {
             const errors = this.form.getErrors();

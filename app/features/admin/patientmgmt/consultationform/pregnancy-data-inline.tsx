@@ -1,6 +1,7 @@
 import { formatDate } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
 import { calculateGestationalAge, getDisplayEDD } from "@/domain/current-pregnancy";
+import dayjs from "dayjs";
 
 interface PregnancyDataInlineProps {
     data: {
@@ -36,7 +37,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                                     <div className="flex flex-col">
                                         <span className="text-gray-500 font-medium text-[10px] uppercase tracking-wide">LMP</span>
                                         <span className="text-gray-900 font-semibold">
-                                            {formatDate(new Date(data.lmpDate))}
+                                            {dayjs(data.lmpDate).format('DD/MM/YYYY')}
                                         </span>
                                     </div>
                                 </div>
@@ -53,7 +54,7 @@ export function PregnancyDataInline({ data, className }: PregnancyDataInlineProp
                                             {isScanned ? "Scan EDD" : "EDD"}
                                         </span>
                                         <span className="text-gray-900 font-semibold">
-                                            {formatDate(new Date(displayEDD))}
+                                            {dayjs(displayEDD).format('DD/MM/YYYY')}
                                         </span>
                                     </div>
                                 </div>
