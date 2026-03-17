@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { observer, useLocalObservable } from "mobx-react-lite";
 import { ProfileRiskTags } from "./profile-risk-tags";
-import { ObstetricHistoryOverview, getProcessedComplications } from "../obstetric-history-overview";
-import { getObstetricHistory } from "@/features/common/obs-history/api/services/services";
+import { ObstetricHistoryOverview } from "../obstetric-history-overview";
+import { usePatientOverviewStore } from "../store";
 import { AncPncVisitRisksOverview } from "../anc-pnc-view";
 import { MedicalHistoryOverview, MedicalHistoryRecordCount } from "../medical-history";
 // MedicalHistoryCategory import removed to avoid build errors during UI development
@@ -74,46 +74,18 @@ export const AncAccordionList = observer(({
         return <>{store.count}</>;
     });
 
-    const ObstetricHistoryRiskCount = observer(({
-        patientId,
-    }: {
-        patientId: string;
-    }) => {
-        const store = useLocalObservable(() => ({
-            count: 0,
-            loaded: false,
-
-            async load() {
-                const res = await getObstetricHistory(patientId);
-
-                if (res.isData()) {
-                    let totalRisks = 0;
-                    res.getData().forEach((row: any) => {
-                        const comps = getProcessedComplications(row.risks, row.remarks, row);
-                        totalRisks += comps.length;
-                    });
-                    this.count = totalRisks;
-                } else {
-                    this.count = 0;
-                }
-
-                this.loaded = true;
-            },
-        }));
-
-        useEffect(() => {
-            if (patientId) store.load();
-        }, [patientId, store]);
-
-        if (!store.loaded) return <span className="opacity-50 animate-pulse">...</span>;
-        return <>{store.count}</>;
+    const ObstetricHistoryRiskCount = observer(() => {
+        const store = usePatientOverviewStore();
+        
+        if (store.isLoading) return <span className="opacity-50 animate-pulse">...</span>;
+        return <>{store.obstetricHistory.length}</>;
     });
     const accordionItems: AccordionItemConfig[] = [
         {
             title: "OBSTETRIC HISTORY RISKS",
             key: "obs",
             count: (
-                <ObstetricHistoryRiskCount patientId={patientId} />
+                <ObstetricHistoryRiskCount />
             ),
             icon: Baby,
             dotColor: "bg-emerald-500",
@@ -259,18 +231,16 @@ export const AncAccordionList = observer(({
     return (
         <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
             {/* Content Area */}
-            <div className="flex-1 overflow-y-auto p-4 lg:p-6">
-                <div className="max-w-6xl mx-auto flex flex-col gap-6">
-                    <div className="flex flex-col gap-3">
-                        {accordionItems.map((item) => (
-                            <AncAccordionItem
-                                key={item.key}
-                                item={item}
-                                isOpen={!!expandedItems[item.key]}
-                                onToggle={() => onToggleItem(item.key)}
-                            />
-                        ))}
-                    </div>
+            <div className="flex-1 overflow-y-auto p-2 lg:p-4">
+                <div className="flex flex-col gap-2 lg:gap-3">
+                    {accordionItems.map((item) => (
+                        <AncAccordionItem
+                            key={item.key}
+                            item={item}
+                            isOpen={!!expandedItems[item.key]}
+                            onToggle={() => onToggleItem(item.key)}
+                        />
+                    ))}
                 </div>
             </div>
         </div>

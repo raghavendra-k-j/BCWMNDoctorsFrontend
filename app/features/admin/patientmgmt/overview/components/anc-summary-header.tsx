@@ -1,9 +1,11 @@
-import { ChevronUp, ChevronDown, User } from "lucide-react";
+import { ChevronUp, ChevronDown, Baby } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
 import type { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store";
 import type { ObstetricHistoryStore } from "@/features/common/obs-history/pregnancyoutcome/store";
 import { ProfileRiskTags } from "./profile-risk-tags";
+import { observer } from "mobx-react-lite";
+import { usePatientOverviewStore } from "../store";
 
 interface AncSummaryHeaderProps {
     pregStore: CurrentPregnancyStore;
@@ -13,14 +15,16 @@ interface AncSummaryHeaderProps {
     pregnancyRisks?: string[];
 }
 
-export function AncSummaryHeader({
+export const AncSummaryHeader = observer(({
     pregStore,
     obsStore,
     allExpanded,
     onToggleAll,
     pregnancyRisks = [],
-}: AncSummaryHeaderProps) {
+}: AncSummaryHeaderProps) => {
     const { obsSummaryStore } = obsStore;
+    const overviewStore = usePatientOverviewStore();
+    const overview = overviewStore.overviewData;
 
     const gpleaLabels = [
         { label: "G", value: obsSummaryStore.gravida.value },
@@ -36,19 +40,36 @@ export function AncSummaryHeader({
         { label: "Scan EDD", value: pregStore.scanEddDate?.value },
     ];
 
-    const totalRisks = pregnancyRisks.length;
+    // Build risk tags dynamically from overview data
+    const displayRisks = [...pregnancyRisks];
+    const age = overview?.ageAnc;
+    const rh = overview?.rhFactor;
+
+    if (age !== undefined && (age < 18 || age > 35)) {
+        displayRisks.unshift(`Age: ${age} (High Risk)`);
+    } else if (age !== undefined) {
+        displayRisks.unshift(`Age: ${age}`);
+    }
+
+    if (rh?.toLowerCase().includes("-ve")) {
+        displayRisks.unshift(`Rh Status: ${rh} (High Risk)`);
+    } else if (rh) {
+        displayRisks.unshift(`Rh Status: ${rh}`);
+    }
+
+    const totalRisks = displayRisks.length;
 
     return (
         <div className="flex-none z-20 flex flex-col w-full bg-slate-50/50">
             {/* The main toggle bar */}
             <div
-                className="bg-indigo-600 px-5 py-3 flex items-center justify-between gap-4 cursor-pointer select-none shadow-md"
+                className="bg-indigo-600 px-6 py-4 flex items-center justify-between gap-4 cursor-pointer select-none shadow-lg transition-all duration-300 hover:bg-indigo-700"
                 onClick={onToggleAll}
             >
                 {/* LEFT: Title + GPLEA badges */}
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="bg-white/20 p-2 rounded-lg shadow-inner shrink-0">
-                        <User className="size-4 text-white" />
+                        <Baby className="size-4 text-white" />
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
                         <h2 className="text-sm font-bold text-white tracking-tight leading-none">
@@ -58,7 +79,7 @@ export function AncSummaryHeader({
                             {gpleaLabels.map(({ label, value }) => (
                                 <span
                                     key={label}
-                                    className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-[10px] font-black tracking-wider text-white"
+                                    className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-tiny font-black tracking-wider text-white"
                                 >
                                     {label} {value || 0}
                                 </span>
@@ -74,7 +95,7 @@ export function AncSummaryHeader({
                             key={label}
                             className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-[11px] text-white"
                         >
-                            <span className="text-indigo-200 font-bold uppercase opacity-80 text-[9px]">
+                            <span className="text-indigo-200 font-bold uppercase opacity-80 text-tiny">
                                 {label}
                             </span>
                             <span className="font-black">
@@ -86,7 +107,7 @@ export function AncSummaryHeader({
 
                 {/* RIGHT: Expand / Collapse all toggle */}
                 <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] text-white/60 font-semibold">
+                    <span className="text-xxs text-white/60 font-semibold">
                         {allExpanded ? "Collapse All" : "Expand All"}
                     </span>
                     <div className="bg-white/15 rounded-lg px-1.5 py-1 hover:bg-white/25 transition-colors flex flex-col items-center leading-none">
@@ -103,25 +124,25 @@ export function AncSummaryHeader({
             </div>
 
             {/* The smaller cards row below anc summary */}
-            <div className="px-5 py-3 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch">
+            <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white">
 
                 {/* Card 1: Total Risk */}
-                <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-3 shadow-sm flex flex-col min-w-[140px]">
-                    <span className="text-[13px] font-semibold text-rose-400">Total Risks</span>
-                    <span className="text-2xl font-black text-rose-700 mt-1 leading-none">
+                <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
+                    <span className="text-[10px] font-bold text-rose-400 uppercase">Total Risks</span>
+                    <span className="text-xl font-black text-rose-700 leading-none">
                         {totalRisks}
                     </span>
                 </div>
 
                 {/* Card 2: Profile Risks */}
-                <div className="bg-slate-50/50 border border-slate-200 rounded-lg p-3 shadow-sm flex-1 flex flex-col justify-center">
-                    {pregnancyRisks.length > 0 ? (
-                        <ProfileRiskTags risks={pregnancyRisks} />
+                <div className="bg-slate-50/50 border border-slate-200 rounded-lg p-2 shadow-sm flex-1 flex flex-col justify-center">
+                    {displayRisks.length > 0 ? (
+                        <ProfileRiskTags risks={displayRisks} />
                     ) : (
-                        <span className="text-sm text-slate-400 font-medium">No profile risks identified</span>
+                        <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
                     )}
                 </div>
             </div>
         </div>
     );
-}
+});

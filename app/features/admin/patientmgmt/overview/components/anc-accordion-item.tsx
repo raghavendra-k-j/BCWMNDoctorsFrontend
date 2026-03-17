@@ -32,9 +32,8 @@ export function AncAccordionItem({ item, isOpen, onToggle }: AncAccordionItemPro
                     <div
                         className={cn(
                             "size-6 flex items-center justify-center rounded-lg shadow-sm border transition-all duration-200",
-                            isOpen
-                                ? cn(item.dotColor, "border-transparent text-white")
-                                : "bg-white border-slate-100 text-slate-400 group-hover:bg-slate-50"
+                            item.dotColor,
+                            "border-transparent text-white"
                         )}
                     >
                         <Icon className="size-3.5" />
@@ -42,7 +41,7 @@ export function AncAccordionItem({ item, isOpen, onToggle }: AncAccordionItemPro
                     <span
                         className={cn(
                             "text-[10px] font-black tracking-widest uppercase transition-all duration-200",
-                            isOpen ? item.labelColor : "text-slate-400"
+                            item.labelColor
                         )}
                     >
                         {item.title}
@@ -53,9 +52,8 @@ export function AncAccordionItem({ item, isOpen, onToggle }: AncAccordionItemPro
                     <div
                         className={cn(
                             "min-w-4 h-4 px-1 flex items-center justify-center rounded-full text-[9px] font-black shadow-inner transition-colors",
-                            isOpen
-                                ? "bg-white text-slate-800 border border-slate-200"
-                                : cn(item.dotColor, "text-white")
+                            item.dotColor,
+                            "text-white"
                         )}
                     >
                         {item.count}

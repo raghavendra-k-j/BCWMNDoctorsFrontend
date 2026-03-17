@@ -11,6 +11,7 @@ import {
     DetailPanelCard,
     DetailPanelContent,
 } from "@/features/shared/components/card/detail-panel-card";
+import { usePatientOverviewStore } from "./store";
 import {
     Table,
     TableBody,
@@ -72,78 +73,18 @@ export const ObstetricSummaryBadges = observer(({
     );
 });
 
-export function getProcessedComplications(risks: string | null, remarks: string | null, originalApiData?: any): Array<{ name: string; isRisk: boolean; management: string }> {
-    if (originalApiData?.risks && Array.isArray(originalApiData.risks) && originalApiData.risks.length > 0) {
-        return originalApiData.risks.map((r: any) => ({
-            name: r.complication,
-            isRisk: r.isRisk !== undefined ? r.isRisk : true,
-            management: r.planOfmanagement || "-"
-        }));
+export const ObstetricComplicationsTable = observer(() => {
+    const overviewStore = usePatientOverviewStore();
+    const records = overviewStore.obstetricHistory;
+
+    console.log("ObstetricComplicationsTable records:", records, "Loading:", overviewStore.isLoading);
+
+    if (overviewStore.isLoading) {
+        return <div className="p-4 text-center">Loading overview data...</div>;
     }
 
-    const riskSet = new Set((risks || "").split(",").map(s => s.trim()).filter(Boolean));
-    const complications: Array<{ name: string; isRisk: boolean; management: string }> = [];
-
-    const remarksToParse = String(originalApiData?.remarks || remarks || "");
-    const remarksParts = remarksToParse.split("; ");
-    remarksParts.forEach(part => {
-        if (part.includes(": Plan:")) {
-            const [name, rest] = part.split(": Plan:");
-            const riskName = name.replace("Comp: ", "").trim();
-            complications.push({
-                name: riskName,
-                isRisk: riskSet.has(riskName),
-                management: rest.trim()
-            });
-            riskSet.delete(riskName);
-        } else if (part.includes("Comp:") && !part.includes("Plan:")) {
-            const riskName = part.replace("Comp: ", "").trim();
-            if (riskSet.has(riskName)) {
-                complications.push({
-                    name: riskName,
-                    isRisk: true,
-                    management: "-"
-                });
-                riskSet.delete(riskName);
-            }
-        }
-    });
-
-    if (riskSet.size > 0) {
-        riskSet.forEach(risk => {
-            complications.push({ name: risk, isRisk: true, management: "-" });
-        });
-    }
-
-    return complications;
-}
-
-export const ObstetricComplicationsTable = observer(({ store }: { store: ObstetricHistoryStore }) => {
-    if (!store.loadState.isLoaded) return null;
-
-    const allComplications: Array<{
-        pregnancyNo: string | number;
-        year: string;
-        complication: string;
-        isRisk: boolean;
-        management: string;
-    }> = [];
-
-    store.ObstetricHistory.forEach(row => {
-        const comps = getProcessedComplications(row.risks.value, row.remarks.value, row.originalApiData);
-        comps.forEach((rc) => {
-            allComplications.push({
-                pregnancyNo: row.pregnancyNo.value || "-",
-                year: row.pregnancyYear.value || "-",
-                complication: rc.name,
-                isRisk: rc.isRisk,
-                management: rc.management
-            });
-        });
-    });
-
-    if (allComplications.length === 0) {
-        return null;
+    if (records.length === 0) {
+        return <div className="p-4 text-center text-sm text-slate-500">No obstetric history records found dynamically.</div>;
     }
 
     return (
@@ -152,7 +93,6 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="text-primary font-bold">P No.</TableHead>
                             <TableHead className="text-primary font-bold">Complication</TableHead>
                             {/* <TableHead className="w-[150px] text-primary font-bold text-center">Marked As Risk</TableHead> */}
                             <TableHead className="text-primary font-bold">Plan of Management</TableHead>
@@ -160,28 +100,15 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
                     </TableHeader>
 
                     <TableBody>
-                        {allComplications.map((riskItem, idx) => (
+                        {records.map((item, idx) => (
                             <TableRow key={idx}>
-                                <TableCell className="align-top font-semibold whitespace-nowrap">
-                                    {riskItem.pregnancyNo} {riskItem.year !== "-" && riskItem.year ? `(${riskItem.year})` : ""}
-                                </TableCell>
                                 <TableCell className="align-top">
                                     <div className="text-sm leading-relaxed whitespace-pre-wrap">
-                                        {riskItem.complication}
+                                        {item.risk}
                                     </div>
                                 </TableCell>
-                                {/* <TableCell className="align-top text-center">
-                                    <span className={cn(
-                                        "px-2 py-0.5 text-[10px] font-bold border rounded-none uppercase inline-flex",
-                                        riskItem.isRisk
-                                            ? "bg-green-100 text-green-700 border-green-300"
-                                            : "bg-gray-100 text-gray-500 border-gray-200"
-                                    )}>
-                                        {riskItem.isRisk ? "YES" : "NO"}
-                                    </span>
-                                </TableCell> */}
                                 <TableCell className="align-top text-default italic whitespace-normal break-words">
-                                    {riskItem.management || "-"}
+                                    {item.planOfManagement || "-"}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -192,9 +119,11 @@ export const ObstetricComplicationsTable = observer(({ store }: { store: Obstetr
     );
 });
 
+
 export const ObstetricHistoryOverview = () => {
     const { t } = useTranslation([obstetricHistoryNamespace]);
     const patientDetailsStore = usePatientDetailsStore();
+    const overviewStore = usePatientOverviewStore();
     const patientId = patientDetailsStore.patientId;
 
     const store = useMemo(() => new ObstetricHistoryStore({ t }), [t]);
@@ -202,16 +131,17 @@ export const ObstetricHistoryOverview = () => {
     useEffect(() => {
         if (patientId) {
             store.loadObstetricHistory(patientId);
+            overviewStore.fetchOverview(patientId);
         }
-    }, [patientId, store]);
+    }, [patientId, store, overviewStore]);
 
     return (
         <ObstetricHistoryContext.Provider value={store}>
-            <div >
+            <div className="flex flex-col gap-4">
                 <Observer>
                     {() => (
-                        <div >
-                            <ObstetricComplicationsTable store={store} />
+                        <div className="flex flex-col gap-2">
+                            <ObstetricComplicationsTable />
                         </div>
                     )}
                 </Observer>

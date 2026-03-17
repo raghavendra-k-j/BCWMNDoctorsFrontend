@@ -4,12 +4,14 @@ import { AdminContainer } from "@/features/shared/components/admin-containers/ad
 import { usePatientDetailsStore } from "../../details/context";
 import { AncAccordionList } from "../components/anc-accordion-list";
 import { AncSummaryHeader } from "../components/anc-summary-header";
-import { GynaeTab } from "../components/gynae-tab";
+import { GynaeSummaryHeader } from "../components/gynae-summary-header";
+import { GynaeAccordionList } from "../components/gynae-accordion-list";
 import { type OverviewTab, OverviewTabs } from "../components/overview-tabs";
 import { ReportsTab } from "../components/reports-tab";
 import { usePatientOverviewStores } from "../layout/hooks/use-patient-overview-stores";
 import { useAccordion } from "../layout/hooks/useaccordion";
 import { getPregnancyRisks, getGynaeRisks } from "../utils/risk-calculator";
+import { PatientOverviewContext } from "../store";
 
 
 // Placeholder counts — replace with real selectors/stores as needed
@@ -19,7 +21,7 @@ export function PatientOverviewPage() {
     const patientDetailsStore = usePatientDetailsStore();
     const { patientId, hasActivePregnancy } = patientDetailsStore;
 
-    const { pregStore, obsStore } = usePatientOverviewStores(patientId);
+    const { pregStore, obsStore, overviewStore } = usePatientOverviewStores(patientId);
     const { expandedItems, allExpanded, toggleItem, toggleAll } = useAccordion();
 
     const [activeTab, setActiveTab] = useState<OverviewTab>("anc");
@@ -30,55 +32,70 @@ export function PatientOverviewPage() {
     }, [hasActivePregnancy]);
 
     return (
-        <AdminContainer scrollable={false} className="flex flex-col h-full overflow-hidden">
-            <Observer>
-                {() => {
-                    const patientDetails = patientDetailsStore.patientDetails;
-                    const pregnancyRisks = getPregnancyRisks(patientDetails);
-                    const gynaeRisks = getGynaeRisks(patientDetails);
+        <PatientOverviewContext.Provider value={overviewStore}>
+            <AdminContainer scrollable={false} className="flex flex-col h-full overflow-hidden">
+                <Observer>
+                    {() => {
+                        const patientDetails = patientDetailsStore.patientDetails;
+                        const pregnancyRisks = getPregnancyRisks(patientDetails);
+                        const gynaeRisks = getGynaeRisks(patientDetails);
 
-                    return (
-                        <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-                            {/* Tab bar */}
-                            <OverviewTabs
-                                activeTab={activeTab}
-                                hasActivePregnancy={hasActivePregnancy}
-                                counts={TAB_COUNTS}
-                                onTabChange={setActiveTab}
-                            />
-
-                            {/* ANC fixed header */}
-                            {activeTab === "anc" && hasActivePregnancy && (
-                                <AncSummaryHeader
-                                    pregStore={pregStore}
-                                    obsStore={obsStore}
-                                    allExpanded={allExpanded}
-                                    onToggleAll={toggleAll}
-                                    pregnancyRisks={pregnancyRisks}
+                        return (
+                            <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+                                {/* Tab bar */}
+                                <OverviewTabs
+                                    activeTab={activeTab}
+                                    hasActivePregnancy={hasActivePregnancy}
+                                    counts={TAB_COUNTS}
+                                    onTabChange={setActiveTab}
                                 />
-                            )}
 
-                            {/* Scrollable content area */}
-                            <div className="flex-1 overflow-y-auto">
-                                {activeTab === "gynae" && (
-                                    <GynaeTab gynaeRisks={gynaeRisks} />
-                                )}
-
+                                {/* ANC fixed header */}
                                 {activeTab === "anc" && hasActivePregnancy && (
-                                    <AncAccordionList
-                                        patientId={patientId}
+                                    <AncSummaryHeader
+                                        pregStore={pregStore}
+                                        obsStore={obsStore}
+                                        allExpanded={allExpanded}
+                                        onToggleAll={toggleAll}
                                         pregnancyRisks={pregnancyRisks}
-                                        expandedItems={expandedItems}
-                                        onToggleItem={toggleItem}
                                     />
                                 )}
 
-                                {activeTab === "reports" && <ReportsTab />}
+                                {/* Gynae fixed header */}
+                                {activeTab === "gynae" && (
+                                    <GynaeSummaryHeader
+                                        allExpanded={allExpanded}
+                                        onToggleAll={toggleAll}
+                                        gynaeRisks={gynaeRisks}
+                                    />
+                                )}
+
+                                {/* Scrollable content area */}
+                                <div className="flex-1 overflow-y-auto">
+                                    {activeTab === "gynae" && (
+                                        <GynaeAccordionList
+                                            patientId={patientId}
+                                            expandedItems={expandedItems}
+                                            onToggleItem={toggleItem}
+                                        />
+                                    )}
+
+                                    {activeTab === "anc" && hasActivePregnancy && (
+                                        <AncAccordionList
+                                            patientId={patientId}
+                                            pregnancyRisks={pregnancyRisks}
+                                            expandedItems={expandedItems}
+                                            onToggleItem={toggleItem}
+                                        />
+                                    )}
+
+                                    {activeTab === "reports" && <ReportsTab />}
+                                </div>
                             </div>
-                        </div>
-                    );
-                }}
-            </Observer>
-        </AdminContainer>
+                        );
+                    }}
+                </Observer>
+            </AdminContainer>
+        </PatientOverviewContext.Provider>
     );
 }
