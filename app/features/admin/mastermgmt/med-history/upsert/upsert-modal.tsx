@@ -1,5 +1,7 @@
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { ComponentError } from "@/features/common/shared/components/component-error";
+import { ComponentLoader } from "@/features/common/shared/components/component-loader";
 import { Button } from "@/ui/components/button";
+import { AlertTriangle } from "lucide-react";
 import {
     ActionDialog,
     ActionDialogBody,
@@ -9,7 +11,6 @@ import {
     ActionDialogHeader,
     ActionDialogTitle,
 } from "@/ui/components/dialog/action-dialog";
-import { Skeleton } from "@/ui/components/skeleton";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { OptionsSection } from "./options-section";
@@ -33,7 +34,6 @@ type MedHistoryUpsertModalProps = {
 export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertModalProps) {
     const store = useMemo(
         () => new MedHistoryUpsertStore(storeProps),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         [open]
     );
 
@@ -56,11 +56,22 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
                     <ActionDialogBody className="p-6">
                         <Observer>
                             {() => {
+                                if (!store.isReadOnly) return null;
+                                return (
+                                    <div className="mb-4 flex items-center gap-2 px-4 py-3 bg-warning-50 border border-warning-200 rounded-lg">
+                                        <AlertTriangle className="size-4 text-warning-600 shrink-0" />
+                                        <span className="text-sm text-warning-700">{store.t('upsert.permissionWarningBanner')}</span>
+                                    </div>
+                                );
+                            }}
+                        </Observer>
+                        <Observer>
+                            {() => {
                                 const state = store.loadState;
-                                if (state.isLoading) return <FormSkeleton />;
+                                if (state.isLoading) return <ComponentLoader />;
                                 if (state.isError) return (
-                                    <AdminPageError
-                                        appError={state.error}
+                                    <ComponentError
+                                        error={state.error}
                                         onRetry={() => store.loadInitData()}
                                     />
                                 );
@@ -72,18 +83,24 @@ export function MedHistoryUpsertModal({ open, ...storeProps }: MedHistoryUpsertM
 
                     {/* Footer */}
                     <ActionDialogFooter>
-                        <Button variant="outline" onClick={storeProps.onClose}>Cancel</Button>
-                        <Observer>
-                            {() => (
-                                <Button
-                                    onClick={() => store.save()}
-                                    loading={store.saveState.isLoading}
-                                    disabled={store.saveState.isLoading}
-                                >
-                                    {store.isCreate ? "Create" : "Save Changes"}
-                                </Button>
-                            )}
-                        </Observer>
+                        {store.isReadOnly ? (
+                            <Button variant="outline" onClick={storeProps.onClose}>Close</Button>
+                        ) : (
+                            <>
+                                <Button variant="outline" onClick={storeProps.onClose}>Cancel</Button>
+                                <Observer>
+                                    {() => (
+                                        <Button
+                                            onClick={() => store.save()}
+                                            loading={store.saveState.isLoading}
+                                            disabled={store.saveState.isLoading}
+                                        >
+                                            {store.isCreate ? "Create" : "Save Changes"}
+                                        </Button>
+                                    )}
+                                </Observer>
+                            </>
+                        )}
                     </ActionDialogFooter>
 
                 </MedHistoryUpsertContext.Provider>
@@ -105,39 +122,6 @@ function UpsertFormContent() {
                     return store.showOptions ? <OptionsSection /> : null;
                 }}
             </Observer>
-        </div>
-    );
-}
-//endregion
-
-
-//region Skeleton
-function FormSkeleton() {
-    return (
-        <div className="space-y-4">
-            {/* Category & Input Type row */}
-            <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-20" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-20" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-            </div>
-            {/* Name */}
-            <div className="space-y-2">
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-10 w-full" />
-            </div>
-            {/* Display Default */}
-            <Skeleton className="h-6 w-40" />
-            {/* Display Order */}
-            <div className="space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-10 w-full" />
-            </div>
         </div>
     );
 }

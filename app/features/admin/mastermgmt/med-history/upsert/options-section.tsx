@@ -10,8 +10,11 @@ import { useMedHistoryUpsertStore } from "./upsert-store";
 export function OptionsSection() {
     const store = useMedHistoryUpsertStore();
     const optionsStore = store.optionsStore;
+    const isReadOnly = store.isReadOnly;
+    const canDeactivate = store.canDeactivate;
 
     const handleAddOption = () => {
+        if (isReadOnly) return;
         const success = optionsStore.addOption();
         if (!success) {
             // Focus the first empty option
@@ -49,6 +52,7 @@ export function OptionsSection() {
                 </div>
                 <Observer>
                     {() => {
+                        if (isReadOnly) return null;
                         const hasEmpty = optionsStore.hasEmptyOption;
                         return (
                             <Button
@@ -77,6 +81,7 @@ export function OptionsSection() {
                                 type="button"
                                 className="w-full text-center py-8 border-2 border-dashed border-neutral-300 hover:border-primary rounded-lg transition-colors cursor-pointer group"
                                 onClick={handleAddOption}
+                                disabled={isReadOnly}
                             >
                                 <div className="flex flex-col items-center gap-2">
                                     <div className="w-10 h-10 rounded-full bg-neutral-100 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
@@ -105,7 +110,7 @@ export function OptionsSection() {
                             )}
                             <div className="space-y-1.5">
                                 {items.map((item, index) => (
-                                    <OptionRow key={`${item.id ?? "new"}-${index}`} item={item} index={index} />
+                                    <OptionRow key={`${item.id ?? "new"}-${index}`} item={item} index={index} isReadOnly={isReadOnly} canDeactivate={canDeactivate} />
                                 ))}
                             </div>
                         </>

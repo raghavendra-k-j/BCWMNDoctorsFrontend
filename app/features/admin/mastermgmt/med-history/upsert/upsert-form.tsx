@@ -1,9 +1,10 @@
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
+import { CheckFormField } from "@/ui/components/check-field/check-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { CheckFormField } from "@/ui/components/check-field/check-form-field";
+import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Observer } from "mobx-react-lite";
 import { useMedHistoryUpsertStore } from "./upsert-store";
@@ -12,6 +13,7 @@ import { useMedHistoryUpsertStore } from "./upsert-store";
 //region Form Fields
 export function UpsertFormFields() {
     const store = useMedHistoryUpsertStore();
+    const isReadOnly = store.isReadOnly;
     return (
         <div className="grid grid-cols-1 gap-4">
 
@@ -27,6 +29,7 @@ export function UpsertFormFields() {
                     optionValue={(c) => c.value}
                     optionLabel={(c) => c.label}
                     required
+                    disabled={isReadOnly}
                 />
 
                 {/* Input Type */}
@@ -39,6 +42,7 @@ export function UpsertFormFields() {
                     optionValue={(t) => t}
                     optionLabel={(t) => inputTypeLabel(t)}
                     required
+                    disabled={isReadOnly}
                 />
             </div>
 
@@ -49,6 +53,7 @@ export function UpsertFormFields() {
                 placeholder="Enter name"
                 field={store.name}
                 required
+                disabled={isReadOnly}
             />
 
             {/* Display Default & Active Row */}
@@ -57,15 +62,34 @@ export function UpsertFormFields() {
                     id="upsert-display-default"
                     label="Display by Default"
                     field={store.displayDefault}
+                    className="w-fit"
                 />
                 <Observer>
-                    {() => store.isEdit ? (
-                        <CheckFormField
-                            id="upsert-is-active"
-                            label="Active"
-                            field={store.isActive}
-                        />
-                    ) : null}
+                    {() => {
+                        if (!store.isEdit) return null;
+                        const noDeactivatePermission = !store.isReadOnly && !store.canDeactivate;
+                        const checkbox = (
+                            <CheckFormField
+                                id="upsert-is-active"
+                                label="Active"
+                                field={store.isActive}
+                                className="w-fit"
+                            />
+                        );
+                        if (noDeactivatePermission) {
+                            return (
+                                <TooltipView
+                                    trigger={
+                                        <span className="cursor-not-allowed">
+                                            {checkbox}
+                                        </span>
+                                    }
+                                    content="You don't have permission to activate or deactivate this item"
+                                />
+                            );
+                        }
+                        return checkbox;
+                    }}
                 </Observer>
             </div>
 
@@ -77,6 +101,7 @@ export function UpsertFormFields() {
                 field={store.displayOrder}
                 required
                 inputFormatters={[digitsOnlyFormatter()]}
+                disabled={isReadOnly}
             />
 
             {/* No Option Label & Position — only for select types */}
@@ -88,12 +113,14 @@ export function UpsertFormFields() {
                             label="Clear Option Label"
                             placeholder="e.g. No, Nil, None, N/A"
                             field={store.noOptionLabel}
+                            disabled={isReadOnly}
                             tooltip="Text shown as the option to clear the current selection. e.g. No, Nil, None"
                         />
                         <SelectFormField<NoOptionPosition>
                             id="upsert-no-option-position"
                             label="Clear Option Position"
                             field={store.noOptionPosition}
+                            disabled={isReadOnly}
                             options={Object.values(NoOptionPosition)}
                             optionValue={(p) => p}
                             optionLabel={(p) => p === NoOptionPosition.TOP ? "Top" : "Bottom"}

@@ -16,7 +16,7 @@ import { canCreateMedicalHistoryMasterData, canEditMedicalHistoryMasterData, can
 import { baseNamespace, medHistoryMasterNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
-import { CircleCheck, CircleX, ClipboardList, Pencil, Plus } from "lucide-react";
+import { CircleCheck, CircleX, ClipboardList, Eye, Pencil, Plus } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -203,23 +203,45 @@ function MedHistoryMasterTable() {
             cellRenderFn: (item) => <span>{formatDate(item.createdAt)}</span>,
             width: { kind: 'auto', whitespace: 'nowrap' },
         },
-        ...(canEditMedicalHistoryMasterData(store.actor.sessionRole) ? [{
-            id: 'actions',
-            headerRenderFn: () => '',
-            cellRenderFn: (item: MedHistoryMasterListItem) => (
-                <ActionCell
-                    actions={[
-                        {
-                            label: t('actions.edit', { ns: baseNamespace }),
-                            icon: Pencil,
-                            onClick: () => store.openEditModal(item),
-                        },
-                    ]}
-                />
-            ),
-            sticky: "right",
-            width: { kind: 'auto', whitespace: 'nowrap', max: 80 },
-        }] as ColumnDef<MedHistoryMasterListItem>[] : []),
+        ...(() => {
+            const hasEdit = canEditMedicalHistoryMasterData(store.actor.sessionRole);
+            const hasView = canViewMedicalHistoryMasterData(store.actor.sessionRole);
+            if (hasEdit) {
+                return [{
+                    id: 'actions',
+                    headerRenderFn: () => '',
+                    cellRenderFn: (item: MedHistoryMasterListItem) => (
+                        <ActionCell
+                            actions={[{
+                                label: t('actions.edit', { ns: baseNamespace }),
+                                icon: Pencil,
+                                onClick: () => store.openEditModal(item),
+                            }]}
+                        />
+                    ),
+                    sticky: "right",
+                    width: { kind: 'auto', whitespace: 'nowrap', max: 80 },
+                }] as ColumnDef<MedHistoryMasterListItem>[];
+            }
+            if (hasView) {
+                return [{
+                    id: 'actions',
+                    headerRenderFn: () => '',
+                    cellRenderFn: (item: MedHistoryMasterListItem) => (
+                        <ActionCell
+                            actions={[{
+                                label: t('actions.view', { ns: baseNamespace }),
+                                icon: Eye,
+                                onClick: () => store.openEditModal(item),
+                            }]}
+                        />
+                    ),
+                    sticky: "right",
+                    width: { kind: 'auto', whitespace: 'nowrap', max: 80 },
+                }] as ColumnDef<MedHistoryMasterListItem>[];
+            }
+            return [];
+        })(),
     ], [t, store]);
 
     return (

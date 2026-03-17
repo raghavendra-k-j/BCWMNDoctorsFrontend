@@ -8,7 +8,7 @@ import { useMedHistoryUpsertStore } from "./upsert-store";
 
 
 //region Option Row
-export function OptionRow({ item, index }: { item: OptionItem; index: number }) {
+export function OptionRow({ item, index, isReadOnly, canDeactivate }: { item: OptionItem; index: number; isReadOnly: boolean; canDeactivate: boolean }) {
     const store = useMedHistoryUpsertStore();
     const optionsStore = store.optionsStore;
 
@@ -55,7 +55,7 @@ export function OptionRow({ item, index }: { item: OptionItem; index: number }) 
                                 value={item.name}
                                 placeholder={`Enter option ${index + 1}...`}
                                 onChange={(e) => optionsStore.renameOption(index, e.target.value)}
-                                disabled={!item.isActive}
+                                disabled={!item.isActive || isReadOnly}
                                 maxLength={100}
                             />
 
@@ -98,7 +98,8 @@ export function OptionRow({ item, index }: { item: OptionItem; index: number }) 
                             </div>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-0.5 shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
+                            {!isReadOnly && (
+                                <div className="flex items-center gap-0.5 shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
                                 {/* Move Up */}
                                 <TooltipView
                                     trigger={
@@ -143,7 +144,7 @@ export function OptionRow({ item, index }: { item: OptionItem; index: number }) 
 
                                 {/* Activate / Deactivate */}
                                 {item.isNew ? null : (
-                                    item.isActive ? (
+                                    item.isActive && canDeactivate ? (
                                         <TooltipView
                                             trigger={
                                                 <Button
@@ -200,10 +201,11 @@ export function OptionRow({ item, index }: { item: OptionItem; index: number }) 
                                     />
                                 ) : null}
                             </div>
+                            )}
                         </div>
 
                         {/* Inactive Reason Input (shown only when option is inactive) */}
-                        {!item.isActive && !item.isNew && (
+                        {!isReadOnly && !item.isActive && !item.isNew && (
                             <div className="px-3 pb-2.5 pt-0">
                                 <input
                                     className="w-full text-xs bg-neutral-100 border border-neutral-200 rounded px-2.5 py-1.5 outline-none placeholder:text-neutral-400 focus:border-neutral-300 transition-colors"

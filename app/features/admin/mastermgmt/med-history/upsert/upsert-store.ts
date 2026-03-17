@@ -1,11 +1,15 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { Permissions } from "@/domain/auth/models/permissions";
-import type { MedHistoryMasterDetails } from "@/domain/medical-history/models/med-history-master";
+import {
+    MEDHIS_DISPLAY_NAME_MAX_LENGTH,
+    MEDHIS_DISPLAY_NAME_MIN_LENGTH,
+} from "@/domain/common/const/medhis-master-const";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
-import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
+import type { MedHistoryMasterDetails } from "@/domain/medical-history/models/med-history-master";
 import type { MedHistoryMasterUpsertReq } from "@/domain/medical-history/models/med-history-master-upsert";
+import { NoOptionPosition } from "@/domain/medical-history/models/no-option-position";
 import {
     createMedHistoryMaster,
     getMaxDisplayOrder,
@@ -13,6 +17,7 @@ import {
     updateMedHistoryMaster,
 } from "@/domain/medical-history/services/med-history-master-service";
 import { buildNotNullValidator, buildStringValidatorFn } from "@/domain/validation/common-validations";
+import type { SessionStore } from "@/features/session/store";
 import { errorToast, loadingToast, successToast, type ToastId } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -21,11 +26,6 @@ import type { TFunction } from "i18next";
 import { makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { OptionsStore } from "./options-store";
-import {
-    MEDHIS_DISPLAY_NAME_MIN_LENGTH,
-    MEDHIS_DISPLAY_NAME_MAX_LENGTH,
-} from "@/domain/common/const/medhis-master-const";
-import type { SessionStore } from "@/features/session/store";
 
 
 //region Context and Hook
@@ -259,11 +259,8 @@ export class MedHistoryUpsertStore {
         this.noOptionLabel.set(details.noOptionLabel ?? "No");
         this.noOptionPosition.set(details.noOptionPosition ?? NoOptionPosition.BOTTOM);
         this.optionsStore.populateFromDetails(details.options);
-
-        // Apply permission-based disabled states for checkbox fields
         this.displayDefault.setDisabled(this.isReadOnly);
         this.isActive.setDisabled(this.isReadOnly || !this.canDeactivate);
-
         this.form.captureInitialState();
     }
     //endregion
