@@ -63,6 +63,9 @@ export class PhoneVerificationStore {
     isVerifyingOtp: boolean = false;
     isSkipping: boolean = false;
 
+    // Error State
+    sendOtpError: string | null = null;
+
     // OTP State
     actionId: string | null = null;
     nextResendAt: Date | null = null;
@@ -88,6 +91,7 @@ export class PhoneVerificationStore {
             resendCountdown: observable,
             otpAttemptCount: observable,
             resendAttemptCount: observable,
+            sendOtpError: observable,
         });
         this.initFields();
         const policy = this.policy;
@@ -182,7 +186,7 @@ export class PhoneVerificationStore {
     async sendOtp(): Promise<void> {
         if (!this.phoneForm.validateForm()) return;
         try {
-            runInAction(() => this.isSendingOtp = true);
+            runInAction(() => { this.isSendingOtp = true; this.sendOtpError = null; });
             const res = await initiateMobileVerification({
                 recipient: this.phoneField.value,
                 channelType: this.selectedChannel?.value ?? "SMS",
@@ -200,7 +204,7 @@ export class PhoneVerificationStore {
         } catch (error) {
             logger.error("Error in sendOtp:", error);
             const appError = toAppError(error);
-            errorToast(appError.message, { description: appError.description });
+            runInAction(() => { this.sendOtpError = appError.message; });
         } finally {
             runInAction(() => this.isSendingOtp = false);
         }
@@ -210,7 +214,8 @@ export class PhoneVerificationStore {
 
     //#region Resend OTP
     async resendOtp(): Promise<void> {
-        if (!this.canResend || !this.actionId) return;
+        const allowedDueToMaxAttempts = this.maxAttemptsReached && !this.maxResendAttemptsReached;
+        if ((!this.canResend && !allowedDueToMaxAttempts) || !this.actionId) return;
         try {
             runInAction(() => this.isResendingOtp = true);
             const res = await resendMobileOtp({ otpSessionId: this.actionId });

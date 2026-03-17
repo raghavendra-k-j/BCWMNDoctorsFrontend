@@ -1,4 +1,16 @@
 /**
+ * Formats seconds into a MM:SS timer string.
+ * e.g. 277 → "4:37", 60 → "1:00", 5 → "0:05"
+ */
+export function formatOtpTimer(totalSeconds: number): string {
+    const s = Math.max(0, totalSeconds);
+    const minutes = Math.floor(s / 60);
+    const seconds = s % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
+
+/**
  * Converts a number of minutes to a human-readable string.
  *
  * Examples (long format - default):
