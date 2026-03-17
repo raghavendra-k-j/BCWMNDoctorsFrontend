@@ -38,8 +38,8 @@ export function StaffProfileEditView() {
     }, [upsertStore]);
 
 
-const isSelefProfile = staffDetailsStore.staffDetails.staffId === sessionStore.adminUser.userId;
-    if (!canEditStaff(sessionStore.adminUser.sessionRole) && !isSelefProfile) {
+const isSelfProfile = staffDetailsStore.staffDetails.staffId === sessionStore.adminUser.userId;
+    if (!canEditStaff(sessionStore.adminUser.sessionRole) && !isSelfProfile) {
         return (
             <AdminMain scrollable={true} centered={true}>
                 <AdminPageForbidden />

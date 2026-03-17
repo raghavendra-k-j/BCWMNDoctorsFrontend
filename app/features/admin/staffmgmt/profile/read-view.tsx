@@ -58,6 +58,7 @@ function BasicInformationView() {
     const staffDetails = staffDetailsStore.staffDetails;
     const store = useStaffProfileStore();
     const t = store.t;
+    const isOwnProfile = staffDetailsStore.staffId === staffDetailsStore.actor.staffId;
 
     return (
         <DetailPanelCard>
@@ -71,7 +72,7 @@ function BasicInformationView() {
                     <div className="@container/basic_fields flex-1 min-w-0 flex flex-col gap-6">
 
                         <div className="flex justify-end">
-                            {canEditStaff(staffDetailsStore.actor.sessionRole) && (
+                            {(canEditStaff(staffDetailsStore.actor.sessionRole) || isOwnProfile) && (
                                 <Button variant="outline" size="sm" onClick={() => store.enterEditMode()}>
                                     {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
                                 </Button>

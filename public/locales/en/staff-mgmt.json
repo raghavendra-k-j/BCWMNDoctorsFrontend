@@ -95,7 +95,8 @@
   "staffDetailsLayout": {
     "title": "Staff Details",
     "breadcrumbs": {
-      "allStaff": "All Staff"
+      "allStaff": "All Staff",
+      "allDoctors": "All Doctors"
     },
     "tabs": {
       "profile": "Profile",

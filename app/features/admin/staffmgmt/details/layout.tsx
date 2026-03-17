@@ -9,9 +9,9 @@ import { AdminPageError } from "@/features/shared/components/states/admin-page-e
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
-import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
+import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute, adminDoctorListRoute } from "@/features/shared/routes/admin-routes";
 import { adminNamespace, baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
-import { UserCircle, Users } from "lucide-react";
+import { UserCircle, Users, Stethoscope } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -87,6 +87,11 @@ export function Header() {
     const staffDetails = store.staffDetails;
     const isMyProfile = String(store.staffId) === String(store.actor.staffId);
 
+    const isDoctor = staffDetails.role.type.isDoctor;
+    const listRoute = isDoctor ? adminDoctorListRoute : adminStaffsListRoute;
+    const listTitle = isDoctor ? t('staffDetailsLayout.breadcrumbs.allDoctors') : t('staffDetailsLayout.breadcrumbs.allStaff');
+    const ListIcon = isDoctor ? Stethoscope : Users;
+
     return (
         <AdminTabbedPageHeaderBar>
             <AdminTitleGroup>
@@ -99,10 +104,10 @@ export function Header() {
                 ) : (
                     <>
                         <AdminPageCrumb
-                            title={t('staffDetailsLayout.breadcrumbs.allStaff')}
+                            title={listTitle}
                             variant="inactive"
-                            to={adminStaffsListRoute}
-                            icon={Users}
+                            to={listRoute}
+                            icon={ListIcon}
                         />
                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb
