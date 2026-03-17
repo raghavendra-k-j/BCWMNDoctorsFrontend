@@ -3,6 +3,7 @@ import { Button } from '@/ui/components/button'
 import { Drawer, DrawerContent } from '@/ui/components/drawer'
 import { QuickDrawerHeader, QuickDrawerBody, QuickDrawerFooter } from '@/features/shared/components/admin-containers/quick-drawer-voice'
 import { ConfirmationDialog } from '@/ui/components/alert-dialog/confirmation-dialog'
+import { DeleteConfirmationDialog } from '@/ui/components/alert-dialog/delete-confirmation-dialog'
 import { Observer } from 'mobx-react-lite'
 import { useEffect, useRef, useState } from 'react'
 import { PlusCircle, ClipboardList, Pencil, X } from 'lucide-react'
@@ -89,6 +90,8 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     const { t } = useTranslation(prescriptionNamespace)
     const [showCancelWarning, setShowCancelWarning] = useState(false)
     const [showSaveWarning, setShowSaveWarning] = useState(false)
+    const [showDeleteWarning, setShowDeleteWarning] = useState(false)
+    const [deleteItemId, setDeleteItemId] = useState<number | null>(null)
     const [queue, setQueue] = useState<QueuedPrescription[]>([])
     const [queueError, setQueueError] = useState<string | null>(null)
     const [isSavingAll, setIsSavingAll] = useState(false)
@@ -211,6 +214,20 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
         if (editingQueueId === id) { setEditingQueueId(null); store.initializePrescriptionModalFields() }
     }
 
+    const handleDeleteClick = (id: number) => {
+        setDeleteItemId(id)
+        setShowDeleteWarning(true)
+    }
+
+    const handleConfirmDelete = () => {
+        if (deleteItemId !== null) {
+            handleRemoveFromQueue(deleteItemId)
+            infoToast('Medicine removed from queue')
+        }
+        setShowDeleteWarning(false)
+        setDeleteItemId(null)
+    }
+
     const processSave = async () => {
         setQueueError(null); setIsSavingAll(true)
         try {
@@ -255,6 +272,11 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
     const handleDiscard = () => { setShowCancelWarning(false); store.resetPrescriptionModalFields(); setQueue([]); setEditingQueueId(null); onClose() }
 
     const isLoading = store.prescriptionModalSaveState.isLoading || isSavingAll
+
+    const getDeleteItemName = () => {
+        const item = queue.find(q => q.id === deleteItemId)
+        return item?.medName || 'medicine'
+    }
 
     return (
         <>
@@ -324,6 +346,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                                                         isLoading={isLoading}
                                                         onEdit={handleEditQueueEntry}
                                                         onRemove={handleRemoveFromQueue}
+                                                        onDelete={handleDeleteClick}
                                                         onShowInstruction={(title, content) => setInstructionModal({ title, content })}
                                                     />
                                                 ))}
@@ -365,6 +388,15 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
                 confirmLabel={t('modal.unsaved.confirm')} cancelLabel={t('modal.unsaved.cancel')}
                 onConfirm={() => { setShowSaveWarning(false); processSave(); }}
                 onCancel={() => setShowSaveWarning(false)} variant="destructive"
+            />
+
+            <DeleteConfirmationDialog
+                open={showDeleteWarning}
+                onOpenChange={setShowDeleteWarning}
+                itemName={getDeleteItemName()}
+                confirmLabel="Delete"
+                cancelLabel="Cancel"
+                onConfirm={handleConfirmDelete}
             />
 
             {instructionModal && (
