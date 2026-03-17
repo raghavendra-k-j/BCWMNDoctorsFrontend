@@ -332,7 +332,7 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
   }
 
   return (
-    <AdminHeaderContainer>
+    <AdminHeaderContainer className="flex-wrap gap-y-2 py-3">
       <AdminPageTitle title={t("header.title")} icon={Calendar} />
 
       {/* Desktop Layout */}
@@ -347,18 +347,16 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
         {isAdminMode && <CreateVisitButton />}
       </div>
 
-      {/* Mobile Layout */}
-      <div className="flex sm:hidden flex-col gap-3 w-full mt-3">
+      {/* Mobile Layout — w-full wraps to new line */}
+      <div className="flex sm:hidden items-center gap-2 w-full">
         <SearchInput
-          className="w-full"
+          className="flex-1"
           placeholder={t("header.search.placeholder")}
           onTextChanged={(text: string) => store.changeSearchQuery(text)}
         />
-        <div className="flex items-center gap-2 w-full">
-          <GynacFilter />
-          {isAdminMode && <CreateVisitButton />}
-        </div>
+        <GynacFilter />
         <PrintSelectedButton />
+        {isAdminMode && <CreateVisitButton />}
       </div>
     </AdminHeaderContainer>
   );

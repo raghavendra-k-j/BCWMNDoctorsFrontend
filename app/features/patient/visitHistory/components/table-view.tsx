@@ -3,7 +3,6 @@ import { Observer } from "mobx-react-lite";
 import { PatientConsultationStore } from "../store";
 import { toAppError } from "@/core/error/app-error-factory";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
-import { DataTableFooterMobile } from "@/features/shared/components/datatable/data-table-mobile-responsive-footer";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
 
@@ -45,7 +44,7 @@ export function ConsultationTableContent({
     });
 
     return (
-        <DataTableContainer>
+        <DataTableContainer wrapperClassName="flex-none sm:flex-1 pb-4 sm:pb-0">
             {/* Desktop View */}
             <div className="hidden sm:flex flex-col min-h-0 flex-1">
                 <Observer>
@@ -56,7 +55,7 @@ export function ConsultationTableContent({
                             isLoading={() => store.loadState.isLoading}
                             isError={() => store.loadState.isError}
                             isLoaded={() => store.loadState.isLoaded}
-                            getError={() => store.loadState.error ?? new Error(t("unknownError"))}
+                            getError={() => store.loadState.error ?? new Error(t("unknown.error"))}
                             getData={() => store.consultations as any}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);
@@ -69,7 +68,7 @@ export function ConsultationTableContent({
                                 );
                             }}
                             emptyRenderFn={() => (
-                                <DataTableEmpty description={t("noRecords")} />
+                                <DataTableEmpty description={t("no.records")} />
                             )}
                         />
                     )}
@@ -77,7 +76,7 @@ export function ConsultationTableContent({
             </div>
 
             {/* Mobile View */}
-            <div className="block sm:hidden flex-1 overflow-hidden">
+            <div className="block sm:hidden">
                 <Observer>
                     {() => (
                         <ConsultationMobileList
@@ -94,15 +93,6 @@ export function ConsultationTableContent({
                     <>
                         <div className="hidden sm:block">
                             <DataTableFooter
-                                currentPage={store.currentPage}
-                                pageSize={store.pageSize}
-                                totalItems={store.totalItems}
-                                onPageChange={(page) => store.changePage(page)}
-                                onPageSizeChange={(size) => store.changePageSize(size)}
-                            />
-                        </div>
-                        <div className="block sm:hidden">
-                            <DataTableFooterMobile
                                 currentPage={store.currentPage}
                                 pageSize={store.pageSize}
                                 totalItems={store.totalItems}
