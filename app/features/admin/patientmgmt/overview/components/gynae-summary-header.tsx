@@ -33,7 +33,7 @@ export const GynaeSummaryHeader = observer(({
     }
 
     const totalRisks = (() => {
-        let count = displayRisks.length;
+        let count = displayRisks.filter(risk => risk !== 'Age: -').length;
         if (overview?.medHisMap) {
             count += (overview.medHisMap["Gynae-Past-Medical-History"]?.length || 0);
             count += (overview.medHisMap["Gynae-Personal-history"]?.length || 0);

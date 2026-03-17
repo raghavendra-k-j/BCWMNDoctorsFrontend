@@ -61,7 +61,7 @@ export const AncSummaryHeader = observer(({
     }
 
     const totalRisks = (() => {
-        let count = displayRisks.length;
+        let count = displayRisks.filter(risk => risk !== 'Age: -').length;
         if (overview) {
             count += (overview.obstetricHistory?.length || 0);
             
