@@ -19,8 +19,8 @@ export function canEditMedicalHistoryMasterData(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.MASTER_DATA_MEDICAL_HISTORY_EDIT);
 }
 
-// Delete Medical History
-export function canDeleteMedicalHistoryMasterData(sessionRole: StaffSessionRole) {
+// Deactivate Medical History
+export function canDeactivateMedicalHistoryMasterData(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.MASTER_DATA_MEDICAL_HISTORY_DELETE);
 }
 //#endregion

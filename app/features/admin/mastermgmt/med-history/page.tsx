@@ -93,6 +93,7 @@ export default function MedHistoryMasterListPage() {
                     {() => (
                         store.upsertModalOpen ? (
                             <MedHistoryUpsertModal
+                                sessionStore={sessionStore}
                                 open={store.upsertModalOpen}
                                 mode={store.editingItemId ? "edit" : "create"}
                                 medHistoryMasterId={store.editingItemId ?? undefined}

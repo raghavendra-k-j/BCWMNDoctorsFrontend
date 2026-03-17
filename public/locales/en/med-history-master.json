@@ -17,5 +17,11 @@
       "title": "Deactivate Medical History",
       "successMessage": "Medical history deactivated successfully"
     }
+  },
+  "upsert": {
+    "createTitle": "Create Medical History Item",
+    "editTitle": "Edit Medical History Item",
+    "viewTitle": "View Medical History Item",
+    "permissionWarningBanner": "You do not have permission to edit"
   }
 }

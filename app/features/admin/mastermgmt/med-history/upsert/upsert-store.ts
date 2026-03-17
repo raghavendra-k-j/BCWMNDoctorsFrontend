@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { Permissions } from "@/domain/auth/models/permissions";
 import type { MedHistoryMasterDetails } from "@/domain/medical-history/models/med-history-master";
 import { MedicalHistoryCategory } from "@/domain/medical-history/models/med-history-category";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
@@ -24,6 +25,7 @@ import {
     MEDHIS_DISPLAY_NAME_MIN_LENGTH,
     MEDHIS_DISPLAY_NAME_MAX_LENGTH,
 } from "@/domain/common/const/medhis-master-const";
+import type { SessionStore } from "@/features/session/store";
 
 
 //region Context and Hook
@@ -40,6 +42,7 @@ export const useMedHistoryUpsertStore = () => {
 export type UpsertMode = "create" | "edit";
 
 export type MedHistoryUpsertStoreProps = {
+    sessionStore: SessionStore;
     mode: UpsertMode;
     medHistoryMasterId?: string;
     onSave: (details: MedHistoryMasterDetails) => void;
@@ -53,6 +56,7 @@ export type MedHistoryUpsertStoreProps = {
 export class MedHistoryUpsertStore {
 
     // Props
+    readonly sessionStore: SessionStore;
     readonly mode: UpsertMode;
     readonly medHistoryMasterId: string | null;
     readonly onSave: (details: MedHistoryMasterDetails) => void;
@@ -80,7 +84,8 @@ export class MedHistoryUpsertStore {
     // Loaded details (edit mode)
     private _details: MedHistoryMasterDetails | null = null;
 
-    constructor({ mode, medHistoryMasterId, onSave, onClose, t }: MedHistoryUpsertStoreProps) {
+    constructor({ sessionStore, mode, medHistoryMasterId, onSave, onClose, t }: MedHistoryUpsertStoreProps) {
+        this.sessionStore = sessionStore;
         this.mode = mode;
         this.medHistoryMasterId = medHistoryMasterId ?? null;
         this.onSave = onSave;
@@ -105,8 +110,28 @@ export class MedHistoryUpsertStore {
         return type === MedicalHistoryInputType.SINGLE_SELECT || type === MedicalHistoryInputType.MULTI_SELECT;
     }
 
+    get sessionRole() {
+        return this.sessionStore.adminUser.sessionRole;
+    }
+
+    get canEdit(): boolean {
+        return this.sessionRole.hasPermission(Permissions.MASTER_DATA_MEDICAL_HISTORY_EDIT);
+    }
+
+    get canDeactivate(): boolean {
+        return this.sessionRole.hasPermission(Permissions.MASTER_DATA_MEDICAL_HISTORY_DELETE);
+    }
+
+    get isReadOnly(): boolean {
+        return this.isEdit && !this.canEdit;
+    }
+
     get title(): string {
-        return this.isCreate ? "Create Medical History Item" : "Edit Medical History Item";
+        if (this.isCreate) {
+            return this.t('upsert.createTitle');
+        } else {
+            return this.canEdit ? this.t('upsert.editTitle') : this.t('upsert.viewTitle');
+        }
     }
 
     get details(): MedHistoryMasterDetails | null {
@@ -234,6 +259,11 @@ export class MedHistoryUpsertStore {
         this.noOptionLabel.set(details.noOptionLabel ?? "No");
         this.noOptionPosition.set(details.noOptionPosition ?? NoOptionPosition.BOTTOM);
         this.optionsStore.populateFromDetails(details.options);
+
+        // Apply permission-based disabled states for checkbox fields
+        this.displayDefault.setDisabled(this.isReadOnly);
+        this.isActive.setDisabled(this.isReadOnly || !this.canDeactivate);
+
         this.form.captureInitialState();
     }
     //endregion
