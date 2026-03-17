@@ -4,9 +4,13 @@ import {
     initiatePasswordReset,
     resendPasswordResetOtp,
     verifyPasswordResetOtp,
-    resetPassword} from "@/domain/auth/services/forgot-password-service";
+    setPassword} from "@/domain/auth/services/forgot-password-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { PhoneOtpChannel } from "@/domain/common/models/phone-otp-channel";
+import type {
+    InitiatePasswordResetReq,
+    SetPasswordReq
+} from "@/domain/auth/models/forgot-password-models";
 import type { PasswordResetPolicy } from "@/domain/common/models/password-reset-policy";
 import {
     buildEmailValidator,
@@ -68,7 +72,7 @@ export class ForgotPassStore {
     selectedOtpChannel: PhoneOtpChannel = PhoneOtpChannel.SMS;
 
     // API Response State
-    verificationId: number | null = null;
+    otpSessionId: string | null = null;
     maskedIdentifier: string = "";
 
     // Loading States
@@ -92,7 +96,7 @@ export class ForgotPassStore {
             selectedMethod: observable,
             currentStep: observable,
             selectedOtpChannel: observable.ref,
-            verificationId: observable,
+            otpSessionId: observable,
             maskedIdentifier: observable,
             isSendingOtp: observable,
             isResendingOtp: observable,
@@ -201,18 +205,15 @@ export class ForgotPassStore {
         try {
             runInAction(() => this.isSendingOtp = true);
 
-            const req = this.selectedMethod === "EMAIL"
-                ? {
-                    facilityId: this.facilityId,
-                    userType: UserType.PATIENT,
-                    email: this.emailField.value.trim()
-                }
-                : {
-                    facilityId: this.facilityId,
-                    userType: UserType.PATIENT,
-                    phone: this.phoneField.value.trim(),
-                    otpChannel: this.selectedOtpChannel.value
-                };
+            const req: InitiatePasswordResetReq = {
+                recipient: this.selectedMethod === "EMAIL"
+                    ? this.emailField.value.trim()
+                    : this.phoneField.value.trim(),
+                userType: UserType.PATIENT.value,
+                channelType: this.selectedMethod === "EMAIL"
+                    ? "EMAIL"
+                    : this.selectedOtpChannel.value
+            };
 
             const result = await initiatePasswordReset(req);
 
@@ -222,7 +223,7 @@ export class ForgotPassStore {
 
             const data = result.data!;
             runInAction(() => {
-                this.verificationId = data.verificationId;
+                this.otpSessionId = data.otpSessionId;
                 this.maskedIdentifier = data.maskedIdentifier;
                 this.currentStep = "OTP_INPUT";
                 // Set countdown for resend (60 seconds)
@@ -243,7 +244,7 @@ export class ForgotPassStore {
 
     //#region Resend OTP
     async resendOtp(): Promise<void> {
-        if (!this.verificationId || !this.canResend) {
+        if (!this.otpSessionId || !this.canResend) {
             return;
         }
 
@@ -251,19 +252,17 @@ export class ForgotPassStore {
             runInAction(() => this.isResendingOtp = true);
 
             const result = await resendPasswordResetOtp({
-                facilityId: this.facilityId,
-                verificationId: this.verificationId,
-                newChannel: this.selectedMethod === "PHONE" ? this.selectedOtpChannel.value : undefined
+                otpSessionId: this.otpSessionId
             });
 
             if (result.isError()) {
                 throw result.error;
             }
 
-            const data = result.data!;
             runInAction(() => {
-                this.verificationId = data.verificationId;
-                this.maskedIdentifier = data.maskedIdentifier;
+                if (result.data!.otpSessionId) {
+                    this.otpSessionId = result.data!.otpSessionId;
+                }
                 this.nextResendAt = new Date(Date.now() + 60000);
             });
             this.startCountdownTimer();
@@ -281,7 +280,7 @@ export class ForgotPassStore {
 
     //#region Verify OTP
     async verifyOtp(): Promise<void> {
-        if (!this.otpForm.validateForm() || !this.verificationId) {
+        if (!this.otpForm.validateForm() || !this.otpSessionId) {
             return;
         }
 
@@ -289,18 +288,12 @@ export class ForgotPassStore {
             runInAction(() => this.isVerifyingOtp = true);
 
             const result = await verifyPasswordResetOtp({
-                facilityId: this.facilityId,
-                verificationId: this.verificationId,
-                code: this.otpField.value.trim()
+                otpSessionId: this.otpSessionId,
+                otp: this.otpField.value.trim()
             });
 
             if (result.isError()) {
                 throw result.error;
-            }
-
-            const data = result.data!;
-            if (!data.success) {
-                throw new Error(this.t("forgotPass.errors.invalidOtp", { ns: authNamespace }));
             }
 
             runInAction(() => {
@@ -321,17 +314,16 @@ export class ForgotPassStore {
 
     //#region Reset Password
     async submitNewPassword(): Promise<void> {
-        if (!this.passwordForm.validateForm() || !this.verificationId) {
+        if (!this.passwordForm.validateForm() || !this.otpSessionId) {
             return;
         }
 
         try {
             runInAction(() => this.isResettingPassword = true);
 
-            const result = await resetPassword({
-                facilityId: this.facilityId,
-                verificationId: this.verificationId,
-                newPassword: this.newPasswordField.value.trim()
+            const result = await setPassword({
+                otpSessionId: this.otpSessionId,
+                password: this.newPasswordField.value.trim()
             });
 
             if (result.isError()) {
@@ -359,7 +351,7 @@ export class ForgotPassStore {
             runInAction(() => {
                 this.currentStep = "INITIATE";
                 this.otpField.set("");
-                this.verificationId = null;
+                this.otpSessionId = null;
             });
             this.stopCountdownTimer();
         } else if (this.currentStep === "SET_PASSWORD") {
@@ -380,7 +372,7 @@ export class ForgotPassStore {
         this.otpField.set("");
         this.newPasswordField.set("");
         this.confirmPasswordField.set("");
-        this.verificationId = null;
+        this.otpSessionId = null;
         this.maskedIdentifier = "";
         this.stopCountdownTimer();
     }

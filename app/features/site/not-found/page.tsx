@@ -1,4 +1,4 @@
-import { Button } from "@/ui/components/button/button";
+import { Button } from "@/ui/components/button";
 import { FileX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";

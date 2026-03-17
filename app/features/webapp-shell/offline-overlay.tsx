@@ -1,5 +1,5 @@
 import { WifiOff } from "lucide-react";
-import { Button } from "@/ui/components/button/button";
+import { Button } from "@/ui/components/button";
 
 /**
  * Full-screen offline overlay styled similar to ErrorBoundary UI
