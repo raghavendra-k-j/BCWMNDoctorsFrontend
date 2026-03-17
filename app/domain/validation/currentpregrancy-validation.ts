@@ -167,22 +167,24 @@ export function checkScanEddVariance(scanEdd: Date | null, edd: Date | null): st
 export function buildPregnancyEndDateValidator(
     isRequired: boolean = false,
     lmpDate?: Date | null,
-    eddDate?: Date | null
+    eddDate?: Date | null,
+    outcome?: string | null
 ) {
 
+    const label = outcome ? (["Delivery", "Termination", "Miscarriage"].includes(outcome) ? `${outcome} Date` : "Pregnancy end date") : "Pregnancy end date";
     const rules: any[] = [];
 
     if (isRequired) {
-        rules.push(required('Pregnancy end date is required'));
+        rules.push(required(`${label} is required`));
     }
 
-    rules.push(validDate('Pregnancy end date must be a valid date'));
+    rules.push(validDate(`${label} must be a valid date`));
 
     if (lmpDate) {
         rules.push((value: Date | null) => {
             if (!value) return null;
             if (value <= lmpDate) {
-                return `Pregnancy End Date must be after the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
+                return `${label} must be after the Last Menstrual Period (LMP) date (${formatDate(lmpDate)})`;
             }
             return null;
         });
