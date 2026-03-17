@@ -48,9 +48,9 @@ export function OverflowCell({ text, label, className }: OverflowCellProps) {
                         <span>{text}</span>
                     </div>
                 }
-                contentProps={{ 
-                    variant: "light", 
-                    className: "max-w-xs " 
+                contentProps={{
+                    variant: "light",
+                    className: "max-w-xs "
                 }}
             />
         );

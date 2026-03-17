@@ -1,7 +1,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
-import { formatFullName, formatUsername } from "@/core/utils/name";
+import { formatFullName } from "@/core/utils/name";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
+import { AccountSetupStatusBadge } from "@/features/shared/components/badges/account-setup-status-badge";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
@@ -34,7 +36,7 @@ export function StaffTableView() {
                             name={fullName}
                             profileAvatarName={user.firstName}
                             profileUrl={user.profilePictureUrl ? serverFileUrl(user.profilePictureUrl) : undefined}
-                            secondaryText={formatUsername(user.username)}
+                            secondaryText={formatHashedId(user.staffId)}
                             onClick={() => store.navigateToStaffDetails(user.staffId)}
                         />
                     );
@@ -55,12 +57,6 @@ export function StaffTableView() {
                 width: { kind: "flex", min: 160 },
             },
             {
-                id: "role",
-                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.roleName,
-                width: { kind: "flex", min: 160 },
-            },
-            {
                 id: "activeStatus",
                 headerRenderFn: () => t('listTable.status', { ns: staffMgmtNamespace }),
                 cellRenderFn: (user) => (
@@ -68,9 +64,24 @@ export function StaffTableView() {
                 ),
                 width: { kind: "flex", min: 100 },
             },
+            {
+                id: "accountSetup",
+                headerRenderFn: () => t('listTable.accountSetup', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => (
+                    <AccountSetupStatusBadge isCompleted={user.accountSetupCompleted} />
+                ),
+                width: { kind: "flex", min: 140 },
+            },
         ];
 
-        const staffColumns: ColumnDef<StaffListItem>[] = [];
+        const staffColumns: ColumnDef<StaffListItem>[] = [
+            {
+                id: "role",
+                headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
+                cellRenderFn: (user) => user.roleName,
+                width: { kind: "flex", min: 160 },
+            },
+        ];
 
         const doctorColumns: ColumnDef<StaffListItem>[] = [
             {

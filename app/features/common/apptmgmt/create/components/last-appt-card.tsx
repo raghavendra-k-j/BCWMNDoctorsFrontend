@@ -32,12 +32,12 @@ export function LastApptDetailsView({
         content = <ComponentError error={lastApptState.error} onRetry={onRetry} />;
     } else if (!appointment) {
         content = (
-            <p className="text-sm text-secondary">{t('rescheduleHistory.emptyDescription')}</p>
+            <p className="text-sm text-secondary p-4">{t('rescheduleHistory.emptyDescription')}</p>
         );
     } else {
         const { doctorInfo, slotInfo, consultationMode, clinicalCategory, derivedStatus, apptType, paymentInfo, isFreeAppointment } = appointment;
         const doctorFullName = formatFullName(doctorInfo.firstName, doctorInfo.lastName, doctorInfo.salutation);
-        const feeDisplay = isFreeAppointment ? "Free" : formatAmtWithSymbol(paymentInfo?.totalAmount!);
+        const feeDisplay = isFreeAppointment ? t("paymentStatus.free") : formatAmtWithSymbol(paymentInfo?.totalAmount!);
         content = (
             <div className="grid grid-cols-1 @xs/last-appt:grid-cols-2 gap-y-4 gap-x-6 px-4 py-3">
                 <DetailItem 
@@ -96,7 +96,7 @@ function DetailItem({ label, value, className }: { label: string; value: React.R
     return (
         <div className={cn("flex flex-col min-w-0", className)}>
             <span className="text-xs text-secondary tracking-wide mb-1">{label}</span>
-            <div className="text-sm text-default font-medium min-w-0 break-words flex items-center">
+            <div className="text-sm text-default font-medium min-w-0 wrap-break-word flex items-center">
                 {value}
             </div>
         </div>

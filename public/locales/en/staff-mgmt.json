@@ -8,6 +8,9 @@
       "placeholderOther": "e.g., MBBS, MS (OBG)",
       "errorLabel": "Qualification"
     },
+    "staffId": {
+        "label": "Staff Id"
+    },
     "speciality": {
       "labelSelf": "Your Speciality",
       "placeholderSelf": "e.g., Obstetrics & Gynecology, Infertility Specialist",

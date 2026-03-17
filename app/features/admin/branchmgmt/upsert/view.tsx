@@ -237,7 +237,6 @@ function BranchLogoView() {
                 return (
                     <LogoUpload
                         image={store.getCurrentLogoImage()}
-                        isPending={!!store.formStore.pendingLogo}
                         onImageSelected={(file) => store.formStore.setLogo(file)}
                         onImageRemoved={() => store.formStore.removeLogo()}
                         confirmRemove={hasLogo}
@@ -251,7 +250,6 @@ function BranchLogoView() {
                             maxSize: "uploadLogo.maxSize",
                             change: "uploadLogo.change",
                             remove: "uploadLogo.remove",
-                            pending: "uploadLogo.pending",
                             ns: facilityMgmtNamespace
                         }}
                         icon={<Building className="size-14 text-tertiary" />}

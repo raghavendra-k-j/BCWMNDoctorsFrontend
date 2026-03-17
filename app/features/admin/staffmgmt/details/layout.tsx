@@ -1,4 +1,5 @@
 import { formatFullName } from "@/core/utils/name";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
@@ -105,7 +106,12 @@ export function Header() {
                         />
                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb
-                            title={formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
+                            title={
+                                <>
+                                    {formatFullName(staffDetails.firstName, staffDetails.lastName, staffDetails.salutation)}
+                                    <span className="text-secondary text-xs ml-2">({formatHashedId(store.staffId)})</span>
+                                </>
+                            }
                             variant="active"
                         />
                     </>

@@ -250,7 +250,7 @@ function SelectedPatientCard({
         <div className="border border-default rounded-(--input-radius) overflow-hidden @container/selected-patient">
             <div className="px-3 py-2 border-b border-default flex items-center justify-between">
                 <span className="text-sm font-semibold">{t('labels.patient')}</span>
-                <Button variant="link" size="sm" onClick={onRemove} className="h-auto p-0 text-xs text-destructive font-medium hover:text-destructive hover:no-underline">
+                <Button variant={'link-destructive'} size="link" onClick={onRemove}>
                     {t('patientSelect.remove')}
                 </Button>
             </div>
