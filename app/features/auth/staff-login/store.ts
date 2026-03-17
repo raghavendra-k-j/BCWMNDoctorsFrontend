@@ -3,10 +3,12 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { LoginReq } from "@/domain/auth/models/login-models";
 import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { TWO_FA_ENABLED } from "@/domain/auth/config/two-fa-config";
+import { initiate2fa } from "@/domain/auth/services/two-fa-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { buildLoginPasswordValidator, buildStaffIdentifierValidator } from "@/domain/validation/auth-validators";
 import { adminHomeRoute } from "@/features/shared/routes/admin-routes";
-import { forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
+import { forgotPasswordRoute, twoFaRoute } from "@/features/shared/routes/auth-routes";
 import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -133,19 +135,41 @@ export class StaffLoginStore {
 
             const result = (await login({ userType: UserType.STAFF, req })).getOrThrow();
 
-            // Update session
+            if (TWO_FA_ENABLED) {
+                // Initiate 2FA — defer session setup until OTP is verified
+                const twoFaRes = await initiate2fa({
+                    recipient: req.identifier,
+                    userType: "STAFF",
+                    channelType: "sms",
+                });
+                if (twoFaRes.isError()) {
+                    errorToast(twoFaRes.error.message, { description: twoFaRes.error.description });
+                    return;
+                }
+                this.navigate(twoFaRoute, {
+                    state: {
+                        currentUser: result.currentUser,
+                        authToken: result.authToken,
+                        userType: UserType.STAFF,
+                        rememberMe: this.rememberMe,
+                        redirectPath: this.redirectPath,
+                        otpSessionId: twoFaRes.data!.otpSessionId,
+                        recipient: req.identifier,
+                    },
+                });
+                return;
+            }
+
+            // 2FA disabled — complete session setup immediately
             this.sessionStore.updateSession({
                 currentUser: result.currentUser,
                 authToken: result.authToken
             });
-
-            // Save auth details
             saveAuthDetails({
                 authToken: result.authToken,
                 userType: UserType.STAFF,
                 rememberMe: this.rememberMe
             });
-
             successToast(this.t("commonLogin.success", { ns: authNamespace }));
         }
         catch (error) {

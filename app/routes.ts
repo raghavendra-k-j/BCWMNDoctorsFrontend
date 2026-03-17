@@ -22,6 +22,7 @@ const authRoutes = [
   route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
   route("patient-signup", "./features/patient/self-registration/page.tsx"),
   route("token-login", "./features/auth/token-login/page.tsx"),
+  route("two-fa", "./features/auth/two-fa/page.tsx"),
 ];
 
 // Patient home routes
