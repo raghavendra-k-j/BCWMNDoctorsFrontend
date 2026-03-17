@@ -8,9 +8,10 @@ import {
     User,
 } from "lucide-react";
 import { observer } from "mobx-react-lite";
-import { MedicalHistoryOverview, MedicalHistoryRecordCount } from "../medical-history";
+import { MedicalHistorySection, MedicalHistoryRecordCount } from "../medical-history";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { AncAccordionItem, type AccordionItemConfig } from "./anc-accordion-item";
+import { usePatientOverviewStore } from "../store";
 
 interface GynaeAccordionListProps {
     patientId: string;
@@ -24,16 +25,18 @@ export const GynaeAccordionList = observer(({
     onToggleItem,
 }: GynaeAccordionListProps) => {
     const gynaeVisitCategories = [VisitInternalCategory.GYNAE];
+    const overviewStore = usePatientOverviewStore();
+
+    const gynaePastMedicalHistoryCount = (overviewStore.overviewData?.medHisMap?.["Gynae-Past-Medical-History"] || []).length;
+    const gynaePersonalHistoryCount = (overviewStore.overviewData?.medHisMap?.["Gynae-Personal-history"] || []).length;
 
     const accordionItems: AccordionItemConfig[] = [
-        {
+        ...(gynaePastMedicalHistoryCount > 0 || overviewStore.isLoading ? [{
             title: "PAST MEDICAL HISTORY",
             key: "past_medical",
             count: (
                 <MedicalHistoryRecordCount
-                    patientId={patientId}
-                    visitCategories={gynaeVisitCategories}
-                    medicalHistoryCategory={"PAST_MEDICAL_HISTORY"}
+                    backendKeys={["Gynae-Past-Medical-History"]}
                 />
             ),
             icon: History,
@@ -41,10 +44,13 @@ export const GynaeAccordionList = observer(({
             labelColor: "text-blue-600",
             content: (
                 <div className="bg-white border-t border-slate-50">
-                    <MedicalHistoryOverview
-                        visitCategories={gynaeVisitCategories}
+                    <MedicalHistorySection
+                        title="Past Medical History"
+                        icon={History}
+                        headerBg="bg-blue-50/30"
+                        headerFg="text-blue-900"
+                        backendKeys={["Gynae-Past-Medical-History"]}
                         renderMode="flat"
-                        categoryLimit={["PAST_MEDICAL_HISTORY"]}
                     />
                 </div>
             ),
@@ -100,9 +106,7 @@ export const GynaeAccordionList = observer(({
             key: "personal",
             count: (
                 <MedicalHistoryRecordCount
-                    patientId={patientId}
-                    visitCategories={gynaeVisitCategories}
-                    medicalHistoryCategory={"PERSONAL_HISTORY"}
+                    backendKeys={["Gynae-Personal-history"]}
                 />
             ),
             icon: User,
@@ -110,14 +114,17 @@ export const GynaeAccordionList = observer(({
             labelColor: "text-orange-600",
             content: (
                 <div className="bg-white border-t border-slate-50">
-                    <MedicalHistoryOverview
-                        visitCategories={gynaeVisitCategories}
+                    <MedicalHistorySection
+                        title="Personal History"
+                        icon={User}
+                        headerBg="bg-orange-50/30"
+                        headerFg="text-orange-900"
+                        backendKeys={["Gynae-Personal-history"]}
                         renderMode="flat"
-                        categoryLimit={["PERSONAL_HISTORY"]}
                     />
                 </div>
             ),
-        },
+        }] : []),
         // {
         //     title: "DRUG ALLERGIES",
         //     key: "allergies",

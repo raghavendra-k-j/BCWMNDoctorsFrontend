@@ -24,12 +24,12 @@ export function PatientOverviewPage() {
     const { pregStore, obsSummaryStore, overviewStore } = usePatientOverviewStores(patientId);
     const { expandedItems, allExpanded, toggleItem, toggleAll } = useAccordion();
 
-    const [activeTab, setActiveTab] = useState<OverviewTab>("anc");
+    const [activeTab, setActiveTab] = useState<OverviewTab>("gynae");
 
-    // Switch default tab based on whether patient has an active pregnancy
+    // Always default to gynae tab initially regardless of pregnancy status
     useEffect(() => {
-        setActiveTab(hasActivePregnancy ? "anc" : "gynae");
-    }, [hasActivePregnancy]);
+        setActiveTab("gynae");
+    }, []);
 
     return (
         <PatientOverviewContext.Provider value={overviewStore}>

@@ -56,7 +56,23 @@ export const AncSummaryHeader = observer(({
         displayRisks.unshift(`Rh Status: ${rh}`);
     }
 
-    const totalRisks = displayRisks.length;
+    const totalRisks = (() => {
+        let count = displayRisks.length;
+        if (overview) {
+            count += (overview.obstetricHistory?.length || 0);
+            
+            if (overview.medHisMap) {
+                count += (overview.medHisMap["ANC-Past-Medical-History"]?.length || 0);
+                count += (overview.medHisMap["ANC-Family-history"]?.length || 0);
+            }
+
+            const riskVisits = (overview.visitHistory || []).filter(
+                (record) => record.risks && record.risks.trim() !== ""
+            );
+            count += riskVisits.length;
+        }
+        return count;
+    })();
 
     return (
         <div className="flex-none z-20 flex flex-col w-full bg-slate-50/50">

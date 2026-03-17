@@ -1,8 +1,5 @@
-import { useEffect } from "react";
-import { Observer, useLocalObservable, observer } from "mobx-react-lite";
-import { History, Users, User, Scissors, ShieldAlert } from "lucide-react";
+import { observer } from "mobx-react-lite";
 import { VISSecondarySection } from "@/features/admin/patientmgmt/components/visit-info-sidebar/sidebar";
-import { cn } from "@/ui/utils/cn";
 import {
     DetailPanelCard,
     DetailPanelHeader,
@@ -18,63 +15,42 @@ import {
     TableRow,
 } from "@/ui/components/table";
 import { Skeleton } from "@/ui/components/skeleton";
-import { usePatientDetailsStore } from "../details/context";
-import { DataState } from "@/ui/utils/data-state";
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { usePatientOverviewStore } from "./store";
 
-
-export const MedicalHistoryOverview = observer(({
-    visitCategories = [VisitInternalCategory.GYNAE, VisitInternalCategory.ANC_PNC],
+export const MedicalHistorySection = observer(({
+    title,
+    backendKeys,
     renderMode = "card",
-    categoryLimit,
-    showOnlyRisks = true
+    icon: Icon,
+    headerBg = "bg-blue-50/30",
+    headerFg = "text-blue-900"
 }: {
-    visitCategories?: VisitInternalCategory[];
+    title: string;
+    backendKeys: string[];
     renderMode?: "card" | "flat" | "accordion";
-    categoryLimit?: string[];
-    showOnlyRisks?: boolean;
+    icon: React.ComponentType<{ className?: string }>;
+    headerBg?: string;
+    headerFg?: string;
 }) => {
     const overviewStore = usePatientOverviewStore();
 
-    const pastHistoryState = {
+    let combinedData: any[] = [];
+    if (overviewStore.overviewData?.medHisMap) {
+        backendKeys.forEach(key => {
+            const mapData = overviewStore.overviewData!.medHisMap[key];
+            if (mapData && mapData.length > 0) {
+                combinedData = combinedData.concat(mapData);
+            }
+        });
+    }
+
+    const state = {
         isLoading: overviewStore.isLoading,
         isLoaded: overviewStore.overviewData !== null,
         isError: overviewStore.error !== null,
-        value: overviewStore.overviewData?.medHisMap?.["Gynae-Past-Medical-History"] || []
+        value: combinedData
     };
 
-    return (
-        <div className={cn("flex flex-col", renderMode === "card" ? "gap-6" : "gap-0")}>
-            {(!categoryLimit || categoryLimit.includes("PAST_MEDICAL_HISTORY")) && (
-                <MedicalHistoryTableWrapper
-                    title="Past Medical History"
-                    state={pastHistoryState as any}
-                    renderMode={renderMode}
-                    icon={History}
-                    headerBg="bg-blue-50/30"
-                    headerFg="text-blue-900"
-                />
-            )}
-        </div>
-    );
-});
-
-const MedicalHistoryTableWrapper = ({
-    title,
-    state,
-    renderMode,
-    icon: Icon,
-    headerBg,
-    headerFg
-}: {
-    title: string;
-    state: DataState<any[]>;
-    renderMode: "card" | "flat" | "accordion";
-    icon: React.ComponentType<{ className?: string }>;
-    headerBg: string;
-    headerFg: string;
-}) => {
     if (renderMode === "accordion") {
         return (
             <VISSecondarySection
@@ -94,7 +70,7 @@ const MedicalHistoryTableWrapper = ({
     return (
         <MedicalHistoryTable title={title} state={state} renderMode={renderMode === "flat" ? "flat" : "card"} />
     );
-};
+});
 
 const MedicalHistoryTable = ({
     title,
@@ -102,11 +78,9 @@ const MedicalHistoryTable = ({
     renderMode = "card"
 }: {
     title: string;
-    state: DataState<any[]>;
+    state: { isLoading: boolean, isLoaded: boolean, isError: boolean, value: any[] };
     renderMode?: "card" | "flat";
 }) => {
-
-    // 🚫 Do not render anything if loaded and no data
     if (state.isLoaded && state.value.length === 0) {
         return null;
     }
@@ -181,13 +155,9 @@ const MedicalHistoryTable = ({
 };
 
 export const MedicalHistoryRecordCount = observer(({
-    patientId,
-    visitCategories,
-    medicalHistoryCategory
+    backendKeys
 }: {
-    patientId: string;
-    visitCategories: VisitInternalCategory[];
-    medicalHistoryCategory: any;
+    backendKeys: string[];
 }) => {
     const overviewStore = usePatientOverviewStore();
 
@@ -195,6 +165,15 @@ export const MedicalHistoryRecordCount = observer(({
         return <span className="animate-pulse opacity-50">...</span>;
     }
 
-    const pastHistory = overviewStore.overviewData.medHisMap?.["Gynae-Past-Medical-History"] || [];
-    return <>{pastHistory.length}</>;
+    let count = 0;
+    if (overviewStore.overviewData.medHisMap) {
+        backendKeys.forEach(key => {
+            const mapData = overviewStore.overviewData!.medHisMap[key];
+            if (mapData) {
+                count += mapData.length;
+            }
+        });
+    }
+
+    return <>{count}</>;
 });

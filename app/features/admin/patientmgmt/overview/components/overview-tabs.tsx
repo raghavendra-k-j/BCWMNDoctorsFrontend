@@ -29,7 +29,7 @@ export function OverviewTabs({ activeTab, hasActivePregnancy, counts, onTabChang
                         key={key}
                         onClick={() => onTabChange(key)}
                         className={cn(
-                            "flex items-center gap-1.5 py-1.5 px-3 rounded-md text-[11px] font-bold transition-all duration-200 whitespace-nowrap",
+                            "flex items-center gap-1.5 py-1.5 px-3 rounded-md text-[11px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer",
                             isActive
                                 ? "bg-indigo-600 text-white shadow-sm"
                                 : "text-slate-500 hover:text-slate-700 hover:bg-slate-100"
