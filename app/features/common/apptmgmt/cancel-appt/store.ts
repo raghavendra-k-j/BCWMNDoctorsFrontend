@@ -311,9 +311,6 @@ export class CancelApptStore {
             runInAction(() => {
                 this.previewState = DataState.error(appError);
             });
-            errorToast(appError.message, {
-                description: appError.description,
-            });
         }
     }
     //#endregion

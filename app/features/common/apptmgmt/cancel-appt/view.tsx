@@ -12,7 +12,8 @@ import {
 } from "@/ui/components/dialog/action-dialog";
 import { Button } from "@/ui/components/button";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { AlertCircle, Ban } from "lucide-react";
+import { ComponentError } from "@/features/common/shared/components/component-error";
+import { Ban } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { RefundInfoSection } from "./refund-info-view";
@@ -162,21 +163,11 @@ function LoadingView() {
  */
 function ErrorView() {
     const store = useCancelApptStore();
-    const t = store.t;
-
     return (
-        <div className="flex flex-col items-center justify-center py-12 px-6 gap-4">
-            <AlertCircle className="size-12 text-destructive" />
-            <div className="text-center space-y-1">
-                <h3 className="font-semibold text-strong">Something went wrong</h3>
-                <p className="text-secondary text-sm">
-                    {store.previewState.error?.message ?? t('cancelAppt.errors.loadFailed')}
-                </p>
-            </div>
-            <Button variant="outline" onClick={() => store.loadContext()}>
-                {t('actions.retry', { ns: baseNamespace })}
-            </Button>
-        </div>
+        <ComponentError
+            error={store.previewState.error!}
+            onRetry={() => store.loadContext()}
+        />
     );
 }
 //#endregion
