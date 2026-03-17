@@ -2,14 +2,14 @@ import { ChevronUp, ChevronDown, Baby } from "lucide-react";
 import { formatDate } from "@/core/utils/date-fmt";
 import { cn } from "@/ui/utils/cn";
 import type { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store";
-import type { ObstetricHistoryStore } from "@/features/common/obs-history/pregnancyoutcome/store";
+import type { ObsSummaryStore } from "@/features/common/obs-history/obs-summary/store";
 import { ProfileRiskTags } from "./profile-risk-tags";
 import { observer } from "mobx-react-lite";
 import { usePatientOverviewStore } from "../store";
 
 interface AncSummaryHeaderProps {
     pregStore: CurrentPregnancyStore;
-    obsStore: ObstetricHistoryStore;
+    obsSummaryStore: ObsSummaryStore;
     allExpanded: boolean;
     onToggleAll: () => void;
     pregnancyRisks?: string[];
@@ -17,12 +17,11 @@ interface AncSummaryHeaderProps {
 
 export const AncSummaryHeader = observer(({
     pregStore,
-    obsStore,
+    obsSummaryStore,
     allExpanded,
     onToggleAll,
     pregnancyRisks = [],
 }: AncSummaryHeaderProps) => {
-    const { obsSummaryStore } = obsStore;
     const overviewStore = usePatientOverviewStore();
     const overview = overviewStore.overviewData;
 
@@ -45,9 +44,9 @@ export const AncSummaryHeader = observer(({
     const age = overview?.ageAnc;
     const rh = overview?.rhFactor;
 
-    if (age !== undefined && (age < 18 || age > 35)) {
+    if (age !== undefined && age !== null && (age < 18 || age > 35)) {
         displayRisks.unshift(`Age: ${age} (High Risk)`);
-    } else if (age !== undefined) {
+    } else if (age !== undefined && age !== null) {
         displayRisks.unshift(`Age: ${age}`);
     }
 

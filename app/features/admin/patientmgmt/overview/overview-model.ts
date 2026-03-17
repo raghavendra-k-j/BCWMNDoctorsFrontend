@@ -23,10 +23,11 @@ export type ObstetricHistoryItem = z.infer<typeof ObstetricHistoryItemSchema>;
 
 export const VisitHistoryItemSchema = z.object({
     visitId: z.number(),
-    visitCategory: z.string(),
+    visitCategory: z.string().nullable(),
     visitType: z.string(),
     visitDate: z.string(),
     risks: z.string(),
+    patientStatus: z.string().nullish(),
     planOfManagement: z.string(),
 });
 
@@ -40,15 +41,6 @@ export const PatientOverviewResponseSchema = z.object({
     medHisMap: z.record(z.string(), z.array(MedicalHistoryItemSchema)),
     obstetricHistory: z.array(ObstetricHistoryItemSchema),
     visitHistory: z.array(VisitHistoryItemSchema),
-
-
-    //  patientId: z.string().nullish(),
-    // ageAnc: z.number().nullish(),
-    // ageGynae: z.number().nullish(),
-    // rhFactor: z.string().nullish(),
-    // medHisMap: z.record(z.string(), z.array(MedicalHistoryItemSchema).nullish()).nullish(),
-    // obstetricHistory: z.array(ObstetricHistoryItemSchema).nullish(),
-    // visitHistory: z.array(VisitHistoryItemSchema).nullish(),
 });
 
 export type PatientOverviewResponse = z.infer<typeof PatientOverviewResponseSchema>;

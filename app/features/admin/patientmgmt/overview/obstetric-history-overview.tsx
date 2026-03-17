@@ -121,31 +121,15 @@ export const ObstetricComplicationsTable = observer(() => {
 
 
 export const ObstetricHistoryOverview = () => {
-    const { t } = useTranslation([obstetricHistoryNamespace]);
-    const patientDetailsStore = usePatientDetailsStore();
-    const overviewStore = usePatientOverviewStore();
-    const patientId = patientDetailsStore.patientId;
-
-    const store = useMemo(() => new ObstetricHistoryStore({ t }), [t]);
-
-    useEffect(() => {
-        if (patientId) {
-            store.loadObstetricHistory(patientId);
-            overviewStore.fetchOverview(patientId);
-        }
-    }, [patientId, store, overviewStore]);
-
     return (
-        <ObstetricHistoryContext.Provider value={store}>
-            <div className="flex flex-col gap-4">
-                <Observer>
-                    {() => (
-                        <div className="flex flex-col gap-2">
-                            <ObstetricComplicationsTable />
-                        </div>
-                    )}
-                </Observer>
-            </div>
-        </ObstetricHistoryContext.Provider>
+        <div className="flex flex-col gap-4">
+            <Observer>
+                {() => (
+                    <div className="flex flex-col gap-2">
+                        <ObstetricComplicationsTable />
+                    </div>
+                )}
+            </Observer>
+        </div>
     );
 };

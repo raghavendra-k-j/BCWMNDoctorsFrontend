@@ -21,7 +21,7 @@ export function PatientOverviewPage() {
     const patientDetailsStore = usePatientDetailsStore();
     const { patientId, hasActivePregnancy } = patientDetailsStore;
 
-    const { pregStore, obsStore, overviewStore } = usePatientOverviewStores(patientId);
+    const { pregStore, obsSummaryStore, overviewStore } = usePatientOverviewStores(patientId);
     const { expandedItems, allExpanded, toggleItem, toggleAll } = useAccordion();
 
     const [activeTab, setActiveTab] = useState<OverviewTab>("anc");
@@ -54,7 +54,7 @@ export function PatientOverviewPage() {
                                 {activeTab === "anc" && hasActivePregnancy && (
                                     <AncSummaryHeader
                                         pregStore={pregStore}
-                                        obsStore={obsStore}
+                                        obsSummaryStore={obsSummaryStore}
                                         allExpanded={allExpanded}
                                         onToggleAll={toggleAll}
                                         pregnancyRisks={pregnancyRisks}

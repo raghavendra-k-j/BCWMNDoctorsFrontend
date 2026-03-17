@@ -37,41 +37,19 @@ export const AncAccordionList = observer(({
     onToggleItem,
 }: AncAccordionListProps) => {
     const ancVisitCategories = [VisitInternalCategory.ANC_PNC];
-    const AncVisitRiskCount = observer(({
-        patientId,
-    }: {
-        patientId: string;
-    }) => {
-        const store = useLocalObservable(() => ({
-            count: 0,
-            loaded: false,
+    const AncVisitRiskCount = observer(() => {
+        const overviewStore = usePatientOverviewStore();
 
-            async load() {
-                const res = await fetchAllConsultations(
-                    patientId,
-                    VisitInternalCategory.ANC_PNC.value
-                );
+        if (overviewStore.isLoading) {
+            return <span className="opacity-50 animate-pulse">...</span>;
+        }
 
-                if (res.isData()) {
-                    const filtered = res
-                        .getData()
-                        .filter(v => v.risks && v.risks.trim() !== "");
+        const visitHistory = overviewStore.overviewData?.visitHistory || [];
+        const riskVisits = visitHistory.filter(
+            (record) => record.risks && record.risks.trim() !== ""
+        );
 
-                    this.count = filtered.length;
-                } else {
-                    this.count = 0;
-                }
-
-                this.loaded = true;
-            },
-        }));
-
-        useEffect(() => {
-            if (patientId) store.load();
-        }, [patientId, store]);
-
-        if (!store.loaded) return <span className="opacity-50 animate-pulse">...</span>;
-        return <>{store.count}</>;
+        return <>{riskVisits.length}</>;
     });
 
     const ObstetricHistoryRiskCount = observer(() => {
@@ -215,7 +193,7 @@ export const AncAccordionList = observer(({
             title: "ANC VISIT-WISE RISKS",
             key: "visit",
             count: (
-                <AncVisitRiskCount patientId={patientId} />
+                <AncVisitRiskCount />
             ),
             icon: ClipboardList,
             dotColor: "bg-indigo-500",
