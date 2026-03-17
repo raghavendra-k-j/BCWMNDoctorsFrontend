@@ -91,7 +91,7 @@ export function ApptAdvancedFilterDrawer() {
                     }}
                     applyLabel={t("filters.apply", { ns: apptMgmtNamespace })}
                 >
-                    <div className="space-y-6">
+                    <div>
                         {/* ─── Appointment Status ─── */}
                         <FilterSection
                             label={t("filters.appointmentStatus", { ns: apptMgmtNamespace })}
