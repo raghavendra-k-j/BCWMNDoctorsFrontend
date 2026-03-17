@@ -12,6 +12,10 @@ import { usePatientOverviewStores } from "../layout/hooks/use-patient-overview-s
 import { useAccordion } from "../layout/hooks/useaccordion";
 import { getPregnancyRisks, getGynaeRisks } from "../utils/risk-calculator";
 import { PatientOverviewContext } from "../store";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { Skeleton } from "@/ui/components/skeleton";
+import { ApiError } from "@/infra/api/api-error";
 
 
 // Placeholder counts — replace with real selectors/stores as needed
@@ -39,6 +43,42 @@ export function PatientOverviewPage() {
                         const patientDetails = patientDetailsStore.patientDetails;
                         const pregnancyRisks = getPregnancyRisks(patientDetails);
                         const gynaeRisks = getGynaeRisks(patientDetails);
+
+                        if (overviewStore.isLoading) {
+                            return (
+                                <div className="flex-1 flex items-center justify-center p-8">
+                                    <div className="space-y-4 w-full max-w-2xl">
+                                        <Skeleton className="h-12 w-full" />
+                                        <Skeleton className="h-32 w-full" />
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <Skeleton className="h-64 w-full" />
+                                            <Skeleton className="h-64 w-full" />
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        }
+
+                        if (overviewStore.error) {
+                            const error = overviewStore.error;
+                            if (error instanceof ApiError && error.statusCode === 403) {
+                                return (
+                                    <div className="flex-1 flex items-center justify-center">
+                                        <AdminPageForbidden />
+                                    </div>
+                                );
+                            }
+                            return (
+                                <div className="flex-1 flex items-center justify-center">
+                                    <AdminPageError
+                                        appError={error}
+                                        onRetry={() => patientId && overviewStore.fetchOverview(patientId)}
+                                    />
+                                </div>
+                            );
+                        }
+
+                        if (!overviewStore.overviewData) return null;
 
                         return (
                             <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
