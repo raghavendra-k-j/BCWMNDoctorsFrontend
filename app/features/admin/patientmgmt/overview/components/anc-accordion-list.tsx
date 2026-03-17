@@ -37,29 +37,27 @@ export const AncAccordionList = observer(({
     onToggleItem,
 }: AncAccordionListProps) => {
     const ancVisitCategories = [VisitInternalCategory.ANC_PNC];
+    const overviewStore = usePatientOverviewStore();
+
+    const visitHistory = overviewStore.overviewData?.visitHistory || [];
+    const riskVisits = visitHistory.filter(
+        (record) => record.risks && record.risks.trim() !== ""
+    );
+    const ancVisitRiskCountValue = riskVisits.length;
+    const ancPastMedicalHistoryCount = (overviewStore.overviewData?.medHisMap?.["ANC-Past-Medical-History"] || []).length;
+    const ancFamilyHistoryCount = (overviewStore.overviewData?.medHisMap?.["ANC-Family-history"] || []).length;
+
     const AncVisitRiskCount = observer(() => {
-        const overviewStore = usePatientOverviewStore();
-
-        if (overviewStore.isLoading) {
-            return <span className="opacity-50 animate-pulse">...</span>;
-        }
-
-        const visitHistory = overviewStore.overviewData?.visitHistory || [];
-        const riskVisits = visitHistory.filter(
-            (record) => record.risks && record.risks.trim() !== ""
-        );
-
-        return <>{riskVisits.length}</>;
+        if (overviewStore.isLoading) return <span className="opacity-50 animate-pulse">...</span>;
+        return <>{ancVisitRiskCountValue}</>;
     });
 
     const ObstetricHistoryRiskCount = observer(() => {
-        const store = usePatientOverviewStore();
-
-        if (store.isLoading) return <span className="opacity-50 animate-pulse">...</span>;
-        return <>{store.obstetricHistory.length}</>;
+        if (overviewStore.isLoading) return <span className="opacity-50 animate-pulse">...</span>;
+        return <>{overviewStore.obstetricHistory.length}</>;
     });
     const accordionItems: AccordionItemConfig[] = [
-        {
+        ...(overviewStore.obstetricHistory.length > 0 || overviewStore.isLoading ? [{
             title: "OBSTETRIC HISTORY RISKS",
             key: "obs",
             count: (
@@ -73,8 +71,8 @@ export const AncAccordionList = observer(({
                     <ObstetricHistoryOverview />
                 </div>
             ),
-        },
-        {
+        }] : []),
+        ...(ancPastMedicalHistoryCount > 0 || overviewStore.isLoading ? [{
             title: "PAST MEDICAL HISTORY",
             key: "past_medical",
             count: (
@@ -97,31 +95,8 @@ export const AncAccordionList = observer(({
                     />
                 </div>
             ),
-        },
-        // {
-        //     title: "SURGICAL HISTORY",
-        //     key: "surgical",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={ancVisitCategories}
-        //             medicalHistoryCategory={"SURGICAL_HISTORY"}
-        //         />
-        //     ),
-        //     icon: Scissors,
-        //     dotColor: "bg-purple-500",
-        //     labelColor: "text-purple-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={ancVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["SURGICAL_HISTORY"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
-        {
+        }] : []),
+        ...(ancFamilyHistoryCount > 0 || overviewStore.isLoading ? [{
             title: "FAMILY HISTORY",
             key: "family",
             count: (
@@ -144,54 +119,8 @@ export const AncAccordionList = observer(({
                     />
                 </div>
             ),
-        },
-        // {
-        //     title: "PERSONAL HISTORY",
-        //     key: "personal",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={ancVisitCategories}
-        //             medicalHistoryCategory={"PERSONAL_HISTORY"}
-        //         />
-        //     ),
-        //     icon: User,
-        //     dotColor: "bg-orange-500",
-        //     labelColor: "text-orange-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={ancVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["PERSONAL_HISTORY"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
-        // {
-        //     title: "DRUG ALLERGIES",
-        //     key: "allergies",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={ancVisitCategories}
-        //             medicalHistoryCategory={"DRUG_ALLERGIES"}
-        //         />
-        //     ),
-        //     icon: AlertTriangle,
-        //     dotColor: "bg-amber-500",
-        //     labelColor: "text-amber-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={ancVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["DRUG_ALLERGIES"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
-        {
+        }] : []),
+        ...(ancVisitRiskCountValue > 0 || overviewStore.isLoading ? [{
             title: "ANC VISIT-WISE RISKS",
             key: "visit",
             count: (
@@ -205,7 +134,7 @@ export const AncAccordionList = observer(({
                     <AncPncVisitRisksOverview />
                 </div>
             ),
-        }
+        }] : [])
     ];
 
     return (
@@ -226,3 +155,78 @@ export const AncAccordionList = observer(({
         </div>
     );
 });
+
+
+
+
+
+
+// {
+//     title: "SURGICAL HISTORY",
+//     key: "surgical",
+//     count: (
+//         <MedicalHistoryRecordCount
+//             patientId={patientId}
+//             visitCategories={ancVisitCategories}
+//             medicalHistoryCategory={"SURGICAL_HISTORY"}
+//         />
+//     ),
+//     icon: Scissors,
+//     dotColor: "bg-purple-500",
+//     labelColor: "text-purple-600",
+//     content: (
+//         <div className="bg-white border-t border-slate-50">
+//             <MedicalHistoryOverview
+//                 visitCategories={ancVisitCategories}
+//                 renderMode="flat"
+//                 categoryLimit={["SURGICAL_HISTORY"]}
+//             />
+//         </div>
+//     ),
+// },
+// {
+//     title: "PERSONAL HISTORY",
+//     key: "personal",
+//     count: (
+//         <MedicalHistoryRecordCount
+//             patientId={patientId}
+//             visitCategories={ancVisitCategories}
+//             medicalHistoryCategory={"PERSONAL_HISTORY"}
+//         />
+//     ),
+//     icon: User,
+//     dotColor: "bg-orange-500",
+//     labelColor: "text-orange-600",
+//     content: (
+//         <div className="bg-white border-t border-slate-50">
+//             <MedicalHistoryOverview
+//                 visitCategories={ancVisitCategories}
+//                 renderMode="flat"
+//                 categoryLimit={["PERSONAL_HISTORY"]}
+//             />
+//         </div>
+//     ),
+// },
+// {
+//     title: "DRUG ALLERGIES",
+//     key: "allergies",
+//     count: (
+//         <MedicalHistoryRecordCount
+//             patientId={patientId}
+//             visitCategories={ancVisitCategories}
+//             medicalHistoryCategory={"DRUG_ALLERGIES"}
+//         />
+//     ),
+//     icon: AlertTriangle,
+//     dotColor: "bg-amber-500",
+//     labelColor: "text-amber-600",
+//     content: (
+//         <div className="bg-white border-t border-slate-50">
+//             <MedicalHistoryOverview
+//                 visitCategories={ancVisitCategories}
+//                 renderMode="flat"
+//                 categoryLimit={["DRUG_ALLERGIES"]}
+//             />
+//         </div>
+//     ),
+// },
