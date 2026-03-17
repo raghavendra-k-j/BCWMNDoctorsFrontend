@@ -44,10 +44,14 @@ export const AncSummaryHeader = observer(({
     const age = overview?.ageAnc;
     const rh = overview?.rhFactor;
 
-    if (age !== undefined && age !== null && (age < 18 || age > 35)) {
-        displayRisks.unshift(`Age: ${age} (High Risk)`);
-    } else if (age !== undefined && age !== null) {
-        displayRisks.unshift(`Age: ${age}`);
+    if (age && age > 0) {
+        if (age < 18 || age > 35) {
+            displayRisks.unshift(`Age: ${age} (High Risk)`);
+        } else {
+            displayRisks.unshift(`Age: ${age}`);
+        }
+    } else {
+        displayRisks.unshift(`Age: -`);
     }
 
     if (rh?.toLowerCase().includes("-ve")) {

@@ -22,10 +22,14 @@ export const GynaeSummaryHeader = observer(({
     const displayRisks = [...gynaeRisks];
     const age = overview?.ageGynae;
 
-    if (age !== undefined && age > 65) {
-        displayRisks.unshift(`Age: ${age} (High Risk)`);
-    } else if (age !== undefined) {
-        displayRisks.unshift(`Age: ${age}`);
+    if (age && age > 0) {
+        if (age > 65) {
+            displayRisks.unshift(`Age: ${age} (High Risk)`);
+        } else {
+            displayRisks.unshift(`Age: ${age}`);
+        }
+    } else {
+        displayRisks.unshift(`Age: -`);
     }
 
     const totalRisks = (() => {
