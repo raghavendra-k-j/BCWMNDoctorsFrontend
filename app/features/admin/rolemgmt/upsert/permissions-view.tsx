@@ -21,6 +21,7 @@ export function PermissionsContainer() {
                     <Observer>
                         {() => {
                             const loadState = store.permissionsLoadState;
+                            const disabled = store.isReadonly || !store.canEdit;
                             if (!loadState.isLoaded) {
                                 return null;
                             }
@@ -30,7 +31,7 @@ export function PermissionsContainer() {
                                 id="checkbox-permission-select-all"
                                 label={t("upsert.permissions.selectAll")}
                                 className="font-semibold"
-                                disabled={loadState.isLoading}
+                                disabled={loadState.isLoading || disabled}
                             />);
                         }}
                     </Observer>
@@ -92,15 +93,19 @@ function PermissionGroupItem({ item }: { item: PermissionGroup }) {
 
             {/* Group Header with Select All */}
             <Observer>
-                {() => (
-                    <PermissionCheckbox
-                        onChange={() => permissionsStore.toggleGroupPermissions(item.permissionGroupId)}
-                        checked={permissionsStore.groupSelectionState(item.permissionGroupId)}
-                        id={`checkbox-group-${item.permissionGroupId}`}
-                        label={item.name}
-                        className="font-semibold text-sm"
-                    />
-                )}
+                {() => {
+                    const disabled = store.isReadonly || !store.canEdit;
+                    return (
+                        <PermissionCheckbox
+                            onChange={() => permissionsStore.toggleGroupPermissions(item.permissionGroupId)}
+                            checked={permissionsStore.groupSelectionState(item.permissionGroupId)}
+                            id={`checkbox-group-${item.permissionGroupId}`}
+                            label={item.name}
+                            className="font-semibold text-sm"
+                            disabled={disabled}
+                        />
+                    );
+                }}
             </Observer>
 
             {/* Individual Permissions - Responsive Grid */}
@@ -124,6 +129,7 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
         <Observer>
             {() => {
                 const isImplicit = store.permissionsStore.isPermissionImplicit(item.permissionId);
+                const disabled = store.isReadonly || !store.canEdit;
                 return (
                     <PermissionCheckbox
                         onChange={() => store.permissionsStore.togglePermission(item.permissionId)}
@@ -131,6 +137,7 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
                         id={`checkbox-permission-${item.permissionId}`}
                         label={item.name}
                         isImplicit={isImplicit}
+                        disabled={disabled}
                     />
                 );
             }}
