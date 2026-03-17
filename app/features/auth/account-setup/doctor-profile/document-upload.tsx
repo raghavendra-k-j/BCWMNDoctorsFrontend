@@ -2,14 +2,16 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { buildAcceptFromExtensions, getFileTypeFromUrl } from "@/core/utils/file-utils";
 import { ImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { ImageUploadContainer } from "@/features/common/shared/components/picture-upload-preview";
-import { baseNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { baseNamespace, staffManagementNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { TooltipView } from "@/ui/components/tooltip";
+import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
 import { Edit, ExternalLink, FileText, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { Observer } from "mobx-react-lite";
 import { useDoctorProfileStore } from "./store";
 
@@ -72,6 +74,9 @@ interface PreviewWithActionsProps {
     onChangeClick: () => void;
     changeLabel: string;
     deleteTooltip: string;
+    confirmDelete?: boolean;
+    confirmDeleteTitle?: string;
+    confirmDeleteDescription?: string | ReactNode;
     t: TFunction;
 }
 
@@ -87,6 +92,9 @@ function UploadPreviewWithActions({
     onChangeClick,
     changeLabel,
     deleteTooltip,
+    confirmDelete,
+    confirmDeleteTitle,
+    confirmDeleteDescription,
     t,
 }: PreviewWithActionsProps) {
     const fileType = getFileTypeFromUrl(fileUrl);
@@ -125,18 +133,34 @@ function UploadPreviewWithActions({
                     content={changeLabel}
                 />
                 {/* Delete */}
-                <TooltipView
-                    trigger={
-                        <button
-                            type="button"
-                            onClick={onDelete}
-                            className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-destructive transition-colors shadow-sm cursor-pointer"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    }
-                    content={deleteTooltip}
-                />
+                {confirmDelete ? (
+                    <DeleteConfirmationTrigger
+                        trigger={
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-destructive transition-colors shadow-sm cursor-pointer"
+                            >
+                                <Trash2 className="size-4" />
+                            </button>
+                        }
+                        title={confirmDeleteTitle}
+                        description={confirmDeleteDescription}
+                        onConfirm={onDelete}
+                    />
+                ) : (
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={onDelete}
+                                className="inline-flex items-center justify-center size-8 rounded-full bg-white/90 hover:bg-white text-neutral-700 hover:text-destructive transition-colors shadow-sm cursor-pointer"
+                            >
+                                <Trash2 className="size-4" />
+                            </button>
+                        }
+                        content={deleteTooltip}
+                    />
+                )}
             </div>
         </div>
     );
@@ -188,6 +212,9 @@ interface DocumentUploadFieldProps {
     loadingText?: string;
     errorMessage?: string;
     required?: boolean;
+    confirmDelete?: boolean;
+    confirmDeleteTitle?: string;
+    confirmDeleteDescription?: string | ReactNode;
     t: TFunction;
 }
 
@@ -214,6 +241,9 @@ function DocumentUploadField({
     loadingText = "Uploading...",
     errorMessage,
     required = false,
+    confirmDelete,
+    confirmDeleteTitle,
+    confirmDeleteDescription,
     t,
 }: DocumentUploadFieldProps) {
     const formattedSize = formatFileSize(maxSize);
@@ -237,6 +267,9 @@ function DocumentUploadField({
                         onChangeClick={onChangeClick}
                         changeLabel={changeLabel}
                         deleteTooltip={deleteTooltip}
+                        confirmDelete={confirmDelete}
+                        confirmDeleteTitle={confirmDeleteTitle}
+                        confirmDeleteDescription={confirmDeleteDescription}
                         t={t}
                     />
                 ) : (
@@ -302,6 +335,8 @@ export function RegistrationCertificateUpload() {
                                             : t('messages.uploading', { ns: baseNamespace })}
                                         errorMessage={store.certificateError ?? undefined}
                                         required={store.certificateRequired}
+                                        confirmDelete={!!certUrl}
+                                        confirmDeleteTitle={t('staffUpsert.certUpload.confirmDelete', { ns: staffMgmtNamespace })}
                                         t={t}
                                     />
                                 );
@@ -361,6 +396,8 @@ export function DigitalSignatureUpload() {
                                             : t('messages.uploading', { ns: baseNamespace })}
                                         errorMessage={store.signatureError ?? undefined}
                                         required={store.signatureRequired}
+                                        confirmDelete={!!url}
+                                        confirmDeleteTitle={t('staffUpsert.signUpload.confirmDelete', { ns: staffMgmtNamespace })}
                                         t={t}
                                     />
                                 );

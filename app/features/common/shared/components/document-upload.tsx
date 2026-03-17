@@ -4,8 +4,10 @@ import { ImageUploadContainer } from "@/features/common/shared/components/pictur
 import { serverFileUrl } from "@/infra/api/server-file";
 import { FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { TooltipView } from "@/ui/components/tooltip";
+import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
 import { Edit, ExternalLink, FileText, Trash2, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 //#region Types
 export type DocumentUploadProps = {
@@ -31,6 +33,9 @@ export type DocumentUploadProps = {
 
     formattedSupportText?: string;
     dragOrClickText?: string;
+    readonly confirmDelete?: boolean;
+    readonly confirmDeleteTitle?: string;
+    readonly confirmDeleteDescription?: string | ReactNode;
 };
 //#endregion
 
@@ -73,6 +78,9 @@ export function DocumentUploadUI({
     onChangeClick,
     changeLabel,
     deleteTooltip,
+    confirmDelete,
+    confirmDeleteTitle,
+    confirmDeleteDescription,
     viewLabel,
     allowedFileTypes,
     maxSize,
@@ -109,6 +117,9 @@ export function DocumentUploadUI({
                         onChangeClick={onChangeClick}
                         changeLabel={changeLabel}
                         deleteTooltip={deleteTooltip}
+                        confirmDelete={confirmDelete}
+                        confirmDeleteTitle={confirmDeleteTitle}
+                        confirmDeleteDescription={confirmDeleteDescription}
                     />
                 ) : (
                     <UploadEmptyState
@@ -181,6 +192,9 @@ function UploadPreviewWithActions({
     onChangeClick,
     changeLabel,
     deleteTooltip,
+    confirmDelete,
+    confirmDeleteTitle,
+    confirmDeleteDescription,
 }: {
     fileUrl: string;
     label?: string;
@@ -189,6 +203,9 @@ function UploadPreviewWithActions({
     onChangeClick: () => void;
     changeLabel: string;
     deleteTooltip: string;
+    confirmDelete?: boolean;
+    confirmDeleteTitle?: string;
+    confirmDeleteDescription?: string | ReactNode;
 }) {
     const fileType = getFileTypeFromUrl(fileUrl);
     const isPdf = fileType === "pdf";
@@ -222,18 +239,34 @@ function UploadPreviewWithActions({
                     }
                     content={changeLabel}
                 />
-                <TooltipView
-                    trigger={
-                        <button
-                            type="button"
-                            onClick={onDelete}
-                            className="inline-flex items-center justify-center size-7 rounded-full bg-red-100 hover:bg-red-200 text-red-600 transition-colors cursor-pointer"
-                        >
-                            <Trash2 className="size-3.5" />
-                        </button>
-                    }
-                    content={deleteTooltip}
-                />
+                {confirmDelete ? (
+                    <DeleteConfirmationTrigger
+                        trigger={
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center size-7 rounded-full bg-red-100 hover:bg-red-200 text-red-600 transition-colors cursor-pointer"
+                            >
+                                <Trash2 className="size-3.5" />
+                            </button>
+                        }
+                        title={confirmDeleteTitle}
+                        description={confirmDeleteDescription}
+                        onConfirm={onDelete}
+                    />
+                ) : (
+                    <TooltipView
+                        trigger={
+                            <button
+                                type="button"
+                                onClick={onDelete}
+                                className="inline-flex items-center justify-center size-7 rounded-full bg-red-100 hover:bg-red-200 text-red-600 transition-colors cursor-pointer"
+                            >
+                                <Trash2 className="size-3.5" />
+                            </button>
+                        }
+                        content={deleteTooltip}
+                    />
+                )}
             </div>
         </div>
     );

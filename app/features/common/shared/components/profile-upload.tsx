@@ -2,8 +2,10 @@ import { formatFileSize } from "@/core/utils/file-size-fmt";
 import { useDisplayUrl } from "@/features/common/shared/hooks/use-display-url";
 import { ImagePickerWithCropper, useImagePickerWithCropper } from "@/features/common/shared/components/image-picker-with-cropper";
 import { TooltipView } from "@/ui/components/tooltip";
+import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
 import { CircleUserRound, Camera, Pencil, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 //#region Types
@@ -25,6 +27,9 @@ export type ProfilePictureUploadProps = {
     readonly extensions: string[];
 
     readonly translations: ProfilePictureUploadTranslations;
+    readonly confirmRemove?: boolean;
+    readonly confirmRemoveTitle?: string;
+    readonly confirmRemoveDescription?: string | ReactNode;
     readonly className?: string;
     readonly sizeClassName?: string;
 };
@@ -56,6 +61,9 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
     const {
         image,
         onImageRemoved,
+        confirmRemove,
+        confirmRemoveTitle,
+        confirmRemoveDescription,
         translations,
         className,
         sizeClassName = "size-48 lg:size-56"
@@ -106,18 +114,34 @@ function ProfilePictureUploadContent(props: ProfilePictureUploadProps) {
                                     }
                                     content={t(translations.change)}
                                 />
-                                <TooltipView
-                                    trigger={
-                                        <button
-                                            type="button"
-                                            className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
-                                            onClick={onImageRemoved}
-                                        >
-                                            <Trash2 className="size-3.5 text-red-600" />
-                                        </button>
-                                    }
-                                    content={t(translations.remove)}
-                                />
+                                {confirmRemove ? (
+                                    <DeleteConfirmationTrigger
+                                        trigger={
+                                            <button
+                                                type="button"
+                                                className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
+                                            >
+                                                <Trash2 className="size-3.5 text-red-600" />
+                                            </button>
+                                        }
+                                        title={confirmRemoveTitle}
+                                        description={confirmRemoveDescription}
+                                        onConfirm={onImageRemoved}
+                                    />
+                                ) : (
+                                    <TooltipView
+                                        trigger={
+                                            <button
+                                                type="button"
+                                                className="size-7 rounded-full bg-red-100 hover:bg-red-200 flex items-center justify-center transition-colors cursor-pointer"
+                                                onClick={onImageRemoved}
+                                            >
+                                                <Trash2 className="size-3.5 text-red-600" />
+                                            </button>
+                                        }
+                                        content={t(translations.remove)}
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>
