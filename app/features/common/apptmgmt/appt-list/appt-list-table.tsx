@@ -1,6 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
-import { formatFullName } from '@/core/utils/name';
 import { ApptDerivedStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
@@ -11,6 +10,7 @@ import { ReportsStatusBadge } from '@/features/shared/components/badges/reports-
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/components/datatable';
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { DoctorCell } from '@/features/shared/components/table-cells/doctor-cell';
 import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
@@ -110,22 +110,16 @@ export function ApptListTable(props: ApptListTableProps) {
                         }}
                     />
                 ),
-                cellRenderFn: (appt) => {
-                    const doctorFullName = formatFullName(appt.doctorFirstName, appt.doctorLastName, appt.doctorSalutation);
-                    return (
-                        <div className="flex flex-row gap-2 items-center">
-                            <Avatar
-                                id={appt.doctorId}
-                                name={appt.doctorFirstName}
-                                className="shrink-0"
-                                imageUrl={serverFileUrlSafe(appt.doctorProfilePictureUrl)} />
-                            <div className="flex flex-col gap-0.5 justify-center min-w-0">
-                                <span className="text-default font-medium truncate">{doctorFullName}</span>
-                                <span className="text-secondary text-sm-m truncate" title={appt.doctorSpeciality ?? undefined}>{appt.doctorSpeciality}</span>
-                            </div>
-                        </div>
-                    );
-                },
+                cellRenderFn: (appt) => (
+                    <DoctorCell
+                        doctorId={appt.doctorId}
+                        firstName={appt.doctorFirstName}
+                        lastName={appt.doctorLastName}
+                        salutation={appt.doctorSalutation}
+                        profilePictureUrl={appt.doctorProfilePictureUrl}
+                        speciality={appt.doctorSpeciality}
+                    />
+                ),
                 width: { kind: "auto", whitespace: "nowrap", max: 250 },
             });
         }
@@ -209,34 +203,24 @@ export function ApptListTable(props: ApptListTableProps) {
                 width: { kind: "auto", whitespace: "nowrap" },
             },
             {
-                id: 'clinicalCategory',
-                headerRenderFn: () => t("apptListTable.clinicalCategoryName", { ns: apptMgmtNamespace }),
+                id: 'visitCategory',
+                headerRenderFn: () => t("apptListTable.visitCategory", { ns: apptMgmtNamespace }),
                 cellRenderFn: (appt) => (
-                    appt.clinicalCategoryName ? (
-                        <div className="flex">
+                    <div className="flex flex-col gap-1">
+                        {appt.clinicalCategoryName ? (
                             <span className="text-default font-medium">
                                 {appt.clinicalCategoryName}
                             </span>
-                        </div>
-                    ) : (
-                        <span className="text-default">-</span>
-                    )
-                ),
-                width: { kind: "auto", whitespace: "nowrap" },
-            },
-            {
-                id: 'appointmentType',
-                headerRenderFn: () => t("apptListTable.apptTypeName", { ns: apptMgmtNamespace }),
-                cellRenderFn: (appt) => (
-                    appt.apptTypeName ? (
-                        <div className="flex">
-                            <span className="text-default font-medium">
+                        ) : null}
+                        {appt.apptTypeName ? (
+                            <span className="text-secondary text-sm-m">
                                 {appt.apptTypeName}
                             </span>
-                        </div>
-                    ) : (
-                        <span className="text-default">-</span>
-                    )
+                        ) : null}
+                        {!appt.clinicalCategoryName && !appt.apptTypeName && (
+                            <span className="text-default">-</span>
+                        )}
+                    </div>
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },
             },

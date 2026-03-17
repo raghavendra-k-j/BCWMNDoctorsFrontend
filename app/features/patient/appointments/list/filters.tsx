@@ -1,7 +1,9 @@
 import { FilterDrawer } from "@/features/common/advance-filter/drawer";
 import { toggleItem } from "@/features/common/advance-filter/pill-group";
+import { formatFullName } from "@/core/utils/name";
 import { Observer } from "mobx-react-lite";
 import { useApptListStore } from "./store";
+import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { DateInput } from "@/ui/components/date-input/date-input";
 import { Label } from "@/ui/components/label";
 import React from "react";
@@ -31,6 +33,7 @@ import type { DateRange } from "@/core/types/date-range";
 
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
+    const { t } = store;
     const [snapshot, setSnapshot] = React.useState<any>(null);
 
     React.useEffect(() => {
@@ -72,22 +75,22 @@ export function ApptAdvancedFilterDrawer() {
                         }
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
-                    title="Advanced Filters"
+                    title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
                     onReset={() => store.clearAllFilters(false)}
-                    resetLabel="Reset All"
+                    resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
                         const success = await store.loadAppts();
                         if (success) {
                             store.setAdvancedFilterDrawerOpen(false);
                         }
                     }}
-                    applyLabel="Apply Filters"
+                    applyLabel={t("filters.apply", { ns: apptMgmtNamespace })}
                 >
 
 
                     {/* ─── Appointment Status ─── */}
                     <FilterSection
-                        label="Appointment Status"
+                        label={t("filters.appointmentStatus", { ns: apptMgmtNamespace })}
                         count={store.apptUserStatusFilters.length}
                     >
                         <div className="flex flex-wrap gap-2">
@@ -133,7 +136,7 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Payment Status ─── */}
                     <FilterSection
-                        label="Payment Status"
+                        label={t("filters.paymentStatus", { ns: apptMgmtNamespace })}
                         count={store.apptDerivedPaymentStatuses.length}
                     >
                         <div className="flex flex-wrap gap-2">
@@ -179,16 +182,25 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Appointment Date Section ─── */}
                     <FilterSection
-                        label="Appointment Date"
+                        label={t("filters.appointmentDate", { ns: apptMgmtNamespace })}
                         count={(store.startDateValue || store.endDateValue) ? 1 : 0}
                         showtime={
-                            <CheckboxItem
-                                id="use-appt-time"
-                                label="Set time"
-                                checked={store.useApptTime}
-                                onCheckedChange={() => store.toggleUseApptTime(false)}
-                                className="scale-90"
-                            />
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => store.setColumnDateToToday('apptDate', false)}
+                                    className="text-xs text-primary hover:underline font-medium"
+                                >
+                                    Today
+                                </button>
+                                <CheckboxItem
+                                    id="use-appt-time"
+                                    label={t("filters.setTime", { ns: apptMgmtNamespace })}
+                                    checked={store.useApptTime}
+                                    onCheckedChange={() => store.toggleUseApptTime(false)}
+                                    className="scale-90"
+                                />
+                            </div>
                         }
                     >
                         <div className={cn(store.useApptTime ? "space-y-4" : "grid grid-cols-1 sm:grid-cols-2 gap-3")}>
@@ -250,7 +262,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
-                                        placeholder="dd-mm-yyyy"
+                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useApptTime && (
                                         <TimeInput
@@ -322,7 +334,7 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
-                                        placeholder="dd-mm-yyyy"
+                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
                                     {store.useApptTime && (
                                         <TimeInput
@@ -343,7 +355,7 @@ export function ApptAdvancedFilterDrawer() {
                             <div className="flex items-center gap-1.5 mt-1 text-amber-600">
                                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                                 <p className="text-xs font-medium tracking-wider">
-                                    All records where appointment date is on and after this date will be displayed
+                                    {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
                                 </p>
                             </div>
                         )}
@@ -352,7 +364,7 @@ export function ApptAdvancedFilterDrawer() {
                             <div className="flex items-center gap-1.5 mt-1 text-amber-600">
                                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                                 <p className="text-xs font-medium tracking-wider">
-                                    All records where appointment date is on and before this date will be displayed
+                                    {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
                                 </p>
                             </div>
                         )}
@@ -360,18 +372,36 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Created Date Section ─── */}
                     <FilterSection
-                        label="Created Date"
-                    //count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
+                        label={t("filters.createdDate", { ns: apptMgmtNamespace })}
+                        count={(store.createdStartDateValue || store.createdEndDateValue) ? 1 : 0}
+                        showtime={
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => store.setColumnDateToToday('created', false)}
+                                    className="text-xs text-primary hover:underline font-medium"
+                                >
+                                    Today
+                                </button>
+                                <CheckboxItem
+                                    id="use-created-time"
+                                    label={t("filters.setTime", { ns: apptMgmtNamespace })}
+                                    checked={store.useCreatedTime}
+                                    onCheckedChange={() => store.toggleUseCreatedTime(false)}
+                                    className="scale-90"
+                                />
+                            </div>
+                        }
                     >
-                        <div className="space-y-2">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {/* From Date */}
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs text-secondary">
-                                        Start Range
-                                    </Label>
+                        <div className={cn(store.useCreatedTime ? "space-y-4" : "grid grid-cols-1 sm:grid-cols-2 gap-3")}>
+                            {/* From Date */}
+                            <div className="space-y-1.5 font-sans">
+                                <Label className="text-xs font-medium text-secondary">
+                                    {t("filters.startRange", { ns: apptMgmtNamespace })}
+                                </Label>
+                                <div className="flex gap-2">
                                     <DateInput
-                                        className="w-full"
+                                        className="flex-1"
                                         value={store.createdStartDateValue}
                                         onDateChange={(date) => {
                                             runInAction(() => {
@@ -382,9 +412,22 @@ export function ApptAdvancedFilterDrawer() {
                                             let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
 
                                             if (startDateTime || endDateTime) {
-                                                // Default to start/end of day for created date
-                                                if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
-                                                if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
+                                                // Apply time if enabled, otherwise default to start/end of day
+                                                if (startDateTime) {
+                                                    if (store.useCreatedTime && store.createdStartTime) {
+                                                        startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
+                                                    } else {
+                                                        startDateTime.setHours(0, 0, 0, 0);
+                                                    }
+                                                }
+
+                                                if (endDateTime) {
+                                                    if (store.useCreatedTime && store.createdEndTime) {
+                                                        endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
+                                                    } else {
+                                                        endDateTime.setHours(23, 59, 59, 999);
+                                                    }
+                                                }
 
                                                 // Swap if both present and start is after end
                                                 let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
@@ -408,17 +451,28 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
                                             });
                                         }}
-                                        placeholder="Pick start date"
+                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
+                                    {store.useCreatedTime && (
+                                        <TimeInput
+                                            className="w-[124px] flex-shrink-0"
+                                            value={store.createdStartTime}
+                                            onTimeChange={(time) => store.changeCreatedStartTime(time, false)}
+                                        />
+                                    )}
                                 </div>
+                            </div>
 
-                                {/* To Date */}
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs text-secondary">
-                                        End Range
-                                    </Label>
+                            {store.useCreatedTime && <div className="my-0.5" />}
+
+                            {/* To Date */}
+                            <div className="space-y-1.5 font-sans">
+                                <Label className="text-xs font-medium text-secondary">
+                                    {t("filters.endRange", { ns: apptMgmtNamespace })}
+                                </Label>
+                                <div className="flex gap-2">
                                     <DateInput
-                                        className="w-full"
+                                        className="flex-1"
                                         value={store.createdEndDateValue}
                                         onDateChange={(date) => {
                                             runInAction(() => {
@@ -429,9 +483,22 @@ export function ApptAdvancedFilterDrawer() {
                                             let endDateTime = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
 
                                             if (startDateTime || endDateTime) {
-                                                // Default to start/end of day
-                                                if (startDateTime) startDateTime.setHours(0, 0, 0, 0);
-                                                if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
+                                                // Apply time if enabled, otherwise default to start/end of day
+                                                if (startDateTime) {
+                                                    if (store.useCreatedTime && store.createdStartTime) {
+                                                        startDateTime.setHours(store.createdStartTime.hours, store.createdStartTime.minutes, 0, 0);
+                                                    } else {
+                                                        startDateTime.setHours(0, 0, 0, 0);
+                                                    }
+                                                }
+
+                                                if (endDateTime) {
+                                                    if (store.useCreatedTime && store.createdEndTime) {
+                                                        endDateTime.setHours(store.createdEndTime.hours, store.createdEndTime.minutes, 0, 0);
+                                                    } else {
+                                                        endDateTime.setHours(23, 59, 59, 999);
+                                                    }
+                                                }
 
                                                 // Swap if both present and start is after end
                                                 let dateRange: DateRange = { startDate: startDateTime, endDate: endDateTime };
@@ -455,33 +522,40 @@ export function ApptAdvancedFilterDrawer() {
                                                 store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
                                             });
                                         }}
-                                        placeholder="Pick end date"
+                                        placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
                                     />
+                                    {store.useCreatedTime && (
+                                        <TimeInput
+                                            className="w-[124px] flex-shrink-0"
+                                            value={store.createdEndTime}
+                                            onTimeChange={(time) => store.changeCreatedEndTime(time, false)}
+                                        />
+                                    )}
                                 </div>
                             </div>
-
-                            {store.createdDateError && (
-                                <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
-                            )}
-
-                            {store.createdStartDateValue && !store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        All records where created date is on and after this date will be displayed
-                                    </p>
-                                </div>
-                            )}
-
-                            {!store.createdStartDateValue && store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        All records where created date is on and before this date will be displayed
-                                    </p>
-                                </div>
-                            )}
                         </div>
+
+                        {store.createdDateError && (
+                            <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
+                        )}
+
+                        {store.createdStartDateValue && !store.createdEndDateValue && (
+                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                <p className="text-xs font-medium tracking-wider">
+                                    {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
+                                </p>
+                            </div>
+                        )}
+
+                        {!store.createdStartDateValue && store.createdEndDateValue && (
+                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                <p className="text-xs font-medium tracking-wider">
+                                    {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
+                                </p>
+                            </div>
+                        )}
                     </FilterSection>
 
                     {/* ─── Doctor Filter ─── */}
@@ -490,8 +564,8 @@ export function ApptAdvancedFilterDrawer() {
                         count={store.doctorIdFilters.length}
                     >
                         <PersonSelector<StaffListItem>
-                            title="Select Staff"
-                            placeholder="Search staff..."
+                            title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
+                            placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
                             loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
                                 store.setDoctorTotalItems(res.totalElements);
                                 return res.content;
@@ -504,9 +578,9 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => `${d.firstName} ${d.lastName || ""}`}
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName)}
                             getSecondaryLabel={(d) => d.staffId}
-                            initialMessage="Please type the name to be searched in search bar"
+                            initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{
                                 currentPage: store.doctorPageNumber,
                                 pageSize: store.doctorPageSize,
@@ -520,7 +594,7 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Clinical Category ─── */}
                     <FilterSection
-                        label="Clinical Category"
+                        label={t("filters.clinicalCategory", { ns: apptMgmtNamespace })}
                         count={store.clinicalCategoryFilters.length}
                     >
                         <div className="flex flex-wrap gap-2">
@@ -556,7 +630,7 @@ export function ApptAdvancedFilterDrawer() {
                     </FilterSection>
                     {/* ─── Appointment Type ─── */}
                     <FilterSection
-                        label="Appointment Type"
+                        label={t("filters.appointmentType", { ns: apptMgmtNamespace })}
                         count={store.apptTypeFilters.length}
                     >
                         <div className="flex flex-wrap gap-2">
@@ -592,7 +666,7 @@ export function ApptAdvancedFilterDrawer() {
                     </FilterSection>
                     {/* ─── Medical Reports ─── */}
                     <FilterSection
-                        label="Medical Reports"
+                        label={t("filters.medicalReports", { ns: apptMgmtNamespace })}
                         count={store.medicalRecordsStatuses.length}
                     >
                         <div className="flex flex-wrap gap-2">
