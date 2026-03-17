@@ -67,7 +67,7 @@ export function PatientMenu() {
                 }, []);
 
                 return (
-                    <div className="flex flex-col gap-0.5 p-2">
+                    <div className="flex flex-col">
                         <MenuItem
                             icon={User}
                             label={t("patientDetailsMenu.profile")}
@@ -131,7 +131,7 @@ export function PatientMenu() {
                                 />
                                 
                                 {isAncOpen && (
-                                    <div className="flex flex-col gap-0.5 ml-1 pl-2 border-l-2 border-orange-200">
+                                    <div className="flex flex-col gap-1 ml-1 pl-2 border-l-2 border-orange-200">
                                         {canViewPregnancy(sessionRole) && (
                                             <MenuItem
                                                 icon={Baby}
@@ -207,7 +207,7 @@ function MenuItem({
     actionIcon: ActionIcon
 }: MenuItemProps) {
     const baseStyles = cn(
-        "group flex items-center justify-between w-full px-2 py-1.5 rounded-md text-[13px] font-medium transition-colors select-none",
+        "group flex items-center justify-between w-full px-2 py-1 text-[13px] font-medium transition-colors select-none cursor-pointer",
         isActive
             ? "bg-primary-600 text-white shadow-sm"
             : "text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900"
@@ -215,7 +215,7 @@ function MenuItem({
 
     const iconBoxStyles = cn(
         "flex items-center justify-center size-6 rounded-md transition-colors mr-3",
-        isActive ? "bg-white/20 text-white" : cn(iconBg, iconColor, "group-hover:bg-white")
+        isActive ? "text-white" : cn(iconBg, iconColor, "group-hover:bg-white")
     );
 
     const content = (
@@ -224,7 +224,7 @@ function MenuItem({
                 <div className={iconBoxStyles}>
                     <Icon className="size-3.5" />
                 </div>
-                <span className="truncate">{label}</span>
+                <span className="whitespace-normal break-words">{label}</span>
             </div>
             {ActionIcon && <ActionIcon className="size-3.5 text-neutral-400 group-hover:text-neutral-600" />}
         </>
