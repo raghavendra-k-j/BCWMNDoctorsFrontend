@@ -24,6 +24,7 @@
     "createTitle": "Create New Role",
     "editTitle": "Edit Role",
     "viewTitle": "Role Details",
+    "readonlyModeMessage": "You have view-only access. Editing is not allowed.",
     "actionCreate": "Create Role",
     "permissions": {
       "label": "Permissions",

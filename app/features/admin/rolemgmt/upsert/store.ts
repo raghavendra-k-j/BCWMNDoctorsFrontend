@@ -4,6 +4,8 @@ import type { PermissionGroup } from "@/domain/common/models/permission";
 import { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import type { RoleDetails, RoleUpsertReq } from "@/domain/usermgmt/models/role-mgmt-models";
 import { getAllPermissionGroups, getRoleById, upsertRole } from "@/domain/usermgmt/services/roles-services";
+import type { SessionStore } from "@/features/session/store";
+import { canEditRole } from "@/features/shared/permissions";
 import { roleMgmtNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
@@ -30,6 +32,7 @@ export const useRoleUpsertStore = () => {
 export enum RoleUpsertMode {
     CREATE = "CREATE",
     UPDATE = "UPDATE",
+    READONLY = "READONLY",
 }
 
 type RoleUpsertStoreProps = {
@@ -38,6 +41,7 @@ type RoleUpsertStoreProps = {
     onSave: (id: string) => void;
     mode: RoleUpsertMode;
     t: TFunction;
+    sessionStore: SessionStore;
 }
 //endregion
 
@@ -51,6 +55,7 @@ export class RoleUpsertStore {
     readonly onSave: (id: string) => void;
     readonly mode: RoleUpsertMode;
     readonly t: TFunction;
+    readonly sessionStore: SessionStore;
 
     // Sub-stores
     readonly formStore: RoleUpsertFormStore;
@@ -65,12 +70,13 @@ export class RoleUpsertStore {
     saveState: DataState<string> = DataState.init();
     permissionsLoadState: DataState<undefined> = DataState.init();
 
-    constructor({ roleId, onClose, onSave, mode, t }: RoleUpsertStoreProps) {
+    constructor({ roleId, onClose, onSave, mode, t, sessionStore }: RoleUpsertStoreProps) {
         this.roleId = roleId;
         this.onClose = onClose;
         this.onSave = onSave;
         this.mode = mode;
         this.t = t;
+        this.sessionStore = sessionStore;
 
         this.formStore = new RoleUpsertFormStore({ upsertStore: this, t });
         this.permissionsStore = new PermissionsStore({ upsertStore: this });
@@ -89,6 +95,14 @@ export class RoleUpsertStore {
 
     get isUpdateMode(): boolean {
         return this.mode === RoleUpsertMode.UPDATE;
+    }
+
+    get isReadonly(): boolean {
+        return this.mode === RoleUpsertMode.READONLY;
+    }
+
+    get canEdit(): boolean {
+        return canEditRole(this.sessionStore.adminUser.sessionRole);
     }
 
     get allowedRoleTypes(): StaffRoleType[] {
@@ -181,6 +195,9 @@ export class RoleUpsertStore {
     }
 
     async saveRoleDetails() {
+        if (this.isReadonly) {
+            return;
+        }
         const isValid = this.validateForm();
         if (!isValid) {
             return;

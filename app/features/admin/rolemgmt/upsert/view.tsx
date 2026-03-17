@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
 
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { useSessionStore } from "@/features/session/context";
 
 import { baseNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
@@ -24,6 +25,7 @@ export type RoleUpsertViewProps = {
 
 export function RoleUpsertView(props: RoleUpsertViewProps) {
     const { t } = useTranslation([roleMgmtNamespace, baseNamespace]);
+    const sessionStore = useSessionStore();
     const storeRef = useRef<RoleUpsertStore | null>(null);
 
     if (!storeRef.current) {
@@ -33,6 +35,7 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
             onSave: props.onSave,
             mode: props.mode,
             t,
+            sessionStore,
         });
     }
     const store = storeRef.current;
@@ -82,7 +85,9 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
 function ModalInner() {
     const { t } = useTranslation([roleMgmtNamespace, baseNamespace]);
     const store = useRoleUpsertStore();
-    const dialogTitle = store.isCreateMode ? t("upsert.createTitle", { ns: roleMgmtNamespace }) : t("upsert.editTitle", { ns: roleMgmtNamespace });
+    const dialogTitle = store.isCreateMode ? t("upsert.createTitle", { ns: roleMgmtNamespace }) :
+                        store.isReadonly ? t("upsert.viewTitle", { ns: roleMgmtNamespace }) :
+                        t("upsert.editTitle", { ns: roleMgmtNamespace });
 
     const onSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -97,70 +102,101 @@ function ModalInner() {
                 <ActionDialogCloseButton onClose={() => store.onClose()} />
             </ActionDialogHeader>
 
+            {/* Readonly Mode Banner */}
+            <Observer>
+                {() => {
+                    const disabled = store.isReadonly || !store.canEdit;
+                    if (disabled) {
+                        return (
+                            <div className="bg-[var(--color-warning-100)] dark:bg-[var(--color-warning-900)/20] border-l-4 border-[var(--color-warning)] text-[var(--color-warning-900)] dark:text-[var(--color-warning-100)] px-4 py-3">
+                                <p className="text-sm">
+                                    {t("upsert.readonlyModeMessage", { ns: roleMgmtNamespace })}
+                                </p>
+                            </div>
+                        );
+                    }
+                    return null;
+                }}
+            </Observer>
+
             {/* Body */}
             <ActionDialogBody className="p-6">
-                <form className="flex flex-col gap-6 flex-1" onSubmit={onSubmit} autoComplete="off">
+                <Observer>
+                    {() => {
+                        const disabled = store.isReadonly || !store.canEdit;
+                        return (
+                            <form className="flex flex-col gap-6 flex-1" onSubmit={onSubmit} autoComplete="off">
 
-                    {/* Role Name */}
-                    <TextFormField
-                        id="input-role-name"
-                        label={t("fields.name.label", { ns: roleMgmtNamespace })}
-                        placeholder={t("fields.name.placeholder", { ns: roleMgmtNamespace })}
-                        field={store.formStore.name}
-                        required
-                    />
+                                {/* Role Name */}
+                                <TextFormField
+                                    id="input-role-name"
+                                    label={t("fields.name.label", { ns: roleMgmtNamespace })}
+                                    placeholder={t("fields.name.placeholder", { ns: roleMgmtNamespace })}
+                                    field={store.formStore.name}
+                                    required
+                                    disabled={disabled}
+                                />
 
-                    {/* Role Description */}
-                    <TextareaFormField
-                        rows={1}
-                        id="input-role-description"
-                        label={t("fields.description.label", { ns: roleMgmtNamespace })}
-                        placeholder={t("fields.description.placeholder", { ns: roleMgmtNamespace })}
-                        field={store.formStore.description}
-                    />
+                                {/* Role Description */}
+                                <TextareaFormField
+                                    rows={1}
+                                    id="input-role-description"
+                                    label={t("fields.description.label", { ns: roleMgmtNamespace })}
+                                    placeholder={t("fields.description.placeholder", { ns: roleMgmtNamespace })}
+                                    field={store.formStore.description}
+                                    disabled={disabled}
+                                />
 
-                    {/* Role Type */}
-                    <SelectFormField
-                        id="input-role-type"
-                        label={t("fields.type.label", { ns: roleMgmtNamespace })}
-                        placeholder={t("fields.type.placeholder", { ns: roleMgmtNamespace })}
-                        field={store.formStore.type}
-                        required
-                        clearable
-                        options={store.allowedRoleTypes}
-                        optionLabel={(option) => option.label}
-                        optionValue={(option) => option.value}
-                    />
+                                {/* Role Type */}
+                                <SelectFormField
+                                    id="input-role-type"
+                                    label={t("fields.type.label", { ns: roleMgmtNamespace })}
+                                    placeholder={t("fields.type.placeholder", { ns: roleMgmtNamespace })}
+                                    field={store.formStore.type}
+                                    required
+                                    clearable
+                                    options={store.allowedRoleTypes}
+                                    optionLabel={(option) => option.label}
+                                    optionValue={(option) => option.value}
+                                    disabled={disabled}
+                                />
 
-                    {/* Permissions Group */}
-                    <PermissionsContainer />
-                </form>
+                                {/* Permissions Group */}
+                                <PermissionsContainer />
+                            </form>
+                        );
+                    }}
+                </Observer>
             </ActionDialogBody>
 
 
             {/* Footer */}
             <ActionDialogFooter>
-
-                {/* Cancel Button */}
-                <Button variant="outline" onClick={() => store.onClose()}>
-                    {t("actions.cancel", { ns: baseNamespace })}
-                </Button>
-
-                {/* Save Button */}
                 <Observer>
-                    {() => (
-                        <Button
-                            loading={store.saveState.isLoading}
-                            onClick={() => store.saveRoleDetails()}
-                        >
-                            {store.isCreateMode ? t("upsert.actionCreate", { ns: roleMgmtNamespace }) : t("actions.save", { ns: baseNamespace })}
-                        </Button>
-                    )}
-                </Observer>
+                    {() => {
+                        const disabled = store.isReadonly || !store.canEdit;
+                        return (
+                            <>
+                                {/* Cancel/Close Button */}
+                                <Button variant="outline" onClick={() => store.onClose()}>
+                                    {t("actions.cancel", { ns: baseNamespace })}
+                                </Button>
 
+                                {/* Save Button - Only show when not readonly and has edit permission */}
+                                {!disabled && (
+                                    <Button
+                                        loading={store.saveState.isLoading}
+                                        onClick={() => store.saveRoleDetails()}
+                                    >
+                                        {store.isCreateMode ? t("upsert.actionCreate", { ns: roleMgmtNamespace }) : t("actions.save", { ns: baseNamespace })}
+                                    </Button>
+                                )}
+                            </>
+                        );
+                    }}
+                </Observer>
             </ActionDialogFooter>
         </>
     );
 }
-
 

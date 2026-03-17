@@ -186,12 +186,12 @@ export class RolesListStore {
         });
     }
 
-    openRoleUpsertModal({ roleId }: { roleId?: string } = {}): void {
+    openRoleUpsertModal({ roleId, mode }: { roleId?: string; mode?: RoleUpsertMode } = {}): void {
         runInAction(() => {
             this.upsertModalState = {
                 isOpen: true,
                 roleId: roleId ?? null,
-                mode: roleId ? RoleUpsertMode.UPDATE : RoleUpsertMode.CREATE,
+                mode: mode ?? (roleId ? RoleUpsertMode.UPDATE : RoleUpsertMode.CREATE),
             };
         });
     }
