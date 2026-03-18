@@ -13,7 +13,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
 
     const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.value) {
-            field.set(dayjs(e.target.value).format("DD-MM-YYYY"));
+            field.set(dayjs(e.target.value).format("DD/MM/YYYY"));
         } else {
             field.set("");
         }
@@ -30,7 +30,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
                     <div className="relative">
                         <InputGroup>
                             <InputGroupInput
-                                placeholder="DD-MM-YYYY "
+                                placeholder="DD/MM/YYYY "
                                 value={field.value}
                                 onChange={(e) => field.set(e.target.value)}
                                 onBlur={() => field.touch()}
@@ -56,7 +56,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
                         <Input
                             ref={dateInputRef}
                             type="date"
-                            max={dayjs().format("YYYY-MM-DD")}
+                            max={dayjs().format("YYYY/MM/DD")}
                             className="invisible absolute bottom-0 left-0 h-0 w-0"
                             onChange={handleDateChange}
                         />

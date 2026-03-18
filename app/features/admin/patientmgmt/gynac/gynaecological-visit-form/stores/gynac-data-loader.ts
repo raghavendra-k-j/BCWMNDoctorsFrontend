@@ -68,7 +68,7 @@ export class GynacDataLoader {
         try {
             const result = await GynacService.getActiveDiagnosis(patientId, visitId);
             if (result.isData()) {
-                console.log("ActiveDiagnosis API data (for Existing Diagnosis Info)", {
+                logger.info("ActiveDiagnosis API data (for Existing Diagnosis Info)", {
                     patientId,
                     visitId,
                     count: result.data?.length ?? 0,
@@ -127,7 +127,7 @@ export class GynacDataLoader {
                         };
 
                         if (index === 0) {
-                            console.log("Merged active diagnosis row (Existing + Review state)", {
+                            logger.info("Merged active diagnosis row (Existing + Review state)", {
                                 rowId,
                                 visitDiagnosisId,
                                 diagnosis: row.diagnosis,
@@ -148,7 +148,7 @@ export class GynacDataLoader {
                 });
             }
         } catch (error) {
-            console.error("Failed to load active diagnoses:", error);
+            logger.error("Failed to load active diagnoses:", error);
         }
     }
 
@@ -350,7 +350,7 @@ export class GynacDataLoader {
                             newNotes: d.notes || undefined
                         };
 
-                        console.log("Loaded follow-up row from visit details", {
+                        logger.info("Loaded follow-up row from visit details", {
                             rowId,
                             diagnosisFollowupId: d.diagnosisFollowupId,
                             visitDiagnosisId: d.visitDiagnosisId,
@@ -407,7 +407,7 @@ export class GynacDataLoader {
                 // Load Previous Visit Data (currentVisitId - 1)
                 this.loadPreviousVisitData(patientId, this.store.editData.id);
             } catch (err) {
-                console.error("Error processing visit details:", err);
+                logger.error("Error processing visit details:", err);
                 this.store.initDataLoadState = DataState.error(AppError.fromAny(err));
             }
         });

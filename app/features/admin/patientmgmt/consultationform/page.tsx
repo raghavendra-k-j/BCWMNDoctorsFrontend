@@ -48,6 +48,7 @@ import { useAppStore } from "@/features/app-shell/context";
 import VisitApptContextProvider from "../components/visit-appt/view";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { useVisitApptStore } from "../components/visit-appt/store";
+import { logger } from "@/core/utils/logger";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -95,7 +96,7 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
     const isAddRoute = location.pathname.endsWith('/add');
     const isBaseRoute = location.pathname === buildConsultationFormRoute(patientId);
 
-    console.log("Route changed:", {
+    logger.info("Route changed:", {
       pathname: location.pathname,
       isAddRoute,
       isBaseRoute,
@@ -115,7 +116,7 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
     } else if (isBaseRoute) {
       // View mode - exit form if it's open
       if (store.isFormOpen) {
-        console.log("Exiting form mode due to navigation to base route");
+        logger.info("Exiting form mode due to navigation to base route");
         store.exitFormMode();
       }
     }
@@ -145,7 +146,7 @@ function PageInner() {
   useConsultationTranscription(store);
 
   const handleEdit = (consultationId: string) => {
-    console.log("handleEdit called with consultationId:", consultationId);
+    logger.info("handleEdit called with consultationId:", consultationId);
     // Just call the store method directly, no navigation
     store.enterEditMode(consultationId);
   };
@@ -179,7 +180,7 @@ function PageInner() {
 
   const navigateToList = () => {
     if (patientId) {
-      console.log("Navigating to list view:", buildConsultationFormRoute(patientId));
+      logger.info("Navigating to list view:", buildConsultationFormRoute(patientId));
       // Always navigate to base consultation form route
       navigate(buildConsultationFormRoute(patientId));
     }
@@ -440,7 +441,7 @@ function PageInner() {
                 {viewMoreData?.title}
                 {viewMoreData?.visitNumber && (
                   <span className="text-sm text-muted-foreground ml-2">
-                     ({t("visit")} #{viewMoreData.visitNumber})
+                    ({t("visit")} #{viewMoreData.visitNumber})
                   </span>
                 )}
               </DialogTitle>

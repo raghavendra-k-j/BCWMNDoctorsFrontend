@@ -165,18 +165,4 @@ export class GynacPayloadBuilder {
             };
         });
     }
-
-    // get medicalHistoryDataListPayload(): MedicalHistoryData[] {
-    //     return this.store.medicalHistoryDataList.map(i => ({
-    //         ...i,
-    //         visitType: "Gynae",
-    //         medicalHistoryDataId: i.medicalHistoryDataId || null,
-    //         facilityId: null,
-    //         branchId: null,
-    //         pregnancyNo: null,
-    //         medicalHistoryMasterId: null,
-    //         patientId: this.store.currentPatientId,
-    //         visitId: this.store.currentVisitId || null
-    //     } as MedicalHistoryData));
-    // }
 }
