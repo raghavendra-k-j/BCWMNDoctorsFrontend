@@ -177,15 +177,14 @@ export class ObsSummaryStore {
         if (isValid) {
             const g = Number(this.gravida.value) || 0;
 
-            // Define fields to compare against Gravida
+            // Define fields to clear against Gravida
             const obsFields = [
                 { value: Number(this.para.value) || 0, name: 'Para' },
                 { value: Number(this.totalTermBirths.value) || 0, name: 'Term Births' },
                 { value: Number(this.totalPretermBirths.value) || 0, name: 'Preterm Births' },
                 { value: Number(this.totalAbortions.value) || 0, name: 'Abortions' },
                 { value: Number(this.totalMiscarriages.value) || 0, name: 'Miscarriages' },
-                { value: Number(this.totalEctopic.value) || 0, name: 'Ectopic' },
-                { value: Number(this.totalLivingChildren.value) || 0, name: 'Living Children' }
+                { value: Number(this.totalEctopic.value) || 0, name: 'Ectopic' }
             ];
 
             if (g > 0) {
@@ -203,21 +202,33 @@ export class ObsSummaryStore {
             }
         }
 
-        // Critical validation: Total outcomes + Living Children cannot exceed Gravida
+        // Critical validation: Living Children cannot exceed Gravida (Separate check)
+        if (isValid) {
+            const g = Number(this.gravida.value) || 0;
+            const l = Number(this.totalLivingChildren.value) || 0;
+            if (g > 0 && l > g) {
+                isValid = false;
+                errorToast(
+                    `Living Children (${l}) cannot exceed Gravida (${g})`,
+                    { duration: 5000 }
+                );
+            }
+        }
+
+        // Critical validation: Total outcomes cannot exceed Gravida
         if (isValid) {
             const g = Number(this.gravida.value) || 0;
             const p = Number(this.para.value) || 0;
             const a = Number(this.totalAbortions.value) || 0;
             const m = Number(this.totalMiscarriages.value) || 0;
             const e = Number(this.totalEctopic.value) || 0;
-            const l = Number(this.totalLivingChildren.value) || 0;
 
-            const totalOutcomes = p + a + m + e + l;
+            const totalOutcomes = p + a + m + e;
 
             if (g > 0 && totalOutcomes > g) {
                 isValid = false;
                 errorToast(
-                    `Total outcomes (${p}+${a}+${m}+${e}) + Living children (${l}) exceeds Gravida (${g})`,
+                    `Total outcomes (${totalOutcomes}) exceed Gravida (${g})`,
                     { duration: 5000 }
                 );
             }
