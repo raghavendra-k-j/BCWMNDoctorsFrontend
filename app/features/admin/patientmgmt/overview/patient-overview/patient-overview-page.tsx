@@ -18,8 +18,6 @@ import { Skeleton } from "@/ui/components/skeleton";
 import { ApiError } from "@/infra/api/api-error";
 
 
-// Placeholder counts — replace with real selectors/stores as needed
-const TAB_COUNTS = { gynae: 5, anc: 11, reports: 8 };
 
 export function PatientOverviewPage() {
     const patientDetailsStore = usePatientDetailsStore();
@@ -30,10 +28,24 @@ export function PatientOverviewPage() {
 
     const [activeTab, setActiveTab] = useState<OverviewTab>("gynae");
 
-    // Always default to gynae tab initially regardless of pregnancy status
+    // Automatically switch to the first available tab with data after loading
     useEffect(() => {
-        setActiveTab("gynae");
-    }, []);
+        if (!overviewStore.isLoading && overviewStore.overviewData) {
+            const overview = overviewStore.overviewData;
+            
+            const gynaeCount = (overview.medHisMap?.["Gynae-Past-Medical-History"]?.length || 0) +
+                (overview.medHisMap?.["Gynae-Personal-history"]?.length || 0);
+
+            // If we're on Gynae but it has no data, try to switch
+            if (activeTab === "gynae" && gynaeCount === 0) {
+                if (hasActivePregnancy) {
+                    setActiveTab("anc");
+                } else {
+                    setActiveTab("reports");
+                }
+            }
+        }
+    }, [overviewStore.isLoading, overviewStore.overviewData, hasActivePregnancy, activeTab]);
 
     return (
         <PatientOverviewContext.Provider value={overviewStore}>
@@ -43,6 +55,26 @@ export function PatientOverviewPage() {
                         const patientDetails = patientDetailsStore.patientDetails;
                         const pregnancyRisks = getPregnancyRisks(patientDetails);
                         const gynaeRisks = getGynaeRisks(patientDetails);
+
+                        const overview = overviewStore.overviewData;
+
+                        // Calculate dynamic counts for tabs
+                        const gynaeCount = (overview?.medHisMap?.["Gynae-Past-Medical-History"]?.length || 0) +
+                            (overview?.medHisMap?.["Gynae-Personal-history"]?.length || 0);
+
+                        const ancCount = (overview?.medHisMap?.["ANC-Past-Medical-History"]?.length || 0) +
+                            (overview?.medHisMap?.["ANC-Family-history"]?.length || 0) +
+                            (overview?.obstetricHistory?.length || 0) +
+                            (overview?.visitHistory?.length || 0);
+
+                        // Holder for investigations count (mocked for now, or could fetch)
+                        const investigationsCount = 1;
+
+                        const dynamicCounts = {
+                            gynae: gynaeCount,
+                            anc: ancCount,
+                            reports: investigationsCount
+                        };
 
                         if (overviewStore.isLoading) {
                             return (
@@ -86,7 +118,7 @@ export function PatientOverviewPage() {
                                 <OverviewTabs
                                     activeTab={activeTab}
                                     hasActivePregnancy={hasActivePregnancy}
-                                    counts={TAB_COUNTS}
+                                    counts={dynamicCounts}
                                     onTabChange={setActiveTab}
                                 />
 
@@ -101,8 +133,8 @@ export function PatientOverviewPage() {
                                     />
                                 )}
 
-                                {/* Gynae fixed header */}
-                                {activeTab === "gynae" && (
+                                {/* Gynae fixed header - hidden if no data */}
+                                {activeTab === "gynae" && gynaeCount > 0 && (
                                     <GynaeSummaryHeader
                                         allExpanded={allExpanded}
                                         onToggleAll={toggleAll}

@@ -1,8 +1,6 @@
 import { z } from "zod";
 
 export const MedicalHistoryItemSchema = z.object({
-    patientMedHistoryId: z.number(),
-    medHistoryMasterId: z.number(),
     patientId: z.string(),
     name: z.string(),
     planOfManagement: z.string().nullish(),
@@ -28,7 +26,7 @@ export const VisitHistoryItemSchema = z.object({
     visitDate: z.string(),
     risks: z.string(),
     patientStatus: z.string().nullish(),
-    planOfManagement: z.string(),
+    planOfManagement: z.string().nullish(),
 });
 
 export type VisitHistoryItem = z.infer<typeof VisitHistoryItemSchema>;

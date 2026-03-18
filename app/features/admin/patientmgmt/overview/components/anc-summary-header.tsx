@@ -24,6 +24,7 @@ export const AncSummaryHeader = observer(({
 }: AncSummaryHeaderProps) => {
     const overviewStore = usePatientOverviewStore();
     const overview = overviewStore.overviewData;
+    const age = overview?.ageAnc;
 
     const gpleaLabels = [
         { label: "G", value: obsSummaryStore.gravida.value },
@@ -37,14 +38,13 @@ export const AncSummaryHeader = observer(({
         { label: "LMP", value: pregStore.lmpDate?.value },
         { label: "EDD", value: pregStore.eddDate?.value },
         { label: "Scan EDD", value: pregStore.scanEddDate?.value },
-    ];
+    ].filter(pill => !!pill.value);
 
     // Build risk tags dynamically from overview data
     const displayRisks = [...pregnancyRisks];
-    const age = overview?.ageAnc;
     const rh = overview?.rhFactor;
 
-    if (age && age > 0) {
+    if (age !== null && age !== undefined) {
         if (age < 18 || age > 35) {
             displayRisks.unshift(`Age: ${age} (High Risk)`);
         } else {
@@ -64,7 +64,7 @@ export const AncSummaryHeader = observer(({
         let count = displayRisks.filter(risk => risk !== 'Age: -').length;
         if (overview) {
             count += (overview.obstetricHistory?.length || 0);
-            
+
             if (overview.medHisMap) {
                 count += (overview.medHisMap["ANC-Past-Medical-History"]?.length || 0);
                 count += (overview.medHisMap["ANC-Family-history"]?.length || 0);
@@ -91,19 +91,21 @@ export const AncSummaryHeader = observer(({
                         <Baby className="size-4 text-white" />
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
-                        <h2 className="text-sm font-bold text-white tracking-tight leading-none">
+                        <h2 className="text-s font-bold text-white tracking-tight leading-none">
                             ANC Risk Summary
                         </h2>
-                        <div className="flex flex-wrap gap-1.5">
-                            {gpleaLabels.map(({ label, value }) => (
-                                <span
-                                    key={label}
-                                    className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-tiny font-black tracking-wider text-white"
-                                >
-                                    {label} {value || 0}
-                                </span>
-                            ))}
-                        </div>
+                        {gpleaLabels.some(item => !!item.value) && (
+                            <div className="flex flex-wrap gap-1.5">
+                                {gpleaLabels.map(({ label, value }) => (
+                                    <span
+                                        key={label}
+                                        className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-tiny font-black tracking-wider text-white"
+                                    >
+                                        {label} {value || 0}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -142,26 +144,27 @@ export const AncSummaryHeader = observer(({
                 </div>
             </div>
 
-            {/* The smaller cards row below anc summary */}
-            <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white">
+            {/* The smaller cards row below anc summary - now collapsible */}
+            {allExpanded && (
+                <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
+                    {/* Card 1: Total Risk */}
+                    <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
+                        <span className="text-[10px] font-bold text-rose-400 uppercase tracking-tight">Total Risks</span>
+                        <span className="text-xl font-black text-rose-700 leading-none">
+                            {totalRisks}
+                        </span>
+                    </div>
 
-                {/* Card 1: Total Risk */}
-                <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
-                    <span className="text-[10px] font-bold text-rose-400 uppercase">Total Risks</span>
-                    <span className="text-xl font-black text-rose-700 leading-none">
-                        {totalRisks}
-                    </span>
+                    {/* Card 2: Profile Risks */}
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 shadow-sm flex-1 flex flex-col justify-center">
+                        {displayRisks.length > 0 ? (
+                            <ProfileRiskTags risks={displayRisks} />
+                        ) : (
+                            <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
+                        )}
+                    </div>
                 </div>
-
-                {/* Card 2: Profile Risks */}
-                <div className="bg-slate-50/50 border border-slate-200 rounded-lg p-2 shadow-sm flex-1 flex flex-col justify-center">
-                    {displayRisks.length > 0 ? (
-                        <ProfileRiskTags risks={displayRisks} />
-                    ) : (
-                        <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
-                    )}
-                </div>
-            </div>
+            )}
         </div>
     );
 });

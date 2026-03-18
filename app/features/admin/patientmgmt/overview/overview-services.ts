@@ -14,6 +14,22 @@ export class PatientOverviewService {
 
             logger.info("Patient Overview API Response:", response.data);
 
+            // Handle the case where backend returns [] instead of the object
+            // This happens when no data exists for the patient
+            if (Array.isArray(response.data) && response.data.length === 0) {
+                logger.info("Empty array response from backend, creating null overview state");
+                const defaultData: PatientOverviewResponse = {
+                    patientId: patientId,
+                    medHisMap: {},
+                    obstetricHistory: [],
+                    visitHistory: [],
+                    ageAnc: null,
+                    ageGynae: null,
+                    rhFactor: null,
+                };
+                return ResEither.data(defaultData);
+            }
+
             // Validate and parse the response using Zod schema
             const data = PatientOverviewResponseSchema.parse(response.data);
 
