@@ -38,6 +38,16 @@ export function canCreateDoctorAvailability(sessionRole: StaffSessionRole) {
      return sessionRole.hasPermission(Permissions.DOCTOR_AVAILABILITY_CREATE);
 }
 
+// Edit Doctor Availability
+export function canEditDoctorAvailability(sessionRole: StaffSessionRole) {
+     return sessionRole.hasPermission(Permissions.DOCTOR_AVAILABILITY_EDIT);
+}
+
+// Delete Doctor Availability
+export function canDeleteDoctorAvailability(sessionRole: StaffSessionRole) {
+     return sessionRole.hasPermission(Permissions.DOCTOR_AVAILABILITY_DELETE);
+}
+
 // View Doctor Unavailability
 export function canViewDoctorUnavailability(sessionRole: StaffSessionRole) {
      return sessionRole.hasPermission(Permissions.DOCTOR_UNAVAILABILITY_VIEW);

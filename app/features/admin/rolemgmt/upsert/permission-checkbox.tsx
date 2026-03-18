@@ -1,4 +1,5 @@
 import { Bool3 } from "@/core/utils/bool3";
+import type { Permission } from "@/domain/common/models/permission";
 import { roleMgmtNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip";
 import { cn } from "@/ui/utils/cn";
@@ -14,6 +15,9 @@ export type PermissionCheckboxProps = {
     disabled?: boolean;
     isImplicit?: boolean;
     implicitInfo?: string;
+    description?: string | null;
+    dependencies?: Permission[];
+    tooltipDelay?: number;
 };
 
 export function PermissionCheckbox({
@@ -24,7 +28,10 @@ export function PermissionCheckbox({
     className = "",
     disabled = false,
     isImplicit = false,
-    implicitInfo
+    implicitInfo,
+    description = null,
+    dependencies = [],
+    tooltipDelay = 500,
 }: PermissionCheckboxProps) {
     const isIndeterminate = checked.isNone;
     const isChecked = checked.isTrue;
@@ -60,7 +67,25 @@ export function PermissionCheckbox({
         }
     );
 
-    return (
+    // Generate tooltip content
+    const hasTooltip = description || dependencies.length > 0;
+    const tooltipContent = (
+        <div className="space-y-2">
+            {description && <div>{description}</div>}
+            {dependencies.length > 0 && (
+                <div>
+                    <div className="font-semibold mb-1">{t('upsert.permissions.requiresLabel')}</div>
+                    <ul className="list-disc list-inside space-y-1">
+                        {dependencies.map((dep) => (
+                            <li key={dep.permissionId}>{dep.name}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
+    );
+
+    const checkboxContent = (
         <div className={cn("group flex items-center gap-2.5", className)}>
             <button
                 type="button"
@@ -98,4 +123,12 @@ export function PermissionCheckbox({
             </label>
         </div>
     );
+
+    return hasTooltip ? (
+        <TooltipView
+            trigger={checkboxContent}
+            content={tooltipContent}
+            delayDuration={tooltipDelay}
+        />
+    ) : checkboxContent;
 }

@@ -141,6 +141,18 @@ export class PermissionsStore {
         if (selectedCount === total) return Bool3.TRUE;
         return Bool3.NONE;
     }
+
+    getPermissionsThatThisDependsOn(permissionId: string): Permission[] {
+        const permission = this.permissionById.get(permissionId);
+        if (!permission || !permission.implicitIds) return [];
+
+        const dependencies: Permission[] = [];
+        for (const depId of permission.implicitIds) {
+            const dep = this.permissionById.get(depId);
+            if (dep) dependencies.push(dep);
+        }
+        return dependencies;
+    }
     //endregion
 
 

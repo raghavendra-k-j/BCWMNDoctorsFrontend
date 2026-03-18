@@ -6,12 +6,13 @@ export class Permissions {
     static readonly PATIENT_CREATE = 'patient_create';
     static readonly PATIENT_EDIT = 'patient_edit';
     static readonly PATIENT_DEACTIVATE = 'patient_deactivate';
+    static readonly PATIENT_OVERVIEW_VIEW = 'patient_overview_view';
     //#endregion
 
-    //#region Pregnancy Management Permissions
-    static readonly PATIENT_PREGNANCY_VIEW = 'patient_pregnancy_view';
-    static readonly PATIENT_PREGNANCY_CREATE = 'patient_pregnancy_create';
-    static readonly PATIENT_PREGNANCY_EDIT = 'patient_pregnancy_edit';
+    //#region Current Obstetric Profile Management Permissions
+    static readonly PATIENT_OBSTETRIC_PROFILE_VIEW = 'patient_obstetric_profile_view';
+    static readonly PATIENT_OBSTETRIC_PROFILE_CREATE = 'patient_obstetric_profile_create';
+    static readonly PATIENT_OBSTETRIC_PROFILE_EDIT = 'patient_obstetric_profile_edit';
     //#endregion
 
     //#region Gynae Visit Management Permissions
@@ -20,14 +21,19 @@ export class Permissions {
     static readonly GYNAE_VISIT_EDIT = 'gynae_visit_edit';
     static readonly GYNAE_VISIT_PRINT = 'gynae_visit_print';
     //#endregion
-    
-    //#region ANC/PNC Management Permissions
+
+    //#region Maternal Care Management Permissions
     static readonly MATERNAL_CARE_VIEW = 'maternal_care_view';
+    //#endregion
+
+    //#region ANC/PNC Visit Management Permissions
     static readonly ANCPNC_VISIT_VIEW = 'ancpnc_visit_view';
     static readonly ANCPNC_VISIT_CREATE = 'ancpnc_visit_create';
     static readonly ANCPNC_VISIT_EDIT = 'ancpnc_visit_edit';
     static readonly ANCPNC_VISIT_PRINT = 'ancpnc_visit_print';
+    //#endregion
 
+    //#region Obstetric History Management Permissions
     static readonly OBSTETRIC_SUMMARY_VIEW = 'obstetric_summary_view';
     static readonly OBSTETRIC_SUMMARY_CREATE = 'obstetric_summary_create';
     static readonly OBSTETRIC_SUMMARY_EDIT = 'obstetric_summary_edit';
@@ -35,17 +41,18 @@ export class Permissions {
     static readonly OBSTETRIC_HISTORY_VIEW = 'obstetric_history_view';
     static readonly OBSTETRIC_HISTORY_CREATE = 'obstetric_history_create';
     static readonly OBSTETRIC_HISTORY_EDIT = 'obstetric_history_edit';
-
-    static readonly ANCPNC_MEDICAL_HISTORY_VIEW = 'ancpnc_medical_history_view';
-    static readonly ANCPNC_MEDICAL_HISTORY_CREATE = 'ancpnc_medical_history_create';
-    static readonly ANCPNC_MEDICAL_HISTORY_EDIT = 'ancpnc_medical_history_edit';
     //#endregion
 
-    //#region Patient Medical Record Permissions
-    static readonly PATIENT_MEDICAL_RECORD_VIEW = 'patient_medical_record_view';
-    static readonly PATIENT_MEDICAL_RECORD_CREATE = 'patient_medical_record_create';
-    static readonly PATIENT_MEDICAL_RECORD_EDIT = 'patient_medical_record_edit';
-    static readonly PATIENT_MEDICAL_RECORD_DELETE = 'patient_medical_record_delete';
+    //#region Current Obstetric Medical History Management Permissions
+    static readonly ANCPNC_MEDICAL_HISTORY_VIEW = 'ancpnc_medical_history_view';
+    static readonly ANCPNC_MEDICAL_HISTORY_UPSERT = 'ancpnc_medical_history_upsert';
+    //#endregion
+
+    //#region Patient Medical Records Management Permissions
+    static readonly PATIENT_MEDICAL_RECORDS_VIEW = 'patient_medical_records_view';
+    static readonly PATIENT_MEDICAL_RECORDS_CREATE = 'patient_medical_records_create';
+    static readonly PATIENT_MEDICAL_RECORDS_EDIT = 'patient_medical_records_edit';
+    static readonly PATIENT_MEDICAL_RECORDS_DELETE = 'patient_medical_records_delete';
     //#endregion
 
     //#region Online Appointments Permissions
@@ -55,6 +62,7 @@ export class Permissions {
     static readonly ONLINE_APPOINTMENTS_RESCHEDULE = 'online_appointments_reschedule';
     static readonly ONLINE_APPOINTMENTS_CANCEL = 'online_appointments_cancel';
     static readonly ONLINE_APPOINTMENTS_COMPLETE = 'online_appointments_complete';
+    static readonly ONLINE_APPOINTMENTS_MANAGE_EXPIRED = 'online_appointments_manage_expired';
     //#endregion
 
     //#region Staff Management Permissions
@@ -68,6 +76,11 @@ export class Permissions {
     //#region Doctor Availability Permissions
     static readonly DOCTOR_AVAILABILITY_VIEW = 'doctor_availability_view';
     static readonly DOCTOR_AVAILABILITY_CREATE = 'doctor_availability_create';
+    static readonly DOCTOR_AVAILABILITY_EDIT = 'doctor_availability_edit';
+    static readonly DOCTOR_AVAILABILITY_DELETE = 'doctor_availability_delete';
+    //#endregion
+
+    //#region Doctor Unavailability Permissions
     static readonly DOCTOR_UNAVAILABILITY_VIEW = 'doctor_unavailability_view';
     static readonly DOCTOR_UNAVAILABILITY_CREATE = 'doctor_unavailability_create';
     static readonly DOCTOR_UNAVAILABILITY_EDIT = 'doctor_unavailability_edit';
@@ -111,5 +124,5 @@ export class Permissions {
     static readonly MASTER_DATA_MEDICAL_HISTORY_DELETE = 'master_data_medical_history_delete';
     //#endregion
 
-   
+
 }

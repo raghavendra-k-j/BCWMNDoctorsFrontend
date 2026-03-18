@@ -5,21 +5,21 @@ import type { StaffSessionRole } from "@/domain/common/models/staff-session-role
 
 // Create Medical Report
 export function canCreateMedicalReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_CREATE);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_CREATE);
 }
 
 // Edit Medical Report
 export function canEditMedicalReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_EDIT);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_EDIT);
 }
 
 // Delete Medical Report
 export function canDeleteMedicalReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_DELETE);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_DELETE);
 }
 
 // View Medical Report
 export function canViewMedicalReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_VIEW);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_VIEW);
 }
 //#endregion

@@ -130,6 +130,7 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
             {() => {
                 const isImplicit = store.permissionsStore.isPermissionImplicit(item.permissionId);
                 const disabled = store.isReadonly || !store.canEdit;
+                const dependencies = store.permissionsStore.getPermissionsThatThisDependsOn(item.permissionId);
                 return (
                     <PermissionCheckbox
                         onChange={() => store.permissionsStore.togglePermission(item.permissionId)}
@@ -138,6 +139,8 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
                         label={item.name}
                         isImplicit={isImplicit}
                         disabled={disabled}
+                        description={item.description}
+                        dependencies={dependencies}
                     />
                 );
             }}

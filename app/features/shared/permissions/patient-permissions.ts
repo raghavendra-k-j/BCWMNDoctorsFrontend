@@ -22,50 +22,57 @@ export function canViewPatient(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.PATIENT_VIEW);
 }
 
+// View Patient Overview
+export function canViewPatientOverview(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.PATIENT_OVERVIEW_VIEW);
+}
+
 //#endregion
 
-//#region Pregnancy Management
+//#region Current Obstetric Profile Management
 //Code Review: COMPLETED
 
-// Create Pregnancy
+// Create Obstetric Profile
 export function canCreatePregnancy(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_CREATE);
+    return sessionRole.hasPermission(Permissions.PATIENT_OBSTETRIC_PROFILE_CREATE);
 }
 
-// View Pregnancy
+// View Obstetric Profile
 export function canViewPregnancy(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_VIEW);
+    return sessionRole.hasPermission(Permissions.PATIENT_OBSTETRIC_PROFILE_VIEW);
 }
 
-// Edit Pregnancy
+// Edit Obstetric Profile
 export function canEditPregnancy(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_PREGNANCY_EDIT);
+    return sessionRole.hasPermission(Permissions.PATIENT_OBSTETRIC_PROFILE_EDIT);
 }
 //#endregion
 
 
-//#region Patient Medical Record Permissions
+//#region Patient Medical Records Permissions
 //Code Review: COMPLETED
 
 // Create Patient Report
 export function canCreatePatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_CREATE);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_CREATE);
 }
 
 // Edit Patient Report
 export function canEditPatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_EDIT);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_EDIT);
 }
 
 // Delete Patient Report
 export function canDeletePatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_DELETE);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_DELETE);
 }
 
 // View All Patient Reports
 export function canViewPatientReport(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORD_VIEW);
+    return sessionRole.hasPermission(Permissions.PATIENT_MEDICAL_RECORDS_VIEW);
 }
+
+//#endregion
 
 //#region Gynae Visit Management
 //Code Review: COMPLETED
@@ -87,12 +94,15 @@ export function canPrintGynaeVisit(sessionRole: StaffSessionRole) {
 }
 //#endregion
 
-//#region ANC/PNC Management
+//#region Maternal Care Management
 //Code Review: COMPLETED
 export function canAccessMaternalCare(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.MATERNAL_CARE_VIEW);
 }
+//#endregion
 
+//#region ANC/PNC Visit Management
+//Code Review: COMPLETED
 export function canViewAncPncVisit(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ANCPNC_VISIT_VIEW);
 }
@@ -108,6 +118,10 @@ export function canEditAncPncVisit(sessionRole: StaffSessionRole) {
 export function canPrintAncPncVisit(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ANCPNC_VISIT_PRINT);
 }
+//#endregion
+
+//#region Obstetric History Management
+//Code Review: COMPLETED
 
 // Obstetric Summary
 export function canViewObstetricSummary(sessionRole: StaffSessionRole) {
@@ -134,17 +148,25 @@ export function canCreateObstetricHistory(sessionRole: StaffSessionRole) {
 export function canEditObstetricHistory(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.OBSTETRIC_HISTORY_EDIT);
 }
+//#endregion
 
-// ANC/PNC Medical History
+//#region Current Obstetric Medical History Management
+//Code Review: COMPLETED
+
 export function canViewAncPncMedicalHistory(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ANCPNC_MEDICAL_HISTORY_VIEW);
 }
 
+export function canUpsertAncPncMedicalHistory(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.ANCPNC_MEDICAL_HISTORY_UPSERT);
+}
+
+// Deprecated: Use canUpsertAncPncMedicalHistory instead
 export function canCreateAncPncMedicalHistory(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.ANCPNC_MEDICAL_HISTORY_CREATE);
+    return canUpsertAncPncMedicalHistory(sessionRole);
 }
 
 export function canEditAncPncMedicalHistory(sessionRole: StaffSessionRole) {
-    return sessionRole.hasPermission(Permissions.ANCPNC_MEDICAL_HISTORY_EDIT);
+    return canUpsertAncPncMedicalHistory(sessionRole);
 }
 //#endregion

@@ -28,4 +28,9 @@ export function canRescheduleAppt(sessionRole: StaffSessionRole) {
 export function canCompleteAppt(sessionRole: StaffSessionRole) {
     return sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_COMPLETE);
 }
+
+// Manage Expired Appointments
+export function canManageExpiredAppt(sessionRole: StaffSessionRole) {
+    return sessionRole.hasPermission(Permissions.ONLINE_APPOINTMENTS_MANAGE_EXPIRED);
+}
 //#endregion

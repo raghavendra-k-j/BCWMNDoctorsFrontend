@@ -29,7 +29,8 @@
     "permissions": {
       "label": "Permissions",
       "selectAll": "Select All",
-      "implicitTooltip": "Auto-selected as dependency"
+      "implicitTooltip": "Auto-selected as dependency",
+      "requiresLabel": "Requires:"
     },
     "messages": {
       "created": "Role Created Successfully",
