@@ -31,7 +31,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
                     <div className="relative">
                         <InputGroup>
                             <InputGroupInput
-                                placeholder="DD/MM/YYYY "
+                                placeholder="dd/mm/yyyy "
                                 value={field.value}
                                 onChange={(e) => field.set(e.target.value)}
                                 onBlur={() => field.touch()}
