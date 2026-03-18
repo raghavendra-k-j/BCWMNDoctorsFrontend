@@ -31,6 +31,7 @@ import {
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
 import { GynaeDataProvider } from "./medical-history";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 interface AncAddPageProps {
   onBack?: () => void;
@@ -130,7 +131,7 @@ function PageInner({ onBack }: AncAddPageProps) {
   };
 
   return (
-    <AdminFixedMain>
+    <AdminContainer scrollable={true} >
       {/* Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
       <Observer>
         {() => (
@@ -234,6 +235,6 @@ function PageInner({ onBack }: AncAddPageProps) {
           );
         }}
       </Observer>
-    </AdminFixedMain>
+    </AdminContainer>
   );
 }
