@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { cn } from "@/ui/utils/cn"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Button } from "../button"
@@ -124,37 +125,39 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-function InputGroupInput({
-  className,
-  ...props
-}: InputProps) {
-  return (
-    <Input
-      data-slot="input-group-control"
-      className={cn(
-        "text-default text-(--input-font-size) flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
-        className
-      )}
-      {...props}
-    />
-  )
-}
+const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <Input
+        ref={ref}
+        data-slot="input-group-control"
+        className={cn(
+          "text-default text-(--input-font-size) flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+          className
+        )}
+        {...props}
+      />
+    )
+  }
+)
+InputGroupInput.displayName = "InputGroupInput";
 
-function InputGroupTextarea({
-  className,
-  ...props
-}: TextareaProps) {
-  return (
-    <Textarea
-      data-slot="input-group-control"
-      className={cn(
-        "text-default text-(--input-font-size) flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
-        className
-      )}
-      {...props}
-    />
-  )
-}
+const InputGroupTextarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <Textarea
+        ref={ref}
+        data-slot="input-group-control"
+        className={cn(
+          "text-default text-(--input-font-size) flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 placeholder:text-tertiary",
+          className
+        )}
+        {...props}
+      />
+    )
+  }
+)
+InputGroupTextarea.displayName = "InputGroupTextarea";
 
 export {
   InputGroup,
