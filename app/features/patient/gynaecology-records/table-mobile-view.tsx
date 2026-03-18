@@ -110,7 +110,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                             </div>
 
                             {/* Cards */}
-                            <div className="px-4 pt-3 space-y-3">
+                            <div className="px-4 pt-3 pb-3 space-y-3">
                                 {records.map((record) => (
                                     <ViewCard key={record.id} record={record} store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                                 ))}
