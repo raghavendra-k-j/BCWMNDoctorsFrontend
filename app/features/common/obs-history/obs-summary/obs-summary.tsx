@@ -20,7 +20,8 @@ import { useObstetricHistoryStore } from "../context";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useOptPatientDetailsStore } from "../../profile-view/context";
-import { logger } from "@sentry/react";
+import { logger } from "@/core/utils/logger";
+
 
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
