@@ -1,5 +1,5 @@
 import { useSessionStore } from "@/features/session/context";
-import { canAccessMaternalCare, canCreatePregnancy, canViewAncPncMedicalHistory, canViewAncPncVisit, canViewGynaeVisit, canViewObstetricHistory, canViewPatientReport, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
+import { canAccessMaternalCare, canCreatePregnancy, canViewAncPncMedicalHistory, canViewAncPncVisit, canViewGynaeVisit, canViewObstetricHistory, canViewPatientOverview, canViewPatientReport, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
 import {
     adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
@@ -77,14 +77,16 @@ export function PatientMenu() {
                             iconBg="bg-indigo-50"
                         />
                         
-                        <MenuItem
-                            icon={LayoutDashboard}
-                            label={t("patientDetailsMenu.overview")}
-                            to={patientDetailsTabRoute(adminPatientDetailsOverviewRoute, patientId)}
-                            isActive={isActive(adminPatientDetailsOverviewRoute)}
-                            iconColor="text-blue-600"
-                            iconBg="bg-blue-50"
-                        />
+                        {canViewPatientOverview(sessionRole) && (
+                            <MenuItem
+                                icon={LayoutDashboard}
+                                label={t("patientDetailsMenu.overview")}
+                                to={patientDetailsTabRoute(adminPatientDetailsOverviewRoute, patientId)}
+                                isActive={isActive(adminPatientDetailsOverviewRoute)}
+                                iconColor="text-blue-600"
+                                iconBg="bg-blue-50"
+                            />
+                        )}
 
                         {canViewPatientReport(sessionRole) && (
                             <MenuItem
