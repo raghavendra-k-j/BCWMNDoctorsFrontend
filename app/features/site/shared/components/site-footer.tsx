@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { adminLoginRoute } from "@/features/shared/routes/auth-routes";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
-import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
+import { NEW_APPOINTMENT_PATH } from "@/routes/admin-patient-routes";
 import { Link } from "react-router";
 
 function FooterBackground() {

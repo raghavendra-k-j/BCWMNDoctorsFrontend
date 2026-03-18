@@ -6,7 +6,7 @@ import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import React from "react";
 import { Link } from "react-router";
-import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
+import { NEW_APPOINTMENT_PATH } from "@/routes/admin-patient-routes";
 import { useTranslation } from "react-i18next";
 import { SECTION_ID_DOCTORS, SECTION_ID_SERVICES } from "../../home/const";
 import { facilityConfig } from "@/core/config/facility-config";

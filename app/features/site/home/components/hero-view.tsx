@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useSiteHomeStore } from "../context";
 import { patientLoginRoute } from "@/features/shared/routes/auth-routes";
 import { useTranslation } from "react-i18next";
-import { NEW_APPOINTMENT_PATH } from "@/routes/patient-routes";
+import { NEW_APPOINTMENT_PATH } from "@/routes/admin-patient-routes";
 
 function HeroLeftContent() {
   const { contactInfo } = useSiteHomeStore();

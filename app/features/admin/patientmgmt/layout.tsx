@@ -6,8 +6,9 @@ import { Outlet } from "react-router";
 
 export default function PatientsLayout() {
     const sessionStore = useSessionStore();
+    const hasPermission = canViewPatient(sessionStore.adminUser.sessionRole);
     // View Permission Check
-    if (!canViewPatient(sessionStore.adminUser.sessionRole)) {
+    if (!hasPermission) {
         return (
             <AdminMain centered scrollable>
                 <PageForbidden />

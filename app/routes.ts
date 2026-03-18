@@ -1,261 +1,32 @@
 import {
   type RouteConfig,
-  index,
   layout,
   route,
 } from "@react-router/dev/routes";
-import { adminAppointmentRoutes } from "./routes/appt-routes";
-import { adminPatientRoutes } from "./routes/patient-routes";
 
-// Site routes
-const siteRoutes = [
-  index("./features/site/home/page.tsx"),
-  route("pages/:slug", "./features/site/webpage/page.tsx"),
-];
-
-// Auth routes
-const authRoutes = [
-  route("admin-login", "./features/auth/staff-login/page.tsx"),
-  route("patient-login", "./features/auth/patient-login/page.tsx"),
-  route("account-setup", "./features/auth/account-setup/page.tsx"),
-  route("forgot-password", "./features/auth/forgot-password/page.tsx"),
-  route("forgot-pass", "./features/auth/forgot-pass/page.tsx"),
-  route("change-password", "./features/auth/change-password/page.tsx"),
-  route("patient-signup", "./features/patient/self-registration/page.tsx"),
-  route("token-login", "./features/auth/token-login/page.tsx"),
-];
-
-// Patient home routes
-const patientHomeRoutes = [
-  index("./features/patient/home/redirect.tsx"),
-];
-
-// Patient appointment routes
-const patientApptRoutes = [
-  route("appointments", "./features/patient/appointments/list/page.tsx"),
-  route(
-    "appointments/:apptId",
-    "./features/common/apptmgmt/details/pages/patient-details-page.tsx",
-  ),
-];
-
-// Patient profile routes
-const patientProfileRoutes = [
-  route("profile", "./features/patient/profile/page.tsx"),
-];
-
-// Patient records routes
-const patientRecordsRoutes = [
-  route("visits", "./features/patient/visits/page.tsx"),
-  route("lab-records", "./features/patient/lab-records/page.tsx"),
-  route("upload-report/:id", "./features/patient/uploadreports/page.tsx"),
-  route("new-appointment", "./features/common/apptmgmt/create/pages/patient-create-page.tsx", { id: "patient-new-appointment" }),
-  // This is the line we grabbed from the incoming changes:
-  route("visit-history", "./features/patient/visitHistory/page.tsx", { id: "visit-history-list" }),
-  route("visit-history/:visitId", "./features/patient/visitHistory/page.tsx", { id: "visit-history-detail" }),
-  route(
-    "gynaecology-records",
-    "./features/patient/gynaecology-records/page.tsx",
-  ),
-  route(
-    "patient-obstetric-history",
-    "./features/patient/obs-history/page.tsx",
-  ),
-  route(
-    "current-pregnancy",
-    "./features/patient/currentpregnancy/page.tsx",
-  ),
-];
-
-// Patient misc routes
-const patientMiscRoutes = [route("faqs", "./features/patient/faq/faq.tsx")];
-
-// Combined patient routes (matching admin structure)
-const patientRoutes = [
-  route("patient", "./features/patient/root/view.tsx", [
-    layout("./features/patient/layout/view.tsx", { id: "patient-layout" }, [
-      ...patientHomeRoutes,
-      ...patientApptRoutes,
-      ...patientProfileRoutes,
-      ...patientRecordsRoutes,
-      ...patientMiscRoutes,
-    ]),
-  ]),
-];
-// Admin routes - split into manageable sections
-const adminHomeRoutes = [
-  index("./features/admin/home/redirect.tsx"),
-  route("home", "./features/admin/home/page.tsx"),
-  route("demo-form", "./features/transcribe/demo-form/page.tsx"),
-  route("patient-report-upload/:id", "./features/admin/report-upload/page.tsx"),
-];
-
-// Admin Dashboard Routes
-const adminDashboardRoutes = [
-  route("dashboard", "./features/admin/homepage/page.tsx"),
-];
-
-const adminAppConfig = [
-  route("application-config", "./features/admin/application-config/page.tsx"),
-  route("configurations", "./features/admin/configmgmt/list/page.tsx", {
-    id: "configs-list",
-  }),
-];
-
-const adminStaffManagementRoutes = [
-  route("roles", "./features/admin/rolemgmt/list/page.tsx", { id: "roles-list" }),
-  route(
-    "staffs",
-    "./features/admin/staffmgmt/layout.tsx",
-    {
-      id: "staffs-layout",
-    },
-    [
-      index("./features/admin/staffmgmt/list/page.tsx", {
-        id: "staffs-list",
-      }),
-      route("new", "./features/admin/staffmgmt/new/page.tsx", {
-        id: "new-staff",
-      }),
-      route(
-        ":staffId",
-        "./features/admin/staffmgmt/details/layout.tsx",
-        { id: "staff-details-layout" },
-        [
-          index("./features/admin/staffmgmt/details/redirect.tsx", {
-            id: "staff-details-index",
-          }),
-          route("profile", "./features/admin/staffmgmt/profile/view.tsx", {
-            id: "staff-profile",
-          }),
-          route(
-            "availability",
-            "./features/admin/staffmgmt/doctor-availability/page.tsx",
-            { id: "staff-availability" },
-          ),
-          route(
-            "unavailability",
-            "./features/admin/staffmgmt/doctor-unavailability/page.tsx",
-            { id: "staff-unavailability" },
-          ),
-        ],
-      ),
-    ],
-  ),
-
-  route(
-    "doctors",
-    "./features/admin/staffmgmt/layout.tsx",
-    {
-      id: "doctors-shell",
-    },
-    [
-      index("./features/admin/staffmgmt/list/page.tsx", {
-        id: "doctors-list",
-      }),
-      route("new", "./features/admin/staffmgmt/new/page.tsx", {
-        id: "new-doctor",
-      }),
-    ],
-  ),
-];
-
-const adminNotificationRoutes = [
-  route(
-    "notification-settings/email/configuration",
-    "./features/admin/email-config-settings/page.tsx",
-  ),
-  route(
-    "notification-settings/email/templates",
-    "./features/admin/email-templates/page.tsx",
-  ),
-  route(
-    "notification-settings/email/templates/new",
-    "./features/admin/email-templates/email-template-create.tsx",
-  ),
-  route(
-    "notification-settings/email/templates/:templateId",
-    "./features/admin/email-templates/email-template-edit.tsx",
-  ),
-  route(
-    "notification-settings/whatsapp/configuration",
-    "./features/admin/whatsapp-config-settings/page.tsx",
-  ),
-  route(
-    "notification-settings/whatsapp/templates",
-    "./features/admin/whatsapp-templates/page.tsx",
-  ),
-  route(
-    "notification-settings/whatsapp/templates/new",
-    "./features/admin/whatsapp-templates/whatsapp-message-create.tsx",
-  ),
-  route(
-    "notification-settings/whatsapp/templates/:templateId",
-    "./features/admin/whatsapp-templates/whatsapp-message-edit.tsx",
-  ),
-  route(
-    "notification-settings/sms/configuration",
-    "./features/admin/sms-config-setting/page.tsx",
-  ),
-  route(
-    "notification-settings/sms/templates",
-    "./features/admin/sms-templates/page.tsx",
-  ),
-  route(
-    "notification-settings/sms/templates/new",
-    "./features/admin/sms-templates/sms-template-create.tsx",
-  ),
-  route(
-    "notification-settings/sms/templates/:templateId",
-    "./features/admin/sms-templates/sms-template-edit.tsx",
-  ),
-  route(
-    "notifications-settings/usecase-list",
-    "./features/admin/notifications_list/page.tsx",
-  ),
-];
-
-const adminFacilityRoutes = [
-  route("facility-settings", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-settings" }),
-  route("facilities", "./features/admin/facilitymgmt/list/page.tsx", { id: "facility-list" }),
-  route("facilities/new", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-new" }),
-  route("facilities/:facilityId/edit", "./features/admin/facilitymgmt/upsert/page.tsx", { id: "facility-edit" }),
-  route("facility-unavailability", "./features/admin/facility-unavailability/page.tsx"),
-];
-
-//#region Admin Branch Management Routes
-// Code Review: COMPLETED
-const adminBranchRoutes = [
-  route("facilities/:facilityId/branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-id-branches-list" }),
-  route("facilities/:facilityId/branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-new" }),
-  route("facilities/:facilityId/branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-id-branches-edit" }),
-  route("branches", "./features/admin/branchmgmt/list/page.tsx", { id: "facility-branches-list" }),
-  route("branches/new", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-new" }),
-  route("branches/:branchId/edit", "./features/admin/branchmgmt/upsert/page.tsx", { id: "facility-branches-edit" }),
-]
-//#endregion
-
-const adminMasterDataRoutes = [
-  route(
-    "master-data/medical-history",
-    "./features/admin/mastermgmt/med-history/page.tsx",
-  ),
-];
+// Import route modules
+import { authRoutes } from "./routes/auth-routes";
+import { siteRoutes } from "./routes/site-routes";
+import { patientRoutes } from "./routes/patient-routes";
+import { adminNotificationRoutes } from "./routes/admin-notification-routes";
+import { adminFacilityRoutes } from "./routes/admin-facility-routes";
+import { adminStaffAndRoleRoutes } from "./routes/admin-staff-and-role-routes";
+import { adminCommonRoutes } from "./routes/admin-common-routes";
+import { adminAppointmentRoutes } from "./routes/admin-appt-routes";
+import { adminPatientRoutes } from "./routes/admin-patient-routes";
+import { adminMasterDataRoutes, siteNotFoundRoute, independentRoutes } from "./routes/misc-routes";
 
 // Combined admin routes
 const adminRoutes = [
   route("admin", "./features/admin/root/view.tsx", [
     layout("./features/admin/layout/view.tsx", { id: "admin-layout" }, [
-      ...adminHomeRoutes,
-      ...adminDashboardRoutes,
-      ...adminStaffManagementRoutes,
+      ...adminCommonRoutes,
+      ...adminStaffAndRoleRoutes,
       ...adminAppointmentRoutes,
       ...adminPatientRoutes,
       ...adminNotificationRoutes,
       ...adminFacilityRoutes,
       ...adminMasterDataRoutes,
-      ...adminAppConfig,
-      ...adminBranchRoutes,
     ]),
   ]),
 ];
@@ -263,25 +34,16 @@ const adminRoutes = [
 // Webapp routes (auth + patient + admin)
 const webappRoutes = [...authRoutes, ...patientRoutes, ...adminRoutes];
 
-//#region Main Routes
 export default [
   // App Shell
   layout("./features/app-shell/shell.tsx", [
-    // Site Shell(Brading/Main Website)
-    layout("./features/site-shell/shell.tsx", [
-      ...siteRoutes,
-      route("*", "./features/site/not-found/page.tsx"),
-    ]),
+    // Site Shell
+    layout("./features/site-shell/shell.tsx", [...siteRoutes, siteNotFoundRoute]),
 
-    // Webapp Shell(Auth + Patient + Admin)
+    // Webapp Shell
     layout("./features/webapp-shell/shell.tsx", webappRoutes),
 
     // Independent Web App Routes
-    route("meeting/:meetingLink", "./features/meeting/page.tsx"),
-    route(
-      "pay/appointments/:appointmentId",
-      "./features/common/apptmgmt/pg/page.tsx",
-    ),
+    ...independentRoutes,
   ]),
 ] satisfies RouteConfig;
-//#endregion

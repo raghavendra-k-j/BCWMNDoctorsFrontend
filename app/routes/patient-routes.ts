@@ -1,41 +1,78 @@
 import { index, route } from "@react-router/dev/routes";
 
-export const NEW_APPOINTMENT_PATH = "/patient/new-appointment";
+export const patientRoutes = [
+  route("patient", "./features/patient/root/view.tsx", [
+    // Patient Layout
+    route("", "./features/patient/layout/view.tsx", { id: "patient-layout" }, [
+      // Home Routes
+      index("./features/patient/home/redirect.tsx", {
+        id: "patient-home-index",
+      }),
 
-export const adminPatientRoutes = [
-  route("patients", "./features/admin/patientmgmt/layout.tsx", {
-    id: "patientmgmt-layout",
-  }, [
-    index("./features/admin/patientmgmt/list/page.tsx", {
-      id: "patients-list"
-    }),
-  ]),
-  route("new-patient", "./features/admin/patientmgmt/create/page.tsx", {
-    id: "new-patient"
-  }),
+      // Appointment Routes
+      route(
+        "appointments",
+        "./features/patient/appointments/list/page.tsx",
+        { id: "patient-appt-list" },
+      ),
+      route(
+        "appointments/:apptId",
+        "./features/common/apptmgmt/details/pages/patient-details-page.tsx",
+        { id: "patient-appt-details" },
+      ),
 
-  route("patients/:patientId", "./features/admin/patientmgmt/details/layout.tsx", { id: "patient-details-layout" }, [
-    index("./features/admin/patientmgmt/details/redirect.tsx", { id: "patient-details-index" }),
-    route("overview", "./features/admin/patientmgmt/overview/page.tsx", { id: "patient-overview" }),
-    route("actions", "./features/admin/patientmgmt/actions/page.tsx", { id: "patient-actions" }),
-    route("profile", "./features/admin/patientmgmt/profile/page.tsx", { id: "patient-profile" }),
-    route("obstetric-history", "./features/admin/patientmgmt/obstetrichistory/page.tsx", { id: "patient-obstetric-history" }),
-    route("current-pregnancy", "./features/admin/patientmgmt/currentpregnancy/page.tsx", { id: "patient-current-pregnancy" }),
-    route("gynecology-records", "./features/admin/patientmgmt/gynac/page.tsx", { id: "patient-gynecology-records" }),
+      // Profile Routes
+      route("profile", "./features/patient/profile/page.tsx", {
+        id: "patient-profile",
+      }),
 
-    route("gynecology-records/add", "./features/admin/patientmgmt/gynac/gynaecological-visit-form/components/add-gynac.tsx", { id: "patient-gynecology-records-add" }),
-    route("gynecology-records/edit/:visitId", "./features/admin/patientmgmt/gynac/gynaecological-visit-form/components/edit-gynac.tsx", { id: "patient-gynecology-records-edit" }),
-    route("medical-records", "./features/admin/patientmgmt/medical-lab-records/page.tsx", { id: "patient-medical-records" }),
-    route("medical-history", "./features/admin/patientmgmt/pregnancy/medical-history/page.tsx", { id: "pregnancy-medical-history" }),
+      // Records Routes
+      route("visits", "./features/patient/visits/page.tsx", {
+        id: "patient-visits",
+      }),
+      route("lab-records", "./features/patient/lab-records/page.tsx", {
+        id: "patient-lab-records",
+      }),
+      route(
+        "upload-report/:id",
+        "./features/patient/uploadreports/page.tsx",
+        { id: "patient-upload-report" },
+      ),
+      route(
+        "new-appointment",
+        "./features/common/apptmgmt/create/pages/patient-create-page.tsx",
+        { id: "patient-new-appointment" },
+      ),
+      route(
+        "visit-history",
+        "./features/patient/visitHistory/page.tsx",
+        { id: "visit-history-list" },
+      ),
+      route(
+        "visit-history/:visitId",
+        "./features/patient/visitHistory/page.tsx",
+        { id: "visit-history-detail" },
+      ),
+      route(
+        "gynaecology-records",
+        "./features/patient/gynaecology-records/page.tsx",
+        { id: "patient-gynaecology-records" },
+      ),
+      route(
+        "patient-obstetric-history",
+        "./features/patient/obs-history/page.tsx",
+        { id: "patient-obstetric-history" },
+      ),
+      route(
+        "current-pregnancy",
+        "./features/patient/currentpregnancy/page.tsx",
+        { id: "patient-current-pregnancy" },
+      ),
 
-    route("consultation-form", "./features/admin/patientmgmt/consultationform/page.tsx", {
-      id: "admin-patient-consultation-form"
-    }),
-    route("consultation-form/add", "./features/admin/patientmgmt/consultationform/page.tsx", {
-      id: "admin-patient-consultation-form-add"
-    }),
-    route("consultation-form/edit/:consultationId", "./features/admin/patientmgmt/consultationform/page.tsx", {
-      id: "admin-patient-consultation-form-edit"
-    }),
+      // Misc Routes
+      route("faqs", "./features/patient/faq/faq.tsx", {
+        id: "patient-faqs",
+      }),
+    ]),
   ]),
 ];
