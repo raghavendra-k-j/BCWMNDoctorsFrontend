@@ -112,7 +112,7 @@ function Header({
                         badgeBg={tabConfig.badgeBg}
                         badgeFg={tabConfig.badgeFg}
                         rightContent={
-                            (isUpsertTab && store.showTable) ? (
+                            (isUpsertTab && store.showTable && !store.readOnly) ? (
                                 <RecordButton
                                     key={store.category.value}
                                     prompt={() => store.getTranscriptionPrompt()}

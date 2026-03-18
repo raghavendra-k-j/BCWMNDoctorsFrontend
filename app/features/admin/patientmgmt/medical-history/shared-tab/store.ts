@@ -34,6 +34,7 @@ export class SharedMedicalHistoryStore {
 
     readonly category: MedicalHistoryCategory;
     readonly columnConfig: ColumnConfig;
+    readOnly: boolean = false;
     private readonly _editableData: MedicalHistoryEditable[] = [];
     
     noDataAnswer: NoDataAnswer | null = null;
@@ -44,16 +45,20 @@ export class SharedMedicalHistoryStore {
 
     constructor({
         category,
+        readOnly = false,
     }: {
         category: MedicalHistoryCategory;
+        readOnly?: boolean;
     }) {
         this.category = category;
+        this.readOnly = readOnly;
         this.columnConfig = getColumnConfigForCategory(category);
-        makeObservable<SharedMedicalHistoryStore, "_editableData">(this, {
+        makeObservable<SharedMedicalHistoryStore, "_editableData" | "readOnly">(this, {
             initDataState: observable.ref,
             _editableData: observable.ref,
             noDataAnswer: observable.ref,
             showOnlySelected: observable.ref,
+            readOnly: observable,
             editableData: computed,
             visibleEditableData: computed,
             searchableItems: computed,
@@ -134,6 +139,7 @@ export class SharedMedicalHistoryStore {
     }
 
     setNoDataAnswer(value: NoDataAnswer) {
+        if (this.readOnly) return;
         this.noDataAnswer = value;
         if (value === NoDataAnswer.NO) {
             this._editableData.forEach(item => item.clearData());
@@ -147,6 +153,7 @@ export class SharedMedicalHistoryStore {
     }
 
     addItem(item: MedicalHistoryEditable) {
+        if (this.readOnly) return;
         item.markAsManuallyAdded();
         // Trigger reactivity by replacing the array reference
         this._editableData.splice(0, this._editableData.length, ...this._editableData);

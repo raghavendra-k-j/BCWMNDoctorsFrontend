@@ -22,9 +22,11 @@ export function CurrentMedicationsView({ dataStore, tabConfig }: {
                     iconFg={tabConfig.iconFg}
                     label={tabConfig.label}
                     rightContent={
-                        <Button size={"sm"} onClick={() => dataStore.prescriptionStore.openAddModal()}>
-                            {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
-                        </Button>
+                        !dataStore.prescriptionStore.readOnly && (
+                            <Button size={"sm"} onClick={() => dataStore.prescriptionStore.openAddModal()}>
+                                {t("upsertCurrentMedications.actionAdd", { ns: medicalPrescriptionNamespace })}
+                            </Button>
+                        )
                     }
                 />
                 <PrescriptionView

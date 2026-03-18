@@ -35,7 +35,7 @@ export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
             {/* Edit Modal */}
             <Observer>
                 {() => {
-                    if (!store.isUpsertModalOpen) {
+                    if (!store.isUpsertModalOpen || store.readOnly) {
                         return null;
                     }
                     return (
@@ -62,6 +62,7 @@ function PrescriptionTable() {
     const [prescriptionToDelete, setPrescriptionToDelete] = useState<PrescriptionEditable | null>(null);
 
     const handleDeleteClick = (p: PrescriptionEditable) => {
+        if (store.readOnly) return;
         if (p.prescriptionId !== null) {
             infoToast(t("dataListLabels.cannotDeleteSaved", { ns: medicalPrescriptionNamespace }), {
                 description: t("dataListLabels.cannotDeleteSavedDescription", { ns: medicalPrescriptionNamespace })
@@ -139,6 +140,7 @@ function PrescriptionTable() {
             id: "actions",
             headerRenderFn: () => "",
             cellRenderFn: (p) => {
+                if (store.readOnly) return null;
                 const actions = [
                     {
                         label: t("actions.edit", { ns: baseNamespace }),
@@ -157,7 +159,7 @@ function PrescriptionTable() {
             width: { kind: "fixed", value: 80 },
             sticky: "right",
         },
-    ], []);
+    ], [store.readOnly, t]);
 
     return (
         <>
@@ -166,7 +168,7 @@ function PrescriptionTable() {
                     const emptyDescription = store.emptyStateMessage || t("dataListLabels.noDataFound", { ns: medicalPrescriptionNamespace });
                     return (
                         <DataTable
-                            onRowClick={(p) => store.openEditModal(p)}
+                            onRowClick={(p) => !store.readOnly && store.openEditModal(p)}
                             columns={columns}
                             isInit={() => store.loadState.isInit}
                             isLoading={() => store.loadState.isLoading}
@@ -193,12 +195,14 @@ function PrescriptionTable() {
                 }}
             </Observer>
 
-            <DeleteConfirmationDialog
-                open={deleteConfirmOpen}
-                onOpenChange={setDeleteConfirmOpen}
-                itemName={prescriptionToDelete?.medicineName}
-                onConfirm={handleConfirmDelete}
-            />
+            {!store.readOnly && (
+                <DeleteConfirmationDialog
+                    open={deleteConfirmOpen}
+                    onOpenChange={setDeleteConfirmOpen}
+                    itemName={prescriptionToDelete?.medicineName}
+                    onConfirm={handleConfirmDelete}
+                />
+            )}
         </>
     );
 }

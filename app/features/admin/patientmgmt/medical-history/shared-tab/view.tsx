@@ -80,28 +80,31 @@ function ErrorView({ appError }: { appError: AppError }) {
 }
 
 
-function ToggleButton({ 
-    label, 
-    isActive, 
-    activeClassName, 
-    position, 
-    onClick 
-}: { 
-    label: string, 
-    isActive: boolean, 
-    activeClassName: string, 
-    position: "left" | "right", 
-    onClick: () => void 
+function ToggleButton({
+    label,
+    isActive,
+    activeClassName,
+    position,
+    onClick,
+    disabled = false,
+}: {
+    label: string,
+    isActive: boolean,
+    activeClassName: string,
+    position: "left" | "right",
+    onClick: () => void,
+    disabled?: boolean
 }) {
     const defaultClassName = "bg-white text-gray-700 border-gray-300 hover:bg-gray-50";
     const borderClass = position === "left" ? "border" : "border-t border-b border-r";
     const radiusClass = position === "left" ? "rounded-l-md" : "rounded-r-md";
-    
+
     return (
         <button
             type="button"
-            className={`px-3 py-1 text-sm font-semibold cursor-pointer transition-colors ${borderClass} ${radiusClass} ${isActive ? activeClassName : defaultClassName}`}
+            className={`px-3 py-1 text-sm font-semibold cursor-pointer transition-colors ${borderClass} ${radiusClass} ${isActive ? activeClassName : defaultClassName} ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
             onClick={onClick}
+            disabled={disabled}
         >
             {label}
         </button>
@@ -113,6 +116,7 @@ function NoDataToggle() {
     const { confirm, ConfirmDialogComponent } = useConfirmDialog();
 
     const handleNoClick = async () => {
+        if (store.readOnly) return;
         if (store.noDataAnswer === NoDataAnswer.YES && store.selectedCount > 0) {
             const confirmed = await confirm({
                 title: "Clear all entered data?",
@@ -131,19 +135,21 @@ function NoDataToggle() {
             <Observer>
                 {() => (
                     <div className="flex flex-row">
-                        <ToggleButton 
-                            label="Yes" 
-                            isActive={store.noDataAnswer === NoDataAnswer.YES} 
+                        <ToggleButton
+                            label="Yes"
+                            isActive={store.noDataAnswer === NoDataAnswer.YES}
                             activeClassName="bg-green-600 text-white border-green-600"
                             position="left"
-                            onClick={() => store.setNoDataAnswer(NoDataAnswer.YES)}
+                            onClick={() => !store.readOnly && store.setNoDataAnswer(NoDataAnswer.YES)}
+                            disabled={store.readOnly}
                         />
-                        <ToggleButton 
-                            label="No" 
-                            isActive={store.noDataAnswer === NoDataAnswer.NO} 
+                        <ToggleButton
+                            label="No"
+                            isActive={store.noDataAnswer === NoDataAnswer.NO}
                             activeClassName="bg-red-600 text-white border-red-600"
                             position="right"
                             onClick={handleNoClick}
+                            disabled={store.readOnly}
                         />
                     </div>
                 )}
@@ -164,11 +170,12 @@ function QuestionRow() {
                         <NoDataToggle />
                     </div>
                     {store.showTable && store.selectedCount > 0 && (
-                        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                        <label className={`flex items-center gap-2 text-sm ${store.readOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer select-none"}`}>
                             <Checkbox
                                 checked={store.showOnlySelected}
-                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
+                                onChange={() => !store.readOnly && store.setShowOnlySelected(!store.showOnlySelected)}
                                 accentColor="primary"
+                                disabled={store.readOnly}
                             />
                             <span className="text-secondary">Show filled only ({store.selectedCount})</span>
                         </label>
@@ -202,7 +209,7 @@ function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig
                             badgeBg={tabConfig.badgeBg}
                             badgeFg={tabConfig.badgeFg}
                             rightContent={
-                                store.showTable ? (
+                                (store.showTable && !store.readOnly) ? (
                                     <RecordButton
                                         key={store.category.value}
                                         prompt={() => store.getTranscriptionPrompt()}
@@ -258,7 +265,7 @@ function Table({ scrollContainerRef }: { scrollContainerRef: React.RefObject<HTM
                     })}
                 </MhTbody>)}
             </Observer>
-            <TableFooter store={store} onItemAdded={handleItemAdded} />
+            {!store.readOnly && <TableFooter store={store} onItemAdded={handleItemAdded} />}
         </MhTable>
     );
 }
@@ -317,6 +324,7 @@ function NameCell({ item }: { item: MedicalHistoryEditable }) {
 }
 
 function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
     return (
         <MhTd>
             <Observer>
@@ -325,9 +333,10 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         return (
                             <TextArea
                                 value={item.textValue}
-                                onChange={(value) => item.setValue(value)}
+                                onChange={(value) => !store.readOnly && item.setValue(value)}
                                 placeholder="Enter text"
                                 minRows={1}
+                                disabled={store.readOnly}
                             />
                         );
                     }
@@ -336,13 +345,14 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         <Select<MedHistoryMasterOptionItem>
                             options={item.visibleOptions}
                             value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
-                            onChange={(value) => item.setValue(value)}
+                            onChange={(value) => !store.readOnly && item.setValue(value)}
                             getLabel={(opt) => opt.name}
                             getValue={(opt) => opt.medHistoryMasterOptionId}
                             placeholder={item.noOptionLabel ?? "Select Option"}
                             multiple={isMultiSelect}
                             clearOptionLabel={item.noOptionLabel ?? "Select Option"}
                             clearOptionPosition={item.noOptionPosition ?? "TOP"}
+                            disabled={store.readOnly}
                         />
                     );
                 }}
@@ -358,9 +368,9 @@ function SinceCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextInput
                     value={item.since}
-                    onChange={(value) => item.setSince(value)}
+                    onChange={(value) => !store.readOnly && item.setSince(value)}
                     placeholder={store.columnConfig.sinceLabel || "Since"}
-                    disabled={!item.isSelected}
+                    disabled={!item.isSelected || store.readOnly}
                 />)}
             </Observer>
         </MhTd>
@@ -368,16 +378,17 @@ function SinceCell({ item }: { item: MedicalHistoryEditable }) {
 }
 
 function NotesCell({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
     return (
         <MhTd>
             <Observer>
                 {() => (<TextArea
                     value={item.notes}
-                    onChange={(value) => item.setNotes(value)}
+                    onChange={(value) => !store.readOnly && item.setNotes(value)}
                     placeholder="Notes"
                     minRows={1}
                     maxRows={4}
-                    disabled={!item.isSelected}
+                    disabled={!item.isSelected || store.readOnly}
                 />)}
             </Observer>
         </MhTd>
@@ -385,6 +396,7 @@ function NotesCell({ item }: { item: MedicalHistoryEditable }) {
 }
 
 function RiskCell({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
     return (
         <MhTd>
             <Observer>
@@ -392,8 +404,8 @@ function RiskCell({ item }: { item: MedicalHistoryEditable }) {
                     <div className="flex items-center justify-center h-full w-full">
                         <Checkbox
                             checked={item.isRisk.isTrue}
-                            onChange={() => item.toggleRisk()}
-                            disabled={!item.isSelected}
+                            onChange={() => !store.readOnly && item.toggleRisk()}
+                            disabled={!item.isSelected || store.readOnly}
                         />
                     </div>
                 )}
@@ -403,16 +415,17 @@ function RiskCell({ item }: { item: MedicalHistoryEditable }) {
 }
 
 function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
+    const store = useSharedMedicalHistoryStore();
     return (
         <MhTd>
             <Observer>
                 {() => (<TextArea
                     value={item.planOfManagement}
-                    onChange={(value) => item.setPlanOfManagement(value)}
+                    onChange={(value) => !store.readOnly && item.setPlanOfManagement(value)}
                     placeholder="Plan of management"
                     minRows={1}
                     maxRows={4}
-                    disabled={!item.isSelected}
+                    disabled={!item.isSelected || store.readOnly}
                 />)}
             </Observer>
         </MhTd>

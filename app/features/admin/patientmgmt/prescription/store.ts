@@ -38,15 +38,18 @@ export interface PrescriptionDataProvider {
 export class PrescriptionDataStore {
 
     readonly emptyStateMessage: string;
+    readOnly: boolean = false;
     editableList: PrescriptionEditable[] = [];
     editingPrescription: PrescriptionEditable | null = null;
     isUpsertModalOpen: boolean = false;
     loadState: DataState<void> = DataState.init();
     private _dataProvider: PrescriptionDataProvider | null = null;
 
-    constructor({ emptyStateMessage }: { emptyStateMessage?: string } = {}) {
+    constructor({ emptyStateMessage, readOnly = false }: { emptyStateMessage?: string; readOnly?: boolean } = {}) {
         this.emptyStateMessage = emptyStateMessage ?? "";
+        this.readOnly = readOnly;
         makeObservable(this, {
+            readOnly: observable,
             editableList: observable.shallow,
             editingPrescription: observable.ref,
             isUpsertModalOpen: observable,
@@ -121,6 +124,7 @@ export class PrescriptionDataStore {
 
     // Opens the add modal with a new prescription
     openAddModal() {
+        if (this.readOnly) return;
         runInAction(() => {
             this.editingPrescription = null;
             this.isUpsertModalOpen = true;
@@ -129,6 +133,7 @@ export class PrescriptionDataStore {
 
     // Opens the edit modal with the given prescription
     openEditModal(prescription: PrescriptionEditable) {
+        if (this.readOnly) return;
         runInAction(() => {
             this.editingPrescription = this.clonePrescription(prescription);
             this.isUpsertModalOpen = true;
@@ -145,6 +150,7 @@ export class PrescriptionDataStore {
 
     // Commits items from the queue to the main editable list.
     commitQueueItems(items: PrescriptionEditable[]): void {
+        if (this.readOnly) return;
         runInAction(() => {
             items.forEach(item => {
                 this.editableList.push(item);
@@ -157,6 +163,7 @@ export class PrescriptionDataStore {
 
     // Removes the prescription from the editable list
     deletePrescription(prescription: PrescriptionEditable): void {
+        if (this.readOnly) return;
         runInAction(() => {
             this.editableList = this.editableList.filter(p => p.tempId !== prescription.tempId);
         });
@@ -164,6 +171,7 @@ export class PrescriptionDataStore {
 
     // Update or add prescription and closes the modal
     upsertPrescription(prescription: PrescriptionEditable, isEdit: boolean): void {
+        if (this.readOnly) return;
         if (isEdit) {
             const index = this.editableList.findIndex(p => p.tempId === prescription.tempId);
             if (index !== -1) {

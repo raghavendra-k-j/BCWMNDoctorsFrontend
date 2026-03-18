@@ -35,6 +35,7 @@ export class MedicalHistoryDataStore {
 
     visitCategory: VisitInternalCategory;
     isMounted: boolean = false;
+    readOnly: boolean = false;
     private _activeTab: MedicalHistoryTab = MedicalHistoryTab.PAST_MEDICAL_HISTORY;
 
     pastMedicalHistoryStore: SharedMedicalHistoryStore;
@@ -46,29 +47,37 @@ export class MedicalHistoryDataStore {
 
     
 
-    constructor({ visitCategory }: { visitCategory: VisitInternalCategory }) {
+    constructor({ visitCategory, readOnly = false }: { visitCategory: VisitInternalCategory; readOnly?: boolean }) {
         this.visitCategory = visitCategory;
+        this.readOnly = readOnly;
         this.pastMedicalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.PAST_MEDICAL_HISTORY,
+            readOnly: this.readOnly,
         });
         this.surgicalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.SURGICAL_HISTORY,
+            readOnly: this.readOnly,
         });
         this.familyHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.FAMILY_HISTORY,
+            readOnly: this.readOnly,
         });
         this.personalHistoryStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.PERSONAL_HISTORY,
+            readOnly: this.readOnly,
         });
         this.drugAllergiesStore = new SharedMedicalHistoryStore({
             category: MedicalHistoryCategory.DRUG_ALLERGIES,
+            readOnly: this.readOnly,
         });
         this.prescriptionStore = new PrescriptionDataStore({
-            emptyStateMessage: getEmptyStateMessage(visitCategory)
+            emptyStateMessage: getEmptyStateMessage(visitCategory),
+            readOnly: this.readOnly,
         });
-        makeObservable<MedicalHistoryDataStore, "_activeTab">(this, {
+        makeObservable<MedicalHistoryDataStore, "_activeTab" | "readOnly">(this, {
             isMounted: observable,
             _activeTab: observable.ref,
+            readOnly: observable,
         });
     }
 
@@ -152,5 +161,17 @@ export class MedicalHistoryDataStore {
             this.drugAllergiesStore.loadInitData(),
             this.prescriptionStore.loadData(),
         ]);
+    }
+
+    setReadOnly(value: boolean) {
+        runInAction(() => {
+            this.readOnly = value;
+            this.pastMedicalHistoryStore.readOnly = value;
+            this.surgicalHistoryStore.readOnly = value;
+            this.familyHistoryStore.readOnly = value;
+            this.personalHistoryStore.readOnly = value;
+            this.drugAllergiesStore.readOnly = value;
+            this.prescriptionStore.readOnly = value;
+        });
     }
 }

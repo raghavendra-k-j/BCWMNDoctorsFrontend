@@ -107,7 +107,7 @@ function Header({
                         badgeBg={tabConfig.badgeBg}
                         badgeFg={tabConfig.badgeFg}
                         rightContent={
-                            isUpsertTab ? (
+                            isUpsertTab && !dataStore.prescriptionStore.readOnly ? (
                                 <Button
                                     size={"sm"}
                                     onClick={() => dataStore.prescriptionStore.openAddModal()}
