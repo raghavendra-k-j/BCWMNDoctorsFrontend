@@ -102,10 +102,14 @@ export class GynecologyStore {
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
             validator: GynacValidators.buildMenopauseYearValidator({ isRequired: () => this.menstrualStatus.value === "Post Menarche" })
         });
+
         this.lmp = this.form.field<string>("lmp", "", {
             validator: (value) => {
                 if (this.isEdit) return null;
-                return GynacValidators.buildLmpValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" })(value);
+
+                return GynacValidators.buildLmpValidator({
+                    isRequired: () => this.menstrualStatus.value === "Reproductive"
+                })(value);
             }
         });
         this.para = this.form.field<string>("para", "", {

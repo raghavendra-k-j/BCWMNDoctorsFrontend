@@ -17,6 +17,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
         } else {
             field.set("");
         }
+        field.touch();
     };
 
     return (

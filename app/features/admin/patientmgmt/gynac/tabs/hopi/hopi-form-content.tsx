@@ -23,6 +23,7 @@ import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 
 export function HOPiFormContent() {
     return (
@@ -245,6 +246,7 @@ function CervicalScreeningSection() {
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
+                                            max={formatInputDateString(new Date())}
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"

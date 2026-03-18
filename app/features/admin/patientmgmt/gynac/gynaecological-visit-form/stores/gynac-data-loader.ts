@@ -223,7 +223,7 @@ export class GynacDataLoader {
                     const gyn = data.gynaecologyEntity;
                     this.store.formStore.menstrualStatus.set(gyn.menstrualStatus || null);
                     this.store.formStore.menopauseAttainedYear.set(gyn.menopauseAttainedYear || "");
-                    this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
+                    this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD/MM/YYYY") : "");
                     // this.store.formStore.lmp.set(gyn.lmp ? dayjs(gyn.lmp).format("DD-MM-YYYY") : "");
 
                     this.store.formStore.para.set(gyn.para?.toString() || "");
