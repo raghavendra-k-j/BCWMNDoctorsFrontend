@@ -17,8 +17,8 @@ export function parseApiError(error: any): AppError {
         let title: string;
         let detail: string | null = null;
         if (data) {
-            title = data.title;
-            detail = data.detail;
+            title = data.title ?? data.message ?? "Something Went Wrong";
+            detail = data.detail ?? null;
         }
         else {
             title = "Something Went Wrong";
