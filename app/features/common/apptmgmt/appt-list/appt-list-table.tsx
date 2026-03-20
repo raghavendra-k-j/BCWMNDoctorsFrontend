@@ -1,5 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTime } from '@/core/utils/date-fmt';
+import { formatFullName } from "@/core/utils/name";
 import { ApptDerivedStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
 import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
@@ -173,7 +174,7 @@ export function ApptListTable(props: ApptListTableProps) {
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-default font-medium">{appt.patientName}</span>
+                            <span className="text-default font-medium">{formatFullName(appt.patientName, null, appt.patientSalutation)}</span>
                             <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
                         </div>
                     </div>
