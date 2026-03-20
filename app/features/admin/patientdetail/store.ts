@@ -1,7 +1,3 @@
-export class PatientDetailsStore {
-
-    constructor() {
-        
-    }
-
+export class PatientDetailStore {
+    
 }

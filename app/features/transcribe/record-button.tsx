@@ -4,11 +4,11 @@ import { errorToast, warningToast } from "@/ui/components/toast";
 import { TooltipView } from "@/ui/components/tooltip";
 import { Check, Loader2, Mic, Pause, Play, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./record-button.module.css";
 import { RecordButtonContext, RecordButtonStore, useRecordButtonStore } from "./record-button.store";
-import type { RecordButtonProps } from "./record-button.types";
+import type { RecordButtonProps, RecordButtonRef } from "./record-button.types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Component
@@ -27,7 +27,7 @@ import type { RecordButtonProps } from "./record-button.types";
  * />
  * ```
  */
-export function RecordButton(props: RecordButtonProps) {
+export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(function RecordButton(props, ref) {
     const { t } = useTranslation(transcribeNamespace);
     const storeRef = useRef<RecordButtonStore | null>(null);
 
@@ -71,6 +71,12 @@ export function RecordButton(props: RecordButtonProps) {
 
     const store = storeRef.current;
 
+    // Expose stop/cancel to parent via ref
+    useImperativeHandle(ref, () => ({
+        stop: () => store.stop(),
+        cancel: () => store.cancel(),
+    }), [store]);
+
     // Cleanup on unmount
     useEffect(() => {
         return () => {
@@ -83,7 +89,7 @@ export function RecordButton(props: RecordButtonProps) {
             <RecordButtonContent />
         </RecordButtonContext.Provider>
     );
-}
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Content Switcher
@@ -351,6 +357,6 @@ function ProcessingIndicator() {
 // Re-exports for convenience
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type { RecordButtonProps } from "./record-button.types";
+export type { RecordButtonProps, RecordButtonRef } from "./record-button.types";
 export type { Transcriber, TranscribeResult } from "./transcriber";
 
