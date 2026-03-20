@@ -29,7 +29,7 @@ export function useConsultationColumns({
 
   const canEdit = sessionStore.currentUser.isStaff ? canEditAncPncVisit(sessionStore.adminUser.sessionRole) : false;
   const canPrint = sessionStore.currentUser.isStaff ? canPrintAncPncVisit(sessionStore.adminUser.sessionRole) : true;
-  const hasAnyActions = true;
+  const hasAnyActions = sessionStore.currentUser.isPatient ? true : (canEdit || canPrint);
 
 
   const truncateText = (text: string, maxLength: number = 18) => {
