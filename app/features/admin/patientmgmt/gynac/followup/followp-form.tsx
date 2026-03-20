@@ -17,6 +17,8 @@ import { FollowUpOption } from "@/domain/common/models/gyanerecord";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Label } from "@/ui/components/label/label";
+import { COMPLAINTS_MAX_LENGTH } from "@/domain/common/const/addanc-const";
+import { lengthLimitingFormatter } from "@/ui/input-formatters";
 
 // Section: Follow-up Details
 export function FollowUpView() {
@@ -148,6 +150,9 @@ export function FollowUpView() {
                                             label={t("management.instructions")}
                                             field={store.instructionsForNextVisit}
                                             placeholder="Any special instructions for the next visit..."
+                                            maxLength={COMPLAINTS_MAX_LENGTH}
+                                            showCharacterCount={true}
+                                            inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                                         />
                                     );
                                 }

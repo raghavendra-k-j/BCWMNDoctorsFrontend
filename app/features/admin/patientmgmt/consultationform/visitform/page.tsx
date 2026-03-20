@@ -9,6 +9,7 @@ import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { PregnancyOutcomeDisplay } from "./pregnancy-outcome-display";
 import { VisitType, VisitCategory } from "./constants";
+import { MAX_500 } from "@/domain/common/const/textarea-const";
 
 export default function VisitFormTab() {
     return (
@@ -157,6 +158,9 @@ function PatientComplaintsSection() {
                                     field={store.visitForm.chiefComplaints}
                                     rows={4}
                                     className="@2xl:col-span-6"
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
+
                                 />
 
                                 <TextareaFormField
@@ -166,6 +170,8 @@ function PatientComplaintsSection() {
                                     field={store.visitForm.symptoms}
                                     rows={4}
                                     className="@2xl:col-span-6"
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                 />
                             </>
                         )}
@@ -199,6 +205,8 @@ function ClinicalAssessmentSection() {
                                     field={store.visitForm.diagnosis}
                                     rows={4}
                                     className="@2xl:col-span-6"
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                 />
 
                                 <TextareaFormField
@@ -208,6 +216,8 @@ function ClinicalAssessmentSection() {
                                     field={store.visitForm.risks}
                                     rows={4}
                                     className="@2xl:col-span-6"
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                 />
 
                                 <TextareaFormField
@@ -217,6 +227,8 @@ function ClinicalAssessmentSection() {
                                     field={store.visitForm.planOfManagement}
                                     rows={4}
                                     className="@2xl:col-span-6"
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                 />
 
                                 <div className="@2xl:col-span-6 space-y-2">
@@ -226,6 +238,8 @@ function ClinicalAssessmentSection() {
                                         placeholder={t("enter.additional.observations")}
                                         field={store.visitForm.doctorNotes}
                                         rows={4}
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
                                     />
                                     <label>{t("private.notes.warning")}</label>
                                 </div>

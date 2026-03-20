@@ -100,6 +100,8 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         field={f.instructions}
                         rows={3}
                         disabled={isLoading}
+                        maxLength={500}
+                        showCharacterCount={true}
                     />
                 </div>
             )}

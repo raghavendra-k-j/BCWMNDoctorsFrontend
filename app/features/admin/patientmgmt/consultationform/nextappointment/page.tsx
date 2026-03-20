@@ -11,6 +11,7 @@ import { formatDate } from "@/core/utils/date-fmt";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { CheckFormField } from "@/ui/components/check-field/check-form-field";
 import { Label } from "@/ui/components/label/label";
+import { MAX_500 } from "@/domain/common/const/textarea-const";
 
 export default function FollowUpSection() {
     return (
@@ -159,6 +160,8 @@ function FollowUpSectionContent() {
                                         className="col-span-12"
                                         label={t("instructions.for.next.visit")}
                                         field={store.nextAppointment.instructionsForNextVisit}
+                                        showCharacterCount={true}
+                                        maxLength={MAX_500}
                                         placeholder={t("instructions.placeholder")}
                                     />
                                 );

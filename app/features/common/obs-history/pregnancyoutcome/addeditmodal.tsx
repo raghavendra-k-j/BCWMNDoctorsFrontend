@@ -695,16 +695,10 @@ export function AddObstetricHistoryDrawer({
                       label={t("fields.remarks.label")}
                       field={store.modalFields.remarksField}
                       rows={3}
-                      inputFormatters={[
-                        lengthLimitingFormatter(REMARKS_MAX_LENGTH)
-                      ]}
-                      maxLength={REMARKS_MAX_LENGTH}
+                      maxLength={500}
+                      showCharacterCount={true}
+                      inputFormatters={[lengthLimitingFormatter(500)]}
                     />
-                    <div className="flex justify-end mt-1">
-                      <span className="text-[10px] text-muted-foreground">
-                        {store.modalFields.remarksField.value?.length || 0}/{REMARKS_MAX_LENGTH}
-                      </span>
-                    </div>
                   </div>
                 )}
 
