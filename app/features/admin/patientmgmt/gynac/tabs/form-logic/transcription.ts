@@ -50,7 +50,7 @@ Available form fields and their valid values:
 - name: string (doctor's name)
 - visitCategory: one of [${VisitCategory.getValues().map((v: string) => `"${v}"`).join(', ')}]
 - branch: ${branchContext}
-**Present Complaint:**
+**Presenting Complaint:**
 - complaints: string (free text description)
 - doctorPrivateNotes: string (private notes not visible to patient)
 
@@ -467,7 +467,7 @@ export function applyGynacTranscribedData(store: any, data: GynacFormFieldValues
       } else if (store.branchName) {
         store.branchName.set(branchId.toString());
       }
-      
+
       // Update the branch ID field as well
       if (store.formStore && store.formStore.branch) {
         store.formStore.branch.set(parseInt(branchId));
