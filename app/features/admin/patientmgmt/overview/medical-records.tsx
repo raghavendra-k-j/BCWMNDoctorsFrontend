@@ -39,7 +39,7 @@ import { DataState } from "@/ui/utils/data-state";
 import type { LabRecord } from "@/domain/patients/labrecords/models/lab_record_model";
 import { formatDate } from "@/core/utils/date-fmt";
 
-export const LabTestScanReport: React.FC = () => {
+export const LabTestScanReport: React.FC<{ hideHeader?: boolean }> = ({ hideHeader }) => {
   const navigate = useNavigate();
   const patientDetailsStore = usePatientDetailsStore();
   const sessionStore = useSessionStore();
@@ -166,7 +166,6 @@ export const LabTestScanReport: React.FC = () => {
                     <TableBody>
                       {store.state.value.map((record) => (
                         <TableRow key={record.id}>
-
                           {/* Test Name */}
                           <TableCell className="font-medium">
                             {record.reportType}

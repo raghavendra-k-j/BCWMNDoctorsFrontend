@@ -11,6 +11,7 @@ export class VisitInternalCategory {
 
     static GYNAE = new VisitInternalCategory({ value: "GYNAE", label: "Gynaecology Visit" });
     static OBSTETRICS = new VisitInternalCategory({ value: "OBSTETRICS", label: "Obstetrics Visit" });
+    static ANC_PNC = new VisitInternalCategory({ value: "ANC_PNC", label: "ANC/PNC Visit" });
 
     static fromValue(value: string | null | undefined): VisitInternalCategory | null {
         if (value === null || value === undefined) return null;
