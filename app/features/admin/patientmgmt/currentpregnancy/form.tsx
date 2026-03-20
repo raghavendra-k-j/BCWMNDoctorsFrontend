@@ -318,7 +318,7 @@ export function PregnancyFormFields({
                                     <div className="flex flex-col">
                                         <DateFormField
                                             id={`${idPrefix}-pregnancy-end-date`}
-                                            label={`Dictate ${store.pregnancyOutcome.value} date`}
+                                            label={` ${store.pregnancyOutcome.value} date`}
                                             placeholder={`Select ${store.pregnancyOutcome.value?.toLowerCase()} date...`}
                                             field={store.pregnancyEndDate}
                                             disabled={disabled}
@@ -326,45 +326,7 @@ export function PregnancyFormFields({
                                             max={formatInputDateString(new Date())}
                                         />
 
-                                        {/* Outcome-specific information - icon and text only, no background, below field */}
-                                        <Observer>
-                                            {() => {
-                                                if (store.pregnancyOutcome.value === "Miscarriage") {
-                                                    return (
-                                                        <div className="flex items-center gap-2 mt-2">
-                                                            <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                                                            <p className="text-sm text-amber-700">
-                                                                Miscarriage date recorded for follow-up care
-                                                            </p>
-                                                        </div>
-                                                    );
-                                                }
 
-                                                if (store.pregnancyOutcome.value === "Termination") {
-                                                    return (
-                                                        <div className="flex items-center gap-2 mt-2">
-                                                            <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                                                            <p className="text-sm text-blue-700">
-                                                                Termination date documented for medical record
-                                                            </p>
-                                                        </div>
-                                                    );
-                                                }
-
-                                                if (store.pregnancyOutcome.value === "Delivery") {
-                                                    return (
-                                                        <div className="flex items-center gap-2 mt-2">
-                                                            <AlertTriangle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                                                            <p className="text-sm text-green-700">
-                                                                Delivery date recorded. Postpartum care details can be added.
-                                                            </p>
-                                                        </div>
-                                                    );
-                                                }
-
-                                                return null;
-                                            }}
-                                        </Observer>
                                     </div>
                                 </div>
                             </div>
