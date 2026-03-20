@@ -359,6 +359,7 @@ export function AddObstetricHistoryDrawer({
                         placeholder={t("fields.year.placeholder")}
                         field={store.modalFields.yearField}
                         disabled={store.modalSaveState.isLoading}
+                        maxYear={new Date().getFullYear()}  // ✅ Disables future years
                       />
                     </div>
                   )}
@@ -694,6 +695,7 @@ export function AddObstetricHistoryDrawer({
                       id="input-remarks"
                       label={t("fields.remarks.label")}
                       field={store.modalFields.remarksField}
+                      placeholder="Enter remarks"
                       rows={3}
                       maxLength={500}
                       showCharacterCount={true}
