@@ -16,22 +16,22 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
-import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
 import { formatFullName } from "@/core/utils/name";
+import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 
-import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
-import { ApptListContext, ApptListStore, useApptListStore } from "./store";
-import { ApptAdvancedFilterDrawer } from "./filter";
-import { Button } from "@/ui/components/button";
-import { Badge } from "@/ui/components/badge";
-import { SearchInput } from "@/ui/components/search-input/search-input";
+import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PersonSelector } from "@/features/common/appointment-filter/person-selector";
 import { loadDoctors } from "@/features/common/appointment-filter/store";
-import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
-import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
+import { Badge } from "@/ui/components/badge";
+import { Button } from "@/ui/components/button";
+import { SearchInput } from "@/ui/components/search-input/search-input";
+import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
+import { ApptAdvancedFilterDrawer } from "./filter";
+import { ApptListContext, ApptListStore, useApptListStore } from "./store";
 
 export default function ApptListPage() {
     const navigate = useNavigate();
@@ -163,13 +163,12 @@ function ApptPageHeader() {
                                 }
                             />
 
-                            <div className="h-8 w-px bg-default" />
-
                             {!isDoctor && (
-                                <div className="min-w-[150px]">
+                                <div className="min-w-[150px] max-w-[300px] overflow-hidden">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
-                                        placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
+                                        // placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
+                                        placeholder={"Search Doctors by Id, Name, Email or Phone Search Doctors by Id, Name, Email or Phone..."}
                                         loadOptions={(query) =>
                                             loadDoctors(
                                                 store.doctorPageNumber,
@@ -193,7 +192,7 @@ function ApptPageHeader() {
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
                                         getLabel={(d) =>
-                                            formatFullName(d.firstName, d.lastName, "Dr.")
+                                            formatFullName(d.firstName, d.lastName, d.salutation)
                                         }
                                         getSecondaryLabel={(d) => d.staffId}
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}

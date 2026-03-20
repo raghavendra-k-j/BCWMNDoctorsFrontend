@@ -52,7 +52,7 @@ export function SearchInput({
         placeholder={placeholder}
         value={query}
         onChange={handleInputChange}
-        className={cn("pl-10", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
+        className={cn("pl-10 !text-sm", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
       />
       {query && (
         <InputGroupButton
