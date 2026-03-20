@@ -56,6 +56,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
                     value={localValue}
                     onChange={handleChange}
                     placeholder={placeholder}
+                    data-empty={!localValue}
                     onPointerDownCapture={(e) => e.stopPropagation()}
                     onClickCapture={(e) => e.stopPropagation()}
                     disabled={disabled}
