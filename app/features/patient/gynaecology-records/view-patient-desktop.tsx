@@ -24,7 +24,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Present Complaints</FormSectionTitle>
+                                <FormSectionTitle className="text-base">Presenting Complaints</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
 
@@ -99,7 +99,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Labs Prescribed</FormSectionTitle>
+                                <FormSectionTitle className="text-base">Labs Test Prescribed</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
                                 <div >

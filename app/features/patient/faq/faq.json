@@ -4,17 +4,16 @@
     "question": "What is tele-consultation?",
     "answer": "The clinical video modality of a telehealth platform uses interactive, real-time video technology to enable healthcare providers to view, diagnose, monitor, and treat patients remotely, even when they are not in the same physical location."
   },
-{
-  "id": "2",
-  "question": "How do I register an appointment?",
-  "answer": "To book an appointment call us at : <strong>+91 806 920 7100</strong> Or <a href='http://localhost:5173/patient/appointments' class='text-primary underline'>click here to book an appointment online</a>."
-},
-
-{
-  "id":"3",
-  "question":"Is recording permitted in Video-consultation?",
-  "answer":"Any recording whether audio or video during the video consultation, in whole or in part, by any of the administrator, the patient or the doctor is strictly prohibited."
-}  ,
+  {
+    "id": "2",
+    "question": "How do I register an appointment?",
+    "answer": "To book an appointment call us at : <strong>+91 806 920 7100</strong> Or <a href='http://localhost:5173/patient/appointments' class='text-primary underline'>click here to book an appointment online</a>."
+  },
+  {
+    "id": "3",
+    "question": "Is recording permitted in Video-consultation?",
+    "answer": "Any recording whether audio or video during the video consultation, in whole or in part, by any of the administrator, the patient or the doctor is strictly prohibited."
+  },
   {
     "id": "4",
     "question": "How do I make a payment?",
@@ -25,12 +24,10 @@
     "question": "What device do I need to use?",
     "answer": "You can use any device with a camera and microphone - smartphone, tablet, laptop, or desktop computer. Ensure you have a stable internet connection for uninterrupted video consultation. We recommend using Chrome browsers for the best experience."
   },
-
-
   {
     "id": "7",
     "question": "How do I access my medical records?",
-    "answer": "You can access all your medical records, visit history ,Gynaecology records in this patient portal."
+    "answer": "You can access all your medical records, visit history ,Gynaecological Visits in this patient portal."
   },
   {
     "id": "8",
@@ -52,9 +49,9 @@
     "question": "What is your refund policy?",
     "answer": "First off, we hope that you don’t have to book and cancel an appointment with us. But, in case you still need to do that we will be happy to consider you. You may either use the credit towards your next appointment or allow us 28 working days to return it to the original mode of payment. Please note that the refund of handling charges is not possible. In addition, you might have to incur a small of cancellation."
   },
-  { 
+  {
     "id": "13",
     "question": "How to upload lab reports prior to my appointment?",
-    "answer":  "After logging into your account, navigate to the appointment section for the specific consultaion in actions column click on upload reports option it will navigate to upload report page, click on upload files button that opens a dialog box fill in the deatils and choose the files from your device and click on upload button to complete the process."
+    "answer": "After logging into your account, navigate to the appointment section for the specific consultaion in actions column click on upload reports option it will navigate to upload report page, click on upload files button that opens a dialog box fill in the deatils and choose the files from your device and click on upload button to complete the process."
   }
 ]

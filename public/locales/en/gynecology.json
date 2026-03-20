@@ -15,8 +15,8 @@
     },
     "present": {
         "complaint": {
-            "title": "Present Complaint",
-            "label": "Present Complaint"
+            "title": "Presenting Complaint",
+            "label": "Presenting Complaint"
         }
     },
     "cervical": {
@@ -158,24 +158,43 @@
         }
     },
     "table": {
+        "number": "V No.",
         "visit": {
-            "date": "Visit Date",
-            "time": "Visit Time"
+            "date": "V Date",
+            "time": "Visit Time",
+            "number": "Visit #"
         },
+        "details": "V Details",
         "seen": {
-            "by": "Seen By"
+            "by": "Seen By",
+            "label": "Seen By:"
         },
-        "complaints": "Complaints",
+        "complaints": "Presenting Complaint",
+        "labs": "Lab Test",
+        "scans": "Scans/Imaging",
+        "mode": {
+            "label": "Mode:"
+        },
         "next": {
-            "visit": "Next Visit"
+            "visit": "FU Date",
+            "label": "Next Visit:"
         },
-        "actions": "Actions",
+        "actions": "Action",
+        "selection": {
+            "select_all": "Select All",
+            "remove_selection": "Remove Selection"
+        },
+        "records": {
+            "singular": "Visit",
+            "plural": "Visits",
+            "found": "No appointments found"
+        },
         "no": {
-            "records": "No gynecology records found."
+            "records": "No Gynaecological Visits found."
         }
     },
     "header": {
-        "title": "Gynaecology Records ",
+        "title": "Gynaecological Visits",
         "add": {
             "visit": "Add Visit"
         },
@@ -199,6 +218,11 @@
         "save": "Confirm & Save",
         "update": "Update",
         "view": "View",
+        "view_more": "View More",
+        "edit": "Edit",
+        "print": "Print",
+        "follow_up": "Follow-up",
+        "triage": "Triage",
         "cancel": "Cancel",
         "saving": "Saving...",
         "updating": "Updating..."
