@@ -1,4 +1,4 @@
-import { formatCountdown } from "@/features/shared/utils/time-format";
+import { formatOtpTimer } from "@/features/shared/utils/time-format";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { OtpFormField } from "@/ui/components/otp-field/otp-field";
@@ -107,6 +107,12 @@ function PhoneEntryPage() {
                         }}
                     </Observer>
                 </div>
+
+                <Observer>
+                    {() => store.sendOtpError ? (
+                        <p className="text-sm text-destructive">{store.sendOtpError}</p>
+                    ) : null}
+                </Observer>
 
                 <Observer>
                     {() => (
@@ -218,9 +224,24 @@ function OtpVerificationPage() {
                             />
 
                             {store.maxAttemptsReached ? (
-                                <p className="text-center text-sm text-destructive font-medium">
-                                    Too many incorrect attempts. Please go back and try again.
-                                </p>
+                                <div className="flex flex-col items-center gap-2">
+                                    <p className="text-center text-sm text-destructive font-medium">
+                                        Too many incorrect attempts. Please request a new OTP.
+                                    </p>
+                                    {!store.maxResendAttemptsReached && (
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0"
+                                            onClick={() => store.resendOtp()}
+                                            loading={store.isResendingOtp}
+                                            disabled={store.isResendingOtp}
+                                        >
+                                            Resend OTP
+                                        </Button>
+                                    )}
+                                </div>
                             ) : store.maxResendAttemptsReached ? (
                                 <p className="text-center text-sm text-destructive font-medium">
                                     Maximum resend attempts reached. Please go back and try again.
@@ -241,7 +262,7 @@ function OtpVerificationPage() {
                                         </Button>
                                     ) : (
                                         <span className="text-sm text-secondary">
-                                            Resend in {formatCountdown(store.resendCountdown, { isShort: true })}
+                                            OTP expires in {formatOtpTimer(store.resendCountdown)}
                                         </span>
                                     )}
                                 </div>

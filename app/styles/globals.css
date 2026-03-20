@@ -161,10 +161,17 @@ body {
 }
 
 .custom-time-picker input[type="time"]::-ms-clear {
-	display: none;
+ 	display: none;
+ }
+ 
+/* Styling for date inputs when they are empty (acting as placeholders) */
+.custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-text,
+.custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-month-field,
+.custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-day-field,
+.custom-date-picker input[type="date"][data-empty="true"]::-webkit-datetime-edit-year-field {
+	color: var(--color-gray-400);
 }
-
-
+ 
 /* =========== */
 /* Scrollbar  */
 /* =========== */

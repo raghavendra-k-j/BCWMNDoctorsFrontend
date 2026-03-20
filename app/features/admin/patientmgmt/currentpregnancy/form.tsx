@@ -194,7 +194,11 @@ export function PregnancyFormFields({ idPrefix, disabled }: PregnancyFormFieldsP
                         {store.pregnancyOutcome.value && (
                             <DateFormField
                                 id={`${idPrefix}-pregnancy-end-date`}
-                                label="Pregnancy End Date"
+                                label={
+                                    ["Delivery", "Termination", "Miscarriage"].includes(store.pregnancyOutcome.value) 
+                                        ? `${store.pregnancyOutcome.value} Date` 
+                                        : "Pregnancy End Date"
+                                }
                                 placeholder="Select end date..."
                                 field={store.pregnancyEndDate}
                                 disabled={disabled}
