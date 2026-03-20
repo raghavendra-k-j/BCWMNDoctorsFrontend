@@ -8,6 +8,7 @@ import { formatDate, formatTimeFromString } from "@/core/utils/date-fmt";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Observer } from "mobx-react-lite";
 import { useSessionStore } from "@/features/session/context";
+import { canEditAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions/patient-permissions";
 interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
@@ -25,6 +26,11 @@ export function useConsultationColumns({
 }: UseConsultationColumnsProps) {
   const sessionStore = useSessionStore();
   const { t } = useTranslation("visithistory");
+
+  const canEdit = sessionStore.currentUser.isStaff ? canEditAncPncVisit(sessionStore.adminUser.sessionRole) : false;
+  const canPrint = sessionStore.currentUser.isStaff ? canPrintAncPncVisit(sessionStore.adminUser.sessionRole) : true;
+  const hasAnyActions = true;
+
 
   const truncateText = (text: string, maxLength: number = 18) => {
     if (!text) return "";
@@ -67,7 +73,8 @@ export function useConsultationColumns({
   };
 
   return useMemo<ColumnDef<ConsultationRecord>[]>(
-    () => [
+    () => {
+      const cols: ColumnDef<ConsultationRecord>[] = [
       {
         id: "select",
         headerRenderFn: () => (
@@ -258,45 +265,50 @@ export function useConsultationColumns({
           );
         }
       },
+    ];
 
+      // Only add Action column if there are actions to display
+      if (hasAnyActions) {
+        cols.push({
+          id: "actions",
+          sticky: 'right',
+          width: { kind: "flex", min: 0 },
+          headerRenderFn: () => t("actions"),
+          cellRenderFn: (row: ConsultationRecord) => {
+            // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
+            const recordId = row.visitHistoryId || row.visitId;
 
-      {
-        id: "actions",
-        sticky: 'right',
-        width: { kind: "flex", min: 0 },
-        headerRenderFn: () => t("actions"),
-        cellRenderFn: (row: ConsultationRecord) => {
-          // Use visitId as the primary identifier (fallback to visitHistoryId if needed)
-          const recordId = row.visitHistoryId || row.visitId;
-
-          return (
-            <ActionCell
-              actions={[
-                {
-                  label: isPatientContext ? t("view.details") : t("edit.visit"),
-                  icon: isPatientContext ? Eye : Edit,
-                  onClick: () => {
-                    // For patient context, onEdit is mapped to handleViewDetail
-                    onEdit(String(recordId));
-                  }
-                },
-                ...((onPrint || isPatientContext) && row.visitId ? [{
-                  label: t("print"),
-                  icon: Printer,
-                  onClick: () => {
-                    if (isPatientContext) {
-                      store.printConsultation?.(row.visitId!, sessionStore.patientUser?.fullName || "");
-                    } else if (onPrint) {
-                      onPrint(row.visitId!);
+            return (
+              <ActionCell
+                actions={[
+                  ...((!isPatientContext && canEdit) || isPatientContext ? [{
+                    label: isPatientContext ? t("view.details") : t("edit.visit"),
+                    icon: isPatientContext ? Eye : Edit,
+                    onClick: () => {
+                      // For patient context, onEdit is mapped to handleViewDetail
+                      onEdit(String(recordId));
                     }
-                  }
-                }] : [])
-              ]}
-            />
-          );
-        }
+                  }] : []),
+                  ...(((onPrint || isPatientContext) && row.visitId && (isPatientContext || canPrint)) ? [{
+                    label: t("print"),
+                    icon: Printer,
+                    onClick: () => {
+                      if (isPatientContext) {
+                        store.printConsultation?.(row.visitId!, sessionStore.patientUser?.fullName || "");
+                      } else if (onPrint) {
+                        onPrint(row.visitId!);
+                      }
+                    }
+                  }] : [])
+                ]}
+              />
+            );
+          }
+        });
       }
-    ],
-    [onEdit, onViewMore, onPrint, isPatientContext]
+
+      return cols;
+    },
+    [onEdit, onViewMore, onPrint, isPatientContext, canEdit, canPrint, hasAnyActions, t]
   );
 }

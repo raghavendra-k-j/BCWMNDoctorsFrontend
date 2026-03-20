@@ -1,27 +1,33 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Observer, observer } from "mobx-react-lite";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 // Import your actual components
-import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { useAppStore } from "@/features/app-shell/context";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
+import { useSessionStore } from "@/features/session/context";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
+  AdminActionsGroup,
   AdminPageHeaderBar,
-  AdminTitleGroup,
-  AdminActionsGroup
+  AdminTitleGroup
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { SaveButton } from "@/features/shared/components/button/save-button";
+import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
+import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { SaveButton } from "@/features/shared/components/button/save-button";
-import { Button } from "@/ui/components/button";
-import { cn } from "@/ui/utils/cn";
-import { toAppError } from "@/core/error/app-error-factory";
-import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
-import { DataTableError, DataTableEmpty } from "@/features/shared/components/datatable/components";
-import { Calendar, FileText, Pill, TestTube, Printer } from "lucide-react";
+import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
+import { canViewAncPncVisit, canCreateAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions";
+import { RecordButton } from "@/features/transcribe";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import { Button } from "@/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -29,26 +35,22 @@ import {
   DialogTitle,
 } from "@/ui/components/dialog";
 import { SearchInput } from "@/ui/components/search-input";
-import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
-import { ConsultationFormStore } from "./store";
-import { useSessionStore } from "@/features/session/context";
+import { cn } from "@/ui/utils/cn";
+import { Calendar, FileText, Pill, Printer, TestTube } from "lucide-react";
+import { useVisitApptStore } from "../components/visit-appt/store";
+import VisitApptContextProvider from "../components/visit-appt/view";
+import { useConsultationColumns } from "./columtable";
+import { ConsultationSidebar } from "./consultation-sidebar";
 import { ConsultationFormContext, useConsultationFormStore } from "./context";
 import { GenericFilterPopover } from "./fliter";
-import { useConsultationColumns } from "./columtable";
-import { PrescriptionSection } from "./presciptiontab/presciption";
-import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
-import { RecordButton } from "@/features/transcribe";
-import VisitFormTab from "./visitform/page";
 import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
-import { TwoColumnScrollableLayout } from "./twocolumn";
-import { ConsultationSidebar } from "./consultation-sidebar";
 import { PregnancyDataInline } from "./pregnancy-data-inline";
-import { useAppStore } from "@/features/app-shell/context";
-import VisitApptContextProvider from "../components/visit-appt/view";
-import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
-import { useVisitApptStore } from "../components/visit-appt/store";
-import { logger } from "@/core/utils/logger";
+import { PrescriptionSection } from "./presciptiontab/presciption";
+import { ConsultationFormStore } from "./store";
+import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
+import { TwoColumnScrollableLayout } from "./twocolumn";
+import VisitFormTab from "./visitform/page";
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -63,6 +65,16 @@ export default function ConsultationFormPage() {
   const { patientId } = useParams<{ patientId: string }>();
   if (!patientId) {
     throw new Error("Patient ID is required");
+  }
+
+  // Check Permission
+  // Either User must be patient or staff with view permission
+  const sessionStore = useSessionStore();
+  const hasViewPermission = (sessionStore.currentUser.isStaff && canViewAncPncVisit(sessionStore.adminUser.sessionRole)) || sessionStore.currentUser.isPatient; 
+  if (!hasViewPermission) {
+    return (<AdminMain centered scrollable>
+      <PageForbidden />
+    </AdminMain>);
   }
 
   return (
@@ -131,6 +143,7 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
 
 function PageInner() {
   const store = useConsultationFormStore();
+  const sessionStore = useSessionStore();
   const { t } = useTranslation("visithistory");
   const navigate = useNavigate();
   const location = useLocation();
@@ -345,21 +358,26 @@ function PageInner() {
 
                   <Observer>
                     {() =>
-                      store.selectedItems.size > 0 ? (
-                        <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
-                          <Printer className="h-4 w-4 mr-2" />
-                          {t("print.selected", { count: store.selectedItems.size })}
-                        </Button>
-                      ) : null
+                      {
+                        const hasPrintPermission = sessionStore.currentUser.isStaff ? canPrintAncPncVisit(sessionStore.adminUser.sessionRole) : true;
+                        return (store.selectedItems.size > 0 && hasPrintPermission) ? (
+                          <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
+                            <Printer className="h-4 w-4 mr-2" />
+                            {t("print.selected", { count: store.selectedItems.size })}
+                          </Button>
+                        ) : null;
+                      }
                     }
                   </Observer>
 
-                  <Button
-                    variant="default"
-                    onClick={handleAddNew}
-                  >
-                    {t("add.visit")}
-                  </Button>
+                  {sessionStore.currentUser.isStaff && canCreateAncPncVisit(sessionStore.adminUser.sessionRole) && (
+                    <Button
+                      variant="default"
+                      onClick={handleAddNew}
+                    >
+                      {t("add.visit")}
+                    </Button>
+                  )}
                 </AdminActionsGroup>
               );
             }}
