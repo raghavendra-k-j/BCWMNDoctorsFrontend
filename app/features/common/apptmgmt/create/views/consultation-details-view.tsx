@@ -14,6 +14,7 @@ import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
 import { useCreateApptStore } from "../store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "../stores/consultation-details-store";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -120,30 +121,35 @@ function MainForm() {
         </div>
 
         {/* Reason */}
-        <FlexTextareaFormField
+        <TextareaFormField
             label={t('labels.reason')}
             placeholder={t('fields.reason.placeholder')}
             id="appointment-reason-input"
             field={store.reason}
             required
-            minRows={2}
-            maxRows={5}
+            rows={1}
+            maxLength={500}
+            showCharacterCount={true}
             inputFormatters={[
                 sentenceTextFormatter(),
             ]}
         />
 
+
         {/* Symptoms */}
-        <FlexTextareaFormField
+        <TextareaFormField
             label={t('labels.symptoms')}
             placeholder={t('fields.symptoms.placeholder')}
             id="appointment-symptoms-input"
             field={store.symptoms}
-            minRows={1}
-            maxRows={5}
+            rows={1}
+            maxLength={500}
+            showCharacterCount={true}
             inputFormatters={[
                 sentenceTextFormatter(),
             ]}
+
+
         />
     </div>);
 }

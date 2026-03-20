@@ -202,19 +202,6 @@ export class ObsSummaryStore {
             }
         }
 
-        // Critical validation: Living Children cannot exceed Gravida (Separate check)
-        if (isValid) {
-            const g = Number(this.gravida.value) || 0;
-            const l = Number(this.totalLivingChildren.value) || 0;
-            if (g > 0 && l > g) {
-                isValid = false;
-                errorToast(
-                    `Living Children (${l}) cannot exceed Gravida (${g})`,
-                    { duration: 5000 }
-                );
-            }
-        }
-
         // Critical validation: Total outcomes cannot exceed Gravida
         if (isValid) {
             const g = Number(this.gravida.value) || 0;
@@ -395,28 +382,27 @@ export class ObsSummaryStore {
     revertToInitialValues() {
         runInAction(() => {
             if (this.initialPregnancySummary) {
-                this.gravida.value = this.initialPregnancySummary.gravida;
-                this.para.value = this.initialPregnancySummary.para;
-                this.totalTermBirths.value = this.initialPregnancySummary.totalTermBirths;
-                this.totalPretermBirths.value = this.initialPregnancySummary.totalPretermBirths;
-                this.totalAbortions.value = this.initialPregnancySummary.totalAbortions;
-                this.totalLivingChildren.value = this.initialPregnancySummary.totalLivingChildren;
-                this.totalMiscarriages.value = this.initialPregnancySummary.totalMiscarriages;
-                this.totalEctopic.value = this.initialPregnancySummary.totalEctopic;
+                this.gravida.reset(this.initialPregnancySummary.gravida);
+                this.para.reset(this.initialPregnancySummary.para);
+                this.totalTermBirths.reset(this.initialPregnancySummary.totalTermBirths);
+                this.totalPretermBirths.reset(this.initialPregnancySummary.totalPretermBirths);
+                this.totalAbortions.reset(this.initialPregnancySummary.totalAbortions);
+                this.totalLivingChildren.reset(this.initialPregnancySummary.totalLivingChildren);
+                this.totalMiscarriages.reset(this.initialPregnancySummary.totalMiscarriages);
+                this.totalEctopic.reset(this.initialPregnancySummary.totalEctopic);
             } else {
-                this.gravida.value = "";
-                this.para.value = "";
-                this.totalTermBirths.value = "";
-                this.totalPretermBirths.value = "";
-                this.totalAbortions.value = "";
-                this.totalLivingChildren.value = "";
-                this.totalMiscarriages.value = "";
-                this.totalEctopic.value = "";
+                this.gravida.reset("");
+                this.para.reset("");
+                this.totalTermBirths.reset("");
+                this.totalPretermBirths.reset("");
+                this.totalAbortions.reset("");
+                this.totalLivingChildren.reset("");
+                this.totalMiscarriages.reset("");
+                this.totalEctopic.reset("");
             }
 
             this.submitState = DataState.init();
             this.hasSummaryData = this.hasAnySummaryData();
-            this.captureInitialValues();
         });
     }
 }

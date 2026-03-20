@@ -25,6 +25,7 @@ import { Observer } from "mobx-react-lite";
 import { useEffect } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
+import { MAX_200 } from "@/domain/common/const/textarea-const";
 
 //region Main Form
 /**
@@ -263,6 +264,7 @@ function BasicInformation() {
                                 inputFormatters={[digitsOnlyFormatter()]}
                                 required
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-2"
+                                maxLength={3}
                             />
 
                         </div>
@@ -280,6 +282,7 @@ function BasicInformation() {
                             required
                             disabled={store.isUpdate}
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
+
                         />
 
                         <div className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6">
@@ -409,6 +412,7 @@ function AddressInformation() {
                         placeholder={t('field_address_line1_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.addressLine1}
                         required
+                        maxLength={MAX_200}
                         inputFormatters={[addressFormatter()]}
                         className="@2xl:col-span-12 @5xl:col-span-6 @md:col-span-6"
                     />
@@ -417,6 +421,7 @@ function AddressInformation() {
                         label={t('field_address_line2_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_address_line2_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.addressLine2}
+                        maxLength={MAX_200}
                         inputFormatters={[addressFormatter()]}
                         className="@2xl:col-span-12 @5xl:col-span-6 @md:col-span-6"
                     />
@@ -450,7 +455,7 @@ function AddressInformation() {
                         label={t('field_pincode_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_pincode_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.pincode}
-                        
+                        maxLength={6}
                         inputFormatters={[digitsOnlyFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />

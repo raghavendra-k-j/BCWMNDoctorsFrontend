@@ -347,17 +347,33 @@ export function buildCommentsValidator({ label = "Comments" } = {}) {
   ]);
 }
 
-export function buildNumberOfDaysValidator({ label = "Number of Days/Weeks", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+export function buildNumberOfDaysValidator({ 
+    getType = () => "days",
+    isRequired = () => false 
+}: { 
+    getType?: () => string;
+    isRequired?: () => boolean 
+} = {}) {
   return composeRules<string>([
     (value) => {
-      const status = isRequired();
-      if (!status) return null;
+      if (!isRequired()) return null;
       const trimmed = value?.trim();
+      
+      const type = getType();
+      const label = type === "weeks" ? "Weeks" : "Days";
+      
       if (!trimmed) return `${label} is required`;
+      
       const num = Number(trimmed);
       if (isNaN(num)) return `${label} must be a valid number`;
-      if (num <= 0) return `Invalid Days/Weeks/Year`;
-      if (num > 365) return `${label} is too large`;
+      if (num <= 0) return `Invalid ${label}`;
+      
+      if (type === "weeks") {
+        if (num > 52) return `Weeks cannot exceed 52`;
+      } else {
+        if (num > 366) return `Days cannot exceed 366`;
+      }
+      
       return null;
     }
   ]);

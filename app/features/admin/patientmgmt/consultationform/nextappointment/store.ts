@@ -24,6 +24,18 @@ export class NextAppointmentStore {
         this.setupReactions();
     }
 
+    public setFollowUpType(type: string) {
+        runInAction(() => {
+            if (this.followUpType.value !== type) {
+                this.followUpType.set(type);
+                this.followUpValue.set("");
+                this.followUpValue.clearError();
+                this.followUpDate.set(null);
+                this.followUpDate.clearError();
+            }
+        });
+    }
+
     private initFields() {
         this.followUpType = this.form.field<string>("followUpType", "none", {
             validator: composeRules<string>([])
@@ -39,7 +51,7 @@ export class NextAppointmentStore {
 
         this.followUpValue = this.form.field<string>("followUpValue", "", {
             validator: GynacValidators.buildNumberOfDaysValidator({
-                label: "Number of Days/Weeks",
+                getType: () => this.followUpType.value,
                 isRequired: () => this.followUpType.value === "days" || this.followUpType.value === "weeks"
             })
         });

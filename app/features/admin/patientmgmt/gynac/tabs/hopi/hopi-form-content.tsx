@@ -16,7 +16,7 @@ import { RadioGroup } from "@/ui/components/radio/radio-group";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { alphanumericFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
+import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { usegyaneStore } from "../../gynaecological-visit-form/context";
@@ -24,6 +24,10 @@ import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
 import { formatInputDateString } from "@/core/utils/date-input-format";
+import {
+    COMPLAINTS_MAX_LENGTH,
+    COMMENTS_MAX_LENGTH
+} from "@/domain/common/const/addanc-const";
 
 export function HOPiFormContent() {
     return (
@@ -183,6 +187,9 @@ function PresentComplaintSection() {
                         field={store.formStore.complaints}
                         placeholder="Enter complaints..."
                         rows={4}
+                        maxLength={COMPLAINTS_MAX_LENGTH}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                     />
                     <TextareaFormField
                         id="input-doctor-private-notes"
@@ -191,6 +198,9 @@ function PresentComplaintSection() {
                         field={store.formStore.doctorPrivateNotes}
                         placeholder="Enter private notes (not visible to patient)..."
                         rows={4}
+                        maxLength={COMPLAINTS_MAX_LENGTH}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                     />
                 </div>
             </FormSectionContent>
@@ -329,6 +339,7 @@ function MenstrualDetailsSection() {
                                         required
                                         field={store.formStore.para}
                                         placeholder="e.g. 2"
+                                        maxLength={2}
                                     />
                                     <SelectFormField
                                         id="input-contraception"
@@ -374,6 +385,7 @@ function MenstrualDetailsSection() {
                                         field={store.formStore.menarcheAge}
                                         placeholder="e.g. 13"
                                         inputFormatters={[digitsOnlyFormatter()]}
+                                        maxLength={2}
                                     />
                                     <SelectFormField
                                         id="input-flow"
@@ -556,6 +568,9 @@ function OtherDetailsSection() {
                         field={store.formStore.micturitionComments}
                         placeholder="Additional comments..."
                         rows={3}
+                        maxLength={COMMENTS_MAX_LENGTH}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
                     />
 
                     <TextareaFormField
@@ -565,6 +580,9 @@ function OtherDetailsSection() {
                         field={store.formStore.bowelsComments}
                         placeholder="Additional comments..."
                         rows={3}
+                        maxLength={COMMENTS_MAX_LENGTH}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
                     />
 
                     <TextareaFormField
@@ -574,6 +592,9 @@ function OtherDetailsSection() {
                         field={store.formStore.recentWeightChangeComments}
                         placeholder="Enter details..."
                         rows={3}
+                        maxLength={COMMENTS_MAX_LENGTH}
+                        showCharacterCount={true}
+                        inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
                     />
                 </div>
             </FormSectionContent>
