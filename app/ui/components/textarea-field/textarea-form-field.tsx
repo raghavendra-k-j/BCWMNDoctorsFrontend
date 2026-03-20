@@ -17,6 +17,7 @@ export interface TextareaFormFieldProps extends Omit<TextareaProps, 'onChange' |
   description?: React.ReactNode
   tooltip?: React.ReactNode
   className?: string
+  showCharacterCount?: boolean
 }
 
 const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps>(
@@ -31,6 +32,8 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       description,
       tooltip,
       className,
+      showCharacterCount,
+      maxLength,
       ...props
     },
     ref
@@ -50,28 +53,50 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
           {required && <FieldReqMark />}
         </FieldLabel>
         <Observer>
-          {() => (
-            <Textarea
-              ref={ref}
-              id={id}
-              value={field.value}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              name={name}
-              placeholder={placeholder}
-              disabled={field.isDisabled}
-              {...props}
-            />
-          )}
+          {() => {
+            const error = field.errorMessage;
+            const isAtLimitReached = showCharacterCount && maxLength && (field.value?.length || 0) >= maxLength;
+            const displayError = error || (isAtLimitReached ? `Maximum limit of ${maxLength} characters reached` : null);
+
+            return (
+              <div className="relative flex flex-col">
+                <Textarea
+                  ref={ref}
+                  id={id}
+                  value={field.value}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  name={name}
+                  placeholder={placeholder}
+                  disabled={field.isDisabled}
+                  maxLength={maxLength}
+                  {...props}
+                />
+
+                <div className="flex flex-col gap-1 mt-0.5">
+                  {(showCharacterCount && maxLength) && (
+                    <div className="flex justify-end pr-1 leading-none">
+                      <span className="text-tiny text-muted-foreground tabular-nums">
+                        {field.value?.length || 0}/{maxLength}
+                      </span>
+                    </div>
+                  )}
+
+                  {displayError && (
+                    <FieldError
+                      errors={[{ message: displayError }]}
+                      className={cn(
+                        "text-sm leading-tight",
+                        !error && isAtLimitReached ? "text-amber-600 " : ""
+                      )}
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          }}
         </Observer>
         {description && <FieldDescription>{description}</FieldDescription>}
-        <Observer>
-          {() =>
-            field.errorMessage ? (
-              <FieldError errors={[{ message: field.errorMessage }]} />
-            ) : null
-          }
-        </Observer>
       </Field>
     );
   }
