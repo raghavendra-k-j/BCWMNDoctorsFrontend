@@ -185,16 +185,16 @@
             "remove_selection": "Remove Selection"
         },
         "records": {
-            "singular": "record",
-            "plural": "records",
+            "singular": "Visit",
+            "plural": "Visits",
             "found": "No appointments found"
         },
         "no": {
-            "records": "No gynecology records found."
+            "records": "No Gynaecological Visits found."
         }
     },
     "header": {
-        "title": "Gynaecology Records ",
+        "title": "Gynaecological Visits",
         "add": {
             "visit": "Add Visit"
         },
