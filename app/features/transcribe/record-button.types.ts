@@ -73,6 +73,21 @@ export interface RecordButtonCallbacks {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Ref Handle
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Imperative handle exposed by RecordButton via forwardRef.
+ * Allows parent components to control the recording externally.
+ */
+export interface RecordButtonRef {
+    /** Stops the active recording and submits it for transcription */
+    stop: () => void;
+    /** Cancels the active recording and discards data */
+    cancel: () => void;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Component Props
 // ─────────────────────────────────────────────────────────────────────────────
 
