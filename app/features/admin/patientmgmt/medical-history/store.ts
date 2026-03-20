@@ -47,7 +47,7 @@ export class MedicalHistoryDataStore {
 
     
 
-    constructor({ visitCategory, readOnly = true }: { visitCategory: VisitInternalCategory; readOnly?: boolean }) {
+    constructor({ visitCategory, readOnly = false }: { visitCategory: VisitInternalCategory; readOnly?: boolean }) {
         this.visitCategory = visitCategory;
         this.readOnly = readOnly;
         this.pastMedicalHistoryStore = new SharedMedicalHistoryStore({

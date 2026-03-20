@@ -14,6 +14,7 @@ import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 
 import "../details/styles.css";
 
@@ -261,6 +262,10 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
   error?: ReactNode;
+  /** Whether voice recording is currently active (recording/paused/processing) */
+  isRecordingActive?: boolean;
+  /** Called when the user confirms "Stop & Switch" — parent should stop the recording */
+  onStopRecording?: () => void;
 }
 
 // Main header component for add/edit visit pages
@@ -277,10 +282,40 @@ export function AddEditHeader({
   hopiContent,
   examinationContent,
   managementContent,
-  error
+  error,
+  isRecordingActive = false,
+  onStopRecording,
 }: AddEditHeaderProps) {
   const { t } = useTranslation(gynecologyNamespace);
   const [activeTab, setActiveTab] = useState("hopi");
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
+  const [showRecordingWarning, setShowRecordingWarning] = useState(false);
+
+  // Guard: intercept tab switch when recording is active
+  const handleTabChange = (newTab: string) => {
+    if (isRecordingActive) {
+      setPendingTab(newTab);
+      setShowRecordingWarning(true);
+      return;
+    }
+    setActiveTab(newTab);
+  };
+
+  // "Stop & Switch" — stop recording, then switch tab
+  const handleStopAndSwitch = () => {
+    onStopRecording?.();
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+    }
+    setPendingTab(null);
+    setShowRecordingWarning(false);
+  };
+
+  // "Keep Recording" — dismiss dialog, stay on current tab
+  const handleKeepRecording = () => {
+    setPendingTab(null);
+    setShowRecordingWarning(false);
+  };
 
   return (
     <>
@@ -309,13 +344,28 @@ export function AddEditHeader({
 
       <AddEditTabs
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         formId={formId}
         onSubmit={onSubmit}
         hopiContent={hopiContent}
         examinationContent={examinationContent}
         managementContent={managementContent}
         error={error}
+      />
+
+      {/* Recording-Active Tab Switch Warning */}
+      <ConfirmationDialog
+        open={showRecordingWarning}
+        onOpenChange={(open) => {
+          if (!open) handleKeepRecording();
+        }}
+        title="Active Voice Recording"
+        description="You have an active voice recording. Please complete or stop the recording before you switch to another tab. If you proceed now, you may lose the current recording data."
+        confirmLabel="Stop & Switch"
+        cancelLabel="Keep Recording"
+        variant="destructive"
+        onConfirm={handleStopAndSwitch}
+        onCancel={handleKeepRecording}
       />
     </>
   );

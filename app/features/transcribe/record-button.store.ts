@@ -192,6 +192,7 @@ export class RecordButtonStore {
     cancel = (): void => {
         this.isCancelled = true;
         this.audioRecorder.cancel();
+        this.callbacks.onStateChange?.(false);
         this.reset();
     };
 
