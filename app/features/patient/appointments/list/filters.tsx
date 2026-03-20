@@ -580,7 +580,7 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.") + " "+"-"+" " + d.phone }
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
                             getSecondaryLabel={(d) => d.staffId}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{

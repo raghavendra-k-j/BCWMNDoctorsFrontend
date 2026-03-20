@@ -193,7 +193,7 @@ function ApptPageHeader() {
                                         }}
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
-                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.") + " "+"-"+" " + d.phone }
+                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                         displayMode={
                                             store.doctorIdFilters.length > 0
