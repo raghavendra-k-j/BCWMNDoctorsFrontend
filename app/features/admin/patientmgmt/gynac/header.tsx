@@ -1,30 +1,30 @@
 //#region Imports
-import dayjs from "dayjs";
-import { Activity, Calendar, ClipboardList, Clock, FileText, Hash, Printer, Stethoscope } from "lucide-react";
-import { observer, Observer } from "mobx-react-lite";
-import { useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { gynecologyNamespace } from "@/i18n/namespaces";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
+import dayjs from "dayjs";
+import { Activity, Calendar, ClipboardList, FileText, Hash, Printer, Stethoscope } from "lucide-react";
+import { observer, Observer } from "mobx-react-lite";
+import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router";
 
 import "../details/styles.css";
 
+import { useSessionStore } from "@/features/session/context";
 import { SaveButton } from "@/features/shared/components/button/save-button";
+import { canCreateGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
-import { useSessionStore } from "@/features/session/context";
-import { canCreateGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 //#endregion
 
 //#region Button Components

@@ -70,7 +70,7 @@ interface VisitTableProps {
 
 export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitTableProps) {
     const sessionStore = useSessionStore();
-    const sessionRole = sessionStore.adminUser?.sessionRole;
+    const sessionRole = sessionStore.currentUser.isPatient ? null : sessionStore.adminUser.sessionRole;
     const canEdit = sessionRole ? canEditGynaeVisit(sessionRole) : false;
     const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
     const canCreate = sessionRole ? canCreateGynaeVisit(sessionRole) : false;

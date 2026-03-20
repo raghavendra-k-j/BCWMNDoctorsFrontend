@@ -1,99 +1,118 @@
-
-import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
+import { logger } from "@/core/utils/logger";
+import { useAppStore } from "@/features/app-shell/context";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
+import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsEditRoute } from "@/features/shared/routes/admin-routes";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router";
 import { VisitListContext, useVisitListStore } from "./context";
-import { useSessionStore } from "@/features/session/context";
-import { useAppStore } from "@/features/app-shell/context";
-import { Header } from "./header";
-import { VisitListStore, type VisitItem } from "./store";
-import { VisitTable } from "./visit-table";
 import GynacAdd from "./gynaecological-visit-form/components/add-gynac";
 import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
-import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
-import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { logger } from "@/core/utils/logger";
+import { Header } from "./header";
+import { VisitListStore } from "./store";
+import { VisitTable } from "./visit-table";
 
+
+// DoctorAncListPage: Entry point for the Gynac page
 export default function DoctorAncListPage() {
-  const storeRef = useRef<VisitListStore | null>(null);
   const navigate = useNavigate();
   const sessionStore = useSessionStore();
   const appStore = useAppStore();
-
-
-  if (!storeRef.current) {
-    storeRef.current = new VisitListStore({ navigate, sessionStore, appStore });
-  }
-
-  return (
-    <VisitListContext.Provider value={storeRef.current}>
-      <PageInner />
-    </VisitListContext.Provider>
-  );
-}
-
-function PageInner() {
-  const store = useVisitListStore();
   const { patientId } = useParams();
-  const sessionStore = useSessionStore();
 
-  if (!canViewGynaeVisit(sessionStore.adminUser.sessionRole)) {
+  // Check Permission
+  const hasViewPermission = sessionStore.currentUser.isPatient ||(sessionStore.currentUser.isStaff && canViewGynaeVisit(sessionStore.adminUser.sessionRole));
+  if (!hasViewPermission) {
     return (
-      <AdminMain scrollable={true} centered={true}>
-        <AdminPageForbidden />
+      <AdminMain scrollable centered>
+        <PageForbidden />
       </AdminMain>
     );
   }
 
+  // Store Initialization
+  const store = useMemo(() => new VisitListStore({ navigate, sessionStore, appStore }),[]);
+
+  // Load Data
   useEffect(() => {
-    logger.info("Gynac PageInner mounted");
+    logger.info("Gynac page mounted");
     store.loadAppointments(patientId);
   }, [store, patientId]);
 
-  logger.info("Gynac PageInner render", {
+  return (
+    <VisitListContext.Provider value={store}>
+      <Observer>{() => <GynacPageContent patientId={patientId} />}</Observer>
+    </VisitListContext.Provider>
+  );
+}
+
+// GynacPageContent: Main content of the Gynac page
+// Decides whether to show the form or the list
+function GynacPageContent({ patientId }: { patientId: string | undefined }) {
+  const store = useVisitListStore();
+
+  logger.info("Gynac page render", {
     showAncAdd: store.showAncAdd,
     isLoaded: store.appointmentsState.isLoaded,
     isLoading: store.appointmentsState.isLoading,
     isError: store.appointmentsState.isError,
-    itemCount: store.appointmentsState.value?.length
+    itemCount: store.appointmentsState.value?.length,
   });
+
+  return (
+    <AdminMain asChild>
+      <div className="flex flex-col h-full">
+        {store.showAncAdd ? (
+          <GynacFormView />
+        ) : (
+          <GynacListView patientId={patientId} />
+        )}
+      </div>
+    </AdminMain>
+  );
+}
+
+// GynacFormView: Shows either the Add or Edit form
+function GynacFormView() {
+  const store = useVisitListStore();
+  const onBack = () => store.closeAncAdd();
+  if (store.editData) {
+    return <GynacEdit editData={store.editData} onBack={onBack} />;
+  }
+  return <GynacAdd onBack={onBack} />;
+}
+
+
+// GynacListView: Shows the list of visits
+function GynacListView({ patientId }: { patientId: string | undefined }) {
   const navigate = useNavigate();
 
   return (
-    <Observer>
-      {() => (
-        <AdminFixedMain asChild>
-          <div className="flex flex-col h-full">
-            {store.showAncAdd ? (
-              store.editData ? (
-                <GynacEdit
-                  editData={store.editData}
-                  onBack={() => store.closeAncAdd()}
-                />
-              ) : (
-                <GynacAdd onBack={() => store.closeAncAdd()} />
-              )
-            ) : (
-              <>
-                <Header />
-                <DataTableContainer>
-                  <VisitTable
-                    store={store as any}
-                    mode="admin"
-                    onEdit={(id) => navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))}
-                    //added visitId for follow-up and triage visit 7-3-2026
-                    onFollowUp={(id) => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up&parentVisitId=${id}`)}
-                    onTriage={(id) => navigate(`${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage&parentVisitId=${id}`)}
-                  />
-                </DataTableContainer>
-              </>
-            )}
-          </div>
-        </AdminFixedMain>
-      )}
-    </Observer>
+    <>
+      <Header />
+      <DataTableContainer>
+        <VisitTable
+          store={useVisitListStore() as any}
+          mode="admin"
+          onEdit={(id) =>
+            navigate(buildGynecologyRecordsEditRoute(patientId!, id.toString()))
+          }
+          onFollowUp={(id) =>
+            navigate(
+              `${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Follow-up&parentVisitId=${id}`
+            )
+          }
+          onTriage={(id) =>
+            navigate(
+              `${buildGynecologyRecordsAddRoute(patientId!)}?visitCategory=Triage&parentVisitId=${id}`
+            )
+          }
+        />
+      </DataTableContainer>
+    </>
   );
 }

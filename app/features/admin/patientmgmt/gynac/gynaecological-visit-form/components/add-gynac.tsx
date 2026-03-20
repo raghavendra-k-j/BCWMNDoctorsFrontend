@@ -1,17 +1,17 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
+import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { RecordButton, type TranscribeResult, type RecordButtonRef } from "@/features/transcribe";
+import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
+import { RecordButton, type RecordButtonRef, type TranscribeResult } from "@/features/transcribe";
 import { gynecologyNamespace } from "@/i18n/namespaces";
-import { Observer } from "mobx-react-lite";
-import { runInAction } from "mobx";
-import { DataState } from "@/ui/utils/data-state";
 import { ApiError } from "@/infra/api/api-error";
+import { DataState } from "@/ui/utils/data-state";
+import { runInAction } from "mobx";
+import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -21,6 +21,8 @@ import { GynacAddStore } from "../stores/gynac-add-store";
 import { GlobalNavigationBlocker } from "./globalNavigationblocker";
 
 // Restructured Imports
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { useVisitApptStore } from "../../../components/visit-appt/store";
 import { useMedicalHistoryDataStore } from "../../../medical-history/store";
 import { ExaminationSection } from "../../tabs/examination-section";
@@ -32,17 +34,30 @@ import {
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
 import { GynaeDataProvider } from "./medical-history";
-import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 
 interface AncAddPageProps {
   onBack?: () => void;
 }
 
+// AddGynacPage: Entry point for the Add Gynac page
 export default function AncAddPage({ onBack }: AncAddPageProps) {
   const { patientId } = useParams<{ patientId: string }>();
   if (!patientId) {
     throw new Error("Patient ID is required");
   }
+
+  const sessionStore = useSessionStore();
+
+  // Check Permission
+  const hasCreatePermission = canCreateGynaeVisit(sessionStore.adminUser.sessionRole);
+  if (!hasCreatePermission) {
+    return (
+      <AdminMain scrollable={true} centered={true}>
+        <PageForbidden />
+      </AdminMain>
+    );
+  }
+
   return (
     <GynaeDataProvider
       patientId={patientId}

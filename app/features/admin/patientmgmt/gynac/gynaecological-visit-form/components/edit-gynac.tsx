@@ -2,15 +2,15 @@ import { useSessionStore } from '@/features/session/context'
 import { AdminMain } from '@/features/shared/components/admin-containers/admin-main'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
-import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
-import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
-import { RecordButton, type TranscribeResult, type RecordButtonRef } from "@/features/transcribe"
-import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden"
+import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
+import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
+import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
+import { RecordButton, type RecordButtonRef, type TranscribeResult } from "@/features/transcribe"
 import { gynecologyNamespace } from "@/i18n/namespaces"
-import { Observer } from 'mobx-react-lite'
-import { runInAction } from "mobx"
 import { DataState } from "@/ui/utils/data-state"
+import { runInAction } from "mobx"
+import { Observer } from 'mobx-react-lite'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from 'react-router'
@@ -21,6 +21,7 @@ import { GynacAddStore } from '../stores/gynac-add-store'
 import { GlobalNavigationBlocker } from './globalNavigationblocker'
 
 // Restructured Imports
+import { PageForbidden } from '@/features/common/shared/components/page-forbidden'
 import { useVisitApptStore } from '../../../components/visit-appt/store'
 import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
@@ -38,11 +39,25 @@ interface AncEditPageProps {
   editData: VisitItem
 }
 
+// EditGynacPage: Entry point for the Edit Gynac page
 export default function AncEditPage({ onBack, editData }: AncEditPageProps) {
   const { patientId, visitId } = useParams<{ patientId: string, visitId: string }>()
   if (!patientId || !visitId) {
     throw new Error("Patient ID and Visit ID are required");
   }
+
+  const sessionStore = useSessionStore();
+
+  // Check Permission
+  const hasEditPermission = canEditGynaeVisit(sessionStore.adminUser.sessionRole);
+  if (!hasEditPermission) {
+    return (
+      <AdminMain scrollable={true} centered={true}>
+        <PageForbidden />
+      </AdminMain>
+    );
+  }
+  
   return (
     <GynaeDataProvider
       patientId={patientId}
