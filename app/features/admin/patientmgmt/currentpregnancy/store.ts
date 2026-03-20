@@ -18,6 +18,7 @@ import {
 } from "@/domain/validation/currentpregrancy-validation";
 import { buildPregnancyOutcomeValidator } from "@/domain/validation/currentpregrancy-validation";
 import { formatGestationalAgeFromEDDLong } from "@/domain/current-pregnancy";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
 
 export interface CurrentPregnancyStoreProps {
     t: TFunction;
@@ -136,7 +137,8 @@ export class CurrentPregnancyStore {
                 this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
                     false,
                     lmpValue,
-                    this.eddDate.value
+                    this.eddDate.value,
+                    this.pregnancyOutcome?.value
                 );
 
                 if (lmpValue) {
@@ -189,7 +191,8 @@ export class CurrentPregnancyStore {
                 this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
                     false,
                     this.lmpDate.value,
-                    eddValue
+                    eddValue,
+                    this.pregnancyOutcome?.value
                 );
 
                 // Recalculate Gestational Age when EDD changes
@@ -227,7 +230,8 @@ export class CurrentPregnancyStore {
                 this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
                     isOutcomeSelected,
                     this.lmpDate.value,
-                    this.eddDate.value
+                    this.eddDate.value,
+                    outcome
                 );
 
                 if (!isOutcomeSelected && !this.pregnancyData?.endDate) {
@@ -351,10 +355,7 @@ export class CurrentPregnancyStore {
     // Format date for API
     private formatDateForAPI(date: Date | null): string | null {
         if (!date) return null;
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
+        return formatLocalDateIso(date);
     }
 
     // Parse date from API
