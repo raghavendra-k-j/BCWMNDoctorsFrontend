@@ -20,6 +20,7 @@ import type { VisitHistoryFilterReq } from "../api/index/gynac-model-schema";
 import { VisitStorage } from "./utils/storage/visit-storage";
 import type { VisitItem } from "./utils/types/visit-types";
 import { GynacService } from "../api/services/gynac-services/services";
+import { logger } from "@/core/utils/logger";
 
 export type { VisitItem };
 export { VisitStorage };
@@ -225,12 +226,6 @@ export class VisitListStore {
     this.printData = [];
   }
 
-  //  async viewVisit(id: number) {
-  //   console.log("viewVisit called for ID:", id, "PatientID:", this.currentPatientId);
-  //   if (!this.currentPatientId) {
-  //     console.warn("viewVisit ignored: No currentPatientId");
-  //     return;
-  //   }
   async viewVisit(id: number) {
     if (!this.currentPatientId) return;
 
@@ -243,10 +238,10 @@ export class VisitListStore {
           this.showViewPage = true;
         });
       } else {
-        console.error("Failed to fetch visit details for view", result.getError());
+        logger.error("Failed to fetch visit details for view", result.getError());
       }
     } catch (error) {
-      console.error("View error", error);
+      logger.error("View error", error);
     }
   }
 
@@ -257,7 +252,7 @@ export class VisitListStore {
 
   async printSingleVisit(id: number) {
     if (!this.currentPatientId) {
-      console.warn("printSingleVisit called without patientId");
+      logger.error("printSingleVisit called without patientId");
       return;
     }
 
@@ -273,7 +268,7 @@ export class VisitListStore {
       if (visitResult.isData()) {
         visitSummary = visitResult.getData();
       } else {
-        console.error("Failed to fetch visit summary for print", visitResult.getError());
+        logger.error("Failed to fetch visit summary for print", visitResult.getError());
         return;
       }
 
@@ -285,7 +280,7 @@ export class VisitListStore {
       this.triggerPrint([visitSummary], patientDetails);
 
     } catch (error) {
-      console.error("Print error", error);
+      logger.error("Print error", error);
     }
   }
 
@@ -330,7 +325,7 @@ export class VisitListStore {
       }
 
     } catch (error) {
-      console.error("Batch print error", error);
+      logger.error("Batch print error", error);
     }
   }
 
@@ -360,7 +355,7 @@ export class VisitListStore {
     }
 
     if (!this.currentPatientId) {
-      console.warn("loadAppointments called without patientId");
+      logger.error("loadAppointments called without patientId");
       return;
     }
 
@@ -412,7 +407,7 @@ export class VisitListStore {
         this.appointmentsState = DataState.data(data);
       });
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       const appError = AppError.fromAny(error);
       runInAction(() => {
         this.appointmentsState = DataState.error(appError);

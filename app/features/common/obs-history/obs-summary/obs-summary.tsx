@@ -20,6 +20,7 @@ import { useObstetricHistoryStore } from "../context";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useOptPatientDetailsStore } from "../../profile-view/context";
+import { logger } from "@sentry/react";
 
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
@@ -93,7 +94,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
       }
 
       const data = JSON.parse(jsonStr);
-      console.log("Obstetric Summary Transcription Data:", data);
+      logger.info("Obstetric Summary Transcription Data:", data);
 
       // Set gravida
       if (data.gravida && summaryStore.gravida) {
@@ -125,7 +126,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
         summaryStore.totalLivingChildren.set(data.livingChildren);
       }
     } catch (e) {
-      console.error('Failed to parse obstetric summary transcription:', e);
+      logger.error('Failed to parse obstetric summary transcription:', e);
     }
   };
 
@@ -227,12 +228,12 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
               }
               if (readonly && summaryStore.hasSummaryData) {
                 const items = [
-                  { label: t("fields.gravida.label"),        value: summaryStore.gravida.value },
-                  { label: t("fields.para.label"),           value: summaryStore.para.value },
-                  { label: "Ectopic",                        value: summaryStore.totalEctopic.value },
-                  { label: t("fields.miscarriages.label"),   value: summaryStore.totalMiscarriages.value },
-                  { label: t("fields.abortions.label"),      value: summaryStore.totalAbortions.value },
-                  { label: t("fields.living_children.label"),value: summaryStore.totalLivingChildren.value },
+                  { label: t("fields.gravida.label"), value: summaryStore.gravida.value },
+                  { label: t("fields.para.label"), value: summaryStore.para.value },
+                  { label: "Ectopic", value: summaryStore.totalEctopic.value },
+                  { label: t("fields.miscarriages.label"), value: summaryStore.totalMiscarriages.value },
+                  { label: t("fields.abortions.label"), value: summaryStore.totalAbortions.value },
+                  { label: t("fields.living_children.label"), value: summaryStore.totalLivingChildren.value },
                 ];
                 return (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">

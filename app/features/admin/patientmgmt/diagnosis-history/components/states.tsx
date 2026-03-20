@@ -1,3 +1,4 @@
+import { logger } from '@/core/utils/logger';
 import React, { memo } from 'react';
 import type { ErrorInfo } from 'react';
 
@@ -68,7 +69,7 @@ export class DiagnosisTableErrorBoundary extends React.Component<
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
-        console.error('[DiagnosisHistoryTable] Error:', error, info);
+        logger.error('[DiagnosisHistoryTable] Error:', error, info);
     }
 
     render() {

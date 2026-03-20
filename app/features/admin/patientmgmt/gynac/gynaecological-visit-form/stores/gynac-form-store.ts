@@ -488,11 +488,11 @@ export class GynacFormStore {
             lmp: (() => {
                 const val = this.lmp.value;
                 if (!val) return undefined;
-                const d = dayjs(val, "DD-MM-YYYY", true);
-                if (d.isValid()) return d.format("YYYY-MM-DD");
+                const d = dayjs(val, "DD/MM/YYYY", true);
+                if (d.isValid()) return d.format("YYYY/MM/DD");
                 // Check if already valid ISO
                 const iso = dayjs(val);
-                if (iso.isValid()) return iso.format("YYYY-MM-DD");
+                if (iso.isValid()) return iso.format("YYYY/MM/DD");
                 return undefined;
             })(),
             menopauseAttainedYear: this.menopauseAttainedYear.value || undefined,

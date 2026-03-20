@@ -1,6 +1,7 @@
 import { makeObservable, observable, action, runInAction } from "mobx";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { getBranchOptions } from "@/domain/patientmgmt/services/patients-service";
+import { logger } from "@/core/utils/logger";
 
 export class GynacBranchStore {
     branchOptions: BranchListItem[] = [];
@@ -24,7 +25,7 @@ export class GynacBranchStore {
                 });
             }
         } catch (error) {
-            console.error("Failed to load branch options:", error);
+            logger.error("Failed to load branch options:", error);
         } finally {
             runInAction(() => {
                 this.isLoading = false;

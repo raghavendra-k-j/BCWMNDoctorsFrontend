@@ -4,6 +4,7 @@ import { AppError } from "@/core/error/app-error";
 import { PatientUploadedReportService } from "@/domain/common/reportview-service/services";
 import type { PatientUploadedReport } from "@/domain/common/models/reportview-model";
 import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
 export class PatientUploadedReportStore {
   reportsState: DataState<PatientUploadedReport[]> = DataState.init();
 
@@ -70,7 +71,7 @@ export class PatientUploadedReportStore {
       // Clean up object URL after a delay
       setTimeout(() => window.URL.revokeObjectURL(url), 60000);
     } catch (error) {
-      console.error("Failed to view report", error);
+      logger.error("Failed to view report", error);
     }
   }
 }

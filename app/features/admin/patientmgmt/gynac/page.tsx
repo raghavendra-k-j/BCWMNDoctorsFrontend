@@ -2,7 +2,7 @@
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { VisitListContext, useVisitListStore } from "./context";
 import { useSessionStore } from "@/features/session/context";
@@ -15,6 +15,7 @@ import GynacEdit from "./gynaecological-visit-form/components/edit-gynac";
 import { buildGynecologyRecordsEditRoute, buildGynecologyRecordsAddRoute } from "@/features/shared/routes/admin-routes";
 import { canViewGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { logger } from "@/core/utils/logger";
 
 export default function DoctorAncListPage() {
   const storeRef = useRef<VisitListStore | null>(null);
@@ -48,11 +49,11 @@ function PageInner() {
   }
 
   useEffect(() => {
-    console.log("Gynac PageInner mounted");
+    logger.info("Gynac PageInner mounted");
     store.loadAppointments(patientId);
   }, [store, patientId]);
 
-  console.log("Gynac PageInner render", {
+  logger.info("Gynac PageInner render", {
     showAncAdd: store.showAncAdd,
     isLoaded: store.appointmentsState.isLoaded,
     isLoading: store.appointmentsState.isLoading,

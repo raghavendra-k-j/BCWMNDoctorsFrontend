@@ -12,10 +12,6 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { FollowUpView } from "../followup/followp-form";
-
-
-
-
 // Section: Investigations and Prescription
 export function InvestigationsView() {
     const store = usegyaneStore();

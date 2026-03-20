@@ -19,6 +19,7 @@ import { AdminContainer } from '@/features/shared/components/admin-containers/ad
 import { PrescriptionFormFields } from './prescription-form-fields'
 import { PrescriptionCard } from './prescription-card'
 import { TableModalProvider } from '@/features/shared/components/datatable/tablemodal'
+import { logger } from '@/core/utils/logger'
 
 
 
@@ -241,7 +242,7 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             }
             infoToast(`${queue.length} prescription${queue.length > 1 ? 's' : ''} added successfully`)
             setQueue([]); setEditingQueueId(null); onClose()
-        } catch (e) { console.error(e) } finally { setIsSavingAll(false) }
+        } catch (e) { logger.error(e) } finally { setIsSavingAll(false) }
     }
 
     const handleSave = async () => {

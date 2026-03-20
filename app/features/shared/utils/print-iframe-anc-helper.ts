@@ -1,3 +1,5 @@
+import { logger } from "@/core/utils/logger";
+
 // Type declarations for paged.js
 declare global {
     interface Window {
@@ -59,7 +61,7 @@ export function printWithIframe(htmlContent: string): void {
     // Get iframe document
     const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
     if (!iframeDoc) {
-        console.error('Failed to access iframe document');
+        logger.error('Failed to access iframe document');
         if (overlay.parentNode) document.body.removeChild(overlay);
         if (iframe.parentNode) document.body.removeChild(iframe);
         return;
@@ -98,7 +100,7 @@ export function printWithIframe(htmlContent: string): void {
                 }
             }, 500);
         } catch (error) {
-            console.error('Print error:', error);
+            logger.error('Print error:', error);
             if (overlay.parentNode) document.body.removeChild(overlay);
             if (iframe.parentNode) document.body.removeChild(iframe);
         }
@@ -132,7 +134,7 @@ export function printWithIframe(htmlContent: string): void {
                 setTimeout(checkPagedReady, 100);
             } else {
                 // Timeout - proceed with print anyway
-                console.warn('Paged.js did not initialize within expected time, proceeding with print');
+                logger.warn('Paged.js did not initialize within expected time, proceeding with print');
                 triggerPrint();
             }
         };
@@ -148,9 +150,9 @@ export function printWithIframe(htmlContent: string): void {
  */
 export function printDirect(htmlContent: string): void {
     const printWindow = window.open('', '', 'height=400,width=600');
-    
+
     if (!printWindow) {
-        console.error('Print window failed to open. Check browser pop-up settings.');
+        logger.error('Print window failed to open. Check browser pop-up settings.');
         return;
     }
 
