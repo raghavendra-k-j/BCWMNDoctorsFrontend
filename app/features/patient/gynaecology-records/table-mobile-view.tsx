@@ -283,6 +283,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     );
 }
 
+
 function CategoryBadge({ category }: { category: string }) {
     const lower = category.toLowerCase();
     const colorClass =
@@ -293,7 +294,7 @@ function CategoryBadge({ category }: { category: string }) {
                         "bg-slate-100 text-slate-600";
 
     return (
-        <span className={cn("text-tiny font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
+        <span className={cn("text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
             {category}
         </span>
     );
