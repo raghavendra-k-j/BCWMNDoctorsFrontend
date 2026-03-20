@@ -1,16 +1,17 @@
 import { useSessionStore } from '@/features/session/context'
-import { AdminFixedMain } from '@/features/shared/components/admin-containers/admin-main'
+import { AdminMain } from '@/features/shared/components/admin-containers/admin-main'
+import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
 import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
-import { RecordButton, type TranscribeResult } from "@/features/transcribe"
+import { RecordButton, type TranscribeResult, type RecordButtonRef } from "@/features/transcribe"
 import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden"
 import { gynecologyNamespace } from "@/i18n/namespaces"
 import { Observer } from 'mobx-react-lite'
 import { runInAction } from "mobx"
 import { DataState } from "@/ui/utils/data-state"
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from 'react-router'
 import { AddEditHeader } from "../../header"
@@ -81,6 +82,8 @@ function EditPageInner({ onBack, editData }: AncEditPageProps) {
 
 function PageInner({ onBack, editData }: AncEditPageProps) {
   const store = usegyaneStore()
+  const recordButtonRef = useRef<RecordButtonRef>(null)
+  const [isRecordingActive, setIsRecordingActive] = useState(false)
   const { t } = useTranslation(gynecologyNamespace)
   const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
@@ -89,9 +92,9 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   // Permission check: User must have edit permission to access this page
   if (!canEditGynaeVisit(sessionStore.adminUser?.sessionRole)) {
     return (
-      <AdminFixedMain centered={true}>
+      <AdminMain scrollable={false} centered={true}>
         <AdminPageForbidden />
-      </AdminFixedMain>
+      </AdminMain>
     );
   }
 
@@ -141,7 +144,7 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   }
 
   return (
-    <AdminFixedMain>
+    <AdminContainer scrollable={false}>
       <Observer>
         {() => (
           <GlobalNavigationBlocker
@@ -198,16 +201,20 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
                   {() =>
                     !store.medicalHistoryStore.isMounted ? (
                       <RecordButton
+                        ref={recordButtonRef}
                         prompt={() => generateFormFillingPrompt(
                           store.activeDiagnoses.map((d) => d.diagnosis),
                           store.branchOptions.map((b) => (b as any).name || (b as any).branchName)
                         )}
                         onResult={handleTranscription}
+                        onStateChange={setIsRecordingActive}
                       />
                     ) : null
                   }
                 </Observer>
               }
+              isRecordingActive={isRecordingActive}
+              onStopRecording={() => recordButtonRef.current?.cancel()}
               hopiContent={
                 <>
                   <HOPiFormView />
@@ -225,6 +232,6 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
           )
         }}
       </Observer>
-    </AdminFixedMain>
+    </AdminContainer>
   )
 }
