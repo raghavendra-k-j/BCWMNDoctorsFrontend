@@ -5,7 +5,7 @@ import { Textarea, type TextareaProps } from "@/ui/components/textarea/textarea"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef } from "react"
+import { forwardRef, useState } from "react"
 
 export interface TextareaFormFieldProps extends Omit<TextareaProps, 'onChange' | 'value'> {
   label: string
@@ -38,8 +38,24 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
     },
     ref
   ) => {
+    const [showLimitWarning, setShowLimitWarning] = useState(false);
+
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       field.set(e.target.value);
+      if (maxLength && e.target.value.length < maxLength) {
+        setShowLimitWarning(false);
+      }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (
+        maxLength &&
+        e.currentTarget.value.length >= maxLength &&
+        e.key.length === 1 &&
+        !e.ctrlKey && !e.metaKey && !e.altKey
+      ) {
+        setShowLimitWarning(true);
+      }
     };
 
     const handleBlur = () => {
@@ -50,13 +66,17 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       <Field className={cn("gap-1", className)}>
         <FieldLabel htmlFor={id} tooltip={tooltip}>
           {label}
+          {maxLength && (
+            <span className="text-muted-foreground font-normal text-xs ml-1">
+              (Max char: {maxLength})
+            </span>
+          )}
           {required && <FieldReqMark />}
         </FieldLabel>
         <Observer>
           {() => {
             const error = field.errorMessage;
-            const isAtLimitReached = showCharacterCount && maxLength && (field.value?.length || 0) >= maxLength;
-            const displayError = error || (isAtLimitReached ? `Maximum limit of ${maxLength} characters reached` : null);
+            const displayError = error || (showLimitWarning && maxLength ? `Maximum limit of ${maxLength} characters reached` : null);
 
             return (
               <div className="relative flex flex-col">
@@ -65,6 +85,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
                   id={id}
                   value={field.value}
                   onChange={handleChange}
+                  onKeyDown={handleKeyDown}
                   onBlur={handleBlur}
                   name={name}
                   placeholder={placeholder}
@@ -87,7 +108,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
                       errors={[{ message: displayError }]}
                       className={cn(
                         "text-sm leading-tight",
-                        !error && isAtLimitReached ? "text-amber-600 " : ""
+                        !error && showLimitWarning ? "text-amber-600 " : ""
                       )}
                     />
                   )}

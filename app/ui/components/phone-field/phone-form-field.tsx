@@ -5,7 +5,7 @@ import { PhoneInput } from "@/ui/components/phone-input/phone-input"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef } from "react"
+import { forwardRef, useState } from "react"
 
 export interface PhoneFormFieldProps {
     label: string | React.ReactNode
@@ -37,24 +37,51 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
     maxLength = 10,
     ...props
 }, ref) => {
+    const [showLimitWarning, setShowLimitWarning] = useState(false);
+
     const handleChange = (value: string | undefined) => {
-        field.set(value || "");
+        const val = value || "";
+        field.set(val);
+
+        // Remove warning when below limit
+        if (maxLength && val.length < maxLength) {
+            setShowLimitWarning(false);
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        // Simple logic for phone input keydown
+        // If we are at the limit and typing something that is not a control key
+        const input = e.currentTarget as HTMLInputElement;
+        const value = input.value || "";
+
+        if (
+            maxLength &&
+            value.length >= maxLength &&
+            e.key.length === 1 &&
+            !e.ctrlKey && !e.metaKey && !e.altKey
+        ) {
+            setShowLimitWarning(true);
+        }
     };
 
     const handleBlur = () => {
         field.touch();
+        // Maybe hide warning on blur? The user didn't specify, but usually warnings disappear.
+        // But for now let's keep it visible if they are at the limit.
     };
 
     return (
         <Field className={cn("gap-1", className)}>
-            {typeof label === "string" ? (
-                <FieldLabel htmlFor={id} tooltip={tooltip}>
-                    {label}
-                    {required && <FieldReqMark />}
-                </FieldLabel>
-            ) : (
-                label
-            )}
+            <FieldLabel htmlFor={id} tooltip={tooltip}>
+                {label}
+                {maxLength && (
+                    <span className="text-muted-foreground font-normal text-xs ml-1">
+                        (Max char: {maxLength})
+                    </span>
+                )}
+                {required && <FieldReqMark />}
+            </FieldLabel>
             <Observer>
                 {() => (
                     <PhoneInput
@@ -63,6 +90,7 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
                         placeholder={placeholder}
                         value={field.value}
                         onChange={handleChange}
+                        onKeyDown={handleKeyDown}
                         onBlur={handleBlur}
                         defaultCountry={defaultCountry as any}
                         disabled={disabled || field.isDisabled}
@@ -73,11 +101,17 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
             </Observer>
             {description && <FieldDescription>{description}</FieldDescription>}
             <Observer>
-                {() =>
-                    field.errorMessage ? (
-                        <FieldError errors={[{ message: field.errorMessage }]} />
-                    ) : null
-                }
+                {() => {
+                    const error = field.errorMessage;
+                    const displayError = error || (showLimitWarning && maxLength ? `Maximum limit of ${maxLength} characters reached` : null);
+
+                    return displayError ? (
+                        <FieldError
+                            errors={[{ message: displayError }]}
+                            className={cn(!error && showLimitWarning ? "text-amber-600 " : "")}
+                        />
+                    ) : null;
+                }}
             </Observer>
         </Field>
     )

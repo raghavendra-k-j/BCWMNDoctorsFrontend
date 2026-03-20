@@ -64,6 +64,11 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
             <Field className={cn("gap-1", className)}>
                 <FieldLabel htmlFor={id} tooltip={tooltip}>
                     {label}
+                    {props.maxLength && (
+                        <span className="text-muted-foreground font-normal text-xs ml-1">
+                            (Max char: {props.maxLength})
+                        </span>
+                    )}
                     {required && <FieldReqMark />}
                 </FieldLabel>
                 <Observer>
