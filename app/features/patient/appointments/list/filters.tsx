@@ -566,10 +566,12 @@ export function ApptAdvancedFilterDrawer() {
                         <PersonSelector<StaffListItem>
                             title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                             placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
-                            loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
-                                store.setDoctorTotalItems(res.totalElements);
+                            loadOptions={React.useCallback((query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                runInAction(() => {
+                                    store.doctorTotalItems = res.totalElements;
+                                });
                                 return res.content;
-                            })}
+                            }), [store, store.doctorPageNumber, store.doctorPageSize])}
                             selectedIds={store.doctorIdFilters}
                             labelCache={store.labelCache}
                             onLabelsLoaded={(labels) => store.updateLabels(labels)}
@@ -578,7 +580,7 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => formatFullName(d.firstName, d.lastName)}
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.") + " "+"-"+" " + d.phone }
                             getSecondaryLabel={(d) => d.staffId}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{

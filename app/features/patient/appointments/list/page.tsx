@@ -7,8 +7,9 @@ import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/f
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
+import { runInAction } from "mobx";
 import { Observer } from 'mobx-react-lite';
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -149,15 +150,17 @@ function ApptPageHeader() {
                                 <PersonSelector<StaffListItem>
                                     title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                     placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
-                                    loadOptions={(query) =>
+                                    loadOptions={useCallback((query: string) =>
                                         loadDoctors(
                                             store.doctorPageNumber,
                                             store.doctorPageSize,
                                             query
                                         ).then((res) => {
-                                            store.setDoctorTotalItems(res.totalElements);
+                                            runInAction(() => {
+                                                store.doctorTotalItems = res.totalElements;
+                                            });
                                             return res.content;
-                                        })
+                                        }), [store, store.doctorPageNumber, store.doctorPageSize])
                                     }
                                     selectedIds={store.doctorIdFilters}
                                     labelCache={store.labelCache}
@@ -169,9 +172,7 @@ function ApptPageHeader() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) =>
-                                        formatFullName(d.firstName, d.lastName, "Dr.")
-                                    }
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.") + " "+"-"+" " + d.phone }
                                     getSecondaryLabel={(d) => d.staffId}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     displayMode={

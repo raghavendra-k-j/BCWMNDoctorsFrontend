@@ -104,28 +104,19 @@ export function AsyncMultipleSelectList<T = any>({
     // Effect for handling isOpen, currentPage, and pageSize changes
     useEffect(() => {
         if (isOpen) {
-            if (initialMessage && !searchQuery.trim()) {
-                setOptions([]);
-                setIsLoaded(true);
-                return;
-            }
             loadData(true);
         }
-    }, [isOpen, currentPage, pageSize, loadOptions, initialMessage]);
+    }, [isOpen, currentPage, pageSize, loadOptions]);
 
     // Effect for debounced search
     useEffect(() => {
         if (isOpen && isLoaded) {
-            if (initialMessage && !searchQuery.trim()) {
-                setOptions([]);
-                return;
-            }
             const timer = setTimeout(() => {
                 loadData(true, searchQuery);
             }, 300);
             return () => clearTimeout(timer);
         }
-    }, [searchQuery, isOpen, isLoaded, loadOptions, initialMessage]);
+    }, [searchQuery, isOpen, isLoaded, loadOptions]);
 
     const toggle = (key: AsyncMultipleSelectListItemKey) => {
         const next = new Set(activeKeys)
@@ -225,28 +216,29 @@ export function AsyncMultipleSelectList<T = any>({
 
                     {isLoaded && !error && (
                         <div className="flex flex-col w-full h-full">
-                            {initialMessage && !searchQuery.trim() ? (
-                                <div className="text-center text-secondary text-sm py-8 w-full px-4">
-                                    {initialMessage}
-                                </div>
-                            ) : filteredOptions.length > 0 ? (
+                            {filteredOptions.length > 0 ? (
                                 filteredOptions.map(opt => (
                                     <div key={keyExtractor(opt)}>
                                         {itemRenderer(opt, activeKeys.has(keyExtractor(opt)), () => toggle(keyExtractor(opt)))}
                                     </div>
                                 ))
                             ) : (
-                                searchQuery.trim() && (
-                                    <div className="text-center text-secondary text-sm py-8 w-full">
-                                        {noResultsMessage}
+                                !searchQuery.trim() && initialMessage ? (
+                                    <div className="text-center text-secondary text-sm py-8 w-full px-4">
+                                        {initialMessage}
                                     </div>
+                                ) : (
+                                    searchQuery.trim() && (
+                                        <div className="text-center text-secondary text-sm py-8 w-full">
+                                            {noResultsMessage}
+                                        </div>
+                                    )
                                 )
                             )}
                         </div>
                     )}
                 </div>
 
-                {/* Fixed limit error — never scrolls */}
                 {limitError && (
                     <div className="px-3 py-1.5 bg-destructive/10 border-t border-destructive/20 shrink-0">
                         <p className="text-[11px] font-medium text-destructive">{limitError}</p>
