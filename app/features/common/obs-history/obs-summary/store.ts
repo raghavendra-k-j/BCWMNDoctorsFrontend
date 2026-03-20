@@ -202,19 +202,6 @@ export class ObsSummaryStore {
             }
         }
 
-        // Critical validation: Living Children cannot exceed Gravida (Separate check)
-        if (isValid) {
-            const g = Number(this.gravida.value) || 0;
-            const l = Number(this.totalLivingChildren.value) || 0;
-            if (g > 0 && l > g) {
-                isValid = false;
-                errorToast(
-                    `Living Children (${l}) cannot exceed Gravida (${g})`,
-                    { duration: 5000 }
-                );
-            }
-        }
-
         // Critical validation: Total outcomes cannot exceed Gravida
         if (isValid) {
             const g = Number(this.gravida.value) || 0;
