@@ -1,8 +1,11 @@
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { canEditAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
@@ -17,9 +20,18 @@ export default function PregnancyMedicalHistory() {
     if (!params.patientId) {
         throw new Error("Invalid patient ID");
     }
+    const hasViewPermission = canViewAncPncMedicalHistory(sessionStore.adminUser.sessionRole);
+    const hasEditPermission = canEditAncPncMedicalHistory(sessionStore.adminUser.sessionRole);
+    if (!hasViewPermission) {
+        return (<AdminMain scrollable centered>
+            <PageForbidden />
+        </AdminMain>);
+    }
+
     const patientId = params.patientId;
     const medicalHistoryDataStore = useMemo(() => new MedicalHistoryDataStore({
-        visitCategory: VisitInternalCategory.OBSTETRICS
+        visitCategory: VisitInternalCategory.OBSTETRICS,
+        readOnly: !hasEditPermission
     }), []);
 
     const store = useMemo(() => new PregnancyMedicalHistoryStore({
@@ -47,13 +59,16 @@ function PageInner() {
                 <AdminPageCrumb title="Medical History" />
             </AdminTitleGroup>
             <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
-                <Observer>
+
+                {/* Save Button: Shown When the user has edit permission */}
+                {!store.medicalHistoryDataStore.readOnly && <Observer>
                     {() => (<Button
                         onClick={() => store.saveAll()}
                         disabled={store.saveState.isLoading}
                         loading={store.saveState.isLoading}
                     >Save</Button>)}
-                </Observer>
+                </Observer>}
+                
             </AdminActionsGroup>
         </AdminPageHeaderBar>
 

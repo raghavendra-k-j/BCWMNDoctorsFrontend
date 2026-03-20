@@ -173,9 +173,8 @@ function QuestionRow() {
                         <label className={`flex items-center gap-2 text-sm ${store.readOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer select-none"}`}>
                             <Checkbox
                                 checked={store.showOnlySelected}
-                                onChange={() => !store.readOnly && store.setShowOnlySelected(!store.showOnlySelected)}
+                                onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}
                                 accentColor="primary"
-                                disabled={store.readOnly}
                             />
                             <span className="text-secondary">Show filled only ({store.selectedCount})</span>
                         </label>
