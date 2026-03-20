@@ -126,23 +126,22 @@ function ConsultationMobileCard({
                     </div>
                 </div>
 
-                {/* Type | Category on left, Seen By on right */}
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                    <div className="flex items-center gap-1 min-w-0">
-                        <span className="text-xs font-medium text-default shrink-0">{record.visitType || "—"}</span>
-                        {record.visitCategory && (
-                            <>
-                                <span className="text-gray-300 text-xs shrink-0">|</span>
-                                <CategoryBadge category={record.visitCategory} />
-                            </>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{t("seen.by")}:</span>
-                        <span className="text-xs font-medium text-primary">
-                            {record.doctorName ? `Dr. ${record.doctorName}` : "—"}
-                        </span>
-                    </div>
+                {/* Type | Category */}
+                <div className="flex items-center gap-1 min-w-0">
+                    <span className="text-xs font-medium text-default shrink-0">{record.visitType || "—"}</span>
+                    {record.visitCategory && (
+                        <>
+                            <span className="text-gray-300 text-xs shrink-0">|</span>
+                            <CategoryBadge category={record.visitCategory} />
+                        </>
+                    )}
+                </div>
+                {/* Seen By — always on its own line */}
+                <div className="flex items-center gap-1 mt-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{t("seen.by")}:</span>
+                    <span className="text-xs font-medium text-primary">
+                        {record.doctorName || "—"}
+                    </span>
                 </div>
 
                 {/* Chief complaints */}

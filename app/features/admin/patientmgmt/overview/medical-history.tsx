@@ -99,13 +99,13 @@ const MedicalHistoryTable = ({
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
                             <TableHead className="w-auto text-primary font-bold">
-                                Conditions
+                                Condition
                             </TableHead>
                             <TableHead className="w-auto text-primary font-bold">
-                                Options
+                                Option
                             </TableHead>
                             <TableHead className="text-primary font-bold">
-                                Plan of Mgmt
+                                Plan of Management
                             </TableHead>
                         </TableRow>
                     </TableHeader>

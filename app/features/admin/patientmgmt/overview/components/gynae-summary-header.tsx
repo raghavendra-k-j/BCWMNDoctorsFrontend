@@ -17,12 +17,12 @@ export const GynaeSummaryHeader = observer(({
 }: GynaeSummaryHeaderProps) => {
     const overviewStore = usePatientOverviewStore();
     const overview = overviewStore.overviewData;
-    
+
     // Dynamic risks builder
     const displayRisks = [...gynaeRisks];
     const age = overview?.ageGynae;
 
-    if (age && age > 0) {
+    if (age !== null && age !== undefined) {
         if (age > 65) {
             displayRisks.unshift(`Age: ${age} (High Risk)`);
         } else {
@@ -84,26 +84,28 @@ export const GynaeSummaryHeader = observer(({
                 </div>
             </div>
 
-            {/* The smaller cards row below gynae summary */}
-            <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white">
-                
-                {/* Card 1: Total Risk Count */}
-                <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
-                    <span className="text-[10px] font-bold text-rose-400 uppercase">Total Risks</span>
-                    <span className="text-xl font-black text-rose-700 leading-none">
-                        {totalRisks}
-                    </span>
-                </div>
+            {/* The smaller cards row below gynae summary - now collapsible */}
+            {allExpanded && (
+                <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
 
-                {/* Card 2: Profile Risk Tags */}
-                <div className="bg-white border border-slate-200 rounded-lg p-2 shadow-sm w-fit flex flex-col justify-center min-w-[150px]">
-                    {displayRisks.length > 0 ? (
-                        <ProfileRiskTags risks={displayRisks} />
-                    ) : (
-                        <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
-                    )}
+                    {/* Card 1: Total Risk Count */}
+                    <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
+                        <span className="text-[10px] font-bold text-rose-400 uppercase tracking-tight">Total Risks</span>
+                        <span className="text-xl font-black text-rose-700 leading-none">
+                            {totalRisks}
+                        </span>
+                    </div>
+
+                    {/* Card 2: Profile Risk Tags */}
+                    <div className="bg-white border border-slate-200 rounded-lg p-2 shadow-sm w-fit flex flex-col justify-center min-w-[150px]">
+                        {displayRisks.length > 0 ? (
+                            <ProfileRiskTags risks={displayRisks} />
+                        ) : (
+                            <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 });

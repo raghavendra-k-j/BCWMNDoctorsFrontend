@@ -10,7 +10,8 @@ import { Observer } from "mobx-react-lite";
 import { PatientViewHeader } from "./view-header";
 import { ViewPatientDetails } from "./view-patient";
 
-import { AdminFixedMain, AdminMain, AdminScrollableMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { VisitTable } from "@/features/admin/patientmgmt/gynac/visit-table";
 
@@ -37,7 +38,7 @@ export default function PatientGynaecologyRecordsPage() {
 
     return (
         <VisitListContext.Provider value={store}>
-            <AdminMain>
+            <AdminFixedMain>
                 <Observer>
                     {() => store.showViewPage ? (
                         <>
@@ -51,13 +52,15 @@ export default function PatientGynaecologyRecordsPage() {
                     ) : (
                         <>
                             <Header mode="patient" />
-                            <DataTableContainer>
-                                <VisitTable store={store as any} mode="patient" />
-                            </DataTableContainer>
+                            <AdminScrollableContainer>
+                                <DataTableContainer wrapperClassName="flex-none sm:flex-1">
+                                    <VisitTable store={store as any} mode="patient" />
+                                </DataTableContainer>
+                            </AdminScrollableContainer>
                         </>
                     )}
                 </Observer>
-            </AdminMain>
+            </AdminFixedMain>
         </VisitListContext.Provider>
     );
 }

@@ -31,6 +31,7 @@ import { TableWithForm, type TableWithFormColumn } from "@/features/shared/compo
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { errorToast, toast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
+import { logger } from "@/core/utils/logger";
 
 
 export function generateObstetricPrompt(knownComplications: string[] = []): string {
@@ -177,7 +178,7 @@ export function AddObstetricHistoryDrawer({
       await store.saveModalData();
       onClose();
     } catch (error) {
-      console.error("Failed to add obstetric history:", error);
+      logger.error("Failed to add obstetric history:", error);
     }
   };
 
@@ -212,7 +213,7 @@ export function AddObstetricHistoryDrawer({
       }
 
       const data = JSON.parse(jsonStr);
-      console.log("Transcription Data:", data);
+      logger.info("Transcription Data:", data);
 
       if (data.pregnancyYear && store.modalFields.yearField) {
         const yearMatch = String(data.pregnancyYear).match(/\d{4}/);
@@ -305,7 +306,7 @@ export function AddObstetricHistoryDrawer({
         }, 100);
       }
     } catch (e) {
-      console.error('Failed to parse obstetric transcription:', e);
+      logger.error('Failed to parse obstetric transcription:', e);
       if (store.modalFields.remarksField) {
         store.modalFields.remarksField.set(text);
       }

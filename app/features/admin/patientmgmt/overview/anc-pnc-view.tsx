@@ -53,7 +53,7 @@ export const AncPncVisitRisksOverview = observer(() => {
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="w-[100px] text-primary font-bold">
+                            <TableHead className="w-[100px] text-primary ">
                                 Visit Date
                             </TableHead>
                             <TableHead className="w-[120px] text-primary font-bold">
@@ -91,7 +91,7 @@ export const AncPncVisitRisksOverview = observer(() => {
                                 </TableCell>
 
                                 <TableCell className="align-top">
-                                    <div className="text-destructive font-semibold text-sm leading-relaxed whitespace-pre-wrap">
+                                    <div className=" font-semibold text-sm leading-relaxed whitespace-pre-wrap">
                                         {record.risks}
                                     </div>
                                 </TableCell>

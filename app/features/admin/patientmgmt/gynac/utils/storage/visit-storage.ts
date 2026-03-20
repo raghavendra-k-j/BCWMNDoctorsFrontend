@@ -1,3 +1,4 @@
+import { logger } from "@/core/utils/logger";
 import type { VisitItem } from "../types/visit-types";
 
 export class VisitStorage {
@@ -15,8 +16,8 @@ export class VisitStorage {
       id: this.nextId++,
     };
     this.visits.unshift(newVisit); // Add to beginning
-    console.log(' VisitStorage.add() called, new gynac visit:', newVisit);
-    console.log('Total gynac visits now:', this.visits.length);
+    logger.info(' VisitStorage.add() called, new gynac visit:', newVisit);
+    logger.info('Total gynac visits now:', this.visits.length);
     return newVisit;
   }
 
@@ -25,7 +26,7 @@ export class VisitStorage {
     if (index === -1) return null;
 
     this.visits[index] = { ...this.visits[index], ...visit };
-    console.log(' VisitStorage.update() called, updated gynac visit:', this.visits[index]);
+    logger.info(' VisitStorage.update() called, updated gynac visit:', this.visits[index]);
     return this.visits[index];
   }
 

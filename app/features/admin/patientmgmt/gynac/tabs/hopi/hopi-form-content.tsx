@@ -23,6 +23,7 @@ import { usegyaneStore } from "../../gynaecological-visit-form/context";
 import { LMPFormField } from "./lmp-field";
 import { useEffect } from "react";
 import { MenopauseYearField } from "@/ui/components/date-field/menopause-year-field";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 
 export function HOPiFormContent() {
     return (
@@ -245,6 +246,7 @@ function CervicalScreeningSection() {
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
+                                            max={formatInputDateString(new Date())}
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
@@ -515,11 +517,11 @@ function OtherDetailsSection() {
             <FormSectionHeader>
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
             </FormSectionHeader>
-            <FormSectionContent className="@container/od">
-                <div className="grid grid-cols-12 gap-4 p-4 @lg/od:p-6">
+            <FormSectionContent className="p-6">
+                <div className="grid grid-cols-12 gap-6">
                     <SelectFormField
                         id="input-micturition"
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.micturition.label")}
                         field={store.formStore.micturition}
                         options={MicturitionStatus.getValues()}
@@ -529,7 +531,7 @@ function OtherDetailsSection() {
                     />
                     <SelectFormField
                         id="input-bowels"
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.bowels.label")}
                         field={store.formStore.bowels}
                         options={BowelsStatus.getValues()}
@@ -541,7 +543,7 @@ function OtherDetailsSection() {
                         id="input-recent-weight-change"
                         label={t("other.details.weight.change.recent")}
                         field={store.formStore.recentWeightChange}
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         options={RecentWeightChange.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
@@ -549,23 +551,25 @@ function OtherDetailsSection() {
                     />
                     <TextareaFormField
                         id="input-micturition-comments"
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.micturition.comments")}
                         field={store.formStore.micturitionComments}
                         placeholder="Additional comments..."
                         rows={3}
                     />
+
                     <TextareaFormField
                         id="input-bowels-comments"
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.bowels.comments")}
                         field={store.formStore.bowelsComments}
                         placeholder="Additional comments..."
                         rows={3}
                     />
+
                     <TextareaFormField
-                        id="input-weight-change-comments"
-                        className="col-span-12 @lg/od:col-span-6 @3xl/od:col-span-4"
+                        id="v-wcc"
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.weight.change.comments")}
                         field={store.formStore.recentWeightChangeComments}
                         placeholder="Enter details..."

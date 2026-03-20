@@ -1,10 +1,3 @@
-import { useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { obstetricHistoryNamespace } from "@/i18n/namespaces";
-import { ObstetricHistoryStore } from "@/features/common/obs-history/pregnancyoutcome/store";
-import { ObstetricHistoryContext } from "@/features/common/obs-history/context";
-import { ObstetricHistorySection } from "@/features/common/obs-history/pregnancyoutcome/obs-history";
-import { usePatientDetailsStore } from "../details/context";
 import { Observer, observer } from "mobx-react-lite";
 import { cn } from "@/ui/utils/cn";
 import {
@@ -103,7 +96,7 @@ export const ObstetricComplicationsTable = observer(() => {
                         {records.map((item, idx) => (
                             <TableRow key={idx}>
                                 <TableCell className="align-top">
-                                    <div className="text-sm leading-relaxed whitespace-pre-wrap">
+                                    <div className=" font-semibold text-sm leading-relaxed whitespace-pre-wrap">
                                         {item.risk}
                                     </div>
                                 </TableCell>

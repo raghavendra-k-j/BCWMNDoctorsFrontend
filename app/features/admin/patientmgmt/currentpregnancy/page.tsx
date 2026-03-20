@@ -1,8 +1,7 @@
 // page.tsx - Main page with view/edit/create logic
 import { logger } from "@/core/utils/logger";
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import {
   DetailPanelCard,
@@ -190,13 +189,13 @@ function PageInner() {
   // View Permission Check
   if (!canViewPregnancy(sessionStore.adminUser.sessionRole)) {
     return (
-      <AdminFixedMain>
-        <AdminScrollableContainer>
+      <AdminContainer scrollable={false} >
+        <AdminContainer scrollable={true} >
           <div className="flex items-center justify-center h-full">
             <AdminPageForbidden />
           </div>
-        </AdminScrollableContainer>
-      </AdminFixedMain>
+        </AdminContainer>
+      </AdminContainer>
     );
   }
 
@@ -209,7 +208,7 @@ function PageInner() {
 
   useEffect(() => {
     if (patientId && !hasLoadedRef.current) {
-      console.log("Loading pregnancy data for patient:", patientId);
+      logger.info("Loading pregnancy data for patient:", patientId);
       store.loadPregnancyData(patientId);
       hasLoadedRef.current = true;
     }
@@ -237,8 +236,8 @@ function PageInner() {
   };
 
   return (
-    <AdminFixedMain>
-      <AdminScrollableContainer>
+    <AdminContainer>
+      <AdminContainer scrollable={true} >
         <Observer>
           {() => {
             console.log("Render - Mode:", store.mode, "Load State:", store.loadState);
@@ -296,8 +295,8 @@ function PageInner() {
             return null;
           }}
         </Observer>
-      </AdminScrollableContainer>
-    </AdminFixedMain>
+      </AdminContainer>
+    </AdminContainer>
   );
 }
 

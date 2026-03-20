@@ -211,25 +211,33 @@ export function buildImpressionValidator({ label = "Impression" } = {}) {
   return buildPhysicalExamFieldValidator(label);
 }
 
-export function buildLmpValidator({ label = "LMP", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
+
+export function buildLmpValidator(
+  { label = "LMP", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}
+) {
   return composeRules<string>([
     (value) => isRequired() && !value ? `${label} is required` : null,
+
     (value) => {
       if (!value) return null;
 
-      // Try parsing as DD-MM-YYYY first (our new format)
-      const djsDate = dayjs(value, "DD-MM-YYYY", true);
-      if (djsDate.isValid()) {
-        return buildDateNotInFutureValidator({ label })(djsDate.toDate());
+      // Parse DD/MM/YYYY format
+      const djsDate = dayjs(value, "DD/MM/YYYY", true);
+
+      if (!djsDate.isValid()) {
+        return `${label} must be in DD/MM/YYYY format`;
       }
 
-      // Try parsing as standard date (YYYY-MM-DD or other)
-      const date = new Date(value);
-      if (!isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        return buildDateNotInFutureValidator({ label })(date);
+      // Future date validation
+      const futureError = buildDateNotInFutureValidator({ label })(djsDate.toDate());
+      if (futureError) return futureError;
+
+      // 10 months validation
+      const tenMonthsAgo = dayjs().subtract(10, "month");
+      if (djsDate.isBefore(tenMonthsAgo)) {
+        return `${label} cannot be more than 10 months prior to today`;
       }
 
-      // Allow free text otherwise
       return null;
     }
   ]);

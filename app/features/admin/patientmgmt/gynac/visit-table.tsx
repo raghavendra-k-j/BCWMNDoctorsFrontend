@@ -289,7 +289,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         </div>
 
                         {/* Mobile View */}
-                        <div className="block sm:hidden flex-1 overflow-hidden">
+                        <div className="block sm:hidden">
                             <MobileViewForGynae store={store} mode={mode} onEdit={onEdit} onFollowUp={onFollowUp} onTriage={onTriage} />
                         </div>
                     </div>
