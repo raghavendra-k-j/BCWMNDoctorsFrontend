@@ -33,7 +33,7 @@ import { canCreateGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permi
 function PrintSelectedButton() {
   const store = useVisitListStore();
   const sessionStore = useSessionStore();
-  const canPrint = canPrintGynaeVisit(sessionStore.adminUser.sessionRole);
+  const canPrint = sessionStore.currentUser.isPatient || (sessionStore.currentUser.isStaff && canPrintGynaeVisit(sessionStore.adminUser.sessionRole));
 
   return (
     <Observer>
