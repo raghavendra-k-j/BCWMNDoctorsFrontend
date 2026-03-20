@@ -1,11 +1,12 @@
 import { useSessionStore } from "@/features/session/context";
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
+import { canCreateGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Observer } from "mobx-react-lite";
 import { runInAction } from "mobx";
@@ -84,6 +85,16 @@ function PageInner({ onBack }: AncAddPageProps) {
   const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
   const [searchParams] = useSearchParams();
+  const sessionStore = useSessionStore();
+
+  // Permission check: User must have create permission to access this page
+  if (!canCreateGynaeVisit(sessionStore.adminUser.sessionRole)) {
+    return (
+      <AdminMain scrollable={false} centered={true}>
+        <AdminPageForbidden />
+      </AdminMain>
+    );
+  }
 
   useGynacTranscription(store);
 
@@ -130,7 +141,7 @@ function PageInner({ onBack }: AncAddPageProps) {
   };
 
   return (
-    <AdminFixedMain>
+    <AdminMain scrollable={false}>
       {/* Global Navigation Blocker - Prevents accidental navigation with unsaved changes */}
       <Observer>
         {() => (
@@ -234,6 +245,6 @@ function PageInner({ onBack }: AncAddPageProps) {
           );
         }}
       </Observer>
-    </AdminFixedMain>
+    </AdminMain>
   );
 }

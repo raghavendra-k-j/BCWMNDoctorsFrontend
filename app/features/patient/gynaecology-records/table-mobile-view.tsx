@@ -15,6 +15,8 @@ import {
     DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
 import { type IVisitTableStore, type VisitTableItem } from "@/features/admin/patientmgmt/gynac/visit-table";
+import { useSessionStore } from "@/features/session/context";
+import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 
 interface MobileViewForGynaeProps {
     store: IVisitTableStore;
@@ -25,6 +27,11 @@ interface MobileViewForGynaeProps {
 }
 
 export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }: MobileViewForGynaeProps) {
+    const sessionStore = useSessionStore();
+    const canPrint = sessionStore.currentUser?.sessionRole
+        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
+        : false;
+
     return (
         <Observer>
             {() => {
@@ -95,7 +102,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                                     </label>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    {store.selectedItems.size > 0 && (
+                                    {store.selectedItems.size > 0 && canPrint && (
                                         <button
                                             onClick={() => (store as any).printSelectedVisits()}
                                             className="text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
@@ -137,8 +144,16 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onFollowUp?: (id: number) => void,
     onTriage?: (id: number) => void
 }) {
+    const sessionStore = useSessionStore();
+    const canEdit = sessionStore.currentUser?.sessionRole
+        ? canEditGynaeVisit(sessionStore.currentUser.sessionRole)
+        : false;
+    const canPrint = sessionStore.currentUser?.sessionRole
+        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
+        : false;
+
     const [complaintsExpanded, setComplaintsExpanded] = useState(false);
-    const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage);
+    const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage) && canEdit;
     const followUpDate = record.follow_up_date
         ? dayjs(record.follow_up_date).format(facilityConfig.dateFormat)
         : undefined;
@@ -238,6 +253,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     variant="ghost"
                     size="sm"
                     onClick={() => store.printSingleVisit(record.id)}
+                    disabled={!canPrint}
                     className={cn(
                         "rounded-none h-10 text-xs font-medium text-primary border border-slate-200 hover:bg-slate-100",
                         mode === "patient" ? "rounded-bl-xl border-r border-slate-200" : "rounded-b-xl flex-1"

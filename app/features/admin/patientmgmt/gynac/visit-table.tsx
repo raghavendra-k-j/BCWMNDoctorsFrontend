@@ -17,7 +17,7 @@ import { useMemo } from "react";
 import { MobileViewForGynae } from "@/features/patient/gynaecology-records/table-mobile-view";
 import { ViewPatientDetails } from "@/features/patient/gynaecology-records/view-patient";
 import { useSessionStore } from "@/features/session/context";
-import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { canCreateGynaeVisit, canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import type { DataState } from "@/ui/utils/data-state";
 import dayjs from "dayjs";
 
@@ -73,6 +73,11 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
     const sessionRole = sessionStore.adminUser?.sessionRole;
     const canEdit = sessionRole ? canEditGynaeVisit(sessionRole) : false;
     const canPrint = sessionRole ? canPrintGynaeVisit(sessionRole) : false;
+    const canCreate = sessionRole ? canCreateGynaeVisit(sessionRole) : false;
+
+    // Check if there are any actions to display in the Action column
+    const hasAnyActions = mode === "patient" ||
+        (mode === "admin" && (canEdit || canPrint || (onFollowUp && canCreate) || (onTriage && canCreate)));
 
     const columns = useMemo<ColumnDef<VisitTableItem>[]>(
         () => {
@@ -170,7 +175,11 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                         </span>
                     ),
                 },
-                {
+            ];
+
+            // Conditionally add Action column only if there are actions to display
+            if (hasAnyActions) {
+                cols.push({
                     id: "Action",
                     sticky: "right",
                     width: { kind: "flex", min: 0 },
@@ -198,13 +207,13 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                             onClick: () => store.printSingleVisit(anc.id),
                                             disabled: store.selectedItems.size > 0,
                                         }] : []),
-                                        ...(mode === "admin" && onFollowUp ? [{
+                                        ...(mode === "admin" && onFollowUp && canCreate ? [{
                                             label: "Follow-up",
                                             icon: Repeat,
                                             onClick: () => onFollowUp(anc.id),
                                             disabled: store.selectedItems.size > 0,
                                         }] : []),
-                                        ...(mode === "admin" && onTriage ? [{
+                                        ...(mode === "admin" && onTriage && canCreate ? [{
                                             label: "Triage",
                                             icon: AlertTriangle,
                                             onClick: () => onTriage(anc.id),
@@ -215,12 +224,12 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                             )}
                         </Observer>
                     ),
-                },
-            ];
+                });
+            }
 
             return cols;
         },
-        [store, mode, onEdit, onFollowUp, onTriage]
+        [store, mode, onEdit, onFollowUp, onTriage, hasAnyActions, canCreate, canEdit, canPrint]
     );
 
     return (

@@ -5,8 +5,6 @@ import { observer, Observer } from "mobx-react-lite";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-
-import { formatDate } from "@/core/utils/date-fmt";
 import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-header";
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
@@ -24,6 +22,8 @@ import { MedicalHistoryView } from "../medical-history/view";
 import { useVisitListStore } from "./context";
 import { GynacFilter } from "./filters/filter";
 import { usegyaneStore } from "./gynaecological-visit-form/context";
+import { useSessionStore } from "@/features/session/context";
+import { canCreateGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 //#endregion
 
 //#region Button Components
@@ -31,10 +31,13 @@ import { usegyaneStore } from "./gynaecological-visit-form/context";
 
 function PrintSelectedButton() {
   const store = useVisitListStore();
+  const sessionStore = useSessionStore();
+  const canPrint = canPrintGynaeVisit(sessionStore.adminUser.sessionRole);
+
   return (
     <Observer>
       {() =>
-        store.selectedItems.size > 0 ? (
+        store.selectedItems.size > 0 && canPrint ? (
           <Button variant="outline" onClick={() => store.printSelectedVisits()}>
             <Printer className="h-4 w-4 mr-2" />
             Print Selected ({store.selectedItems.size})
@@ -50,11 +53,13 @@ function CreateVisitButton() {
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate();
   const { patientId } = useParams();
+  const sessionStore = useSessionStore();
+  const canCreate = canCreateGynaeVisit(sessionStore.adminUser.sessionRole);
 
   return (
     <Observer>
       {() =>
-        store.isWomanActive ? (
+        store.isWomanActive && canCreate ? (
           <CreateButton
             onClick={() => navigate(buildGynecologyRecordsAddRoute(patientId!))}
             text={t("header.add.visit")}

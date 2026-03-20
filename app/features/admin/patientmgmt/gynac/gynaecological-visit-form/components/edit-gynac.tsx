@@ -4,6 +4,8 @@ import { AdminPageError } from '@/features/shared/components/states/admin-page-e
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
 import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
 import { RecordButton, type TranscribeResult } from "@/features/transcribe"
+import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
+import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden"
 import { gynecologyNamespace } from "@/i18n/namespaces"
 import { Observer } from 'mobx-react-lite'
 import { runInAction } from "mobx"
@@ -82,6 +84,16 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   const { t } = useTranslation(gynecologyNamespace)
   const { patientId, visitId } = useParams() //  Capture visitId
   const navigate = useNavigate()
+  const sessionStore = useSessionStore()
+
+  // Permission check: User must have edit permission to access this page
+  if (!canEditGynaeVisit(sessionStore.adminUser?.sessionRole)) {
+    return (
+      <AdminFixedMain centered={true}>
+        <AdminPageForbidden />
+      </AdminFixedMain>
+    );
+  }
 
   useGynacTranscription(store)
 
