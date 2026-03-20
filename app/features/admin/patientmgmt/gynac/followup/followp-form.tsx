@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { Label } from "@/ui/components/label/label";
 import { COMPLAINTS_MAX_LENGTH } from "@/domain/common/const/addanc-const";
-import { lengthLimitingFormatter } from "@/ui/input-formatters";
+import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 
 // Section: Follow-up Details
 export function FollowUpView() {
@@ -71,10 +71,14 @@ export function FollowUpView() {
                                                 id="input-number-of-days"
                                                 className="col-span-12 md:col-span-6"
                                                 label={store.followUpUnit.value === "days" ? "Number of Days" : "Number of Weeks"}
-                                                type="number"
                                                 field={store.followUpValue}
                                                 placeholder={`Enter ${store.followUpUnit.value === "days" ? "days" : "weeks"}`}
                                                 required
+                                                maxLength={store.followUpUnit.value === "weeks" ? 2 : 3}
+                                                inputFormatters={[
+                                                    digitsOnlyFormatter(),
+                                                    lengthLimitingFormatter(store.followUpUnit.value === "weeks" ? 2 : 3)
+                                                ]}
                                             />
                                             <Field className="col-span-12 md:col-span-6 gap-1">
                                                 <FieldLabel htmlFor="follow-up-date-display">{t("management.followup.date")}</FieldLabel>

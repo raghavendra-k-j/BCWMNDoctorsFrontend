@@ -23,6 +23,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         field={f.medicineName}
                         disabled={isLoading}
                         required
+                        maxLength={200}
                     />
                 </div>
             )}
@@ -35,6 +36,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         field={f.dose}
                         disabled={isLoading}
                         inputFormatters={[alphanumericFormatter()]}
+                        maxLength={100}
                     />
                 </div>
             )}
@@ -73,6 +75,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 placeholder={t('modal.placeholders.duration')}
                                 field={f.durationValue}
                                 disabled={isLoading}
+
                             />
                         </div>
                         <div className="col-span-4">
