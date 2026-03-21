@@ -284,7 +284,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />
@@ -296,7 +296,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />
@@ -308,7 +308,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />
@@ -320,7 +320,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />
@@ -332,7 +332,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />
@@ -344,7 +344,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     className="col-span-1"
                     inputFormatters={[
                       digitsOnlyFormatter(),
-                      lengthLimitingFormatter(3)
+                      lengthLimitingFormatter(2)
                     ]}
                     disabled={getIsFormDisabled()}
                   />

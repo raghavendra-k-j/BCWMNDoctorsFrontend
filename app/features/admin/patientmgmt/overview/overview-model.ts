@@ -24,7 +24,7 @@ export const VisitHistoryItemSchema = z.object({
     visitCategory: z.string().nullable(),
     visitType: z.string(),
     visitDate: z.string(),
-    risks: z.string(),
+    risks: z.string().nullable(),
     patientStatus: z.string().nullish(),
     planOfManagement: z.string().nullish(),
 });

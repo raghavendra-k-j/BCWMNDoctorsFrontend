@@ -312,9 +312,9 @@ export class GynecologyStore {
             cervicalScreeningDate: this.cervicalScreeningLastDate.value ? this.cervicalScreeningLastDate.value.toISOString().split('T')[0] : undefined,
             cervicalScreeningResult: this.cervicalScreeningResult.value,
 
-            // Ensure LMP is YYYY/MM/DD if value exists
+            // Ensure LMP is YYYY-MM-DD if value exists
             lmp: this.lmp.value ?
-                (dayjs(this.lmp.value).isValid() ? dayjs(this.lmp.value).format('YYYY/MM/DD') : this.lmp.value)
+                (dayjs(this.lmp.value).isValid() ? dayjs(this.lmp.value).format('YYYY-MM-DD') : this.lmp.value)
                 : undefined,
 
             // Strict Number conversion or undefined

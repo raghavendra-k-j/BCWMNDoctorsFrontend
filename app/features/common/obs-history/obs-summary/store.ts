@@ -123,18 +123,17 @@ export class ObsSummaryStore {
 
         return pregnancySummaryChanged;
     }
-
     // Check if summary has any data
     hasAnySummaryData(): boolean {
-        return !!(
-            this.gravida.value ||
-            this.para.value ||
-            this.totalTermBirths.value ||
-            this.totalPretermBirths.value ||
-            this.totalAbortions.value ||
-            this.totalLivingChildren.value ||
-            this.totalMiscarriages.value ||
-            this.totalEctopic.value
+        return (
+            this.gravida.value.trim() !== "" ||
+            this.para.value.trim() !== "" ||
+            this.totalTermBirths.value.trim() !== "" ||
+            this.totalPretermBirths.value.trim() !== "" ||
+            this.totalAbortions.value.trim() !== "" ||
+            this.totalLivingChildren.value.trim() !== "" ||
+            this.totalMiscarriages.value.trim() !== "" ||
+            this.totalEctopic.value.trim() !== ""
         );
     }
 
@@ -199,19 +198,6 @@ export class ObsSummaryStore {
                         { duration: 5000 }
                     );
                 }
-            }
-        }
-
-        // Critical validation: Living Children cannot exceed Gravida (Separate check)
-        if (isValid) {
-            const g = Number(this.gravida.value) || 0;
-            const l = Number(this.totalLivingChildren.value) || 0;
-            if (g > 0 && l > g) {
-                isValid = false;
-                errorToast(
-                    `Living Children (${l}) cannot exceed Gravida (${g})`,
-                    { duration: 5000 }
-                );
             }
         }
 

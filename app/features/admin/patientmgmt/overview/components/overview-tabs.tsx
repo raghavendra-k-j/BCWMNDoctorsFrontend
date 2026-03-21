@@ -17,7 +17,7 @@ export function OverviewTabs({ activeTab, hasActivePregnancy, counts, onTabChang
             ? [{ key: "anc" as const, label: "ANC Risk", icon: Baby, count: counts.anc }]
             : []),
 
-        { key: "reports" as const, label: "Investigations", icon: ClipboardList, count: counts.reports },
+        // { key: "reports" as const, label: "Investigations", icon: ClipboardList, count: counts.reports },
     ];
 
     return (
