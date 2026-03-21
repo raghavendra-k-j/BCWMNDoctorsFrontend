@@ -43,8 +43,10 @@ export const AncSummaryHeader = observer(({
 
 
     // Build risk tags dynamically from overview data
-    const displayRisks = [...pregnancyRisks];
+    // Filter out redundant hardcoded rule text
+    const displayRisks = [...pregnancyRisks.filter(r => r !== "Age < 18 or Age > 35")];
     const rh = overview?.rhFactor;
+
 
     if (age !== null && age !== undefined) {
         if (age < 18 || age > 35) {
