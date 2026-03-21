@@ -4,7 +4,7 @@ import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/fea
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { gynecologyNamespace } from "@/i18n/namespaces";
+import { baseNamespace, gynecologyNamespace } from "@/i18n/namespaces";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
@@ -286,7 +286,7 @@ export function AddEditHeader({
   isRecordingActive = false,
   onStopRecording,
 }: AddEditHeaderProps) {
-  const { t } = useTranslation(gynecologyNamespace);
+  const { t } = useTranslation([gynecologyNamespace, baseNamespace]);
   const [activeTab, setActiveTab] = useState("hopi");
   const [pendingTab, setPendingTab] = useState<string | null>(null);
   const [showRecordingWarning, setShowRecordingWarning] = useState(false);
@@ -359,10 +359,10 @@ export function AddEditHeader({
         onOpenChange={(open) => {
           if (!open) handleKeepRecording();
         }}
-        title="Active Voice Recording"
-        description="You have an active voice recording. Please complete or stop the recording before you switch to another tab. If you proceed now, you may lose the current recording data."
-        confirmLabel="Stop & Switch"
-        cancelLabel="Keep Recording"
+        title={t("recordingInProgressWarning.title")}
+        description={t("recordingInProgressWarning.description")}
+        confirmLabel={t("recordingInProgressWarning.confirmLabel")}
+        cancelLabel={t("recordingInProgressWarning.cancelLabel")}
         variant="destructive"
         onConfirm={handleStopAndSwitch}
         onCancel={handleKeepRecording}
