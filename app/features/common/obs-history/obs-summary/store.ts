@@ -123,18 +123,17 @@ export class ObsSummaryStore {
 
         return pregnancySummaryChanged;
     }
-
     // Check if summary has any data
     hasAnySummaryData(): boolean {
-        return !!(
-            this.gravida.value ||
-            this.para.value ||
-            this.totalTermBirths.value ||
-            this.totalPretermBirths.value ||
-            this.totalAbortions.value ||
-            this.totalLivingChildren.value ||
-            this.totalMiscarriages.value ||
-            this.totalEctopic.value
+        return (
+            this.gravida.value.trim() !== "" ||
+            this.para.value.trim() !== "" ||
+            this.totalTermBirths.value.trim() !== "" ||
+            this.totalPretermBirths.value.trim() !== "" ||
+            this.totalAbortions.value.trim() !== "" ||
+            this.totalLivingChildren.value.trim() !== "" ||
+            this.totalMiscarriages.value.trim() !== "" ||
+            this.totalEctopic.value.trim() !== ""
         );
     }
 
@@ -260,11 +259,11 @@ export class ObsSummaryStore {
         this.totalMiscarriages.value = values.totalMiscarriages;
         this.totalEctopic.value = values.totalEctopic;
 
-        this.hasSummaryData = !!(
-            summary.gravida || summary.para || summary.totalTermBirths ||
-            summary.totalPretermBirths || summary.totalAbortions ||
-            summary.totalLivingChildren || summary.totalMiscarriages || summary.ectopic
-        );
+        this.hasSummaryData = [
+            summary.gravida, summary.para, summary.totalTermBirths,
+            summary.totalPretermBirths, summary.totalAbortions,
+            summary.totalLivingChildren, summary.totalMiscarriages, summary.ectopic
+        ].some(v => v !== null && v !== undefined);
 
         // Set initial edit state based on whether summary has data
         this.isEditingSummary = !this.hasSummaryData;
