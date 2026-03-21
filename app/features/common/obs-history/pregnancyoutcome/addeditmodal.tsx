@@ -15,7 +15,7 @@ import {
 import { QuickDrawerHeader, QuickDrawerBody, QuickDrawerFooter } from "@/features/shared/components/admin-containers/quick-drawer-voice";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -82,12 +82,16 @@ interface AddObstetricHistoryDrawerProps {
   onClose: () => void;
   isEditing?: boolean;
   editingIndex?: number | null;
+  canEdit?: boolean;
+  canCreate?: boolean;
 }
 
 export function AddObstetricHistoryDrawer({
   open,
   onClose,
   isEditing,
+  canEdit = true,
+  canCreate = true,
 }: AddObstetricHistoryDrawerProps) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
@@ -96,7 +100,11 @@ export function AddObstetricHistoryDrawer({
   const [complicationSearchQuery, setComplicationSearchQuery] = useState("");
   const prevOpenRef = useRef(open);
 
-  const riskColumns: TableWithFormColumn<string>[] = [
+  // Check if user has permission to edit/create
+  const hasPermission = isEditing ? canEdit : canCreate;
+  const isReadonly = !hasPermission;
+
+  const riskColumns: TableWithFormColumn<string>[] = useMemo(() => [
     {
       id: "complication",
       header: "Complication",
@@ -119,8 +127,9 @@ export function AddObstetricHistoryDrawer({
             return (
               <button
                 type="button"
-                onClick={() => riskField.marked.set(isMarked ? "No" : "Yes")}
-                className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none cursor-pointer ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
+                onClick={() => !isReadonly && riskField.marked.set(isMarked ? "No" : "Yes")}
+                disabled={isReadonly}
+                className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none ${isReadonly ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
               >
                 {isMarked ? "YES" : "NO"}
               </button>
@@ -134,7 +143,7 @@ export function AddObstetricHistoryDrawer({
       header: "Plan of Management",
       width: "41.6%",
       cellRender: (risk) => (
-        <TextareaFormField rows={1} id={`management-${risk}`} field={store.getRiskField(risk).management} label="" className="text-xs py-1" />
+        <TextareaFormField rows={1} id={`management-${risk}`} field={store.getRiskField(risk).management} label="" className="text-xs py-1" disabled={isReadonly} />
       ),
     },
     {
@@ -148,8 +157,9 @@ export function AddObstetricHistoryDrawer({
             trigger={
               <button
                 type="button"
-                onClick={() => store.removeRisk(risk)}
-                className="text-tertiary hover:text-destructive p-0.5 transition-colors rounded-none cursor-pointer"
+                onClick={() => !isReadonly && store.removeRisk(risk)}
+                disabled={isReadonly}
+                className={`p-0.5 transition-colors rounded-none ${isReadonly ? 'cursor-not-allowed opacity-50 text-tertiary' : 'text-tertiary hover:text-destructive cursor-pointer'}`}
               >
                 <TrashIcon size={14} />
               </button>
@@ -159,7 +169,7 @@ export function AddObstetricHistoryDrawer({
         </div>
       ),
     },
-  ];
+  ], [t, store, isReadonly]);
 
   useEffect(() => {
     if (open && !prevOpenRef.current) {
@@ -328,10 +338,12 @@ export function AddObstetricHistoryDrawer({
           <QuickDrawerHeader
             title={isEditing ? t("modals.edit.title") : t("modals.add.title")}
           >
-            <RecordButton
-              prompt={generateObstetricPrompt(store.conditions.map(c => c.conditionName))}
-              onResult={handleTranscriptionResult}
-            />
+            {!isReadonly && (
+              <RecordButton
+                prompt={generateObstetricPrompt(store.conditions.map(c => c.conditionName))}
+                onResult={handleTranscriptionResult}
+              />
+            )}
           </QuickDrawerHeader>
 
           <Observer>
@@ -358,7 +370,7 @@ export function AddObstetricHistoryDrawer({
                         label={t("fields.year.label")}
                         placeholder={t("fields.year.placeholder")}
                         field={store.modalFields.yearField}
-                        disabled={store.modalSaveState.isLoading}
+                        disabled={store.modalSaveState.isLoading || isReadonly}
                       />
                     </div>
                   )}
@@ -373,7 +385,7 @@ export function AddObstetricHistoryDrawer({
                         options={Array.from(CONCEPTION_METHOD_OPTIONS)}
                         optionValue={(option: string) => option}
                         optionLabel={(option: string) => option}
-                        disabled={store.modalSaveState.isLoading}
+                        disabled={store.modalSaveState.isLoading || isReadonly}
                       />
                     </div>
                   )}
@@ -385,7 +397,7 @@ export function AddObstetricHistoryDrawer({
                         label={t("fields.gestational_age.label")}
                         placeholder={t("fields.gestational_age.placeholder")}
                         field={store.modalFields.gestationalAgeField}
-                        disabled={store.modalSaveState.isLoading}
+                        disabled={store.modalSaveState.isLoading || isReadonly}
                         inputFormatters={[
                           digitsOnlyFormatter(),
                           lengthLimitingFormatter(2)
@@ -401,7 +413,7 @@ export function AddObstetricHistoryDrawer({
                         // required
                         placeholder="Enter number of fetus"
                         field={store.modalFields.numberOfFetusField}
-                        disabled={store.modalSaveState.isLoading}
+                        disabled={store.modalSaveState.isLoading || isReadonly}
                         inputFormatters={[
                           digitsOnlyFormatter(),
                           lengthLimitingFormatter(2)
@@ -580,7 +592,7 @@ export function AddObstetricHistoryDrawer({
                                   onTextChanged={setComplicationSearchQuery}
                                 />
                               </div>
-                              {store.modalFields.riskInputField && (
+                              {store.modalFields.riskInputField && !isReadonly && (
                                 <div className="col-span-12 md:col-span-6 flex gap-2 items-start">
                                   <div className="flex-1">
                                     <TextFormField
@@ -594,6 +606,7 @@ export function AddObstetricHistoryDrawer({
                                   <Button
                                     variant="default"
                                     className="shrink-0"
+                                    disabled={isReadonly}
                                     onClick={() => {
                                       const field = store.modalFields.riskInputField;
                                       if (!field) return;
@@ -638,14 +651,14 @@ export function AddObstetricHistoryDrawer({
                                         <div
                                           key={condition.conditionId}
                                           onClick={() => {
-                                            if (!isSelected) {
+                                            if (!isSelected && !isReadonly) {
                                               store.addRisk(complicationName);
                                               setComplicationSearchQuery("");
                                             }
                                           }}
-                                          className={`px-3 py-1 cursor-pointer transition-all flex items-center gap-2 ${isSelected
+                                          className={`px-3 py-1 transition-all flex items-center gap-2 ${isSelected || isReadonly
                                             ? 'bg-primary/10 opacity-60 cursor-not-allowed'
-                                            : 'hover:bg-primary/5'
+                                            : 'hover:bg-primary/5 cursor-pointer'
                                             }`}
                                         >
                                           <div className="shrink-0 w-12 h-8 bg-primary/10 rounded-none flex items-center justify-center text-[10px] font-bold text-primary border border-primary/20">
@@ -714,11 +727,13 @@ export function AddObstetricHistoryDrawer({
 
           <QuickDrawerFooter>
             <Button variant="outline" onClick={handleCancelClick} disabled={store.modalSaveState.isLoading}>{t("actions.cancel")}</Button>
-            <SaveButton
-              text={isEditing ? (store.modalSaveState.isLoading ? t("actions.saving") : t("actions.save_changes")) : (store.modalSaveState.isLoading ? t("actions.adding") : t("actions.save"))}
-              onClick={handleSave}
-              loading={store.modalSaveState.isLoading}
-            />
+            {!isReadonly && (
+              <SaveButton
+                text={isEditing ? (store.modalSaveState.isLoading ? t("actions.saving") : t("actions.save_changes")) : (store.modalSaveState.isLoading ? t("actions.adding") : t("actions.save"))}
+                onClick={handleSave}
+                loading={store.modalSaveState.isLoading}
+              />
+            )}
           </QuickDrawerFooter>
         </DrawerContent>
       </Drawer >

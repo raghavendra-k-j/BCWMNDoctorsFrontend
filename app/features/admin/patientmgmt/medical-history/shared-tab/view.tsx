@@ -170,7 +170,7 @@ function QuestionRow() {
                         <NoDataToggle />
                     </div>
                     {store.showTable && store.selectedCount > 0 && (
-                        <label className={`flex items-center gap-2 text-sm ${store.readOnly ? "cursor-not-allowed opacity-50" : "cursor-pointer select-none"}`}>
+                        <label className={`flex items-center gap-2 text-sm`}>
                             <Checkbox
                                 checked={store.showOnlySelected}
                                 onChange={() => store.setShowOnlySelected(!store.showOnlySelected)}

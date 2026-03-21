@@ -5,7 +5,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { canEditAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
+import { canUpsertAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
@@ -20,14 +20,17 @@ export default function PregnancyMedicalHistory() {
     if (!params.patientId) {
         throw new Error("Invalid patient ID");
     }
+
+    // Check Permissions
     const hasViewPermission = canViewAncPncMedicalHistory(sessionStore.adminUser.sessionRole);
-    const hasEditPermission = canEditAncPncMedicalHistory(sessionStore.adminUser.sessionRole);
+    const hasEditPermission = canUpsertAncPncMedicalHistory(sessionStore.adminUser.sessionRole);
     if (!hasViewPermission) {
         return (<AdminMain scrollable centered>
             <PageForbidden />
         </AdminMain>);
     }
 
+    // Initialize Stores
     const patientId = params.patientId;
     const medicalHistoryDataStore = useMemo(() => new MedicalHistoryDataStore({
         visitCategory: VisitInternalCategory.OBSTETRICS,

@@ -1,5 +1,5 @@
 import { useSessionStore } from "@/features/session/context";
-import { canAccessMaternalCare, canCreatePregnancy, canViewAncPncMedicalHistory, canViewAncPncVisit, canViewGynaeVisit, canViewObstetricHistory, canViewPatientOverview, canViewPatientReport, canViewPregnancy } from "@/features/shared/permissions/patient-permissions";
+import { canAccessAncPncModule, canCreateObstetricProfile, canViewAncPncMedicalHistory, canViewAncPncVisit, canViewGynaeVisit, canViewObstetricHistory, canViewPatientOverview, canViewPatientMedicalRecords, canViewObstetricProfile } from "@/features/shared/permissions/patient-permissions";
 import {
     adminPatientDetailsAncVisitsRoute,
     adminPatientDetailsConsultationFormRoute,
@@ -88,7 +88,7 @@ export function PatientMenu() {
                             />
                         )}
 
-                        {canViewPatientReport(sessionRole) && (
+                        {canViewPatientMedicalRecords(sessionRole) && (
                             <MenuItem
                                 icon={Folder}
                                 label={t("patientDetailsMenu.medicalRecord")}
@@ -99,7 +99,7 @@ export function PatientMenu() {
                             />
                         )}
 
-                        {!hasActivePregnancy && canCreatePregnancy(sessionRole) && (
+                        {!hasActivePregnancy && canCreateObstetricProfile(sessionRole) && (
                             <MenuItem
                                 icon={Plus}
                                 label={t("patientDetailsMenu.addPregnancy")}
@@ -121,7 +121,7 @@ export function PatientMenu() {
                             />
                         )}
 
-                        {hasActivePregnancy && canAccessMaternalCare(sessionRole) && (
+                        {hasActivePregnancy && canAccessAncPncModule(sessionRole) && (
                             <>
                                 <MenuItem
                                     icon={Baby}
@@ -134,7 +134,7 @@ export function PatientMenu() {
                                 
                                 {isAncOpen && (
                                     <div className="flex flex-col gap-1 ml-1 pl-2 border-l-2 border-orange-200">
-                                        {canViewPregnancy(sessionRole) && (
+                                        {canViewObstetricProfile(sessionRole) && (
                                             <MenuItem
                                                 icon={Baby}
                                                 label={t("patientDetailsMenu.currentPregnancy")}

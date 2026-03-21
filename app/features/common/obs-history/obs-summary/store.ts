@@ -261,7 +261,7 @@ export class ObsSummaryStore {
         };
     }
 
-    private populateSummaryFields(summary: Partial<ObstetricSummaryResponse>) {
+    private populateSummaryFields(summary: Partial<ObstetricSummaryResponse>, summaryExists: boolean = false) {
         const values = mapResponseToFormValues(summary);
 
         this.gravida.value = values.gravida;
@@ -273,11 +273,9 @@ export class ObsSummaryStore {
         this.totalMiscarriages.value = values.totalMiscarriages;
         this.totalEctopic.value = values.totalEctopic;
 
-        this.hasSummaryData = !!(
-            summary.gravida || summary.para || summary.totalTermBirths ||
-            summary.totalPretermBirths || summary.totalAbortions ||
-            summary.totalLivingChildren || summary.totalMiscarriages || summary.ectopic
-        );
+        // Use the summaryExists flag to determine if summary data exists
+        // This distinguishes between "no summary" vs "summary with zero values"
+        this.hasSummaryData = summaryExists || this.hasAnySummaryData();
 
         // Set initial edit state based on whether summary has data
         this.isEditingSummary = !this.hasSummaryData;
@@ -295,7 +293,7 @@ export class ObsSummaryStore {
             const summaryResult = await getObstetricSummary(patientId);
             if (summaryResult.isData()) {
                 runInAction(() => {
-                    this.populateSummaryFields(summaryResult.data);
+                    this.populateSummaryFields(summaryResult.data, true); // Summary exists
                     this.loadState = DataState.data(undefined);
                     this.captureInitialValues();
                 });
@@ -311,7 +309,7 @@ export class ObsSummaryStore {
                         totalLivingChildren: null,
                         totalMiscarriages: null,
                         ectopic: null,
-                    });
+                    }, false); // No summary exists
                     this.loadState = DataState.data(undefined);
                     this.captureInitialValues();
                 });
@@ -372,7 +370,7 @@ export class ObsSummaryStore {
             }
 
             runInAction(() => {
-                this.populateSummaryFields(summaryResult.data);
+                this.populateSummaryFields(summaryResult.data, true); // Summary exists after successful save
                 this.submitState = DataState.data(undefined);
                 this.captureInitialValues();
             });
