@@ -17,6 +17,9 @@ interface UseObstetricHistoryColumnsProps {
     pregnancyNo: number;
   }) => void;
   readonly?: boolean;
+  canView?: boolean;
+  canCreate?: boolean;
+  canEdit?: boolean;
 }
 
 export function useObstetricHistoryColumns({
@@ -24,7 +27,10 @@ export function useObstetricHistoryColumns({
   onDelete,
   onView,
   onViewMore,
-  readonly = false
+  readonly = false,
+  canView = true,
+  canCreate = true,
+  canEdit = true
 }: UseObstetricHistoryColumnsProps) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
@@ -220,14 +226,14 @@ export function useObstetricHistoryColumns({
             t("-")
           )
       },
-      {
+      ...(canView || canEdit ? [{
         id: "actions",
-        sticky: "right",
+        sticky: "right" as const,
         headerRenderFn: () => t("table.columns.actions"),
         cellRenderFn: (row: ObstetricHistoryRow) => (
           <ActionCell
             actions={[
-              {
+              ...(canView ? [{
                 label: t("table.actions.view"),
                 icon: Eye,
                 onClick: async () => {
@@ -253,42 +259,40 @@ export function useObstetricHistoryColumns({
                     onView(idx >= 0 ? idx : -1, row);
                   }
                 }
-              },
-              ...(!readonly ? [
-                {
-                  label: t("table.actions.edit"),
-                  icon: Edit,
-                  onClick: async () => {
-                    try {
-                      // Refresh data from API as requested
-                      if (store.patientId) {
-                        await store.loadObstetricHistory(store.patientId);
-                      }
-
-                      const idx = store.ObstetricHistory.findIndex(
-                        (r) =>
-                          (r.pregnancyNo?.value ?? "") ===
-                          (row.pregnancyNo?.value ?? "")
-                      );
-                      onEdit(idx >= 0 ? idx : -1, row);
-                    } catch (error) {
-                      // Fallback
-                      const idx = store.ObstetricHistory.findIndex(
-                        (r) =>
-                          (r.pregnancyNo?.value ?? "") ===
-                          (row.pregnancyNo?.value ?? "")
-                      );
-                      onEdit(idx >= 0 ? idx : -1, row);
+              }] : []),
+              ...(!readonly && canEdit ? [{
+                label: t("table.actions.edit"),
+                icon: Edit,
+                onClick: async () => {
+                  try {
+                    // Refresh data from API as requested
+                    if (store.patientId) {
+                      await store.loadObstetricHistory(store.patientId);
                     }
+
+                    const idx = store.ObstetricHistory.findIndex(
+                      (r) =>
+                        (r.pregnancyNo?.value ?? "") ===
+                        (row.pregnancyNo?.value ?? "")
+                    );
+                    onEdit(idx >= 0 ? idx : -1, row);
+                  } catch (error) {
+                    // Fallback
+                    const idx = store.ObstetricHistory.findIndex(
+                      (r) =>
+                        (r.pregnancyNo?.value ?? "") ===
+                        (row.pregnancyNo?.value ?? "")
+                    );
+                    onEdit(idx >= 0 ? idx : -1, row);
                   }
-                },
-              ] : [])
+                }
+              }] : [])
             ]}
           />
         )
-      }
+      }] : [])
     ],
-    [store, t, onEdit, onDelete, onView, onViewMore]
+    [store, t, onEdit, onDelete, onView, onViewMore, readonly, canView, canCreate, canEdit]
   );
 
   return columns;

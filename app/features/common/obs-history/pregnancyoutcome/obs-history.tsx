@@ -1,35 +1,51 @@
 // obstetric-history-section.tsx
+import { toAppError } from "@/core/error/app-error-factory";
+import { useSessionStore } from "@/features/session/context";
+import { CreateButton } from "@/features/shared/components/button/create-button";
 import {
   DetailPanelCard,
   DetailPanelHeader,
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
-import { Button } from "@/ui/components/button";
-import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable } from "@/features/shared/components/datatable";
 import {
   DataTableEmpty,
   DataTableError
 } from "@/features/shared/components/datatable/components";
-import { toAppError } from "@/core/error/app-error-factory";
+import { canCreateObstetricHistory, canEditObstetricHistory, canViewObstetricHistory } from "@/features/shared/permissions";
+import { baseNamespace, obstetricHistoryNamespace } from "@/i18n/namespaces";
+import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
+import { Button } from "@/ui/components/button";
+import { Edit, Eye, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { obstetricHistoryNamespace, baseNamespace } from "@/i18n/namespaces";
-import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
-import { AddObstetricHistoryDrawer } from "./addeditmodal";
-import { useObstetricHistoryColumns } from "./table-column";
-import { useObstetricHistoryStore } from "../context";
-import type { ObstetricHistoryRow } from "./store";
-import { ObstetricHistoryReadView } from "../view-modal-pregoutcome/read-view";
 import { useMediaQuery } from "react-responsive";
-import { Edit, Eye, Trash2 } from "lucide-react";
+import { ComponentForbidden } from "../../shared/components/component-forbidden";
+import { useObstetricHistoryStore } from "../context";
+import { ObstetricHistoryReadView } from "../view-modal-pregoutcome/read-view";
+import { AddObstetricHistoryDrawer } from "./addeditmodal";
+import type { ObstetricHistoryRow } from "./store";
+import { useObstetricHistoryColumns } from "./table-column";
 
 export function ObstetricHistorySection({ readonly = false }: { readonly?: boolean }) {
   const { t } = useTranslation([obstetricHistoryNamespace, baseNamespace]);
   const store = useObstetricHistoryStore();
   const isMobile = useMediaQuery({ maxWidth: 767 });
+  const sessionStore = useSessionStore();
+  const currentUser = sessionStore.currentUser;
+  
+  // Compute Permissions
+  const canView = currentUser.isPatient ? true : canViewObstetricHistory(sessionStore.adminUser.sessionRole);
+  const canCreate = currentUser.isPatient ? false : canCreateObstetricHistory(sessionStore.adminUser.sessionRole);
+  const canEdit = currentUser.isPatient ? false : canEditObstetricHistory(sessionStore.adminUser.sessionRole);
+  
+  // Check Permission
+  if(!canView) {
+    return (<ComponentForbidden />);
+  }
+
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
@@ -90,7 +106,10 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
     onDelete: handleDelete,
     onView: handleView,
     onViewMore: setViewModalData,
-    readonly: readonly
+    readonly: readonly,
+    canView,
+    canCreate,
+    canEdit
   });
 
   return (
@@ -99,7 +118,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
             <DetailPanelTitle>{t("sections.history.title")}</DetailPanelTitle>
-            {!readonly && (
+            {canCreate && (
               <CreateButton
                 type="button"
                 variant="default"
@@ -178,17 +197,19 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                             <span className="text-[13px] font-medium text-secondary bg-muted/60 border border-default px-2 py-1 rounded">
                               {year}
                             </span>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              type="button"
-                              className="h-[30px] px-2.5 text-[13px] gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
-                              onClick={() => handleView(index, row)}
-                            >
-                              <Eye size={11} />
-                              {t("table.actions.view")}
-                            </Button>
-                            {!readonly && (
+                            {canView && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                type="button"
+                                className="h-[30px] px-2.5 text-[13px] gap-1 text-primary border-primary/40 hover:bg-primary/5 hover:text-primary"
+                                onClick={() => handleView(index, row)}
+                              >
+                                <Eye size={11} />
+                                {t("table.actions.view")}
+                              </Button>
+                            )}
+                            {canEdit && !readonly && (
                               <>
                                 <Button
                                   variant="ghost"
@@ -342,6 +363,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
         onClose={() => setViewRowIndex(null)}
         rowIndex={viewRowIndex}
         readonly={readonly}
+        canEdit={canEdit}
         onEdit={() => {
           if (viewRowIndex !== null) {
             const row = store.ObstetricHistory[viewRowIndex];
@@ -361,6 +383,8 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
         }}
         isEditing={editingRowIndex !== null}
         editingIndex={editingRowIndex}
+        canEdit={canEdit}
+        canCreate={canCreate}
       />
     </>
   );

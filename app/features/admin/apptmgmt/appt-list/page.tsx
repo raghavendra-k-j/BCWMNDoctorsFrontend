@@ -6,7 +6,7 @@ import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/featur
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
-import { canViewPatientReport } from "@/features/shared/permissions";
+import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -71,7 +71,7 @@ export default function ApptListPage() {
                                     showViewAppt={canViewAppt(sessionRole)}
                                     showCancelAppt={canCancelAppt(sessionRole)}
                                     showRescheduleAppt={canRescheduleAppt(sessionRole)}
-                                    showViewReports={canViewPatientReport(sessionRole)}
+                                    showViewReports={canViewPatientMedicalRecords(sessionRole)}
 
                                     isInit={() => store.apptsListState.isInit}
                                     isLoading={() => store.apptsListState.isLoading}

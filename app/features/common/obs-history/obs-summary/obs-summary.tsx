@@ -21,6 +21,9 @@ import { ConfirmationDialog } from "@/ui/components/alert-dialog";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { useOptPatientDetailsStore } from "../../profile-view/context";
 import { logger } from "@sentry/react";
+import { useSessionStore } from "@/features/session/context";
+import { canViewObstetricHistory, canCreateObstetricHistory, canEditObstetricHistory } from "@/features/shared/permissions";
+import { ComponentForbidden } from "../../shared/components/component-forbidden";
 
 export function generateObstetricSummaryPrompt(): string {
   return `You are a medical transcription assistant. Extract structured obstetric summary data from the doctor's dictation.
@@ -44,8 +47,27 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
   const store = useObstetricHistoryStore();
   const summaryStore = store.obsSummaryStore;
   const [showCancelWarning, setShowCancelWarning] = useState(false);
-  const patientDetailsStore = useOptPatientDetailsStore()
+  const patientDetailsStore = useOptPatientDetailsStore();
+  const sessionStore = useSessionStore();
+  const currentUser = sessionStore.currentUser;
 
+  // Compute Permissions
+  const canView = currentUser.isPatient ? true : canViewObstetricHistory(sessionStore.adminUser.sessionRole);
+  const canCreate = currentUser.isPatient ? false : canCreateObstetricHistory(sessionStore.adminUser.sessionRole);
+  const canEdit = currentUser.isPatient ? false : canEditObstetricHistory(sessionStore.adminUser.sessionRole);
+
+  // Check Permission - Return forbidden if user cannot view
+  if (!canView) {
+    return <ComponentForbidden />;
+  }
+
+  // Helper to compute form disabled state (must be called inside Observer for reactivity)
+  const getIsFormDisabled = () => (
+    (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) || // View mode with existing data
+    (!summaryStore.hasSummaryData && !canCreate) || // Creating new data without create permission
+    (summaryStore.hasSummaryData && summaryStore.isEditingSummary && !canEdit) || // Editing without edit permission
+    summaryStore.submitState.isLoading
+  );
 
   const handleSaveSummary = async () => {
     const ok = await summaryStore.submitSummary();
@@ -139,23 +161,24 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
             <div className="flex items-center gap-2">
               <Observer>
                 {() => {
-                  if (readonly) return null;
-                  // Show RecordButton only when editing or creating (not in read-only mode)
-                  if (summaryStore.isEditingSummary || !summaryStore.hasSummaryData) {
-                    return (
-                      <RecordButton
-                        prompt={generateObstetricSummaryPrompt()}
-                        onResult={handleTranscriptionResult}
-                      />
-                    );
-                  }
-                  return null;
+                  // Hide Record button if form is disabled (no permission to edit/create or readonly mode)
+                  if (getIsFormDisabled()) return null;
+
+                  return (
+                    <RecordButton
+                      prompt={generateObstetricSummaryPrompt()}
+                      onResult={handleTranscriptionResult}
+                    />
+                  );
                 }}
               </Observer>
               <Observer>
                 {() => {
                   if (readonly) return null;
+
+                  // Show Edit button only if has edit permission
                   if (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) {
+                    if (!canEdit) return null; // No edit permission
                     return (
                       <Button
                         variant="outline"
@@ -168,7 +191,9 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     );
                   }
 
+                  // Show Cancel/Save buttons when editing
                   if (summaryStore.isEditingSummary && summaryStore.hasSummaryData) {
+                    if (!canEdit) return null; // No edit permission
                     return (
                       <div className="flex gap-2">
                         <Button
@@ -194,7 +219,9 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                     );
                   }
 
+                  // Show Save button when creating new summary
                   if (!summaryStore.hasSummaryData) {
+                    if (!canCreate) return null; // No create permission
                     return (
                       <SaveButton
                         text={
@@ -259,10 +286,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
 
                   <TextFormField
@@ -274,10 +298,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
 
                   <TextFormField
@@ -289,10 +310,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
 
                   <TextFormField
@@ -304,10 +322,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
 
                   <TextFormField
@@ -319,10 +334,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
 
                   <TextFormField
@@ -334,10 +346,7 @@ export function ObstetricSummarySection({ readonly = false }: { readonly?: boole
                       digitsOnlyFormatter(),
                       lengthLimitingFormatter(2)
                     ]}
-                    disabled={
-                      (summaryStore.hasSummaryData && !summaryStore.isEditingSummary) ||
-                      summaryStore.submitState.isLoading
-                    }
+                    disabled={getIsFormDisabled()}
                   />
                 </div>
               );

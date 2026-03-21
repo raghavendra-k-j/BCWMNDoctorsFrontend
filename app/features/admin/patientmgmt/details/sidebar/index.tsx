@@ -1,5 +1,5 @@
 import { useSessionStore } from "@/features/session/context";
-import { canViewObstetricSummary } from "@/features/shared/permissions";
+import { canViewObstetricHistory } from "@/features/shared/permissions";
 import { Observer } from "mobx-react-lite";
 import { usePatientDetailsStore } from "../context";
 import { PatientMenu } from "./menu";
@@ -26,7 +26,7 @@ export function PatientDetailsSidebar() {
                         const obstetricSummary = store.getObstetricSummary();
                         const allergies = store.getDrugAllergiesSummary();
                         const risks = store.getRisksSummary();
-                        const hasObstetricSummaryPermission = canViewObstetricSummary(sessionStore.adminUser.sessionRole);
+                        const hasObstetricSummaryPermission = canViewObstetricHistory(sessionStore.adminUser.sessionRole);
 
                         return (
                             <div className="divide-y divide-default">

@@ -171,7 +171,7 @@ const UploadFilePageInner: React.FC = observer(() => {
 
 import { useSessionStore } from "@/features/session/context";
 import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
-import { canViewPatientReport } from "@/features/shared/permissions";
+import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { patientNamespace } from "@/i18n/namespaces";
 import { useTranslation } from "react-i18next";
 
@@ -196,7 +196,7 @@ const UploadFilePage: React.FC = () => {
 
 
   const sessionStore = useSessionStore();
-  if (!canViewPatientReport(sessionStore.adminUser.sessionRole)) {
+  if (!canViewPatientMedicalRecords(sessionStore.adminUser.sessionRole)) {
     return <AdminPageForbidden />;
   }
 

@@ -74,7 +74,6 @@ export class PregnancyMedicalHistoryStore {
                 medicalHistoryData.drugAllergies,
             ];
             const medicalHistorySaveResult = (await batchUpsertPatientMedHistory(allMedicalHistoryData)).getOrThrow();
-
             const prescriptionSaveResult = (await upsertPrescriptions({
                 prescriptions: medicalHistoryData.currentMedications,
                 patientId: this.patientId,
