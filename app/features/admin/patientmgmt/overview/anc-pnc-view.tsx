@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import {
     DetailPanelCard,
@@ -53,22 +52,22 @@ export const AncPncVisitRisksOverview = observer(() => {
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="w-[100px] text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="w-[100px] table-header">
                                 Visit #
                             </TableHead>
-                            <TableHead className="w-[100px] text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="w-[100px] table-header">
                                 Visit Date
                             </TableHead>
-                            <TableHead className="w-[120px] text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="w-[120px] table-header">
                                 Visit Type
                             </TableHead>
-                            <TableHead className="w-[150px] text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="w-[150px] table-header">
                                 Status
                             </TableHead>
-                            <TableHead className="min-w-[200px]text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="min-w-[200px] table-header">
                                 Risks
                             </TableHead>
-                            <TableHead className="min-w-[250px] text-secondary text-xs  font-bold uppercase">
+                            <TableHead className="min-w-[250px] table-header">
                                 Plan of Management
                             </TableHead>
                         </TableRow>

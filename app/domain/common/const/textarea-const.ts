@@ -4,3 +4,5 @@
 export const MAX_500 = 500;
 export const MAX_200 = 200;
 export const MAX_1000 = 1000;
+export const MAX_70 = 70;
+export const MAX_15 = 15;

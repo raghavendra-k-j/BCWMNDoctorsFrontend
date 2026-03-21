@@ -90,7 +90,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
         {showCharacterCount && maxLength && (
           <Observer>
             {() => (
-              <div className="flex justify-end pr-2 -mt-4 leading-none">
+              <div className="flex justify-end pr-2 -mt-0.5 leading-none">
                 <span className="text-tiny text-muted-foreground tabular-nums">
                   {field.value?.length || 0}/{maxLength}
                 </span>
@@ -112,7 +112,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
                 errors={[{ message: displayError }]}
                 className={cn(
                   "text-sm leading-tight",
-                  !error && isAtLimitReached ? "text-amber-600 " : ""
+                  !error && isAtLimitReached ? "text-orange-500 " : ""
                 )}
               />
             ) : null;

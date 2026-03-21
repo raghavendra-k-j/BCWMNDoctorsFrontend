@@ -13,6 +13,7 @@ import {
   DataTableEmpty,
   DataTableError
 } from "@/features/shared/components/datatable/components";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 import { canCreateObstetricHistory, canEditObstetricHistory, canViewObstetricHistory } from "@/features/shared/permissions";
 import { baseNamespace, obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog";
@@ -35,14 +36,14 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const sessionStore = useSessionStore();
   const currentUser = sessionStore.currentUser;
-  
+
   // Compute Permissions
   const canView = currentUser.isPatient ? true : canViewObstetricHistory(sessionStore.adminUser.sessionRole);
   const canCreate = currentUser.isPatient ? false : canCreateObstetricHistory(sessionStore.adminUser.sessionRole);
   const canEdit = currentUser.isPatient ? false : canEditObstetricHistory(sessionStore.adminUser.sessionRole);
-  
+
   // Check Permission
-  if(!canView) {
+  if (!canView) {
     return (<ComponentForbidden />);
   }
 
@@ -51,11 +52,6 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
   const [deleteRowIndex, setDeleteRowIndex] = useState<number | null>(null);
   const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
   const [viewRowIndex, setViewRowIndex] = useState<number | null>(null);
-  const [viewModalData, setViewModalData] = useState<{
-    title: string;
-    content: string;
-    pregnancyNo: number;
-  } | null>(null);
 
   const handleRetry = () => {
     if (store.patientId) {
@@ -105,7 +101,6 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
     onEdit: handleEdit,
     onDelete: handleDelete,
     onView: handleView,
-    onViewMore: setViewModalData,
     readonly: readonly,
     canView,
     canCreate,
@@ -113,7 +108,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
   });
 
   return (
-    <>
+    <TableModalProvider>
       <DetailPanelCard className="pb-4">
         <DetailPanelHeader>
           <div className="flex justify-between items-center">
@@ -248,10 +243,10 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                             <div className="flex items-center justify-between text-sm">
                               {gestAge && <span className="font-semibold text-default">{gestAge} wks</span>}
                               {deliveries.length > 0 && allSameDelivery && (
-  <span className="font-semibold text-default">
-    {deliveryDisplay}
-  </span>
-)}
+                                <span className="font-semibold text-default">
+                                  {deliveryDisplay}
+                                </span>
+                              )}
                             </div>
                           )
                         )}
@@ -273,13 +268,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                           </div>
                         )}
 
-                        {/* Risks & Remarks with dashed separator */}
-                        {/* {(risks || remarks) && (
-                          <div className="flex flex-wrap gap-x-3 text-[13px] text-secondary border-t border-default/30 pt-2 mt-0.5">
-                            {risks && <span><span className="text-tertiary">Risks:</span> {risks}</span>}
-                            {remarks && <span><span className="text-tertiary">Remarks:</span> {remarks}</span>}
-                          </div>
-                        )} */}
+
                       </div>
                     );
                   })}
@@ -319,28 +308,6 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
           </DataTableContainer>
         )}
       </DetailPanelCard>
-
-      {/* View Modal for Risks/Remarks */}
-      {viewModalData && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-lg p-6 w-[500px] max-h-[600px] overflow-auto">
-            <h2 className="text-lg font-semibold mb-4 border-b pb-3">
-              {viewModalData.title} - {t("table.columns.pregnancy_no")}{" "}
-              {viewModalData.pregnancyNo}
-            </h2>
-            <div className="p-4 bg-gray-50 rounded-lg">
-              <div className="text-gray-800 whitespace-pre-wrap break-words">
-                {viewModalData.content}
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end">
-              <Button variant="outline" onClick={() => setViewModalData(null)}>
-                {t("actions.close")}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Delete Confirmation Dialog */}
       <DeleteConfirmationDialog
@@ -386,6 +353,6 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
         canEdit={canEdit}
         canCreate={canCreate}
       />
-    </>
+    </TableModalProvider>
   );
 }

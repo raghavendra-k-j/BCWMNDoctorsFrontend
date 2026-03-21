@@ -28,6 +28,7 @@ import {
     COMPLAINTS_MAX_LENGTH,
     COMMENTS_MAX_LENGTH
 } from "@/domain/common/const/addanc-const";
+import { MAX_15 } from "@/domain/common/const/textarea-const";
 
 export function HOPiFormContent() {
     return (
@@ -405,15 +406,17 @@ function MenstrualDetailsSection() {
                                         required
                                         field={store.formStore.cycleLength}
                                         placeholder="Days between cycles"
+                                        maxLength={MAX_15}
                                     />
                                     <TextFormField
                                         id="input-bleeding-duration"
                                         className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.bleeding.duration")}
                                         required
-                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
                                         field={store.formStore.bleedingDuration}
                                         placeholder="Days of bleeding"
+
                                     />
                                     <SelectFormField
                                         id="input-pain-with-periods"

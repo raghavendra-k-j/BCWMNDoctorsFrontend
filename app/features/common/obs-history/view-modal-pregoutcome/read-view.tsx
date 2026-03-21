@@ -27,7 +27,7 @@ import { cn } from "@/ui/utils/cn";
 import { ReadViewTable, type ReadViewTableColumn } from "@/features/shared/components/datatable";
 import { useMediaQuery } from "react-responsive";
 
-import { BabyImg } from "../pregnancyoutcome/addeditmodal";
+import { BabyImg } from "../obs-history/addeditmodal";
 
 interface ObstetricHistoryReadViewProps {
     open: boolean;
@@ -128,9 +128,9 @@ export function ObstetricHistoryReadView({
 
                     {/* Fetus Details Accordion */}
                     <div className="w-full">
-                        <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full">
+                        <Accordion type="single" collapsible defaultValue="fetus-details" className="w-full ">
                             <AccordionItem value="fetus-details" className="border-0 rounded-none overflow-hidden shadow-sm">
-                                <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#2D74C4] hover:bg-[#2563a3] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#2D74C4]">
+                                <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#2D74C4] hover:bg-[#2563a3] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#2D74C4]  cursor-pointer">
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                         <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
@@ -184,7 +184,7 @@ export function ObstetricHistoryReadView({
                     <div className="w-full">
                         <Accordion type="single" collapsible defaultValue="complications" className="w-full">
                             <AccordionItem value="complications" className="border-0 rounded-none overflow-hidden shadow-sm">
-                                <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#BA4232] hover:bg-[#9a3729] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232]">
+                                <AccordionTrigger className="relative px-4 py-2 hover:no-underline bg-[#BA4232] hover:bg-[#9a3729] text-white transition-colors [&>div:last-child]:bg-white [&>div:last-child]:rounded-none [&>div:last-child>svg]:text-[#BA4232] cursor-pointer">
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                         <div className="flex items-center justify-center">
                                             <AlertTriangle className="w-4 h-4" />

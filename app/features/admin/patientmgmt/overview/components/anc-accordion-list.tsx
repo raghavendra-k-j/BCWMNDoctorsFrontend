@@ -120,21 +120,7 @@ export const AncAccordionList = observer(({
                 </div>
             ),
         }] : []),
-        ...(ancVisitRiskCountValue > 0 || overviewStore.isLoading ? [{
-            title: "ANC VISIT-WISE RISKS",
-            key: "visit",
-            count: (
-                <AncVisitRiskCount />
-            ),
-            icon: ClipboardList,
-            dotColor: "bg-indigo-500",
-            labelColor: "text-indigo-600",
-            content: (
-                <div className="bg-white border-t border-slate-50">
-                    <AncPncVisitRisksOverview />
-                </div>
-            ),
-        }] : []),
+
         ...((overviewStore.overviewData?.medHisMap?.["ANC-Surgical-History"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
             title: "SURGICAL HISTORY",
             key: "surgical",
@@ -203,10 +189,26 @@ export const AncAccordionList = observer(({
                         headerFg="text-rose-900"
                         backendKeys={["ANC-Drug-Allergies"]}
                         renderMode="flat"
+
                     />
                 </div>
             ),
-        }] : [])
+        }] : []),
+        ...(ancVisitRiskCountValue > 0 || overviewStore.isLoading ? [{
+            title: "ANC VISIT-WISE RISKS",
+            key: "visit",
+            count: (
+                <AncVisitRiskCount />
+            ),
+            icon: ClipboardList,
+            dotColor: "bg-indigo-500",
+            labelColor: "text-indigo-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <AncPncVisitRisksOverview />
+                </div>
+            ),
+        }] : []),
     ];
 
     return (
@@ -233,72 +235,3 @@ export const AncAccordionList = observer(({
 
 
 
-// {
-//     title: "SURGICAL HISTORY",
-//     key: "surgical",
-//     count: (
-//         <MedicalHistoryRecordCount
-//             patientId={patientId}
-//             visitCategories={ancVisitCategories}
-//             medicalHistoryCategory={"SURGICAL_HISTORY"}
-//         />
-//     ),
-//     icon: Scissors,
-//     dotColor: "bg-purple-500",
-//     labelColor: "text-purple-600",
-//     content: (
-//         <div className="bg-white border-t border-slate-50">
-//             <MedicalHistoryOverview
-//                 visitCategories={ancVisitCategories}
-//                 renderMode="flat"
-//                 categoryLimit={["SURGICAL_HISTORY"]}
-//             />
-//         </div>
-//     ),
-// },
-// {
-//     title: "PERSONAL HISTORY",
-//     key: "personal",
-//     count: (
-//         <MedicalHistoryRecordCount
-//             patientId={patientId}
-//             visitCategories={ancVisitCategories}
-//             medicalHistoryCategory={"PERSONAL_HISTORY"}
-//         />
-//     ),
-//     icon: User,
-//     dotColor: "bg-orange-500",
-//     labelColor: "text-orange-600",
-//     content: (
-//         <div className="bg-white border-t border-slate-50">
-//             <MedicalHistoryOverview
-//                 visitCategories={ancVisitCategories}
-//                 renderMode="flat"
-//                 categoryLimit={["PERSONAL_HISTORY"]}
-//             />
-//         </div>
-//     ),
-// },
-// {
-//     title: "DRUG ALLERGIES",
-//     key: "allergies",
-//     count: (
-//         <MedicalHistoryRecordCount
-//             patientId={patientId}
-//             visitCategories={ancVisitCategories}
-//             medicalHistoryCategory={"DRUG_ALLERGIES"}
-//         />
-//     ),
-//     icon: AlertTriangle,
-//     dotColor: "bg-amber-500",
-//     labelColor: "text-amber-600",
-//     content: (
-//         <div className="bg-white border-t border-slate-50">
-//             <MedicalHistoryOverview
-//                 visitCategories={ancVisitCategories}
-//                 renderMode="flat"
-//                 categoryLimit={["DRUG_ALLERGIES"]}
-//             />
-//         </div>
-//     ),
-// },

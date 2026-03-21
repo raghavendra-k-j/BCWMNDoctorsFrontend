@@ -32,6 +32,7 @@ import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { errorToast, toast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import { logger } from "@/core/utils/logger";
+import { MAX_70 } from "@/domain/common/const/textarea-const";
 
 
 export function generateObstetricPrompt(knownComplications: string[] = []): string {
@@ -143,7 +144,13 @@ export function AddObstetricHistoryDrawer({
       header: "Plan of Management",
       width: "41.6%",
       cellRender: (risk) => (
-        <TextareaFormField rows={1} id={`management-${risk}`} field={store.getRiskField(risk).management} label="" className="text-xs py-1" disabled={isReadonly} />
+        <TextareaFormField
+          rows={1}
+          maxLength={100}
+          id={`management-${risk}`}
+          field={store.getRiskField(risk).management}
+          label="" className="text-xs py-1"
+          disabled={isReadonly} />
       ),
     },
     {
@@ -601,6 +608,7 @@ export function AddObstetricHistoryDrawer({
                                       placeholder="Add other complications..."
                                       field={store.modalFields.riskInputField}
                                       className="gap-0"
+                                      maxLength={MAX_70}
                                     />
                                   </div>
                                   <Button

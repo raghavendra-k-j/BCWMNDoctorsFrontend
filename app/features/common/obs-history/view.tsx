@@ -9,7 +9,7 @@ import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { useObstetricHistoryStore } from "./context";
 import { ObstetricSummarySection } from "./obs-summary/obs-summary";
-import { ObstetricHistorySection } from "./pregnancyoutcome/obs-history";
+import { ObstetricHistorySection } from "./obs-history/obs-history";
 
 
 export function ObstetricHistoryView({ patientId, readonly = false }: { patientId: string; readonly?: boolean }) {
@@ -76,7 +76,7 @@ export function ObstetricHistoryView({ patientId, readonly = false }: { patientI
           onCancel={handleStayOnPage}
           variant="destructive"
         />
-        
+
       </form>
 
     </AdminMain>

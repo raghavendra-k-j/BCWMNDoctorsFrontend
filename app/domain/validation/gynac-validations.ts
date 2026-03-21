@@ -385,11 +385,6 @@ export function buildAdviceValidator({ label = "Advice" } = {}) {
       const trimmed = value?.trim();
       if (!trimmed) return null;
       return min(ADVICE_MIN_LENGTH, `${label} must be at least {{min}} characters`)(trimmed);
-    },
-    (value) => {
-      const trimmed = value?.trim();
-      if (!trimmed) return null;
-      return max(ADVICE_MAX_LENGTH, `${label} must be at most {{max}} characters`)(trimmed);
     }
   ]);
 }
