@@ -4,7 +4,7 @@ import type { ObstetricSummaryResponse } from "../api/model/model";
 export function createSummaryPayload(store: ObsSummaryStore) {
     const getValue = (value: string) => {
         const trimmed = value?.trim();
-        return trimmed && trimmed !== '' ? Number(trimmed) : null;
+        return (trimmed && trimmed !== '') ? Number(trimmed) : null;
     };
 
     return {

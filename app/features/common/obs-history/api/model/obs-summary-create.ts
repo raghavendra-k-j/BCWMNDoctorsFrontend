@@ -2,8 +2,6 @@ import { z } from "zod";
 
 // Obstetric Summary Create Request Schema
 export const ObstetricSummaryCreateReqSchema = z.object({
-    pageNumber: z.number().default(0),
-    pageSize: z.number().default(10),
     patientId: z.string(),
     gravida: z.number().nullable(),
     para: z.number().nullable(),

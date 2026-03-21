@@ -339,8 +339,8 @@ export function VISDataItem({ label, value, className }: {
 }) {
     return (
         <div className={cn("flex flex-col gap-0.5", className)}>
-            <span className="text-xs text-secondary">{label}</span>
-            <span className="text-sm font-medium text-default">
+            <span className="text-sm text-secondary">{label}</span>
+            <span className="text-xs font-medium text-default">
                 {value ?? "-"}
             </span>
         </div>
