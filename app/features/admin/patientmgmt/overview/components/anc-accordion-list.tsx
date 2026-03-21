@@ -134,6 +134,78 @@ export const AncAccordionList = observer(({
                     <AncPncVisitRisksOverview />
                 </div>
             ),
+        }] : []),
+        ...((overviewStore.overviewData?.medHisMap?.["ANC-Surgical-History"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
+            title: "SURGICAL HISTORY",
+            key: "surgical",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["ANC-Surgical-History"]}
+                />
+            ),
+            icon: Scissors,
+            dotColor: "bg-purple-500",
+            labelColor: "text-purple-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Surgical History"
+                        icon={Scissors}
+                        headerBg="bg-purple-50/30"
+                        headerFg="text-purple-900"
+                        backendKeys={["ANC-Surgical-History"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
+        }] : []),
+        ...((overviewStore.overviewData?.medHisMap?.["ANC-Personal-history"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
+            title: "PERSONAL HISTORY",
+            key: "personal",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["ANC-Personal-history"]}
+                />
+            ),
+            icon: User,
+            dotColor: "bg-orange-500",
+            labelColor: "text-orange-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Personal History"
+                        icon={User}
+                        headerBg="bg-orange-50/30"
+                        headerFg="text-orange-900"
+                        backendKeys={["ANC-Personal-history"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
+        }] : []),
+        ...((overviewStore.overviewData?.medHisMap?.["ANC-Drug-Allergies"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
+            title: "DRUG ALLERGIES",
+            key: "allergies",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["ANC-Drug-Allergies"]}
+                />
+            ),
+            icon: AlertTriangle,
+            dotColor: "bg-amber-500",
+            labelColor: "text-amber-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Drug Allergies"
+                        icon={AlertTriangle}
+                        headerBg="bg-rose-50/30"
+                        headerFg="text-rose-900"
+                        backendKeys={["ANC-Drug-Allergies"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
         }] : [])
     ];
 

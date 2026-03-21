@@ -66,8 +66,12 @@ export const AncSummaryHeader = observer(({
             count += (overview.obstetricHistory?.length || 0);
 
             if (overview.medHisMap) {
-                count += (overview.medHisMap["ANC-Past-Medical-History"]?.length || 0);
-                count += (overview.medHisMap["ANC-Family-history"]?.length || 0);
+                const m = overview.medHisMap;
+                count += (m["ANC-Past-Medical-History"]?.length || 0) + (m["ANC-Past-Medical-history"]?.length || 0);
+                count += (m["ANC-Surgical-History"]?.length || 0) + (m["ANC-Surgical-history"]?.length || 0);
+                count += (m["ANC-Family-History"]?.length || 0) + (m["ANC-Family-history"]?.length || 0);
+                count += (m["ANC-Personal-history"]?.length || 0) + (m["ANC-Personal-History"]?.length || 0);
+                count += (m["ANC-Drug-Allergies"]?.length || 0);
             }
 
             const riskVisits = (overview.visitHistory || []).filter(
@@ -96,14 +100,16 @@ export const AncSummaryHeader = observer(({
                         </h2>
                         {gpleaLabels.some(item => !!item.value) && (
                             <div className="flex flex-wrap gap-1.5">
-                                {gpleaLabels.map(({ label, value }) => (
-                                    <span
-                                        key={label}
-                                        className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-tiny font-black tracking-wider text-white"
-                                    >
-                                        {label} {value || 0}
-                                    </span>
-                                ))}
+                                {gpleaLabels
+                                    .filter(({ value }) => !!value)
+                                    .map(({ label, value }) => (
+                                        <span
+                                            key={label}
+                                            className="bg-white/10 border border-white/20 px-2 py-0.5 rounded text-tiny font-black tracking-wider text-white"
+                                        >
+                                            {label} {value}
+                                        </span>
+                                    ))}
                             </div>
                         )}
                     </div>

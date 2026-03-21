@@ -15,7 +15,7 @@ export const GynaeMedicalHistoryOverview = ({ renderMode = "card" }: { renderMod
             />
             <MedicalHistorySection
                 title="Personal History"
-                backendKeys={["Gynae-Personal-history"]}
+                backendKeys={["Gynae-Personal-history", "Gynae-Peronal-history"]}
                 renderMode={renderMode}
                 icon={User}
                 headerBg="bg-orange-50/30"
@@ -23,7 +23,7 @@ export const GynaeMedicalHistoryOverview = ({ renderMode = "card" }: { renderMod
             />
             <MedicalHistorySection
                 title="Family History"
-                backendKeys={["Gynae-Family-history"]}
+                backendKeys={["Gynae-Family-History", "Gynae-Family-history"]}
                 renderMode={renderMode}
                 icon={Users}
                 headerBg="bg-emerald-50/30"
@@ -31,7 +31,7 @@ export const GynaeMedicalHistoryOverview = ({ renderMode = "card" }: { renderMod
             />
             <MedicalHistorySection
                 title="Surgical History"
-                backendKeys={["Gynae-Surgical-history"]}
+                backendKeys={["Gynae-Surgical-History", "Gynae-Surgical-history"]}
                 renderMode={renderMode}
                 icon={Scissors}
                 headerBg="bg-purple-50/30"

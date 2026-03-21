@@ -36,7 +36,7 @@ function CountPill({
                 borderColor
             )}
         >
-            {countLabel}{countValue || 0}
+            {countLabel}{(countValue !== null && countValue !== undefined && countValue !== "") ? countValue : "-"}
         </span>
     );
 }
@@ -86,9 +86,9 @@ export const ObstetricComplicationsTable = observer(() => {
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="text-primary font-bold">Complication</TableHead>
-                            {/* <TableHead className="w-[150px] text-primary font-bold text-center">Marked As Risk</TableHead> */}
-                            <TableHead className="text-primary font-bold">Plan of Management</TableHead>
+                            <TableHead className="w-[40%] text-secondary text-xs  font-bold uppercase">Condition</TableHead>
+                            <TableHead className="w-[20%] text-secondary text-xs  font-bold uppercase"></TableHead>
+                            <TableHead className="w-[40%] text-secondary text-xs  font-bold uppercase">Plan of Management</TableHead>
                         </TableRow>
                     </TableHeader>
 
@@ -100,7 +100,10 @@ export const ObstetricComplicationsTable = observer(() => {
                                         {item.risk}
                                     </div>
                                 </TableCell>
-                                <TableCell className="align-top text-default italic whitespace-normal break-words">
+                                <TableCell className="align-top">
+
+                                </TableCell>
+                                <TableCell className="align-top text-default  whitespace-normal break-words">
                                     {item.planOfManagement || "-"}
                                 </TableCell>
                             </TableRow>
