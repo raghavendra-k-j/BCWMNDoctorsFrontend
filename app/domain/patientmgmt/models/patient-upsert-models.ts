@@ -6,6 +6,8 @@ export const PatientUpsertReqSchema = z.object({
   name: z.string(),
   dob: z.string().nullable(),
   age: z.number().nullable().optional(),
+  ageInYears: z.number().nullable().optional(),
+  ageInMonths: z.number().nullable().optional(),
   phone: z.string(),
   whatsappNo: optionalString,
   phoneSecondary: optionalString,

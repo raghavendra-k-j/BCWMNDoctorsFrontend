@@ -4,11 +4,12 @@ import type { TimeValue } from "@/core/utils/date-input-format";
 import { PATIENT_MAX_AGE, PATIENT_MIN_AGE, PATIENT_RISK_FACTORS_MAX_LENGTH } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import type { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
-import { calculateAge } from "@/domain/common/utils/calender-util";
+import { calculateAge, calculateAgeWithMonths } from "@/domain/common/utils/calender-util";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
+import { addYears, differenceInMonths, differenceInYears, subMonths, subYears } from 'date-fns';
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -38,8 +39,10 @@ export class PatientFormStore {
     name!: FieldState<string>;
     dob!: FieldState<Date | null>;
     age!: FieldState<string>;
+    ageMonths!: FieldState<string>;
     useDobField!: FieldState<boolean>;
     manualAge: string = "";
+    manualAgeMonths: string = "";
 
     // Contact Info
     phone!: FieldState<string>;
@@ -192,12 +195,22 @@ export class PatientFormStore {
         });
         this.age = this.form.field<string>("age", "", {
             validator: (value: string) => {
-                // Age is always required
+                // Age (years) is always required
                 return buildAgeValidator({
-                    label: "Age",
+                    label: "Age (Years)",
                     minAge: PATIENT_MIN_AGE,
                     maxAge: PATIENT_MAX_AGE,
                 })(value);
+            },
+        });
+        this.ageMonths = this.form.field<string>("ageMonths", "", {
+            validator: (value: string) => {
+                if (!value) return null;
+                const months = parseInt(value);
+                if (isNaN(months) || months < 0 || months > 11) {
+                    return "Months must be between 0 and 11";
+                }
+                return null;
             },
         });
 
@@ -390,26 +403,33 @@ export class PatientFormStore {
             (dob) => {
                 runInAction(() => {
                     if (dob) {
-                        const computedAge = calculateAge(dob).toString();
-                        this.age.value = computedAge; // Direct property assignment to avoid triggering validator/error state
+                        const { years, months } = calculateAgeWithMonths(dob);
+                        this.age.value = years.toString();
+                        this.ageMonths.value = months.toString();
                         this.age.setDisabled(true);
+                        this.ageMonths.setDisabled(true);
                         this.age.error = undefined;
+                        this.ageMonths.error = undefined;
                     } else {
-                        this.age.value = this.manualAge; // Restore manual age if DOB is cleared
+                        this.age.value = this.manualAge;
+                        this.ageMonths.value = this.manualAgeMonths;
                         this.age.setDisabled(false);
+                        this.ageMonths.setDisabled(false);
                         this.age.error = undefined;
+                        this.ageMonths.error = undefined;
                     }
                 });
             },
             { fireImmediately: false } // Avoid immediate validation during store init
         );
 
-        // Keep manualAge in sync when Age is editable (DOB is null)
+        // Keep manualAge and manualAgeMonths in sync when Age is editable (DOB is null)
         reaction(
-            () => this.age.value,
-            (ageValue) => {
+            () => ({ age: this.age.value, months: this.ageMonths.value }),
+            ({ age, months }) => {
                 if (!this.dob.value) {
-                    this.manualAge = ageValue;
+                    this.manualAge = age;
+                    this.manualAgeMonths = months;
                 }
             }
         );
@@ -442,11 +462,14 @@ export class PatientFormStore {
         const age = parseInt(ageStr);
         if (isNaN(age) || age < 0) return null;
 
-        if (age < 5) {
+        if (age < 5 && age >= 0) {
             return "Age is below 5 years. Please verify. OB-GYN registration may not be applicable for this age group.";
         }
-        if (age < 10) {
+        if (age < 10 && age >= 5) {
             return "Age is below 10 years. Please verify before proceeding.";
+        }
+        if (age > 90) {
+            return "Age is above 90 years. Please verify before proceeding.";
         }
         return null;
     }
@@ -461,20 +484,23 @@ export class PatientFormStore {
         };
 
         // Helper function to compute DOB from age
-        const computeDobFromAge = (age: number): Date => {
+        const computeDobFromAge = (ageYears: number, ageMonths: number): Date => {
             const today = new Date();
-            const birthYear = today.getFullYear() - age;
-            // Set to January 1st of the birth year as an approximation
-            return new Date(birthYear, 0, 1);
+            let dob = subYears(today, ageYears);
+            dob = subMonths(dob, ageMonths);
+            // Set to 1st of the month as an approximation
+            dob.setDate(1);
+            return dob;
         };
 
         // Determine DOB - use actual DOB if provided, otherwise compute from Age
         let dobValue: Date | null = this.dob.value;
-        const ageValue = this.age.value ? parseInt(this.age.value) : null;
+        const ageYearsValue = this.age.value ? parseInt(this.age.value) : null;
+        const ageMonthsValue = this.ageMonths.value ? parseInt(this.ageMonths.value) : 0;
 
-        if (!dobValue && ageValue !== null) {
-            // DOB not provided - compute from Age
-            dobValue = computeDobFromAge(ageValue);
+        if (!dobValue && ageYearsValue !== null) {
+            // DOB not provided - compute from Age (Years and Months)
+            dobValue = computeDobFromAge(ageYearsValue, ageMonthsValue);
         }
 
         const rawData = {
@@ -486,7 +512,9 @@ export class PatientFormStore {
             regTime: formatTimeIso(this.registrationTime.value) || "00:00",
             name: this.name.value,
             dob: dobValue ? formatLocalDateIso(dobValue) : null,
-            age: ageValue,
+            age: ageYearsValue,
+            ageInYears: ageYearsValue,
+            ageInMonths: ageMonthsValue,
 
             // Contact Info
             phone: this.phone.value,
@@ -554,6 +582,8 @@ export class PatientFormStore {
                 return;
             }
             this.whatsappNo.set(phoneValue);
+        } else {
+            this.whatsappNo.set("");
         }
     }
 
@@ -565,6 +595,54 @@ export class PatientFormStore {
     //endregion
 
     //region Populate Form
+    //region Validation Helpers
+    getEmptyMandatoryFields(): string[] {
+        const emptyFields: string[] = [];
+        const t = this.t;
+
+        // Basic Info
+
+        if (!this.parentStore.isSelfRegistration && !this.branch.value) {
+            emptyFields.push("Branch");
+        }
+        if (!this.registrationDate.value) {
+            emptyFields.push("Registration Date");
+        }
+        if (!this.registrationTime.value) {
+            emptyFields.push("Registration Time");
+        }
+        if (!this.name.value?.trim()) {
+            emptyFields.push(t('field_patient_name_label', { ns: patientManagementNamespace, defaultValue: 'Patient Name' }));
+        }
+        if (!this.age.value?.trim()) {
+            emptyFields.push(t('field_age_years_label', { ns: patientManagementNamespace, defaultValue: 'Age (Years)' }));
+        }
+        if (!this.phone.value?.trim()) {
+            emptyFields.push(t('field_primary_phone_label', { ns: patientManagementNamespace, defaultValue: 'Phone Number' }));
+        }
+
+        // Address
+        if (!this.addressLine1.value?.trim()) {
+            emptyFields.push(t('field_address_line1_label', { ns: patientManagementNamespace, defaultValue: 'Address Line 1' }));
+        }
+        if (!this.city.value?.trim()) {
+            emptyFields.push(t('field_city_label', { ns: patientManagementNamespace, defaultValue: 'City' }));
+        }
+
+        // Consent (Self-registration only)
+        if (this.parentStore.isSelfRegistration) {
+            if (!this.authorize.value) {
+                emptyFields.push("Data Processing Consent");
+            }
+            if (!this.agree.value) {
+                emptyFields.push("Communication Consent");
+            }
+        }
+
+        return emptyFields;
+    }
+    //endregion
+
     populateForm(): void {
         if (!this.parentStore.patientDetails) {
             this.form.captureInitialState();
@@ -619,9 +697,12 @@ export class PatientFormStore {
             // Reaction will handle age.set and disabling
         } else if (patientDetails.age) {
             this.dob.set(null);
-            this.manualAge = patientDetails.age.toString();
+            this.manualAge = patientDetails.ageInYears?.toString() ?? patientDetails.age.toString();
+            this.manualAgeMonths = patientDetails.ageInMonths?.toString() ?? "";
             this.age.set(this.manualAge);
+            this.ageMonths.set(this.manualAgeMonths);
             this.age.setDisabled(false);
+            this.ageMonths.setDisabled(false);
         }
 
         this.phone.set(patientDetails.phone);
@@ -639,7 +720,7 @@ export class PatientFormStore {
         this.addressLine1.set(patientDetails.addressLine1);
         this.addressLine2.set(patientDetails.addressLine2 || "");
         this.city.set(patientDetails.city);
-        this.state.set(patientDetails.state||"");
+        this.state.set(patientDetails.state || "");
         this.country.set(patientDetails.country || "");
         this.pincode.set(patientDetails.pincode || "");
 

@@ -143,6 +143,7 @@ function BasicInformation() {
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
                                 maxLength={20}
+                                disabled={store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -153,9 +154,10 @@ function BasicInformation() {
                                 placeholder="Select registration date"
                                 field={store.formStore.registrationDate}
                                 required
+                                clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
+                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
-
 
 
                             <TimeFormField
@@ -164,6 +166,7 @@ function BasicInformation() {
                                 placeholder="HH:MM"
                                 field={store.formStore.registrationTime}
                                 required
+                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -198,13 +201,10 @@ function BasicInformation() {
                                 />
                             )}
 
-                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-6">
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-5">
                                 <Field>
                                     <FieldLabel htmlFor="input-name">
                                         {t('field_patient_name_label', { ns: patientManagementNamespace })}
-                                        <span className="text-muted-foreground font-normal text-xs ml-1">
-                                            (Max char: {NAME_MAX_LENGTH})
-                                        </span>
                                         <FieldReqMark />
                                     </FieldLabel>
 
@@ -276,24 +276,36 @@ function BasicInformation() {
                                     label={t('field_dob_label', { ns: patientManagementNamespace })}
                                     placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
                                     field={store.formStore.dob}
+                                    clearable
                                 />
+                            </div>
+
+                            <div className="@md/bic:col-span-6 @3xl/bic:col-span-4 flex flex-col gap-1">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <TextFormField
+                                        id="input-age-years"
+                                        label={t('field_age_years_label', { ns: patientManagementNamespace })}
+                                        placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
+                                        field={store.formStore.age}
+                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        required
+                                        maxLength={3}
+                                    />
+                                    <TextFormField
+                                        id="input-age-months"
+                                        label={t('field_age_months_label', { ns: patientManagementNamespace })}
+                                        placeholder={t('field_age_months_placeholder', { ns: patientManagementNamespace })}
+                                        field={store.formStore.ageMonths}
+                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        maxLength={2}
+                                    />
+                                </div>
                                 <Observer>
                                     {() => store.formStore.dobWarning ? (
                                         <p className="text-sm text-orange-500">{store.formStore.dobWarning}</p>
                                     ) : null}
                                 </Observer>
                             </div>
-
-                            <TextFormField
-                                id="input-age"
-                                label={<span className="whitespace-nowrap">{t('field_age_label', { ns: patientManagementNamespace })}</span>}
-                                placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
-                                field={store.formStore.age}
-                                inputFormatters={[digitsOnlyFormatter()]}
-                                required
-                                className="@md/bic:col-span-6 @3xl/bic:col-span-2"
-                                maxLength={3}
-                            />
 
                         </div>
                     </div>
@@ -367,7 +379,7 @@ function BasicInformation() {
                             placeholder={t('field_email_placeholder', { ns: patientManagementNamespace })}
                             field={store.formStore.email}
                             inputFormatters={[emailFormatter()]}
-                            maxLength={255}
+                            maxLength={60}
                             className="@md/bic2:col-span-6 @6xl/bic2:col-span-4 @2xl/bic2:col-span-6"
                         />
 
@@ -450,9 +462,9 @@ function AddressInformation() {
                         required
                         maxLength={MAX_200}
                         inputFormatters={[addressFormatter()]}
-                        className="@2xl:col-span-12 @5xl:col-span-6 @md:col-span-6"
+                        className="@2xl:col-span-12 @5xl:col-span-12 @md:col-span-12"
                     />
-                    <TextFormField
+                    {/* <TextFormField
                         id="input-address-line2"
                         label={t('field_address_line2_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_address_line2_placeholder', { ns: patientManagementNamespace })}
@@ -460,7 +472,7 @@ function AddressInformation() {
                         maxLength={MAX_200}
                         inputFormatters={[addressFormatter()]}
                         className="@2xl:col-span-12 @5xl:col-span-6 @md:col-span-6"
-                    />
+                    /> */}
                     <TextFormField
                         id="input-city"
                         label={t('field_city_label', { ns: patientManagementNamespace })}
@@ -485,7 +497,7 @@ function AddressInformation() {
                         label={t('field_country_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_country_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.country}
-                        maxLength={100}
+                        maxLength={50}
                         inputFormatters={[locationFormatter()]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
