@@ -14,7 +14,7 @@ import { toast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import { createContext, useContext } from "react";
+import React, { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import { buildTranscriptionPrompt, handleTranscriptionResult as handlePatientTranscriptionResult } from "./transcription-utils";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
@@ -333,17 +333,23 @@ export class PatientUpsertStore {
                 this.emptyMandatoryFields = this.formStore.getEmptyMandatoryFields();
             });
 
-            if (this.emptyMandatoryFields.length > 0) {
-                const message = `Some mandatory fields are empty: ${this.emptyMandatoryFields.join(', ')}. Please fill them to continue.`;
-                toast.error(message, {
-                    description: "Missing Mandatory Fields",
-                    duration: 10000,
-                });
-            } else if (this.emergencyContactGroupError) {
-                toast.error(this.emergencyContactGroupError);
-            } else {
-                toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+            const errors = this.formStore.form.getErrors();
+            const errorMessages = Object.values(errors);
+
+            if (this.emergencyContactGroupError) {
+                errorMessages.push(this.emergencyContactGroupError);
             }
+
+            const header = this.emptyMandatoryFields.length > 0
+                ? "Fill all the mandatory fields"
+                : "Please Fix the Following";
+
+            toast.error(header, {
+                description: React.createElement('ul', { className: 'list-disc list-inside space-y-1' },
+                    errorMessages.map((msg, idx) => React.createElement('li', { key: idx, className: 'text-sm' }, msg))
+                ),
+                duration: 10000,
+            });
             return null;
         }
 
