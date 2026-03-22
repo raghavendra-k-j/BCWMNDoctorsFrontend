@@ -30,6 +30,7 @@ import {
     staffLogoutEndpoint,
     staffMeEndpoint,
     staffTokenLoginEndpoint,
+    checkAccountEndpoint,
 } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
@@ -40,7 +41,7 @@ import {
     type AccountSetupReq,
 } from "../models/account-setup-models";
 import type { ChangePasswordReq } from "../models/change-password-models";
-import type { LoginReq, TokenLoginReq } from "../models/login-models";
+import { CheckAccountResSchema, type LoginReq, type TokenLoginReq, type CheckAccountReq, type CheckAccountRes } from "../models/login-models";
 import {
     parseUserOnboardingStatus,
     type UserOnboardingStatus,
@@ -68,6 +69,26 @@ export async function login({
         return ResEither.data(loginRes);
     } catch (error) {
         logger.error("Login error:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+//#region Check Account
+export async function checkAccount({
+    userType,
+    req,
+}: {
+    userType: UserType;
+    req: CheckAccountReq;
+}): Promise<ResEither<AppError, CheckAccountRes>> {
+    try {
+        const response = await api.client.post(checkAccountEndpoint, req);
+        const data = CheckAccountResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Check account error:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
     }

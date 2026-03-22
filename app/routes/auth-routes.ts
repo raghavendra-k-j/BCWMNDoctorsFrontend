@@ -2,10 +2,10 @@ import { route } from "@react-router/dev/routes";
 import { commonAuthRoutes } from "./common-auth-routes";
 
 export const authRoutes = [
-  route("admin-login", "./features/auth/staff-login/page.tsx", {
+  route("admin-login", "./features/auth/login/staff-login.tsx", {
     id: "auth-admin-login",
   }),
-  route("patient-login", "./features/auth/patient-login/page.tsx", {
+  route("patient-login", "./features/auth/login/patient-login.tsx", {
     id: "auth-patient-login",
   }),
   ...commonAuthRoutes,

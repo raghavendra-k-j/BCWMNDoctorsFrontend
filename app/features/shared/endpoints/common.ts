@@ -8,6 +8,8 @@ export const staffLogoutEndpoint = "dev/api/auth/staff/logout";
 export const staffMeEndpoint = "dev/api/auth/staff/me";
 export const staffTokenLoginEndpoint = "dev/api/auth/staff/token-login";
 
+export const checkAccountEndpoint = "dev/api/auth/check-account";
+
 export const patientLoginEndpoint = "dev/api/auth/patient/login";
 export const patientLogoutEndpoint = "dev/api/auth/patient/logout";
 export const patientMeEndpoint = "dev/api/auth/patient/me";
