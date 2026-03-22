@@ -1,5 +1,6 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import {
     DataTable,
     DataTableFooter,
@@ -259,7 +260,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                     getError={() => store.appointmentsState.error as any}
                                     getData={() => store.paginatedAppointments}
                                     errorRenderFn={(error) => {
-                                        const appError = AppError.fromAny(error);
+                                        const appError = toAppError(error);
                                         return (
                                             <DataTableError
                                                 message={appError.message}

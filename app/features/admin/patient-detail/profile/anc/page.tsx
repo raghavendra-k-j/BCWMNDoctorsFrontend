@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import {
@@ -196,7 +197,7 @@ function VisitTable() {
         getError={() => store.appointmentsState.error as any}
         getData={() => store.paginatedAppointments}
         errorRenderFn={(error) => {
-          const appError = AppError.fromAny(error);
+          const appError = toAppError(error);
           return (
             <DataTableError
               message={appError.message}

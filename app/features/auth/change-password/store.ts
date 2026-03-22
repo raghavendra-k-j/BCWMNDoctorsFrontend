@@ -1,11 +1,12 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
-import { DataState } from "@/ui/utils/data-state";
-import { toast } from "@/ui/components/toast";
 import { AppError } from "@/core/error/app-error";
-import type { NavigateFunction } from "react-router";
-import type { UserType } from "@/domain/common/models/user-type";
-import { changePassword as changePasswordApi } from "@/domain/auth/services/auth-service";
+import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
+import { changePassword as changePasswordApi } from "@/domain/auth/services/auth-service";
+import type { UserType } from "@/domain/common/models/user-type";
+import { toast } from "@/ui/components/toast";
+import { DataState } from "@/ui/utils/data-state";
+import { action, makeObservable, observable, runInAction } from "mobx";
+import type { NavigateFunction } from "react-router";
 
 const USE_MOCK = false;
 const MOCK_CURRENT_PASSWORD = "Test@1234";
@@ -65,7 +66,7 @@ export class ChangePasswordStore {
       if (USE_MOCK) {
         await mockDelay();
         if (this.currentPassword !== MOCK_CURRENT_PASSWORD) {
-          res = ResEither.error(AppError.fromAny(new Error("Current password is incorrect")));
+          res = ResEither.error(toAppError(new Error("Current password is incorrect")));
         } else {
           res = ResEither.data(undefined);
         }
@@ -95,7 +96,7 @@ export class ChangePasswordStore {
       toast.success("Password changed successfully!");
       this.navigate(-1);
     } catch (error) {
-      const appError = AppError.fromAny(error);
+      const appError = toAppError(error);
       runInAction(() => {
         this.updateState = DataState.error(appError);
       });

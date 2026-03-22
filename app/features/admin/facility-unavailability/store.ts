@@ -1,4 +1,3 @@
-import { AppError } from "@/core/error/app-error";
 import { QueryFacilityUnavailabilityReq, QueryFacilityUnavailabilityRes } from "@/domain/availability/models/query-facility-unavailability-models";
 import { DataState } from "@/ui/utils/data-state";
 import { action, makeObservable, observable, runInAction, computed } from "mobx";
@@ -8,6 +7,7 @@ import { errorToast, successToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 import { ClientSidePagination } from "@/features/shared/utils/pagination";
 import { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
+import { toAppError } from "@/core/error/app-error-factory";
 
 export class FacilityUnavailabilityStore {
     searchQuery: string = '';
@@ -104,7 +104,7 @@ export class FacilityUnavailabilityStore {
             });
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.unavailabilityListState = DataState.error(appError);
             });
@@ -164,7 +164,7 @@ export class FacilityUnavailabilityStore {
         }
         catch (error) {
             logger.error("Failed to delete facility unavailability", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             errorToast(appError.message, {
                 description: appError.description,
             });

@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -116,7 +116,7 @@ function Main() {
                         return <UpsertForm />;
                     }
                     else if (store.initialLoadState.isError) {
-                        const appError = AppError.fromAny(store.initialLoadState.error);
+                        const appError = toAppError(store.initialLoadState.error);
                         return (
                             <PageError
                                 error={appError}

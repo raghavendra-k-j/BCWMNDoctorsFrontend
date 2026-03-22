@@ -23,8 +23,3 @@ export type { AudioLevelData } from "./audio-analyzer";
 
 // Translation Keys (for error message translation)
 export { RecordingErrorKeys, RecordingActionKeys, RecordingStatusKeys } from "./translation-keys";
-
-// Global Transcriber
-export { GlobalTranscriberProvider, useGlobalTranscriber, GlobalRecordButton } from "./global";
-export type { RegisteredForm, FormRegistrationParams, FormDataHandler, FormPromptProvider, UnregisterForm } from "./global";
-

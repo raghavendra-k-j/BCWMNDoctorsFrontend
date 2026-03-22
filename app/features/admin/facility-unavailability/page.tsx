@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { useSessionStore } from "@/features/session/context";
@@ -207,7 +207,7 @@ function FacilityUnavailabilityTable() {
                 getError={() => store.unavailabilityListState.error as any}
                 getData={() => store.items}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}

@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { Observer } from "mobx-react-lite";
-import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
-import dayjs from "dayjs";
+import { toAppError } from "@/core/error/app-error-factory";
+import { type IVisitTableStore, type VisitTableItem } from "@/features/admin/patientmgmt/gynac/visit-table";
+import { useSessionStore } from "@/features/session/context";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { Eye, Printer, MoreVertical, Edit, CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
-import { Checkbox } from "@/ui/components/checkbox";
+import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { Button } from "@/ui/components/button";
-import { cn } from "@/ui/utils/cn";
+import { Checkbox } from "@/ui/components/checkbox";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
-import { type IVisitTableStore, type VisitTableItem } from "@/features/admin/patientmgmt/gynac/visit-table";
-import { useSessionStore } from "@/features/session/context";
-import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { cn } from "@/ui/utils/cn";
+import dayjs from "dayjs";
+import { CalendarPlus, ChevronLeft, ChevronRight, Edit, Eye, MoreVertical, Printer } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useState } from "react";
 
 interface MobileViewForGynaeProps {
     store: IVisitTableStore;
@@ -28,9 +28,7 @@ interface MobileViewForGynaeProps {
 
 export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }: MobileViewForGynaeProps) {
     const sessionStore = useSessionStore();
-    const canPrint = sessionStore.currentUser?.sessionRole
-        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
+    const canPrint = sessionStore.currentUser.isPatient || (sessionStore.currentUser.isStaff && canPrintGynaeVisit(sessionStore.adminUser.sessionRole));
 
     return (
         <Observer>
@@ -58,7 +56,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                 }
 
                 if (appointmentsState.isError) {
-                    const appError = AppError.fromAny(appointmentsState.error);
+                    const appError = toAppError(appointmentsState.error);
                     return (
                         <div className="p-4">
                             <DataTableError
@@ -145,12 +143,8 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onTriage?: (id: number) => void
 }) {
     const sessionStore = useSessionStore();
-    const canEdit = sessionStore.currentUser?.sessionRole
-        ? canEditGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
-    const canPrint = sessionStore.currentUser?.sessionRole
-        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
+    const canEdit = sessionStore.currentUser.isStaff && canEditGynaeVisit(sessionStore.adminUser.sessionRole);
+    const canPrint = sessionStore.currentUser.isPatient || (sessionStore.currentUser.isStaff && canPrintGynaeVisit(sessionStore.adminUser.sessionRole));
 
     const [complaintsExpanded, setComplaintsExpanded] = useState(false);
     const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage) && canEdit;

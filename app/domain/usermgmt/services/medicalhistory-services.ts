@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import { api } from "@/infra/api/api";
@@ -31,7 +32,7 @@ export async function getMedicalHistory(patientId: number): Promise<ResEither<Ap
             response: error.response?.data,
             status: error.response?.status
         });
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
@@ -90,7 +91,7 @@ export async function createMedicalHistory(payload: MedicalHistoryCreateReq): Pr
             response: error.response?.data,
             status: error.response?.status
         });
-        const appError = AppError.fromAny(error);
+        const appError = parseApiError(error);
         return ResEither.error(appError);
     }
 }
@@ -105,6 +106,6 @@ export async function updateMedicalHistory(patientId: number, payload: MedicalHi
         return ResEither.data(MedicalHistoryResponse.fromJson(res.data));
     } catch (err) {
         logger.error("updateMedicalHistory error", err);
-        return ResEither.error(AppError.fromAny(err));
+        return ResEither.error(parseApiError(err));
     }
 }

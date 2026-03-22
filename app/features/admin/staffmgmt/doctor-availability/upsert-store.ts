@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { BreakSlot } from "@/domain/availability/models/break-slot";
 import { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import { UpsertDoctorAvailabilityReq } from "@/domain/availability/models/upsert-doctor-availability-models";
@@ -154,7 +154,7 @@ export class UpsertDoctorAvailabilityStore {
 
             this.populateInitData();
         } catch (e) {
-            const error = AppError.fromAny(e);
+            const error = toAppError(e);
             runInAction(() => {
                 this.initialLoadState = DataState.error(error);
             });
@@ -218,7 +218,7 @@ export class UpsertDoctorAvailabilityStore {
             toast.success("Availability saved successfully.");
             this.onSave(savedId);
         } catch (e) {
-            const error = AppError.fromAny(e);
+            const error = toAppError(e);
             this.submissionState = DataState.error(error);
             toast.error(error.message, { description: error.description });
         }
