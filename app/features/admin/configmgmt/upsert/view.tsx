@@ -1,5 +1,5 @@
 import type { ConfigItem } from "@/domain/configmgmt/models/config-mgmt-models";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { baseNamespace, configMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -68,8 +68,8 @@ export function ConfigUpsertView(props: ConfigUpsertViewProps) {
                             if (store.initLoadState.isError) {
                                 return (
                                     <ActionDialogBody>
-                                        <AdminPageError
-                                            appError={store.initLoadState.error}
+                                        <PageError
+                                            error={store.initLoadState.error}
                                             onRetry={() => store.loadInitData()}
                                         />
                                     </ActionDialogBody>

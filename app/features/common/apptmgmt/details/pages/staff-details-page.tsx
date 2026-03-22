@@ -6,7 +6,7 @@ import { AdminBackButton } from "@/features/shared/components/admin-containers/a
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminHeaderContainer, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -27,7 +27,7 @@ export function StaffAppointmentDetailsPage() {
     if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

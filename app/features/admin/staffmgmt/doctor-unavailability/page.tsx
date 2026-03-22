@@ -12,7 +12,7 @@ import { ActionCell } from "@/features/shared/components/table-cells/action-cell
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateDoctorUnavailability, canDeleteDoctorUnavailability, canEditDoctorUnavailability, canViewDoctorUnavailability } from "@/features/shared/permissions/staff-permissions";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
@@ -38,7 +38,7 @@ export default function DoctorUnavailabilityPage() {
     if (!canViewDoctorUnavailability(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

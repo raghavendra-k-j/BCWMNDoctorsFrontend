@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Spinner } from "@/ui/components/spinner";
 import { Button } from "@/ui/components/button";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { useVisitApptStore } from "../visit-appt/store";
 
 export function ApptVisitInfoView({ appt }: { appt: ApptDetails }) {
@@ -78,8 +78,8 @@ function MedicalRecordsListView({ apptId }: { apptId: string }) {
 
                 if (medicalRecordsState.isError) {
                     return (
-                        <AdminPageError
-                            appError={medicalRecordsState.error}
+                        <PageError
+                            error={medicalRecordsState.error}
                             onRetry={() => store.refreshMedicalRecords(apptId)}
                         />
                     );

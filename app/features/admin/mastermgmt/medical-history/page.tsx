@@ -13,7 +13,7 @@ import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from '@/featur
 import { AdminPageCrumb } from '@/features/shared/components/admin-containers/admin-page-title';
 import { DataTableContainer } from '@/features/shared/components/containers/data-table-container';
 import { CreateButton } from '@/features/shared/components/button/create-button';
-import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canCreateMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from '@/features/shared/permissions/master-data-permissions';
 import { commonNamespace, medicalHistoryNamespace } from '@/i18n/namespaces';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/ui/components/alert-dialog';
@@ -39,7 +39,7 @@ const MedicalHistoryPage = observer(() => {
     if (!canViewMedicalHistoryMasterData(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

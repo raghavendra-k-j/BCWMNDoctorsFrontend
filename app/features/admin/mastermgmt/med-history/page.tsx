@@ -9,7 +9,7 @@ import { ActiveStatusBadge } from "@/features/shared/components/badges/active-st
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { canCreateMedicalHistoryMasterData, canEditMedicalHistoryMasterData, canViewMedicalHistoryMasterData } from "@/features/shared/permissions/master-data-permissions";
@@ -37,7 +37,7 @@ export default function MedHistoryMasterListPage() {
     if (!canViewMedicalHistoryMasterData(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

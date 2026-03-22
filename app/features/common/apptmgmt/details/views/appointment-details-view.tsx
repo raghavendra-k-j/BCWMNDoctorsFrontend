@@ -6,7 +6,7 @@ import { ConsultationDetails } from "@/features/common/apptmgmt/components/consu
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
 import { VisitDetailsDialog } from "@/features/common/apptmgmt/visit-details";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { cn } from "@/ui/utils/cn";
 import { DataStatus } from "@/ui/utils/data-state";
@@ -23,7 +23,7 @@ export function AppointmentDetailsView(props: AppointmentDetailsViewProps = {}) 
     const {
         ContainerComponent = AdminContainer,
         LoaderComponent = AdminPageLoader,
-        ErrorComponent = AdminPageError,
+        ErrorComponent = PageError,
         className,
     } = props;
 
@@ -41,7 +41,7 @@ export function AppointmentDetailsView(props: AppointmentDetailsViewProps = {}) 
                         return (
                             <ContainerComponent scrollable>
                                 <ErrorComponent
-                                    appError={state.error}
+                                    error={state.error}
                                     onRetry={() => store.loadAppointmentDetails()}
                                 />
                             </ContainerComponent>

@@ -2,7 +2,7 @@ import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFullName } from "@/core/utils/name";
 import { ApptDoctorView } from "../components/appt-person-view";
 import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -80,8 +80,8 @@ function RescheduleForm(props: RescheduleAppointmentModelProps) {
                                 // Error state
                                 if (state.isError) {
                                     return (
-                                        <AdminPageError
-                                            appError={state.error}
+                                        <PageError
+                                            error={state.error}
                                             onRetry={() => store.loadInitData()}
                                         />
                                     );

@@ -5,8 +5,8 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateBranch, canEditBranch } from "@/features/shared/permissions";
 import { adminBranchEditRoute, adminBranchListRoute, adminFacilityBranchEditRoute, adminFacilityBranchListRoute } from "@/features/shared/routes/admin-routes";
@@ -104,7 +104,7 @@ export default function BranchUpsertPage() {
         if (!hasPermission) {
             return (
                 <AdminMain scrollable centered>
-                    <AdminPageForbidden />
+                    <PageForbidden />
                 </AdminMain>
             );
         }
@@ -124,8 +124,8 @@ export default function BranchUpsertPage() {
                 case DataStatus.ERROR:
                     return (
                         <AdminMain scrollable centered>
-                            <AdminPageError
-                                appError={initState.error}
+                            <PageError
+                                error={initState.error}
                                 onRetry={() => store.loadInitData()}
                             />
                         </AdminMain>

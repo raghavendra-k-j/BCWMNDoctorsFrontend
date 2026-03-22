@@ -1,7 +1,7 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { canViewBranch } from "@/features/shared/permissions";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
@@ -38,7 +38,7 @@ export default function BranchListPage() {
     if (actor && !canViewBranch(store.actor.sessionRole)) {
         return (
             <AdminMain scrollable centered>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

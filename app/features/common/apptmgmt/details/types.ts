@@ -13,9 +13,9 @@ export type ApptDetailsStoreProps = {
 };
 
 export type AppointmentDetailsViewProps = {
-    ContainerComponent?: React.ComponentType<{ children: React.ReactNode }>;
+    ContainerComponent?: React.ComponentType<{ children: React.ReactNode; className?: string; scrollable?: boolean }>;
     LoaderComponent?: React.ComponentType;
-    ErrorComponent?: React.ComponentType<{ appError: any; onRetry: () => void }>;
+    ErrorComponent?: React.ComponentType<{ error: any; onRetry: () => void; className?: string }>;
     className?: string;
 };
 //#endregion

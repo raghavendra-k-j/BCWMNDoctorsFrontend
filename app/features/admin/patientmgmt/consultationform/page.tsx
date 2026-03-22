@@ -21,8 +21,7 @@ import { SaveButton } from "@/features/shared/components/button/save-button";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { canViewAncPncVisit, canCreateAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions";
 import { RecordButton } from "@/features/transcribe";
@@ -400,11 +399,11 @@ function PageInner() {
 
                 if (formError) {
                   if ((formError as any).statusCode === 403 || formError.code === "403") {
-                    return <AdminPageForbidden />;
+                    return <PageForbidden />;
                   }
                   return (
-                    <AdminPageError
-                      appError={formError}
+                    <PageError
+                      error={formError}
                       onRetry={() => {
                         if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
                           store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));

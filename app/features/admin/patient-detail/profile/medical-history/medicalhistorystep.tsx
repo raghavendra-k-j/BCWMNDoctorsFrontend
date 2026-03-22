@@ -7,7 +7,7 @@ import { Input } from "@/ui/components/input";
 import { useMedicalHistoryStore } from "./context";
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { MedicalHistoryStore } from "./store";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { useParams } from "react-router";
 import { MedicalHistoryContext } from './context'
 
@@ -177,8 +177,8 @@ function SomeCOmponent() {
       {() => {
         if (store.medicalDetailState.isError) {
           return (
-            <AdminPageError
-              appError={store.medicalDetailState.error}
+            <PageError
+              error={store.medicalDetailState.error}
               onRetry={() => { }}
             />
           );

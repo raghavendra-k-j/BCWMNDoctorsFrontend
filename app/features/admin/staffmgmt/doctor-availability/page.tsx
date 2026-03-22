@@ -10,7 +10,7 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateDoctorAvailability, canViewDoctorAvailability } from "@/features/shared/permissions/staff-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
@@ -35,7 +35,7 @@ export default function DoctorAvailabilityPage() {
     if (!canViewDoctorAvailability(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

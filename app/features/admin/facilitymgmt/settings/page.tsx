@@ -7,8 +7,8 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DetailPanelCard, DetailPanelContent, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canEditFacilitySettings } from "@/features/shared/permissions";
 import { DeleteConfirmationTrigger } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
@@ -41,7 +41,7 @@ export default function FacilitySettingsPage() {
     }
     if (!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
         return (<AdminMain scrollable={true}>
-            <AdminPageForbidden />
+            <PageForbidden />
         </AdminMain>);
     }
     const store = storeRef.current;
@@ -91,8 +91,8 @@ export default function FacilitySettingsPage() {
                             }
                             else if (store.initDataState.isError) {
                                 const appError = store.initDataState.error;
-                                return (<AdminPageError
-                                    appError={appError}
+                                return (<PageError
+                                    error={appError}
                                     onRetry={() => store.loadFacilityData()}
                                 />);
                             }

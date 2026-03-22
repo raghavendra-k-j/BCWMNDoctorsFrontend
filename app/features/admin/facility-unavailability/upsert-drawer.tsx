@@ -1,6 +1,6 @@
 import { AppError } from "@/core/error/app-error";
 import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
 import { DateField } from "@/ui/components/date-field";
@@ -118,8 +118,8 @@ function Main() {
                     else if (store.initialLoadState.isError) {
                         const appError = AppError.fromAny(store.initialLoadState.error);
                         return (
-                            <AdminPageError
-                                appError={appError}
+                            <PageError
+                                error={appError}
                                 onRetry={() => store.loadInitialData()}
                             />
                         );

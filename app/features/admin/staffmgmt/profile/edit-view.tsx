@@ -1,8 +1,8 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canEditStaff } from "@/features/shared/permissions";
 import { baseNamespace, staffMgmtNamespace } from '@/i18n/namespaces';
@@ -42,7 +42,7 @@ const isSelfProfile = staffDetailsStore.staffDetails.staffId === sessionStore.ad
     if (!canEditStaff(sessionStore.adminUser.sessionRole) && !isSelfProfile) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -84,8 +84,8 @@ const isSelfProfile = staffDetailsStore.staffDetails.staffId === sessionStore.ad
                                 else if (upsertStore.initDataLoadState.isError) {
                                     return (
                                         <AdminMain scrollable={true} centered={true}>
-                                            <AdminPageError
-                                                appError={upsertStore.initDataLoadState.error}
+                                            <PageError
+                                                error={upsertStore.initDataLoadState.error}
                                                 onRetry={() => upsertStore.loadInitData()}
                                             />
                                         </AdminMain>

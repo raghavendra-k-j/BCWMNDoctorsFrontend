@@ -11,7 +11,7 @@ import { DataTableContainer } from "@/features/shared/components/containers/data
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permissions";
@@ -40,7 +40,7 @@ export default function RolesListPage() {
 
     if (!canViewRole(sessionStore.adminUser.sessionRole)) {
         return (<AdminMain scrollable={true} centered={true}>
-            <AdminPageForbidden />
+            <PageForbidden />
         </AdminMain>);
     }
 

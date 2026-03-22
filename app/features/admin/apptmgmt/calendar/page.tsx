@@ -1,7 +1,7 @@
 import { useSessionStore } from '@/features/session/context';
 import { AdminFixedMain, AdminMain } from '@/features/shared/components/admin-containers/admin-main';
 import { AdminScrollableContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container';
-import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewAppt } from '@/features/shared/permissions/appt-permissions';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +24,7 @@ export default function CalendarPage() {
     if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

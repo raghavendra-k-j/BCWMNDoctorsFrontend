@@ -3,7 +3,7 @@ import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
@@ -48,8 +48,8 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                 }
                 else if (store.initDataState.isError) {
                     const appError = store.initDataState.error;
-                    return (<AdminPageError
-                        appError={appError}
+                    return (<PageError
+                        error={appError}
                         onRetry={() => store.loadInitData()}
                     />);
                 }
