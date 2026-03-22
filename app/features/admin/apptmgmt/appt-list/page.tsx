@@ -153,7 +153,7 @@ function ApptPageHeader() {
             </AdminTitleGroup>
 
             {/* Hidden on mobile, visible from md and above */}
-            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2 min-w-0 px-2">
                 <Observer>
                     {() => (
                         <>
@@ -167,10 +167,11 @@ function ApptPageHeader() {
                             <div className="h-8 w-px bg-default" />
 
                             {!isDoctor && (
-                                <div className="min-w-[150px]">
+                                <div className="min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                         placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
+                                        className="!text-sm"
                                         loadOptions={useCallback((query) =>
                                             loadDoctors(
                                                 store.doctorPageNumber,
@@ -193,7 +194,7 @@ function ApptPageHeader() {
                                         }}
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
-                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
+                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                         displayMode={
                                             store.doctorIdFilters.length > 0
@@ -223,7 +224,7 @@ function ApptPageHeader() {
                 </Observer>
             </div>
 
-            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+            <AdminActionsGroup className="flex-none justify-end gap-2 items-center">
                 <Observer>
                     {() => (
                         <Button
