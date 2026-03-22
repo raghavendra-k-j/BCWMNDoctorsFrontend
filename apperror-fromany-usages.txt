@@ -1,0 +1,209 @@
+AppError.fromAny Usages Found (73 total)
+================================================================================
+
+File: app/features/transcribe/record-button.store.ts
+Line 316: const appError = AppError.fromAny(error);
+
+File: app/features/transcribe/global/store.ts
+Line 378: const appError = AppError.fromAny(error);
+
+File: app/core/config/load-app-env.ts
+Line 18: return ResEither.error(AppError.fromAny(error));
+
+File: app/domain/common/reportview-service/services.ts
+Line 19: return ResEither.error(AppError.fromAny(new Error("Invalid patient reports data")));
+Line 24: return ResEither.error(AppError.fromAny(error));
+
+File: app/domain/usermgmt/services/medicalhistory-services.ts
+Line 34: const appError = AppError.fromAny(error);
+Line 93: const appError = AppError.fromAny(error);
+Line 108: return ResEither.error(AppError.fromAny(err));
+
+File: app/domain/patients/profile/services/patientservices.ts
+Line 58: const appError = AppError.fromAny(error);
+
+File: app/features/patient/visits/store.ts
+Line 43: const appError = AppError.fromAny(error);
+Line 75: const appError = AppError.fromAny(error);
+
+File: app/domain/notification-list/services/notification-medium-service.ts
+Line 161: return ResEither.error(AppError.fromAny(error));
+Line 173: const apiError = AppError.fromAny(error);
+
+File: app/domain/patientmgmt/services/patient-medical-services.ts
+Line 74: return ResEither.error(AppError.fromAny(error));
+
+File: app/domain/patientmgmt/services/patient-profile-services.ts
+Line 129: return ResEither.error(AppError.fromAny(error));
+Line 163: return ResEither.error(AppError.fromAny(error));
+Line 193: return ResEither.error(AppError.fromAny(error));
+
+File: app/domain/patientmgmt/services/patient-overview-services.ts
+Line 140: return ResEither.error(AppError.fromAny(error));
+
+File: app/features/patient/gynaecology-records/table-mobile-view.tsx
+Line 61: const appError = AppError.fromAny(appointmentsState.error);
+
+File: app/features/auth/change-password/store.ts
+Line 68: res = ResEither.error(AppError.fromAny(new Error("Current password is incorrect")));
+Line 98: const appError = AppError.fromAny(error);
+
+File: app/features/admin/whatsapp-templates/whatsapptemplateedit_store.ts
+Line 84: const appError = AppError.fromAny(error);
+Line 119: const appError = AppError.fromAny(error);
+
+File: app/features/admin/whatsapp-templates/whatsapptemplatecreate_store.ts
+Line 110: const appError = AppError.fromAny(error);
+
+File: app/features/admin/whatsapp-templates/store.ts
+Line 65: const appError = AppError.fromAny(error);
+
+File: app/features/admin/whatsapp-templates/page.tsx
+Line 119: const appError = AppError.fromAny(error);
+
+File: app/features/admin/whatsapp-config-settings/store.ts
+Line 62: const appError = AppError.fromAny(error);
+Line 89: const appError = AppError.fromAny(error);
+
+File: app/features/admin/upsert-email-template/store.ts
+Line 81: const appError = AppError.fromAny(error);
+Line 134: const appError = AppError.fromAny(error);
+
+File: app/features/admin/upsert-email-template/page.tsx
+Line 94: const appError = AppError.fromAny(store.initLoadState.error);
+
+File: app/features/admin/staffmgmt/doctor-unavailability/upsert-store.ts
+Line 193: const appError = AppError.fromAny(error);
+
+File: app/features/admin/staffmgmt/doctor-unavailability/store.ts
+Line 126: const appError = AppError.fromAny(error);
+Line 197: const appError = AppError.fromAny(error);
+
+File: app/features/admin/staffmgmt/doctor-unavailability/page.tsx
+Line 196: const appError = AppError.fromAny(error);
+
+File: app/features/admin/sms-templates/store.ts
+Line 59: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patient-detail/profile/store.ts
+Line 158: const appError = AppError.fromAny(error);
+
+File: app/features/admin/sms-templates/smstemplate_edit_store.ts
+Line 81: const appError = AppError.fromAny(error);
+Line 104: const appError = AppError.fromAny(error);
+
+File: app/features/admin/staffmgmt/doctor-availability/upsert-store.ts
+Line 157: const error = AppError.fromAny(e);
+Line 221: const error = AppError.fromAny(e);
+
+File: app/features/admin/sms-templates/smstemplatecreate_store.ts
+Line 106: const appError = AppError.fromAny(error);
+
+File: app/features/admin/staffmgmt/doctor-availability/store.ts
+Line 118: const appError = AppError.fromAny(error);
+
+File: app/features/admin/staffmgmt/doctor-availability/page.tsx
+Line 204: const appError = AppError.fromAny(error);
+
+File: app/features/admin/facility-unavailability/upsert-store.ts
+Line 95: const appError = AppError.fromAny(error);
+
+File: app/features/admin/facility-unavailability/upsert-drawer.tsx
+Line 119: const appError = AppError.fromAny(store.initialLoadState.error);
+
+File: app/features/admin/sms-templates/page.tsx
+Line 121: const appError = AppError.fromAny(error);
+
+File: app/features/admin/facility-unavailability/store.ts
+Line 107: const appError = AppError.fromAny(error);
+Line 167: const appError = AppError.fromAny(error);
+
+File: app/features/admin/facility-unavailability/page.tsx
+Line 210: const appError = AppError.fromAny(error);
+
+File: app/features/admin/sms-config-setting/store.ts
+Line 57: const appError = AppError.fromAny(error);
+Line 81: const appError = AppError.fromAny(error);
+
+File: app/features/admin/email-templates/store.ts
+Line 63: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patient-detail/profile/anc-step/store.ts
+Line 133: const appError = AppError.fromAny(error);
+
+File: app/features/admin/email-templates/page.tsx
+Line 120: const appError = AppError.fromAny(error);
+
+File: app/features/admin/email-template-new/page.tsx
+Line 145: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patient-detail/profile/anc-step/ancstep.tsx
+Line 71: const appError = AppError.fromAny(error);
+
+File: app/features/admin/email-templates/emailtemplateedit_store.ts
+Line 87: const appError = AppError.fromAny(error);
+Line 122: const appError = AppError.fromAny(error);
+
+File: app/features/admin/email-templates/emailtemplatecreate_store.ts
+Line 114: const appError = AppError.fromAny(err);
+
+File: app/features/admin/patient-detail/profile/anc/store.ts
+Line 1055: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patient-detail/profile/anc/page.tsx
+Line 199: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patient-detail/profile/addanc/store.ts
+Line 393: const appError = AppError.fromAny(error);
+
+File: app/features/admin/configmgmt/list/store.ts
+Line 147: const appError = AppError.fromAny(error);
+
+File: app/features/admin/notifications_list/store.ts
+Line 91: this.state = DataState.error(AppError.fromAny(error));
+
+File: app/features/admin/patientmgmt/gynac/visit-table.tsx
+Line 262: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patientmgmt/gynac/gynaecological-visit-form/stores/gynac-data-loader.ts
+Line 62: this.store.initDataLoadState = DataState.error(AppError.fromAny(error));
+Line 411: this.store.initDataLoadState = DataState.error(AppError.fromAny(err));
+
+File: app/features/admin/patientmgmt/gynac/store.ts
+Line 411: const appError = AppError.fromAny(error);
+
+File: app/features/admin/patientmgmt/gynac/reportview/store.ts
+Line 37: this.reportsState = DataState.error(AppError.fromAny(error));
+Line 60: this.reportsState = DataState.error(AppError.fromAny(error));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/current-medications/services.ts
+Line 109: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/family-history/services/family-history-service.ts
+Line 81: return ResEither.error(AppError.fromAny(e));
+Line 118: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/drug-allergies/services/drug-allergies-service.ts
+Line 81: return ResEither.error(AppError.fromAny(e));
+Line 118: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/overview/services/overview-service.ts
+Line 268: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/personal-history/services/personal-history-service.ts
+Line 81: return ResEither.error(AppError.fromAny(e));
+Line 118: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/surgical-history/services/surgical-history-service.ts
+Line 81: return ResEither.error(AppError.fromAny(e));
+Line 118: return ResEither.error(AppError.fromAny(e));
+
+File: app/features/admin/patientmgmt/medical-history-archive/med-history/past-history_old/services/past-history-service.ts
+Line 78: return ResEither.error(AppError.fromAny(e));
+Line 117: return ResEither.error(AppError.fromAny(e));
+
+================================================================================
+Total: 73 usages across 47 files
+
+Replacement: AppError.fromAny → toAppError
+================================================================================
