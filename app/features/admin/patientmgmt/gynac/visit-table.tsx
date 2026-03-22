@@ -265,6 +265,7 @@ export function VisitTable({ store, mode, onEdit, onFollowUp, onTriage }: VisitT
                                             <DataTableError
                                                 message={appError.message}
                                                 description={appError.description}
+                                                appError={appError}
                                                 retryOptions={{ onRetry: () => store.loadAppointments() }}
                                             />
                                         );

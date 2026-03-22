@@ -526,6 +526,7 @@ function ConsultationTableContent({
                 <DataTableError
                   message={appError.message}
                   description={appError.description}
+                  appError={appError}
                   retryOptions={{ onRetry: handleRetry }}
                 />
               );

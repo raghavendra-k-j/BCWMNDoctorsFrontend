@@ -150,6 +150,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                     <DataTableError
                       message={appError.message}
                       description={appError.description}
+                      appError={appError}
                       retryOptions={{ onRetry: handleRetry }}
                     />
                   </div>
@@ -306,6 +307,7 @@ export function ObstetricHistorySection({ readonly = false }: { readonly?: boole
                       <DataTableError
                         message={appError.message}
                         description={appError.description}
+                        appError={appError}
                         retryOptions={{ onRetry: handleRetry }}
                       />
                     );

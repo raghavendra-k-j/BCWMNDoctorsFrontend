@@ -259,6 +259,7 @@ function MedHistoryMasterTable() {
                     <DataTableError
                         message={appError.message}
                         description={appError.description}
+                        appError={appError}
                         retryOptions={{ onRetry: () => store.loadList() }}
                     />
                 );

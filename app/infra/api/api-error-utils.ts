@@ -24,11 +24,17 @@ export function parseApiError(error: any): AppError {
             title = "Something Went Wrong";
             detail = "We're sorry, but an unexpected error occurred. Please try again or contact support if the problem persists.";
         }
+        const status = response.status;
+        const isAuthError = status === 401 || status === 403;
+        const isServerError = status >= 500;
+        const allowRetry = !(isAuthError || isServerError);
+
         return new ApiError({
             message: title,
             description: detail,
-            statusCode: response.status,
-            code: response.data.errorCode
+            statusCode: status,
+            code: data?.errorCode,
+            allowRetry: allowRetry,
         });
     }
     return toAppError(error);

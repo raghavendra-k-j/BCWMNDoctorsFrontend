@@ -62,6 +62,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                             <DataTableError
                                 message={appError.message}
                                 description={appError.description}
+                                appError={appError}
                                 retryOptions={{
                                     onRetry: () => store.loadAppointments(),
                                 }}

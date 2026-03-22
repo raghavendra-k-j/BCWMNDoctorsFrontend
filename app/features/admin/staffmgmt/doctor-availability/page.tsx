@@ -206,6 +206,7 @@ function DoctorAvailabilityTable() {
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{
                                 onRetry: () => store.loadAvailabilityList()
                             }}

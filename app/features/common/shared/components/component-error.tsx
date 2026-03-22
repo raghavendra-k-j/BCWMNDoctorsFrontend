@@ -29,11 +29,11 @@ export function ComponentError({ error, onRetry, className }: { error: Error | A
                 </p>
 
                 {description && (
-                    <p className="text-xs text-secondary leading-relaxed">
-                        <ReadMore lines={2} showMoreText={t('actions.readMore')} showLessText={t('actions.showLess')}>
+                    <div className="text-xs text-secondary leading-relaxed">
+                        <ReadMore lines={3} showMoreText={t('actions.readMore')} showLessText={t('actions.showLess')}>
                             {description}
                         </ReadMore>
-                    </p>
+                    </div>
                 )}
             </div>
 

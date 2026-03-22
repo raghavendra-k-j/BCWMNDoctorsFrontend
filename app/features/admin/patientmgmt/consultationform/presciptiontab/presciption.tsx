@@ -98,6 +98,7 @@ export function PrescriptionSection() {
                       <DataTableError
                         message={appError.message}
                         description={appError.description}
+                        appError={appError}
                       />
                     );
                   }}

@@ -138,6 +138,7 @@ function ViewInner({ columnConfig, title }: { columnConfig: ColumnConfig, title:
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{ onRetry: () => store.loadData() }}
                         />
                     );
