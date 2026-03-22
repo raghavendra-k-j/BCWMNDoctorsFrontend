@@ -6,7 +6,7 @@ import { PatientDetailsStore } from "./store";
 import { PatientDetailsContext } from "./context";
 import { ProfileViewMode } from "../../common/profile-view/types";
 import { PatientProfileStore, PatientProfileContext } from "../../common/profile-view/store";
-import { PatientProfileReadView } from "../../common/profile-view/read-view";
+import { PatientPortalProfileReadView } from "./portal-read-view";
 import { PatientProfileEditView } from "../../common/profile-view/edit-view";
 import { patientManagementNamespace } from "@/i18n/namespaces";
 
@@ -70,7 +70,7 @@ export default function WomanProfilePage() {
                         return (
                             <div className="w-full h-full bg-slate-50 flex flex-col">
                                 {detailsStore.profileViewMode === ProfileViewMode.VIEW ? (
-                                    <PatientProfileReadView />
+                                    <PatientPortalProfileReadView />
                                 ) : (
                                     <PatientProfileEditView />
                                 )}
