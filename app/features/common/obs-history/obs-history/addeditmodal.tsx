@@ -481,10 +481,11 @@ export function AddObstetricHistoryDrawer({
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="col-span-1 text-xs font-semibold">#</div>
-                                  <div className="col-span-3 text-xs font-semibold">Outcome*</div>
+                                  <div className="col-span-3 text-xs font-semibold">Outcome</div>
                                   <div className="col-span-3 text-xs font-semibold">Delivery Mode</div>
                                   <div className="col-span-2 text-xs font-semibold">Gender</div>
                                   <div className="col-span-3 text-xs font-semibold">Birth Weight (g)</div>
+
                                 </div>
 
                                 <div

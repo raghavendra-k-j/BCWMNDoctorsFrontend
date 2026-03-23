@@ -35,10 +35,7 @@ export const validateObstetricHistoryModal = (
         modalFields.deliveryModeField.validate();
         if (modalFields.deliveryModeField.error) setError(modalFields.deliveryModeField.error);
     }
-    if (modalFields.babyWeightField) {
-        modalFields.babyWeightField.validate();
-        if (modalFields.babyWeightField.error) setError(modalFields.babyWeightField.error);
-    }
+
     if (modalFields.risksField) {
         modalFields.risksField.validate();
         if (modalFields.risksField.error) setError(modalFields.risksField.error);
@@ -131,38 +128,27 @@ export const validateObstetricHistoryModal = (
                     continue;
                 }
 
-                // Validate outcome
-                if (!fetus.outcome.value || fetus.outcome.value === "") {
-                    fetus.outcome.error = `Outcome is required`;
-                    hasMissingFields = true;
-                    isValid = false;
-                }
-                //commted might use later
-                // Validate delivery mode
-                // if (!fetus.deliveryMode.value || fetus.deliveryMode.value === "") {
-                //     fetus.deliveryMode.error = `Delivery mode is required`;
-                //     hasMissingFields = true;
-                //     isValid = false;
-                // }
-
-                // Validate gender
-                // if (!fetus.gender.value) {
-                //     fetus.gender.error = `Gender is required`;
+                // Validate outcome (Non-mandatory as per request)
+                // if (!fetus.outcome.value || fetus.outcome.value === "") {
+                //     fetus.outcome.error = `Outcome is required`;
                 //     hasMissingFields = true;
                 //     isValid = false;
                 // }
 
                 // Validate weight
-                // if (!fetus.weight.value || fetus.weight.value === "") {
-                //     fetus.weight.error = `Birth weight is required`;
-                //     hasMissingFields = true;
-                //     isValid = false;
-                // }
+                if (fetus.weight) {
+                    fetus.weight.validate();
+                    if (fetus.weight.error) {
+                        setError(fetus.weight.error);
+                        isValid = false;
+                        hasMissingFields = true;
+                    }
+                }
             }
 
-            // Show simple toast message if validation failed
-            if (hasMissingFields) {
-                const msg = "Please complete all required fetus details fields";
+            // Show simple toast message for missing/invalid fetus data if not already captured
+            if (hasMissingFields && !firstError) {
+                const msg = "Please check fetus details for errors.";
                 setError(msg);
             }
         }
