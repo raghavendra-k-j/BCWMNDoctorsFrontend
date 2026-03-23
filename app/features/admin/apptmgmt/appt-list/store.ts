@@ -80,10 +80,10 @@ export class ApptListStore {
     patientIdFilters: string[] = [];
     doctorIdFilters: string[] = [];
     doctorPageNumber: number = DEFAULT_PAGE_NUMBER;
-    doctorPageSize: number = 10;
+    doctorPageSize: number = DEFAULT_PAGE_SIZE;
     doctorTotalItems: number = 0;
     patientPageNumber: number = DEFAULT_PAGE_NUMBER;
-    patientPageSize: number = 10;
+    patientPageSize: number = DEFAULT_PAGE_SIZE;
     patientTotalItems: number = 0;
 
     useApptTime: boolean = false;

@@ -34,14 +34,14 @@ export function FilterTabs<T extends string>({
                                 key={item.value}
                                 onClick={() => onTabChange(item.value)}
                                 className={cn(
-                                    "group flex items-center justify-between gap-2 px-3 py-1.5 text-xs rounded-md transition-all duration-200 ease-out cursor-pointer min-w-[5rem]",
+                                    "group flex items-center justify-between gap-2 px-2 py-1.5 text-xs rounded-md transition-all duration-200 ease-out cursor-pointer min-w-[5rem]",
                                     !isActive
                                         ? "text-secondary font-medium hover:text-default"
                                         : (item.colorClass || "bg-white shadow-sm ring-1 ring-black/5 font-bold text-primary-700")
                                 )}
                                 type="button"
                             >
-                                <span>{item.label}</span>
+                                <span className="whitespace-nowrap">{item.label}</span>
                                 {item.count !== undefined && (
                                     <span className={cn(
                                         "flex items-center justify-center text-[10px] leading-none px-1.5 py-0.5 rounded-full transition-colors font-semibold min-w-[1.25rem] text-center",

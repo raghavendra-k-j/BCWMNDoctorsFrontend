@@ -572,10 +572,12 @@ export function ApptAdvancedFilterDrawer() {
                             <PersonSelector<PatientListItem>
                                 title={t("filters.selectPatients", { ns: apptMgmtNamespace })}
                                 placeholder={t("filters.searchPatientsPlaceholder", { ns: apptMgmtNamespace })}
-                                loadOptions={(query) => loadPatients(store.patientPageNumber, store.patientPageSize, query).then(res => {
-                                    store.setPatientTotalItems(res.totalElements);
+                                loadOptions={React.useCallback((query) => loadPatients(store.patientPageNumber, store.patientPageSize, query).then(res => {
+                                    runInAction(() => {
+                                        store.patientTotalItems = res.totalElements;
+                                    });
                                     return res.content;
-                                })}
+                                }), [store, store.patientPageNumber, store.patientPageSize])}
                                 selectedIds={store.patientIdFilters}
                                 labelCache={store.labelCache}
                                 onLabelsLoaded={(labels) => store.updateLabels(labels)}
@@ -585,8 +587,7 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                                 maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                getLabel={(p) => `${p.name}`}
-                                getSecondaryLabel={(p) => p.patientId}
+                                getLabel={(p) => `${p.name} - ${p.phone}`}
                                 initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                 pagination={{
                                     currentPage: store.patientPageNumber,
@@ -607,10 +608,12 @@ export function ApptAdvancedFilterDrawer() {
                                 <PersonSelector<StaffListItem>
                                     title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                     placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
-                                    loadOptions={(query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
-                                        store.setDoctorTotalItems(res.totalElements);
+                                    loadOptions={React.useCallback((query) => loadDoctors(store.doctorPageNumber, store.doctorPageSize, query).then(res => {
+                                        runInAction(() => {
+                                            store.doctorTotalItems = res.totalElements;
+                                        });
                                         return res.content;
-                                    })}
+                                    }), [store, store.doctorPageNumber, store.doctorPageSize])}
                                     selectedIds={store.doctorIdFilters}
                                     labelCache={store.labelCache}
                                     onLabelsLoaded={(labels) => store.updateLabels(labels)}
@@ -620,8 +623,7 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, "Dr.")}
-                                    getSecondaryLabel={(d) => d.staffId}
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     pagination={{
                                         currentPage: store.doctorPageNumber,

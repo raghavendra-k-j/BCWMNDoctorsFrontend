@@ -11,7 +11,7 @@
     "allApptsPageTitle": "All Online Appointments",
     "searchPlaceholder": "Search appointments...",
     "searchPlaceholderStaff": "Search appointments by ID, Patient Name, Doctor Name...",
-    "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name...",
+    "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name.",
     "noDataDescription": "No appointments found.",
     "noResultsDescription": "No appointments match your search or filters."
   },
@@ -366,11 +366,11 @@
     "createdDateBeforeWarning": "All records where created date is on and before this date will be displayed",
     "selectDoctors": "Select Doctors",
     "selectPatients": "Select Patients",
-    "searchDoctorsPlaceholder": "Search doctors...",
-    "searchPatientsPlaceholder": "Search patients...",
+    "searchDoctorsPlaceholder": "Search Doctors By Name, Email or Phone",
+    "searchPatientsPlaceholder": "Search Patients By Name, Email or Phone",
     "personSelectorInitialMessage": "Please type the name to be searched in search bar",
     "patientListPageSearchPlaceholder": "Appointment Id, Doctor Name",
-    "adminListPageSearchPlaceholder": "Appointment Id, Doctor Name, Patient name...",
+    "adminListPageSearchPlaceholder": "Search by Appointment Id, Doctor Name, Patient name, Email or Phone number",
     "statusTabs": {
       "all": "All",
       "pendingPayment": "Pending Payment",
