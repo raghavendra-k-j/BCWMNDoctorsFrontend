@@ -359,10 +359,10 @@ export function AddEditHeader({
         onOpenChange={(open) => {
           if (!open) handleKeepRecording();
         }}
-        title={t("recordingInProgressWarning.title")}
-        description={t("recordingInProgressWarning.description")}
-        confirmLabel={t("recordingInProgressWarning.confirmLabel")}
-        cancelLabel={t("recordingInProgressWarning.cancelLabel")}
+        title={t("base:recordingInProgressWarning.title")}
+        description={t("base:recordingInProgressWarning.description")}
+        confirmLabel={t("base:recordingInProgressWarning.confirmLabel")}
+        cancelLabel={t("base:recordingInProgressWarning.cancelLabel")}
         variant="destructive"
         onConfirm={handleStopAndSwitch}
         onCancel={handleKeepRecording}
