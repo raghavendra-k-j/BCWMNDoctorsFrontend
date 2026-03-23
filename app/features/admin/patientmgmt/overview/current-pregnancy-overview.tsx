@@ -57,7 +57,7 @@ export const CurrentPregnancyOverview = () => {
                                 </span>
                             </div>
                         </div>
-                        
+
                     </div>
                 )}
             </Observer>

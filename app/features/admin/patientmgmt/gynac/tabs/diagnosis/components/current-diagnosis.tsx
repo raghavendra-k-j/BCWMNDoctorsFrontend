@@ -10,13 +10,14 @@ import { cn } from "@/ui/utils/cn";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { Textarea } from "@/ui/components/textarea/textarea";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { usegyaneStore } from "../../../gynaecological-visit-form/context";
 import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisSearchCell } from "../search/diagnosis-search-cell";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 import { logger } from "@/core/utils/logger";
 import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { MAX_500, MAX_70 } from "@/domain/common/const/textarea-const";
 
 
 export function CurrentDiagnosis() {
@@ -144,15 +145,16 @@ export function CurrentDiagnosis() {
             cellRender: (row) => (
                 <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                        <Textarea
+                        <TextareaFormField
                             rows={1}
                             placeholder="Add Advice..."
-                            value={row.notes}
-                            onChange={(e) => store.updateDiagnosisRow(row.id, 'notes', e.target.value)}
+                            field={row.notes}
+                            label=""
                             className={cn(
-                                "min-h-[36px] text-xs py-1",
-                                row.notesError && "border-red-500 focus-visible:ring-red-500"
+                                "min-h-[36px] text-xs py-1"
                             )}
+                            maxLength={MAX_500}
+                            showCharacterCount={true}
                         />
                         <Button
                             type="button"
@@ -164,11 +166,6 @@ export function CurrentDiagnosis() {
                             <Trash2 className="w-4 h-4" />
                         </Button>
                     </div>
-                    {row.notesError && (
-                        <span className="text-[10px] text-red-500 font-medium px-1">
-                            {row.notesError}
-                        </span>
-                    )}
                 </div>
             )
         }

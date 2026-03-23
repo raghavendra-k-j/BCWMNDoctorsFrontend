@@ -24,7 +24,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Present Complaints</FormSectionTitle>
+                                <FormSectionTitle >Presenting Complaints</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
@@ -103,7 +103,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Labs Prescribed</FormSectionTitle>
+                                <FormSectionTitle >Labs Test Prescribed</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm">

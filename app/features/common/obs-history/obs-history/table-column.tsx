@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Edit, Trash2, Eye } from "lucide-react";
 import { type ColumnDef } from "@/features/shared/components/datatable";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
+import { TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { useObstetricHistoryStore } from "../context";
 import type { ObstetricHistoryRow } from "./store";
@@ -11,11 +12,6 @@ interface UseObstetricHistoryColumnsProps {
   onEdit: (index: number, row: ObstetricHistoryRow) => void;
   onDelete: (index: number) => void;
   onView: (index: number, row: ObstetricHistoryRow) => void;
-  onViewMore: (data: {
-    title: string;
-    content: string;
-    pregnancyNo: number;
-  }) => void;
   readonly?: boolean;
   canView?: boolean;
   canCreate?: boolean;
@@ -26,75 +22,15 @@ export function useObstetricHistoryColumns({
   onEdit,
   onDelete,
   onView,
-  onViewMore,
   readonly = false,
   canView = true,
   canCreate = true,
   canEdit = true
-}: UseObstetricHistoryColumnsProps) {
+}: Omit<UseObstetricHistoryColumnsProps, 'onViewMore'>) {
   const { t } = useTranslation([obstetricHistoryNamespace]);
   const store = useObstetricHistoryStore();
 
-  const truncateText = (text: any, maxLength: number = 19) => {
-    if (!text) return "";
 
-    // Convert non-string values to string
-    let stringValue: string;
-    if (typeof text === 'string') {
-      stringValue = text;
-    } else if (Array.isArray(text)) {
-      // If it's an array, join with commas
-      stringValue = text.map(item => {
-        if (typeof item === 'object' && item !== null) {
-          // For risk objects: { complication, isRisk, planOfmanagement }
-          return item.complication || JSON.stringify(item);
-        }
-        return String(item);
-      }).join(", ");
-    } else if (typeof text === 'object' && text !== null) {
-      // For objects, try to stringify
-      stringValue = JSON.stringify(text);
-    } else {
-      stringValue = String(text);
-    }
-
-    const trimmed = stringValue.trim();
-    if (trimmed.length <= maxLength) return trimmed;
-    return { text: trimmed.substring(0, maxLength), isTruncated: true };
-  };
-
-  const renderTruncatedCell = (
-    value: string,
-    columnTitle: string,
-    pregnancyNo: number,
-    maxLength: number = 19,
-    emptyText: string = "-"
-  ) => {
-    const truncated = truncateText(value, maxLength);
-
-    if (typeof truncated === "string") {
-      return truncated || emptyText;
-    }
-
-    return (
-      <span>
-        {truncated.text}
-        <span
-          className="cursor-pointer text-blue-600 hover:text-blue-800 ml-1 text-sm font-medium"
-          onClick={(e) => {
-            e.stopPropagation();
-            onViewMore({
-              title: columnTitle,
-              content: value || emptyText,
-              pregnancyNo
-            });
-          }}
-        >
-          ...
-        </span>
-      </span>
-    );
-  };
 
   const columns = useMemo<ColumnDef<ObstetricHistoryRow>[]>(
     () => [
@@ -102,12 +38,11 @@ export function useObstetricHistoryColumns({
         id: "pregnancyNo",
         headerRenderFn: () => t("table.columns.pregnancy_no"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.pregnancyNo.value || "",
-            t("table.columns.pregnancy_no"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
+          <TruncatedCell
+            text={row.pregnancyNo.value || ""}
+            title={t("table.columns.pregnancy_no")}
+            maxLength={19}
+          />
       },
       {
         id: "year",
@@ -130,11 +65,12 @@ export function useObstetricHistoryColumns({
             displayVal = String(val);
           }
 
-          return renderTruncatedCell(
-            displayVal,
-            t("table.columns.year"),
-            Number(row.pregnancyNo.value) || 0,
-            19
+          return (
+            <TruncatedCell
+              text={displayVal}
+              title={t("table.columns.year")}
+              maxLength={19}
+            />
           );
         }
       },
@@ -142,23 +78,21 @@ export function useObstetricHistoryColumns({
         id: "gestationalAge",
         headerRenderFn: () => t("table.columns.gestational_age"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.gestationalAge.value || "",
-            t("table.columns.gestational_age"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
+          <TruncatedCell
+            text={row.gestationalAge.value || ""}
+            title={t("table.columns.gestational_age")}
+            maxLength={19}
+          />
       },
       {
         id: "deliveryMode",
         headerRenderFn: () => t("table.columns.delivery_mode"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.modeOfDelivery.value || "",
-            t("table.columns.delivery_mode"),
-            Number(row.pregnancyNo.value) || 0,
-            19
-          )
+          <TruncatedCell
+            text={row.modeOfDelivery.value || ""}
+            title={t("table.columns.delivery_mode")}
+            maxLength={19}
+          />
       },
       {
         id: "babyDetails",
@@ -206,25 +140,21 @@ export function useObstetricHistoryColumns({
         id: "risks",
         headerRenderFn: () => t("table.columns.risks"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.risks.value || "",
-            t("table.columns.risks"),
-            Number(row.pregnancyNo.value) || 0,
-            19,
-            t("-")
-          )
+          <TruncatedCell
+            text={row.risks.value || ""}
+            title={t("table.columns.risks")}
+            maxLength={19}
+          />
       },
       {
         id: "remarks",
         headerRenderFn: () => t("table.columns.remarks"),
         cellRenderFn: (row: ObstetricHistoryRow) =>
-          renderTruncatedCell(
-            row.remarks.value || "",
-            t("table.columns.remarks"),
-            Number(row.pregnancyNo.value) || 0,
-            19,
-            t("-")
-          )
+          <TruncatedCell
+            text={row.remarks.value || ""}
+            title={t("table.columns.remarks")}
+            maxLength={19}
+          />
       },
       ...(canView || canEdit ? [{
         id: "actions",
@@ -292,7 +222,7 @@ export function useObstetricHistoryColumns({
         )
       }] : [])
     ],
-    [store, t, onEdit, onDelete, onView, onViewMore, readonly, canView, canCreate, canEdit]
+    [store, t, onEdit, onDelete, onView, readonly, canView, canCreate, canEdit]
   );
 
   return columns;

@@ -95,6 +95,7 @@ export class GynacFollowUpStore {
         this.followUpUnit = this.form.field<string>("followUpUnit", "none");
         this.followUpValue = this.form.field<string>("followUpValue", "", {
             validator: GynacValidators.buildNumberOfDaysValidator({
+                getType: () => this.followUpUnit.value,
                 isRequired: () => this.followUpUnit.value === "days" || this.followUpUnit.value === "weeks"
             })
         });

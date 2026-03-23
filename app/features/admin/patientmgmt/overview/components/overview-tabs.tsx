@@ -1,5 +1,6 @@
-import { Baby, Stethoscope, ClipboardList } from "lucide-react";
+import { Baby, ClipboardList } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
+import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs/tabs";
 
 export type OverviewTab = "anc" | "gynae" | "reports";
 
@@ -12,45 +13,47 @@ interface OverviewTabsProps {
 
 export function OverviewTabs({ activeTab, hasActivePregnancy, counts, onTabChange }: OverviewTabsProps) {
     const tabs = [
-
-        { key: "gynae" as const, label: "Gynae Risk", icon: Stethoscope, count: counts.gynae }, ...(hasActivePregnancy
+        { key: "gynae" as const, label: "Gynae Risk", icon: ClipboardList, count: counts.gynae },
+        ...(hasActivePregnancy
             ? [{ key: "anc" as const, label: "ANC Risk", icon: Baby, count: counts.anc }]
             : []),
-
-        // { key: "reports" as const, label: "Investigations", icon: ClipboardList, count: counts.reports },
     ];
 
     return (
-        <div className="flex-none flex items-center gap-2 bg-white border-b border-slate-100 z-30 px-4 py-2">
-            {tabs.map(({ key, label, icon: Icon, count }) => {
-                const isActive = activeTab === key;
-                let isDisabled = count === 0;
+        <>
+            <Tabs
+                value={activeTab}
+                onValueChange={(v) => onTabChange(v as OverviewTab)}
+                className="w-auto"
+            >
+                <TabsList className="bg-neutral-100/80 h-10 p-1">
+                    {tabs.map(({ key, label, icon: Icon, count }) => {
+                        let isDisabled = count === 0;
 
-                // SPECIAL RULE: If there is an active pregnancy, the ANC tab should ALWAYS be enabled 
-                // because it shows data from other active stores (Pregnancy & Obs Summary)
-                if (key === "anc" && hasActivePregnancy) {
-                    isDisabled = false;
-                }
+                        // SPECIAL RULE: If there is an active pregnancy, the ANC tab should ALWAYS be enabled 
+                        // because it shows data from other active stores (Pregnancy & Obs Summary)
+                        if (key === "anc" && hasActivePregnancy) {
+                            isDisabled = false;
+                        }
 
-                return (
-                    <button
-                        key={key}
-                        disabled={isDisabled}
-                        onClick={() => !isDisabled && onTabChange(key)}
-                        className={cn(
-                            "flex items-center gap-1.5 py-1.5 px-3 rounded-md text-xs font-bold transition-all duration-200 whitespace-nowrap",
-                            isDisabled
-                                ? "cursor-not-allowed opacity-50"
-                                : isActive
-                                    ? "bg-indigo-600 text-white shadow-sm"
-                                    : "hover:bg-indigo-100 hover:text-indigo-700 cursor-pointer"
-                        )}
-                    >
-                        <Icon className="size-3.5 shrink-0" />
-                        <span>{label}</span>
-                    </button>
-                );
-            })}
-        </div>
+                        return (
+                            <TabsTrigger
+                                key={key}
+                                value={key}
+                                disabled={isDisabled}
+                                className={cn(
+                                    "px-4 py-1.5 text-tiny font-bold gap-1.5 transition-all duration-200",
+                                    "data-[state=active]:text-indigo-600 data-[state=active]:bg-white",
+                                    !isDisabled && "cursor-pointer"
+                                )}
+                            >
+                                <Icon className="size-4 shrink-0" />
+                                <span>{label}</span>
+                            </TabsTrigger>
+                        );
+                    })}
+                </TabsList>
+            </Tabs>
+        </>
     );
 }

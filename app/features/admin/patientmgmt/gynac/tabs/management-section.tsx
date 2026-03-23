@@ -12,6 +12,8 @@ import { PrescriptionSection } from "../presciption/prescription-section";
 import { useTranslation } from "react-i18next";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { FollowUpView } from "../followup/followp-form";
+import { COMPLAINTS_MAX_LENGTH } from "@/domain/common/const/addanc-const";
+import { lengthLimitingFormatter } from "@/ui/input-formatters";
 // Section: Investigations and Prescription
 export function InvestigationsView() {
     const store = usegyaneStore();
@@ -31,6 +33,9 @@ export function InvestigationsView() {
                             label={t("management.lab.test")}
                             field={store.formStore.labTest}
                             placeholder="Enter lab tests ordered"
+                            maxLength={COMPLAINTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                         />
                         <TextareaFormField
                             id="input-scans"
@@ -38,6 +43,9 @@ export function InvestigationsView() {
                             label={t("management.scans")}
                             field={store.formStore.scans}
                             placeholder="Enter scans ordered"
+                            maxLength={COMPLAINTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                         />
                         <TextareaFormField
                             id="input-advice"
@@ -45,6 +53,9 @@ export function InvestigationsView() {
                             label={t("management.remarks")}
                             field={store.advice}
                             placeholder="Enter Remarks"
+                            maxLength={COMPLAINTS_MAX_LENGTH}
+                            showCharacterCount={true}
+                            inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
                         />
                     </div>
                 </FormSectionContent>

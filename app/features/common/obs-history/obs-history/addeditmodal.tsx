@@ -32,6 +32,7 @@ import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { errorToast, toast } from "@/ui/components/toast";
 import { cn } from "@/ui/utils/cn";
 import { logger } from "@/core/utils/logger";
+import { MAX_70 } from "@/domain/common/const/textarea-const";
 
 
 export function generateObstetricPrompt(knownComplications: string[] = []): string {
@@ -143,7 +144,13 @@ export function AddObstetricHistoryDrawer({
       header: "Plan of Management",
       width: "41.6%",
       cellRender: (risk) => (
-        <TextareaFormField rows={1} id={`management-${risk}`} field={store.getRiskField(risk).management} label="" className="text-xs py-1" disabled={isReadonly} />
+        <TextareaFormField
+          rows={1}
+          maxLength={100}
+          id={`management-${risk}`}
+          field={store.getRiskField(risk).management}
+          label="" className="text-xs py-1"
+          disabled={isReadonly} />
       ),
     },
     {
@@ -474,10 +481,11 @@ export function AddObstetricHistoryDrawer({
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="col-span-1 text-xs font-semibold">#</div>
-                                  <div className="col-span-3 text-xs font-semibold">Outcome*</div>
+                                  <div className="col-span-3 text-xs font-semibold">Outcome</div>
                                   <div className="col-span-3 text-xs font-semibold">Delivery Mode</div>
                                   <div className="col-span-2 text-xs font-semibold">Gender</div>
                                   <div className="col-span-3 text-xs font-semibold">Birth Weight (g)</div>
+
                                 </div>
 
                                 <div
@@ -601,6 +609,7 @@ export function AddObstetricHistoryDrawer({
                                       placeholder="Add other complications..."
                                       field={store.modalFields.riskInputField}
                                       className="gap-0"
+                                      maxLength={MAX_70}
                                     />
                                   </div>
                                   <Button
@@ -707,17 +716,12 @@ export function AddObstetricHistoryDrawer({
                       id="input-remarks"
                       label={t("fields.remarks.label")}
                       field={store.modalFields.remarksField}
+                      placeholder="Enter remarks"
                       rows={3}
-                      inputFormatters={[
-                        lengthLimitingFormatter(REMARKS_MAX_LENGTH)
-                      ]}
-                      maxLength={REMARKS_MAX_LENGTH}
+                      maxLength={500}
+                      showCharacterCount={true}
+                      inputFormatters={[lengthLimitingFormatter(500)]}
                     />
-                    <div className="flex justify-end mt-1">
-                      <span className="text-[10px] text-muted-foreground">
-                        {store.modalFields.remarksField.value?.length || 0}/{REMARKS_MAX_LENGTH}
-                      </span>
-                    </div>
                   </div>
                 )}
 

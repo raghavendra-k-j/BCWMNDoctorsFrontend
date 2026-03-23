@@ -2,6 +2,7 @@ import { makeObservable, observable, action, computed, runInAction } from "mobx"
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
 import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { FieldState } from "@/ui/forms/field-state";
 import { logger } from "@/core/utils/logger";
 
 export interface DiagnosisRow {
@@ -12,14 +13,12 @@ export interface DiagnosisRow {
     icd: string;
     status: 'CLINICAL' | 'CONFIRMED' | null;
     plan: string;
-    notes: string;
+    notes: FieldState<string>;
     newPlan?: string;
-    newNotes?: string;
+    newNotes: FieldState<string>;
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
-    diagCode?: number; // Added
-    notesError?: string;
-    newNotesError?: string;
+    diagCode?: number;
 }
 
 export class GynacDiagnosisStore {
@@ -65,8 +64,8 @@ export class GynacDiagnosisStore {
     }
 
     get hasAdviceErrors() {
-        return this.diagnosisRows.some(r => !!r.notesError) ||
-            this.activeDiagnoses.some(r => !!r.newNotesError);
+        return this.diagnosisRows.some(r => r.notes.hasError) ||
+            this.activeDiagnoses.some(r => r.newNotes.hasError);
     }
 
     addDiagnosisRow(diagnosis = "", icd = "", diagCode = 0) {
@@ -79,9 +78,8 @@ export class GynacDiagnosisStore {
             icd,
             status: null,
             plan: "",
-            notes: "",
-            notesError: "",
-
+            notes: new FieldState<string>("", { validator: buildAdviceValidator() }),
+            newNotes: new FieldState<string>("", { validator: buildAdviceValidator() }),
         });
     }
 
@@ -94,11 +92,11 @@ export class GynacDiagnosisStore {
         const row = this.diagnosisRows.find(r => r.id === id);
         if (row) {
             if (field === 'status' && (value !== 'CLINICAL' && value !== 'CONFIRMED' && value !== null)) return;
-            (row as any)[field] = value;
 
-            if (field === 'notes') {
-                const validator = buildAdviceValidator();
-                row.notesError = validator(value) || "";
+            if (field === 'notes' && row.notes instanceof FieldState) {
+                row.notes.set(value);
+            } else {
+                (row as any)[field] = value;
             }
         }
     }
@@ -120,13 +118,10 @@ export class GynacDiagnosisStore {
         if (row) {
             if (field === 'status' && (value === 'CLINICAL' || value === 'CONFIRMED')) {
                 row.status = value;
+            } else if (field === 'newNotes' && row.newNotes instanceof FieldState) {
+                row.newNotes.set(value);
             } else {
                 (row as any)[field] = value;
-            }
-
-            if (field === 'newNotes') {
-                const validator = buildAdviceValidator();
-                row.newNotesError = validator(value) || "";
             }
         }
     }
@@ -146,7 +141,7 @@ export class GynacDiagnosisStore {
             //removed the ids active
             diagnosisFinalStatus: "", // Default for new diagnosis
             diagnosisFinalVisitId: null,
-            notes: row.notes,
+            notes: row.notes.value,
 
         }));
     }
@@ -188,7 +183,7 @@ export class GynacDiagnosisStore {
                             ? 'ACTIVE'
                             : null,
                 treatment: d.newPlan || "",
-                notes: d.newNotes || ""
+                notes: d.newNotes.value || ""
             };
         });
     }

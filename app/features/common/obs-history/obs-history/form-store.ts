@@ -209,9 +209,8 @@ export class ObstetricHistoryFormStore {
         });
         this.modalFields.deliveryModeField = this.form.field<string | null>("deliveryModeField", null);
         this.modalFields.babyGenderField = this.form.field<Gender | null>("babyGenderField", null);
-        this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "", {
-            validator: buildBabyWeightValidator(false),
-        });
+        this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "");
+
         this.modalFields.risksField = this.form.field<string>("risksField", "", {
             validator: buildRisksValidator(false),
         });
