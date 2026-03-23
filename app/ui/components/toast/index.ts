@@ -7,6 +7,7 @@ export {
     // Toast functions
     successToast,
     errorToast,
+    validationErrorToast,
     warningToast,
     infoToast,
     loadingToast,

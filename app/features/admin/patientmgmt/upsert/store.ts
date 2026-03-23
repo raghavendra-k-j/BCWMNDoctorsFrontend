@@ -10,11 +10,11 @@ import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelati
 import type { SessionStore } from "@/features/session/store";
 import type { TranscribeResult } from "@/features/transcribe";
 import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
-import { toast } from "@/ui/components/toast";
+import { toast, validationErrorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
-import React, { createContext, useContext } from "react";
+import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import { buildTranscriptionPrompt, handleTranscriptionResult as handlePatientTranscriptionResult } from "./transcription-utils";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
@@ -340,16 +340,7 @@ export class PatientUpsertStore {
                 errorMessages.push(this.emergencyContactGroupError);
             }
 
-            const header = this.emptyMandatoryFields.length > 0
-                ? "Fill all the mandatory fields"
-                : "Please Fix the Following";
-
-            toast.error(header, {
-                description: React.createElement('ul', { className: 'list-disc list-inside space-y-1' },
-                    errorMessages.map((msg, idx) => React.createElement('li', { key: idx, className: 'text-sm' }, msg))
-                ),
-                duration: 10000,
-            });
+            validationErrorToast(errorMessages);
             return null;
         }
 
