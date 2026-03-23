@@ -57,7 +57,8 @@
         "inactive": "Inactive"
     },
     "validation": {
-        "formHasErrors": "Some fields have errors. Please review, correct and submit."
+        "formHasErrors": "Some fields have errors. Please review, correct and submit.",
+        "formHasErrorsTitle": "Please fix the following errors"
     },
     "errorModal": {
         "title": "Something went wrong",
