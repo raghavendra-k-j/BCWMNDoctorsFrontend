@@ -141,8 +141,8 @@ function RescheduleBlockedView() {
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-8">
             <div className="flex flex-col items-center gap-4 max-w-sm">
-                <div className="rounded-full bg-amber-100 dark:bg-amber-900/50 p-4">
-                    <Ban className="size-7 text-amber-600 dark:text-amber-400" />
+                <div className="rounded-full bg-border-tertiary p-4">
+                    <Ban className="size-7 text-tertiary" />
                 </div>
                 <div className="text-center space-y-2">
                     <h3 className="font-semibold text-base text-strong">
