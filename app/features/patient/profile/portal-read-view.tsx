@@ -8,7 +8,7 @@ import { Avatar } from "@/ui/components/avatar/avatar";
 import { Button } from "@/ui/components/button/button";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
 import {
-    Droplets, Calendar, Building2, Hash, Phone, Mail,
+    Droplets, Calendar, Building2, Hash,
     User, MapPin, Users, MessageSquare, AlertCircle, ChevronDown,
 } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
@@ -18,7 +18,7 @@ import { cn } from "@/ui/utils/cn";
 type TabId = "personal" | "address" | "husband" | "comments" | "emergency";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: "personal",  label: "Personal Info",     icon: <User className="size-3.5" /> },
+    { id: "personal",  label: "Personal Details",   icon: <User className="size-3.5" /> },
     { id: "address",   label: "Address Details",   icon: <MapPin className="size-3.5" /> },
     { id: "husband",   label: "Husband / Partner", icon: <Users className="size-3.5" /> },
     { id: "comments",  label: "Comments",          icon: <MessageSquare className="size-3.5" /> },
@@ -47,11 +47,8 @@ export function PatientPortalProfileReadView() {
             <div className="p-3 lg:p-5 max-w-6xl mx-auto space-y-2.5 lg:space-y-3">
 
                 {/* ── Top bar ──────────────────────────────────────── */}
-                <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-semibold text-secondary uppercase tracking-widest">
-                        My Profile
-                    </h2>
-                    {store.canEdit && (
+                {store.canEdit && (
+                    <div className="flex justify-end">
                         <Button
                             variant="default"
                             size="sm"
@@ -60,8 +57,8 @@ export function PatientPortalProfileReadView() {
                         >
                             Edit Profile
                         </Button>
-                    )}
-                </div>
+                    </div>
+                )}
 
                 {/* ── Profile header card ───────────────────────────── */}
                 <div className="bg-surface rounded-xl border border-default shadow-sm p-3 lg:p-3.5">
@@ -142,7 +139,7 @@ export function PatientPortalProfileReadView() {
 
                             {/* Content */}
                             <div className="p-3 lg:p-5">
-                                {activeTab === "personal"  && <PersonalTab regTime={regTime} />}
+                                {activeTab === "personal"  && <PersonalTab regTime={regTime} regDateLabel={regDateLabel} />}
                                 {activeTab === "address"   && <AddressTab />}
                                 {activeTab === "husband"   && <HusbandTab />}
                                 {activeTab === "comments"  && <CommentsTab />}
@@ -154,13 +151,6 @@ export function PatientPortalProfileReadView() {
                     {/* RIGHT: sticky overview panel (desktop only) ─── */}
                     <aside className="hidden lg:block lg:w-64 xl:w-72 lg:shrink-0 lg:sticky lg:top-3">
                         <div className="bg-surface rounded-xl border border-default shadow-sm overflow-hidden">
-
-                            {/* Panel header */}
-                            <div className="flex items-center border-b border-default bg-primary-50/20 px-4 py-2">
-                                <span className="text-base-p font-bold text-primary-700">
-                                    Patient Overview
-                                </span>
-                            </div>
 
                             {/* Clinical info group */}
                             <div className="px-4 pt-3 pb-1">
@@ -175,16 +165,6 @@ export function PatientPortalProfileReadView() {
                                 )}
                             </div>
 
-                            {/* Divider between groups */}
-                            <div className="px-4 pt-3 pb-1 mt-1 border-t border-default">
-                                <GroupLabel>Contact</GroupLabel>
-                            </div>
-                            <div className="divide-y divide-default px-2 pb-2">
-                                <OverviewRow icon={<Phone className="size-3.5 text-secondary" />} iconBg="bg-background" label="Phone" value={pd.phone ? formatPhone(pd.phone) : null} />
-                                {pd.email && (
-                                    <OverviewRow icon={<Mail className="size-3.5 text-secondary" />} iconBg="bg-background" label="Email" value={pd.email} />
-                                )}
-                            </div>
 
                         </div>
                     </aside>
@@ -306,12 +286,12 @@ function SectionBlock({ title, children }: { title: string; children: React.Reac
 
 /* ─── Tab content ─────────────────────────────────────────────────── */
 
-function PersonalTab({ regTime }: { regTime: string | null }) {
+function PersonalTab({ regTime, regDateLabel }: { regTime: string | null; regDateLabel: string | null }) {
     const { patientDetails: pd } = usePatientDetailsStore();
     return (
         <div className="space-y-4">
             <SectionBlock title="Contact Details">
-                <InfoGrid>
+                <InfoGrid cols="2-4">
                     <Field label="Phone"      value={pd.phone && formatPhone(pd.phone)} />
                     <Field label="WhatsApp"   value={pd.whatsappNo && formatPhone(pd.whatsappNo)} />
                     <Field label="Email"      value={pd.email} />
@@ -320,18 +300,19 @@ function PersonalTab({ regTime }: { regTime: string | null }) {
             </SectionBlock>
 
             <SectionBlock title="Personal Details">
-                <InfoGrid>
+                <InfoGrid cols="2-4">
                     <Field label="Occupation"      value={pd.occupation} />
                     <Field label="Marital Status"  value={pd.maritalStatus} />
                     <Field label="Menstrual Cycle" value={pd.menstrualCycle?.label} />
                 </InfoGrid>
             </SectionBlock>
 
-            <SectionBlock title="Registration">
-                <InfoGrid>
-                    <Field label="Mode"              value={pd.regMode} />
-                    <Field label="Time"              value={regTime} />
-                    <Field label="Account Created By" value={pd.accountCreatedBy} />
+            <SectionBlock title="Registration Details">
+                <InfoGrid cols="2-4">
+                    <Field label="Date"       value={regDateLabel} />
+                    <Field label="Time"       value={regTime} />
+                    <Field label="Mode"       value={pd.regMode} />
+                    <Field label="Created By" value={pd.accountCreatedBy} />
                 </InfoGrid>
             </SectionBlock>
         </div>
@@ -342,13 +323,13 @@ function AddressTab() {
     const { patientDetails: pd } = usePatientDetailsStore();
     return (
         <div className="space-y-4">
-            <SectionBlock title="Address">
+            <SectionBlock title="Address Details">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-3">
                     <Field label="Address Line 1" value={pd.addressLine1} />
                     <Field label="Address Line 2" value={pd.addressLine2} />
                 </div>
             </SectionBlock>
-            <SectionBlock title="Location">
+            <SectionBlock title="Location Details">
                 <InfoGrid cols="2-4">
                     <Field label="City"     value={pd.city} />
                     <Field label="State"    value={pd.state} />
