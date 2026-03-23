@@ -132,13 +132,13 @@ export class FacilityFormStore {
         this.contactNumber = this.form.field<string>("contactNumber", "", {
             validator: buildPhoneValidator({
                 label: this.t("contactFields.phone.label", { ns: baseNamespace }),
-                required: () => false,
+                required: () => true,
             }),
         });
         this.email = this.form.field<string>("email", "", {
             validator: buildEmailValidator({
                 label: this.t("contactFields.email.label", { ns: baseNamespace }),
-                required: () => false,
+                required: () => true,
             }),
         });
         this.website = this.form.field<string>("website", "", {
@@ -152,7 +152,7 @@ export class FacilityFormStore {
         this.teleconsultationPhone = this.form.field<string>("teleconsultationPhone", "", {
             validator: buildPhoneValidator({
                 label: this.t("facilityFields.teleconsultationPhone.label", { ns: facilityMgmtNamespace }),
-                required: () => false,
+                required: () => true,
             }),
         });
 
@@ -278,10 +278,10 @@ export class FacilityFormStore {
             state: this.state.value,
             pincode: this.pincode.value,
             country: this.country.value,
-            contactNumber: this.contactNumber.value || null,
+            contactNumber: this.contactNumber.value,
             website: this.website.value || null,
-            email: this.email.value || null,
-            teleconsultationPhone: this.teleconsultationPhone.value || null,
+            email: this.email.value,
+            teleconsultationPhone: this.teleconsultationPhone.value,
         };
         return UpsertFacilityReqSchema.parse(rawReq);
     }
