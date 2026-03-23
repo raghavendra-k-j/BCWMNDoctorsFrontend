@@ -1,7 +1,5 @@
 import dayjs from "dayjs";
-import { useEffect } from "react";
-import type { JsonObject } from "@/core/types/json";
-import { useGlobalTranscriber, type TranscribeResult } from "@/features/transcribe";
+import { type TranscribeResult } from "@/features/transcribe";
 import {
   MenstrualStatus,
   Contraception,
@@ -717,25 +715,3 @@ export function handleGynacTranscriptionResult(result: TranscribeResult, store: 
   }
 }
 
-// Custom hook to handle voice transcription registration
-export function useGynacTranscription(store: any) {
-  const { registerForm } = useGlobalTranscriber();
-
-  useEffect(() => {
-    const unregister = registerForm({
-      id: "gynac-hopi-form",
-      name: "Gynac History Form",
-      getPrompt: () => generateFormFillingPrompt(
-        store.activeDiagnoses.map((d: any) => d.diagnosis),
-        store.branchOptions.map((b: any) => b.name || b.branchName),
-        store.diagnosisStore?.conditions?.map((c: any) => c.conditionName) || []
-      ),
-      handleData: (data: JsonObject) => {
-        console.log("[GynacForm] Received transcription data:", data);
-        applyGynacTranscribedData(store, data as unknown as GynacFormFieldValues);
-      }
-    });
-
-    return unregister;
-  }, [registerForm, store, store.diagnosisStore?.conditions]);
-}

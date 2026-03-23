@@ -41,7 +41,7 @@ import FollowUpSection from "./nextappointment/page";
 import { PregnancyDataInline } from "./pregnancy-data-inline";
 import { PrescriptionSection } from "./presciptiontab/presciption";
 import { ConsultationFormStore } from "./store";
-import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
+import { generateConsultationFormPrompt, handleConsultationTranscriptionResult } from "./transcription";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import VisitFormTab from "./visitform/page";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
@@ -145,9 +145,6 @@ function PageInner() {
   const { patientId } = useParams<{ patientId: string }>();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
 
-
-  // Enable voice transcription
-  useConsultationTranscription(store);
 
   const handleEdit = (consultationId: string) => {
     logger.info("handleEdit called with consultationId:", consultationId);

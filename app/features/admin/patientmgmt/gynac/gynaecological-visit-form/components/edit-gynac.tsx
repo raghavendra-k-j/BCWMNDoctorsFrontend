@@ -26,8 +26,7 @@ import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
 import {
   generateFormFillingPrompt,
-  handleGynacTranscriptionResult,
-  useGynacTranscription
+  handleGynacTranscriptionResult
 } from '../../tabs/form-logic/transcription'
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
@@ -111,8 +110,6 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
       </AdminMain>
     );
   }
-
-  useGynacTranscription(store)
 
 
   useEffect(() => {
