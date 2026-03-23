@@ -44,7 +44,7 @@ export function PatientPortalProfileReadView() {
 
     return (
         <div className="flex-1 min-h-0 overflow-y-auto w-full">
-            <div className="p-3 lg:p-5 max-w-6xl mx-auto space-y-2.5 lg:space-y-3">
+            <div className="p-3 lg:p-4 max-w-6xl mx-auto space-y-2.5 lg:space-y-3">
 
                 {/* ── Top bar ──────────────────────────────────────── */}
                 {store.canEdit && (
@@ -152,9 +152,9 @@ export function PatientPortalProfileReadView() {
                     <aside className="hidden lg:block lg:w-64 xl:w-72 lg:shrink-0 lg:sticky lg:top-3">
                         <div className="bg-surface rounded-xl border border-default shadow-sm overflow-hidden">
 
-                            {/* Clinical info group */}
+                            {/* Summary group */}
                             <div className="px-4 pt-3 pb-1">
-                                <GroupLabel>Clinical</GroupLabel>
+                                <GroupLabel>Summary</GroupLabel>
                             </div>
                             <div className="divide-y divide-default px-2">
                                 <OverviewRow icon={<Droplets className="size-3.5 text-red-500" />}      iconBg="bg-red-50"      label="Blood Group"       value={bloodGroupLabel} />

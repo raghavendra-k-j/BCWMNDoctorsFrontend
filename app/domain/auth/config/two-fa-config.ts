@@ -8,4 +8,4 @@
  * provides a /2fa-config (or similar) endpoint that returns whether
  * 2FA is required for this facility.
  */
-export const TWO_FA_ENABLED = true;
+export const TWO_FA_ENABLED = false;
