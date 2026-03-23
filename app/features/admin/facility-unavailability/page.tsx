@@ -1,4 +1,4 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { FacilityUnavailability } from "@/domain/availability/models/facility-unavailability";
 import { useSessionStore } from "@/features/session/context";
@@ -9,7 +9,7 @@ import { DataTableContainer } from "@/features/shared/components/containers/data
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateFacilityUnavailability, canDeleteFacilityUnavailability, canEditFacilityUnavailability, canViewFacilityUnavailability } from "@/features/shared/permissions/facility-permissions";
@@ -52,7 +52,7 @@ function PageInner() {
     if (!canViewFacilityUnavailability(sessionRole)) {
         return (
             <AdminMain centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -207,11 +207,12 @@ function FacilityUnavailabilityTable() {
                 getError={() => store.unavailabilityListState.error as any}
                 getData={() => store.items}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{
                                 onRetry: () => store.loadUnavailabilityList()
                             }}

@@ -1,5 +1,5 @@
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
@@ -9,7 +9,7 @@ import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import { cn } from "@/ui/utils/cn";
 import { useObstetricHistoryStore } from "./context";
 import { ObstetricSummarySection } from "./obs-summary/obs-summary";
-import { ObstetricHistorySection } from "./pregnancyoutcome/obs-history";
+import { ObstetricHistorySection } from "./obs-history/obs-history";
 
 
 export function ObstetricHistoryView({ patientId, readonly = false }: { patientId: string; readonly?: boolean }) {
@@ -51,9 +51,10 @@ export function ObstetricHistoryView({ patientId, readonly = false }: { patientI
   };
 
   return (
-    <AdminFixedMain asChild>
+    <AdminMain scrollable={false} asChild>
       <form onSubmit={handleSubmit} autoComplete="off">
-        <AdminScrollableContainer>
+
+        <AdminContainer scrollable>
           <Observer>
             {() => (
               <div className={cn("space-y-4 px-2 py-3 sm:p-5")}>
@@ -62,7 +63,7 @@ export function ObstetricHistoryView({ patientId, readonly = false }: { patientI
               </div>
             )}
           </Observer>
-        </AdminScrollableContainer>
+        </AdminContainer>
 
         <ConfirmationDialog
           open={showUnsavedChangesDialog}
@@ -75,7 +76,9 @@ export function ObstetricHistoryView({ patientId, readonly = false }: { patientI
           onCancel={handleStayOnPage}
           variant="destructive"
         />
+
       </form>
-    </AdminFixedMain>
+
+    </AdminMain>
   );
 }

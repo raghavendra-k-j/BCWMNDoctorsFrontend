@@ -14,7 +14,7 @@ import {
 import { SaveButton } from "@/features/shared/components/button/save-button";
 import { Button } from "@/ui/components/button";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 
 import {
   DetailPanelCard,
@@ -174,8 +174,8 @@ function PageInner({ onBack, editData }: AncAddPageProps) {
             // Show error state if initial data load failed with retry option
             if (store.initDataLoadState?.isError)
               return (
-                <AdminPageError
-                  appError={store.initDataLoadState.error}
+                <PageError
+                  error={store.initDataLoadState.error}
                   onRetry={() => store.resetForm()}
                 />
               );

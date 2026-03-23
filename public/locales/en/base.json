@@ -19,6 +19,7 @@
         "saving": "Saving...",
         "skipForNow": "Skip For Now",
         "login": "Login",
+        "loginAgain": "Log In Again",
         "logout": "Log Out",
         "more": "More Options",
         "viewDetails": "View details",
@@ -171,5 +172,11 @@
             "label": "Website",
             "placeholder": "Website URL"
         }
+    },
+    "recordingInProgressWarning": {
+        "title": "Recording in Progress",
+        "description": "You have an active recording that may still be recording or processing. Switching tabs now will cause the current recording to be lost.",
+        "confirmLabel": "Stop & Switch",
+        "cancelLabel": "Keep Recording"
     }
 }

@@ -1,18 +1,17 @@
-import { AppError } from "@/core/error/app-error";
-import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
-import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
-import { upsertDoctorUnavailabilityNew, updateDoctorUnavailabilityNew, getDoctorUnavailabilityNewById } from "@/domain/availability/services/doctor-unavailability-new-service";
-import type { StaffId } from "@/domain/common/types/staff-id";
-import type { TimeValue } from "@/domain/common/models/time-value";
-import { validateReason, validateStartDate, validateEndDate, validateStartTime, validateEndTime, validateNotes } from "@/domain/validation/doctor-unavailability-new-validations";
-import { toast } from "@/ui/components/toast";
-import { DataState } from "@/ui/utils/data-state";
-import { InputValue } from "@/ui/utils/input-value";
-import { FormController } from "@/ui/utils/form-controller";
-import { isSameLocalDay } from "@/ui/utils/date-compare";
-import { makeObservable, observable, runInAction, reaction, action } from "mobx";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
+import { UpsertDoctorUnavailabilityNewReq } from "@/domain/availability/models/upsert-doctor-unavailability-new-models";
+import { getDoctorUnavailabilityNewById, updateDoctorUnavailabilityNew, upsertDoctorUnavailabilityNew } from "@/domain/availability/services/doctor-unavailability-new-service";
+import type { TimeValue } from "@/domain/common/models/time-value";
+import type { StaffId } from "@/domain/common/types/staff-id";
+import { validateEndDate, validateEndTime, validateNotes, validateReason, validateStartDate, validateStartTime } from "@/domain/validation/doctor-unavailability-new-validations";
+import { toast } from "@/ui/components/toast";
+import { DataState } from "@/ui/utils/data-state";
+import { isSameLocalDay } from "@/ui/utils/date-compare";
+import { FormController } from "@/ui/utils/form-controller";
+import { InputValue } from "@/ui/utils/input-value";
+import { action, makeObservable, observable, reaction, runInAction } from "mobx";
 
 
 type UpsertDoctorUnavailabilityStoreProps = {
@@ -190,7 +189,7 @@ export class UpsertDoctorUnavailabilityStore {
             this.populateInitData();
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.initialLoadState = DataState.error(appError);
             });

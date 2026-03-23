@@ -9,13 +9,13 @@ import {
   DetailPanelHeader,
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import {
-  canCreatePregnancy,
-  canEditPregnancy,
-  canViewPregnancy
+  canCreateObstetricProfile,
+  canEditObstetricProfile,
+  canViewObstetricProfile
 } from "@/features/shared/permissions/patient-permissions";
 import { RecordButton } from "@/features/transcribe";
 import { pregnancyNamespace } from "@/i18n/namespaces";
@@ -34,6 +34,7 @@ import {
   useTranscriptionHandler
 } from "./form";
 import { CurrentPregnancyStore } from "./store";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 
 
 
@@ -47,8 +48,8 @@ function PregnancyForm() {
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
   const handleTranscriptionResult = useTranscriptionHandler();
   const sessionStore = useSessionStore();
-  const canEdit = canEditPregnancy(sessionStore.adminUser.sessionRole);
-  const canCreate = canCreatePregnancy(sessionStore.adminUser.sessionRole);
+  const canEdit = canEditObstetricProfile(sessionStore.adminUser.sessionRole);
+  const canCreate = canCreateObstetricProfile(sessionStore.adminUser.sessionRole);
 
   const handleSubmit = async (e: React.FormEvent) => {
     logger.debug("Form Submit Event Trigged");
@@ -187,15 +188,11 @@ function PageInner() {
   const hasLoadedRef = useRef(false);
 
   // View Permission Check
-  if (!canViewPregnancy(sessionStore.adminUser.sessionRole)) {
+  if (!canViewObstetricProfile(sessionStore.adminUser.sessionRole)) {
     return (
-      <AdminContainer scrollable={false} >
-        <AdminContainer scrollable={true} >
-          <div className="flex items-center justify-center h-full">
-            <AdminPageForbidden />
-          </div>
-        </AdminContainer>
-      </AdminContainer>
+      <AdminMain scrollable centered >
+        <PageForbidden />
+      </AdminMain>
     );
   }
 
@@ -255,8 +252,8 @@ function PageInner() {
             if (store.loadState.isError) {
               return (
                 <div className="flex items-center justify-center h-full">
-                  <AdminPageError
-                    appError={store.loadState.error}
+                  <PageError
+                    error={store.loadState.error}
                     onRetry={() => {
                       if (patientId) {
                         hasLoadedRef.current = false;

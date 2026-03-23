@@ -2,7 +2,7 @@ import { formatInputDateString } from "@/core/utils/date-input-format";
 import { formatFullName } from "@/core/utils/name";
 import { ApptDoctorView } from "../components/appt-person-view";
 import { CreateApptDateInfoView } from "@/features/common/apptmgmt/create/components/create-app-date-info-view";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
@@ -80,8 +80,8 @@ function RescheduleForm(props: RescheduleAppointmentModelProps) {
                                 // Error state
                                 if (state.isError) {
                                     return (
-                                        <AdminPageError
-                                            appError={state.error}
+                                        <PageError
+                                            error={state.error}
                                             onRetry={() => store.loadInitData()}
                                         />
                                     );
@@ -141,8 +141,8 @@ function RescheduleBlockedView() {
     return (
         <div className="flex-1 flex flex-col items-center justify-center p-8">
             <div className="flex flex-col items-center gap-4 max-w-sm">
-                <div className="rounded-full bg-amber-100 dark:bg-amber-900/50 p-4">
-                    <Ban className="size-7 text-amber-600 dark:text-amber-400" />
+                <div className="rounded-full bg-border-tertiary p-4">
+                    <Ban className="size-7 text-tertiary" />
                 </div>
                 <div className="text-center space-y-2">
                     <h3 className="font-semibold text-base text-strong">

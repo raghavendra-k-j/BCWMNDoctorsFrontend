@@ -2,6 +2,7 @@ import { action, computed, observable, runInAction } from "mobx";
 import type { GynacAddStore } from "./gynac-add-store";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import type { VisitItem } from "../../store";
 import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
@@ -59,7 +60,7 @@ export class GynacDataLoader {
         } catch (error) {
             logger.error("Failed to load appointment details:", error);
             runInAction(() => {
-                this.store.initDataLoadState = DataState.error(AppError.fromAny(error));
+                this.store.initDataLoadState = DataState.error(toAppError(error));
             });
         }
     }
@@ -408,7 +409,7 @@ export class GynacDataLoader {
                 this.loadPreviousVisitData(patientId, this.store.editData.id);
             } catch (err) {
                 logger.error("Error processing visit details:", err);
-                this.store.initDataLoadState = DataState.error(AppError.fromAny(err));
+                this.store.initDataLoadState = DataState.error(toAppError(err));
             }
         });
     }

@@ -5,7 +5,7 @@ import { Input, type InputProps } from "@/ui/components/input/input"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import { forwardRef, type ReactNode } from "react"
+import { forwardRef, type ReactNode, useState, useEffect } from "react"
 
 export interface TextFormFieldProps extends Omit<InputProps, 'onChange' | 'value'> {
     label: ReactNode
@@ -34,8 +34,26 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
         },
         ref
     ) => {
+        const [showLimitWarning, setShowLimitWarning] = useState(false);
+
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             field.set(e.target.value);
+            // Hide the warning if they're no longer at the limit
+            if (props.maxLength && e.target.value.length < props.maxLength) {
+                setShowLimitWarning(false);
+            }
+        };
+
+        const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+            // If we're already at the limit and they try to type a normal character, trigger the warning
+            if (
+                props.maxLength &&
+                e.currentTarget.value.length >= props.maxLength &&
+                e.key.length === 1 &&
+                !e.ctrlKey && !e.metaKey && !e.altKey
+            ) {
+                setShowLimitWarning(true);
+            }
         };
 
         const handleBlur = () => {
@@ -55,21 +73,29 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
                             id={id}
                             value={field.value}
                             onChange={handleChange}
+                            onKeyDown={handleKeyDown}
                             onBlur={handleBlur}
                             name={name}
                             placeholder={placeholder}
                             disabled={field.isDisabled}
+                            maxLength={props.maxLength}
                             {...props}
                         />
                     )}
                 </Observer>
                 {description && <FieldDescription>{description}</FieldDescription>}
                 <Observer>
-                    {() =>
-                        field.errorMessage ? (
-                            <FieldError errors={[{ message: field.errorMessage }]} />
-                        ) : null
-                    }
+                    {() => {
+                        const error = field.errorMessage;
+                        const displayError = error || (showLimitWarning && props.maxLength && field.value.length >= props.maxLength ? `Maximum limit of ${props.maxLength} characters reached` : null);
+
+                        return displayError ? (
+                            <FieldError
+                                errors={[{ message: displayError }]}
+                                className={cn(!error && showLimitWarning ? "text-orange-500 " : "")}
+                            />
+                        ) : null;
+                    }}
                 </Observer>
             </Field>
         );

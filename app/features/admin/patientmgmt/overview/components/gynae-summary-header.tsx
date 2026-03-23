@@ -35,8 +35,12 @@ export const GynaeSummaryHeader = observer(({
     const totalRisks = (() => {
         let count = displayRisks.filter(risk => risk !== 'Age: -').length;
         if (overview?.medHisMap) {
-            count += (overview.medHisMap["Gynae-Past-Medical-History"]?.length || 0);
-            count += (overview.medHisMap["Gynae-Personal-history"]?.length || 0);
+            const m = overview.medHisMap;
+            count += (m["Gynae-Past-Medical-History"]?.length || 0);
+            count += (m["Gynae-Surgical-History"]?.length || 0) + (m["Gynae-Surgical-history"]?.length || 0);
+            count += (m["Gynae-Family-History"]?.length || 0) + (m["Gynae-Family-history"]?.length || 0);
+            count += (m["Gynae-Personal-history"]?.length || 0) + (m["Gynae-Peronal-history"]?.length || 0);
+            count += (m["Gynae-Drug-Allergies"]?.length || 0);
         }
         return count;
     })();
@@ -45,44 +49,45 @@ export const GynaeSummaryHeader = observer(({
         <div className="flex-none z-20 flex flex-col w-full bg-slate-50/50">
             {/* The main toggle bar */}
             <div
-                className="bg-blue-600 px-6 py-4 flex items-center justify-between gap-4 cursor-pointer select-none shadow-lg transition-all duration-300 hover:bg-blue-700"
+                className="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 px-4 sm:px-6 py-4 flex items-center justify-between gap-4 cursor-pointer select-none shadow-xl transition-all duration-300 hover:shadow-blue-500/20"
                 onClick={onToggleAll}
             >
                 {/* LEFT: Title */}
-                <div className="flex items-center gap-4 min-w-0">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
                     <div className="bg-white/20 p-2.5 rounded-xl shadow-inner shrink-0 backdrop-blur-sm">
                         <Stethoscope className="size-5 text-white" />
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex flex-col gap-1.5 min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-base font-black text-white tracking-tight leading-none">
+                            <h2 className="text-base font-black text-white tracking-tight leading-none uppercase">
                                 Gynae Risk Summary
                             </h2>
-
                         </div>
-                        <span className="text-tiny text-blue-100 font-medium uppercase tracking-widest leading-none">
-                            Comprehensive Patient Health Overview
+                        <span className="text-[10px] text-blue-100 font-bold uppercase tracking-[0.2em] leading-none opacity-80">
+                            Comprehensive Health Overview
                         </span>
                     </div>
                 </div>
 
                 {/* RIGHT: Toggle button with labels and chevrons */}
-                <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-tiny text-white/60 font-bold  ">
-                        {allExpanded ? "Collapse All" : "Expand All"}
+                <div className="flex items-center gap-2 shrink-0 bg-white/10 px-2 py-1 rounded-lg border border-white/10 hover:bg-white/20 transition-all shadow-sm">
+                    <span className="text-[9px] text-white font-black uppercase tracking-wider">
+                        {allExpanded ? "Collapse" : "Expand All"}
                     </span>
-                    <div className="bg-white/15 rounded-lg px-1.5 py-1 hover:bg-white/25 transition-colors flex flex-col items-center leading-none shadow-sm">
+                    <div className="flex flex-col items-center leading-none">
                         <ChevronUp
-                            className={cn("size-3 text-white transition-opacity", allExpanded ? "opacity-100" : "opacity-40")}
+                            className={cn("size-3 text-white transition-all transform", allExpanded ? "opacity-100 scale-110" : "opacity-40 scale-100")}
                             strokeWidth={3}
                         />
                         <ChevronDown
-                            className={cn("size-3 text-white transition-opacity", allExpanded ? "opacity-40" : "opacity-100")}
+                            className={cn("size-3 text-white transition-all transform", allExpanded ? "opacity-40 scale-100" : "opacity-100 scale-110")}
                             strokeWidth={3}
                         />
                     </div>
                 </div>
+
             </div>
+
 
             {/* The smaller cards row below gynae summary - now collapsible */}
             {allExpanded && (

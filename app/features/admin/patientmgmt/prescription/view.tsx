@@ -184,6 +184,7 @@ function PrescriptionTable() {
                                     <DataTableError
                                         message={appError.message}
                                         description={appError.description}
+                                        appError={appError}
                                         retryOptions={{
                                             label: t("actions.retry", { ns: baseNamespace }),
                                             onRetry: () => store.loadData(),

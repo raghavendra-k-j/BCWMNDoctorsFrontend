@@ -4,7 +4,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { adminAppointmentsListRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -116,8 +116,8 @@ export default function StaffCreateAppointmentPage() {
                                 }
                             case DataStatus.ERROR:
                                 return (<AdminContainer>
-                                    <AdminPageError
-                                        appError={state.error}
+                                    <PageError
+                                        error={state.error}
                                         onRetry={() => store.loadInitData()}
                                     />
                                 </AdminContainer>);

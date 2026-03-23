@@ -12,4 +12,7 @@ export const authRoutes = [
   route("patient-signup", "./features/patient/self-registration/page.tsx", {
     id: "auth-patient-signup",
   }),
+  route("two-fa", "./features/auth/two-fa/page.tsx", {
+    id: "auth-two-fa",
+  }),
 ];

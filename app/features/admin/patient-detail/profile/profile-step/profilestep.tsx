@@ -11,7 +11,7 @@ import { ProfileContext } from './context'
 import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 import { Select,  SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/ui/components/select";
 import { ProfileStore } from "./store";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { useParams } from "react-router";
 import { TextField } from "@/ui/components/text-field";
 import { TextAreaField } from "@/ui/components/textarea-field";
@@ -596,8 +596,8 @@ function SomeCOmponent() {
       {() => {
         if (store.profileDetailState.isError) {
           return (
-            <AdminPageError
-              appError={store.profileDetailState.error}
+            <PageError
+              error={store.profileDetailState.error}
               onRetry={() => {}}
             />
           );

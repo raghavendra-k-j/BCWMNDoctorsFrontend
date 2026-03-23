@@ -5,8 +5,8 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminTabbedPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canViewDoctorAvailability, canViewDoctorUnavailability, canViewStaff } from "@/features/shared/permissions/staff-permissions";
 import { adminStaffDetailsAvailabilityRoute, adminStaffDetailsProfileRoute, adminStaffDetailsUnavailabilityRoute, adminStaffsListRoute, adminDoctorListRoute } from "@/features/shared/routes/admin-routes";
@@ -44,7 +44,7 @@ export default function StaffDetailsLayout() {
     if (!isPageViewAllowed) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -65,8 +65,8 @@ export default function StaffDetailsLayout() {
                         content = <><Header /><Outlet /></>;
                     } else if (store.staffDetailsState.isError) {
                         const appError = store.staffDetailsState.error;
-                        content = <AdminPageError
-                            appError={appError}
+                        content = <PageError
+                            error={appError}
                             onRetry={() => store.loadStaffDetails()}
                         />;
                     } else {

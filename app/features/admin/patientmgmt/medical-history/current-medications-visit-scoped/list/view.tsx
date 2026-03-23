@@ -115,6 +115,7 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{ onRetry: () => store.loadData() }}
                         />
                     );

@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
 import type {
   NotificationUseCaseItem,
@@ -158,7 +159,7 @@ class NotificationMediumService {
       );
       return ResEither.data(exists);
     } catch (error) {
-      return ResEither.error(AppError.fromAny(error));
+      return ResEither.error(toAppError(error));
     }
   }
 
@@ -170,7 +171,7 @@ class NotificationMediumService {
 
       return ResEither.data(null);
     } catch (error) {
-      const apiError = AppError.fromAny(error);
+      const apiError = parseApiError(error);
       return ResEither.error(apiError);
     }
   }

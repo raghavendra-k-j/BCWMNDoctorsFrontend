@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
 import { PatientMedicalListItem } from "../models/patient-medical-model";
@@ -71,6 +72,6 @@ export async function queryPatients(
 
     return ResEither.data(new QueryPatientsRes({ items, pageInfo }));
   } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    return ResEither.error(toAppError(error));
   }
 }

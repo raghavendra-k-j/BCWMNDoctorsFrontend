@@ -1,5 +1,4 @@
 import { appEnv } from "@/core/config/app-env";
-import { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { UpsertFacilityUnavailabilityReq } from "@/domain/availability/models/facility-holiday-upsert";
@@ -92,7 +91,7 @@ export class UpsertFacilityUnavailabilityStore {
         }
         catch (error) {
             logger.error("Failed to load facility unavailability data", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             this.initialLoadState = DataState.error(appError);
         }
     }

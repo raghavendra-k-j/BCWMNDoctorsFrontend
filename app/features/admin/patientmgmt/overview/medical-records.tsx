@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { Observer, useLocalObservable } from "mobx-react-lite";
 import { Eye, Lock } from "lucide-react";
 import { useSessionStore } from "@/features/session/context";
-import { canViewPatientReport } from "@/features/shared/permissions";
+import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 
 import {
   DetailPanelCard,
@@ -46,7 +46,7 @@ export const LabTestScanReport: React.FC<{ hideHeader?: boolean }> = ({ hideHead
   const patientId = patientDetailsStore.patientId;
 
   const sessionRole = sessionStore.adminUser.sessionRole;
-  const hasPermission = canViewPatientReport(sessionRole);
+  const hasPermission = canViewPatientMedicalRecords(sessionRole);
 
   const store = useLocalObservable(() => ({
     state: DataState.init<LabRecord[]>(),

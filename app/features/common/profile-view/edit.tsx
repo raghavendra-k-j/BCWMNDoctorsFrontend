@@ -1,6 +1,6 @@
 // import { useSessionStore } from "@/features/session/context";
 // import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
-// import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+// import { PageForbiddenView } from "@/features/common/shared/components/page-forbidden";
 // import { canEditPatient } from "@/features/shared/permission/patientmgmt";
 // import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
 // import { Button } from "@/ui/components/button";
@@ -17,7 +17,7 @@
 //     const sessionStore = useSessionStore();
 //     const patientDetailsStore = usePatientDetailsStore();
 //     if (!canEditPatient(sessionStore.adminUser)) {
-//         return (<AdminPageForbidden />);
+//         return (<PageForbidden />);
 //     }
 
 //     const storeRef = useRef<PatientUpsertStore | null>(null);

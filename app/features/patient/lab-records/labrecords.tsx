@@ -65,6 +65,7 @@ function LabRecordsDesktopTable() {
                   <DataTableError
                     message={appError.message}
                     description={appError.description}
+                    appError={appError}
                     retryOptions={{
                       onRetry: () => store.loadRecords(),
                     }}
@@ -221,6 +222,7 @@ function LabRecordsMobileView() {
                   <DataTableError
                     message={appError.message}
                     description={appError.description}
+                    appError={appError}
                     retryOptions={{
                       onRetry: () => store.loadRecords(),
                     }}

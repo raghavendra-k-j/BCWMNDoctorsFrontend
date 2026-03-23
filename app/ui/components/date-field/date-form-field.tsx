@@ -15,6 +15,8 @@ export interface DateFormFieldProps extends Omit<DateInputProps, 'onDateChange' 
     id?: string
     placeholder?: string
     description?: React.ReactNode
+    clearable?: boolean
+    clearText?: string
 }
 
 const DateFormField = forwardRef<HTMLInputElement, DateFormFieldProps>(({
@@ -26,6 +28,8 @@ const DateFormField = forwardRef<HTMLInputElement, DateFormFieldProps>(({
     placeholder,
     description,
     className,
+    clearable,
+    clearText = "Clear",
     ...props
 }, ref) => {
     const handleChange = (value: Date | null) => {
@@ -38,10 +42,25 @@ const DateFormField = forwardRef<HTMLInputElement, DateFormFieldProps>(({
 
     return (
         <Field className={cn("gap-1", className)}>
-            <FieldLabel htmlFor={id}>
-                {label}
-                {required && <FieldReqMark />}
-            </FieldLabel>
+            <div className="flex items-center justify-between">
+                <FieldLabel htmlFor={id}>
+                    {label}
+                    {required && <FieldReqMark />}
+                </FieldLabel>
+                {clearable && (
+                    <Observer>
+                        {() => field.value ? (
+                            <button
+                                type="button"
+                                onClick={() => field.set(null)}
+                                className="text-xs text-primary hover:underline"
+                            >
+                                {clearText}
+                            </button>
+                        ) : null}
+                    </Observer>
+                )}
+            </div>
             <Observer>
                 {() => (
                     <DateInput

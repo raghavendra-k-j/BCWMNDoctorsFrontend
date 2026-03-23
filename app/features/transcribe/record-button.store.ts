@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import type { TFunction } from "i18next";
 import { makeAutoObservable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -12,6 +13,7 @@ import { isRecordingActive, isRecordingIdle, isRecordingPaused, isRecordingRecor
 import type { PromptProvider, Transcriber } from "./transcriber";
 import { resolvePrompt } from "./transcriber";
 import { RecordingErrorKeys } from "./translation-keys";
+import { toAppError } from "@/core/error/app-error-factory";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Context
@@ -313,7 +315,7 @@ export class RecordButtonStore {
             // Reset after successful transcription
             this.reset();
         } catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             this.handleTranscriptionError(appError, audioBlob);
         }
     }

@@ -29,8 +29,9 @@ const adminPageCrumbItemVariants = cva(
                 inactive: "text-secondary",
             },
             interactive: {
-                true: "hover:bg-neutral-100 rounded-sm",
+                true: "hover:bg-neutral-100 rounded-sm cursor-pointer",
             },
+
         },
         defaultVariants: {
             variant: "inactive",
