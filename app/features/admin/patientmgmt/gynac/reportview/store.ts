@@ -34,7 +34,7 @@ export class PatientUploadedReportStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.reportsState = DataState.error(AppError.fromAny(error));
+        this.reportsState = DataState.error(toAppError(error));
       });
     }
   }
@@ -55,9 +55,8 @@ export class PatientUploadedReportStore {
         }
       });
     } catch (error) {
-      const appError = toAppError
       runInAction(() => {
-        this.reportsState = DataState.error(AppError.fromAny(error));
+        this.reportsState = DataState.error(toAppError(error));
       });
     }
   }

@@ -55,7 +55,7 @@ export const fetchWomanData = async (
       updatedAt: d.updatedAt,
     };
   } catch (error) {
-    const appError = AppError.fromAny(error);
+    const appError = parseApiError(error);
     logger.error("Error fetching woman details", appError);
     throw appError;
   }

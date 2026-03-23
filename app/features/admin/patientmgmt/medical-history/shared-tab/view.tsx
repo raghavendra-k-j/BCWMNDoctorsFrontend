@@ -1,7 +1,7 @@
 import type { AppError } from "@/core/error/app-error";
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { RecordButton } from "@/features/transcribe";
 import { useConfirmDialog } from "@/ui/components/alert-dialog";
@@ -73,8 +73,8 @@ function LoaderView() {
 
 function ErrorView({ appError }: { appError: AppError }) {
     const store = useSharedMedicalHistoryStore();
-    return (<AdminPageError
-        appError={appError}
+    return (<PageError
+        error={appError}
         onRetry={() => store.loadInitData()}
     />);
 }

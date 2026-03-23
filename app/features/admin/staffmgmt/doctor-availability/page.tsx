@@ -1,8 +1,9 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate } from "@/core/utils/date-fmt";
 import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { formatTimeValue12h } from "@/domain/common/utils/time-value-fmt";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
@@ -10,7 +11,6 @@ import { CreateButton } from "@/features/shared/components/button/create-button"
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateDoctorAvailability, canViewDoctorAvailability } from "@/features/shared/permissions/staff-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
@@ -35,7 +35,7 @@ export default function DoctorAvailabilityPage() {
     if (!canViewDoctorAvailability(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -201,11 +201,12 @@ function DoctorAvailabilityTable() {
                 getError={() => store.availabilityListState.error as any}
                 getData={() => store.items}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{
                                 onRetry: () => store.loadAvailabilityList()
                             }}

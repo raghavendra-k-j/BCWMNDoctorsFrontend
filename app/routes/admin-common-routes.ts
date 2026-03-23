@@ -9,9 +9,4 @@ export const adminCommonRoutes = [
   route("dashboard", "./features/admin/homepage/page.tsx", {
     id: "admin-dashboard",
   }),
-
-  // Demo Form
-  route("demo-form", "./features/transcribe/demo-form/page.tsx", {
-    id: "admin-demo-form",
-  }),
 ];

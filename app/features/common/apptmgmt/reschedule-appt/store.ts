@@ -1,5 +1,4 @@
 import { toAppError } from "@/core/error/app-error-factory";
-import { formatDateTime } from "@/core/utils/date-fmt";
 import { logger } from "@/core/utils/logger";
 import { type ApptSchedulingPolicy } from "@/domain/appt/models/appt-configurations";
 import { type ApptDetails } from "@/domain/appt/models/appt-details";
@@ -12,7 +11,7 @@ import { buildStringValidator } from "@/domain/validation/common-validations";
 import type { SelectedSlot } from "@/features/common/apptmgmt/models/selected-slot";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
-import { humanReadableMinutes } from "@/features/shared/utils/time-format";
+import { formatLeadTimeDuration } from "@/features/shared/utils/time-format";
 import { errorToast, successToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -205,16 +204,13 @@ export class RescheduleApptStore {
 
         if (eligibility.blockedReason === 'window') {
             const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
-            const appointmentStart = this._apptDetails.slotInfo.startsAt;
 
-            // Calculate deadline:
-            // - leadTimeMinutes === 0: deadline = appointment start time
-            // - leadTimeMinutes > 0: deadline = appointment start - leadTimeMinutes
-            const deadlineMs = leadTimeMinutes * 60 * 1000;
-            const deadline = new Date(appointmentStart.getTime() - deadlineMs);
-            const deadlineTime = formatDateTime(deadline);
+            if (leadTimeMinutes > 0) {
+                const leadTime = formatLeadTimeDuration(leadTimeMinutes);
+                return this.t('reschedule.blocked.deadlinePassed', { leadTime });
+            }
 
-            return this.t('reschedule.blocked.deadlinePassed', { deadlineTime });
+            return this.t('reschedule.blocked.description');
         }
 
         return null;
@@ -236,7 +232,7 @@ export class RescheduleApptStore {
             return '';
         }
 
-        const humanReadableTime = humanReadableMinutes(leadTimeMinutes);
+        const humanReadableTime = formatLeadTimeDuration(leadTimeMinutes);
         return this.t('reschedule.notice.leadtime', { time: humanReadableTime });
     }
     //#endregion

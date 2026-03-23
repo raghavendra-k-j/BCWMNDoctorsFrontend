@@ -3,6 +3,7 @@ import { Observer } from "mobx-react-lite";
 import { useConsultationFormStore } from "../context";
 import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { MAX_500 } from "@/domain/common/const/textarea-const";
 
 export default function TestsScansSection() {
     const store = useConsultationFormStore();
@@ -24,6 +25,8 @@ export default function TestsScansSection() {
                                     placeholder="Enter lab tests prescribed"
                                     field={store.labsScans.labTests}
                                     rows={4}
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                     className="@md:col-span-6"
                                 />
 
@@ -33,6 +36,8 @@ export default function TestsScansSection() {
                                     placeholder="Enter scans/imaging prescribed"
                                     field={store.labsScans.scansImaging}
                                     rows={4}
+                                    showCharacterCount={true}
+                                    maxLength={MAX_500}
                                     className="@md:col-span-6"
                                 />
                             </>

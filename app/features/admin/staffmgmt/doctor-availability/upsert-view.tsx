@@ -1,5 +1,5 @@
 import { QuickDrawerBody, QuickDrawerFooter, QuickDrawerHeader } from "@/features/shared/components/admin-containers/quick-drawer";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
 import { DateField } from "@/ui/components/date-field";
@@ -72,8 +72,8 @@ function ViewInner() {
                         return (<LoadedView />);
                     }
                     else if (store.initialLoadState.isError) {
-                        return (<AdminPageError
-                            appError={store.initialLoadState.error}
+                        return (<PageError
+                            error={store.initialLoadState.error}
                             onRetry={() => store.loadInitialData()}
                         />);
                     }

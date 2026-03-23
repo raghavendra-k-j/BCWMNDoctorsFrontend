@@ -9,8 +9,8 @@ import {
   DetailPanelHeader,
   DetailPanelTitle
 } from "@/features/shared/components/card/detail-panel-card";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import {
   canCreateObstetricProfile,
@@ -35,7 +35,6 @@ import {
 } from "./form";
 import { CurrentPregnancyStore } from "./store";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 
 
 
@@ -253,8 +252,8 @@ function PageInner() {
             if (store.loadState.isError) {
               return (
                 <div className="flex items-center justify-center h-full">
-                  <AdminPageError
-                    appError={store.loadState.error}
+                  <PageError
+                    error={store.loadState.error}
                     onRetry={() => {
                       if (patientId) {
                         hasLoadedRef.current = false;

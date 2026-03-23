@@ -1,6 +1,5 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { canManageAllFacilities } from "@/features/shared/permissions";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { useEffect, useMemo } from "react";
@@ -8,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { FacilityListContext, FacilityListStore } from "./store";
 import { FacilityListView } from "./view";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 
 //#region FacilityListPage
 // Code Review: COMPLETED
@@ -31,7 +31,7 @@ export default function FacilityListPage() {
     if (actor && !canManageAllFacilities(actor.sessionRole)) {
         return (
             <AdminMain scrollable centered>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }

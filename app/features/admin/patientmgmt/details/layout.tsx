@@ -1,6 +1,6 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { baseNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 import { Observer } from "mobx-react-lite";
@@ -45,8 +45,8 @@ export default function PatientDetailsLayout() {
                         const appError = store.initDataState.error;
                         return (
                             <AdminMain centered scrollable>
-                                <AdminPageError
-                                    appError={appError}
+                                <PageError
+                                    error={appError}
                                     onRetry={() => store.loadPatientDetails()}
                                 />
                             </AdminMain>

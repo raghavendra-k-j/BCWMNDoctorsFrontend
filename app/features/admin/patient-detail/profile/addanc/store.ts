@@ -3,6 +3,7 @@ import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { toast } from "sonner";
 import type { VisitItem } from "@/features/admin/patient-detail/profile/anc/store";
 
@@ -390,7 +391,7 @@ export class AncAddStore {
       onSuccess();
     } catch (error) {
       console.error(error);
-      const appError = AppError.fromAny(error);
+      const appError = toAppError(error);
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });

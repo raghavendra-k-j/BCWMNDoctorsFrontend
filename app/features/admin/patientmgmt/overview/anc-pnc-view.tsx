@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import {
     DetailPanelCard,
@@ -53,19 +52,22 @@ export const AncPncVisitRisksOverview = observer(() => {
                 <Table className="w-full">
                     <TableHeader className="bg-transparent">
                         <TableRow className="border-b bg-transparent hover:bg-transparent">
-                            <TableHead className="w-[100px] text-primary ">
+                            <TableHead className="w-[100px] table-header">
+                                Visit #
+                            </TableHead>
+                            <TableHead className="w-[100px] table-header">
                                 Visit Date
                             </TableHead>
-                            <TableHead className="w-[120px] text-primary font-bold">
+                            <TableHead className="w-[120px] table-header">
                                 Visit Type
                             </TableHead>
-                            <TableHead className="w-[150px] text-primary font-bold">
+                            <TableHead className="w-[150px] table-header">
                                 Status
                             </TableHead>
-                            <TableHead className="min-w-[200px] text-primary font-bold">
+                            <TableHead className="min-w-[200px] table-header">
                                 Risks
                             </TableHead>
-                            <TableHead className="min-w-[250px] text-primary font-bold">
+                            <TableHead className="min-w-[250px] table-header">
                                 Plan of Management
                             </TableHead>
                         </TableRow>
@@ -75,6 +77,11 @@ export const AncPncVisitRisksOverview = observer(() => {
                         {filteredVisits.map((record, index) => (
                             <TableRow key={record.visitId ?? index}>
                                 <TableCell className="align-top font-semibold truncate">
+                                    {record.visitId
+                                        ? record.visitId
+                                        : "-"}
+                                </TableCell>
+                                <TableCell className="align-top truncate">
                                     {record.visitDate
                                         ? formatDate(new Date(record.visitDate))
                                         : "-"}
@@ -91,12 +98,12 @@ export const AncPncVisitRisksOverview = observer(() => {
                                 </TableCell>
 
                                 <TableCell className="align-top">
-                                    <div className=" font-semibold text-sm leading-relaxed whitespace-pre-wrap">
+                                    <div className="   leading-relaxed whitespace-pre-wrap">
                                         {record.risks}
                                     </div>
                                 </TableCell>
 
-                                <TableCell className="align-top text-default italic whitespace-normal break-words">
+                                <TableCell className="align-top  whitespace-normal break-words">
                                     {record.planOfManagement || "-"}
                                 </TableCell>
                             </TableRow>

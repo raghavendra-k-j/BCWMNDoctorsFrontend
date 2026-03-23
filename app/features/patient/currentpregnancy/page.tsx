@@ -8,7 +8,7 @@ import { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregn
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import {
     FormCard,
     FormSectionHeader,
@@ -55,8 +55,8 @@ export default function CurrentPregnancyPage() {
                             if (store.loadState.isError) {
                                 return (
                                     <div className="flex items-center justify-center min-h-screen p-4">
-                                        <AdminPageError
-                                            appError={store.loadState.error}
+                                        <PageError
+                                            error={store.loadState.error}
                                             onRetry={() =>
                                                 patientId && store.loadPregnancyData(patientId)
                                             }

@@ -1,5 +1,5 @@
 import { useSessionStore } from "@/features/session/context";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { Observer } from "mobx-react-lite";
 import { useRef } from "react";
 import { usePatientDetailsStore } from "./context";
@@ -19,7 +19,7 @@ export default function PatientProfilePage() {
     const store = storeRef.current;
 
     if (!patientDetailsStore.canView) {
-        return (<AdminPageForbidden />);
+        return (<PageForbidden />);
     }
 
     return (

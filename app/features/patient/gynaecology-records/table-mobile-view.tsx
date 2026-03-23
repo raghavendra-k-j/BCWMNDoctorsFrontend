@@ -1,22 +1,25 @@
-import { useState } from "react";
-import { Observer } from "mobx-react-lite";
-import { AppError } from "@/core/error/app-error";
 import { facilityConfig } from "@/core/config/facility-config";
-import dayjs from "dayjs";
+import { toAppError } from "@/core/error/app-error-factory";
+import { type IVisitTableStore, type VisitTableItem } from "@/features/admin/patientmgmt/gynac/visit-table";
+import { useSessionStore } from "@/features/session/context";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { Eye, Printer, MoreVertical, Edit, CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
-import { Checkbox } from "@/ui/components/checkbox";
+import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { Button } from "@/ui/components/button";
-import { cn } from "@/ui/utils/cn";
+import { Checkbox } from "@/ui/components/checkbox";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/ui/components/dropdown-menu";
-import { type IVisitTableStore, type VisitTableItem } from "@/features/admin/patientmgmt/gynac/visit-table";
-import { useSessionStore } from "@/features/session/context";
-import { canEditGynaeVisit, canPrintGynaeVisit } from "@/features/shared/permissions/patient-permissions";
+import { cn } from "@/ui/utils/cn";
+import dayjs from "dayjs";
+import { CalendarPlus, ChevronLeft, ChevronRight, Edit, Eye, MoreVertical, Printer } from "lucide-react";
+import { Observer } from "mobx-react-lite";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
+import { commonNamespace } from "@/i18n/namespaces";
 
 interface MobileViewForGynaeProps {
     store: IVisitTableStore;
@@ -27,10 +30,9 @@ interface MobileViewForGynaeProps {
 }
 
 export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }: MobileViewForGynaeProps) {
+    const { t } = useTranslation(gynecologyNamespace);
     const sessionStore = useSessionStore();
-    const canPrint = sessionStore.currentUser?.sessionRole
-        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
+    const canPrint = sessionStore.currentUser.isPatient || (sessionStore.currentUser.isStaff && canPrintGynaeVisit(sessionStore.adminUser.sessionRole));
 
     return (
         <Observer>
@@ -58,12 +60,13 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                 }
 
                 if (appointmentsState.isError) {
-                    const appError = AppError.fromAny(appointmentsState.error);
+                    const appError = toAppError(appointmentsState.error);
                     return (
                         <div className="p-4">
                             <DataTableError
                                 message={appError.message}
                                 description={appError.description}
+                                appError={appError}
                                 retryOptions={{
                                     onRetry: () => store.loadAppointments(),
                                 }}
@@ -77,7 +80,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                     if (records.length === 0) {
                         return (
                             <div className="flex items-center justify-center h-full">
-                                <DataTableEmpty description="No appointments found" />
+                                <DataTableEmpty description={t("table.no.records")} />
                             </div>
                         );
                     }
@@ -98,7 +101,7 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                                         id="select-all-mobile"
                                     />
                                     <label htmlFor="select-all-mobile" className="text-xs font-semibold text-slate-500 uppercase tracking-wide cursor-pointer">
-                                        {allSelected ? "Remove Selection" : "Select All"}
+                                        {allSelected ? t("table.selection.remove_selection") : t("table.selection.select_all")}
                                     </label>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -107,11 +110,11 @@ export function MobileViewForGynae({ store, mode, onEdit, onFollowUp, onTriage }
                                             onClick={() => (store as any).printSelectedVisits()}
                                             className="text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors"
                                         >
-                                            Print ({store.selectedItems.size})
+                                            {t("actions.print")} ({store.selectedItems.size})
                                         </button>
                                     )}
                                     <span className="text-xs text-slate-400">
-                                        {store.totalItems} {store.totalItems === 1 ? "record" : "records"}
+                                        {store.totalItems} {store.totalItems === 1 ? t("table.records.singular") : t("table.records.plural")}
                                     </span>
                                 </div>
                             </div>
@@ -144,13 +147,10 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     onFollowUp?: (id: number) => void,
     onTriage?: (id: number) => void
 }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const sessionStore = useSessionStore();
-    const canEdit = sessionStore.currentUser?.sessionRole
-        ? canEditGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
-    const canPrint = sessionStore.currentUser?.sessionRole
-        ? canPrintGynaeVisit(sessionStore.currentUser.sessionRole)
-        : false;
+    const canEdit = sessionStore.currentUser.isStaff && canEditGynaeVisit(sessionStore.adminUser.sessionRole);
+    const canPrint = sessionStore.currentUser.isPatient || (sessionStore.currentUser.isStaff && canPrintGynaeVisit(sessionStore.adminUser.sessionRole));
 
     const [complaintsExpanded, setComplaintsExpanded] = useState(false);
     const hasAdminActions = mode === "admin" && (onEdit || onFollowUp || onTriage) && canEdit;
@@ -171,7 +171,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                         <span className="font-bold text-base text-default">
                             {dayjs(record.visit_date).format(facilityConfig.dateFormat)}
                         </span>
-                        <span className="ml-auto text-[10px] text-slate-400 font-medium">Visit #{record.id}</span>
+                        <span className="ml-auto text-tiny text-slate-400 font-medium">{t("table.visit.number")} {record.id}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                         {hasAdminActions && (
@@ -184,17 +184,17 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                                 <DropdownMenuContent align="end" className="w-48 bg-white z-50">
                                     {onEdit && (
                                         <DropdownMenuItem onClick={() => onEdit(record.id)} className="cursor-pointer">
-                                            <Edit className="w-4 h-4 mr-2" /> Edit
+                                            <Edit className="w-4 h-4 mr-2" /> {t("actions.edit")}
                                         </DropdownMenuItem>
                                     )}
                                     {onFollowUp && (
                                         <DropdownMenuItem onClick={() => onFollowUp(record.id)} className="cursor-pointer">
-                                            <CalendarPlus className="w-4 h-4 mr-2" /> Follow-up
+                                            <CalendarPlus className="w-4 h-4 mr-2" /> {t("actions.follow_up")}
                                         </DropdownMenuItem>
                                     )}
                                     {onTriage && (
                                         <DropdownMenuItem onClick={() => onTriage(record.id)} className="cursor-pointer">
-                                            <CalendarPlus className="w-4 h-4 mr-2" /> Triage
+                                            <CalendarPlus className="w-4 h-4 mr-2" /> {t("actions.triage")}
                                         </DropdownMenuItem>
                                     )}
                                 </DropdownMenuContent>
@@ -208,7 +208,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     {/* Seen By + Category badge on same line */}
                     <div className="flex items-center justify-between gap-4 min-w-0">
                         <div className="flex items-center gap-1 min-w-0 flex-1">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 shrink-0">Seen By:</span>
+                            <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400 shrink-0">{t("table.seen.label")}</span>
                             <span className="text-xs font-medium text-primary truncate">{record.seen_by || "—"}</span>
                         </div>
                         {record.visit_category && <CategoryBadge category={record.visit_category} />}
@@ -216,18 +216,18 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     {/* Mode + Next Visit on same line */}
                     <div className="flex items-center justify-between min-w-0">
                         <div className="flex items-center gap-1 shrink-0">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Mode:</span>
+                            <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400">{t("table.mode.label")}</span>
                             <span className="text-xs font-medium text-default">{record.consultation_mode || "—"}</span>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Next Visit:</span>
+                            <span className="text-tiny font-semibold uppercase tracking-wide text-gray-400">{t("table.next.label")}</span>
                             <span className="text-xs font-medium text-default">{followUpDate || "—"}</span>
                         </div>
                     </div>
                     {/* Present Complaints */}
                     {record.complaints && (
                         <div className="pt-1.5 border-t border-slate-100">
-                            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">Present Complaints</p>
+                            <p className="text-tiny font-semibold uppercase tracking-wide text-gray-400 mb-0.5">{t("table.complaints")}</p>
                             <p className="text-xs text-default break-words">
                                 {complaintsExpanded || record.complaints.length <= COMPLAINTS_LIMIT
                                     ? record.complaints
@@ -236,7 +236,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                                     <button
                                         type="button"
                                         onClick={() => setComplaintsExpanded(!complaintsExpanded)}
-                                        className="text-[10px] font-semibold text-primary ml-0.5"
+                                        className="text-tiny font-semibold text-primary ml-0.5"
                                     >
                                         {complaintsExpanded ? " show less" : "...more"}
                                     </button>
@@ -260,7 +260,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                     )}
                 >
                     <Printer className="w-3.5 h-3.5 mr-1.5 text-primary" />
-                    Print
+                    {t("actions.print")}
                 </Button>
                 {mode === "patient" && (
                     <Button
@@ -270,7 +270,7 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
                         onClick={() => store.viewVisit(record.id)}
                     >
                         <Eye className="w-3.5 h-3.5 mr-1.5 text-white" />
-                        View More
+                        {t("actions.view_more")}
                     </Button>
                 )}
             </div>
@@ -278,23 +278,25 @@ function ViewCard({ record, store, mode, onEdit, onFollowUp, onTriage }: {
     );
 }
 
+
 function CategoryBadge({ category }: { category: string }) {
     const lower = category.toLowerCase();
     const colorClass =
         lower.includes("first") ? "bg-blue-50 text-blue-700" :
-        lower.includes("follow") ? "bg-purple-50 text-purple-700" :
-        lower.includes("normal") || lower.includes("routine") ? "bg-green-50 text-green-700" :
-        lower.includes("urgent") || lower.includes("emergency") ? "bg-red-50 text-red-700" :
-        "bg-slate-100 text-slate-600";
+            lower.includes("follow") ? "bg-purple-50 text-purple-700" :
+                lower.includes("normal") || lower.includes("routine") ? "bg-green-50 text-green-700" :
+                    lower.includes("urgent") || lower.includes("emergency") ? "bg-red-50 text-red-700" :
+                        "bg-slate-100 text-slate-600";
 
     return (
-        <span className={cn("text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
+        <span className={cn("text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>
             {category}
         </span>
     );
 }
 
 function GynaMobilePagination({ store }: { store: IVisitTableStore }) {
+    const { t } = useTranslation(commonNamespace);
     const currentPage = store.currentPage;
     const pageSize = store.pageSize;
     const total = store.totalItems;
@@ -310,7 +312,7 @@ function GynaMobilePagination({ store }: { store: IVisitTableStore }) {
     return (
         <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
             <span className="text-xs text-secondary">
-                {startItem}–{endItem} of {total}
+                {t("pagination_records_range_other", { start: startItem, end: endItem, total: total })}
             </span>
             <div className="flex items-center gap-2">
                 <button
@@ -320,7 +322,7 @@ function GynaMobilePagination({ store }: { store: IVisitTableStore }) {
                     className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 active:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
                     <ChevronLeft className="size-3.5" />
-                    Prev
+                    {t("pagination_btn_previous")}
                 </button>
                 <button
                     type="button"
@@ -328,7 +330,7 @@ function GynaMobilePagination({ store }: { store: IVisitTableStore }) {
                     onClick={() => store.changePage(currentPage + 1)}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 active:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors"
                 >
-                    Next
+                    {t("pagination_btn_next")}
                     <ChevronRight className="size-3.5" />
                 </button>
             </div>

@@ -40,7 +40,7 @@ export function AncAccordionItem({ item, isOpen, onToggle }: AncAccordionItemPro
                     </div>
                     <span
                         className={cn(
-                            "text-[10px] font-black tracking-widest uppercase transition-all duration-200",
+                            "text-xs font-bold uppercase transition-all duration-200",
                             item.labelColor
                         )}
                     >

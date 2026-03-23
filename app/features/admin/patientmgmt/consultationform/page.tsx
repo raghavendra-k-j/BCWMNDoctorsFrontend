@@ -21,19 +21,12 @@ import { SaveButton } from "@/features/shared/components/button/save-button";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { canViewAncPncVisit, canCreateAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions";
 import { RecordButton } from "@/features/transcribe";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/ui/components/dialog";
 import { SearchInput } from "@/ui/components/search-input";
 import { cn } from "@/ui/utils/cn";
 import { Calendar, FileText, Pill, Printer, TestTube } from "lucide-react";
@@ -51,6 +44,8 @@ import { ConsultationFormStore } from "./store";
 import { generateConsultationFormPrompt, handleConsultationTranscriptionResult, useConsultationTranscription } from "./transcription";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import VisitFormTab from "./visitform/page";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
   return `/admin/patients/${patientId}/consultation-form`;
@@ -70,7 +65,7 @@ export default function ConsultationFormPage() {
   // Check Permission
   // Either User must be patient or staff with view permission
   const sessionStore = useSessionStore();
-  const hasViewPermission = (sessionStore.currentUser.isStaff && canViewAncPncVisit(sessionStore.adminUser.sessionRole)) || sessionStore.currentUser.isPatient; 
+  const hasViewPermission = (sessionStore.currentUser.isStaff && canViewAncPncVisit(sessionStore.adminUser.sessionRole)) || sessionStore.currentUser.isPatient;
   if (!hasViewPermission) {
     return (<AdminMain centered scrollable>
       <PageForbidden />
@@ -149,11 +144,7 @@ function PageInner() {
   const location = useLocation();
   const { patientId } = useParams<{ patientId: string }>();
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
-  const [viewMoreData, setViewMoreData] = useState<{
-    title: string;
-    content: string;
-    visitNumber: string;
-  } | null>(null);
+
 
   // Enable voice transcription
   useConsultationTranscription(store);
@@ -224,141 +215,136 @@ function PageInner() {
     }
   };
 
-  const handleViewMore = (data: {
-    title: string;
-    content: string;
-    visitNumber: string;
-  }) => {
-    setViewMoreData(data);
-  };
+
 
   const handlePrint = (visitId: number) => {
     store.printSingleConsultation(visitId);
   };
 
   return (
-    <AdminFixedMain asChild>
-      <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-        <AdminPageHeaderBar>
-          <AdminTitleGroup>
+    <TableModalProvider>
+      <AdminFixedMain asChild>
+
+        <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
+          <AdminPageHeaderBar>
+            <AdminTitleGroup>
+              <Observer>
+                {() => (
+                  <>
+                    {/* ---------- VIEW MODE ---------- */}
+                    {store.isViewMode && (
+                      <AdminPageCrumb
+
+                        title={t("visit.history")}
+                        variant="active"
+                        icon={FileText}
+                      />
+                    )}
+
+                    {/* ---------- ADD MODE ---------- */}
+                    {store.isAddMode && (
+                      <>
+                        <AdminPageCrumb
+                          title={t("visit.history")}
+                          variant="inactive"
+                          icon={FileText}
+                          onClick={handleCancel}   // 👈 Click behaves like Cancel button
+
+                        />
+                        <AdminPageCrumbSeparator />
+
+                        <AdminPageCrumb
+                          title={t("add.visit")}
+                          variant="active"
+                          icon={FileText}
+                        />
+                      </>
+                    )}
+
+                    {/* ---------- EDIT MODE ---------- */}
+                    {store.isEditMode && (
+                      <>
+                        <AdminPageCrumb
+                          title={t("visit.history")}
+                          variant="inactive"
+                          icon={FileText}
+                          onClick={handleCancel}   // 👈 Click behaves like Cancel button
+
+                        />
+                        <AdminPageCrumbSeparator />
+
+                        <AdminPageCrumb
+                          title={t("edit.visit")}
+                          variant="active"
+                          icon={FileText}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
+              </Observer>
+            </AdminTitleGroup>
+
+            {/* Pregnancy Data Display - Only show when form is open */}
             <Observer>
               {() => (
-                <>
-                  {/* ---------- VIEW MODE ---------- */}
-                  {store.isViewMode && (
-                    <AdminPageCrumb
-
-                      title={t("visit.history")}
-                      variant="active"
-                      icon={FileText}
-                    />
-                  )}
-
-                  {/* ---------- ADD MODE ---------- */}
-                  {store.isAddMode && (
-                    <>
-                      <AdminPageCrumb
-                        title={t("visit.history")}
-                        variant="inactive"
-                        icon={FileText}
-                        onClick={handleCancel}   // 👈 Click behaves like Cancel button
-
-                      />
-                      <AdminPageCrumbSeparator />
-
-                      <AdminPageCrumb
-                        title={t("add.visit")}
-                        variant="active"
-                        icon={FileText}
-                      />
-                    </>
-                  )}
-
-                  {/* ---------- EDIT MODE ---------- */}
-                  {store.isEditMode && (
-                    <>
-                      <AdminPageCrumb
-                        title={t("visit.history")}
-                        variant="inactive"
-                        icon={FileText}
-                        onClick={handleCancel}   // 👈 Click behaves like Cancel button
-
-                      />
-                      <AdminPageCrumbSeparator />
-
-                      <AdminPageCrumb
-                        title={t("edit.visit")}
-                        variant="active"
-                        icon={FileText}
-                      />
-                    </>
-                  )}
-                </>
+                store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
               )}
             </Observer>
-          </AdminTitleGroup>
-
-          {/* Pregnancy Data Display - Only show when form is open */}
-          <Observer>
-            {() => (
-              store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
-            )}
-          </Observer>
 
 
 
 
-          <Observer>
-            {() => {
-              if (store.isFormOpen) {
+            <Observer>
+              {() => {
+                if (store.isFormOpen) {
+                  return (
+                    <AdminActionsGroup>
+                      <RecordButton
+                        prompt={generateConsultationFormPrompt}
+                        onResult={(result) => handleConsultationTranscriptionResult(result, store)}
+                      />
+                      <Button
+                        variant="outline"
+                        type="button"
+                        onClick={handleCancel}
+                        disabled={store.submitState.isLoading}
+                      >
+                        {t("cancel")}
+                      </Button>
+
+                      <SaveButton
+                        text={
+                          store.submitState.isLoading
+                            ? t("saving")
+                            : store.isEditMode
+                              ? t("update.visit")
+                              : t("save.visit")
+                        }
+                        type="submit"
+                        loading={store.submitState.isLoading}
+                        disabled={store.submitState.isLoading}
+                      />
+                    </AdminActionsGroup>
+                  );
+                }
+
                 return (
-                  <AdminActionsGroup>
-                    <RecordButton
-                      prompt={generateConsultationFormPrompt}
-                      onResult={(result) => handleConsultationTranscriptionResult(result, store)}
+                  <AdminActionsGroup className="flex-1 justify-end">
+                    <SearchInput
+                      className="w-full max-w-sm"
+                      placeholder={t("search.by.category")}
+                      onTextChanged={(text) => store.changeSearchQuery(text)}
                     />
-                    <Button
-                      variant="outline"
-                      type="button"
-                      onClick={handleCancel}
-                      disabled={store.submitState.isLoading}
-                    >
-                      {t("cancel")}
-                    </Button>
-
-                    <SaveButton
-                      text={
-                        store.submitState.isLoading
-                          ? t("saving")
-                          : store.isEditMode
-                            ? t("update.visit")
-                            : t("save.visit")
-                      }
-                      type="submit"
-                      loading={store.submitState.isLoading}
-                      disabled={store.submitState.isLoading}
+                    <GenericFilterPopover
+                      store={store}
+                      filterConfig={{
+                        enableDate: true,
+                      }}
                     />
-                  </AdminActionsGroup>
-                );
-              }
 
-              return (
-                <AdminActionsGroup className="flex-1 justify-end">
-                  <SearchInput
-                    className="w-full max-w-sm"
-                    placeholder={t("search.by.category")}
-                    onTextChanged={(text) => store.changeSearchQuery(text)}
-                  />
-                  <GenericFilterPopover
-                    store={store}
-                    filterConfig={{
-                      enableDate: true,
-                    }}
-                  />
-
-                  <Observer>
-                    {() =>
-                      {
+                    <Observer>
+                      {() => {
                         const hasPrintPermission = sessionStore.currentUser.isStaff ? canPrintAncPncVisit(sessionStore.adminUser.sessionRole) : true;
                         return (store.selectedItems.size > 0 && hasPrintPermission) ? (
                           <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
@@ -367,44 +353,44 @@ function PageInner() {
                           </Button>
                         ) : null;
                       }
-                    }
-                  </Observer>
+                      }
+                    </Observer>
 
-                  {sessionStore.currentUser.isStaff && canCreateAncPncVisit(sessionStore.adminUser.sessionRole) && (
-                    <Button
-                      variant="default"
-                      onClick={handleAddNew}
-                    >
-                      {t("add.visit")}
-                    </Button>
-                  )}
-                </AdminActionsGroup>
-              );
-            }}
-          </Observer>
-        </AdminPageHeaderBar>
-
-        <AdminScrollableContainer>
-          <Observer>
-            {() => {
-              if (store.loadState.isLoading || store.visitNumberLoadState.isLoading) {
-                return (
-                  <div className="flex justify-center items-center h-64">
-                    <p className="text-slate-500">{t("loading")}</p>
-                  </div>
+                    {sessionStore.currentUser.isStaff && canCreateAncPncVisit(sessionStore.adminUser.sessionRole) && (
+                      <Button
+                        variant="default"
+                        onClick={handleAddNew}
+                      >
+                        {t("add.visit")}
+                      </Button>
+                    )}
+                  </AdminActionsGroup>
                 );
-              }
+              }}
+            </Observer>
+          </AdminPageHeaderBar>
 
-              if (store.isFormOpen) {
-                const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
+          <AdminScrollableContainer>
+            <Observer>
+              {() => {
+                if (store.loadState.isLoading || store.visitNumberLoadState.isLoading) {
+                  return (
+                    <div className="flex justify-center items-center h-64">
+                      <p className="text-slate-500">{t("loading")}</p>
+                    </div>
+                  );
+                }
+
+                if (store.isFormOpen) {
+                  const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
 
                 if (formError) {
                   if ((formError as any).statusCode === 403 || formError.code === "403") {
-                    return <AdminPageForbidden />;
+                    return <PageForbidden />;
                   }
                   return (
-                    <AdminPageError
-                      appError={formError}
+                    <PageError
+                      error={formError}
                       onRetry={() => {
                         if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
                           store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
@@ -416,98 +402,71 @@ function PageInner() {
                   );
                 }
 
+                  return (
+                    <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
+                      <VisitApptContextProvider
+                        patientId={store.currentPatientId || ""}
+                        visitInternalCategory={VisitInternalCategory.OBSTETRICS}
+                        visitId={store.editingConsultationId || null}
+                      >
+                        <ConsultationFormContent />
+                      </VisitApptContextProvider>
+                    </UnsavedChangesGuard>
+                  );
+                }
+
                 return (
-                  <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
-                    <VisitApptContextProvider
-                      patientId={store.currentPatientId || ""}
-                      visitInternalCategory={VisitInternalCategory.OBSTETRICS}
-                      visitId={store.editingConsultationId || null}
-                    >
-                      <ConsultationFormContent />
-                    </VisitApptContextProvider>
-                  </UnsavedChangesGuard>
+                  <ConsultationTableContent
+                    handleEdit={handleEdit}
+                    handleRetry={handleRetry}
+                    handlePrint={handlePrint}
+                  />
+
                 );
-              }
+              }}
+            </Observer>
+          </AdminScrollableContainer>
 
-              return (
-                <ConsultationTableContent
-                  handleEdit={handleEdit}
-                  handleRetry={handleRetry}
-                  handleViewMore={handleViewMore}
-                  handlePrint={handlePrint}
-                />
-              );
-            }}
-          </Observer>
-        </AdminScrollableContainer>
+          <ConfirmationDialog
+            open={showUnsavedChangesDialog}
+            onOpenChange={setShowUnsavedChangesDialog}
+            title={t("leave.without.saving")}
+            description={t("unsaved.changes.warning")}
+            confirmLabel={t("leave.without.saving.button")}
+            cancelLabel={t("stay.on.page")}
+            onConfirm={handleDiscardChanges}
+            variant="destructive"
+          />
 
-        <ConfirmationDialog
-          open={showUnsavedChangesDialog}
-          onOpenChange={setShowUnsavedChangesDialog}
-          title={t("leave.without.saving")}
-          description={t("unsaved.changes.warning")}
-          confirmLabel={t("leave.without.saving.button")}
-          cancelLabel={t("stay.on.page")}
-          onConfirm={handleDiscardChanges}
-          variant="destructive"
-        />
-
-        <Dialog open={!!viewMoreData} onOpenChange={() => setViewMoreData(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {viewMoreData?.title}
-                {viewMoreData?.visitNumber && (
-                  <span className="text-sm text-muted-foreground ml-2">
-                    ({t("visit")} #{viewMoreData.visitNumber})
-                  </span>
-                )}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="mt-4 p-4 bg-muted/50 rounded-md max-h-[60vh] overflow-y-auto">
-              <p className="whitespace-pre-wrap">{viewMoreData?.content}</p>
-            </div>
-            <div className="flex justify-end mt-4">
-              <Button
-                variant="outline"
-                onClick={() => setViewMoreData(null)}
-              >
-                {t("close")}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </form>
-    </AdminFixedMain>
+        </form>
+      </AdminFixedMain>
+    </TableModalProvider>
   );
 }
+
+
 
 // Table component
 function ConsultationTableContent({
   handleEdit,
   handleRetry,
-  handleViewMore,
   handlePrint
 }: {
   handleEdit: (consultationId: string) => void;
   handleRetry: () => void;
-  handleViewMore: (data: {
-    title: string;
-    content: string;
-    visitNumber: string;
-  }) => void;
   handlePrint: (visitId: number) => void;
 }) {
+
   const store = useConsultationFormStore();
   const { t } = useTranslation("visithistory");
 
   const columns = useConsultationColumns({
     onEdit: handleEdit,
     store,
-    onViewMore: handleViewMore,
     onPrint: handlePrint,
     isPatientContext: false
   });
+
 
   return (
     <DataTableContainer>
@@ -527,6 +486,7 @@ function ConsultationTableContent({
                 <DataTableError
                   message={appError.message}
                   description={appError.description}
+                  appError={appError}
                   retryOptions={{ onRetry: handleRetry }}
                 />
               );
@@ -575,11 +535,12 @@ export const ConsultationFormContent = observer(function ConsultationFormContent
               type="button"
               onClick={() => setActiveTab(key as any)}
               className={cn(
-                "flex items-center gap-2 px-6 py-3 border-b-2 text-sm font-medium",
+                "flex items-center gap-2 px-6 py-3 border-b-2 text-sm font-medium cursor-pointer",
                 activeTab === key
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               )}
+
             >
               <Icon className="w-4 h-4" />
               {label}

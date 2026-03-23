@@ -5,7 +5,7 @@ import { Calendar, FileText } from "lucide-react";
 import { DetailPanelCard, DetailPanelHeader, DetailPanelTitle } from "@/features/shared/components/card/detail-panel-card";
 import { OverviewStore } from "./store";
 import { useParams } from "react-router";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { OverviewContext, useOverviewStore } from "./context";
 
 export function OverviewProvider({ children }: { children: React.ReactNode }) {
@@ -244,8 +244,8 @@ function SomeCOmponent() {
       {() => {
         if (store.patientDetailState.isError) {
           return (
-            <AdminPageError
-              appError={store.patientDetailState.error}
+            <PageError
+              error={store.patientDetailState.error}
               onRetry={() => {}}
             />
           );

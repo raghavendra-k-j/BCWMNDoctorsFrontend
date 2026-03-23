@@ -403,6 +403,33 @@ export function errorToast(message: ReactNode | string[], options?: ToastOptions
 }
 
 /**
+ * Show a consistent validation error toast with a bulleted list of error messages.
+ * Automatically picks the heading:
+ *   - "Fill all the mandatory fields" — when any error ends with "is Required"
+ *   - "Please Fix the Following" — for format / logic errors
+ * @param errors - Array of error message strings to display
+ * @param options - Optional toast configuration
+ * @returns Toast ID for programmatic control
+ */
+export function validationErrorToast(errors: string[], options?: ToastOptions): ToastId {
+    const header ="Please Fix the Following";
+
+    const description = (
+        <ul className="list-disc list-inside space-y-1 mt-0.5">
+            {errors.map((msg, idx) => (
+                <li key={idx} className="text-sm">{msg}</li>
+            ))}
+        </ul>
+    );
+
+    return createToast("error", header, {
+        duration: 10000,
+        description,
+        ...options,
+    });
+}
+
+/**
  * Show a warning toast notification
  * @param message - The message to display
  * @param options - Optional configuration

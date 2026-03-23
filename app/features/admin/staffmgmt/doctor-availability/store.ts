@@ -1,14 +1,14 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
 import { QueryDoctorAvailabilityReq, QueryDoctorAvailabilityRes } from "@/domain/availability/models/query-doctor-availability-models";
 import { queryDoctorAvailabilities } from "@/domain/availability/services/doctor-availability-service";
 import type { StaffId } from "@/domain/common/types/staff-id";
 import { debounce } from "@/features/shared/utils/debounce";
-import { toast } from "@/ui/components/toast";
-import { DataState } from "@/ui/utils/data-state";
-import { action, makeObservable, observable, runInAction, computed } from "mobx";
 import { ClientSidePagination } from "@/features/shared/utils/pagination";
-import type { DoctorAvailability } from "@/domain/availability/models/doctor-availability";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import { DataState } from "@/ui/utils/data-state";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
 type DoctorAvailabilityStoreParams = {
     staffId: StaffId;
@@ -115,7 +115,7 @@ export class DoctorAvailabilityStore {
         }
         catch (error) {
             logger.error("Failed to load doctor availability list", error);
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.availabilityListState = DataState.error(appError);
             });

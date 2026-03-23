@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
 import { logger } from "@/core/utils/logger";
 import { QueryDoctorUnavailabilityNewReq, QueryDoctorUnavailabilityNewRes } from "@/domain/availability/models/query-doctor-unavailability-new-models";
 import { deleteDoctorUnavailabilityNew, queryDoctorUnavailabilitiesNew } from "@/domain/availability/services/doctor-unavailability-new-service";
@@ -123,7 +124,7 @@ export class DoctorUnavailabilityStore {
         }
         catch (error) {
             logger.error("Failed to load doctor unavailability list", error);
-            const appError = AppError.fromAny(error);
+            const appError = parseApiError(error);
             runInAction(() => {
                 this.unavailabilityListState = DataState.error(appError);
             });
@@ -194,7 +195,7 @@ export class DoctorUnavailabilityStore {
         }
         catch (error) {
             logger.error("Failed to delete doctor unavailability", error);
-            const appError = AppError.fromAny(error);
+            const appError = parseApiError(error);
             toast.error(appError.message, {
                 description: appError.description,
             });

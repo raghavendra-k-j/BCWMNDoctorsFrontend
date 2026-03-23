@@ -36,7 +36,7 @@ export const ReadMore: React.FC<ReadMoreProps> = ({
       {isTruncated && (
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-primary-600 hover:text-primary-800 text-sm font-medium"
+          className="text-primary-600 hover:text-primary-800 text-sm font-medium cursor-pointer"
         >
           {isExpanded ? showLessText : showMoreText}
         </button>

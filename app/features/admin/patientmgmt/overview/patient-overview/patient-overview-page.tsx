@@ -12,8 +12,8 @@ import { usePatientOverviewStores } from "../layout/hooks/use-patient-overview-s
 import { useAccordion } from "../layout/hooks/useaccordion";
 import { getPregnancyRisks, getGynaeRisks } from "../utils/risk-calculator";
 import { PatientOverviewContext } from "../store";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { Skeleton } from "@/ui/components/skeleton";
 import { ApiError } from "@/infra/api/api-error";
 
@@ -96,14 +96,14 @@ export function PatientOverviewPage() {
                             if (error instanceof ApiError && error.statusCode === 403) {
                                 return (
                                     <div className="flex-1 flex items-center justify-center">
-                                        <AdminPageForbidden />
+                                        <PageForbidden />
                                     </div>
                                 );
                             }
                             return (
                                 <div className="flex-1 flex items-center justify-center">
-                                    <AdminPageError
-                                        appError={error}
+                                    <PageError
+                                        error={error}
                                         onRetry={() => patientId && overviewStore.fetchOverview(patientId)}
                                     />
                                 </div>

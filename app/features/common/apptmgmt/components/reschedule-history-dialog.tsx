@@ -6,7 +6,7 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import type { RescheduleHistoryItem } from "@/domain/appt/models/reschedule-history";
 import { getRescheduleHistory } from "@/domain/appt/services/apptmgmt-service";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { Center } from "@/ui/components/center";
@@ -113,8 +113,8 @@ export function RescheduleHistoryDialog({ apptId, open, onOpenChange }: Reschedu
                             const state = store.dataState;
                             if (state.isLoading) return <HistoryLoader />;
                             if (state.isError) return (
-                                <AdminPageError
-                                    appError={state.error}
+                                <PageError
+                                    error={state.error}
                                     onRetry={() => store.loadRescheduleHistory()}
                                 />
                             );

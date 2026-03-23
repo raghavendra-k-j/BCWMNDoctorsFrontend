@@ -1,3 +1,4 @@
+import { toAppError } from '@/core/error/app-error-factory';
 import { formatDate } from "@/core/utils/date-fmt";
 import { isReportsAccessibleInThisState, isReportsUploadableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import { useSessionStore } from "@/features/session/context";
@@ -193,12 +194,16 @@ function ReportDesktopTable({ onDelete }: { onDelete: (id: number) => void }) {
                         isLoaded={() => !store.isLoading && !store.globalError}
                         getError={() => new Error(store.globalError || store.t("data_error", { ns: patientNamespace }))}
                         getData={() => store.rows}
-                        errorRenderFn={() => (
-                            <DataTableError
-                                message={store.globalError || store.t("data_error", { ns: patientNamespace })}
-                                retryOptions={{ onRetry: () => handleReportSaved() }}
-                            />
-                        )}
+                        errorRenderFn={(error) => {
+                            const appError = toAppError(error);
+                            return (
+                                <DataTableError
+                                    message={store.globalError || appError.message || store.t("data_error", { ns: patientNamespace })}
+                                    appError={appError}
+                                    retryOptions={{ onRetry: () => handleReportSaved() }}
+                                />
+                            );
+                        }}
                         loadingRenderFn={() => <div className="p-4">{store.t("loading", { ns: patientNamespace })}</div>}
                         emptyRenderFn={() => <DataTableEmpty description={store.t("no_reports_uploaded", { ns: patientNamespace })} />}
                     />

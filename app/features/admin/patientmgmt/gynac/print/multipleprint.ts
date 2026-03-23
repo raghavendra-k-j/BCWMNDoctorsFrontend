@@ -105,7 +105,7 @@ export function generateVisitPrintHTML(
                         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px;">
                             <div class="logo-wrap">${getPrintLogoHTML(logoUrl)}</div>
                             <h1 style="font-size:16px;font-weight:bold;color:#111827;text-transform:uppercase;letter-spacing:-0.025em;margin-top:6px;text-align:center;white-space:nowrap;">
-                                GYNAECOLOGY VISIT SUMMARY
+                                GYNAECOLOGICAL VISIT SUMMARY
                             </h1>
                         </div>
                     </div>

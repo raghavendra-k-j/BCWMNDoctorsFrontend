@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
 import type { PatientProfileNumber } from "../models/patient-profile-model";
@@ -126,7 +127,7 @@ export async function queryPatients(
 
     return ResEither.data(new QueryPatientsRes({ items, pageInfo }));
   } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    return ResEither.error(toAppError(error));
   }
 }
 
@@ -160,7 +161,7 @@ export async function getPatientProfileDetailById(req: {
 
     return ResEither.data(detail);
   } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    return ResEither.error(toAppError(error));
   }
 }
 
@@ -190,6 +191,6 @@ export async function uploadPatientProfilePhoto(
     patientPhotos.set(req.patientProfileNumber, dataUrl);
     return ResEither.data(dataUrl);
   } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    return ResEither.error(toAppError(error));
   }
 }

@@ -8,7 +8,7 @@ import {
   WEEK_VIEW_TIME_SLOTS
 } from "./constants/config";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { CalendarDays } from "lucide-react";
 
@@ -236,8 +236,8 @@ export default function CalendarView() {
                 {apptsListState.isLoading && <AdminPageLoader />}
 
                 {apptsListState.isError && (
-                  <AdminPageError
-                    appError={apptsListState.error}
+                  <PageError
+                    error={apptsListState.error}
                     onRetry={() => store.loadAppts()}
                   />
                 )}

@@ -1,5 +1,5 @@
 
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
 import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogContent, ActionDialogFooter, ActionDialogHeader, ActionDialogTitle } from "@/ui/components/dialog/action-dialog";
@@ -65,8 +65,8 @@ export function RoleUpsertView(props: RoleUpsertViewProps) {
                             if (store.initLoadState.isError) {
                                 return (
                                     <ActionDialogBody>
-                                        <AdminPageError
-                                            appError={store.initLoadState.error}
+                                        <PageError
+                                            error={store.initLoadState.error}
                                             onRetry={() => store.loadInitData()}
                                         />
                                     </ActionDialogBody>

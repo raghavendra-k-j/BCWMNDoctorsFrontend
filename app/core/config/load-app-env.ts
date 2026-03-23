@@ -1,4 +1,5 @@
 import { AppError } from '../error/app-error';
+import { toAppError } from '../error/app-error-factory';
 import { ResEither } from '../utils/res-either';
 import type { AppEnvProps } from './app-env';
 
@@ -15,6 +16,6 @@ export async function loadAppEnvJsonFile(url: string): Promise<ResEither<AppErro
         return ResEither.data(envJson);
     }
     catch (error) {
-        return ResEither.error(AppError.fromAny(error));
+        return ResEither.error(toAppError(error));
     }
 }

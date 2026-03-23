@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { formatDateTime } from "@/core/utils/date-fmt";
+import { formatLeadTimeDuration } from "@/features/shared/utils/time-format";
 import type { ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
 import { RefundTier } from "@/domain/appt/models/refund-tier";
 import { cancelAppointment, getCancellationPreview } from "@/domain/appt/services/apptmgmt-service";
@@ -153,18 +153,18 @@ export class CancelApptStore {
         if (deadline && wrtDateTime) {
             // Check if deadline has passed
             if (wrtDateTime > deadline) {
-                const deadlineTime = formatDateTime(deadline);
-                return this.t(`${prefix}.blocked.deadlinePassed`, {
-                    deadlineTime,
-                });
+                if (leadTimeMinutes !== undefined && leadTimeMinutes > 0) {
+                    const leadTime = formatLeadTimeDuration(leadTimeMinutes);
+                    return this.t(`${prefix}.blocked.deadlinePassed`, { leadTime });
+                }
+                return this.t(`${prefix}.blocked.description`);
             }
         }
 
         // If we have lead time info
         if (leadTimeMinutes && leadTimeMinutes > 0) {
-            return this.t(`${prefix}.blocked.leadTimeRequired`, {
-                leadTimeMinutes,
-            });
+            const leadTime = formatLeadTimeDuration(leadTimeMinutes);
+            return this.t(`${prefix}.blocked.leadTimeRequired`, { leadTime });
         }
 
         return null;
