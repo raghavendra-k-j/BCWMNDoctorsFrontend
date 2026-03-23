@@ -105,7 +105,7 @@ function BasicInformationView() {
                             <FormDataItem
                                 label="Registration Time"
                                 value={
-                                    patientDetails.regTime 
+                                    patientDetails.regTime
                                         ? (() => {
                                             const [hours, minutes] = patientDetails.regTime.split(':').map(Number);
                                             const timeDate = new Date(1970, 0, 1, hours, minutes);
@@ -159,7 +159,31 @@ function BasicInformationView() {
                         {/* Age */}
                         <FormDataItem
                             label={t('field_age_label', { ns: patientManagementNamespace })}
-                            value={patientDetails.dob ? `${calculateAge(patientDetails.dob)} years` : (patientDetails.age ? `${patientDetails.age} years` : '-')}
+                            value={(() => {
+                                if (patientDetails.dob) {
+                                    const { years, months } = (() => {
+                                        const dob = patientDetails.dob;
+                                        const now = new Date();
+                                        let years = now.getFullYear() - dob.getFullYear();
+                                        let months = now.getMonth() - dob.getMonth();
+                                        if (months < 0) { years -= 1; months += 12; }
+                                        return { years, months };
+                                    })();
+                                    const parts = [];
+                                    if (years > 0) parts.push(`${years} year${years !== 1 ? 's' : ''}`);
+                                    if (months > 0) parts.push(`${months} month${months !== 1 ? 's' : ''}`);
+                                    return parts.length ? parts.join(' ') : '< 1 month';
+                                }
+                                if (patientDetails.ageInYears != null) {
+                                    const y = patientDetails.ageInYears;
+                                    const m = patientDetails.ageInMonths ?? 0;
+                                    const parts = [];
+                                    if (y > 0) parts.push(`${y} year${y !== 1 ? 's' : ''}`);
+                                    if (m > 0) parts.push(`${m} month${m !== 1 ? 's' : ''}`);
+                                    return parts.length ? parts.join(' ') : '< 1 month';
+                                }
+                                return '-';
+                            })()}
                             className="@3xs/bic2:col-span-6 @2xl/bic2:col-span-3"
                         />
 

@@ -9,7 +9,7 @@ import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-it
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
-import { addYears, differenceInMonths, differenceInYears, subMonths, subYears } from 'date-fns';
+import { addYears, differenceInMonths, differenceInYears } from 'date-fns';
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -483,25 +483,10 @@ export class PatientFormStore {
             return trimmed === '' ? null : trimmed;
         };
 
-        // Helper function to compute DOB from age
-        const computeDobFromAge = (ageYears: number, ageMonths: number): Date => {
-            const today = new Date();
-            let dob = subYears(today, ageYears);
-            dob = subMonths(dob, ageMonths);
-            // Set to 1st of the month as an approximation
-            dob.setDate(1);
-            return dob;
-        };
-
-        // Determine DOB - use actual DOB if provided, otherwise compute from Age
-        let dobValue: Date | null = this.dob.value;
+        // Only send DOB if the user explicitly entered it — never compute from age
+        const dobValue: Date | null = this.dob.value;
         const ageYearsValue = this.age.value ? parseInt(this.age.value) : null;
         const ageMonthsValue = this.ageMonths.value ? parseInt(this.ageMonths.value) : 0;
-
-        if (!dobValue && ageYearsValue !== null) {
-            // DOB not provided - compute from Age (Years and Months)
-            dobValue = computeDobFromAge(ageYearsValue, ageMonthsValue);
-        }
 
         const rawData = {
             // Basic Info
@@ -512,7 +497,6 @@ export class PatientFormStore {
             regTime: formatTimeIso(this.registrationTime.value) || "00:00",
             name: this.name.value,
             dob: dobValue ? formatLocalDateIso(dobValue) : null,
-            age: ageYearsValue,
             ageInYears: ageYearsValue,
             ageInMonths: ageMonthsValue,
 
@@ -695,9 +679,9 @@ export class PatientFormStore {
         if (patientDetails.dob) {
             this.dob.set(patientDetails.dob);
             // Reaction will handle age.set and disabling
-        } else if (patientDetails.age) {
+        } else if (patientDetails.ageInYears != null) {
             this.dob.set(null);
-            this.manualAge = patientDetails.ageInYears?.toString() ?? patientDetails.age.toString();
+            this.manualAge = patientDetails.ageInYears?.toString() ?? "";
             this.manualAgeMonths = patientDetails.ageInMonths?.toString() ?? "";
             this.age.set(this.manualAge);
             this.ageMonths.set(this.manualAgeMonths);

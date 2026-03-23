@@ -18,8 +18,7 @@ export const PatientDetailsSchema = z.object({
     // Basic Info
     hospitalNo: z.string().nullable(),
     name: z.string(),
-    dob: z.string().transform(val => new Date(val)),
-    age: z.number(),
+    dob: z.string().nullable().transform(val => val ? new Date(val) : null),
     ageInYears: z.number().nullable().optional(),
     ageInMonths: z.number().nullable().optional(),
 

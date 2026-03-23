@@ -386,8 +386,7 @@ export function errorToast(message: ReactNode, options?: ToastOptions): ToastId 
  * @returns Toast ID for programmatic control
  */
 export function validationErrorToast(errors: string[], options?: ToastOptions): ToastId {
-    const hasMissingFields = errors.some((e) => e.toLowerCase().endsWith("is required"));
-    const header = hasMissingFields ? "Fill all the mandatory fields" : "Please Fix the Following";
+    const header ="Please Fix the Following";
 
     const description = (
         <ul className="list-disc list-inside space-y-1 mt-0.5">
