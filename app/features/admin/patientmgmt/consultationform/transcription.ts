@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { useEffect } from "react";
 import type { JsonObject } from "@/core/types/json";
-import { useGlobalTranscriber, type TranscribeResult } from "@/features/transcribe";
+import { type TranscribeResult } from "@/features/transcribe";
 import type { ConsultationFormStore } from "./store";
 
 // Voice-to-Form: Generate prompt with form schema for AI transcription
@@ -235,21 +235,3 @@ export function handlePrescriptionTabTranscriptionResult(result: TranscribeResul
     }
 }
 
-// Custom hook to handle voice transcription registration
-export function useConsultationTranscription(store: ConsultationFormStore) {
-    const { registerForm } = useGlobalTranscriber();
-
-    useEffect(() => {
-        const unregister = registerForm({
-            id: "consultation-form",
-            name: "Consultation Form",
-            getPrompt: generateConsultationFormPrompt,
-            handleData: (data: JsonObject) => {
-                console.log("[ConsultationForm] Received transcription data:", data);
-                applyConsultationTranscribedData(store, data as unknown as ConsultationFormFieldValues);
-            }
-        });
-
-        return unregister;
-    }, [registerForm, store]);
-}
