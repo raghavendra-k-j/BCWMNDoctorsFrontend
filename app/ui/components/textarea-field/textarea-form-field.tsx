@@ -112,7 +112,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
                 errors={[{ message: displayError }]}
                 className={cn(
                   "text-sm leading-tight",
-                  !error && isAtLimitReached ? "text-orange-500 " : ""
+                  !error && isAtLimitReached ? "text-warning-500 " : ""
                 )}
               />
             ) : null;

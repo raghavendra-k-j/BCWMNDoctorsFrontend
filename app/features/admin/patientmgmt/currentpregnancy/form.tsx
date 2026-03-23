@@ -267,7 +267,7 @@ export function PregnancyFormFields({
                             />
                             <Observer>
                                 {() => store.scanEddWarning ? (
-                                    <p className="text-sm text-orange-500 font-normal mt-1 flex items-center gap-1">
+                                    <p className="text-sm text-warning-500 font-normal mt-1 flex items-center gap-1">
                                         <AlertTriangle className="size-3" />
                                         {store.scanEddWarning}
                                     </p>

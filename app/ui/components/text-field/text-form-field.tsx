@@ -92,7 +92,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
                         return displayError ? (
                             <FieldError
                                 errors={[{ message: displayError }]}
-                                className={cn(!error && showLimitWarning ? "text-orange-500 " : "")}
+                                className={cn(!error && showLimitWarning ? "text-warning-500" : "")}
                             />
                         ) : null;
                     }}
