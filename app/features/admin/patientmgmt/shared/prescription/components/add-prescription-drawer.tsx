@@ -387,12 +387,13 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
 
             <ConfirmationDialog
                 open={showSaveWarning} onOpenChange={setShowSaveWarning}
-                title={t('modal.unsaved.title')}
-                description={t('modal.unsaved.description')}
-                confirmLabel={t('modal.unsaved.confirm')} cancelLabel={t('modal.unsaved.cancel')}
+                title={t('modal.unadded.title')}
+                description={t('modal.unadded.description')}
+                confirmLabel={t('modal.unadded.confirm')} cancelLabel={t('modal.unadded.cancel')}
                 onConfirm={() => { setShowSaveWarning(false); processSave(); }}
                 onCancel={() => setShowSaveWarning(false)} variant="destructive"
             />
+
 
             <DeleteConfirmationDialog
                 open={showDeleteWarning}
