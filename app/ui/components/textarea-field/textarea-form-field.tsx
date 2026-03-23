@@ -5,7 +5,7 @@ import { Textarea, type TextareaProps } from "@/ui/components/textarea/textarea"
 import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
-import React, { forwardRef } from "react"
+import React, { forwardRef, useState } from "react"
 
 export interface TextareaFormFieldProps extends Omit<TextareaProps, 'onChange' | 'value'> {
   label: string
@@ -38,7 +38,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
     },
     ref
   ) => {
-    const [showLimitWarning, setShowLimitWarning] = React.useState(false);
+    const [showLimitWarning, setShowLimitWarning] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       field.set(e.target.value);
@@ -66,56 +66,56 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       <Field className={cn("gap-1", className)}>
         <FieldLabel htmlFor={id} tooltip={tooltip}>
           {label}
+          {maxLength && (
+            <span className="text-muted-foreground font-normal text-xs ml-1">
+              (Max char: {maxLength})
+            </span>
+          )}
           {required && <FieldReqMark />}
         </FieldLabel>
 
         <Observer>
-          {() => (
-            <Textarea
-              ref={ref}
-              id={id}
-              value={field.value}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-              onBlur={handleBlur}
-              name={name}
-              placeholder={placeholder}
-              disabled={field.isDisabled}
-              maxLength={maxLength}
-              {...props}
-            />
-          )}
-        </Observer>
-
-        {showCharacterCount && maxLength && (
-          <Observer>
-            {() => (
-              <div className="flex justify-end pr-2 -mt-0.5 leading-none">
-                <span className="text-tiny text-muted-foreground tabular-nums">
-                  {field.value?.length || 0}/{maxLength}
-                </span>
-              </div>
-            )}
-          </Observer>
-        )}
-
-        {description && <FieldDescription>{description}</FieldDescription>}
-
-        <Observer>
           {() => {
             const error = field.errorMessage;
-            const isAtLimitReached = showLimitWarning && maxLength && (field.value?.length || 0) >= maxLength;
-            const displayError = error || (isAtLimitReached ? `Maximum limit of ${maxLength} characters reached` : null);
+            const displayError = error || (showLimitWarning && maxLength ? `Maximum limit of ${maxLength} characters reached` : null);
 
-            return displayError ? (
-              <FieldError
-                errors={[{ message: displayError }]}
-                className={cn(
-                  "text-sm leading-tight",
-                  !error && isAtLimitReached ? "text-orange-500 " : ""
-                )}
-              />
-            ) : null;
+            return (
+              <div className="relative flex flex-col">
+                <Textarea
+                  ref={ref}
+                  id={id}
+                  value={field.value}
+                  onChange={handleChange}
+                  onKeyDown={handleKeyDown}
+                  onBlur={handleBlur}
+                  name={name}
+                  placeholder={placeholder}
+                  disabled={field.isDisabled}
+                  maxLength={maxLength}
+                  {...props}
+                />
+
+                <div className="flex flex-col gap-1 mt-0.5">
+                  {(showCharacterCount && maxLength) && (
+                    <div className="flex justify-end pr-1 leading-none">
+                      <span className="text-tiny text-muted-foreground tabular-nums">
+                        {field.value?.length || 0}/{maxLength}
+                      </span>
+                    </div>
+                  )}
+
+                  {displayError && (
+                    <FieldError
+                      errors={[{ message: displayError }]}
+                      className={cn(
+                        "text-sm leading-tight",
+                        !error && showLimitWarning ? "text-amber-600 " : ""
+                      )}
+                    />
+                  )}
+                </div>
+              </div>
+            );
           }}
         </Observer>
       </Field>

@@ -18,7 +18,7 @@ import {
     validateReportType,
     validateTestSource,
 } from "@/domain/validation/reportvalidations";
-import { toast } from "@/ui/components/toast";
+import { toast, validationErrorToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
@@ -438,7 +438,7 @@ export class UploadFileStore {
         this.setErrors(fieldErrors);
 
         if (Object.keys(fieldErrors).length > 0) {
-            toast.error("Please fix the errors in the form");
+            validationErrorToast(Object.values(fieldErrors).filter(Boolean) as string[]);
             return;
         }
 

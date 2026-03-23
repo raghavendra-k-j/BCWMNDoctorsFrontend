@@ -15,7 +15,8 @@ export const PatientTranscriptionSchema = z.object({
     registrationTime: z.string().nullable().optional(),
     accountCreatedBy: z.string().nullable().optional(),
     dob: z.string().nullable().optional(),
-    age: z.coerce.number().int().positive().nullable().optional(),
+    age: z.coerce.number().int().nonnegative().nullable().optional(),
+    ageMonths: z.coerce.number().int().min(0).max(11).nullable().optional(),
     phone: z.string().nullable().optional(),
     whatsappNo: z.string().nullable().optional(),
     alternatePhone: z.string().nullable().optional(),
@@ -90,7 +91,8 @@ ${config.branchOptions.map(opt => `- "${opt.name}" (ID: ${opt.branchId})`).join(
     "registrationTime": "Registration time as HH:MM (24-hour format)",
     "accountCreatedBy": "One of the account created by options",
     "dob": "Date of birth as YYYY-MM-DD (if mentioned or null, do not compute from age)",
-    "age": 25 (number or null, only if dob is not provided),
+    "age": 25 (number or null, only if dob is not provided, represent years),
+    "ageMonths": 6 (number or null, 0-11, represent months),
     "phone": "Primary phone number",
     "whatsappNo": "WhatsApp number",
     "alternatePhone": "Alternate phone number",
@@ -185,8 +187,11 @@ export function handleTranscriptionResult(
                     }
                 }
             }
-            if (patientData.age != null && patientData.age > 0) {
+            if (patientData.age != null && patientData.age >= 0) {
                 formStore.age.set(patientData.age.toString());
+            }
+            if (patientData.ageMonths != null && patientData.ageMonths >= 0) {
+                formStore.ageMonths.set(patientData.ageMonths.toString());
             }
             if (patientData.accountCreatedBy) {
                 formStore.accountCreatedBy.set(patientData.accountCreatedBy);
