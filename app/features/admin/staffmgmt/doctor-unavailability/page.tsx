@@ -12,6 +12,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/co
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { WrappedCell } from "@/features/shared/components/table-cells/wrapped-cell";
 import { canCreateDoctorUnavailability, canDeleteDoctorUnavailability, canEditDoctorUnavailability, canViewDoctorUnavailability } from "@/features/shared/permissions/staff-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
@@ -151,8 +152,8 @@ function DoctorUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => "Reason",
-                cellRenderFn: (item: DoctorUnavailabilityNew) => item.reason,
-                width: { kind: "flex", weight: 1, min: 200 },
+                cellRenderFn: (item: DoctorUnavailabilityNew) => <WrappedCell text={item.reason} />,
+                width: { kind: "flex", weight: 1, min: 200, max: 350 },
             }];
 
         if (canEdit || canDelete) {

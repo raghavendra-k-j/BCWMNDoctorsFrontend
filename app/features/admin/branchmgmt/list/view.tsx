@@ -12,6 +12,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
@@ -99,8 +100,8 @@ function ListTable() {
         {
             id: 'name',
             headerRenderFn: () => t("branchListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.name,
-            width: { kind: 'flex', weight: 1, min: 200 },
+            cellRenderFn: (branch) => <WrappedCell text={branch.name} />,
+            width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {
             id: 'contactNumber',
