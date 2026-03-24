@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useMatch, useNavigate, useParams } from "react-router";
 import { FacilityUpsertStore } from "./store";
 import { FacilityUpsertForm } from "./view";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 //#region Helper Types & Hooks
 //Code Review: COMPLETED
@@ -30,8 +31,8 @@ function useUpsertRouteParams(): UpsertRouteParams {
     const params = useParams<{ facilityId?: string }>();
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
     const isCreateMode = !params.facilityId && !isSettingsRoute;
-    const facilityId = isSettingsRoute 
-        ? facilityConfig.facilityId 
+    const facilityId = isSettingsRoute
+        ? facilityConfig.facilityId
         : (params.facilityId ?? null);
     return { facilityId, isCreateMode };
 }
@@ -79,7 +80,7 @@ export default function FacilityUpsertPage() {
         return () => store.unmount();
     }, [store]);
 
-    if(!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
+    if (!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable centered>
                 <PageForbidden />
@@ -147,7 +148,7 @@ function Header({ store }: { store: FacilityUpsertStore }) {
                     <AdminPageCrumb title={createTitle} />
                 ) : (
                     <>
-                        <AdminPageCrumb title={store.facilityDetails.name} />
+                        <AdminPageCrumb title={<OverflowText text={store.facilityDetails.name} maxWidth="12rem" />} />
                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb title={editLabel} />
                     </>
