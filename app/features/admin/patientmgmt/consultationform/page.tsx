@@ -96,7 +96,11 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
     // Handle route-based mode changes
     if (isAddRoute) {
       if (!store.isAddMode) {
-        store.enterAddMode();
+        const searchParams = new URLSearchParams(location.search);
+        const visitCategory = searchParams.get("visitCategory") || undefined;
+        const parentVisitId = searchParams.get("parentVisitId") || undefined;
+
+        store.enterAddMode({ visitCategory, parentVisitId });
       }
     } else if (isBaseRoute) {
       // View mode - exit form if it's open
@@ -184,6 +188,18 @@ function PageInner() {
     store.printSingleConsultation(visitId);
   };
 
+  const handleFollowUp = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Follow-up&parentVisitId=${row.parentVisitId || row.visitId}`);
+  };
+
+  const handleTriage = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Triage&parentVisitId=${row.parentVisitId || row.visitId}`);
+  };
+
+  const handleReportsReview = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Reports review&parentVisitId=${row.parentVisitId || row.visitId}`);
+  };
+
   return (
     <TableModalProvider>
       <AdminFixedMain asChild>
@@ -240,6 +256,9 @@ function PageInner() {
                     handleEdit={handleEdit}
                     handleRetry={handleRetry}
                     handlePrint={handlePrint}
+                    handleFollowUp={handleFollowUp}
+                    handleTriage={handleTriage}
+                    handleReportsReview={handleReportsReview}
                   />
 
                 );
@@ -267,11 +286,17 @@ function PageInner() {
 function ConsultationTableContent({
   handleEdit,
   handleRetry,
-  handlePrint
+  handlePrint,
+  handleFollowUp,
+  handleTriage,
+  handleReportsReview
 }: {
   handleEdit: (consultationId: string) => void;
   handleRetry: () => void;
   handlePrint: (visitId: number) => void;
+  handleFollowUp: (row: any) => void;
+  handleTriage: (row: any) => void;
+  handleReportsReview: (row: any) => void;
 }) {
 
   const store = useConsultationFormStore();
@@ -281,6 +306,9 @@ function ConsultationTableContent({
     onEdit: handleEdit,
     store,
     onPrint: handlePrint,
+    onFollowUp: handleFollowUp,
+    onTriage: handleTriage,
+    onReportsReview: handleReportsReview,
     isPatientContext: false
   });
   return (

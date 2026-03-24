@@ -684,18 +684,25 @@ export class ConsultationFormStore {
     return this.mode === "add" || this.mode === "edit";
   }
 
-  enterAddMode() {
+  enterAddMode(queryParams?: { visitCategory?: string; parentVisitId?: string }) {
     this.mode = "add";
     this.editingConsultationId = null;
     this.activeTab = 'form';
     this.resetForm();
-    this.resetForm();
     this.updateFollowUpDateValidator();
-    this.prefillGestationalAgeInStatus();
-
 
     if (this.currentPatientId) {
       this.fetchVisitNumberForPatient(this.currentPatientId);
+
+      // Handle query params coming from URL (Follow-up, Triage, etc)
+      if (queryParams?.visitCategory) {
+        this.visitForm.visitType.set(queryParams.visitCategory);
+      }
+
+      if (queryParams?.parentVisitId) {
+        this.parentVisitId = parseInt(queryParams.parentVisitId) || 0;
+      }
+
       // Pre-set ANC or PNC based on stage if pregnancy data exists
       if (this.pregnancyData) {
         const outcome = this.pregnancyData.outCome?.toLowerCase();
@@ -708,6 +715,33 @@ export class ConsultationFormStore {
         }
       }
     }
+  }
+
+  /**
+   * Start a new related visit (Follow-up, Triage, or Reports Review) based on an existing record.
+   */
+  startRelatedVisit(parent: ConsultationRecord, category: string) {
+    this.mode = "add";
+    this.editingConsultationId = null;
+    this.activeTab = 'form';
+    this.resetForm();
+
+    // The new visit's parent is the first visit of this series
+    this.parentVisitId = parent.parentVisitId || parent.visitId || 0;
+
+    // Set the visit stage (Follow-up, Triage, etc)
+    // visitForm.visitType maps to the API's visitCategory
+    this.visitForm.visitType.set(category);
+
+    // Maintain the medical context (ANC, PNC, Others)
+    // visitForm.visitCategory maps to the API's visitType
+    const type = parent.visitType || "Others";
+    this.visitForm.visitCategory.set(type);
+
+    this.updateFollowUpDateValidator();
+
+    // Recalculate gestational/postnatal age for the new visit
+    this.updateVisitStatusBasedOnCategory(true);
   }
 
   enterEditMode(consultationId: string) {

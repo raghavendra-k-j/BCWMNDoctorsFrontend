@@ -122,5 +122,7 @@
     "error.no.selection": "No consultation selected for editing",
     "success.added": "Consultation added successfully",
     "success.updated": "Consultation updated successfully",
+    "triage": "Triage",
+    "reports.review": "Reports Review",
     "v.stands.for.visit": "(V stands for Visit)"
 }

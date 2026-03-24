@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
-import { Edit, Eye, Printer } from "lucide-react";
+import { Edit, Eye, Printer, Repeat, AlertTriangle, FileText } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { useTranslation } from "react-i18next";
 import type { ConsultationRecord } from "./store";
@@ -15,6 +15,9 @@ interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
   onPrint?: (visitId: number) => void;
+  onFollowUp?: (row: ConsultationRecord) => void;
+  onTriage?: (row: ConsultationRecord) => void;
+  onReportsReview?: (row: ConsultationRecord) => void;
   isPatientContext?: boolean;
 }
 
@@ -23,6 +26,9 @@ export function useConsultationColumns({
   onEdit,
   store,
   onPrint,
+  onFollowUp,
+  onTriage,
+  onReportsReview,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
 
@@ -271,7 +277,24 @@ export function useConsultationColumns({
                         onPrint(row.visitId!);
                       }
                     }
-                  }] : [])
+                  }] : []),
+                  ...(!isPatientContext && row.visitId ? [
+                    {
+                      label: t("follow.up"),
+                      icon: Repeat,
+                      onClick: () => onFollowUp?.(row)
+                    },
+                    {
+                      label: t("triage"),
+                      icon: AlertTriangle,
+                      onClick: () => onTriage?.(row)
+                    },
+                    {
+                      label: t("reports.review"),
+                      icon: FileText,
+                      onClick: () => onReportsReview?.(row)
+                    }
+                  ] : [])
                 ]}
               />
             );
@@ -281,7 +304,7 @@ export function useConsultationColumns({
 
       return cols;
     },
-    [onEdit, onPrint, isPatientContext, canEdit, canPrint, hasAnyActions, t]
+    [onEdit, onPrint, onFollowUp, onTriage, onReportsReview, isPatientContext, canEdit, canPrint, hasAnyActions, t]
 
   );
 }
