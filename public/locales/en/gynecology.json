@@ -202,7 +202,7 @@
             "selected": "Print Selected"
         },
         "search": {
-            "placeholder": "Search by Labs/Scans"
+            "placeholder": "Search by LabTest/Scans"
         }
     },
     "tabs": {
@@ -226,5 +226,6 @@
         "cancel": "Cancel",
         "saving": "Saving...",
         "updating": "Updating..."
-    }
+    },
+    "v.stands.for.visit": "(V stands for Visit)"
 }

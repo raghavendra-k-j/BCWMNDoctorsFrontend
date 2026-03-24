@@ -342,8 +342,14 @@ export function AddObstetricHistoryDrawer({
         }}
       >
         <DrawerContent className="!max-w-3xl h-full flex flex-col">
+
           <QuickDrawerHeader
             title={isEditing ? t("modals.edit.title") : t("modals.add.title")}
+            titleExtras={
+              <span className="text-tiny text-muted-foreground whitespace-nowrap pt-1">
+                {t("hash.stands.for.number")}
+              </span>
+            }
           >
             {!isReadonly && (
               <RecordButton

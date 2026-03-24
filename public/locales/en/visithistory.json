@@ -121,5 +121,6 @@
     "error.fetch.print": "Failed to load consultation details for printing",
     "error.no.selection": "No consultation selected for editing",
     "success.added": "Consultation added successfully",
-    "success.updated": "Consultation updated successfully"
+    "success.updated": "Consultation updated successfully",
+    "v.stands.for.visit": "(V stands for Visit)"
 }

@@ -89,6 +89,7 @@ export class ConsultationFormStore {
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
   selectedItems: Set<number> = new Set();
+  activeTab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment' = 'form';
 
 
   // Pregnancy Data (for header display)
@@ -220,7 +221,8 @@ export class ConsultationFormStore {
       toggleItemSelection: action,
       selectAllItems: action,
       clearSelection: action,
-      printSelectedConsultations: action
+      printSelectedConsultations: action,
+      setActiveTab: action
     });
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
@@ -229,6 +231,10 @@ export class ConsultationFormStore {
     this.initFields();
     this.prescriptionStore = new PrescriptionStore("Anc");
     this.setupReactions();
+  }
+
+  setActiveTab(tab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment') {
+    this.activeTab = tab;
   }
 
   // ============ INITIALIZATION ============
@@ -681,6 +687,7 @@ export class ConsultationFormStore {
   enterAddMode() {
     this.mode = "add";
     this.editingConsultationId = null;
+    this.activeTab = 'form';
     this.resetForm();
     this.resetForm();
     this.updateFollowUpDateValidator();
@@ -730,6 +737,7 @@ export class ConsultationFormStore {
 
     this.mode = "edit";
     this.editingConsultationId = String(consultation.visitHistoryId || consultation.visitId);
+    this.activeTab = 'form';
     this.updateFollowUpDateValidator();
 
     this.loadConsultationByVisitHistoryId(this.currentPatientId, consultation.visitId);
@@ -738,6 +746,7 @@ export class ConsultationFormStore {
   exitFormMode() {
     this.mode = "view";
     this.editingConsultationId = null;
+    this.activeTab = 'form';
     this.resetForm();
     this.updateFollowUpDateValidator();
   }
@@ -973,7 +982,7 @@ export class ConsultationFormStore {
 
     // Prefill only if status is empty OR it's already a postnatal string
     const currentStatus = this.visitForm.status.value.trim();
-    const isPostnatalPattern = /postnatal$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
+    const isPostnatalPattern = /days?$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
 
     if (!isPostnatalPattern && !force) return;
 

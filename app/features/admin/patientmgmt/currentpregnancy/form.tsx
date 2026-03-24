@@ -12,6 +12,7 @@ import type { TranscribeResult } from "@/features/transcribe";
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { PREGNANCY_OUTCOMES } from "@/domain/common/const/currentpregancy-const";
 import { TextField } from "@/ui/components/text-field/text-field";
+import { calculatePostnatalAge } from "@/calculations/pregnancy/postnatal-age-calculation";
 
 // ============================================================================
 // TRANSCRIPTION PROMPT GENERATOR
@@ -314,7 +315,7 @@ export function PregnancyFormFields({
                         < >
                             <div className="flex flex-col gap-2">
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 ">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
                                     <div className="flex flex-col">
                                         <DateFormField
                                             id={`${idPrefix}-pregnancy-end-date`}
@@ -323,11 +324,26 @@ export function PregnancyFormFields({
                                             field={store.pregnancyEndDate}
                                             disabled={disabled}
                                             required
+                                            // min={store.pregnancyOutcome.value === "Delivery" ? formatInputDateString(new Date(Date.now() - 42 * 24 * 60 * 60 * 1000)) : undefined}
                                             max={formatInputDateString(new Date())}
                                         />
-
-
                                     </div>
+
+                                    {/* {store.pregnancyOutcome.value === "Delivery" && (
+                                        <div className="flex flex-col">
+                                            <TextField
+                                                id={`${idPrefix}-postnatal-age`}
+                                                label="Days from delivery"
+                                                field={{
+                                                    value: calculatePostnatalAge(store.pregnancyEndDate.value?.toISOString()),
+                                                    isDisabled: disabled,
+                                                    errorMessage: null
+                                                } as any}
+                                                disabled={true}
+                                                placeholder="-"
+                                            />
+                                        </div>
+                                    )} */}
                                 </div>
                             </div>
                         </>
