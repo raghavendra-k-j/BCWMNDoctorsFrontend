@@ -146,8 +146,6 @@ function PageInner() {
   const [showUnsavedChangesDialog, setShowUnsavedChangesDialog] = useState(false);
 
 
-
-
   const handleEdit = (consultationId: string) => {
     logger.info("handleEdit called with consultationId:", consultationId);
     // Just call the store method directly, no navigation
@@ -383,23 +381,23 @@ function PageInner() {
                 if (store.isFormOpen) {
                   const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
 
-                if (formError) {
-                  if ((formError as any).statusCode === 403 || formError.code === "403") {
-                    return <PageForbidden />;
+                  if (formError) {
+                    if ((formError as any).statusCode === 403 || formError.code === "403") {
+                      return <PageForbidden />;
+                    }
+                    return (
+                      <PageError
+                        error={formError}
+                        onRetry={() => {
+                          if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
+                            store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
+                          } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
+                            store.fetchVisitNumberForPatient(store.currentPatientId);
+                          }
+                        }}
+                      />
+                    );
                   }
-                  return (
-                    <PageError
-                      error={formError}
-                      onRetry={() => {
-                        if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
-                          store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
-                        } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
-                          store.fetchVisitNumberForPatient(store.currentPatientId);
-                        }
-                      }}
-                    />
-                  );
-                }
 
                   return (
                     <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>

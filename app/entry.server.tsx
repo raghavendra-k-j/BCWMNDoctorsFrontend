@@ -18,9 +18,10 @@ const env = {
   branchId: Number(process.env.APP_BRANCH_ID) || 2001,
   isDevelopmentMode: process.env.APP_DEVELOPMENT_MODE === "true",
   isDemoMode: process.env.APP_DEMO_MODE === "true",
+  recaptchaSiteKey: process.env.VITE_RECAPTCHA_SITE_KEY || "",
 };
 
-logger.debug("Server starting with env:", env);
+logger.info("Server starting with env:", env);
 setAppEnv(env);
 createServerApi({ baseURL: env.apiUrl });
 

@@ -1,6 +1,4 @@
 import dayjs from "dayjs";
-import { useEffect } from "react";
-import type { JsonObject } from "@/core/types/json";
 import { type TranscribeResult } from "@/features/transcribe";
 import type { ConsultationFormStore } from "./store";
 
