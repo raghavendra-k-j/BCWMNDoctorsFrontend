@@ -313,7 +313,7 @@ function AdminSetupSection() {
                         placeholder={t("facilityCreate.adminPhone.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.adminPhone}
                         required
-                        maxLength={policy.commonFormPolicy.contactDetailsPolicy.contactNumberMaxLength}
+                        //maxLength={policy.commonFormPolicy.contactDetailsPolicy.contactNumberMaxLength}
                         className="@2xl/admin:col-span-4"
                     />
 
