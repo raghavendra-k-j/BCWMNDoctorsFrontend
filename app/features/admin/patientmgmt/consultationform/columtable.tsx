@@ -88,7 +88,7 @@ export function useConsultationColumns({
         {
           id: "visitDateTime",
           width: { kind: "flex", min: 200 },
-          headerRenderFn: () => t("visit.date"),
+          headerRenderFn: () => t("date.header"),
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.visitDate) return "-";
             const dateStr = formatDate(new Date(row.visitDate));
@@ -113,7 +113,7 @@ export function useConsultationColumns({
         {
           id: "visitCategory",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("visit.category"),
+          headerRenderFn: () => t("category.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.visitCategory || ""}
@@ -126,7 +126,7 @@ export function useConsultationColumns({
         {
           id: "visitType",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("visit.type"),
+          headerRenderFn: () => t("type.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.visitType || ""}
@@ -179,7 +179,7 @@ export function useConsultationColumns({
         {
           id: "labs",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("labs.scans"),
+          headerRenderFn: () => t("labs.table.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.test || "-"}
@@ -192,7 +192,7 @@ export function useConsultationColumns({
         {
           id: "scans",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("scans.imaging"),
+          headerRenderFn: () => t("scans.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.scans || "-"}
@@ -205,7 +205,7 @@ export function useConsultationColumns({
         {
           id: "followUpDate",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("follow.up.date"),
+          headerRenderFn: () => t("follow.up.header"),
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.followUpDate) return "-";
             const dateStr = formatDate(new Date(row.followUpDate));
