@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { TimeFormField } from "@/ui/components/time-field/time-form-field";
-import { digitsOnlyFormatter } from "@/ui/input-formatters";
+import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 import { hospitalNumberFormatter } from "@/ui/input-formatters/patient-formatters";
@@ -25,19 +25,21 @@ import { cn } from "@/ui/utils/cn";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
+import {
+    ADDRESS_LINE_MAX_LENGTH,
+    CITY_MAX_LENGTH,
+    COUNTRY_MAX_LENGTH,
+    PINCODE_MAX_LENGTH,
+    STATE_MAX_LENGTH
+} from "@/domain/common/const/common-entity-const";
 import { PatientUpsertContext, PatientUpsertStore, usePatientUpsertStore } from "./store";
 import {
     EMERGENCY_CONTACT_NAME_MAX_LENGTH,
-    PATIENT_ADDRESS_MAX_LENGTH,
     PATIENT_BASIC_COMMENTS_MAX_LENGTH,
-    PATIENT_CITY_MAX_LENGTH,
-    PATIENT_COUNTRY_MAX_LENGTH,
     PATIENT_EMAIL_MAX_LENGTH,
     PATIENT_FULL_NAME_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
-    PATIENT_OCCUPATION_MAX_LENGTH,
-    PATIENT_PINCODE_MAX_LENGTH,
-    PATIENT_STATE_MAX_LENGTH
+    PATIENT_OCCUPATION_MAX_LENGTH
 } from "@/domain/common/const/patient-const";
 
 //region Main Form
@@ -472,8 +474,11 @@ function AddressInformation() {
                         placeholder={t('field_address_line1_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.addressLine1}
                         required
-                        maxLength={PATIENT_ADDRESS_MAX_LENGTH}
-                        inputFormatters={[addressFormatter()]}
+                        maxLength={ADDRESS_LINE_MAX_LENGTH}
+                        inputFormatters={[
+                            addressFormatter(),
+                            lengthLimitingFormatter(ADDRESS_LINE_MAX_LENGTH)
+                        ]}
                         className="@2xl:col-span-12 @5xl:col-span-12 @md:col-span-12"
                     />
                     {/* <TextFormField
@@ -491,8 +496,11 @@ function AddressInformation() {
                         placeholder={t('field_city_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.city}
                         required
-                        maxLength={PATIENT_CITY_MAX_LENGTH}
-                        inputFormatters={[locationFormatter()]}
+                        maxLength={CITY_MAX_LENGTH}
+                        inputFormatters={[
+                            locationFormatter(),
+                            lengthLimitingFormatter(CITY_MAX_LENGTH)
+                        ]}
                         className="@2xl:col-span-6  @5xl:col-span-3 @md:col-span-6"
                     />
                     <TextFormField
@@ -500,8 +508,11 @@ function AddressInformation() {
                         label={t('field_state_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_state_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.state}
-                        maxLength={PATIENT_STATE_MAX_LENGTH}
-                        inputFormatters={[locationFormatter()]}
+                        maxLength={STATE_MAX_LENGTH}
+                        inputFormatters={[
+                            locationFormatter(),
+                            lengthLimitingFormatter(STATE_MAX_LENGTH)
+                        ]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
                     <TextFormField
@@ -509,8 +520,11 @@ function AddressInformation() {
                         label={t('field_country_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_country_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.country}
-                        maxLength={PATIENT_COUNTRY_MAX_LENGTH}
-                        inputFormatters={[locationFormatter()]}
+                        maxLength={COUNTRY_MAX_LENGTH}
+                        inputFormatters={[
+                            locationFormatter(),
+                            lengthLimitingFormatter(COUNTRY_MAX_LENGTH)
+                        ]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
                     <TextFormField
@@ -518,8 +532,11 @@ function AddressInformation() {
                         label={t('field_pincode_label', { ns: patientManagementNamespace })}
                         placeholder={t('field_pincode_placeholder', { ns: patientManagementNamespace })}
                         field={store.formStore.pincode}
-                        maxLength={PATIENT_PINCODE_MAX_LENGTH}
-                        inputFormatters={[digitsOnlyFormatter()]}
+                        maxLength={PINCODE_MAX_LENGTH}
+                        inputFormatters={[
+                            digitsOnlyFormatter(),
+                            lengthLimitingFormatter(PINCODE_MAX_LENGTH)
+                        ]}
                         className="@2xl:col-span-6 @5xl:col-span-3 @md:col-span-6"
                     />
                 </div>
