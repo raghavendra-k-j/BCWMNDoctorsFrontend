@@ -14,7 +14,7 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
-import { addressFormatter, emailFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
+import { addressFormatter, emailFormatter, locationFormatter, websiteFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
 import { Building } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -147,7 +147,10 @@ function GeneralSection() {
                         field={formStore.website}
                         maxLength={policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
-                        inputFormatters={[lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)]}
+                        inputFormatters={[
+                            websiteFormatter(),
+                            lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)
+                        ]}
                     />
 
                     <PhoneFormField

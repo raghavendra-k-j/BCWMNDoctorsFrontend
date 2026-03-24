@@ -13,7 +13,7 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
-import { addressFormatter, emailFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
+import { addressFormatter, emailFormatter, locationFormatter, websiteFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
 import { Building } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -114,6 +114,7 @@ function GeneralSection() {
                                 maxLength={policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength}
                                 className="@2xl/fields:col-span-4"
                                 inputFormatters={[
+                                    websiteFormatter(),
                                     lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength),
                                 ]}
                             />

@@ -2,7 +2,7 @@ import type { FacilityDetails } from "@/domain/facilitymgmt/models/facility-deta
 import type { CreateFacilityReq, UpsertFacilityReq } from "@/domain/facilitymgmt/models/facility-models";
 import { CreateFacilityReqSchema, UpsertFacilityReqSchema } from "@/domain/facilitymgmt/models/facility-models";
 import { FacilityType } from "@/domain/facilitymgmt/models/facility-type";
-import { buildEmailValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator } from "@/domain/validation/common-validations";
+import { buildEmailValidator, buildNotNullValidator, buildPasswordValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator, buildWebsiteValidator } from "@/domain/validation/common-validations";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -142,7 +142,7 @@ export class FacilityFormStore {
             }),
         });
         this.website = this.form.field<string>("website", "", {
-            validator: buildStringValidator({
+            validator: buildWebsiteValidator({
                 label: this.t("contactFields.website.label", { ns: baseNamespace }),
                 required: () => false,
                 minLength: this.parentStore.upsertPolicy.commonFormPolicy.contactDetailsPolicy.websiteMinLength,
