@@ -8,7 +8,7 @@ export const PatientListItemSchema = z.object({
     name: z.string(),
     salutation: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
-    dob: z.string().transform(val => new Date(val)),
+    dob: z.coerce.date().nullable(),
     ageInYears: z.number(),
     ageInMonths: z.number().nullable(),
     phone: z.string(),
