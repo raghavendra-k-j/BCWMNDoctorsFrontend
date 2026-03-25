@@ -479,6 +479,7 @@ export class CurrentPregnancyStore {
             // Also trigger validation on fields to show inline errors if needed
             this.lmpDate.validate();
             this.scanEddDate.validate();
+            this.pregnancyEndDate.validate();
             return false;
         }
 
