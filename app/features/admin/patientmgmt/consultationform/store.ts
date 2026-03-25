@@ -2,7 +2,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
-import { errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, loadingToast, successToast, warningToast, validationErrorToast, dismissToast } from "@/ui/components/toast";
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
@@ -835,17 +835,12 @@ export class ConsultationFormStore {
     const isFormValid = this.form.validateForm();
     if (!isFormValid) {
       const errors = this.form.getErrors();
-      const errorMessages = Object.values(errors);
+      const errorMessages = Object.values(errors).filter(Boolean) as string[];
 
       logger.error("Form validation failed", errors);
 
       if (errorMessages.length > 0) {
-        // Display the first few errors to avoid flooding the toast
-        const displayMsg = errorMessages.length > 1
-          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
-          : errorMessages[0];
-
-        errorToast(`Validation Failed: ${displayMsg}`);
+        validationErrorToast(errorMessages);
       } else {
         errorToast("Please fix validation errors before saving");
       }
@@ -1116,48 +1111,59 @@ export class ConsultationFormStore {
 
     logger.info("Creating consultation with data:", requestBody);
 
-    const result = await createConsultation(requestBody);
+    let toastId: string | number | null = null;
+    try {
+      toastId = loadingToast("Saving consultation...");
+      const result = await createConsultation(requestBody);
 
-    if (result.isError()) {
-      const appError = toAppError(result.error);
+      if (result.isError()) {
+        const appError = toAppError(result.error);
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        logger.error(" Error adding consultation:", appError);
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
+
+      if (!result.data) {
+        const appError = toAppError(new Error("No data received from server"));
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
+
+      const savedConsultation = result.data;
+      logger.info(" Consultation saved successfully:", savedConsultation);
+
+      runInAction(() => {
+        // Add to lists
+        this.allConsultations.unshift(savedConsultation);
+        this.submitState = DataState.data(undefined);
+      });
+
+      successToast("Consultation added successfully", { id: toastId });
+      return true;
+    } catch (error) {
+      const appError = toAppError(error);
+      logger.error("Error during consultation save:", appError);
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });
-      logger.error(" Error adding consultation:", appError);
       errorToast(appError.message, {
         description: appError.description,
+        id: toastId ?? undefined,
       });
       return false;
     }
-    if (!result.data) {
-      const appError = toAppError(new Error("No data received from server"));
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    const savedConsultation = result.data;
-    logger.info(" Consultation saved successfully:", savedConsultation);
-
-    runInAction(() => {
-      // Add to lists
-      this.allConsultations.unshift(savedConsultation);
-      // this.consultations.unshift(savedConsultation); // Computed
-      // this.totalItems = this.consultations.length; // Computed
-
-      this.submitState = DataState.data(undefined);
-    });
-
-    // Exit form mode to return to view
-    // this.exitFormMode();
-
-    successToast("Consultation added successfully");
-
-    return true;
   }
 
   private async updateConsultationRecord(): Promise<boolean> {
@@ -1242,62 +1248,76 @@ export class ConsultationFormStore {
       completeAppt: completeAppt
     };
 
-    logger.info("Updating consultation with data:", requestBody);
 
-    const result = await updateConsultation(
-      this.currentPatientId || "",
-      Number(this.visitForm.visitNumber.value),
-      requestBody
-    );
+    logger.info(`Updating consultation ${this.editingConsultationId} with data:`, requestBody);
 
-    if (result.isError()) {
-      const appError = toAppError(result.error);
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      logger.error("Error updating consultation:", appError);
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    if (!result.data) {
-      const appError = toAppError(new Error("No data received from server"));
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    const updatedConsultation = result.data;
-
-    runInAction(() => {
-      // Update in allConsultations array
-      const allIndex = this.allConsultations.findIndex(
-        c => c.visitHistoryId === updatedConsultation.visitHistoryId
+    let toastId: string | number | null = null;
+    try {
+      toastId = loadingToast("Updating consultation...");
+      const result = await updateConsultation(
+        this.currentPatientId || "",
+        Number(this.visitForm.visitNumber.value),
+        requestBody
       );
-      if (allIndex !== -1) {
-        this.allConsultations[allIndex] = updatedConsultation;
+
+      if (result.isError()) {
+        const appError = toAppError(result.error);
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        logger.error(" Error updating consultation:", appError);
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
       }
 
+      if (!result.data) {
+        const appError = toAppError(new Error("No data received from server"));
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
 
-      this.submitState = DataState.data(undefined);
+      const updatedConsultation = result.data;
+      logger.info(" Consultation updated successfully:", updatedConsultation);
 
-      // Capture the new state as baseline for detecting future changes
-      this.form.captureInitialState();
-    });
+      runInAction(() => {
+        // Update item in allConsultations list
+        const index = this.allConsultations.findIndex(c => c.visitHistoryId === updatedConsultation.visitHistoryId);
+        if (index !== -1) {
+          this.allConsultations[index] = updatedConsultation;
+        }
 
-    logger.info("Consultation updated successfully:", result.data);
-    successToast("Consultation updated successfully");
+        // Capture the new state as baseline for detecting future changes
+        this.form.captureInitialState();
+        this.submitState = DataState.data(undefined);
+      });
 
-    // Start with blank state or detailed view state//3rd-feb-2026(added the exitform)
-    this.exitFormMode();
+      successToast("Consultation updated successfully", { id: toastId });
 
-    return true;
+      // Return to list or detailed view
+      this.exitFormMode();
+
+      return true;
+    } catch (error) {
+      const appError = toAppError(error);
+      logger.error("Error during consultation update:", appError);
+      runInAction(() => {
+        this.submitState = DataState.error(appError);
+      });
+      errorToast(appError.message, {
+        description: appError.description,
+        id: toastId ?? undefined,
+      });
+      return false;
+    }
   }
 
   /**

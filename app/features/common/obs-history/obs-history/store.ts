@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import {errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, successToast, validationErrorToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -111,6 +111,14 @@ export class ObstetricHistoryStore {
     // Initialization Logic if needed
   }
 
+  showValidationErrors(controller: FieldsController) {
+    const errors = controller.getErrors();
+    const errorMessages = Object.values(errors).filter(Boolean) as string[];
+    if (errorMessages.length > 0) {
+      validationErrorToast(errorMessages);
+    }
+  }
+
   private formatPregnancyYearForDisplay(date: Date | null): string {
     if (!date) return "";
     return date.getFullYear().toString();
@@ -149,7 +157,7 @@ export class ObstetricHistoryStore {
     const patientId = this.patientId;
 
     if (!this.formStore.hasAnyModalData()) {
-      errorToast(this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace }));
+      validationErrorToast([this.t("validation.at_least_one_field", { ns: obstetricHistoryNamespace })]);
       throw new Error("No data to save");
     }
 
@@ -168,7 +176,7 @@ export class ObstetricHistoryStore {
       logger.info("Sending payload:", historyPayload);
 
       if (this.modalEditingIndex !== null) {
-        logger.info("===  Updating obstetric history record ===");
+        logger.info("Updating obstetric history record ");
 
         const pregnancyNo = Number(this.formStore.modalFields.pregnancyNo?.value);
 
@@ -283,7 +291,7 @@ export class ObstetricHistoryStore {
 
   async loadObstetricHistory(patientId: string) {
     this.patientId = patientId;
-    logger.info("===  Loading obstetric history ===");
+    logger.info("  Loading obstetric history");
 
     // Load summary
     this.obsSummaryStore.loadSummary(patientId);
