@@ -68,8 +68,8 @@ export function LoginForm({
         e.preventDefault();
         if (!captchaToken) return;
         await store.login();
-        recaptchaRef.current?.reset();
-        setCaptchaToken(null);
+        // On success: navigation unmounts this component, no reset needed.
+        // On failure: captcha stays solved so the user can retry immediately.
     };
 
     return (
