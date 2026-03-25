@@ -47,16 +47,10 @@ export const AncSummaryHeader = observer(({
     const displayRisks = [...pregnancyRisks.filter(r => r !== "Age < 18 or Age > 35")];
     const rh = overview?.rhFactor;
 
-
-    if (age !== null && age !== undefined) {
-        if (age < 18 || age > 35) {
-            displayRisks.unshift(`Age: ${age} (High Risk)`);
-        } else {
-            displayRisks.unshift(`Age: ${age}`);
-        }
-    } else {
-        displayRisks.unshift(`Age: -`);
+    if (age != null && (age < 18 || age > 35)) {
+        displayRisks.unshift(`Age: ${age} (High Risk)`);
     }
+
 
     if (rh?.toLowerCase().includes("-ve")) {
         displayRisks.unshift(`Rh Status: ${rh} (High Risk)`);
@@ -158,7 +152,7 @@ export const AncSummaryHeader = observer(({
 
 
             {/* The smaller cards row below anc summary - now collapsible */}
-            {allExpanded && (
+            {allExpanded && age != null && displayRisks.length > 0 && (
                 <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
                     {/* Card 1: Total Risk */}
                     {/* <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
@@ -170,11 +164,7 @@ export const AncSummaryHeader = observer(({
 
                     {/* Card 2: Profile Risks */}
                     <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 shadow-sm flex-1 flex flex-col justify-center">
-                        {displayRisks.length > 0 ? (
-                            <ProfileRiskTags risks={displayRisks} />
-                        ) : (
-                            <span className="text-xs text-slate-400 font-medium">No profile risks identified</span>
-                        )}
+                        <ProfileRiskTags risks={displayRisks} />
                     </div>
                 </div>
             )}
