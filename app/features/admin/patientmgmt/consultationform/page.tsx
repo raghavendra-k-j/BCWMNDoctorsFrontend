@@ -2,7 +2,6 @@ import { Observer, observer } from "mobx-react-lite";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-// Import your actual components
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
@@ -10,41 +9,27 @@ import { useAppStore } from "@/features/app-shell/context";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
 import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import {
-  AdminActionsGroup,
-  AdminPageHeaderBar,
-  AdminTitleGroup
-} from "@/features/shared/components/admin-containers/admin-page-header-container";
-import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminFixedContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { SaveButton } from "@/features/shared/components/button/save-button";
+import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { DataTable, DataTableFooter } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
-import { canViewAncPncVisit, canCreateAncPncVisit, canPrintAncPncVisit } from "@/features/shared/permissions";
-import { RecordButton } from "@/features/transcribe";
+import { canViewAncPncVisit } from "@/features/shared/permissions";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
-import { Button } from "@/ui/components/button";
-import { SearchInput } from "@/ui/components/search-input";
-import { cn } from "@/ui/utils/cn";
-import { Calendar, FileText, Pill, Printer, TestTube } from "lucide-react";
 import { useVisitApptStore } from "../components/visit-appt/store";
 import VisitApptContextProvider from "../components/visit-appt/view";
 import { useConsultationColumns } from "./columtable";
 import { ConsultationSidebar } from "./consultation-sidebar";
 import { ConsultationFormContext, useConsultationFormStore } from "./context";
-import { GenericFilterPopover } from "./fliter";
 import TestsScansSection from "./labsscans/page";
 import FollowUpSection from "./nextappointment/page";
-import { PregnancyDataInline } from "./pregnancy-data-inline";
 import { PrescriptionSection } from "./presciptiontab/presciption";
 import { ConsultationFormStore } from "./store";
-import { generateConsultationFormPrompt, handleConsultationTranscriptionResult } from "./transcription";
 import { TwoColumnScrollableLayout } from "./twocolumn";
 import VisitFormTab from "./visitform/page";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
+import { ConsultationHeader } from "./header/header";
 
 // Helper functions to build routes
 const buildConsultationFormRoute = (patientId: string | number) => {
@@ -103,13 +88,6 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
     const isAddRoute = location.pathname.endsWith('/add');
     const isBaseRoute = location.pathname === buildConsultationFormRoute(patientId);
 
-    logger.info("Route changed:", {
-      pathname: location.pathname,
-      isAddRoute,
-      isBaseRoute,
-      currentMode: store.mode
-    });
-
     // Load consultations data on initial mount
     if (store.loadState.isInit) {
       store.loadConsultations(patientId);
@@ -118,7 +96,11 @@ function ConsultationFormPageInner({ patientId }: { patientId: string }) {
     // Handle route-based mode changes
     if (isAddRoute) {
       if (!store.isAddMode) {
-        store.enterAddMode();
+        const searchParams = new URLSearchParams(location.search);
+        const visitCategory = searchParams.get("visitCategory") || undefined;
+        const parentVisitId = searchParams.get("parentVisitId") || undefined;
+
+        store.enterAddMode({ visitCategory, parentVisitId });
       }
     } else if (isBaseRoute) {
       // View mode - exit form if it's open
@@ -196,178 +178,35 @@ function PageInner() {
       navigateToList();
     }
   };
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   const success = await store.saveConsultation();
-
-  //   if (success !== false) {
-  //     store.exitFormMode();
-  //     navigateToList();
-  //   }
-  // };
 
   const handleRetry = () => {
     if (store.currentPatientId) {
       store.loadConsultations(store.currentPatientId);
     }
   };
-
-
-
   const handlePrint = (visitId: number) => {
     store.printSingleConsultation(visitId);
+  };
+
+  const handleFollowUp = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Follow-up&parentVisitId=${row.parentVisitId || row.visitId}`);
+  };
+
+  const handleTriage = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Triage&parentVisitId=${row.parentVisitId || row.visitId}`);
+  };
+
+  const handleReportsReview = (row: any) => {
+    navigate(`${buildConsultationFormAddRoute(patientId!)}?visitCategory=Reports review&parentVisitId=${row.parentVisitId || row.visitId}`);
   };
 
   return (
     <TableModalProvider>
       <AdminFixedMain asChild>
-
         <form onSubmit={handleSubmit} autoComplete="off" className="h-full">
-          <AdminPageHeaderBar>
-            <AdminTitleGroup>
-              <Observer>
-                {() => (
-                  <>
-                    {/* ---------- VIEW MODE ---------- */}
-                    {store.isViewMode && (
-                      <AdminPageCrumb
+          <ConsultationHeader onCancel={handleCancel} onAddNew={handleAddNew} />
 
-                        title={t("visit.history")}
-                        variant="active"
-                        icon={FileText}
-                      />
-                    )}
-
-                    {/* ---------- ADD MODE ---------- */}
-                    {store.isAddMode && (
-                      <>
-                        <AdminPageCrumb
-                          title={t("visit.history")}
-                          variant="inactive"
-                          icon={FileText}
-                          onClick={handleCancel}   // 👈 Click behaves like Cancel button
-
-                        />
-                        <AdminPageCrumbSeparator />
-
-                        <AdminPageCrumb
-                          title={t("add.visit")}
-                          variant="active"
-                          icon={FileText}
-                        />
-                      </>
-                    )}
-
-                    {/* ---------- EDIT MODE ---------- */}
-                    {store.isEditMode && (
-                      <>
-                        <AdminPageCrumb
-                          title={t("visit.history")}
-                          variant="inactive"
-                          icon={FileText}
-                          onClick={handleCancel}   // 👈 Click behaves like Cancel button
-
-                        />
-                        <AdminPageCrumbSeparator />
-
-                        <AdminPageCrumb
-                          title={t("edit.visit")}
-                          variant="active"
-                          icon={FileText}
-                        />
-                      </>
-                    )}
-                  </>
-                )}
-              </Observer>
-            </AdminTitleGroup>
-
-            {/* Pregnancy Data Display - Only show when form is open */}
-            <Observer>
-              {() => (
-                store.isFormOpen ? <PregnancyDataInline data={store.pregnancyData} /> : null
-              )}
-            </Observer>
-
-
-
-
-            <Observer>
-              {() => {
-                if (store.isFormOpen) {
-                  return (
-                    <AdminActionsGroup>
-                      <RecordButton
-                        prompt={generateConsultationFormPrompt}
-                        onResult={(result) => handleConsultationTranscriptionResult(result, store)}
-                      />
-                      <Button
-                        variant="outline"
-                        type="button"
-                        onClick={handleCancel}
-                        disabled={store.submitState.isLoading}
-                      >
-                        {t("cancel")}
-                      </Button>
-
-                      <SaveButton
-                        text={
-                          store.submitState.isLoading
-                            ? t("saving")
-                            : store.isEditMode
-                              ? t("update.visit")
-                              : t("save.visit")
-                        }
-                        type="submit"
-                        loading={store.submitState.isLoading}
-                        disabled={store.submitState.isLoading}
-                      />
-                    </AdminActionsGroup>
-                  );
-                }
-
-                return (
-                  <AdminActionsGroup className="flex-1 justify-end">
-                    <SearchInput
-                      className="w-full max-w-sm"
-                      placeholder={t("search.by.category")}
-                      onTextChanged={(text) => store.changeSearchQuery(text)}
-                    />
-                    <GenericFilterPopover
-                      store={store}
-                      filterConfig={{
-                        enableDate: true,
-                      }}
-                    />
-
-                    <Observer>
-                      {() => {
-                        const hasPrintPermission = sessionStore.currentUser.isStaff ? canPrintAncPncVisit(sessionStore.adminUser.sessionRole) : true;
-                        return (store.selectedItems.size > 0 && hasPrintPermission) ? (
-                          <Button variant="outline" onClick={() => store.printSelectedConsultations()}>
-                            <Printer className="h-4 w-4 mr-2" />
-                            {t("print.selected", { count: store.selectedItems.size })}
-                          </Button>
-                        ) : null;
-                      }
-                      }
-                    </Observer>
-
-                    {sessionStore.currentUser.isStaff && canCreateAncPncVisit(sessionStore.adminUser.sessionRole) && (
-                      <Button
-                        variant="default"
-                        onClick={handleAddNew}
-                      >
-                        {t("add.visit")}
-                      </Button>
-                    )}
-                  </AdminActionsGroup>
-                );
-              }}
-            </Observer>
-          </AdminPageHeaderBar>
-
-          <AdminScrollableContainer>
+          <AdminContainer scrollable={true}>
             <Observer>
               {() => {
                 if (store.loadState.isLoading || store.visitNumberLoadState.isLoading) {
@@ -381,23 +220,23 @@ function PageInner() {
                 if (store.isFormOpen) {
                   const formError = store.loadState.isError ? store.loadState.error : store.visitNumberLoadState.isError ? store.visitNumberLoadState.error : null;
 
-                if (formError) {
-                  if ((formError as any).statusCode === 403 || formError.code === "403") {
-                    return <PageForbidden />;
+                  if (formError) {
+                    if ((formError as any).statusCode === 403 || formError.code === "403") {
+                      return <PageForbidden />;
+                    }
+                    return (
+                      <PageError
+                        error={formError}
+                        onRetry={() => {
+                          if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
+                            store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
+                          } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
+                            store.fetchVisitNumberForPatient(store.currentPatientId);
+                          }
+                        }}
+                      />
+                    );
                   }
-                  return (
-                    <PageError
-                      error={formError}
-                      onRetry={() => {
-                        if (store.loadState.isError && store.editingConsultationId && store.currentPatientId) {
-                          store.loadConsultationByVisitHistoryId(store.currentPatientId, parseInt(store.editingConsultationId));
-                        } else if (store.visitNumberLoadState.isError && store.currentPatientId) {
-                          store.fetchVisitNumberForPatient(store.currentPatientId);
-                        }
-                      }}
-                    />
-                  );
-                }
 
                   return (
                     <UnsavedChangesGuard hasUnsavedChanges={() => store.hasUnsavedChanges}>
@@ -417,12 +256,15 @@ function PageInner() {
                     handleEdit={handleEdit}
                     handleRetry={handleRetry}
                     handlePrint={handlePrint}
+                    handleFollowUp={handleFollowUp}
+                    handleTriage={handleTriage}
+                    handleReportsReview={handleReportsReview}
                   />
 
                 );
               }}
             </Observer>
-          </AdminScrollableContainer>
+          </AdminContainer>
 
           <ConfirmationDialog
             open={showUnsavedChangesDialog}
@@ -440,18 +282,21 @@ function PageInner() {
     </TableModalProvider>
   );
 }
-
-
-
 // Table component
 function ConsultationTableContent({
   handleEdit,
   handleRetry,
-  handlePrint
+  handlePrint,
+  handleFollowUp,
+  handleTriage,
+  handleReportsReview
 }: {
   handleEdit: (consultationId: string) => void;
   handleRetry: () => void;
   handlePrint: (visitId: number) => void;
+  handleFollowUp: (row: any) => void;
+  handleTriage: (row: any) => void;
+  handleReportsReview: (row: any) => void;
 }) {
 
   const store = useConsultationFormStore();
@@ -461,10 +306,11 @@ function ConsultationTableContent({
     onEdit: handleEdit,
     store,
     onPrint: handlePrint,
+    onFollowUp: handleFollowUp,
+    onTriage: handleTriage,
+    onReportsReview: handleReportsReview,
     isPatientContext: false
   });
-
-
   return (
     <DataTableContainer>
       <Observer>
@@ -512,71 +358,40 @@ function ConsultationTableContent({
 
 export const ConsultationFormContent = observer(function ConsultationFormContent() {
   const store = useConsultationFormStore();
-  const { t } = useTranslation("visithistory");
-  const [activeTab, setActiveTab] = useState<'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment'>('form');
-
 
   return (
-    <AdminFixedContainer>
-      {/* TABS */}
-      <div className="bg-white shadow-sm mb-4">
-        <nav className="flex">
-          {[
-            { key: "form", label: t("visit.form"), icon: FileText },
-            { key: "TestsScansSection", label: t("labs.scans"), icon: TestTube },
-            { key: "prescriptions", label: t("prescriptions"), icon: Pill },
-            { key: "Nextappointment", label: t("next.appointment"), icon: Calendar },
-          ].map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setActiveTab(key as any)}
-              className={cn(
-                "flex items-center gap-2 px-6 py-3 border-b-2 text-sm font-medium cursor-pointer",
-                activeTab === key
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
+    <AdminContainer scrollable={false}>
       {/* CONTENT */}
       <div className="p-6">
-        {activeTab === "form" && (
+        {store.activeTab === "form" && (
           <TwoColumnScrollableLayout
             left={<VisitFormTab />}
             right={<ConsultationSidebar />}
           />
         )}
 
-        {activeTab === "TestsScansSection" && (
+        {store.activeTab === "TestsScansSection" && (
           <TwoColumnScrollableLayout
             left={<TestsScansSection />}
             right={<ConsultationSidebar />}
           />
         )}
 
-        {activeTab === "prescriptions" && (
+        {store.activeTab === "prescriptions" && (
           <TwoColumnScrollableLayout
             left={<PrescriptionSection />}
             right={<ConsultationSidebar />}
           />
         )}
 
-        {activeTab === "Nextappointment" && (
+        {store.activeTab === "Nextappointment" && (
           <TwoColumnScrollableLayout
             left={<FollowUpSection />}
             right={<ConsultationSidebar />}
           />
         )}
       </div>
-    </AdminFixedContainer>
+    </AdminContainer>
   );
 });
 

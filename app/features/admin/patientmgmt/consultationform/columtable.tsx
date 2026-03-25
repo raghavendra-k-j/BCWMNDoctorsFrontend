@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@/features/shared/components/datatable/models";
-import { Edit, Eye, Printer } from "lucide-react";
+import { Edit, Eye, Printer, Repeat, AlertTriangle, FileText } from "lucide-react";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { useTranslation } from "react-i18next";
 import type { ConsultationRecord } from "./store";
@@ -15,6 +15,9 @@ interface UseConsultationColumnsProps {
   onEdit: (consultationId: string) => void;
   store: any;
   onPrint?: (visitId: number) => void;
+  onFollowUp?: (row: ConsultationRecord) => void;
+  onTriage?: (row: ConsultationRecord) => void;
+  onReportsReview?: (row: ConsultationRecord) => void;
   isPatientContext?: boolean;
 }
 
@@ -23,6 +26,9 @@ export function useConsultationColumns({
   onEdit,
   store,
   onPrint,
+  onFollowUp,
+  onTriage,
+  onReportsReview,
   isPatientContext = false,
 }: UseConsultationColumnsProps) {
 
@@ -88,7 +94,7 @@ export function useConsultationColumns({
         {
           id: "visitDateTime",
           width: { kind: "flex", min: 200 },
-          headerRenderFn: () => t("visit.date"),
+          headerRenderFn: () => t("date.header"),
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.visitDate) return "-";
             const dateStr = formatDate(new Date(row.visitDate));
@@ -113,7 +119,7 @@ export function useConsultationColumns({
         {
           id: "visitCategory",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("visit.category"),
+          headerRenderFn: () => t("category.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.visitCategory || ""}
@@ -126,7 +132,7 @@ export function useConsultationColumns({
         {
           id: "visitType",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("visit.type"),
+          headerRenderFn: () => t("type.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.visitType || ""}
@@ -179,7 +185,7 @@ export function useConsultationColumns({
         {
           id: "labs",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("labs.scans"),
+          headerRenderFn: () => t("labs.table.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.test || "-"}
@@ -192,7 +198,7 @@ export function useConsultationColumns({
         {
           id: "scans",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("scans.imaging"),
+          headerRenderFn: () => t("scans.header"),
           cellRenderFn: (row: ConsultationRecord) => (
             <TruncatedCell
               text={row.scans || "-"}
@@ -205,7 +211,7 @@ export function useConsultationColumns({
         {
           id: "followUpDate",
           width: { kind: "flex", min: 160 },
-          headerRenderFn: () => t("follow.up.date"),
+          headerRenderFn: () => t("follow.up.header"),
           cellRenderFn: (row: ConsultationRecord) => {
             if (!row.followUpDate) return "-";
             const dateStr = formatDate(new Date(row.followUpDate));
@@ -271,7 +277,24 @@ export function useConsultationColumns({
                         onPrint(row.visitId!);
                       }
                     }
-                  }] : [])
+                  }] : []),
+                  ...(!isPatientContext && row.visitId ? [
+                    {
+                      label: t("follow.up"),
+                      icon: Repeat,
+                      onClick: () => onFollowUp?.(row)
+                    },
+                    {
+                      label: t("triage"),
+                      icon: AlertTriangle,
+                      onClick: () => onTriage?.(row)
+                    },
+                    {
+                      label: t("reports.review"),
+                      icon: FileText,
+                      onClick: () => onReportsReview?.(row)
+                    }
+                  ] : [])
                 ]}
               />
             );
@@ -281,7 +304,7 @@ export function useConsultationColumns({
 
       return cols;
     },
-    [onEdit, onPrint, isPatientContext, canEdit, canPrint, hasAnyActions, t]
+    [onEdit, onPrint, onFollowUp, onTriage, onReportsReview, isPatientContext, canEdit, canPrint, hasAnyActions, t]
 
   );
 }

@@ -7,7 +7,6 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { PregnancyOutcomeDisplay } from "./pregnancy-outcome-display";
 import { VisitType, VisitCategory } from "./constants";
 import { MAX_500 } from "@/domain/common/const/textarea-const";
 
@@ -101,8 +100,9 @@ function VisitInformationSection() {
                                 {(store.visitForm.visitCategory.value || "").toLowerCase() !== "others" && (
                                     <TextFormField
                                         id="input-status"
-                                        label={t("status")}
+                                        label={(store.visitForm.visitCategory.value || "").toLowerCase() === "pnc" ? "Days from delivery" : t("status")}
                                         placeholder={t("autofilled")}
+                                        disabled
                                         field={store.visitForm.status}
                                         className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                     />
@@ -119,13 +119,6 @@ function VisitInformationSection() {
                                     optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
-
-
-
-                                {/* Pregnancy Outcome Information (if applicable) - in same row */}
-                                {store.currentPatientId && (
-                                    <PregnancyOutcomeDisplay patientId={store.currentPatientId} />
-                                )}
                             </>
                         )}
                     </Observer>

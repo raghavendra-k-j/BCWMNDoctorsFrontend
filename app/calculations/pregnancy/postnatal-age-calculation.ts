@@ -12,10 +12,10 @@ import { formatLocalDateIso } from "@/core/utils/date-fmt";
 *
 * @param deliveryDateStr - Delivery date as ISO string or common formats
 * @param referenceDate - Optional date to calculate postnatal relative to (defaults to today)
-* @returns Formatted postnatal age as "X weeks and Y days postnatal" or "-" if invalid
+* @returns Formatted postnatal age as "X days" or "-" if invalid
 *
 * @example
-* calculatePostnatalAge("2025-10-01", "2025-10-25") // "3 weeks and 3 days postnatal"
+* calculatePostnatalAge("2025-10-01", "2025-10-25") // "24 days"
 */
 export function calculatePostnatalAge(deliveryDateStr: string | null | undefined, referenceDate?: Date | string): string {
     if (!deliveryDateStr) return "-";
@@ -39,14 +39,8 @@ export function calculatePostnatalAge(deliveryDateStr: string | null | undefined
 
         if (diffDays < 0) return "-";
 
-        const weeks = Math.floor(diffDays / 7);
-        const days = diffDays % 7;
-
-        if (diffDays === 0) return "0d ";
-        if (weeks === 0) return `${days} d `;
-        if (days === 0) return `${weeks} w `;
-
-        return `${weeks}w ${days}d `;
+        if (diffDays === 1) return "1 day";
+        return `${diffDays} d `;
     } catch {
         return "-";
     }

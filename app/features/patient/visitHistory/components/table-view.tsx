@@ -9,6 +9,7 @@ import { DataTableError, DataTableEmpty } from "@/features/shared/components/dat
 import { useConsultationColumns } from "@/features/admin/patientmgmt/consultationform/columtable";
 import { ConsultationMobileList } from "./mobile-list";
 import { useSessionStore } from "@/features/session/context";
+import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 
 interface ConsultationTableContentProps {
     store: PatientConsultationStore;
@@ -49,29 +50,31 @@ export function ConsultationTableContent({
             <div className="hidden sm:flex flex-col min-h-0 flex-1">
                 <Observer>
                     {() => (
-                        <DataTable
-                            columns={columns}
-                            isInit={() => false}
-                            isLoading={() => store.loadState.isLoading}
-                            isError={() => store.loadState.isError}
-                            isLoaded={() => store.loadState.isLoaded}
-                            getError={() => store.loadState.error ?? new Error(t("unknown.error"))}
-                            getData={() => store.consultations as any}
-                            errorRenderFn={(error) => {
-                                const appError = toAppError(error);
-                                return (
-                                    <DataTableError
-                                        message={appError.message}
-                                        description={appError.description}
-                                        appError={appError}
-                                        retryOptions={{ onRetry: handleRetry }}
-                                    />
-                                );
-                            }}
-                            emptyRenderFn={() => (
-                                <DataTableEmpty description={t("no.records")} />
-                            )}
-                        />
+                        <TableModalProvider>
+                            <DataTable
+                                columns={columns}
+                                isInit={() => false}
+                                isLoading={() => store.loadState.isLoading}
+                                isError={() => store.loadState.isError}
+                                isLoaded={() => store.loadState.isLoaded}
+                                getError={() => store.loadState.error ?? new Error(t("unknown.error"))}
+                                getData={() => store.consultations as any}
+                                errorRenderFn={(error) => {
+                                    const appError = toAppError(error);
+                                    return (
+                                        <DataTableError
+                                            message={appError.message}
+                                            description={appError.description}
+                                            appError={appError}
+                                            retryOptions={{ onRetry: handleRetry }}
+                                        />
+                                    );
+                                }}
+                                emptyRenderFn={() => (
+                                    <DataTableEmpty description={t("no.records")} />
+                                )}
+                            />
+                        </TableModalProvider>
                     )}
                 </Observer>
             </div>

@@ -38,10 +38,11 @@ import { cn } from "@/ui/utils/cn";
 import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
-export function QuickDrawerHeader({ title, description, children }: { title: string; description?: string, children?: React.ReactNode }) {
+export function QuickDrawerHeader({ title, description, children, titleExtras }: { title: string; description?: string, children?: React.ReactNode, titleExtras?: React.ReactNode }) {
     return (<div className="px-4 py-2 border-b border-default flex items-center justify-between gap-4">
-        <div>
+        <div className="flex items-center gap-3">
             <h1 className="text-lg font-bold">{title}</h1>
+            {titleExtras}
             {description && <p className="text-sm text-secondary">{description}</p>}
         </div>
         {children && <div className="flex items-center gap-2">

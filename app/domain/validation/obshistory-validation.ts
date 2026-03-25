@@ -8,6 +8,7 @@ import {
   MAX_PRETERM_BIRTHS,
   MAX_MISCARRIAGES,
   MAX_ABORTIONS,
+  MAX_ECTOPIC,
   MAX_LIVING_CHILDREN,
   MIN_VIABLE_GESTATIONAL_AGE_WEEKS,
   MAX_GESTATIONAL_AGE_WEEKS,
@@ -31,8 +32,8 @@ import {
   NORMAL_BIRTH_WEIGHT_MAX,
   HIGH_MACROSOMIA_THRESHOLD,
   EXTREME_MACROSOMIA_THRESHOLD,
-  OTHER_COMPLICATIONS_MIN_LENGTH ,
- OTHER_COMPLICATIONS_MAX_LENGTH ,
+  OTHER_COMPLICATIONS_MIN_LENGTH,
+  OTHER_COMPLICATIONS_MAX_LENGTH,
 } from '../common/const/obshistory';
 
 
@@ -48,7 +49,6 @@ export function buildGravidaValidator(isRequired: boolean = false) {
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Gravida must be a whole number';
     }
-    if (num < 0) return 'Gravida cannot be negative';
     if (num > MAX_GRAVIDA) return `Gravida cannot exceed ${MAX_GRAVIDA}`;
     return null;
   });
@@ -73,7 +73,6 @@ export function buildParaValidator(isRequired: boolean = false, gravida?: number
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Para must be a whole number';
     }
-    if (num < 0) return 'Para cannot be negative';
     if (num > MAX_PARA) return `Para cannot exceed ${MAX_PARA}`;
     return null;
   });
@@ -109,7 +108,6 @@ export function buildTermBirthsValidator(isRequired: boolean = false, para?: num
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Term births must be a whole number';
     }
-    if (num < 0) return 'Term births cannot be negative';
     if (num > MAX_TERM_BIRTHS) return `Term births cannot exceed ${MAX_TERM_BIRTHS}`;
     return null;
   });
@@ -134,7 +132,6 @@ export function buildPretermBirthsValidator(isRequired: boolean = false) {
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Preterm births must be a whole number';
     }
-    if (num < 0) return 'Preterm births cannot be negative';
     if (num > MAX_PRETERM_BIRTHS) return `Preterm births cannot exceed ${MAX_PRETERM_BIRTHS}`;
     return null;
   });
@@ -158,7 +155,7 @@ export function buildMiscarriagesValidator(isRequired: boolean = false) {
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Miscarriages must be a whole number';
     }
-    if (num < 0) return 'Miscarriages cannot be negative';
+
     if (num > MAX_MISCARRIAGES) return `Miscarriages cannot exceed ${MAX_MISCARRIAGES}`;
     return null;
   });
@@ -183,8 +180,29 @@ export function buildAbortionsValidator(isRequired: boolean = false) {
     if (isNaN(num) || !Number.isInteger(num)) {
       return 'Abortions must be a whole number';
     }
-    if (num < 0) return 'Abortions cannot be negative';
     if (num > MAX_ABORTIONS) return `Abortions cannot exceed ${MAX_ABORTIONS}`;
+    return null;
+  });
+  return composeRules<string>(rules);
+}
+
+/**
+ * Validator for Ectopic Pregnancies
+ * Medical Context:
+ * - Pregnancy that develops outside the uterus, most commonly in the fallopian tube
+ */
+export function buildEctopicValidator(isRequired: boolean = false) {
+  const rules: any[] = [];
+  if (isRequired) {
+    rules.push(required('Ectopic pregnancies count is required'));
+  }
+  rules.push((value: string | null) => {
+    if (value === null || value === '') return null;
+    const num = Number(value);
+    if (isNaN(num) || !Number.isInteger(num)) {
+      return 'Ectopic must be a whole number';
+    }
+    if (num > MAX_ECTOPIC) return `Ectopic cannot exceed ${MAX_ECTOPIC}`;
     return null;
   });
   return composeRules<string>(rules);
@@ -467,7 +485,7 @@ export function buildOtherComplicationsValidator(isRequired: boolean = false) {
     rules.push(required('Other complication is required'));
   }
   rules.push(min(OTHER_COMPLICATIONS_MIN_LENGTH, `Other complication must be at least ${OTHER_COMPLICATIONS_MIN_LENGTH} characters`));
-  rules.push(max(OTHER_COMPLICATIONS_MAX_LENGTH , `Other complication must be at most ${OTHER_COMPLICATIONS_MAX_LENGTH } characters`));
+  rules.push(max(OTHER_COMPLICATIONS_MAX_LENGTH, `Other complication must be at most ${OTHER_COMPLICATIONS_MAX_LENGTH} characters`));
   return composeRules<string>(rules);
 }
 /**
@@ -511,24 +529,3 @@ export function getGestationalAgeClassification(weeks: number): string {
   return 'Post-term';
 }
 
-/**
- * Check if outcome indicates a viable delivery
- */
-// export function isViableDeliveryOutcome(outcome: string): boolean {
-//   const lowerOutcome = outcome.toLowerCase();
-//   return lowerOutcome.includes('live birthSpontaneous AbortionSpontaneous AbortionSpontaneous Abortion') ||
-//          lowerOutcome.includes('stillbirth') ||
-//          lowerOutcome.includes('term') ||
-//          lowerOutcome.includes('preterm');
-// }
-
-// /**
-//  * Check if outcome indicates pregnancy loss before viability
-//  */
-// export function isPreViabilityLoss(outcome: string): boolean {
-//   const lowerOutcome = outcome.toLowerCase();
-//   return lowerOutcome.includes('miscarriage') ||
-//          lowerOutcome.includes('abortion') ||
-//          lowerOutcome.includes('ectopic') ||
-//          lowerOutcome.includes('molar');
-// }
