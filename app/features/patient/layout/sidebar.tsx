@@ -112,7 +112,7 @@ export const PatientMenuList = observer(() => {
                             )}
                             {/* Visit History - Inside ANC/PNC group as requested */}
                             {layoutStore.hasVisitHistory && (
-                                <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
+                                <NavLinkItem to="/patient/visit-history" label="ANC/PNC Visits" icon={History} />
                             )}
                         </div>
                     )}

@@ -34,7 +34,7 @@ export function PatientRecordsTabs({ activeTab, setActiveTab }: PatientRecordsTa
                     )}
                 >
                     <TestTube className="w-4 h-4" />
-                    Labs / Scans
+                    Investigations
                 </button>
 
                 <button
