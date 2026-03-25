@@ -8,7 +8,7 @@ import { AuthPageContainer, AuthCardHeader, AuthHeroContent } from "../component
 import { Button } from "@/ui/components/button/button";
 import { ArrowLeft, ArrowRight, LockKeyhole, CheckCircle2 } from "lucide-react";
 import { FaWhatsapp, FaSms } from "react-icons/fa";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { PasswordRequirementsChecklist } from "@/ui/components/password-field/password-checklist";
@@ -27,7 +27,9 @@ const pageTransition = { duration: 0.2, ease: "easeOut" as const };
 
 export default function ForgotPasswordPage() {
     const { t } = useTranslation(authNamespace);
-    const store = useMemo(() => new ForgotPasswordStore({ t }), [t]);
+    const [searchParams] = useSearchParams();
+    const userType = searchParams.get("userType") === "STAFF" ? "STAFF" : "PATIENT";
+    const store = useMemo(() => new ForgotPasswordStore({ t, userType }), [t]);
 
     useEffect(() => {
         return () => store.unmount();
@@ -83,6 +85,7 @@ function IdentifierInput() {
     const navigate = useNavigate();
     const recaptchaRef = useRef<ReCAPTCHA>(null);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+    const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -98,7 +101,7 @@ function IdentifierInput() {
                 variant="ghost"
                 size="sm"
                 className="mb-4 -ml-2 text-muted-foreground"
-                onClick={() => navigate("/patient-login")}
+                onClick={() => navigate(loginRoute)}
             >
                 <ArrowLeft className="mr-1 size-4" />
                 Back to Login
@@ -320,8 +323,10 @@ function ResetPasswordForm() {
 }
 
 function SuccessView() {
+    const store = useForgotPasswordStore();
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
+    const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
 
     return (
         <div className="w-full max-w-[400px] mx-auto text-center">
@@ -342,7 +347,7 @@ function SuccessView() {
             />
 
             <div className="mt-8">
-                <Button className="w-full" onClick={() => navigate("/patient-login")}>
+                <Button className="w-full" onClick={() => navigate(loginRoute)}>
                     {t("forgotPassword.unified.backToLogin")}
                 </Button>
             </div>
