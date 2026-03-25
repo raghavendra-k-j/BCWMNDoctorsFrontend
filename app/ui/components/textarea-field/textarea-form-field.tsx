@@ -66,11 +66,6 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       <Field className={cn("gap-1", className)}>
         <FieldLabel htmlFor={id} tooltip={tooltip}>
           {label}
-          {maxLength && (
-            <span className="text-muted-foreground font-normal text-xs ml-1">
-              (Max char: {maxLength})
-            </span>
-          )}
           {required && <FieldReqMark />}
         </FieldLabel>
 
