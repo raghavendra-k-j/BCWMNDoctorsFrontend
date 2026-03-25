@@ -100,7 +100,7 @@ export const AncSummaryHeader = observer(({
                     </div>
                     <div className="flex flex-col gap-1.5 min-w-0">
                         <h2 className="text-base font-black text-white tracking-tight leading-none uppercase">
-                            ANC Risk Summary
+                            ANC/PNC Risk Summary
                         </h2>
                         {gpleaLabels.some(item => !!item.value) && (
                             <div className="flex flex-wrap gap-2">
@@ -161,12 +161,12 @@ export const AncSummaryHeader = observer(({
             {allExpanded && (
                 <div className="px-5 py-2 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch bg-white animate-in slide-in-from-top-2 duration-200">
                     {/* Card 1: Total Risk */}
-                    <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
+                    {/* <div className="bg-rose-50 border text-left border-rose-100 rounded-lg p-2 shadow-sm flex flex-col min-w-[100px]">
                         <span className="text-[10px] font-bold text-rose-400 uppercase tracking-tight">Total Risks</span>
                         <span className="text-xl font-black text-rose-700 leading-none">
                             {totalRisks}
                         </span>
-                    </div>
+                    </div> */}
 
                     {/* Card 2: Profile Risks */}
                     <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 shadow-sm flex-1 flex flex-col justify-center">

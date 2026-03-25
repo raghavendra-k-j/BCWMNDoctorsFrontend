@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Baby, ClipboardList } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/tabs/tabs";
@@ -13,11 +14,23 @@ interface OverviewTabsProps {
 
 export function OverviewTabs({ activeTab, hasActivePregnancy, counts, onTabChange }: OverviewTabsProps) {
     const tabs = [
-        { key: "gynae" as const, label: "Gynae Risk", icon: ClipboardList, count: counts.gynae },
+        { key: "gynae" as const, label: "Gynaecological Risk", icon: ClipboardList, count: counts.gynae },
         ...(hasActivePregnancy
-            ? [{ key: "anc" as const, label: "ANC Risk", icon: Baby, count: counts.anc }]
+            ? [{ key: "anc" as const, label: "ANC/PNC Risk", icon: Baby, count: counts.anc }]
             : []),
     ];
+
+    useEffect(() => {
+        // If we are on Gynae but it has no data, automatically switch to ANC or Reports
+        // This ensures the user instantly sees the tab that actually has data.
+        if (activeTab === "gynae" && counts.gynae === 0) {
+            if (hasActivePregnancy) {
+                onTabChange("anc");
+            } else {
+                onTabChange("reports");
+            }
+        }
+    }, [activeTab, counts.gynae, hasActivePregnancy, onTabChange]);
 
     return (
         <>

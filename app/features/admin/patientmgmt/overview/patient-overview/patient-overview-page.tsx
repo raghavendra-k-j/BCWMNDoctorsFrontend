@@ -28,24 +28,7 @@ export function PatientOverviewPage() {
 
     const [activeTab, setActiveTab] = useState<OverviewTab>("gynae");
 
-    // Automatically switch to the first available tab with data after loading
-    useEffect(() => {
-        if (!overviewStore.isLoading && overviewStore.overviewData) {
-            const overview = overviewStore.overviewData;
-            
-            const gynaeCount = (overview.medHisMap?.["Gynae-Past-Medical-History"]?.length || 0) +
-                (overview.medHisMap?.["Gynae-Personal-history"]?.length || 0);
-
-            // If we're on Gynae but it has no data, try to switch
-            if (activeTab === "gynae" && gynaeCount === 0) {
-                if (hasActivePregnancy) {
-                    setActiveTab("anc");
-                } else {
-                    setActiveTab("reports");
-                }
-            }
-        }
-    }, [overviewStore.isLoading, overviewStore.overviewData, hasActivePregnancy, activeTab]);
+    // Auto-tab selection logic moved to OverviewTabs component where it functions correctly
 
     return (
         <PatientOverviewContext.Provider value={overviewStore}>
