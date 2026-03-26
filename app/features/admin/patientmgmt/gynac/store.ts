@@ -9,6 +9,8 @@ import { generateVisitPrintHTML } from "./print/multipleprint";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
+import i18n from "@/i18n/i18n";
+import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
@@ -278,7 +280,7 @@ export class VisitListStore {
         patientDetails = patientResult.getData();
       }
 
-      this.triggerPrint([visitSummary], patientDetails);
+      await this.triggerPrint([visitSummary], patientDetails);
 
     } catch (error) {
       logger.error("Print error", error);
@@ -322,7 +324,7 @@ export class VisitListStore {
       }
 
       if (successfulSummaries.length > 0) {
-        this.triggerPrint(successfulSummaries, patientDetails);
+        await this.triggerPrint(successfulSummaries, patientDetails);
       }
 
     } catch (error) {
@@ -330,7 +332,13 @@ export class VisitListStore {
     }
   }
 
-  private triggerPrint(visits: any[], patientDetails: any = null) {
+  private async triggerPrint(visits: any[], patientDetails: any = null) {
+    try {
+      await i18n.loadNamespaces([gynecologyNamespace, prescriptionNamespace]);
+    } catch (e) {
+      logger.error("Failed to preload print namespaces", e);
+    }
+
     const now = new Date();
     const printDateTime = dayjs(now).format('DD-MM-YY, h:mm A');
     const printDateFull = dayjs(now).format('DD-MM-YY');
@@ -338,10 +346,8 @@ export class VisitListStore {
 
     const htmlContent = generateVisitPrintHTML(
       visits,
-      patientDetails,
       printDateTime,
       printDateFull,
-      currentUserFullName,
       this.appStore.logoPath
     );
 

@@ -2,8 +2,10 @@
     "visit": {
         "details": {
             "title": "Visit Details",
-            "number": "Visit No",
+            "number": "Visit Number",
             "date": "Visit Date",
+            "printTitle": "GYNAECOLOGICAL VISIT SUMMARY",
+            "patientInfo": "PATIENT INFORMATION",
             "time": "Visit Time",
             "consultation": {
                 "mode": "Consultation Mode"
@@ -15,8 +17,8 @@
     },
     "present": {
         "complaint": {
-            "title": "Presenting Complaint",
-            "label": "Presenting Complaint"
+            "title": "Presenting Complaints",
+            "label": "Presenting Complaints"
         }
     },
     "cervical": {
@@ -118,7 +120,7 @@
             "title": "Investigations"
         },
         "lab": {
-            "test": "Lab Test"
+            "test": "Lab Test/s"
         },
         "scans": "Scans/Imaging",
         "remarks": "Remarks",
@@ -169,8 +171,8 @@
             "by": "Seen By",
             "label": "Seen By:"
         },
-        "complaints": "Presenting Complaint",
-        "labs": "Lab Test",
+        "complaints": "Presenting Complaints",
+        "labs": "Lab Test/s",
         "scans": "Scans/Imaging",
         "mode": {
             "label": "Mode:"

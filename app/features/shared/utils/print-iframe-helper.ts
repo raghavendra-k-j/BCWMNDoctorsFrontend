@@ -33,18 +33,12 @@ export function printWithIframe(htmlContent: string): void {
     `;
     document.body.appendChild(iframe);
 
-    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!iframeDoc) {
-        if (overlay.parentNode) document.body.removeChild(overlay);
-        if (iframe.parentNode) document.body.removeChild(iframe);
-        return;
-    }
-
-    iframeDoc.open();
-    iframeDoc.write(htmlContent);
-    iframeDoc.close();
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    iframe.src = url;
 
     iframe.onload = () => {
+        URL.revokeObjectURL(url);
         const titleMatch = htmlContent.match(/<title>([\s\S]*?)<\/title>/i);
         const originalTitle = document.title;
         const doPrint = () => {

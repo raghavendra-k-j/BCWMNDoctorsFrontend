@@ -94,20 +94,6 @@ function VisitDetailsSection() {
                         placeholder="HH:MM"
                         disabled
                     />
-                    <Observer>
-                        {() => (
-                            <SelectFormField
-                                id="input-consultation-mode"
-                                label={t("visit.details.consultation.mode")}
-                                required
-                                className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                                field={store.formStore.consultationMode}
-                                options={ConsultationMode.getValues()}
-                                optionValue={(value: string) => value}
-                                optionLabel={(value: string) => ConsultationMode.getLabel(value)}
-                            />
-                        )}
-                    </Observer>
                     <TextFormField
                         id="input-seen-by"
                         placeholder="Enter provider name"
@@ -117,25 +103,6 @@ function VisitDetailsSection() {
                         field={store.formStore.doctorName}
                         disabled
                     />
-                    <Observer>
-                        {() => {
-                            const currentValue = store.formStore.visitCategory.value;
-                            const isSpecialCategory = currentValue === "Follow-up" || currentValue === "Triage";
-                            const options = isSpecialCategory ? [currentValue] : VisitCategory.getValues();
-                            return (
-                                <SelectFormField
-                                    id="input-visit-category"
-                                    label="Visit Category"
-                                    required
-                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                                    field={store.formStore.visitCategory}
-                                    options={options}
-                                    optionValue={(value: string) => value}
-                                    optionLabel={(value: string) => VisitCategory.getLabel(value)}
-                                />
-                            );
-                        }}
-                    </Observer>
                     <Observer>
 
                         {() => {
@@ -166,6 +133,41 @@ function VisitDetailsSection() {
                             );
                         }}
                     </Observer>
+                    <Observer>
+                        {() => (
+                            <SelectFormField
+                                id="input-consultation-mode"
+                                label={t("visit.details.consultation.mode")}
+                                required
+                                className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                field={store.formStore.consultationMode}
+                                options={ConsultationMode.getValues()}
+                                optionValue={(value: string) => value}
+                                optionLabel={(value: string) => ConsultationMode.getLabel(value)}
+                            />
+                        )}
+                    </Observer>
+
+                    <Observer>
+                        {() => {
+                            const currentValue = store.formStore.visitCategory.value;
+                            const isSpecialCategory = currentValue === "Follow-up" || currentValue === "Triage";
+                            const options = isSpecialCategory ? [currentValue] : VisitCategory.getValues();
+                            return (
+                                <SelectFormField
+                                    id="input-visit-category"
+                                    label="Visit Category"
+                                    required
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                    field={store.formStore.visitCategory}
+                                    options={options}
+                                    optionValue={(value: string) => value}
+                                    optionLabel={(value: string) => VisitCategory.getLabel(value)}
+                                />
+                            );
+                        }}
+                    </Observer>
+
                 </div>
             </FormSectionContent>
         </FormCardSection>
