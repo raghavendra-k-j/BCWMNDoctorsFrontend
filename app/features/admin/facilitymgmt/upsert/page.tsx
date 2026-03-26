@@ -157,14 +157,26 @@ function Header({ store }: { store: FacilityUpsertStore }) {
 
             <Observer>
                 {() => (
-                    <Button
-                        type="button"
-                        onClick={() => store.saveFacility()}
-                        disabled={store.saveState.isLoading}
-                        loading={store.saveState.isLoading}
-                    >
-                        {saveButtonLabel}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        {!store.isCreateMode && (
+                            <Button
+                                variant="outline"
+                                type="button"
+                                onClick={() => store.navigate(backRoute)}
+                                disabled={store.saveState.isLoading}
+                            >
+                                {store.t("actions.cancel", { ns: baseNamespace })}
+                            </Button>
+                        )}
+                        <Button
+                            type="button"
+                            onClick={() => store.saveFacility()}
+                            disabled={store.saveState.isLoading}
+                            loading={store.saveState.isLoading}
+                        >
+                            {saveButtonLabel}
+                        </Button>
+                    </div>
                 )}
             </Observer>
         </AdminPageHeaderBar>
