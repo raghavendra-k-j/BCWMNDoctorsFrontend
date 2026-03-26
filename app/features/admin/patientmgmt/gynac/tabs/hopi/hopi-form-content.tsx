@@ -391,7 +391,7 @@ function MenstrualDetailsSection() {
                                         field={store.formStore.menarcheAge}
                                         placeholder="e.g. 13"
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        maxLength={2}
+                                        maxLength={3}
                                     />
                                     <SelectFormField
                                         id="input-flow"

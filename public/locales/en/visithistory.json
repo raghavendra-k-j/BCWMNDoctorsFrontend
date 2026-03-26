@@ -26,7 +26,7 @@
     "visit.info": "Visit Information",
     "clinical.assessment": "Clinical Assessment",
     "tests.scans": "Investigations",
-    "lab.tests": "Lab Tests Prescribed",
+    "lab.tests": "Lab Test/s Prescribed",
     "scans.imaging": "Scans/Imaging Prescribed",
     "scans.header": "Scans/Imaging",
     "plan.of.management": "Plan of Management",
@@ -123,5 +123,7 @@
     "success.updated": "ANC/PNC visit updated successfully",
     "triage": "Triage",
     "reports.review": "Reports Review",
-    "v.stands.for.visit": "(V stands for Visit)"
+    "v.stands.for.visit": "(V stands for Visit)",
+    "enter.lab.tests.prescribed": "Enter lab test/s prescribed",
+    "enter.scans.imaging": "Enter scans/imaging prescribed"
 }

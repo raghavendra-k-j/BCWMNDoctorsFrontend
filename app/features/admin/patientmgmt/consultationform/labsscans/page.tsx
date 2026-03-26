@@ -25,7 +25,7 @@ export default function TestsScansSection() {
                                 <TextareaFormField
                                     id="input-lab-tests"
                                     label={t("lab.tests")}
-                                    placeholder="Enter lab tests prescribed"
+                                    placeholder={t("enter.lab.tests.prescribed")}
                                     field={store.labsScans.labTests}
                                     rows={4}
                                     showCharacterCount={true}
@@ -36,7 +36,7 @@ export default function TestsScansSection() {
                                 <TextareaFormField
                                     id="input-scans-imaging"
                                     label={t("scans.imaging")}
-                                    placeholder="Enter scans/imaging prescribed"
+                                    placeholder={t("enter.scans.imaging")}
                                     field={store.labsScans.scansImaging}
                                     rows={4}
                                     showCharacterCount={true}
