@@ -123,7 +123,7 @@ export function PrescriptionCard({
                             <span className="mr-1 shrink-0">📋</span>
                             <TruncatedCell
                                 text={entry.instructions}
-                                maxLength={50}
+                                maxLength={45}
                                 title="Instructions"
                             />
                         </div>

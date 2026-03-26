@@ -70,7 +70,7 @@ export class NextAppointmentStore {
 
     private setupReactions() {
         reaction(
-            () => [this.followUpType.value, this.followUpValue.value],
+            () => [this.followUpType.value, this.followUpValue.value, this.getVisitDate()],
             () => {
                 this.calculateFollowUpDate();
             }

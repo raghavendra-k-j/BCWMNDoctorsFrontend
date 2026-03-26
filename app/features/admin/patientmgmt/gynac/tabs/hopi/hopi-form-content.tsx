@@ -6,7 +6,7 @@ import {
 } from "@/domain/common/models/gyanerecord";
 import {
     FormCardSection, FormSectionContent,
-    FormSectionHeader, FormSectionTitle
+    FormSectionHeader, FormSectionSeparator, FormSectionTitle
 } from "@/features/shared/components/card/form-card";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { MultiSelectFormField } from "@/ui/components/custom-styling -colors-multi-select/multiselctfield";
@@ -178,6 +178,7 @@ function PresentComplaintSection() {
     const { t } = useTranslation(gynecologyNamespace);
 
     return (
+
         <FormCardSection>
             <FormSectionContent className="@container/pc">
                 <div className="grid grid-cols-1 gap-4 p-4 @lg/pc:p-6 @2xl/pc:grid-cols-12">
@@ -216,6 +217,7 @@ function CervicalScreeningSection() {
 
     return (
         <FormCardSection>
+            <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("cervical.screening.title")}</FormSectionTitle>
             </FormSectionHeader>
@@ -288,6 +290,7 @@ function MenstrualDetailsSection() {
 
     return (
         <FormCardSection>
+            <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("menstrual.details.title")}</FormSectionTitle>
             </FormSectionHeader>
@@ -470,6 +473,7 @@ function BleedingSection() {
 
                 return (
                     <FormCardSection>
+
                         <FormSectionContent>
                             <div className="flex flex-col sm:flex-row sm:items-start gap-4 p-4 lg:p-6">
 
@@ -529,6 +533,7 @@ function OtherDetailsSection() {
 
     return (
         <FormCardSection>
+            <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("other.details.title")}</FormSectionTitle>
             </FormSectionHeader>

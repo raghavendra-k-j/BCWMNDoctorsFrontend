@@ -30,7 +30,7 @@ function FollowUpSectionContent() {
         { value: "none", label: t("no.follow.up.required") },
         { value: "days", label: t("days") },
         { value: "weeks", label: t("weeks") },
-        { value: "specific.date", label: t("specific.date") }
+        { value: "specificDate", label: t("specific.date") }
     ];
 
     return (
