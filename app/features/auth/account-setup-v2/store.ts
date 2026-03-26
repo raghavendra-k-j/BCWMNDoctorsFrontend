@@ -91,11 +91,12 @@ export class AccountSetupV2Store {
     digitalSignatureFile: File | null = null;
 
 
-    constructor({ navigate, t, userType, identifier }: AccountSetupV2StoreProps) {
+    constructor({ navigate, t, accountSetupId }: AccountSetupV2StoreProps) {
         this.navigate = navigate;
         this.t = t;
-        this.userType = userType;
-        this.identifier = identifier;
+        this.accountSetupId = accountSetupId;
+        this.userType = UserType.PATIENT; // Will be updated from state
+        this.identifier = ""; // Will be updated from state
 
         makeObservable(this, {
             initState: observable.ref,
@@ -109,7 +110,6 @@ export class AccountSetupV2Store {
             registrationCertificateFile: observable.ref,
             digitalSignatureFile: observable.ref,
             currentStep: computed,
-            accountSetupId: computed,
             verificationStepState: computed,
             isVerificationStep: computed,
             isPasswordStep: computed,
@@ -131,8 +131,13 @@ export class AccountSetupV2Store {
         return this.accountSetupState?.currentStep ?? null;
     }
 
-    get accountSetupId(): string | null {
-        return this.accountSetupState?.accountSetupId ?? null;
+    get userType(): UserType {
+        const userTypeValue = this.accountSetupState?.userType;
+        return userTypeValue ? UserType.requireFromValue(userTypeValue) : UserType.PATIENT;
+    }
+
+    get identifier(): string {
+        return this.accountSetupState?.identifier ?? "";
     }
 
     get verificationStepState() {
@@ -185,7 +190,7 @@ export class AccountSetupV2Store {
     //#region Lifecycle
     mount() {
         if (this.initState.isInit) {
-            this.initiateSetup();
+            this.fetchState();
         }
     }
 
@@ -232,21 +237,16 @@ export class AccountSetupV2Store {
 
 
     //#region Step 1: Initiate Account Setup
-    async initiateSetup() {
+    async fetchState() {
         runInAction(() => { this.initState = DataState.loading(); });
         try {
-            const req: InitiateAccountSetupReq = {
-                facilityId: facilityConfig.facilityId,
-                userType: this.userType.value,
-                identifier: this.identifier,
-            };
-            const result = (await initiateAccountSetup(req)).getOrThrow();
+            const result = (await getAccountSetupState(this.accountSetupId)).getOrThrow();
             runInAction(() => {
                 this.accountSetupState = result;
                 this.initState = DataState.data(result);
             });
         } catch (error) {
-            logger.error("Failed to initiate account setup:", error);
+            logger.error("Failed to fetch account setup state:", error);
             const appError = toAppError(error);
             runInAction(() => { this.initState = DataState.error(appError); });
             errorToast(appError.message, { description: appError.description });
