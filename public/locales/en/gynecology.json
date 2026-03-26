@@ -120,9 +120,9 @@
             "title": "Investigations"
         },
         "lab": {
-            "test": "Lab Test/s"
+            "test": "Lab Test/s Prescribed"
         },
-        "scans": "Scans/Imaging",
+        "scans": "Scans/Imaging Prescribed",
         "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",
@@ -204,7 +204,7 @@
             "selected": "Print Selected"
         },
         "search": {
-            "placeholder": "Search by LabTest/Scans"
+            "placeholder": "Search by LabTest/s and Scans/Imaging"
         }
     },
     "tabs": {

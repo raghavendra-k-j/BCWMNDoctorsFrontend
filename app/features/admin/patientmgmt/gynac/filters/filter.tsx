@@ -18,28 +18,36 @@ export function GynacFilter() {
     const [open, setOpen] = useState(false);
 
     // Local state for filters to apply only on "Apply"
-    const [selectedVisitType, setSelectedVisitType] = useState<string>("");
+    const [selectedModes, setSelectedModes] = useState<string[]>([]);
     const [dateFrom, setDateFrom] = useState<string>("");
     const [dateTo, setDateTo] = useState<string>("");
 
     // Sync state when popover opens
     useEffect(() => {
         if (open) {
-            setSelectedVisitType(store.filterVisitType || "");
+            // Restore array state: if "ALL" or empty, length is 0 (default un-selected)
+            if (store.filterVisitType) {
+                setSelectedModes([store.filterVisitType]);
+            } else {
+                setSelectedModes([]);
+            }
             setDateFrom(store.filterDateFrom || "");
             setDateTo(store.filterDateTo || "");
         }
     }, [open, store.filterVisitType, store.filterSeenBy, store.filterDateFrom, store.filterDateTo]);
 
     const apply = () => {
-        store.setFilterVisitType(selectedVisitType);
+        let appliedType = "";
+        if (selectedModes.length === 1) appliedType = selectedModes[0];
+        // if length === 0 or === 2, appliedType stays "" (which fetches all)
+        store.setFilterVisitType(appliedType);
         store.setFilterDateRange(dateFrom, dateTo || dateFrom);
         store.applyFilters();
         setOpen(false);
     };
 
     const clearAll = () => {
-        setSelectedVisitType("");
+        setSelectedModes([]);
         setDateFrom("");
         setDateTo("");
         store.clearFilters();
@@ -82,7 +90,7 @@ export function GynacFilter() {
                                 </label>
                                 <Input
                                     type="date"
-                                    className="text-sm h-9"
+                                    className="text-sm h-9 "
                                     value={dateFrom}
                                     onChange={(e) => setDateFrom(e.target.value)}
                                 />
@@ -104,19 +112,36 @@ export function GynacFilter() {
                     {/* Consultation Mode */}
                     <FilterSection
                         label={t("filter.consultation.mode")}
-                        count={selectedVisitType ? 1 : 0}
+                        count={selectedModes.length > 0 ? 1 : 0}
                     >
                         <div className="space-y-2">
+                            <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
+                                <Checkbox
+                                    checked={selectedModes.length === FilterConsultationMode.values.length}
+                                    onCheckedChange={(checked) => {
+                                        if (checked) {
+                                            setSelectedModes(FilterConsultationMode.values.map(m => m.value));
+                                        } else {
+                                            setSelectedModes([]);
+                                        }
+                                    }}
+                                />
+                                <span className="text-sm text-gray">Select All</span>
+                            </label>
                             {FilterConsultationMode.values.map((mode) => (
                                 <label
                                     key={mode.value}
                                     className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors"
                                 >
                                     <Checkbox
-                                        checked={selectedVisitType === mode.value}
-                                        onCheckedChange={(checked) =>
-                                            setSelectedVisitType(checked ? mode.value : "")
-                                        }
+                                        checked={selectedModes.includes(mode.value)}
+                                        onCheckedChange={(checked) => {
+                                            if (checked) {
+                                                setSelectedModes([...selectedModes, mode.value]);
+                                            } else {
+                                                setSelectedModes(selectedModes.filter(m => m !== mode.value));
+                                            }
+                                        }}
                                     />
                                     <span className="text-sm text-gray">{mode.label}</span>
                                 </label>
