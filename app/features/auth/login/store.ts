@@ -1,22 +1,31 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { AuthPreflightReq, AuthPreflightRes, CheckAccountRes } from "@/domain/auth/models/login-models";
-import { authPreflight, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import type { InitiateAccountSetupReq } from "@/domain/auth/models/account-setup-models";
+import type { AuthPreflightReq } from "@/domain/auth/models/login-models";
+import { authPreflight, initiateAccountSetup, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
-import { accountSetupV2Route, forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
+import { buildAccountSetupV2Route, forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
 import type { SessionStore } from "../../session/store";
+
+//#region Login Form State Enum
+export enum LoginFormState {
+    INITIAL = "initial",
+    CHECKING_PREFLIGHT = "checking_preflight",
+    PENDING_ACCOUNT_SETUP = "pending_account_setup",
+    ENTER_PASSWORD = "enter_password",
+}
+//#endregion
 
 //#region Context, Hooks
 export const LoginContext = createContext<LoginStore | null>(null);
@@ -57,9 +66,8 @@ export class LoginStore {
     rememberMe: boolean = false;
     redirectPath: string;
     isLoggingIn: boolean = false;
-
-    // Loading State
-    authPreflightState: DataState<AuthPreflightRes> = DataState.init();
+    isInitiatingSetup: boolean = false;
+    loginFormState: LoginFormState = LoginFormState.INITIAL;
 
 
     constructor({ sessionStore, navigate, t, userType }: LoginStoreProps) {
@@ -72,11 +80,12 @@ export class LoginStore {
             rememberMe: observable,
             redirectPath: observable,
             isLoggingIn: observable,
-            authPreflightState: observable.ref,
-            hasCheckedAccount: computed,
-            accountExists: computed,
-            setupCompleted: computed,
+            isInitiatingSetup: observable,
+            loginFormState: observable,
             isCheckingAccount: computed,
+            isIdentifierEditable: computed,
+            shouldShowPasswordField: computed,
+            isAccountSetupPending: computed,
         });
         this.initFields();
         this.form.captureInitialState();
@@ -103,35 +112,30 @@ export class LoginStore {
     // #endregion
 
     //#region Computed - Account Check
-    get hasCheckedAccount(): boolean {
-        return this.authPreflightState.isLoaded || this.authPreflightState.isError;
-    }
-
-    get accountExists(): boolean | null {
-        if (this.authPreflightState.isLoaded) return true;
-        if (this.authPreflightState.isError) return false;
-        return null;
-    }
-
-    get setupCompleted(): boolean | null {
-        if (this.authPreflightState.isLoaded) {
-            return this.authPreflightState.value?.accountSetupCompleted ?? null;
-        }
-        return null;
-    }
-    
     get isCheckingAccount(): boolean {
-        return this.authPreflightState.isLoading;
+        return this.loginFormState === LoginFormState.CHECKING_PREFLIGHT;
+    }
+
+    get isIdentifierEditable(): boolean {
+        return this.loginFormState === LoginFormState.INITIAL;
+    }
+
+    get shouldShowPasswordField(): boolean {
+        return this.loginFormState === LoginFormState.ENTER_PASSWORD;
+    }
+
+    get isAccountSetupPending(): boolean {
+        return this.loginFormState === LoginFormState.PENDING_ACCOUNT_SETUP;
     }
     //#endregion
 
     //#region Lifecycle
     mount() {
-        
+
     }
 
     unmount() {
-        
+
     }
     //#endregion
 
@@ -165,42 +169,77 @@ export class LoginStore {
     goToForgotPassword() {
         this.navigate(forgotPasswordRoute);
     }
-    
-    goToAccountSetup() {
-        const params = new URLSearchParams({
-            userType: this.userType.value,
-            identifier: this.identifierField.value.trim(),
+
+    handleEditIdentifier() {
+        runInAction(() => {
+            this.loginFormState = LoginFormState.INITIAL;
         });
-        this.navigate(`${accountSetupV2Route}?${params.toString()}`);
+    }
+
+    async goToAccountSetup() {
+        const identifier = this.identifierField.value.trim();
+        runInAction(() => { this.isInitiatingSetup = true; });
+        try {
+            const req: InitiateAccountSetupReq = {
+                facilityId: facilityConfig.facilityId,
+                userType: this.userType.value,
+                identifier: identifier,
+            };
+            const result = (await initiateAccountSetup(req)).getOrThrow();
+            const setupId = result.accountSetupId;
+            this.navigate(buildAccountSetupV2Route(setupId));
+        } catch (error) {
+            logger.error("Failed to initiate account setup:", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        } finally {
+            runInAction(() => { this.isInitiatingSetup = false; });
+        }
     }
     // #endregion
 
     // #region Check Account
     async continueToCheckAccount() {
-        const identifier = this.identifierField.value.trim();
-        if (!identifier) {
-            this.identifierField.validate();
+        if (!this.identifierField.validate()) {
             return;
         }
-        // Validate identifier field first
-        if (!this.identifierField.validate()) return;
-
-        runInAction(() => { this.authPreflightState = DataState.loading(); });
+        runInAction(() => { this.loginFormState = LoginFormState.CHECKING_PREFLIGHT; });
         try {
             const req: AuthPreflightReq = {
                 facilityId: facilityConfig.facilityId,
-                userType: this.userType.value as any, // We pass the string or UserType based on the schema
-                identifier: identifier,
+                userType: this.userType.value,
+                identifier: this.identifierField.value,
             };
-            const result = (await authPreflight(req)).getOrThrow();
-            runInAction(() => {
-                this.authPreflightState = DataState.data(result);
-            });
-        } catch (error) {
+            const result = await authPreflight(req);
+
+            if (result.isError()) {
+                const error = result.getError();
+                throw error;
+            }
+
+            const data = result.getData();
+            if (data === null) {
+                errorToast(this.t("messages.accountNotFound", { ns: authNamespace }));
+                runInAction(() => { this.loginFormState = LoginFormState.INITIAL; });
+                return;
+            }
+            if (!data.isActive) {
+                errorToast(this.t("messages.accountInactive", { ns: authNamespace }));
+                runInAction(() => { this.loginFormState = LoginFormState.INITIAL; });
+                return;
+            }
+            if (!data.accountSetupCompleted) {
+                runInAction(() => { this.loginFormState = LoginFormState.PENDING_ACCOUNT_SETUP; });
+                return;
+            }
+            runInAction(() => { this.loginFormState = LoginFormState.ENTER_PASSWORD; });
+        }
+        catch (error) {
             logger.error(`${this.userType.value} check account failed`, error);
             const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
             runInAction(() => {
-                this.authPreflightState = DataState.error(appError);
+                this.loginFormState = LoginFormState.INITIAL;
             });
         }
     }
@@ -217,7 +256,7 @@ export class LoginStore {
                 this.isLoggingIn = true;
             });
             const result = (await login({
-                identifier: this.identifierField.value.trim(),
+                identifier: this.identifierField.value,
                 password: this.passwordField.value,
                 facilityId: facilityConfig.facilityId,
                 userType: this.userType.value,
@@ -234,7 +273,7 @@ export class LoginStore {
                 userType: this.userType,
                 rememberMe: this.rememberMe
             });
-            successToast(this.t("commonLogin.success", { ns: authNamespace }));
+            successToast(this.t("messages.loginSuccess", { ns: authNamespace }));
         }
         catch (error) {
             logger.error(`${this.userType.value} login failed`, error);

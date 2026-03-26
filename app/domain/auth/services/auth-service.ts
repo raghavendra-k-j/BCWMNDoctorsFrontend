@@ -1,6 +1,7 @@
 import { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
+import { ApiError } from "@/infra/api/api-error";
 import {
     AUTH_COOKIE_EXPIRY_SECONDS,
     KEY_ACCESS_TOKEN,
@@ -80,7 +81,7 @@ import {
 
 
 //#region Auth Preflight
-export async function authPreflight(req: AuthPreflightReq): Promise<ResEither<AppError, AuthPreflightRes>> {
+export async function authPreflight(req: AuthPreflightReq): Promise<ResEither<AppError, AuthPreflightRes | null>> {
     try {
         const parsedReq = AuthPreflightReqSchema.parse(req);
         const endpoint = authPreflightEndpoint(
@@ -94,6 +95,9 @@ export async function authPreflight(req: AuthPreflightReq): Promise<ResEither<Ap
     } catch (error) {
         logger.error("Auth preflight error:", error);
         const appError = parseApiError(error);
+        if (appError instanceof ApiError && appError.statusCode === 404) {
+            return ResEither.data(null);
+        }
         return ResEither.error(appError);
     }
 }

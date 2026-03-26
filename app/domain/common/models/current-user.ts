@@ -1,5 +1,3 @@
-import type { ConsentAcceptance } from "./consent-acceptance";
-import type { PasswordChangeRequirement } from "./password-change-requirement";
 import { UserType } from "./user-type";
 
 export type CurrentUserProps = {
@@ -8,10 +6,8 @@ export type CurrentUserProps = {
     phone: string | null;
     isEmailVerified: boolean;
     isPhoneVerified: boolean;
-    consentAcceptance: ConsentAcceptance;
-    passwordChangeRequirement: PasswordChangeRequirement;
+    consentAccepted: boolean;
     accountSetupCompleted: boolean;
-    onboardingCompleted: boolean;
 }
 
 export abstract class CurrentUser {
@@ -20,21 +16,17 @@ export abstract class CurrentUser {
     public readonly phone: string | null;
     public readonly isEmailVerified: boolean;
     public readonly isPhoneVerified: boolean;
-    public readonly consentAcceptance: ConsentAcceptance;
-    public readonly passwordChangeRequirement: PasswordChangeRequirement;
+    public readonly consentAccepted: boolean;
     public readonly accountSetupCompleted: boolean;
-    public readonly onboardingCompleted: boolean;
 
-    constructor({ userType, email, phone, isEmailVerified, isPhoneVerified, consentAcceptance, passwordChangeRequirement, accountSetupCompleted, onboardingCompleted }: CurrentUserProps) {
+    constructor({ userType, email, phone, isEmailVerified, isPhoneVerified, consentAccepted, accountSetupCompleted }: CurrentUserProps) {
         this.userType = userType;
         this.email = email;
         this.phone = phone;
         this.isEmailVerified = isEmailVerified;
         this.isPhoneVerified = isPhoneVerified;
-        this.consentAcceptance = consentAcceptance;
-        this.passwordChangeRequirement = passwordChangeRequirement;
+        this.consentAccepted = consentAccepted;
         this.accountSetupCompleted = accountSetupCompleted;
-        this.onboardingCompleted = onboardingCompleted;
     }
 
     abstract get userId(): string;

@@ -7,6 +7,7 @@ import { LoginView } from "./view";
 /**
  * Patient login page wrapper.
  * Extracts redirect path from URL params and passes UserType.PATIENT to the LoginView.
+ * Code Review: DONE
  */
 export default function PatientLoginPage() {
     const [searchParams] = useSearchParams();

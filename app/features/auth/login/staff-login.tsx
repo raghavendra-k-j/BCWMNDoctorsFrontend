@@ -7,6 +7,7 @@ import { LoginView } from "./view";
 /**
  * Staff login page wrapper.
  * Extracts redirect path from URL params and passes UserType.STAFF to the LoginView.
+ * Code Review: DONE
  */
 export default function StaffLoginPage() {
     const [searchParams] = useSearchParams();

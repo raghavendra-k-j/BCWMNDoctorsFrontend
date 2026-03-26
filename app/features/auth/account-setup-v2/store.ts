@@ -20,6 +20,7 @@ import {
     skipAccountSetupVerification,
     setAccountSetupPassword,
     setupDoctorProfile,
+    getAccountSetupState,
 } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import type { VerificationMode } from "@/domain/common/models/verification-mode";
@@ -44,8 +45,7 @@ import type { NavigateFunction } from "react-router";
 export interface AccountSetupV2StoreProps {
     navigate: NavigateFunction;
     t: TFunction;
-    userType: UserType;
-    identifier: string;
+    accountSetupId: string;
 }
 //#endregion
 
@@ -54,6 +54,7 @@ export interface AccountSetupV2StoreProps {
 export class AccountSetupV2Store {
     navigate: NavigateFunction;
     t: TFunction;
+    readonly accountSetupId: string;
     readonly userType: UserType;
     readonly identifier: string;
 

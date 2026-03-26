@@ -1,12 +1,11 @@
 import { AuthTokenSchema } from "@/domain/common/models/auth-token";
 import { CurrentUserJsonSchema } from "@/domain/common/models/current-user-json";
-import { UserTypeSchema } from "@/domain/common/models/user-type";
 import { z } from "zod";
 
 //#region Auth Preflight
 export const AuthPreflightReqSchema = z.object({
     facilityId: z.string(),
-    userType: UserTypeSchema,
+    userType: z.string(),
     identifier: z.string(),
 });
 

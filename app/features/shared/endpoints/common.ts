@@ -10,7 +10,7 @@ export const pgUiConfigDataEndpoint = (facilityId: string) =>
   `dev/api/config/${facilityId}/pg-ui-data`;
 
 //#region Auth Endpoints
-export const authPreflightEndpoint = (facilityId: string, userType: UserType, identifier: string) =>`dev/api/auth/auth-preflight?facilityId=${facilityId}&userType=${encodeURIComponent(userType.value)}&identifier=${encodeURIComponent(identifier)}`;
+export const authPreflightEndpoint = (facilityId: string, userType: string, identifier: string) =>`dev/api/auth/auth-preflight?facilityId=${facilityId}&userType=${encodeURIComponent(userType)}&identifier=${encodeURIComponent(identifier)}`;
 export const authLoginEndpoint = "dev/api/auth/login";
 export const authLogoutEndpoint = "dev/api/auth/logout";
 export const authMeEndpoint = "dev/api/auth/me";

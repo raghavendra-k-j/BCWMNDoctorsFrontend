@@ -20,7 +20,7 @@ import {
     AuthPage
 } from "../components/auth-page-container";
 import { SessionConflict } from "../components/session-conflict";
-import { LoginContext, LoginStore, useLoginStore } from "./store";
+import { LoginContext, LoginFormState, LoginStore, useLoginStore } from "./store";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
 
@@ -151,21 +151,20 @@ function LoginContent() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (!store.hasCheckedAccount) {
-            store.continueToCheckAccount();
+        if (store.loginFormState === LoginFormState.INITIAL) {
+            await store.continueToCheckAccount();
             return;
         }
-
-        if (store.accountExists === true && store.setupCompleted === false) {
-            store.goToAccountSetup();
+        if (store.isAccountSetupPending) {
+            await store.goToAccountSetup();
             return;
         }
-
-        if (!captchaToken) return;
-        await store.login();
-        recaptchaRef.current?.reset();
-        setCaptchaToken(null);
+        if (store.shouldShowPasswordField) {
+            if (!captchaToken) return;
+            await store.login();
+            recaptchaRef.current?.reset();
+            setCaptchaToken(null);
+        }
     };
 
     return (
@@ -173,6 +172,7 @@ function LoginContent() {
             <motion.div className="flex-1 flex flex-col" {...pageTransition}>
                 <AuthCenteredContent className="max-w-lg">
                     <AuthFormCard>
+
                         <AuthFormHeader
                             icon={
                                 <motion.div
@@ -194,42 +194,77 @@ function LoginContent() {
                         <form className="flex flex-col gap-4 mt-6" onSubmit={handleSubmit}>
                             {/* Identifier Field */}
                             <div className="relative">
-                                <TextFormField
-                                    id="input-identifier"
-                                    label={store.t("fields.identifier.label", { ns: authNamespace })}
-                                    placeholder={store.t("fields.identifier.placeholder", { ns: authNamespace })}
-                                    field={store.identifierField}
-                                    required
-                                />
+                                <Observer>
+                                    {() => (
+                                        <div className="relative">
+                                            <TextFormField
+                                                id="input-identifier"
+                                                label={store.t("fields.identifier.label", { ns: authNamespace })}
+                                                placeholder={store.t("fields.identifier.placeholder", { ns: authNamespace })}
+                                                field={store.identifierField}
+                                                required
+                                                disabled={!store.isIdentifierEditable}
+                                            />
+                                            {!store.isIdentifierEditable && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="link"
+                                                    onClick={() => store.handleEditIdentifier()}
+                                                    className="absolute right-2 top-0 shadow-none h-auto p-0"
+                                                >
+                                                    {t("actions.edit", { ns: baseNamespace })}
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
+                                </Observer>
                             </div>
 
                             <Observer>
-                                {() => (
-                                    <>
-                                        {!store.hasCheckedAccount && (
+                                {() => {
+                                    if (store.loginFormState === LoginFormState.INITIAL ||
+                                        store.loginFormState === LoginFormState.CHECKING_PREFLIGHT) {
+                                        return (
                                             <Button
                                                 type="submit"
                                                 size="lg"
                                                 className="w-full mt-4"
                                                 loading={store.isCheckingAccount}
                                             >
-                                                {store.isCheckingAccount ? "Checking account existence..." : "Continue"}
+                                                {store.isCheckingAccount ? t("actions.checkingAuthPreflight", { ns: authNamespace }) : t("actions.continue", { ns: authNamespace })}
                                                 {!store.isCheckingAccount && <ArrowRight className="size-4 ml-1" />}
                                             </Button>
-                                        )}
+                                        );
+                                    }
 
-                                        {store.hasCheckedAccount && store.accountExists === true && store.setupCompleted === false && (
-                                            <Button
-                                                type="submit"
-                                                size="lg"
-                                                className="w-full mt-4"
-                                            >
-                                                {t("actions.completeSetup", { ns: authNamespace })}
-                                                <ArrowRight className="size-4 ml-1" />
-                                            </Button>
-                                        )}
+                                    if (store.isAccountSetupPending) {
+                                        return (
+                                            <>
+                                                <div className="border-l-4 border-primary bg-primary/10 p-3 mt-4 rounded-md">
+                                                    <p className="text-primary font-semibold">
+                                                        {t("loginForm.pendingSetup.title", { ns: authNamespace })}
+                                                    </p>
+                                                    <p className="text-default text-sm mt-1">
+                                                        {t("loginForm.pendingSetup.message", { ns: authNamespace })}
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    type="submit"
+                                                    size="lg"
+                                                    className="w-full mt-4"
+                                                    loading={store.isInitiatingSetup}
+                                                    onClick={() => store.goToAccountSetup()}
+                                                >
+                                                    {store.isInitiatingSetup ? t("actions.settingUp", { ns: authNamespace }) : t("loginForm.pendingSetup.action", { ns: authNamespace })}
+                                                    {!store.isInitiatingSetup && <ArrowRight className="size-4 ml-1" />}
+                                                </Button>
+                                            </>
+                                        );
+                                    }
 
-                                        {store.hasCheckedAccount && (store.accountExists === false || store.setupCompleted === true) && (
+                                    if (store.shouldShowPasswordField) {
+                                        return (
                                             <div className="flex flex-col gap-4 mt-2">
                                                 {/* Password Field */}
                                                 <PasswordFormField
@@ -296,9 +331,11 @@ function LoginContent() {
                                                     {!store.isLoggingIn && <ArrowRight className="size-4 ml-1" />}
                                                 </Button>
                                             </div>
-                                        )}
-                                    </>
-                                )}
+                                        );
+                                    }
+
+                                    return null;
+                                }}
                             </Observer>
                         </form>
 

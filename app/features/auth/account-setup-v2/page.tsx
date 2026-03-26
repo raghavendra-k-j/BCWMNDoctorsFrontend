@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { AuthLegalFooter } from "../components/auth-page-components";
 import {
     AuthCenteredContent,
@@ -37,38 +37,19 @@ const pageTransition = {
 export default function AccountSetupV2Page() {
     const navigate = useNavigate();
     const { t } = useTranslation([authNamespace, baseNamespace]);
-    const [searchParams] = useSearchParams();
+    const params = useParams();
 
-    // Extract required parameters from search params
-    const userTypeParam = searchParams.get("userType");
-    const identifierParam = searchParams.get("identifier");
+    // Extract accountSetupId from URL params
+    const accountSetupId = params.accountSetupId;
 
     // Validate required params
-    if (!userTypeParam || !identifierParam) {
+    if (!accountSetupId) {
         return (
             <AuthPage contentClassName="flex flex-col">
                 <AuthCenteredContent className="max-w-lg">
                     <div className="text-center py-8">
                         <p className="text-secondary">
-                            Missing required parameters. Please go back to login and try again.
-                        </p>
-                    </div>
-                </AuthCenteredContent>
-            </AuthPage>
-        );
-    }
-
-    // Parse user type
-    let userType: UserType;
-    try {
-        userType = UserType.requireFromValue(userTypeParam);
-    } catch {
-        return (
-            <AuthPage contentClassName="flex flex-col">
-                <AuthCenteredContent className="max-w-lg">
-                    <div className="text-center py-8">
-                        <p className="text-secondary">
-                            Invalid user type. Please go back to login and try again.
+                            Missing account setup ID. Please go back to login and try again.
                         </p>
                     </div>
                 </AuthCenteredContent>
@@ -80,9 +61,8 @@ export default function AccountSetupV2Page() {
     const store = useMemo(() => new AccountSetupV2Store({
         navigate,
         t,
-        userType,
-        identifier: identifierParam,
-    }), []);
+        accountSetupId,
+    }), [accountSetupId]);
 
     // Store Lifecycle
     useEffect(() => {
@@ -110,7 +90,7 @@ export default function AccountSetupV2Page() {
                                     <AuthCenteredContent>
                                         <AuthPageError
                                             appError={appError}
-                                            onRetry={() => store.initiateSetup()}
+                                            onRetry={() => store.fetchState()}
                                         />
                                     </AuthCenteredContent>
                                 );
