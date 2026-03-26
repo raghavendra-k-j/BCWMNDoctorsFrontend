@@ -19,6 +19,7 @@ import { useMatch, useNavigate, useParams } from "react-router";
 import { FacilityUpsertStore } from "./store";
 import { FacilityUpsertForm } from "./view";
 import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 
 //#region Helper Types & Hooks
 //Code Review: COMPLETED
@@ -37,7 +38,7 @@ function useUpsertRouteParams(): UpsertRouteParams {
     return { facilityId, isCreateMode };
 }
 
-function useUpsertUI(isCreateMode: boolean) {
+function useUpsertUI(isCreateMode: boolean, facilityId: string | null) {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
     const saveButtonLabel = isCreateMode
         ? t("facilityUpsert.actionCreate", { ns: facilityMgmtNamespace })
@@ -46,7 +47,9 @@ function useUpsertUI(isCreateMode: boolean) {
     const editTitle = t("facilityUpsert.editTitle", { ns: facilityMgmtNamespace });
     const backRoute = adminFacilityListRoute;
     const backLabel = t("facilityUpsert.pageBreadcrumbs.allFacilities", { ns: facilityMgmtNamespace });
-    const editLabel = t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace });
+    const editLabel = isCreateMode
+        ? t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace })
+        : `${t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace })}/${formatHashedId(facilityId!)}`;
 
     return { saveButtonLabel, createTitle, editTitle, backRoute, backLabel, editLabel };
 }
@@ -125,7 +128,7 @@ export default function FacilityUpsertPage() {
 
 //#region Header
 function Header({ store }: { store: FacilityUpsertStore }) {
-    const { saveButtonLabel, createTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.isCreateMode);
+    const { saveButtonLabel, createTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.isCreateMode, store.facilityId);
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
 
     return (
