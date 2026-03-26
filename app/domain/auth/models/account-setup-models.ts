@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { UserType } from "@/domain/common/models/user-type";
 import type { LoginRes } from "@/domain/common/models/login-res";
+import { AccountSetupStepSchema } from "./account-setup-step";
+import { OtpDeliveryChannelSchema } from "@/domain/common/models/otp-delivery-channel";
 
 
 export const AccountSetupDataSchema = z.object({
@@ -32,3 +34,52 @@ export interface AccountSetupRes {
     staffLoginRes: LoginRes | null;
     patientLoginRes: LoginRes | null;
 }
+
+export const InitiateAccountSetupReqSchema = z.object({
+    facilityId: z.string(),
+    userType: z.string(),
+    identifier: z.string(),
+});
+export type InitiateAccountSetupReq = z.infer<typeof InitiateAccountSetupReqSchema>;
+
+export const InitiateAccountSetupVerificationReqSchema = z.object({
+    accountSetupId: z.string(),
+    currentStep: AccountSetupStepSchema,
+    identifier: z.string().optional(),
+    otpDeliveryChannel: OtpDeliveryChannelSchema.optional(),
+});
+export type InitiateAccountSetupVerificationReq = z.infer<typeof InitiateAccountSetupVerificationReqSchema>;
+
+export const ResendAccountSetupOtpReqSchema = z.object({
+    accountSetupId: z.string(),
+    currentStep: AccountSetupStepSchema,
+});
+export type ResendAccountSetupOtpReq = z.infer<typeof ResendAccountSetupOtpReqSchema>;
+
+export const VerifyAccountSetupOtpReqSchema = z.object({
+    accountSetupId: z.string(),
+    currentStep: AccountSetupStepSchema,
+    otpCode: z.string(),
+});
+export type VerifyAccountSetupOtpReq = z.infer<typeof VerifyAccountSetupOtpReqSchema>;
+
+export const SkipAccountSetupVerificationReqSchema = z.object({
+    accountSetupId: z.string(),
+    currentStep: AccountSetupStepSchema,
+});
+export type SkipAccountSetupVerificationReq = z.infer<typeof SkipAccountSetupVerificationReqSchema>;
+
+export const SetAccountSetupPasswordReqSchema = z.object({
+    password: z.string(),
+});
+export type SetAccountSetupPasswordReq = z.infer<typeof SetAccountSetupPasswordReqSchema>;
+
+export const SetupDoctorProfileReqSchema = z.object({
+    qualification: z.string(),
+    speciality: z.string(),
+    registrationNo: z.string(),
+    careerStartDate: z.string(),
+    registrationCertificate: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
+    digitalSignature: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
+});
+export type SetupDoctorProfileReq = z.infer<typeof SetupDoctorProfileReqSchema>;

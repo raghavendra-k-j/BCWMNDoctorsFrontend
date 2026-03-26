@@ -17,20 +17,26 @@ import {
     parseLoginRes,
 } from "@/domain/common/utils/current-user-helper";
 import {
+    authLoginEndpoint,
+    authLogoutEndpoint,
+    authMeEndpoint,
+    authPreflightEndpoint,
+    checkAccountEndpoint,
     completeAccountSetupEndpoint,
     getAccountSetupDataEndpoint,
     getUserOnboardingStatusEndpoint,
     patientChangePasswordEndpoint,
-    patientLoginEndpoint,
-    patientLogoutEndpoint,
-    patientMeEndpoint,
     patientTokenLoginEndpoint,
     staffChangePasswordEndpoint,
-    staffLoginEndpoint,
-    staffLogoutEndpoint,
-    staffMeEndpoint,
     staffTokenLoginEndpoint,
-    checkAccountEndpoint,
+    initiateAccountSetupEndpoint,
+    initiateAccountSetupVerificationEndpoint,
+    resendAccountSetupOtpEndpoint,
+    verifyAccountSetupOtpEndpoint,
+    skipAccountSetupVerificationEndpoint,
+    getAccountSetupStateEndpoint,
+    setAccountSetupPasswordEndpoint,
+    setupDoctorProfileEndpoint
 } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
@@ -39,32 +45,66 @@ import {
     AccountSetupDataSchema,
     type AccountSetupData,
     type AccountSetupReq,
+    InitiateAccountSetupReqSchema,
+    type InitiateAccountSetupReq,
+    InitiateAccountSetupVerificationReqSchema,
+    type InitiateAccountSetupVerificationReq,
+    ResendAccountSetupOtpReqSchema,
+    type ResendAccountSetupOtpReq,
+    VerifyAccountSetupOtpReqSchema,
+    type VerifyAccountSetupOtpReq,
+    SkipAccountSetupVerificationReqSchema,
+    type SkipAccountSetupVerificationReq,
+    SetAccountSetupPasswordReqSchema,
+    type SetAccountSetupPasswordReq,
+    SetupDoctorProfileReqSchema,
+    type SetupDoctorProfileReq,
 } from "../models/account-setup-models";
+import { AccountSetupStateSchema, type AccountSetupState } from "../models/account-setup-state";
 import type { ChangePasswordReq } from "../models/change-password-models";
-import { CheckAccountResSchema, type LoginReq, type TokenLoginReq, type CheckAccountReq, type CheckAccountRes } from "../models/login-models";
+import {
+    AuthPreflightReqSchema,
+    AuthPreflightResSchema,
+    CheckAccountResSchema,
+    type AuthPreflightReq,
+    type AuthPreflightRes,
+    type CheckAccountReq,
+    type CheckAccountRes,
+    type LoginReq,
+    type TokenLoginReq,
+} from "../models/login-models";
 import {
     parseUserOnboardingStatus,
     type UserOnboardingStatus,
 } from "../models/user-onboarding-status";
 
-//#region Login
-export async function login({
-    userType,
-    req,
-}: {
-    userType: UserType;
-    req: LoginReq;
-}): Promise<ResEither<AppError, LoginRes>> {
+
+//#region Auth Preflight
+export async function authPreflight(req: AuthPreflightReq): Promise<ResEither<AppError, AuthPreflightRes>> {
     try {
-        let endpoint = staffLoginEndpoint;
-        if (userType.isPatient) {
-            endpoint = patientLoginEndpoint;
-        } else if (userType.isStaff) {
-            endpoint = staffLoginEndpoint;
-        } else {
-            throw new Error(`Unsupported user type: ${userType}`);
-        }
-        const response = await api.client.post(endpoint, req);
+        const parsedReq = AuthPreflightReqSchema.parse(req);
+        const endpoint = authPreflightEndpoint(
+            parsedReq.facilityId,
+            parsedReq.userType,
+            parsedReq.identifier,
+        );
+        const response = await api.client.get(endpoint);
+        const data = AuthPreflightResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Auth preflight error:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+
+
+//#region Login
+export async function login(req: LoginReq): Promise<ResEither<AppError, LoginRes>> {
+    try {
+        const response = await api.client.post(authLoginEndpoint, req);
         const loginRes = parseLoginRes(response.data);
         return ResEither.data(loginRes);
     } catch (error) {
@@ -74,6 +114,37 @@ export async function login({
     }
 }
 //#endregion
+
+
+//#region Logout
+export async function logout(): Promise<ResEither<AppError, void>> {
+    try {
+        await api.client.post(authLogoutEndpoint);
+        return ResEither.data(undefined);
+    } catch (error) {
+        logger.error("Logout error:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
+//#region Me
+export async function me({ signal }: { signal?: AbortSignal; }): Promise<ResEither<AppError, CurrentUser>> {
+    try {
+        const response = await api.client.get(authMeEndpoint, { signal: signal });
+        const data = response.data as any;
+        const userJson = data && (data.user ?? data);
+        const currentUser = parseCurrentUser(userJson);
+        return ResEither.data(currentUser);
+    } catch (error) {
+        logger.error("Me error:", error);
+        const appError = parseApiError(error);
+        return ResEither.error(appError);
+    }
+}
+//#endregion
+
 
 //#region Check Account
 export async function checkAccount({
@@ -94,6 +165,8 @@ export async function checkAccount({
     }
 }
 //#endregion
+
+
 
 //#region Token Login
 export async function loginWithToken({ userType, req }: { userType: UserType; req: TokenLoginReq; }): Promise<ResEither<AppError, LoginRes>> {
@@ -117,58 +190,6 @@ export async function loginWithToken({ userType, req }: { userType: UserType; re
 }
 //#endregion
 
-//#region Logout
-export async function logout({
-    userType,
-}: {
-    userType: UserType;
-}): Promise<ResEither<AppError, void>> {
-    try {
-        let endpoint = staffLogoutEndpoint;
-        if (userType.isPatient) {
-            endpoint = patientLogoutEndpoint;
-        } else if (userType.isStaff) {
-            endpoint = staffLogoutEndpoint;
-        } else {
-            throw new Error(`Unsupported user type: ${userType}`);
-        }
-        await api.client.post(endpoint);
-        return ResEither.data(undefined);
-    } catch (error) {
-        logger.error("Logout error:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-//#endregion
-
-//#region Me
-export async function me({
-    userType,
-    signal,
-}: {
-    userType: UserType;
-    signal?: AbortSignal;
-}): Promise<ResEither<AppError, CurrentUser>> {
-    try {
-        let endpoint = staffMeEndpoint;
-        if (userType.isPatient) {
-            endpoint = patientMeEndpoint;
-        } else if (userType.isStaff) {
-            endpoint = staffMeEndpoint;
-        } else {
-            throw new Error(`Unsupported user type: ${userType}`);
-        }
-        const response = await api.client.get(endpoint, { signal: signal });
-        const currentUser = parseCurrentUser(response.data);
-        return ResEither.data(currentUser);
-    } catch (error) {
-        logger.error("Me error:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-//#endregion
 
 //#region Save Auth Details
 export async function saveAuthDetails({
@@ -305,6 +326,116 @@ export async function changePassword({
         logger.error("Change password error:", error);
         const appError = parseApiError(error);
         return ResEither.error(appError);
+    }
+}
+//#endregion
+
+
+//#region Multi-Step Account Setup
+export async function initiateAccountSetup(req: InitiateAccountSetupReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = InitiateAccountSetupReqSchema.parse(req);
+        const response = await api.client.post(initiateAccountSetupEndpoint, parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to initiate account setup:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function initiateAccountSetupVerification(req: InitiateAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = InitiateAccountSetupVerificationReqSchema.parse(req);
+        const response = await api.client.post(initiateAccountSetupVerificationEndpoint, parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to initiate account setup verification:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function resendAccountSetupOtp(req: ResendAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = ResendAccountSetupOtpReqSchema.parse(req);
+        const response = await api.client.post(resendAccountSetupOtpEndpoint, parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to resend account setup OTP:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function verifyAccountSetupOtp(req: VerifyAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = VerifyAccountSetupOtpReqSchema.parse(req);
+        const response = await api.client.post(verifyAccountSetupOtpEndpoint, parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to verify account setup OTP:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function skipAccountSetupVerification(req: SkipAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = SkipAccountSetupVerificationReqSchema.parse(req);
+        const response = await api.client.post(skipAccountSetupVerificationEndpoint, parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to skip account setup verification:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function getAccountSetupState(accountSetupId: string): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const response = await api.client.get(getAccountSetupStateEndpoint(accountSetupId));
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to get account setup state:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function setAccountSetupPassword(accountSetupId: string, req: SetAccountSetupPasswordReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = SetAccountSetupPasswordReqSchema.parse(req);
+        const response = await api.client.post(setAccountSetupPasswordEndpoint(accountSetupId), parsedReq);
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to set account setup password:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function setupDoctorProfile(accountSetupId: string, req: SetupDoctorProfileReq): Promise<ResEither<AppError, AccountSetupState>> {
+    try {
+        const parsedReq = SetupDoctorProfileReqSchema.parse(req);
+        const formData = new FormData();
+        formData.append("qualification", parsedReq.qualification);
+        formData.append("speciality", parsedReq.speciality);
+        formData.append("registrationNo", parsedReq.registrationNo);
+        formData.append("careerStartDate", parsedReq.careerStartDate);
+        formData.append("registrationCertificate", parsedReq.registrationCertificate);
+        formData.append("digitalSignature", parsedReq.digitalSignature);
+        
+        const response = await api.client.post(setupDoctorProfileEndpoint(accountSetupId), formData, {
+            headers: {
+                "Content-Type": "multipart/form-data"
+            }
+        });
+        const data = AccountSetupStateSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to setup doctor profile:", error);
+        return ResEither.error(parseApiError(error));
     }
 }
 //#endregion

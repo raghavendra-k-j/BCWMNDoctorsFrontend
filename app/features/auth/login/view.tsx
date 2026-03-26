@@ -196,8 +196,8 @@ function LoginContent() {
                             <div className="relative">
                                 <TextFormField
                                     id="input-identifier"
-                                    label={store.identifierLabel}
-                                    placeholder={store.identifierPlaceholder}
+                                    label={store.t("fields.identifier.label", { ns: authNamespace })}
+                                    placeholder={store.t("fields.identifier.placeholder", { ns: authNamespace })}
                                     field={store.identifierField}
                                     required
                                 />

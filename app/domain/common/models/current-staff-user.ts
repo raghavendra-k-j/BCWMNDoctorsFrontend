@@ -1,28 +1,31 @@
+import { formatFullName } from "@/core/utils/name";
 import { z } from "zod";
 import { ConsentAcceptanceJsonSchema, parseConsentAcceptance } from "./consent-acceptance";
 import { CurrentUser, type CurrentUserProps } from "./current-user";
 import { PasswordChangeRequirement } from "./password-change-requirement";
 import { StaffSessionRole, StaffSessionRoleJsonSchema } from "./staff-session-role";
 import { UserType } from "./user-type";
-import { formatFullName } from "@/core/utils/name";
 
-// Zod schema for CurrentStaffUser JSON
 export const CurrentStaffUserJsonSchema = z.object({
+    userType: z.literal(UserType.STAFF.value),
+
+    // Fields specific to Staff
     staffId: z.coerce.string(),
-    salutation: z.string().nullable().default(null),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
     sessionRole: StaffSessionRoleJsonSchema,
-    isPhoneVerified: z.boolean(),
+    doctorProfileCompleted: z.boolean().nullable(),
+
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
     isEmailVerified: z.boolean(),
+    isPhoneVerified: z.boolean(),
     consentAcceptance: ConsentAcceptanceJsonSchema,
     passwordChangeRequirement: z.enum(PasswordChangeRequirement),
     accountSetupCompleted: z.boolean(),
     onboardingCompleted: z.boolean(),
-    doctorProfileCompleted: z.boolean().nullable(),
 });
 
 type CurrentStaffUserProps = CurrentUserProps & {

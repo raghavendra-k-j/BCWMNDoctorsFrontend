@@ -7,6 +7,7 @@ import { formatFullName } from "@/core/utils/name";
 
 // Zod schema for CurrentPatientUser JSON
 export const CurrentPatientUserJsonSchema = z.object({
+    userType: z.literal(UserType.PATIENT.value),
     patientId: z.coerce.string(),
     salutation: z.string().nullable().default(null),
     name: z.string(),
