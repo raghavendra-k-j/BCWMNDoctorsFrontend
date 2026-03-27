@@ -10,7 +10,6 @@ import { FilterConsultationMode } from "@/domain/common/models/gyanerecord";
 import { FilterCard } from "@/ui/components/filter/card";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
-
 export function GynacFilter() {
     const store = useVisitListStore();
     const { t } = useTranslation(gynecologyNamespace);
@@ -25,22 +24,15 @@ export function GynacFilter() {
     // Sync state when popover opens
     useEffect(() => {
         if (open) {
-            // Restore array state: if "ALL" or empty, length is 0 (default un-selected)
-            if (store.filterVisitType) {
-                setSelectedModes([store.filterVisitType]);
-            } else {
-                setSelectedModes([]);
-            }
+            // Restore array state from store.filterConsultationModes
+            setSelectedModes([...store.filterConsultationModes]);
             setDateFrom(store.filterDateFrom || "");
             setDateTo(store.filterDateTo || "");
         }
-    }, [open, store.filterVisitType, store.filterSeenBy, store.filterDateFrom, store.filterDateTo]);
+    }, [open, store.filterConsultationModes, store.filterDateFrom, store.filterDateTo]);
 
     const apply = () => {
-        let appliedType = "";
-        if (selectedModes.length === 1) appliedType = selectedModes[0];
-        // if length === 0 or === 2, appliedType stays "" (which fetches all)
-        store.setFilterVisitType(appliedType);
+        store.setFilterConsultationModes(selectedModes);
         store.setFilterDateRange(dateFrom, dateTo || dateFrom);
         store.applyFilters();
         setOpen(false);
@@ -55,15 +47,7 @@ export function GynacFilter() {
         setOpen(false);
     };
 
-    // Calculate total active filters count
-    const getActiveFiltersCount = () => {
-        let count = 0;
-        if (store.filterVisitType) count++;
-        if (store.filterDateFrom || store.filterDateTo) count++;
-        return count;
-    };
-
-    const activeCount = getActiveFiltersCount();
+    const activeCount = store.filterConsultationModes.length + (store.filterDateFrom || store.filterDateTo ? 1 : 0);
 
     return (
         <Observer>
@@ -77,6 +61,7 @@ export function GynacFilter() {
                     clearLabel={t("filter.clear.all")}
                     applyLabel={t("filter.apply")}
                     width="w-80"
+                    align="end"
                 >
                     {/* DATE RANGE */}
                     <FilterSection
@@ -117,7 +102,7 @@ export function GynacFilter() {
                         <div className="space-y-2">
                             <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                                 <Checkbox
-                                    checked={selectedModes.length === FilterConsultationMode.values.length}
+                                    checked={selectedModes.length === FilterConsultationMode.values.length && selectedModes.length > 0}
                                     onCheckedChange={(checked) => {
                                         if (checked) {
                                             setSelectedModes(FilterConsultationMode.values.map(m => m.value));
@@ -153,3 +138,4 @@ export function GynacFilter() {
         </Observer>
     );
 }
+

@@ -120,15 +120,19 @@ export class GynacFormStore {
         this.visitNumber = this.form.field<string>("visitNumber", "");
         this.visitDate = this.form.field<Date | null>("visitDate", new Date());
         this.visitTime = this.form.field<string>("visitTime", dayjs().format("HH:mm"));
-        const defaultSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
+        //27-03-2026 current-user doctor saluation is added
+        const session = this.parentStore.sessionStore;
+        const defaultSeenBy = session.isAdminLoggedIn ? session.adminUser.staffId : "";
+        const defaultDoctorName = session.isAdminLoggedIn ? session.adminUser.fullNameWithSalutation : (session.isLoggedIn ? session.currentUser.fullName : "");
         this.seenBy = this.form.field<string>("seenBy", defaultSeenBy);
+        this.doctorName = this.form.field<string>("doctorName", defaultDoctorName);
+
         this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
         this.visitCategory = this.form.field<string | null>("visitCategory", "");
         this.branch = this.form.field<number | null>("branch", null);
         this.branchName = this.form.field<string>("branchName", "");
 
         this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "", { validator: GynacValidators.buildComplaintsValidator() });
-        // this.doctorPrivateNotes = this.form.field<string>("doctorPrivateNotes", "");
         // Obstetric History
         this.menstrualStatus = this.form.field<string | null>("menstrualStatus", null);
         this.menopauseAttainedYear = this.form.field<string>("menopauseAttainedYear", "", {
@@ -303,8 +307,11 @@ export class GynacFormStore {
         this.visitTime.set(dayjs().format("HH:mm"));
 
         if (this.parentStore.sessionStore.isLoggedIn) {
-            const user = this.parentStore.sessionStore.currentUser;
-            this.doctorName.set(user.fullName);
+            //27-03-2026 current-user doctor saluation is added
+            const session = this.parentStore.sessionStore;
+            const user = session.currentUser;
+            const doctorName = session.isAdminLoggedIn ? session.adminUser.fullNameWithSalutation : user.fullName;
+            this.doctorName.set(doctorName);
             if (user.isStaff) {
                 // seenBy expects a numeric ID for the API
                 this.seenBy.set((user as any).staffId || "");
@@ -329,7 +336,6 @@ export class GynacFormStore {
             const h = data.visitHeaderEntity;
             this.visitDate.set(h.visitDate ? new Date(h.visitDate) : new Date());
             this.visitTime.set(h.visitTime || dayjs().format("HH:mm"));
-            const fallbackSeenBy = this.parentStore.sessionStore.isLoggedIn ? this.parentStore.sessionStore.currentUser.fullName : "";
             this.seenBy.set(h.seenBy?.toString() || "");
             this.doctorName.set(h.doctorName || "");
             this.consultationMode.set(h.consultationMode || "");

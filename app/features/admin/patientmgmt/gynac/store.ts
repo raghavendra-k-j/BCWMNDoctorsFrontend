@@ -43,6 +43,7 @@ export class VisitListStore {
   editData: VisitItem | null = null;
   selectedItems: Set<number> = new Set();
   filterVisitType: string = "";
+  filterConsultationModes: string[] = [];
   filterDateFrom: string = "";
   filterDateTo: string = "";
   filterSeenBy: string = "";
@@ -74,6 +75,7 @@ export class VisitListStore {
       showAncAdd: observable,
       editData: observable,
       filterVisitType: observable,
+      filterConsultationModes: observable,
       filterDateFrom: observable,
       filterDateTo: observable,
       filterSeenBy: observable,
@@ -94,6 +96,7 @@ export class VisitListStore {
       closeAncAdd: action,
       navigateToEditVisit: action,
       setFilterVisitType: action,
+      setFilterConsultationModes: action,
       setFilterDateRange: action,
       setFilterSeenBy: action,
       clearFilters: action,
@@ -179,6 +182,13 @@ export class VisitListStore {
     this.currentPage = 1;
   }
 
+  setFilterConsultationModes(modes: string[]) {
+    this.filterConsultationModes = modes;
+    // Also update the single string for API compatibility if needed
+    this.filterVisitType = modes.length === 1 ? modes[0] : "";
+    this.currentPage = 1;
+  }
+
   setFilterDateRange(from: string, to: string) {
     this.filterDateFrom = from;
     this.filterDateTo = to;
@@ -192,6 +202,7 @@ export class VisitListStore {
 
   clearFilters() {
     this.filterVisitType = "";
+    this.filterConsultationModes = [];
     this.filterDateFrom = "";
     this.filterDateTo = "";
     this.filterSeenBy = "";

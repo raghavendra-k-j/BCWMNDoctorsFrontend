@@ -69,8 +69,9 @@ export class VisitFormStore {
             // Optional field, no validator needed
         });
 
-        // Initialize seenBy with current logged-in user's name
-        const currentUserName = this.sessionStore.adminUser?.fullName || "";
+        // Initialize seenBy with current logged-in user's name and salutation
+        //27-03-2026 current-user doctor saluation is added
+        const currentUserName = this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser.fullNameWithSalutation : "";
         this.seenBy = this.form.field<string>("seenBy", currentUserName, {
             // validator: buildSeenByValidator({ label: "Seen By (Doctor)" })
         });
@@ -163,7 +164,8 @@ export class VisitFormStore {
         this.visitType.set("");
         this.visitCategory.set("");
         this.status.set("");
-        this.seenBy.set(this.sessionStore.adminUser.fullName);
+        //27-03-2026 current-user doctor saluation is added
+        this.seenBy.set(this.sessionStore.isAdminLoggedIn ? this.sessionStore.adminUser.fullNameWithSalutation : "");
         this.chiefComplaints.set("");
         this.symptoms.set("");
         this.diagnosis.set("");
