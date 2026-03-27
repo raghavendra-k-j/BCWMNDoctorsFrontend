@@ -1,7 +1,7 @@
 import { TextFormField } from '@/ui/components/text-field/text-form-field'
 import { SelectFormField } from '@/ui/components/select-field/select-form-field'
 import { TextareaFormField } from '@/ui/components/textarea-field/textarea-form-field'
-import { alphanumericFormatter } from '@/ui/input-formatters'
+import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } from '@/ui/input-formatters'
 import type { PrescriptionStore } from '../prescription-store'
 
 interface PrescriptionFormFieldsProps {
@@ -62,6 +62,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         placeholder="eg., 1-0-1 or 1-0-0"
                         field={f.frequency}
                         disabled={isLoading}
+                        inputFormatters={[lengthLimitingFormatter(10)]}
                     />
                 </div>
             )}
@@ -75,6 +76,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 placeholder={t('modal.placeholders.duration')}
                                 field={f.durationValue}
                                 disabled={isLoading}
+                                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
 
                             />
                         </div>

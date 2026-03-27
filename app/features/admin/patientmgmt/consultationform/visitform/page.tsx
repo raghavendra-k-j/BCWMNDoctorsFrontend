@@ -1,7 +1,7 @@
 import React from "react";
 import { Observer } from "mobx-react-lite";
 import { useConsultationFormStore } from "../context";
-import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
+import { FormCard, FormCardSection, FormSectionContent, FormSectionHeader, FormSectionSeparator, FormSectionTitle } from "@/features/shared/components/card/form-card";
 import { useTranslation } from "react-i18next";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -13,9 +13,12 @@ import { MAX_500 } from "@/domain/common/const/textarea-const";
 export default function VisitFormTab() {
     return (
         <>
+
             <VisitInformationSection />
             <PatientComplaintsSection />
             <ClinicalAssessmentSection />
+
+
         </>
     );
 }
@@ -28,7 +31,7 @@ function VisitInformationSection() {
     const { t } = useTranslation("visithistory");
 
     return (
-        <FormCardSection>
+        <>
             <FormSectionHeader>
                 <FormSectionTitle>{t("visit.info")}</FormSectionTitle>
             </FormSectionHeader>
@@ -124,7 +127,7 @@ function VisitInformationSection() {
                     </Observer>
                 </div>
             </FormSectionContent>
-        </FormCardSection>
+        </>
     );
 }
 
@@ -134,7 +137,8 @@ function PatientComplaintsSection() {
     const { t } = useTranslation("visithistory");
 
     return (
-        <FormCardSection>
+        <>
+            <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("complaints.and.symptoms")}</FormSectionTitle>
             </FormSectionHeader>
@@ -171,7 +175,7 @@ function PatientComplaintsSection() {
                     </Observer>
                 </div>
             </FormSectionContent>
-        </FormCardSection>
+        </>
     );
 }
 
@@ -182,6 +186,7 @@ function ClinicalAssessmentSection() {
 
     return (
         <FormCardSection>
+            <FormSectionSeparator />
             <FormSectionHeader>
                 <FormSectionTitle>{t("clinical.assessment")}</FormSectionTitle>
             </FormSectionHeader>
