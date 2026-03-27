@@ -60,7 +60,7 @@ export class GynacFormStore {
     //endregion
 
     //region Presenting Complaints Additional Fields
-    micturition!: FieldState<string | null>;
+    micturition!: FieldState<string[]>;
     micturitionComments!: FieldState<string>;
     bowels!: FieldState<string | null>;
     bowelsComments!: FieldState<string>;
@@ -188,7 +188,7 @@ export class GynacFormStore {
         this.postCoitalBleeding = this.form.field<string | null>("postCoitalBleeding", "");
 
         // Presenting Complaints Additional
-        this.micturition = this.form.field<string | null>("micturition", null);
+        this.micturition = this.form.field<string[]>("micturition", []);
         this.micturitionComments = this.form.field<string>("micturitionComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Micturition comments" }) });
         this.bowels = this.form.field<string | null>("bowels", null);
         this.bowelsComments = this.form.field<string>("bowelsComments", "", { validator: GynacValidators.buildCommentsValidator({ label: "Bowels comments" }) });
@@ -371,10 +371,10 @@ export class GynacFormStore {
             this.cycleLength.set(gyn.cycleLength ?? "");
             this.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
             this.painWithPeriods.set(gyn.painWithPeriods || "");
-            this.durationOfPain.set(gyn.painDuration ? Array(gyn.painDuration).fill("Day") : []);
+            this.durationOfPain.set(gyn.painDuration || []);
             this.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
             this.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
-            this.micturition.set(gyn.micturition || null);
+            this.micturition.set(gyn.micturition || []);
             this.micturitionComments.set(gyn.micturitionComments || "");
             this.bowels.set(gyn.bowels || null);
             this.bowelsComments.set(gyn.bowelsComments || "");
@@ -510,10 +510,10 @@ export class GynacFormStore {
             cycleLength: this.cycleLength.value || undefined,
             bleedingDuration: this.bleedingDuration.value ? parseInt(this.bleedingDuration.value) : undefined,
             painWithPeriods: this.painWithPeriods.value,
-            painDuration: this.durationOfPain.value.length > 0 ? this.durationOfPain.value.length : undefined,
+            painDuration: this.durationOfPain.value || undefined,
             interMenstrualSpotting: this.interMenstrualBleeding.value ? this.interMenstrualBleeding.value === "yes" : null,
             postcoitalBleeding: this.postCoitalBleeding.value ? this.postCoitalBleeding.value === "yes" : null,
-            micturition: this.micturition.value,
+            micturition: this.micturition.value || undefined,
             bowels: this.bowels.value,
             weightChanges: this.recentWeightChange.value,
             micturitionComments: this.micturitionComments.value,

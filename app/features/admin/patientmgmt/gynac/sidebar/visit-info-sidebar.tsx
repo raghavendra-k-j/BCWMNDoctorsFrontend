@@ -8,6 +8,8 @@ import { CalendarDays, FileText, HeartPulse, History, MoreHorizontal } from "luc
 import { formatDate, formatTimeFromString } from '@/core/utils/date-fmt';
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import type { VisitDetailsResponse } from "../../api/index/gynac-model-schema";
+import { gynecologyNamespace, visitHistoryNamespace } from "@/i18n/namespaces";
+import { useTranslation } from "react-i18next";
 //#region Helper Components
 
 // Displays a loading spinner with a message
@@ -28,13 +30,15 @@ function LoadingState() {
 
 // Visit Details Section
 function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
+
     const header = data.visitHeaderEntity;
     const gynae = data.gynaecologyEntity;
 
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Visit Number"
+                label={t("visit.details.number")}
                 value={formatHashedId(header?.visitId?.toString() || "")}
             />
 
@@ -176,6 +180,12 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                             label="Pain with Periods"
                             value={gynae?.painWithPeriods || "-"}
                         />
+                        {(gynae?.painDuration && Array.isArray(gynae.painDuration) && gynae.painDuration.length > 0) && (
+                            <VISDataItem
+                                label="Pain Duration"
+                                value={gynae.painDuration.join(", ")}
+                            />
+                        )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -232,7 +242,7 @@ function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
                 label="Micturition"
-                value={gynae?.micturition || "-"}
+                value={(gynae?.micturition && Array.isArray(gynae.micturition)) ? gynae.micturition.join(", ") : "-"}
             />
 
             <VISComment

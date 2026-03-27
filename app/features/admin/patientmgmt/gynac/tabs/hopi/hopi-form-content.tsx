@@ -541,14 +541,13 @@ function OtherDetailsSection() {
             </FormSectionHeader>
             <FormSectionContent className="p-6">
                 <div className="grid grid-cols-12 gap-6">
-                    <SelectFormField
+                    <MultiSelectFormField
                         id="input-micturition"
                         className="col-span-12 md:col-span-6 xl:col-span-4"
                         label={t("other.details.micturition.label")}
                         field={store.formStore.micturition}
                         options={MicturitionStatus.getValues()}
-                        optionValue={(value: string) => value}
-                        optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
+                        maxDisplay={MicturitionStatus.getValues().length}
                         placeholder="Select..."
                     />
                     <SelectFormField
