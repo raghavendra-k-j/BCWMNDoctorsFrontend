@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toPainDurationArray, toStringArray, toBoolean } from "./api-utils";
 
 export const VisitDetailsResponseSchema = z.object({
     visitHeaderEntity: z.object({
@@ -86,7 +87,7 @@ export const VisitDetailsResponseSchema = z.object({
         cervicalScreeningDate: z.string().nullish(),
         cervicalScreeningResult: z.string().nullish(),
         lmp: z.string().nullish(),
-        para: z.union([z.number(), z.string()]).nullish(), // API number or string
+        para: z.union([z.number(), z.string() ]).nullish(), // API number or string
         contraception: z.string().nullish(),
         menstrualPattern: z.string().nullish(),
         menarche: z.coerce.number().nullish(),
@@ -94,11 +95,11 @@ export const VisitDetailsResponseSchema = z.object({
         cycleLength: z.string().nullish(),
         bleedingDuration: z.coerce.number().nullish(),
         painWithPeriods: z.string().nullish(),
-        painDuration: z.array(z.string()).nullish(),
+        painDuration: z.preprocess(toPainDurationArray, z.array(z.string()).nullish()).nullish(),
         menopauseAttainedYear: z.union([z.string(), z.number()]).transform(v => v.toString()).nullish(),
-        interMenstrualSpotting: z.boolean().nullish(),
-        postcoitalBleeding: z.boolean().nullish(),
-        micturition: z.array(z.string()).nullish(),
+        interMenstrualSpotting: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+        postcoitalBleeding: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+        micturition: z.preprocess(toStringArray, z.array(z.string()).nullish()).nullish(),
         bowels: z.string().nullish(),
         weightChanges: z.string().nullish(),
         micturitionComments: z.string().nullish(),

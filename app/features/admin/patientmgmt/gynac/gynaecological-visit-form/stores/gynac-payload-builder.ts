@@ -78,8 +78,10 @@ export class GynacPayloadBuilder {
             ...this.store.gynaecologyReqPayloadBase,
             patientId: this.store.currentPatientId,
             visitId: this.store.currentVisitId || null,
-            painDuration: this.store.durationOfPain.value || undefined,
-            micturition: this.store.micturition.value || undefined,
+            painDuration: this.store.durationOfPain.value || [],
+            micturition: this.store.micturition.value || [],
+            interMenstrualSpotting: this.store.interMenstrualBleeding.value === "" ? null : this.store.interMenstrualBleeding.value === "yes",
+            postcoitalBleeding: this.store.postCoitalBleeding.value === "" ? null : this.store.postCoitalBleeding.value === "yes",
         };
     }
 

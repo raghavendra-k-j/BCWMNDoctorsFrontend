@@ -155,27 +155,41 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                     <Separator />
                     <ScrollArea className="h-[200px]">
                         <div className="p-2">
-                            {options.map((option) => (
-                                <div
-                                    key={option}
-                                    className="flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
-                                    onClick={() => toggleOption(option)}
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") {
-                                            e.preventDefault()
-                                            toggleOption(option)
-                                        }
-                                    }}
-                                >
-                                    <Checkbox
-                                        checked={value.includes(option)}
-                                        onCheckedChange={() => toggleOption(option)}
-                                        className="pointer-events-none data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                    />
-                                    <span className="text-sm">{option}</span>
-                                </div>
-                            ))}
+                            {options.map((option) => {
+                                const isSelected = value.includes(option);
+                                return (
+                                    <div
+                                        key={option}
+                                        className={cn(
+                                            "flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent transition-colors",
+                                            isSelected && "bg-accent/50"
+                                        )}
+                                        onClick={() => toggleOption(option)}
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault()
+                                                toggleOption(option)
+                                            }
+                                        }}
+                                    >
+                                        <Checkbox
+                                            checked={isSelected}
+                                            onCheckedChange={() => toggleOption(option)}
+                                            className="pointer-events-none"
+                                        />
+                                        <span className={cn(
+                                            "text-sm flex-1",
+                                            isSelected && "font-medium"
+                                        )}>
+                                            {option}
+                                        </span>
+                                        {isSelected && (
+                                            <Check className="h-4 w-4 text-primary" />
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </ScrollArea>
                     <Separator />

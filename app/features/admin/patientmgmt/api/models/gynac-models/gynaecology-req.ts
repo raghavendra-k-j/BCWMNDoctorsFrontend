@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toPainDurationArray, toStringArray, toBoolean } from "./api-utils";
 
 export const GynaecologyReqSchema = z.object({
     gyneVisitId: z.number().nullish(),
@@ -16,15 +17,14 @@ export const GynaecologyReqSchema = z.object({
     menstrualPattern: z.string().nullish(),
     menarche: z.number().nullish(),
     flow: z.string().nullish(),
-    //added optional for testing till backend fix from number to string for cycle length
     cycleLength: z.string().optional(),
     bleedingDuration: z.number().nullish(),
     painWithPeriods: z.string().nullish(),
-    painDuration: z.array(z.string()).nullish(),
+    painDuration: z.preprocess(toPainDurationArray, z.array(z.string()).nullish()).nullish(),
     menopauseAttainedYear: z.string().nullish(),
-    interMenstrualSpotting: z.boolean().or(z.string().transform(val => val === 'yes')).nullish(),
-    postcoitalBleeding: z.boolean().or(z.string().transform(val => val === 'yes')).nullish(),
-    micturition: z.array(z.string()).nullish(),
+    interMenstrualSpotting: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+    postcoitalBleeding: z.preprocess(toBoolean, z.boolean().nullish()).nullish(),
+    micturition: z.preprocess(toStringArray, z.array(z.string()).nullish()).nullish(),
     bowels: z.string().nullish(),
     weightChanges: z.string().nullish(),
     micturitionComments: z.string().nullish(),
