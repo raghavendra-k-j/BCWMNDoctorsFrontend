@@ -37,12 +37,13 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
     return (
         <div className="flex flex-col gap-3 py-4">
-            <VISDataItem
-                label={t("visit.details.number")}
-                value={formatHashedId(header?.visitId?.toString() || "")}
-            />
 
-            <div className="grid grid-cols-2 gap-3">
+
+            <div className="grid grid-cols-3 gap-3">
+                <VISDataItem
+                    label={t("visit.details.number")}
+                    value={formatHashedId(header?.visitId?.toString() || "")}
+                />
                 <VISDataItem
                     label={t("visit.details.date")}
                     value={header?.visitDate ? formatDate(new Date(header.visitDate)) : "-"}
@@ -97,7 +98,7 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
     const hasScreeningType = !!gynae?.cervicalScreeningType;
 
     return (
-        <div className="flex flex-col gap-3 py-4">
+        <div className="grid grid-cols-2 gap-3 py-4">
             {/* Always show screening done */}
             <VISDataItem
                 label={t("cervical.screening.done")}
@@ -332,7 +333,7 @@ function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
 
     // Combine all medicine names from the array
     const allMeds = prescriptions
-        .map((p: any) => p.medName?.toUpperCase() || "")
+        .map((p: any) => p.medName || "")
         .filter((val: string) => val && val.trim() !== '')
         .join(', ') || '-';
 

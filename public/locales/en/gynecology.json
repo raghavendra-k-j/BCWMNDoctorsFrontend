@@ -2,7 +2,7 @@
     "visit": {
         "details": {
             "title": "Visit Details",
-            "number": "Visit Number",
+            "number": "Visit No.",
             "date": "Visit Date",
             "category": "Visit Category",
             "printTitle": "GYNAECOLOGICAL VISIT SUMMARY",
@@ -123,9 +123,9 @@
             "title": "Investigations"
         },
         "lab": {
-            "test": "Lab Test/s Prescribed"
+            "test": "Lab Test/s "
         },
-        "scans": "Scans/Imaging Prescribed",
+        "scans": "Scans/Imaging ",
         "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",

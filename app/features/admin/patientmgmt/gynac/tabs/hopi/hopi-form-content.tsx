@@ -72,7 +72,7 @@ function VisitDetailsSection() {
                         id="input-visit-number"
                         label={t("visit.details.number")}
                         required
-                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        className="col-span-2"
                         field={store.formStore.visitNumber}
                         disabled
                     />
@@ -80,7 +80,7 @@ function VisitDetailsSection() {
                         id="input-visit-date"
                         label={t("visit.details.date")}
                         required
-                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        className="col-span-5"
                         field={store.formStore.visitDate}
                         disabled
                     />
@@ -89,7 +89,7 @@ function VisitDetailsSection() {
                         label={t("visit.details.time")}
                         type="time"
                         required
-                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        className="col-span-5"
                         field={store.formStore.visitTime}
                         placeholder="HH:MM"
                         disabled
@@ -576,7 +576,7 @@ function OtherDetailsSection() {
                         label={t("other.details.micturition.comments")}
                         field={store.formStore.micturitionComments}
                         placeholder="Additional comments..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
@@ -588,7 +588,7 @@ function OtherDetailsSection() {
                         label={t("other.details.bowels.comments")}
                         field={store.formStore.bowelsComments}
                         placeholder="Additional comments..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
@@ -600,7 +600,7 @@ function OtherDetailsSection() {
                         label={t("other.details.weight.change.comments")}
                         field={store.formStore.recentWeightChangeComments}
                         placeholder="Enter details..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}

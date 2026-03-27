@@ -87,8 +87,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
                 <Observer>
                     {() => {
                         const error = field.errorMessage;
-                        const displayError = error || (showLimitWarning && props.maxLength && field.value.length >= props.maxLength ? `Maximum limit of ${props.maxLength} characters reached` : null);
-
+                        const displayError = error || (showLimitWarning && props.maxLength && field.value.length >= props.maxLength ? `Cannot exceed ${props.maxLength} Characters` : null);
                         return displayError ? (
                             <FieldError
                                 errors={[{ message: displayError }]}
