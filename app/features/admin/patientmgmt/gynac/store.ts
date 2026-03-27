@@ -402,8 +402,9 @@ export class VisitListStore {
 
       const response = result.getData();
 
-      this.totalElements = response.totalElements;
-
+      runInAction(() => {
+        this.totalElements = response.totalElements;
+      });
       const data: VisitItem[] = response.content.map(apiItem => ({
         id: apiItem.visitId,
         visit_type: apiItem.visitType || "Gynae Checkup",
