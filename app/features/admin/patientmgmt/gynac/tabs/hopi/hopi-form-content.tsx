@@ -110,7 +110,7 @@ function VisitDetailsSection() {
                                 return (
                                     <TextFormField
                                         id="input-branch-name"
-                                        label="Branch"
+                                        label={t("visit.details.branch")}
                                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                         field={store.branchName}
                                         disabled
@@ -121,7 +121,7 @@ function VisitDetailsSection() {
                             return (
                                 <SelectFormField
                                     id="input-branch-name"
-                                    label="Branch"
+                                    label={t("visit.details.branch")}
                                     placeholder="Select Branch"
                                     className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                     field={store.formStore.branchName}
@@ -156,7 +156,7 @@ function VisitDetailsSection() {
                             return (
                                 <SelectFormField
                                     id="input-visit-category"
-                                    label="Visit Category"
+                                    label={t("visit.details.category")}
                                     required
                                     className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                     field={store.formStore.visitCategory}
@@ -198,7 +198,7 @@ function PresentComplaintSection() {
                     <TextareaFormField
                         id="input-doctor-private-notes"
                         className="@2xl/pc:col-span-6"
-                        label="Doctor Private Notes"
+                        label={t("visit.details.doctor_private_notes")}
                         field={store.formStore.doctorPrivateNotes}
                         placeholder="Enter private notes (not visible to patient)..."
                         rows={4}

@@ -4,6 +4,7 @@
             "title": "Visit Details",
             "number": "Visit Number",
             "date": "Visit Date",
+            "category": "Visit Category",
             "printTitle": "GYNAECOLOGICAL VISIT SUMMARY",
             "patientInfo": "PATIENT INFORMATION",
             "time": "Visit Time",
@@ -12,7 +13,9 @@
             },
             "seen": {
                 "by": "Seen By"
-            }
+            },
+            "branch": "Branch",
+            "doctor_private_notes": "Doctor Private Notes"
         }
     },
     "present": {
@@ -132,7 +135,11 @@
             },
             "date": "Follow-up Date"
         },
-        "instructions": "Instructions for Next Visit"
+        "instructions": "Instructions for Next Visit",
+        "prescriptions": {
+            "title": "Prescriptions",
+            "medicine_name": "Medicine Name"
+        }
     },
     "dialogs": {
         "unsaved": {
@@ -189,6 +196,7 @@
         "records": {
             "singular": "Visit",
             "plural": "Visits",
+            "last_visit": "Last Visit Information",
             "found": "No appointments found"
         },
         "no": {

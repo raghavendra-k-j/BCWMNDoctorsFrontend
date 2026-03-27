@@ -44,43 +44,43 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
-                    label="Date"
+                    label={t("visit.details.date")}
                     value={header?.visitDate ? formatDate(new Date(header.visitDate)) : "-"}
                 />
                 <VISDataItem
-                    label="Time"
+                    label={t("visit.details.time")}
                     value={formatTimeFromString(header?.visitTime)}
                 />
             </div>
 
             <VISDataItem
-                label="Seen By"
+                label={t("visit.details.seen.by")}
                 value={header?.doctorName || "-"}
             />
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
-                    label="Clinical Category"
+                    label={t("visit.details.category")}
                     value={header?.visitCategory || "-"}
                 />
                 <VISDataItem
-                    label="Consultation Mode"
+                    label={t("visit.details.consultation.mode")}
                     value={header?.consultationMode || "-"}
                 />
             </div>
 
             <VISDataItem
-                label="Branch"
+                label={t("visit.details.branch")}
                 value={header?.branchName || "-"}
             />
 
             <VISDataItem
-                label="Comments"
+                label={t("present.complaint.label")}
                 value={gynae?.presentComplaints || ""}
             />
 
             <VISDataItem
-                label="Doctor Private Notes"
+                label={t("visit.details.doctor_private_notes")}
                 value={header?.doctorPrivateNotes || ""}
             />
         </div>
@@ -89,6 +89,7 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
 // Cervical Cancer Screening Section
 function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const gynae = data.gynaecologyEntity;
     const screeningDone = gynae?.cervicalScreeningDone === "Yes";
     const hasScreeningType = !!gynae?.cervicalScreeningType;
@@ -97,14 +98,14 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
         <div className="flex flex-col gap-3 py-4">
             {/* Always show screening done */}
             <VISDataItem
-                label="Screening Done"
+                label={t("cervical.screening.done")}
                 value={gynae?.cervicalScreeningDone || "-"}
             />
 
             {/* Show type only if screening is done */}
             {screeningDone && (
                 <VISDataItem
-                    label="Screening Type"
+                    label={t("cervical.screening.type")}
                     value={gynae?.cervicalScreeningType || "-"}
                 />
             )}
@@ -113,12 +114,12 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
             {screeningDone && hasScreeningType && (
                 <>
                     <VISDataItem
-                        label="Last Date"
+                        label={t("cervical.screening.date.last")}
                         value={gynae?.cervicalScreeningDate ? formatDate(new Date(gynae.cervicalScreeningDate)) : "-"}
                     />
 
                     <VISDataItem
-                        label="Result"
+                        label={t("cervical.screening.result")}
                         value={gynae?.cervicalScreeningResult || "-"}
                     />
                 </>
@@ -129,6 +130,7 @@ function CervicalScreeningSection({ data }: { data: VisitDetailsResponse }) {
 
 // Menstrual Details Section
 function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const gynae = data.gynaecologyEntity;
     const menstrualStatus = gynae?.menstrualStatus;
 
@@ -142,7 +144,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
         <div className="flex flex-col gap-3 py-4">
             {/* Always show menstrual status */}
             <VISDataItem
-                label="Menstrual Status"
+                label={t("menstrual.details.status")}
                 value={menstrualStatus || "-"}
             />
 
@@ -151,38 +153,38 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
                 <>
                     <div className="grid grid-cols-2 gap-3">
                         <VISDataItem
-                            label="Pattern"
+                            label={t("menstrual.details.pattern")}
                             value={gynae?.menstrualPattern || "-"}
                         />
                         <VISDataItem
-                            label="Menarche Age"
+                            label={t("menstrual.details.menarche.age")}
                             value={gynae?.menarche?.toString() || "-"}
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <VISDataItem
-                            label="Flow"
+                            label={t("menstrual.details.flow")}
                             value={gynae?.flow || "-"}
                         />
                         <VISDataItem
-                            label="Cycle Length"
+                            label={t("menstrual.details.cycle.length")}
                             value={gynae?.cycleLength?.toString() || "-"}
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <VISDataItem
-                            label="Bleeding Duration"
+                            label={t("menstrual.details.bleeding.duration")}
                             value={gynae?.bleedingDuration?.toString() || "-"}
                         />
                         <VISDataItem
-                            label="Pain with Periods"
+                            label={t("menstrual.details.pain.present")}
                             value={gynae?.painWithPeriods || "-"}
                         />
                         {(gynae?.painDuration && Array.isArray(gynae.painDuration) && gynae.painDuration.length > 0) && (
                             <VISDataItem
-                                label="Pain Duration"
+                                label={t("menstrual.details.pain.duration")}
                                 value={gynae.painDuration.join(", ")}
                             />
                         )}
@@ -190,11 +192,11 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
                     <div className="grid grid-cols-2 gap-3">
                         <VISDataItem
-                            label="Intermenstrual Bleeding"
+                            label={t("menstrual.details.inter.menstrual.bleeding")}
                             value={gynae?.interMenstrualSpotting ? "Yes" : "No"}
                         />
                         <VISDataItem
-                            label="Postcoital Bleeding"
+                            label={t("menstrual.details.post.coital.bleeding")}
                             value={gynae?.postcoitalBleeding ? "Yes" : "No"}
                         />
                     </div>
@@ -204,7 +206,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
             {/* LMP only for Reproductive */}
             {isReproductive && (
                 <VISDataItem
-                    label="LMP"
+                    label={t("menstrual.details.lmp")}
                     value={gynae?.lmp ? formatDate(new Date(gynae.lmp)) : "-"}
                 />
             )}
@@ -213,11 +215,11 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
             {showParaContraception && (
                 <div className="grid grid-cols-2 gap-3">
                     <VISDataItem
-                        label="Para"
+                        label={t("menstrual.details.para")}
                         value={gynae?.para?.toString() || "-"}
                     />
                     <VISDataItem
-                        label="Contraception"
+                        label={t("menstrual.details.contraception")}
                         value={gynae?.contraception || "-"}
                     />
                 </div>
@@ -226,7 +228,7 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
             {/* Menopause Year only for post Menarche */}
             {isPostMenarche && (
                 <VISDataItem
-                    label="Menopause Year"
+                    label={t("menstrual.details.menopause.year")}
                     value={gynae?.menopauseAttainedYear || "-"}
                 />
             )}
@@ -236,12 +238,13 @@ function MenstrualDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
 // Other Details Section
 function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const gynae = data.gynaecologyEntity;
 
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Micturition"
+                label={t("other.details.micturition.label")}
                 value={(gynae?.micturition && Array.isArray(gynae.micturition)) ? gynae.micturition.join(", ") : "-"}
             />
 
@@ -250,7 +253,7 @@ function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
             />
 
             <VISDataItem
-                label="Bowels"
+                label={t("other.details.bowels.label")}
                 value={gynae?.bowels || "-"}
             />
 
@@ -259,7 +262,7 @@ function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
             />
 
             <VISDataItem
-                label="Weight Changes"
+                label={t("other.details.weight.change.recent")}
                 value={gynae?.weightChanges || "-"}
             />
 
@@ -274,13 +277,14 @@ function OtherDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
 //InvestigationsSection
 function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const investigations = data.investigationHistoryEntity || [];
 
     if (investigations.length === 0) {
         return (
             <div className="flex flex-col gap-3 py-4">
-                <VISDataItem label="Labs" value="-" />
-                <VISDataItem label="Scans" value="-" />
+                <VISDataItem label={t("table.labs")} value="-" />
+                <VISDataItem label={t("table.scans")} value="-" />
             </div>
         );
     }
@@ -299,12 +303,12 @@ function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Labs"
+                label={t("table.labs")}
                 value={allLabs}
             />
 
             <VISDataItem
-                label="Scans"
+                label={t("table.scans")}
                 value={allScans}
             />
         </div>
@@ -313,12 +317,13 @@ function InvestigationsSection({ data }: { data: VisitDetailsResponse }) {
 
 //PrescriptionSection
 function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
+    const { t } = useTranslation(gynecologyNamespace);
     const prescriptions = data.prescriptionDetailsEntities || [];
 
     if (prescriptions.length === 0) {
         return (
             <div className="flex flex-col gap-3 py-4">
-                <VISDataItem label="Medicine Name" value="-" />
+                <VISDataItem label={t("management.prescriptions.medicine_name")} value="-" />
             </div>
         );
     }
@@ -332,7 +337,7 @@ function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label="Medicine Name"
+                label={t("management.prescriptions.medicine_name")}
                 value={allMeds}
             />
         </div>
@@ -344,6 +349,7 @@ function PrescriptionSection({ data }: { data: VisitDetailsResponse }) {
 
 function LastVisitInformation() {
     const store = usegyaneStore();
+    const { t } = useTranslation(gynecologyNamespace);
 
     return (
         <Observer>
@@ -360,7 +366,7 @@ function LastVisitInformation() {
                 if (loadState.isLoading) {
                     return (
                         <VISPrimarySection
-                            title="Last Visit Information"
+                            title={t("table.records.last_visit")}
                             defaultOpen={true}
                             icon={History}
                             expandCollapseAll={true}
@@ -377,7 +383,7 @@ function LastVisitInformation() {
                 // Show previous visit data
                 return (
                     <VISPrimarySection
-                        title="Last Visit Information"
+                        title={t("table.records.last_visit")}
                         defaultOpen={true}
                         icon={History}
                         expandCollapseAll={true}
@@ -387,7 +393,7 @@ function LastVisitInformation() {
                         borderLeft="border-purple-300"
                     >
                         <VISSecondarySection
-                            title="Visit Details"
+                            title={t("visit.details.title")}
                             defaultOpen={true}
                             icon={FileText}
                             headerBg="bg-blue-50/50"
@@ -398,7 +404,7 @@ function LastVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Cervical Cancer Screening"
+                            title={t("cervical.screening.title")}
                             defaultOpen={true}
                             icon={HeartPulse}
                             headerBg="bg-pink-50/50"
@@ -409,7 +415,7 @@ function LastVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Menstrual Details"
+                            title={t("menstrual.details.title")}
                             defaultOpen={true}
                             icon={CalendarDays}
                             headerBg="bg-indigo-50/50"
@@ -420,7 +426,7 @@ function LastVisitInformation() {
                         </VISSecondarySection>
 
                         <VISSecondarySection
-                            title="Other Details"
+                            title={t("other.details.title")}
                             defaultOpen={true}
                             icon={MoreHorizontal}
                             headerBg="bg-emerald-50/50"
@@ -430,7 +436,7 @@ function LastVisitInformation() {
                             <OtherDetailsSection data={prevData} />
                         </VISSecondarySection>
                         <VISSecondarySection
-                            title="Investigations"
+                            title={t("management.investigations.title")}
                             defaultOpen={true}
                             icon={Microscope}
                             headerBg="bg-blue-50/50"
@@ -440,7 +446,7 @@ function LastVisitInformation() {
                             <InvestigationsSection data={prevData} />
                         </VISSecondarySection>
                         <VISSecondarySection
-                            title="Prescriptions"
+                            title={t("management.prescriptions.title")}
                             defaultOpen={true}
                             icon={Pill}
                             headerBg="bg-blue-50/50"
