@@ -60,19 +60,21 @@ function VisitDetailsSection({ data }: { data: VisitDetailsResponse }) {
 
             <div className="grid grid-cols-2 gap-3">
                 <VISDataItem
-                    label={t("visit.details.category")}
-                    value={header?.visitCategory || "-"}
+                    label={t("visit.details.branch")}
+                    value={header?.branchName || "-"}
                 />
                 <VISDataItem
                     label={t("visit.details.consultation.mode")}
                     value={header?.consultationMode || "-"}
                 />
+                <VISDataItem
+                    label={t("visit.details.category")}
+                    value={header?.visitCategory || "-"}
+                />
+
             </div>
 
-            <VISDataItem
-                label={t("visit.details.branch")}
-                value={header?.branchName || "-"}
-            />
+
 
             <VISDataItem
                 label={t("present.complaint.label")}
