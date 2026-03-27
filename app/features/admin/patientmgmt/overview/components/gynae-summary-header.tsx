@@ -31,10 +31,10 @@ export const GynaeSummaryHeader = observer(({
         let count = displayRisks.filter(risk => risk !== 'Age: -').length;
         if (overview?.medHisMap) {
             const m = overview.medHisMap;
-            count += (m["Gynae-Past-Medical-History"]?.length || 0);
+            count += (m["Gynae-Past-Medical-History"]?.length || 0) + (m["Gynae-Past-Medical-history"]?.length || 0);
             count += (m["Gynae-Surgical-History"]?.length || 0) + (m["Gynae-Surgical-history"]?.length || 0);
             count += (m["Gynae-Family-History"]?.length || 0) + (m["Gynae-Family-history"]?.length || 0);
-            count += (m["Gynae-Personal-history"]?.length || 0) + (m["Gynae-Peronal-history"]?.length || 0);
+            count += (m["Gynae-Personal-history"]?.length || 0) + (m["Gynae-Personal-History"]?.length || 0) + (m["Gynae-Peronal-history"]?.length || 0);
             count += (m["Gynae-Drug-Allergies"]?.length || 0);
         }
         return count;

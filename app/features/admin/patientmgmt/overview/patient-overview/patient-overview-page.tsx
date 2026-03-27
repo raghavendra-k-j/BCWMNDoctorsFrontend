@@ -42,13 +42,31 @@ export function PatientOverviewPage() {
                         const overview = overviewStore.overviewData;
 
                         // Calculate dynamic counts for tabs
-                        const gynaeCount = (overview?.medHisMap?.["Gynae-Past-Medical-History"]?.length || 0) +
-                            (overview?.medHisMap?.["Gynae-Personal-history"]?.length || 0);
+                        const gynaeCount = (() => {
+                            if (!overview?.medHisMap) return 0;
+                            const m = overview.medHisMap;
+                            let count = 0;
+                            count += (m["Gynae-Past-Medical-History"]?.length || 0) + (m["Gynae-Past-Medical-history"]?.length || 0);
+                            count += (m["Gynae-Surgical-History"]?.length || 0) + (m["Gynae-Surgical-history"]?.length || 0);
+                            count += (m["Gynae-Family-History"]?.length || 0) + (m["Gynae-Family-history"]?.length || 0);
+                            count += (m["Gynae-Personal-history"]?.length || 0) + (m["Gynae-Personal-History"]?.length || 0) + (m["Gynae-Peronal-history"]?.length || 0);
+                            count += (m["Gynae-Drug-Allergies"]?.length || 0);
+                            return count;
+                        })();
 
-                        const ancCount = (overview?.medHisMap?.["ANC-Past-Medical-History"]?.length || 0) +
-                            (overview?.medHisMap?.["ANC-Family-history"]?.length || 0) +
-                            (overview?.obstetricHistory?.length || 0) +
-                            (overview?.visitHistory?.length || 0);
+                        const ancCount = (() => {
+                            if (!overview) return 0;
+                            let count = (overview.obstetricHistory?.length || 0) + (overview.visitHistory?.length || 0);
+                            if (overview.medHisMap) {
+                                const m = overview.medHisMap;
+                                count += (m["ANC-Past-Medical-History"]?.length || 0) + (m["ANC-Past-Medical-history"]?.length || 0);
+                                count += (m["ANC-Surgical-History"]?.length || 0) + (m["ANC-Surgical-history"]?.length || 0);
+                                count += (m["ANC-Family-History"]?.length || 0) + (m["ANC-Family-history"]?.length || 0);
+                                count += (m["ANC-Personal-history"]?.length || 0) + (m["ANC-Personal-History"]?.length || 0);
+                                count += (m["ANC-Drug-Allergies"]?.length || 0);
+                            }
+                            return count;
+                        })();
 
                         // Holder for investigations count (mocked for now, or could fetch)
                         const investigationsCount = 1;
