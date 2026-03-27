@@ -93,3 +93,5 @@ export const AccountSetupStateResSchema = z.object({
     loginRes: z.any().nullable().transform((val) => val ? parseLoginRes(val) : null),
 });
 export type AccountSetupStateRes = z.infer<typeof AccountSetupStateResSchema>;
+export const ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED = "ACCOUNT_SETUP_ALREADY_COMPLETED";
+export const ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED = "ACCOUNT_SETUP_TOKEN_EXPIRED";
