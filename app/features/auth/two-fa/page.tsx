@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { formatOtpTimer } from "@/features/shared/utils/time-format";
 import { useNavigate, useLocation } from "react-router";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -128,14 +129,20 @@ function TwoFaContent() {
                     {/* Resend same channel */}
                     <div className="text-center">
                         <span className="text-sm text-slate-500">Didn't receive the code? </span>
-                        <button
-                            type="button"
-                            className="text-sm font-semibold text-primary hover:underline disabled:opacity-50"
-                            disabled={store.isResending || store.isVerifying}
-                            onClick={() => store.resendOtp()}
-                        >
-                            Resend OTP
-                        </button>
+                        {store.otpCountdown > 0 ? (
+                            <span className="text-sm font-semibold text-slate-400">
+                                OTP expires in {formatOtpTimer(store.otpCountdown)}
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                className="text-sm font-semibold text-primary hover:underline disabled:opacity-50"
+                                disabled={store.isResending || store.isVerifying}
+                                onClick={() => store.resendOtp()}
+                            >
+                                Resend OTP
+                            </button>
+                        )}
                     </div>
 
                     {/* Back to login */}

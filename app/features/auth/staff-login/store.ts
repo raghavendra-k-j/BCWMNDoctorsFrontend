@@ -112,7 +112,7 @@ export class StaffLoginStore {
     }
 
     goToForgotPassword() {
-        this.navigate(forgotPasswordRoute);
+        this.navigate(`${forgotPasswordRoute}?userType=STAFF`);
     }
     // #endregion
 
