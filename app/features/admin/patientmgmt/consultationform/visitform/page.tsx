@@ -48,7 +48,9 @@ function VisitInformationSection() {
                                     field={store.visitForm.visitNumber}
                                     required
                                     disabled
-                                    className="col-span-2"
+                                    // className="col-span-5"
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                                 />
 
                                 <DateFormField
@@ -56,7 +58,8 @@ function VisitInformationSection() {
                                     label={t("visit.date.label")}
                                     placeholder={t("select.visit.date")}
                                     field={store.visitForm.visitDate}
-                                    className="col-span-5"
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                                     disabled={true}
                                 />
 
@@ -66,7 +69,8 @@ function VisitInformationSection() {
                                     placeholder="HH:MM"
                                     field={store.visitForm.visitTime}
                                     type="text"
-                                    className="col-span-5"
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                                     disabled
                                 />
                                 <TextFormField

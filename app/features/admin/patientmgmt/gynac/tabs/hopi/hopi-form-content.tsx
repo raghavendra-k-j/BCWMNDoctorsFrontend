@@ -72,7 +72,8 @@ function VisitDetailsSection() {
                         id="input-visit-number"
                         label={t("visit.details.number")}
                         required
-                        className="col-span-2"
+                        // className="col-span-2"
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                         field={store.formStore.visitNumber}
                         disabled
                     />
@@ -80,7 +81,7 @@ function VisitDetailsSection() {
                         id="input-visit-date"
                         label={t("visit.details.date")}
                         required
-                        className="col-span-5"
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                         field={store.formStore.visitDate}
                         disabled
                     />
@@ -89,7 +90,8 @@ function VisitDetailsSection() {
                         label={t("visit.details.time")}
                         type="time"
                         required
-                        className="col-span-5"
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        // className="col-span-5"
                         field={store.formStore.visitTime}
                         placeholder="HH:MM"
                         disabled

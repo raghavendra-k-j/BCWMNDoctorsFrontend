@@ -28,7 +28,7 @@ export const GynaeAccordionList = observer(({
     const overviewStore = usePatientOverviewStore();
 
     const medHistory = overviewStore.overviewData?.medHisMap;
-    
+
     const accordionItems: AccordionItemConfig[] = [
         ...(((medHistory?.["Gynae-Past-Medical-History"]?.length ?? 0) + (medHistory?.["Gynae-Past-Medical-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
             title: "PAST MEDICAL HISTORY",
