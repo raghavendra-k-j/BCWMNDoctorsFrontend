@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { UserType } from "@/domain/common/models/user-type";
-import type { LoginRes } from "@/domain/common/models/login-res";
+import { LoginRes } from "@/domain/common/models/login-res";
 import { AccountSetupStepSchema } from "./account-setup-step";
 import { OtpDeliveryChannelSchema } from "@/domain/common/models/otp-delivery-channel";
+import { AccountSetupStateSchema } from "./account-setup-state";
+import { parseLoginRes } from "@/domain/common/utils/current-user-helper";
 
 
 export const AccountSetupDataSchema = z.object({
@@ -83,3 +85,11 @@ export const SetupDoctorProfileReqSchema = z.object({
     digitalSignature: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
 });
 export type SetupDoctorProfileReq = z.infer<typeof SetupDoctorProfileReqSchema>;
+
+
+
+export const AccountSetupStateResSchema = z.object({
+    accountSetupState: AccountSetupStateSchema.nullable(),
+    loginRes: z.any().nullable().transform((val) => val ? parseLoginRes(val) : null),
+});
+export type AccountSetupStateRes = z.infer<typeof AccountSetupStateResSchema>;

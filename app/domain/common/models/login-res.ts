@@ -1,4 +1,4 @@
-import type { AuthToken } from "./auth-token";
+import { AuthTokenSchema, type AuthToken } from "./auth-token";
 import type { CurrentUser } from "./current-user";
 
 export class LoginRes {

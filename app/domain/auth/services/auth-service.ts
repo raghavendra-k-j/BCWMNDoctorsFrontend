@@ -60,6 +60,8 @@ import {
     type SetAccountSetupPasswordReq,
     SetupDoctorProfileReqSchema,
     type SetupDoctorProfileReq,
+    AccountSetupStateResSchema,
+    type AccountSetupStateRes,
 } from "../models/account-setup-models";
 import { AccountSetupStateSchema, type AccountSetupState } from "../models/account-setup-state";
 import type { ChangePasswordReq } from "../models/change-password-models";
@@ -336,11 +338,11 @@ export async function changePassword({
 
 
 //#region Multi-Step Account Setup
-export async function initiateAccountSetup(req: InitiateAccountSetupReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function initiateAccountSetup(req: InitiateAccountSetupReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = InitiateAccountSetupReqSchema.parse(req);
         const response = await api.client.post(initiateAccountSetupEndpoint, parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to initiate account setup:", error);
@@ -348,11 +350,11 @@ export async function initiateAccountSetup(req: InitiateAccountSetupReq): Promis
     }
 }
 
-export async function initiateAccountSetupVerification(req: InitiateAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function initiateAccountSetupVerification(req: InitiateAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = InitiateAccountSetupVerificationReqSchema.parse(req);
         const response = await api.client.post(initiateAccountSetupVerificationEndpoint, parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to initiate account setup verification:", error);
@@ -360,11 +362,11 @@ export async function initiateAccountSetupVerification(req: InitiateAccountSetup
     }
 }
 
-export async function resendAccountSetupOtp(req: ResendAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function resendAccountSetupOtp(req: ResendAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = ResendAccountSetupOtpReqSchema.parse(req);
         const response = await api.client.post(resendAccountSetupOtpEndpoint, parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to resend account setup OTP:", error);
@@ -372,11 +374,11 @@ export async function resendAccountSetupOtp(req: ResendAccountSetupOtpReq): Prom
     }
 }
 
-export async function verifyAccountSetupOtp(req: VerifyAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function verifyAccountSetupOtp(req: VerifyAccountSetupOtpReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = VerifyAccountSetupOtpReqSchema.parse(req);
         const response = await api.client.post(verifyAccountSetupOtpEndpoint, parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to verify account setup OTP:", error);
@@ -384,11 +386,11 @@ export async function verifyAccountSetupOtp(req: VerifyAccountSetupOtpReq): Prom
     }
 }
 
-export async function skipAccountSetupVerification(req: SkipAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function skipAccountSetupVerification(req: SkipAccountSetupVerificationReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = SkipAccountSetupVerificationReqSchema.parse(req);
         const response = await api.client.post(skipAccountSetupVerificationEndpoint, parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to skip account setup verification:", error);
@@ -396,10 +398,10 @@ export async function skipAccountSetupVerification(req: SkipAccountSetupVerifica
     }
 }
 
-export async function getAccountSetupState(accountSetupId: string): Promise<ResEither<AppError, AccountSetupState>> {
+export async function getAccountSetupState(accountSetupId: string): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const response = await api.client.get(getAccountSetupStateEndpoint(accountSetupId));
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to get account setup state:", error);
@@ -407,11 +409,11 @@ export async function getAccountSetupState(accountSetupId: string): Promise<ResE
     }
 }
 
-export async function setAccountSetupPassword(accountSetupId: string, req: SetAccountSetupPasswordReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function setAccountSetupPassword(accountSetupId: string, req: SetAccountSetupPasswordReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = SetAccountSetupPasswordReqSchema.parse(req);
         const response = await api.client.post(setAccountSetupPasswordEndpoint(accountSetupId), parsedReq);
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to set account setup password:", error);
@@ -419,7 +421,7 @@ export async function setAccountSetupPassword(accountSetupId: string, req: SetAc
     }
 }
 
-export async function setupDoctorProfile(accountSetupId: string, req: SetupDoctorProfileReq): Promise<ResEither<AppError, AccountSetupState>> {
+export async function setupDoctorProfile(accountSetupId: string, req: SetupDoctorProfileReq): Promise<ResEither<AppError, AccountSetupStateRes>> {
     try {
         const parsedReq = SetupDoctorProfileReqSchema.parse(req);
         const formData = new FormData();
@@ -435,7 +437,7 @@ export async function setupDoctorProfile(accountSetupId: string, req: SetupDocto
                 "Content-Type": "multipart/form-data"
             }
         });
-        const data = AccountSetupStateSchema.parse(response.data);
+        const data = AccountSetupStateResSchema.parse(response.data);
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to setup doctor profile:", error);

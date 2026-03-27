@@ -186,7 +186,7 @@ export class LoginStore {
                 identifier: identifier,
             };
             const result = (await initiateAccountSetup(req)).getOrThrow();
-            const setupId = result.accountSetupId;
+            const setupId = result.accountSetupState!.accountSetupId;
             this.navigate(buildAccountSetupV2Route(setupId));
         } catch (error) {
             logger.error("Failed to initiate account setup:", error);

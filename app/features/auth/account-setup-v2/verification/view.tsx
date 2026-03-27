@@ -1,116 +1,106 @@
-import { useResendCountdown } from "@/features/auth/account-setup/hooks";
-import { formatOtpTimer } from "@/features/shared/utils/time-format";
+import { formatCountdown } from "@/features/shared/utils/time-format";
+import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
+import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { OtpFormField } from "@/ui/components/otp-field/otp-field";
-import { ArrowRight, Mail, Phone, ShieldCheck, SkipForward } from "lucide-react";
+import { PhoneFormFieldDisabled } from "@/ui/components/phone-field/phone-form-field-disabled";
+import { PhoneFormField } from "@/ui/components/phone-field/phone-form-field";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { emailFormatter } from "@/ui/input-formatters/identity-formatters";
+import { ArrowLeft, ArrowRight, Clock, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { motion } from "motion/react";
-import { useAccountSetupV2Store } from "../context";
-import {
-    AuthFormCard,
-    AuthFormHeader,
-} from "../../components/auth-page-container";
+import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
+import { useAccountSetupV2Store } from "../store";
+import { VerificationContext, VerificationStore, useVerificationStore } from "./store";
 
-
-//#region Verification Step View
+/**
+ * Main entry point for the verification step in account setup flow.
+ * Manages store lifecycle and conditionally renders either identifier entry or OTP input page.
+ */
 export function VerificationStepView() {
-    const store = useAccountSetupV2Store();
+    const accountSetupV2Store = useAccountSetupV2Store();
+    const { t } = useTranslation([authNamespace, baseNamespace]);
+
+    const store = useMemo(() => new VerificationStore({
+        accountSetupV2Store: accountSetupV2Store,
+        t: t
+    }), [accountSetupV2Store, t]);
+
+    useEffect(() => {
+        store.mount();
+        return () => store.unmount();
+    }, [store]);
 
     return (
-        <Observer>
-            {() => {
-                const hasOtpSession = store.hasOtpSession;
-
-                if (hasOtpSession) {
-                    return <OtpEntryView />;
-                }
-
-                return <VerificationInitView />;
-            }}
-        </Observer>
+        <VerificationContext.Provider value={store}>
+            <Observer>
+                {() => {
+                    if (store.isOtpStep) {
+                        return <OtpInputPage />;
+                    }
+                    return <IdentifierEntryPage />;
+                }}
+            </Observer>
+        </VerificationContext.Provider>
     );
 }
-//#endregion
 
+/**
+ * Renders the initial verification page where users enter their email/phone or see masked identifier.
+ * For PRIMARY verification, shows read-only masked identifier with channel selector (for phone).
+ * For SECONDARY verification, shows editable identifier input field with channel selector (for phone).
+ */
+function IdentifierEntryPage() {
+    const store = useVerificationStore();
+    const t = store.t;
 
-//#region Verification Init View
-function VerificationInitView() {
-    const store = useAccountSetupV2Store();
-
-    const isEmail = store.verificationMode === "EMAIL";
-    const icon = isEmail ? <Mail className="size-6 text-primary-600" /> : <Phone className="size-6 text-primary-600" />;
-    const stepLabel = store.currentStep === "PRIMARY_VERIFICATION" ? "Primary" : "Secondary";
-    const modeLabel = isEmail ? "email" : "phone";
-
-    const handleInitiate = async () => {
-        await store.initiateVerification();
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await store.sendOtp();
     };
 
     return (
         <AuthFormCard>
             <AuthFormHeader
-                icon={
-                    <motion.div
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                    >
-                        {icon}
-                    </motion.div>
-                }
-                title={`${stepLabel} Verification`}
-                description={`We'll send a verification code to your ${modeLabel}${store.maskedIdentifier ? ` (${store.maskedIdentifier})` : ""}.`}
+                icon={store.isEmailMode ? <Mail className="size-6 text-primary-600" /> : <Phone className="size-6 text-primary-600" />}
+                title={store.isEmailMode
+                    ? t("emailVerification.title", { ns: authNamespace })
+                    : t("phoneVerification.title", { ns: authNamespace })}
+                description={store.isEmailMode
+                    ? t("emailVerification.description", { ns: authNamespace })
+                    : t("phoneVerification.description", { ns: authNamespace })}
             />
-
-            <div className="flex flex-col gap-3 mt-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
                 <Observer>
                     {() => (
-                        <Button
-                            type="button"
-                            size="lg"
-                            className="w-full"
-                            onClick={handleInitiate}
-                            loading={store.isInitiatingVerification}
-                            disabled={store.isInitiatingVerification}
-                        >
-                            Send Verification Code
-                            {!store.isInitiatingVerification && <ArrowRight className="size-4 ml-1" />}
-                        </Button>
+                        <>
+                            <IdentifierSection />
+                            <FormActions
+                                submitLabel={t("actions.sendCode", { ns: authNamespace })}
+                                isSubmitting={store.isSendingOtp}
+                                canSkip={store.canSkip}
+                                onSkip={() => store.skipVerification()}
+                                isSkipping={store.isSkipping}
+                                skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
+                            />
+                        </>
                     )}
                 </Observer>
-
-                {store.canSkipVerification && (
-                    <Observer>
-                        {() => (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full"
-                                onClick={() => store.skipVerification()}
-                                loading={store.isSkippingVerification}
-                                disabled={store.isSkippingVerification}
-                            >
-                                <SkipForward className="size-4 mr-1" />
-                                Skip for now
-                            </Button>
-                        )}
-                    </Observer>
-                )}
-            </div>
+            </form>
         </AuthFormCard>
     );
 }
-//#endregion
 
-
-//#region OTP Entry View
-function OtpEntryView() {
-    const store = useAccountSetupV2Store();
-    const countdown = useResendCountdown(store.nextResendAt);
-    const canResend = countdown <= 0;
-
-    const isEmail = store.verificationMode === "EMAIL";
-    const modeLabel = isEmail ? "email" : "phone";
+/**
+ * Renders the OTP input page where users enter the verification code received.
+ * Displays the identifier in a banner, OTP input field with expiry timer, and resend option.
+ * Shows back button for SECONDARY verification or PRIMARY + PHONE mode (to change channel).
+ */
+function OtpInputPage() {
+    const store = useVerificationStore();
+    const t = store.t;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -120,114 +110,351 @@ function OtpEntryView() {
     return (
         <AuthFormCard>
             <AuthFormHeader
-                icon={
-                    <motion.div
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                    >
-                        <ShieldCheck className="size-6 text-primary-600" />
-                    </motion.div>
-                }
-                title="Enter Verification Code"
-                description={`A verification code has been sent to your ${modeLabel}${store.maskedIdentifier ? ` (${store.maskedIdentifier})` : ""}.`}
+                icon={<ShieldCheck className="size-6 text-primary-600" />}
+                title={t("emailVerification.otpTitle", { ns: authNamespace })}
+                description={t("emailVerification.otpDescription", { ns: authNamespace })}
             />
 
-            {/* Masked Identifier Banner */}
-            {store.maskedIdentifier && (
-                <motion.div
-                    className="mb-6 p-3 bg-primary-50 rounded-lg border border-primary-100"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <div className="flex items-center gap-2">
-                        {isEmail
-                            ? <Mail className="size-4 text-primary-600 shrink-0" />
-                            : <Phone className="size-4 text-primary-600 shrink-0" />
-                        }
-                        <span className="text-sm font-medium text-primary-700 truncate">
-                            {store.maskedIdentifier}
-                        </span>
-                    </div>
-                </motion.div>
-            )}
+            <Observer>
+                {() => <IdentifierBanner />}
+            </Observer>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 <Observer>
                     {() => (
-                        <div className="space-y-3">
-                            <OtpFormField
-                                id="input-otp-v2"
-                                label="Verification Code"
-                                field={store.otpField}
-                                maxLength={6}
-                                onComplete={() => store.verifyOtp()}
-                                required
+                        <>
+                            <OtpInputSection />
+                            <FormActions
+                                submitLabel={t("actions.verifyCode", { ns: authNamespace })}
+                                isSubmitting={store.isVerifyingOtp}
+                                canSkip={store.canSkip}
+                                onSkip={() => store.skipVerification()}
+                                isSkipping={store.isSkipping}
+                                skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
                             />
-
-                            {/* Resend / Countdown */}
-                            <div className="flex justify-center">
-                                {canResend ? (
-                                    <Button
-                                        type="button"
-                                        variant="link"
-                                        size="sm"
-                                        className="h-auto p-0"
-                                        onClick={() => store.resendOtp()}
-                                        loading={store.isResendingOtp}
-                                        disabled={store.isResendingOtp}
-                                    >
-                                        Resend Code
-                                    </Button>
-                                ) : (
-                                    <span className="text-sm text-secondary">
-                                        Resend in {formatOtpTimer(countdown)}
-                                    </span>
-                                )}
-                            </div>
-
-                            {store.otpExpiryMinutes && (
-                                <p className="text-xs text-center text-muted-foreground">
-                                    Code expires in {store.otpExpiryMinutes} minute{store.otpExpiryMinutes > 1 ? "s" : ""}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                </Observer>
-
-                <Observer>
-                    {() => (
-                        <div className="flex flex-col gap-3 pt-2">
-                            <Button
-                                type="submit"
-                                size="lg"
-                                className="w-full"
-                                loading={store.isVerifyingOtp}
-                                disabled={store.isVerifyingOtp}
-                            >
-                                Verify Code
-                                {!store.isVerifyingOtp && <ArrowRight className="size-4 ml-1" />}
-                            </Button>
-
-                            {store.canSkipVerification && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="w-full"
-                                    onClick={() => store.skipVerification()}
-                                    loading={store.isSkippingVerification}
-                                    disabled={store.isSkippingVerification}
-                                >
-                                    <SkipForward className="size-4 mr-1" />
-                                    Skip for now
-                                </Button>
-                            )}
-                        </div>
+                        </>
                     )}
                 </Observer>
             </form>
         </AuthFormCard>
     );
 }
-//#endregion
+
+/**
+ * Renders the identifier section based on step type and verification mode.
+ * PRIMARY step shows read-only masked identifier, SECONDARY step shows editable input.
+ * Phone mode includes channel selector for both step types.
+ */
+function IdentifierSection() {
+    const store = useVerificationStore();
+
+    if (store.isPrimaryStep) {
+        return (
+            <Observer>
+                {() => (
+                    <div className="space-y-4">
+                        <IdentifierDisplay maskedIdentifier={store.verificationStepState.maskedIdentifier || ""} />
+                        {store.isPhoneMode && <ChannelSelector />}
+                    </div>
+                )}
+            </Observer>
+        );
+    }
+
+    return (
+        <div className="space-y-4">
+            <IdentifierInput />
+            {store.isPhoneMode && (
+                <Observer>
+                    {() => <ChannelSelector />}
+                </Observer>
+            )}
+        </div>
+    );
+}
+
+/**
+ * Displays a read-only masked identifier for PRIMARY verification step.
+ * Renders as a simple text display for email or disabled phone field for phone.
+ */
+function IdentifierDisplay({ maskedIdentifier }: { maskedIdentifier: string }) {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    if (store.isEmailMode) {
+        return (
+            <div className="space-y-2">
+                <label className="block text-sm font-medium text-secondary">
+                    {t("fields.email.label", { ns: authNamespace })}
+                </label>
+                <div className="px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-lg">
+                    <p className="text-default font-medium">{maskedIdentifier}</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <PhoneFormFieldDisabled
+            id="input-phone"
+            label={t("fields.phone.label", { ns: authNamespace })}
+            placeholder={t("fields.phone.placeholder", { ns: authNamespace })}
+            value={maskedIdentifier}
+            required
+            defaultCountry="IN"
+        />
+    );
+}
+
+/**
+ * Renders an editable identifier input field for SECONDARY verification step.
+ * Shows email input for EMAIL mode or phone input for PHONE mode.
+ */
+function IdentifierInput() {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    if (store.isEmailMode) {
+        return (
+            <TextFormField
+                id="input-email"
+                label={t("fields.email.label", { ns: authNamespace })}
+                placeholder={t("fields.email.placeholder", { ns: authNamespace })}
+                field={store.identifierField}
+                required
+                inputFormatters={[emailFormatter()]}
+            />
+        );
+    }
+
+    return (
+        <PhoneFormField
+            id="input-phone"
+            label={t("fields.phone.label", { ns: authNamespace })}
+            placeholder={t("fields.phone.placeholder", { ns: authNamespace })}
+            field={store.identifierField}
+            required
+            defaultCountry="IN"
+        />
+    );
+}
+
+/**
+ * Renders SMS/WhatsApp channel selector for PHONE verification mode.
+ * Allows users to choose their preferred OTP delivery method.
+ */
+function ChannelSelector() {
+    const store = useVerificationStore();
+
+    return (
+        <Observer>
+            {() => (
+                <div className="space-y-2">
+                    <p className="text-sm font-medium text-secondary">Send OTP via</p>
+                    <div className="flex gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className={`flex-1 ${store.selectedChannel === OtpDeliveryChannel.SMS ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
+                            onClick={() => store.setChannel(OtpDeliveryChannel.SMS)}
+                        >
+                            SMS
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className={`flex-1 ${store.selectedChannel === OtpDeliveryChannel.WHATSAPP ? "border-primary-500 bg-primary-50 text-primary-700" : ""}`}
+                            onClick={() => store.setChannel(OtpDeliveryChannel.WHATSAPP)}
+                        >
+                            WhatsApp
+                        </Button>
+                    </div>
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+/**
+ * Displays the identifier banner on OTP input page with optional back button.
+ * Shows email/phone icon, the identifier value, and back button when applicable.
+ */
+function IdentifierBanner() {
+    const store = useVerificationStore();
+
+    return (
+        <div className="mb-6 p-3 bg-primary-50 rounded-lg border border-primary-100">
+            <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {store.isEmailMode ? (
+                        <Mail className="size-4 text-primary-600 shrink-0" />
+                    ) : (
+                        <Phone className="size-4 text-primary-600 shrink-0" />
+                    )}
+                    <span className="text-sm font-medium text-primary-700 truncate">
+                        {store.identifierField.value}
+                    </span>
+                </div>
+                {(store.canChangeIdentifier || (store.isPrimaryStep && store.isPhoneMode)) && (
+                    <BackButton />
+                )}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Back button for returning to identifier entry from OTP input page.
+ * Shown for SECONDARY step (to change identifier) or PRIMARY + PHONE (to change channel).
+ */
+function BackButton() {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto py-1 px-2 text-primary-600 hover:text-primary-700 hover:bg-primary-100 shrink-0"
+                    onClick={() => store.goBackToInitiate()}
+                >
+                    <ArrowLeft className="size-3 mr-1" />
+                    {t("actions.back", { ns: baseNamespace })}
+                </Button>
+            )}
+        </Observer>
+    );
+}
+
+/**
+ * Renders the OTP input field with expiry info and resend control.
+ * Includes OTP input, expiry timer display, and resend button with countdown.
+ */
+function OtpInputSection() {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="space-y-3">
+                    <OtpFormField
+                        id="input-otp"
+                        label={t("fields.otp.label", { ns: authNamespace })}
+                        field={store.otpField}
+                        maxLength={6}
+                        onComplete={() => store.verifyOtp()}
+                        required
+                    />
+
+                    {store.otpExpiryMinutes != null && <OtpExpiryInfo expiryMinutes={store.otpExpiryMinutes} />}
+
+                    <ResendControl />
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+/**
+ * Displays OTP expiry information with clock icon.
+ * Shows how long the OTP code is valid from the time it was sent.
+ */
+function OtpExpiryInfo({ expiryMinutes }: { expiryMinutes: number }) {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    return (
+        <div className="flex items-center justify-center gap-1.5 text-xs text-secondary">
+            <Clock className="size-3 shrink-0" />
+            <span>
+                {t("emailVerification.otpExpiry", {
+                    ns: authNamespace,
+                    count: expiryMinutes
+                })}
+            </span>
+        </div>
+    );
+}
+
+/**
+ * Resend control with countdown timer or resend button.
+ * Shows countdown while waiting, or enables resend button when countdown expires.
+ */
+function ResendControl() {
+    const store = useVerificationStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="flex justify-center">
+                    {store.canResend ? (
+                        <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            className="h-auto p-0"
+                            onClick={() => store.resendOtp()}
+                            loading={store.isResendingOtp}
+                            disabled={store.isResendingOtp}
+                        >
+                            {t("actions.resendCode", { ns: authNamespace })}
+                        </Button>
+                    ) : (
+                        <span className="text-sm text-secondary">
+                            {t("actions.resendCountdown", {
+                                ns: authNamespace,
+                                countdown: formatCountdown(store.resendCountdown, { isShort: true })
+                            })}
+                        </span>
+                    )}
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+interface FormActionsProps {
+    submitLabel: string;
+    isSubmitting: boolean;
+    canSkip: boolean;
+    onSkip: () => void;
+    isSkipping: boolean;
+    skipLabel: string;
+}
+
+/**
+ * Renders form action buttons including submit and optional skip button.
+ * Used by both identifier entry and OTP input pages for consistent action button layout.
+ */
+function FormActions({ submitLabel, isSubmitting, canSkip, onSkip, isSkipping, skipLabel }: FormActionsProps) {
+    return (
+        <div className="flex flex-col gap-3 pt-2">
+            <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                loading={isSubmitting}
+            >
+                {submitLabel}
+                {!isSubmitting && <ArrowRight className="size-4" />}
+            </Button>
+            {canSkip && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={onSkip}
+                    disabled={isSkipping}
+                    loading={isSkipping}
+                >
+                    {skipLabel}
+                </Button>
+            )}
+        </div>
+    );
+}

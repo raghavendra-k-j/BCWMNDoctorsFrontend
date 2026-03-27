@@ -1,102 +1,141 @@
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/domain/common/const/common-entity-const";
+import { authNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
-import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
+import { PasswordFormField, PasswordRequirementsChecklist } from "@/ui/components/password-field";
 import { ArrowRight, KeyRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
-import { useAccountSetupV2Store } from "../context";
-import {
-    AuthFormCard,
-    AuthFormHeader,
-} from "../../components/auth-page-container";
+import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { AuthFormCard, AuthFormHeader } from "../../components/auth-page-container";
+import { useAccountSetupV2Store } from "../store";
+import { PasswordSetupContext, PasswordSetupStore, usePasswordSetupStore } from "./store";
 
 
 //#region Password Setup Step View
+/**
+ * Orchestrates the password setup step, managing store lifecycle.
+ * Integrates with AccountSetupV2Store to handle the password setup flow.
+ */
 export function PasswordSetupStepView() {
-    const store = useAccountSetupV2Store();
+    const accountSetupV2Store = useAccountSetupV2Store();
+    const { t } = useTranslation([authNamespace]);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    // Store Creation
+    const store = useMemo(() => new PasswordSetupStore({
+        accountSetupV2Store: accountSetupV2Store,
+        t: t
+    }), [accountSetupV2Store, t]);
+
+    // Store Lifecycle
+    useEffect(() => {
+        store.mount();
+        return () => store.unmount();
+    }, [store]);
+
+    const handleFormSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        await store.submitPassword();
+        await store.submitForm();
     };
 
     return (
-        <AuthFormCard>
-            <AuthFormHeader
-                icon={
-                    <motion.div
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                    >
-                        <KeyRound className="size-6 text-primary-600" />
-                    </motion.div>
-                }
-                title="Create Your Password"
-                description="Set a strong password for your account. You'll use this to log in."
-            />
-
-            <form onSubmit={handleSubmit} className="space-y-6 mt-6">
-                <div className="space-y-4">
-                    <PasswordFormField
-                        id="input-new-password-v2"
-                        label="Password"
-                        placeholder="Enter your password"
-                        field={store.newPasswordField}
-                        required
-                    />
-
-                    <PasswordFormField
-                        id="input-confirm-password-v2"
-                        label="Confirm Password"
-                        placeholder="Re-enter your password"
-                        field={store.confirmPasswordField}
-                        required
-                    />
-                </div>
-
-                {/* Password Requirements Hint */}
-                <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200">
-                    <p className="text-xs font-medium text-secondary mb-2">Password must contain:</p>
-                    <ul className="text-xs text-muted-foreground space-y-1">
-                        <li className="flex items-center gap-1.5">
-                            <span className="size-1 bg-neutral-400 rounded-full shrink-0" />
-                            At least 8 characters
-                        </li>
-                        <li className="flex items-center gap-1.5">
-                            <span className="size-1 bg-neutral-400 rounded-full shrink-0" />
-                            One uppercase letter
-                        </li>
-                        <li className="flex items-center gap-1.5">
-                            <span className="size-1 bg-neutral-400 rounded-full shrink-0" />
-                            One lowercase letter
-                        </li>
-                        <li className="flex items-center gap-1.5">
-                            <span className="size-1 bg-neutral-400 rounded-full shrink-0" />
-                            One number
-                        </li>
-                        <li className="flex items-center gap-1.5">
-                            <span className="size-1 bg-neutral-400 rounded-full shrink-0" />
-                            One special character
-                        </li>
-                    </ul>
-                </div>
-
-                <Observer>
-                    {() => (
-                        <Button
-                            type="submit"
-                            size="lg"
-                            className="w-full"
-                            loading={store.isSettingPassword}
-                            disabled={store.isSettingPassword}
+        <PasswordSetupContext.Provider value={store}>
+            <AuthFormCard>
+                <AuthFormHeader
+                    icon={
+                        <motion.div
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 260,
+                                damping: 20
+                            }}
                         >
-                            Set Password
-                            {!store.isSettingPassword && <ArrowRight className="size-4 ml-1" />}
-                        </Button>
-                    )}
-                </Observer>
-            </form>
-        </AuthFormCard>
+                            <KeyRound className="size-6" style={{ color: "var(--color-primary-500)" }} />
+                        </motion.div>
+                    }
+                    title={t("accountSetup.passwordSetup.title", { ns: authNamespace })}
+                    description={t("accountSetup.passwordSetup.description", { ns: authNamespace })}
+                />
+                <form onSubmit={handleFormSubmit} className="space-y-6">
+                    <PasswordSetupFormFields />
+                    <PasswordSetupActions />
+                </form>
+            </AuthFormCard>
+        </PasswordSetupContext.Provider>
+    );
+}
+//#endregion
+
+
+//#region Password Setup Form Fields
+/**
+ * Renders the password input fields and requirements checklist.
+ */
+function PasswordSetupFormFields() {
+    const store = usePasswordSetupStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="space-y-4">
+                    {/* Password Fields */}
+                    <div className="space-y-4">
+                        <PasswordFormField
+                            id="new-password"
+                            label={t("fields.newPassword.label", { ns: authNamespace })}
+                            placeholder={t("fields.newPassword.placeholder", { ns: authNamespace })}
+                            field={store.newPasswordField}
+                            required
+                        />
+                        <PasswordRequirementsChecklist
+                            password={store.newPasswordField.value}
+                            minLength={PASSWORD_MIN_LENGTH}
+                            maxLength={PASSWORD_MAX_LENGTH}
+                            t={t}
+                        />
+                        <PasswordFormField
+                            id="confirm-password"
+                            label={t("fields.confirmPassword.label", { ns: authNamespace })}
+                            placeholder={t("fields.confirmPassword.placeholder", { ns: authNamespace })}
+                            field={store.confirmPasswordField}
+                            required
+                        />
+                    </div>
+                </div>
+            )}
+        </Observer>
+    );
+}
+//#endregion
+
+
+//#region Password Setup Actions
+/**
+ * Renders the submit button for the password setup form.
+ */
+function PasswordSetupActions() {
+    const store = usePasswordSetupStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="pt-2">
+                    <Button
+                        type="submit"
+                        size="lg"
+                        className="w-full"
+                        loading={store.isSubmitting}
+                    >
+                        {t("accountSetup.passwordSetup.actions.submit", { ns: authNamespace })}
+                        {!store.isSubmitting && <ArrowRight className="size-4" />}
+                    </Button>
+                </div>
+            )}
+        </Observer>
     );
 }
 //#endregion

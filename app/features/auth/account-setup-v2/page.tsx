@@ -1,9 +1,8 @@
 import { AccountSetupStep } from "@/domain/auth/models/account-setup-step";
-import { UserType } from "@/domain/common/models/user-type";
 import { authNamespace, baseNamespace } from "@/i18n/namespaces";
 import { DataStatus } from "@/ui/utils/data-state";
-import { AnimatePresence, motion } from "motion/react";
 import { Observer } from "mobx-react-lite";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
@@ -15,12 +14,12 @@ import {
     AuthPageError,
     AuthPageLoader,
 } from "../components/auth-page-container";
-import { AccountSetupV2Context, useAccountSetupV2Store } from "./context";
-import { AccountSetupV2Store } from "./store";
-import { VerificationStepView } from "./verification/view";
-import { PasswordSetupStepView } from "./password-setup/view";
 import { DoctorProfileStepView } from "./doctor-profile/view";
+import { PasswordSetupStepView } from "./password-setup/view";
 import { SetupCompletedStepView } from "./setup-completed/view";
+import { AccountSetupV2Context, AccountSetupV2Store, useAccountSetupV2Store } from "./store";
+import { VerificationStepView } from "./verification/view";
+import { useSessionStore } from "@/features/session/context";
 
 
 //#region Animation Variants
@@ -37,24 +36,11 @@ const pageTransition = {
 export default function AccountSetupV2Page() {
     const navigate = useNavigate();
     const { t } = useTranslation([authNamespace, baseNamespace]);
+    const sessionStore = useSessionStore();
     const params = useParams();
-
-    // Extract accountSetupId from URL params
     const accountSetupId = params.accountSetupId;
-
-    // Validate required params
     if (!accountSetupId) {
-        return (
-            <AuthPage contentClassName="flex flex-col">
-                <AuthCenteredContent className="max-w-lg">
-                    <div className="text-center py-8">
-                        <p className="text-secondary">
-                            Missing account setup ID. Please go back to login and try again.
-                        </p>
-                    </div>
-                </AuthCenteredContent>
-            </AuthPage>
-        );
+        throw new Error("Missing required URL parameter: accountSetupId");
     }
 
     // Create store
@@ -62,6 +48,7 @@ export default function AccountSetupV2Page() {
         navigate,
         t,
         accountSetupId,
+        sessionStore,
     }), [accountSetupId]);
 
     // Store Lifecycle
@@ -75,7 +62,7 @@ export default function AccountSetupV2Page() {
             <AuthPage contentClassName="flex flex-col">
                 <Observer>
                     {() => {
-                        const initState = store.initState;
+                        const initState = store.accountSetupStateLoadState;
                         switch (initState.state) {
                             case DataStatus.INIT:
                             case DataStatus.LOADING:
