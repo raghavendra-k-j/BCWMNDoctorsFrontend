@@ -4,7 +4,7 @@ import { CalendarViewContext } from "../store";
 import { Calendar, Search } from "lucide-react";
 import { ApptStatus } from "@/domain/appt/models/appt-status";
 import type { CalendarAppointment } from "../api/model";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
 import { CollapseButton } from "@/ui/components/collpase-button/collapsebutton";
 
@@ -174,8 +174,8 @@ const AppointmentList = ({
         </div>
       ) : listState.isError ? (
         <div className="py-10">
-          <AdminPageError
-            appError={listState.error}
+          <PageError
+            error={listState.error}
             onRetry={onRetry}
           />
         </div>

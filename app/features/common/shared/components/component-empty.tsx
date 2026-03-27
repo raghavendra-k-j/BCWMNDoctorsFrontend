@@ -29,11 +29,11 @@ export function ComponentEmpty({ message, description, actions, icon: Icon, clas
                     {message || "No data available"}
                 </p>
                 {description && (
-                    <p className="text-xs text-secondary leading-relaxed">
-                        <ReadMore lines={2} showMoreText="Read more" showLessText="Show less">
+                    <div className="text-xs text-secondary leading-relaxed">
+                        <ReadMore lines={3} showMoreText="Read more" showLessText="Show less">
                             {description}
                         </ReadMore>
-                    </p>
+                    </div>
                 )}
             </div>
 

@@ -1,5 +1,5 @@
 import { LegalFooter } from '@/features/common/shared/components/legal-footer';
-import { PatientPageError } from '@/features/shared/components/states/patient-page-error';
+import { PageError } from "@/features/common/shared/components/page-error";
 import { Spinner } from '@/ui/components/spinner';
 import { Observer } from 'mobx-react-lite';
 import { motion } from 'motion/react';
@@ -50,8 +50,8 @@ export function ApptPgView(props: ApptPgViewProps) {
                             }
                             if (store.initDataState.isError) {
                                 return (
-                                    <PatientPageError
-                                        appError={store.initDataState.error}
+                                    <PageError
+                                        error={store.initDataState.error}
                                         onRetry={() => store.loadApptDetails()}
                                     />
                                 );

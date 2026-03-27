@@ -2,8 +2,8 @@ import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateStaff } from "@/features/shared/permissions";
 import { adminDoctorListRoute, adminStaffDetailsProfileRoute, adminStaffsListRoute } from "@/features/shared/routes/admin-routes";
@@ -49,7 +49,7 @@ export default function AdminNewUserPage() {
     if (!canCreateStaff(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -114,8 +114,8 @@ export default function AdminNewUserPage() {
                     }
                     else if (upsertStore.initDataLoadState.isError) {
                         return (<AdminMain scrollable={true} centered={true}>
-                            <AdminPageError
-                                appError={upsertStore.initDataLoadState.error}
+                            <PageError
+                                error={upsertStore.initDataLoadState.error}
                                 onRetry={() => upsertStore.loadInitData()}
                             />
                         </AdminMain>);

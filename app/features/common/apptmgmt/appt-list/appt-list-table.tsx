@@ -294,6 +294,7 @@ export function ApptListTable(props: ApptListTableProps) {
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{ onRetry: onRetry }}
                         />
                     );

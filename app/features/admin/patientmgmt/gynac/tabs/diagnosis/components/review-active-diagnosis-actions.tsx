@@ -2,8 +2,9 @@ import { Observer } from "mobx-react-lite";
 import { type TableWithFormColumn } from "@/features/shared/components/datatable/table-diagonsis";
 import { cn } from "@/ui/utils/cn";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
-import { Textarea } from "@/ui/components/textarea/textarea";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import type { GynacDiagnosisStore, DiagnosisRow } from "../store/gynac-diagnosis-store";
+import { MAX_500 } from "@/domain/common/const/textarea-const";
 
 const CLEAR_VALUE = "__CLEAR_SELECTION__";
 
@@ -121,22 +122,18 @@ export const getActionColumns = (store: GynacDiagnosisStore): TableWithFormColum
             <Observer>{() => (
                 <div className="flex flex-col gap-1 w-full">
                     <div className="relative flex items-center gap-1 w-full">
-                        <Textarea
+                        <TextareaFormField
                             rows={1}
                             placeholder="Add Advice..."
-                            value={row.newNotes || ""}
-                            onChange={(e) => store.updateActiveDiagnosisRow(row.id, 'newNotes', e.target.value)}
+                            field={row.newNotes}
+                            label=""
                             className={cn(
-                                "min-h-[36px] text-xs py-1 pr-8 w-full",
-                                row.newNotesError && "border-red-500 focus-visible:ring-red-500"
+                                "min-h-[36px] text-xs py-1 pr-8 w-full"
                             )}
+                            maxLength={MAX_500}
+                            showCharacterCount={true}
                         />
                     </div>
-                    {row.newNotesError && (
-                        <span className="text-[10px] text-red-500 font-medium px-1">
-                            {row.newNotesError}
-                        </span>
-                    )}
                 </div>
             )}</Observer>
         )

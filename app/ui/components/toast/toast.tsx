@@ -43,7 +43,7 @@ export interface ToastOptions {
     /** Position of the toast on screen */
     position?: ToastPosition;
     /** Description text shown below the title */
-    description?: ReactNode;
+    description?: ReactNode | string[];
     /** Primary action button */
     action?: ToastAction;
     /** Cancel/secondary action button */
@@ -223,12 +223,12 @@ export function ToastComponent({
 
                 {/* Description */}
                 {description && (
-                    <p className={cn(
+                    <div className={cn(
                         "text-base leading-relaxed",
                         config.descriptionClass
                     )}>
                         {description}
-                    </p>
+                    </div>
                 )}
 
                 {/* Actions */}
@@ -365,13 +365,66 @@ export function successToast(message: ReactNode, options?: ToastOptions): ToastI
 
 /**
  * Show an error toast notification
- * @param message - The message to display
+ * @param message - The message to display, or an array of error messages
  * @param options - Optional configuration
  * @returns Toast ID for programmatic control
  */
-export function errorToast(message: ReactNode, options?: ToastOptions): ToastId {
-    return createToast("error", message, {
+export function errorToast(message: ReactNode | string[], options?: ToastOptions): ToastId {
+    let displayMessage = message as ReactNode;
+    let description = options?.description as ReactNode | undefined;
+
+    // Handle when an array of strings is passed as the message
+    if (Array.isArray(message) && message.length > 0 && typeof message[0] === "string") {
+        displayMessage = "Something went wrong";
+        description = (
+            <ul className="list-disc pl-4 space-y-1">
+                {message.map((msg, index) => (
+                    <li key={index} className="text-sm">{msg}</li>
+                ))}
+            </ul>
+        );
+    }
+    // Handle when an array of strings is passed as the description
+    else if (Array.isArray(options?.description) && options.description.length > 0 && typeof options.description[0] === "string") {
+        description = (
+            <ul className="list-disc pl-4 space-y-1">
+                {(options.description as string[]).map((msg, index) => (
+                    <li key={index} className="text-sm">{msg}</li>
+                ))}
+            </ul>
+        );
+    }
+
+    return createToast("error", displayMessage, {
         duration: 6000, // Errors stay longer by default
+        ...options,
+        description,
+    });
+}
+
+/**
+ * Show a consistent validation error toast with a bulleted list of error messages.
+ * Automatically picks the heading:
+ *   - "Fill all the mandatory fields" — when any error ends with "is Required"
+ *   - "Please Fix the Following" — for format / logic errors
+ * @param errors - Array of error message strings to display
+ * @param options - Optional toast configuration
+ * @returns Toast ID for programmatic control
+ */
+export function validationErrorToast(errors: string[], options?: ToastOptions): ToastId {
+    const header ="Please Fix the Following";
+
+    const description = (
+        <ul className="list-disc list-inside space-y-1 mt-0.5">
+            {errors.map((msg, idx) => (
+                <li key={idx} className="text-sm">{msg}</li>
+            ))}
+        </ul>
+    );
+
+    return createToast("error", header, {
+        duration: 10000,
+        description,
         ...options,
     });
 }

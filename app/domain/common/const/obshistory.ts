@@ -5,6 +5,7 @@ export const MAX_TERM_BIRTHS = 20;
 export const MAX_PRETERM_BIRTHS = 20;
 export const MAX_MISCARRIAGES = 20;
 export const MAX_ABORTIONS = 20;
+export const MAX_ECTOPIC = 20;
 export const MAX_LIVING_CHILDREN = 30;
 
 

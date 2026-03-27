@@ -3,6 +3,7 @@ import { InputValue } from "@/ui/utils/input-value";
 import { validateInputValues } from "@/ui/utils/input-value-utils";
 import { DataState } from "@/ui/utils/data-state";
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { toast } from "sonner";
 import type { VisitItem } from "@/features/admin/patient-detail/profile/anc/store";
 
@@ -29,6 +30,7 @@ import {
   validateAmountToCollect
 } from "@/domain/validation/anc-validations";
 import type { SessionStore } from "@/features/session/store";
+import { errorToast } from "@/ui/components/toast";
 
 export class AncAddStore {
   // Visit Details
@@ -121,12 +123,12 @@ export class AncAddStore {
       key => {
         const current = currentState[key];
         const initial = this.initialFormState[key];
-        
+
         // Handle Date objects specially
         if (current instanceof Date && initial instanceof Date) {
           return current.getTime() !== initial.getTime();
         }
-        
+
         return current !== initial;
       }
     );
@@ -246,7 +248,7 @@ export class AncAddStore {
       this.prescriptions.value = data.prescriptions || "";
       this.nextVisitDate.value = data.next_visit ? new Date(data.next_visit) : null;
       this.amountToCollect.value = data.amount_to_collect?.toString() || "";
-      
+
       // Save initial state after loading
       this.saveInitialFormState();
     });
@@ -300,7 +302,7 @@ export class AncAddStore {
 
       this.amountToCollect.value = "";
       this.amountToCollect.error = undefined;
-      
+
       // Save initial state after resetting
       this.saveInitialFormState();
     });
@@ -332,7 +334,7 @@ export class AncAddStore {
 
     const isValid = validateInputValues(fields);
     if (!isValid) {
-      toast.error("Please fix the errors in the form");
+      errorToast("Please fix the errors in the form");
       return false;
     }
     return true;
@@ -384,13 +386,13 @@ export class AncAddStore {
         ? "ANC visit updated successfully"
         : "ANC visit created successfully";
       toast.success(message);
-      
+
       // Mark as saved before calling onSuccess
       this.markAsSaved();
       onSuccess();
     } catch (error) {
       console.error(error);
-      const appError = AppError.fromAny(error);
+      const appError = toAppError(error);
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });

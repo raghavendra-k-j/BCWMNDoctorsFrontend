@@ -7,8 +7,9 @@ import { PatientAppBarLeading, PatientAppBarTitle, PatientPageAppBar } from "@/f
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
 import { apptMgmtNamespace, patientNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
+import { runInAction } from "mobx";
 import { Observer } from 'mobx-react-lite';
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -132,7 +133,7 @@ function ApptPageHeader() {
             className="gap-4"
         >
             {/* Hidden on mobile, visible from md and above */}
-            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2 min-w-0 px-2">
                 <Observer>
                     {() => (
                         <>
@@ -145,19 +146,21 @@ function ApptPageHeader() {
 
                             <div className="h-8 w-px bg-default" />
 
-                            <div className="relative min-w-[250px]">
+                            <div className="relative min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
                                 <PersonSelector<StaffListItem>
                                     title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                     placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
-                                    loadOptions={(query) =>
+                                    loadOptions={useCallback((query: string) =>
                                         loadDoctors(
                                             store.doctorPageNumber,
                                             store.doctorPageSize,
                                             query
                                         ).then((res) => {
-                                            store.setDoctorTotalItems(res.totalElements);
+                                            runInAction(() => {
+                                                store.doctorTotalItems = res.totalElements;
+                                            });
                                             return res.content;
-                                        })
+                                        }), [store, store.doctorPageNumber, store.doctorPageSize])
                                     }
                                     selectedIds={store.doctorIdFilters}
                                     labelCache={store.labelCache}
@@ -169,9 +172,7 @@ function ApptPageHeader() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) =>
-                                        formatFullName(d.firstName, d.lastName, "Dr.")
-                                    }
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
                                     getSecondaryLabel={(d) => d.staffId}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     displayMode={
@@ -196,7 +197,7 @@ function ApptPageHeader() {
             </div>
 
             {/* Actions section (visible on all screen sizes) */}
-            <div className="flex items-center gap-2">
+            <div className="flex-none flex items-center justify-end gap-2">
                 <Observer>
                     {() => (
                         <Button

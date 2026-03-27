@@ -23,7 +23,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, successToast, validationErrorToast } from "@/ui/components/toast";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import { GynacService } from "../../../api/services/gynac-services/services";
 
@@ -178,11 +178,8 @@ export class GynacAddStore {
     // Validate form and show error if validation fails
     if (!this.form.validateForm()) {
       const errors = this.form.getErrors();
-      const errorMessages = Object.entries(errors)
-        .map(([field, error]) => `${field}: ${error}`)
-        .join("\n");
-      // console.log("Validation Errors:", errors); // Keep for debugging if needed
-      errorToast(`Please correct the following errors:\n${errorMessages}`);
+      const errorMessages = Object.values(errors).filter(Boolean) as string[];
+      validationErrorToast(errorMessages);
       return;
     }
 

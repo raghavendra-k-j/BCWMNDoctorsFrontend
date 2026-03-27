@@ -1,4 +1,5 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { DataState } from "@/ui/utils/data-state";
 import { debounce } from "@/features/shared/utils/debounce";
 import { action, makeObservable, observable, runInAction } from "mobx";
@@ -1052,7 +1053,7 @@ printSingleVisit(id: number) {
                 this.appointmentsState = DataState.data(mockData);
             });
         } catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.appointmentsState = DataState.error(appError);
             });

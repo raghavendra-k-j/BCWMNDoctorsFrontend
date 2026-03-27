@@ -9,3 +9,4 @@ export const changePasswordRoute = "/change-password";
 export const tokenLoginRoute = "/token-login";
 
 export const buildAccountSetupV2Route = (accountSetupId: string) => buildRouteUrl(accountSetupV2Route, { pathParams: { accountSetupId } });
+export const twoFaRoute = "/two-fa";

@@ -55,6 +55,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
                     type="date"
                     value={localValue}
                     onChange={handleChange}
+                    max="9999-12-31"
                     placeholder={placeholder}
                     data-empty={!localValue}
                     onPointerDownCapture={(e) => e.stopPropagation()}

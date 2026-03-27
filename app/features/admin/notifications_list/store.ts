@@ -1,13 +1,14 @@
-import { makeAutoObservable, runInAction, reaction } from "mobx";
-import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
-import { DataState } from "@/ui/utils/data-state";
+import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import type {
-  NotificationUseCaseItem,
   NotificationMediumType,
+  NotificationUseCaseItem,
   PaginatedResponse,
 } from "@/domain/notification-list/models/notification-medium-model";
 import { notificationMediumService } from "@/domain/notification-list/services/notification-medium-service";
-import { AppError } from "@/core/error/app-error";
+import { DEFAULT_PAGE_NUMBER } from "@/features/shared/const/pagination-const";
+import { DataState } from "@/ui/utils/data-state";
+import { makeAutoObservable, reaction, runInAction } from "mobx";
 
 export class NotificationMediumSettingStore {
   state = DataState.init<PaginatedResponse<NotificationUseCaseItem> | null>();
@@ -88,7 +89,7 @@ export class NotificationMediumSettingStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.state = DataState.error(AppError.fromAny(error));
+        this.state = DataState.error(toAppError(error));
       });
     }
   }

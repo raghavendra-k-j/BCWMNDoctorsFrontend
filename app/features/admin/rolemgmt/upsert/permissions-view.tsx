@@ -1,6 +1,6 @@
 import { Bool3 } from "@/core/utils/bool3";
 import type { Permission, PermissionGroup } from "@/domain/common/models/permission";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { roleMgmtNamespace } from "@/i18n/namespaces";
 import { Field, FieldLabel, FieldReqMark } from "@/ui/components/field";
 import { Skeleton } from "@/ui/components/skeleton";
@@ -45,8 +45,8 @@ export function PermissionsContainer() {
                             return <PermissionGroupSkeleton />;
                         }
                         else if (loadState.isError) {
-                            return (<AdminPageError
-                                appError={loadState.error}
+                            return (<PageError
+                                error={loadState.error}
                                 onRetry={() => store.loadPermissions(store.formStore.type.value)}
                             />);
                         }

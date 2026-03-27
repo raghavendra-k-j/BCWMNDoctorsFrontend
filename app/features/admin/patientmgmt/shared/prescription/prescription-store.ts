@@ -1,6 +1,6 @@
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, observable, runInAction, computed } from "mobx";
-import { errorToast, infoToast, successToast } from "@/ui/components/toast";
+import { errorToast, infoToast, successToast, validationErrorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { logger } from "@/core/utils/logger";
 import { toAppError } from "@/core/error/app-error-factory";
@@ -185,10 +185,8 @@ export class PrescriptionStore {
         if (!isFormValid) {
             logger.error("Validation failed");
             const errors = this.prescriptionForm.getErrors();
-            const errorMessages = Object.entries(errors)
-                .map(([field, error]) => `${field}: ${error}`)
-                .join("\n");
-            errorToast(`Please fix the following errors:\n${errorMessages}`);
+            const errorMessages = Object.values(errors).filter(Boolean) as string[];
+            validationErrorToast(errorMessages);
             return false;
         }
 

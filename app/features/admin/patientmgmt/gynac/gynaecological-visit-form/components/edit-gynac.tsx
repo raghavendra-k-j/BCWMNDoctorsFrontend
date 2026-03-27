@@ -1,8 +1,7 @@
 import { useSessionStore } from '@/features/session/context'
 import { AdminMain } from '@/features/shared/components/admin-containers/admin-main'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
-import { AdminPageError } from '@/features/shared/components/states/admin-page-error'
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden"
+import { PageError } from "@/features/common/shared/components/page-error"
 import { AdminPageLoader } from '@/features/shared/components/states/admin-page-loader'
 import { canEditGynaeVisit } from "@/features/shared/permissions/patient-permissions"
 import { buildGynecologyRecordsRoute } from '@/features/shared/routes/admin-routes'
@@ -27,8 +26,7 @@ import { useMedicalHistoryDataStore } from '../../../medical-history/store'
 import { ExaminationSection } from '../../tabs/examination-section'
 import {
   generateFormFillingPrompt,
-  handleGynacTranscriptionResult,
-  useGynacTranscription
+  handleGynacTranscriptionResult
 } from '../../tabs/form-logic/transcription'
 import { HOPiFormView } from '../../tabs/hopi/hopi-view'
 import { ManagementSection } from '../../tabs/management-section'
@@ -108,12 +106,10 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
   if (!canEditGynaeVisit(sessionStore.adminUser?.sessionRole)) {
     return (
       <AdminMain scrollable={false} centered={true}>
-        <AdminPageForbidden />
+        <PageForbidden />
       </AdminMain>
     );
   }
-
-  useGynacTranscription(store)
 
 
   useEffect(() => {
@@ -176,8 +172,8 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
           if (store.initDataLoadState?.isPending) return <AdminPageLoader />
           if (store.initDataLoadState?.isError)
             return (
-              <AdminPageError
-                appError={store.initDataLoadState.error}
+              <PageError
+                error={store.initDataLoadState.error}
                 onRetry={() => {
                   if (editData) {
                     store.loadEditData(editData);
@@ -190,8 +186,8 @@ function PageInner({ onBack, editData }: AncEditPageProps) {
 
           if (store.submitState?.isError) {
             return (
-              <AdminPageError
-                appError={store.submitState.error}
+              <PageError
+                error={store.submitState.error}
                 onRetry={() => {
                   runInAction(() => {
                     store.submitState = DataState.init();

@@ -1,8 +1,10 @@
-import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { formatDate, formatTimeRange } from "@/core/utils/date-fmt";
 import type { DoctorUnavailabilityNew } from "@/domain/availability/models/doctor-unavailability-new";
 import type { StaffId } from "@/domain/common/types/staff-id";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
+import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PanelCard, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
@@ -11,8 +13,6 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
 import { canCreateDoctorUnavailability, canDeleteDoctorUnavailability, canEditDoctorUnavailability, canViewDoctorUnavailability } from "@/features/shared/permissions/staff-permissions";
-import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
 import { Drawer, DrawerContent } from "@/ui/components/drawer";
@@ -38,7 +38,7 @@ export default function DoctorUnavailabilityPage() {
     if (!canViewDoctorUnavailability(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -193,11 +193,12 @@ function DoctorUnavailabilityTable() {
                 getError={() => store.unavailabilityListState.error as any}
                 getData={() => store.items}
                 errorRenderFn={(error) => {
-                    const appError = AppError.fromAny(error);
+                    const appError = toAppError(error);
                     return (
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{
                                 onRetry: () => store.loadUnavailabilityList()
                             }}

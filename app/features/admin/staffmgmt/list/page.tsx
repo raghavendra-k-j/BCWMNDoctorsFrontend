@@ -5,8 +5,8 @@ import { AdminPageCrumb } from "@/features/shared/components/admin-containers/ad
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { canCreateStaff, canViewStaff } from "@/features/shared/permissions";
@@ -45,7 +45,7 @@ export default function StaffListPage() {
 
     if (!canViewStaff(store.actor.sessionRole)) {
         return (<AdminMain scrollable={true} centered={true}>
-            <AdminPageForbidden />
+            <PageForbidden />
         </AdminMain>);
     }
 
@@ -68,7 +68,7 @@ export default function StaffListPage() {
                     else if (store.initLoadStatus.isError) {
                         const appError = store.initLoadStatus.error;
                         return (<AdminMain scrollable={true} centered={true}>
-                            <AdminPageError appError={appError} onRetry={() => store.loadInitData()} />
+                            <PageError error={appError} onRetry={() => store.loadInitData()} />
                         </AdminMain>
                         );
                     }

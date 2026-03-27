@@ -15,7 +15,7 @@ import {
     PatientPageAppBar
 } from "@/features/shared/components/patient-containers/page-appbar";
 import { PatientPageContainer, PatientPageMain } from "@/features/shared/components/patient-containers/page-container";
-import { PatientPageError } from "@/features/shared/components/states/patient-page-error";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { PatientPageLoader } from "@/features/shared/components/states/patient-page-loader";
 import { patientAppointmentListRoute } from "@/features/shared/routes/patient-routes";
 import { navigateBackOrFallback } from "@/features/shared/utils/nav-util";
@@ -66,8 +66,8 @@ export function PatientAppointmentDetailsPage() {
                                 return <MainContentBody />;
                             case DataStatus.ERROR:
                                 return (
-                                    <PatientPageError
-                                        appError={state.error}
+                                    <PageError
+                                        error={state.error}
                                         onRetry={() => store.loadAppointmentDetails()}
                                     />
                                 );

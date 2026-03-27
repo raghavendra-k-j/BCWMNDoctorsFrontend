@@ -1,9 +1,10 @@
 import { AppError } from "@/core/error/app-error";
+import { toAppError } from "@/core/error/app-error-factory";
 import { ResEither } from "@/core/utils/res-either";
 import { PageInfo } from "@/domain/common/models/page-info";
-import { PatientOverviewTimeLineListItem, 
-    PatientOverviewVisitRiskListItem, 
-    PatientAncSummaryListItem, 
+import { PatientOverviewTimeLineListItem,
+    PatientOverviewVisitRiskListItem,
+    PatientAncSummaryListItem,
     PatientTimelineListItem} from "../models/patient-overview-model";
 
 // -----------------------------
@@ -137,7 +138,7 @@ const patientTimelineDataItems: PatientTimelineListItem[] = [
 
     return ResEither.data(new QueryPatientsRes({ items, pageInfo }));
   } catch (error) {
-    return ResEither.error(AppError.fromAny(error));
+    return ResEither.error(toAppError(error));
   }
 }
 

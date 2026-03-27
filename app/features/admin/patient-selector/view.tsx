@@ -121,6 +121,7 @@ export function PatientSelector({ onPatientSelect, onClose, onNewPatient }: Pati
                                         <DataTableError
                                             message={appError.message}
                                             description={appError.description}
+                                            appError={appError}
                                             retryOptions={{ onRetry: () => store.loadPatients() }}
                                         />
                                     );

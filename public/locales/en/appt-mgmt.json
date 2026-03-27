@@ -11,7 +11,7 @@
     "allApptsPageTitle": "All Online Appointments",
     "searchPlaceholder": "Search appointments...",
     "searchPlaceholderStaff": "Search appointments by ID, Patient Name, Doctor Name...",
-    "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name...",
+    "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name.",
     "noDataDescription": "No appointments found.",
     "noResultsDescription": "No appointments match your search or filters."
   },
@@ -191,7 +191,7 @@
     "blocked": {
       "title": "Cannot Reschedule",
       "description": "This appointment cannot be rescheduled at this time.",
-      "deadlinePassed": "The rescheduling window for this appointment closed at {{deadlineTime}}.",
+      "deadlinePassed": "This appointment can no longer be rescheduled. Rescheduling must be done at least {{leadTime}} before the appointment start time.",
       "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}."
     },
     "actions": {
@@ -240,8 +240,8 @@
       "blocked": {
         "title": "Cancellation Unavailable",
         "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "The cancellation window for this appointment closed at {{deadlineTime}}.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTimeMinutes}} minutes in advance to give us time to adjust."
+        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
+        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
       },
       "fields": {
         "reason": "Why are you cancelling?",
@@ -261,8 +261,8 @@
       "blocked": {
         "title": "Cancellation Unavailable",
         "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "The cancellation window for this appointment closed at {{deadlineTime}}.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTimeMinutes}} minutes in advance to give us time to adjust."
+        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
+        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
       },
       "fields": {
         "reason": "Cancellation Reason",
@@ -366,11 +366,11 @@
     "createdDateBeforeWarning": "All records where created date is on and before this date will be displayed",
     "selectDoctors": "Select Doctors",
     "selectPatients": "Select Patients",
-    "searchDoctorsPlaceholder": "Search doctors...",
-    "searchPatientsPlaceholder": "Search patients...",
+    "searchDoctorsPlaceholder": "Search Doctors By Name, Email or Phone",
+    "searchPatientsPlaceholder": "Search Patients By Name, Email or Phone",
     "personSelectorInitialMessage": "Please type the name to be searched in search bar",
     "patientListPageSearchPlaceholder": "Appointment Id, Doctor Name",
-    "adminListPageSearchPlaceholder": "Appointment Id, Doctor Name, Patient name...",
+    "adminListPageSearchPlaceholder": "Search by Appointment Id, Doctor Name, Patient name, Email or Phone number",
     "statusTabs": {
       "all": "All",
       "pendingPayment": "Pending Payment",

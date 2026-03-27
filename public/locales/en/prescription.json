@@ -52,6 +52,12 @@
             "description": "You have unsaved changes in the modal. Are you sure you want to discard them?",
             "confirm": "Discard Changes",
             "cancel": "Stay on Page"
+        },
+        "unadded": {
+            "title": "Unadded Prescription Details",
+            "description": "You have entered prescription details that haven't been added to the queue. Proceeding will save only the queued medicines and discard the current entry. Do you want to continue?",
+            "confirm": "Save Queued Only",
+            "cancel": "Stay & Add"
         }
     },
     "section": {

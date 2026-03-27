@@ -4,7 +4,7 @@ import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/component
 import { AdminPageCrumb, AdminPageCrumbSeparator } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminSubAppBarActions } from "@/features/shared/components/admin-containers/admin-subappbar";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canCreatePatient } from "@/features/shared/permissions";
 import { adminPatientsListRoute } from "@/features/shared/routes/admin-routes";
 import { RecordButton } from "@/features/transcribe";
@@ -23,7 +23,7 @@ export default function PatientNewPage() {
     const navigate = useNavigate();
     const sessionStore = useSessionStore();
     if (!canCreatePatient(sessionStore.adminUser.sessionRole)) {
-        return (<AdminPageForbidden />);
+        return (<PageForbidden />);
     }
     const storeRef = useRef<PatientUpsertStore | null>(null);
     if (!storeRef.current) {

@@ -173,3 +173,38 @@ export function formatCountdown(
         return parts.join(' ');
     }
 }
+
+/**
+ * Formats a duration in minutes strictly into a deterministic duration string 
+ * without approximate words, using the format {d}d {h}h {m}m.
+ *
+ * Example:
+ * - 1440 mins -> "1d"
+ * - 1500 mins -> "1d 1h"
+ * - 20 mins -> "20m"
+ *
+ * @param minutes - The lead time in minutes
+ * @returns Formatted lead time duration string
+ */
+export function formatLeadTimeDuration(minutes: number): string {
+    if (minutes <= 0) return '0m';
+
+    const MINUTES_PER_HOUR = 60;
+    const MINUTES_PER_DAY = 1440; // 24 * 60
+
+    if (minutes === MINUTES_PER_DAY) {
+        return '24h';
+    }
+
+    const days = Math.floor(minutes / MINUTES_PER_DAY);
+    const remainingAfterDays = minutes % MINUTES_PER_DAY;
+    const hours = Math.floor(remainingAfterDays / MINUTES_PER_HOUR);
+    const mins = remainingAfterDays % MINUTES_PER_HOUR;
+
+    const parts: string[] = [];
+    if (days > 0) parts.push(`${days}d`);
+    if (hours > 0) parts.push(`${hours}h`);
+    if (mins > 0) parts.push(`${mins}m`);
+
+    return parts.join(' ');
+}

@@ -281,6 +281,7 @@ function ConfigsTable({ t }: ConfigsTableProps) {
                         <DataTableError
                             message={appError.message}
                             description={appError.description}
+                            appError={appError}
                             retryOptions={{ onRetry: () => store.loadConfigsList() }}
                         />
                     );

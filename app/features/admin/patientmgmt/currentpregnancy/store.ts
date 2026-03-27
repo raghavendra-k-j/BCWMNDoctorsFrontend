@@ -1,6 +1,6 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { toast, errorToast, successToast, warningToast, dismissToast } from "@/ui/components/toast";
+import { toast, errorToast, successToast, warningToast, dismissToast, validationErrorToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
@@ -111,7 +111,7 @@ export class CurrentPregnancyStore {
         });
 
         this.pregnancyEndDate = this.form.field<Date | null>("pregnancyEndDate", null, {
-            validator: buildPregnancyEndDateValidator(false, null, null),
+            validator: buildPregnancyEndDateValidator(true, null, null),
         });
         // Clear inline error by default so it doesn't show until user interaction
         this.pregnancyEndDate.clearError();
@@ -247,9 +247,8 @@ export class CurrentPregnancyStore {
             () => this.scanEddWarning,
             (warning) => {
                 if (warning && !this.isReadOnly) {
-                    warningToast(warning, { 
-                        id: "scan-edd-variance-warning",
-                        duration: 5000 
+                    warningToast(warning, {
+                        id: "scan-edd-variance-warning"
                     });
                 } else if (!warning) {
                     dismissToast("scan-edd-variance-warning");
@@ -476,20 +475,19 @@ export class CurrentPregnancyStore {
     validateForm(): boolean {
         // First check the mandatory cross-field requirement
         if (this.lmpOrScanEddRequired) {
-            errorToast("Either Last Menstrual Period (LMP) or Scan EDD is required.");
+            validationErrorToast(["Either Last Menstrual Period (LMP) or Scan EDD is required."]);
             // Also trigger validation on fields to show inline errors if needed
             this.lmpDate.validate();
             this.scanEddDate.validate();
+            this.pregnancyEndDate.validate();
             return false;
         }
 
         const isValid = this.form.validateForm();
         if (!isValid) {
             const errors = this.form.getErrors();
-            const errorMessages = Object.entries(errors)
-                .map(([name, message]) => `${message}`)
-                .join("\n");
-            errorToast(`Please fix the errors before saving:\n${errorMessages}`);
+            const errorMessages = Object.values(errors).filter(Boolean) as string[];
+            validationErrorToast(errorMessages);
         }
         return isValid;
     }

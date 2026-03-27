@@ -1,4 +1,4 @@
-import { differenceInYears } from 'date-fns';
+import { addYears, differenceInMonths, differenceInYears } from 'date-fns';
 import type { Time } from "../types/time";
 
 export function timeToMinuteOfDay(time: Time): number {
@@ -17,4 +17,12 @@ export function getDurationBetweenMinutes(startMinutes: number, endMinutes: numb
 
 export function calculateAge(date: Date): number {
     return differenceInYears(new Date(), date);
+}
+
+export function calculateAgeWithMonths(date: Date): { years: number, months: number } {
+    const now = new Date();
+    const years = differenceInYears(now, date);
+    const dateAfterYears = addYears(date, years);
+    const months = differenceInMonths(now, dateAfterYears);
+    return { years, months };
 }

@@ -144,7 +144,7 @@ export class ConfigsListStore {
             });
         }
         catch (error) {
-            const appError = AppError.fromAny(error);
+            const appError = toAppError(error);
             runInAction(() => {
                 this.configsListState = DataState.error(appError);
             });

@@ -9,11 +9,15 @@ export class ApiError extends AppError {
         code?: string;
         debugMessage?: string;
         statusCode: number;
+        allowRetry?: boolean;
     }) {
         super(props);
         this.statusCode = props.statusCode;
         this.name = 'ApiError';
-        if (props.statusCode === 401 || props.statusCode === 403) {
+        
+        if (props.allowRetry !== undefined) {
+            this.allowRetry = props.allowRetry;
+        } else if (props.statusCode === 401 || props.statusCode === 403 || (props.statusCode >= 500 && props.statusCode <= 599)) {
             this.allowRetry = false;
         }
     }

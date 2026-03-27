@@ -3,21 +3,21 @@ import { logger } from "@/core/utils/logger";
 import { PROFILE_PICTURE_ALLOWED_FILE_EXTENSIONS, PROFILE_PICTURE_MAX_SIZE_IN_BYTES } from "@/domain/common/const/patient-const";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
 import type { PatientDetails } from "@/domain/patientmgmt/models/patient-details";
 import type { PatientSignupRes } from "@/domain/patientmgmt/models/patient-signup-models";
 import { getAccountCreatedByOptions, getBranchOptions, getEmergencyContactRelationships, getMaritalStatusOptions, getPatientDetailsById, getRegistrationModeOptions, getSalutationOptions, patientSignup, uploadPatientProfilePicture, upsertPatient } from "@/domain/patientmgmt/services/patients-service";
 import type { SessionStore } from "@/features/session/store";
 import type { TranscribeResult } from "@/features/transcribe";
-import { commonNamespace, patientManagementNamespace } from "@/i18n/namespaces";
-import { toast } from "@/ui/components/toast";
+import { baseNamespace, patientManagementNamespace } from "@/i18n/namespaces";
+import { errorToast, loadingToast, successToast, warningToast, validationErrorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PatientFormStore } from "./form-store";
 import { buildTranscriptionPrompt, handleTranscriptionResult as handlePatientTranscriptionResult } from "./transcription-utils";
-import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 
 //region Context and Hook
 export const PatientUpsertContext = createContext<PatientUpsertStore | null>(null);
@@ -67,8 +67,12 @@ export class PatientUpsertStore {
     // Save State
     saveState: DataState<void> = DataState.init();
 
+    // Mandatory Fields Error State
+    emptyMandatoryFields: string[] = [];
+
     // Emergency Contact Validation
     emergencyContactGroupError?: string;
+    addressAutoFillWarning?: string;
 
     // OTP State
     isMobileOtpSent: boolean = false;
@@ -101,7 +105,9 @@ export class PatientUpsertStore {
             // Init Data and Save State
             initDataState: observable.ref,
             saveState: observable.ref,
+            emptyMandatoryFields: observable,
             emergencyContactGroupError: observable,
+            addressAutoFillWarning: observable,
             hasUnsavedChanges: computed,
             hasUserInput: computed,
             isFormValid: computed,
@@ -134,6 +140,7 @@ export class PatientUpsertStore {
         try {
             runInAction(() => {
                 this.initDataState = DataState.loading();
+                this.emptyMandatoryFields = [];
             });
             // Load Emergency Contact Relationships
             this.emergencyContactRelationships = (await getEmergencyContactRelationships()).getOrThrow();
@@ -173,6 +180,11 @@ export class PatientUpsertStore {
             runInAction(() => {
                 this.initDataState = DataState.data(undefined);
             });
+
+            // Trigger address detection for new registrations (create or self-registration)
+            if (this.isSelfRegistration || this.formAction === "create") {
+                this.detectLocationAndFillAddress();
+            }
         }
         catch (error) {
             logger.error("Error loading initial data for PatientUpsertStore", error);
@@ -196,6 +208,56 @@ export class PatientUpsertStore {
     }
 
 
+    //region Geolocation Address Filling
+    async detectLocationAndFillAddress() {
+        if (!navigator.geolocation) return;
+
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    const res = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
+                        { headers: { 'Accept-Language': 'en' } }
+                    );
+                    const data = await res.json();
+                    if (data && data.address) {
+                        const a = data.address;
+                        runInAction(() => {
+                            const road = a.road || '';
+                            const neighbourhood = a.neighbourhood || '';
+                            const suburb = a.suburb || a.subdistrict || '';
+                            const city = a.city || a.town || a.village || a.municipality || '';
+                            const state = a.state || '';
+                            const pincode = a.postcode || '';
+                            const country = a.country || 'India';
+
+                            if (city) this.formStore.city.set(city);
+                            if (state) this.formStore.state.set(state);
+                            if (pincode) this.formStore.pincode.set(pincode);
+                            if (country) this.formStore.country.set(country);
+
+                            if (road || city || state || pincode) {
+                                this.addressAutoFillWarning = "Please check the autogenerated address";
+                            }
+                        });
+                    }
+                } catch (error) {
+                    logger.error("Error reverse geocoding address", error);
+                }
+            },
+            (error) => {
+                logger.debug("Geolocation error", error);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    }
+    //endregion
+
     //endregion
 
 
@@ -210,7 +272,7 @@ export class PatientUpsertStore {
             runInAction(() => {
                 this.profilePictureFile = file;
             });
-            logger.debug("Selected file name is ", file?.name);
+            logger.debug("Selected file name  is ", file?.name);
             return;
         }
 
@@ -226,18 +288,18 @@ export class PatientUpsertStore {
             successMessage = "Profile picture removed successfully";
         }
         try {
-            toastId = toast.loading(loadingMessage);
+            toastId = loadingToast(loadingMessage);
             const patientDetails = (await uploadPatientProfilePicture({
                 patientId: this.patientId!,
                 file: file,
             })).getOrThrow();
             this.updatePatientDetails(patientDetails);
-            toast.success(successMessage, { id: toastId! });
+            successToast(successMessage, { id: toastId! });
         }
         catch (error) {
             const appError = toAppError(error);
             logger.error("Error uploading profile picture", error);
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
                 id: toastId!,
             });
@@ -267,9 +329,24 @@ export class PatientUpsertStore {
         this.validateEmergencyContactGroup();
 
         if (!formValid || this.emergencyContactGroupError) {
-            toast.error(this.t("form_validation_failed_message", { ns: commonNamespace }));
+            const errors = this.formStore.form.getErrors();
+            const errorMessages = Object.values(errors).filter(Boolean) as string[];
+
+            if (this.emergencyContactGroupError) {
+                errorMessages.push(this.emergencyContactGroupError);
+            }
+
+            if (errorMessages.length > 0) {
+                errorToast(this.t("validation.formHasErrorsTitle", { ns: baseNamespace }), { description: errorMessages });
+            } else {
+                errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
+            }
             return null;
         }
+
+        runInAction(() => {
+            this.emptyMandatoryFields = [];
+        });
         let toastId: string | number | null = null;
         let loadingMessage, successMessage: string;
         if (this.isUpdate) {
@@ -286,7 +363,7 @@ export class PatientUpsertStore {
             }
         }
         try {
-            toastId = toast.loading(loadingMessage);
+            toastId = loadingToast(loadingMessage);
             runInAction(() => {
                 this.saveState = DataState.loading();
             });
@@ -310,7 +387,7 @@ export class PatientUpsertStore {
                             this.saveState = DataState.data(undefined);
                         });
                         this.onSave?.(signupResponse);
-                        toast.success(successMessage, { id: toastId! });
+                        successToast(successMessage, { id: toastId! });
                         return signupResponse;
                     } catch (picError) {
                         // If profile picture upload fails, still consider save successful but log error
@@ -321,7 +398,7 @@ export class PatientUpsertStore {
                         });
                         this.onSave?.(signupResponse);
                         const picAppError = toAppError(picError);
-                        toast.warning("Registration successful, but profile picture upload failed: " + picAppError.message, { id: toastId! });
+                        warningToast("Registration successful, but profile picture upload failed: " + picAppError.message, { id: toastId! });
                         return signupResponse;
                     }
                 }
@@ -331,7 +408,7 @@ export class PatientUpsertStore {
                 });
                 // For self-registration, pass the entire signup response (includes token)
                 this.onSave?.(signupResponse);
-                toast.success(successMessage, { id: toastId! });
+                successToast(successMessage, { id: toastId! });
                 return signupResponse;
             }
 
@@ -349,7 +426,7 @@ export class PatientUpsertStore {
                         this.saveState = DataState.data(undefined);
                     });
                     this.onSave?.(updatedPatientDetails);
-                    toast.success(successMessage, { id: toastId! });
+                    successToast(successMessage, { id: toastId! });
                     return updatedPatientDetails;
                 } catch (picError) {
                     // If profile picture upload fails, still consider save successful but log error
@@ -360,7 +437,7 @@ export class PatientUpsertStore {
                     });
                     this.onSave?.(patientDetails);
                     const picAppError = toAppError(picError);
-                    toast.warning("Patient created, but profile picture upload failed: " + picAppError.message, { id: toastId! });
+                    warningToast("Patient created, but profile picture upload failed: " + picAppError.message, { id: toastId! });
                     return patientDetails;
                 }
             }
@@ -369,7 +446,7 @@ export class PatientUpsertStore {
                 this.saveState = DataState.data(undefined);
             });
             this.onSave?.(patientDetails);
-            toast.success(successMessage, { id: toastId! });
+            successToast(successMessage, { id: toastId! });
             return patientDetails;
         }
         catch (error) {
@@ -378,7 +455,7 @@ export class PatientUpsertStore {
             runInAction(() => {
                 this.saveState = DataState.error(appError);
             });
-            toast.error(appError.message, {
+            errorToast(appError.message, {
                 description: appError.description,
                 id: toastId!,
             });

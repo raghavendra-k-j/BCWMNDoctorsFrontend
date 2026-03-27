@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from "mobx";
-import { AppError } from "@/core/error/app-error";
+import { parseApiError } from "@/infra/api/api-error-utils";
+import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { Visit } from "@/domain/patients/visits/models/visit_model";
 import { getAllVisits, filterVisits } from "@/domain/patients/visits/services/visits_service";
@@ -40,7 +41,7 @@ export class VisitStore {
       });
       logger.info("Visits loaded successfully", { count: data.length });
     } catch (error) {
-      const appError = AppError.fromAny(error);
+      const appError = toAppError(error);
       logger.error("Failed to load visits", error);
       runInAction(() => {
         this.visitsState = DataState.error(appError);
@@ -72,7 +73,7 @@ export class VisitStore {
         filteredCount: filtered.length,
       });
     } catch (error) {
-      const appError = AppError.fromAny(error);
+      const appError = toAppError(error);
       logger.error("Failed to apply visit filters", error);
       runInAction(() => {
         this.visitsState = DataState.error(appError);

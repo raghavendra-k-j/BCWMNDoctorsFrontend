@@ -1,8 +1,8 @@
 import type { AppError } from "@/core/error/app-error";
 import { logger } from "@/core/utils/logger";
-import { Button } from "@/ui/components/button";
+import { ComponentEmpty } from "@/features/common/shared/components/component-empty";
+import { ComponentError } from "@/features/common/shared/components/component-error";
 import { Center } from "@/ui/components/center";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty";
 import { Spinner } from "@/ui/components/spinner";
 
 //#region Loading State
@@ -35,21 +35,19 @@ export function DataTableError({
     retryOptions,
 }: DataTableErrorProps) {
     logger.debug("AppError.allowRetry", appError?.allowRetry);
+    
+    const errorProp = appError || {
+        name: "Error",
+        message: message || "Something went wrong",
+        description: description || undefined,
+        allowRetry: true,
+    } as AppError;
+
     return (
-        <Empty>
-            <EmptyHeader>
-                {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
-                {message && <EmptyTitle>{message}</EmptyTitle>}
-                {description && <EmptyDescription>{description}</EmptyDescription>}
-            </EmptyHeader>
-            {retryOptions && (!appError || appError.allowRetry) && (
-                <EmptyContent>
-                    <Button onClick={retryOptions.onRetry}>
-                        {retryOptions.label || "Retry"}
-                    </Button>
-                </EmptyContent>
-            )}
-        </Empty>
+        <ComponentError 
+            error={errorProp} 
+            onRetry={retryOptions?.onRetry} 
+        />
     );
 }
 //#endregion
@@ -67,15 +65,15 @@ export function DataTableEmpty({
     description?: string;
     content?: React.ReactNode;
 }) {
+    const IconWrapper = icon ? () => <span className="flex items-center justify-center">{icon}</span> : undefined;
+
     return (
-        <Empty>
-            <EmptyHeader>
-                {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
-                {messsage && <EmptyTitle>{messsage}</EmptyTitle>}
-                {description && <EmptyDescription>{description}</EmptyDescription>}
-                {content && <EmptyContent>{content}</EmptyContent>}
-            </EmptyHeader>
-        </Empty>
+        <ComponentEmpty
+            message={messsage || "No data available"}
+            description={description}
+            actions={content}
+            icon={IconWrapper}
+        />
     );
 }
 //#endregion

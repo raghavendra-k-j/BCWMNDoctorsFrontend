@@ -27,11 +27,10 @@ export const GynaeAccordionList = observer(({
     const gynaeVisitCategories = [VisitInternalCategory.GYNAE];
     const overviewStore = usePatientOverviewStore();
 
-    const gynaePastMedicalHistoryCount = (overviewStore.overviewData?.medHisMap?.["Gynae-Past-Medical-History"] || []).length;
-    const gynaePersonalHistoryCount = (overviewStore.overviewData?.medHisMap?.["Gynae-Personal-history"] || []).length;
-
+    const medHistory = overviewStore.overviewData?.medHisMap;
+    
     const accordionItems: AccordionItemConfig[] = [
-        ...(gynaePastMedicalHistoryCount > 0 || overviewStore.isLoading ? [{
+        ...((medHistory?.["Gynae-Past-Medical-History"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
             title: "PAST MEDICAL HISTORY",
             key: "past_medical",
             count: (
@@ -54,59 +53,61 @@ export const GynaeAccordionList = observer(({
                     />
                 </div>
             ),
-        },
-        // {
-        //     title: "SURGICAL HISTORY",
-        //     key: "surgical",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={gynaeVisitCategories}
-        //             medicalHistoryCategory={"SURGICAL_HISTORY"}
-        //         />
-        //     ),
-        //     icon: Scissors,
-        //     dotColor: "bg-purple-500",
-        //     labelColor: "text-purple-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={gynaeVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["SURGICAL_HISTORY"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
-        // {
-        //     title: "FAMILY HISTORY",
-        //     key: "family",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={gynaeVisitCategories}
-        //             medicalHistoryCategory={"FAMILY_HISTORY"}
-        //         />
-        //     ),
-        //     icon: Users,
-        //     dotColor: "bg-green-500",
-        //     labelColor: "text-green-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={gynaeVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["FAMILY_HISTORY"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
-        {
+        }] : []),
+        ...(((medHistory?.["Gynae-Surgical-History"]?.length ?? 0) + (medHistory?.["Gynae-Surgical-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
+            title: "SURGICAL HISTORY",
+            key: "surgical",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["Gynae-Surgical-History", "Gynae-Surgical-history"]}
+                />
+            ),
+            icon: Scissors,
+            dotColor: "bg-purple-500",
+            labelColor: "text-purple-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Surgical History"
+                        icon={Scissors}
+                        headerBg="bg-purple-50/30"
+                        headerFg="text-purple-900"
+                        backendKeys={["Gynae-Surgical-History", "Gynae-Surgical-history"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
+        }] : []),
+        ...(((medHistory?.["Gynae-Family-History"]?.length ?? 0) + (medHistory?.["Gynae-Family-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
+            title: "FAMILY HISTORY",
+            key: "family",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["Gynae-Family-History", "Gynae-Family-history"]}
+                />
+            ),
+            icon: Users,
+            dotColor: "bg-green-500",
+            labelColor: "text-green-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Family History"
+                        icon={Users}
+                        headerBg="bg-emerald-50/30"
+                        headerFg="text-emerald-900"
+                        backendKeys={["Gynae-Family-History", "Gynae-Family-history"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
+        }] : []),
+        ...(((medHistory?.["Gynae-Personal-history"]?.length ?? 0) + (medHistory?.["Gynae-Peronal-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
             title: "PERSONAL HISTORY",
             key: "personal",
             count: (
                 <MedicalHistoryRecordCount
-                    backendKeys={["Gynae-Personal-history"]}
+                    backendKeys={["Gynae-Personal-history", "Gynae-Peronal-history"]}
                 />
             ),
             icon: User,
@@ -119,35 +120,36 @@ export const GynaeAccordionList = observer(({
                         icon={User}
                         headerBg="bg-orange-50/30"
                         headerFg="text-orange-900"
-                        backendKeys={["Gynae-Personal-history"]}
+                        backendKeys={["Gynae-Personal-history", "Gynae-Peronal-history"]}
                         renderMode="flat"
                     />
                 </div>
             ),
         }] : []),
-        // {
-        //     title: "DRUG ALLERGIES",
-        //     key: "allergies",
-        //     count: (
-        //         <MedicalHistoryRecordCount
-        //             patientId={patientId}
-        //             visitCategories={gynaeVisitCategories}
-        //             medicalHistoryCategory={"DRUG_ALLERGIES"}
-        //         />
-        //     ),
-        //     icon: AlertTriangle,
-        //     dotColor: "bg-amber-500",
-        //     labelColor: "text-amber-600",
-        //     content: (
-        //         <div className="bg-white border-t border-slate-50">
-        //             <MedicalHistoryOverview
-        //                 visitCategories={gynaeVisitCategories}
-        //                 renderMode="flat"
-        //                 categoryLimit={["DRUG_ALLERGIES"]}
-        //             />
-        //         </div>
-        //     ),
-        // },
+        ...((medHistory?.["Gynae-Drug-Allergies"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
+            title: "DRUG ALLERGIES",
+            key: "allergies",
+            count: (
+                <MedicalHistoryRecordCount
+                    backendKeys={["Gynae-Drug-Allergies"]}
+                />
+            ),
+            icon: AlertTriangle,
+            dotColor: "bg-amber-500",
+            labelColor: "text-amber-600",
+            content: (
+                <div className="bg-white border-t border-slate-50">
+                    <MedicalHistorySection
+                        title="Drug Allergies"
+                        icon={AlertTriangle}
+                        headerBg="bg-rose-50/30"
+                        headerFg="text-rose-900"
+                        backendKeys={["Gynae-Drug-Allergies"]}
+                        renderMode="flat"
+                    />
+                </div>
+            ),
+        }] : []),
     ];
 
     return (

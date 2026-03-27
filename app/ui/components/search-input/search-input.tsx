@@ -2,6 +2,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { cn } from "@/ui/utils/cn"
 import { SearchIcon, XIcon } from "lucide-react"
 import { useState } from "react"
+import { TooltipView } from "@/ui/components/tooltip/tooltip"
 
 interface SearchProps {
   placeholder?: string
@@ -43,24 +44,29 @@ export function SearchInput({
   }
 
   return (
-    <InputGroup className={cn("shadow-(--button-shadow)", className)}>
-      <InputGroupAddon align="inline-start">
-        <SearchIcon className="h-4 w-4 text-tertiary" />
-      </InputGroupAddon>
-      <InputGroupInput
-        type="search"
-        placeholder={placeholder}
-        value={query}
-        onChange={handleInputChange}
-        className={cn("pl-10 !text-sm", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
-      />
-      {query && (
-        <InputGroupButton
-          onClick={clearSearch}
-        >
-          <XIcon />
-        </InputGroupButton>
-      )}
-    </InputGroup>
+    <TooltipView
+      trigger={
+        <InputGroup className={cn("shadow-(--button-shadow)", className)}>
+          <InputGroupAddon align="inline-start">
+            <SearchIcon className="h-4 w-4 text-tertiary" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            placeholder={placeholder}
+            value={query}
+            onChange={handleInputChange}
+            className={cn("pl-10 !text-sm", query && "pr-10", "[&::-webkit-search-cancel-button]:hidden")}
+          />
+          {query && (
+            <InputGroupButton
+              onClick={clearSearch}
+            >
+              <XIcon />
+            </InputGroupButton>
+          )}
+        </InputGroup>
+      }
+      content={placeholder}
+    />
   )
 }

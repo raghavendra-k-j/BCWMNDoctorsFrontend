@@ -1,8 +1,7 @@
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminPageEmpty } from "@/features/shared/components/states/admin-page-empty";
-import { AdminPageError } from "@/features/shared/components/states/admin-page-error";
-import { AdminPageForbidden } from "@/features/shared/components/states/admin-page-forbidden";
+import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
@@ -28,8 +27,7 @@ import { useMedicalHistoryDataStore } from "../../../medical-history/store";
 import { ExaminationSection } from "../../tabs/examination-section";
 import {
   generateFormFillingPrompt,
-  handleGynacTranscriptionResult,
-  useGynacTranscription
+  handleGynacTranscriptionResult
 } from "../../tabs/form-logic/transcription";
 import { HOPiFormView } from "../../tabs/hopi/hopi-view";
 import { ManagementSection } from "../../tabs/management-section";
@@ -109,12 +107,10 @@ function PageInner({ onBack }: AncAddPageProps) {
   if (!canCreateGynaeVisit(sessionStore.adminUser.sessionRole)) {
     return (
       <AdminMain scrollable={false} centered={true}>
-        <AdminPageForbidden />
+        <PageForbidden />
       </AdminMain>
     );
   }
-
-  useGynacTranscription(store);
 
   // INITIALIZATION: Reset form on mount
   useEffect(() => {
@@ -182,7 +178,7 @@ function PageInner({ onBack }: AncAddPageProps) {
             const error = store.initDataLoadState.error;
             if (error instanceof ApiError) {
               if (error.statusCode === 403) {
-                inlineError = <AdminPageForbidden />;
+                inlineError = <PageForbidden />;
               } else if (error.statusCode === 404) {
                 inlineError = (
                   <AdminPageEmpty
@@ -196,8 +192,8 @@ function PageInner({ onBack }: AncAddPageProps) {
             // Fallback to standard error component if not handled above
             if (!inlineError) {
               inlineError = (
-                <AdminPageError
-                  appError={error}
+                <PageError
+                  error={error}
                   onRetry={() => store.loadAppointmentDetails(patientId!, false)}
                 />
               );
@@ -206,8 +202,8 @@ function PageInner({ onBack }: AncAddPageProps) {
 
           if (store.submitState?.isError) {
             return (
-              <AdminPageError
-                appError={store.submitState.error}
+              <PageError
+                error={store.submitState.error}
                 onRetry={() => {
                   runInAction(() => {
                     store.submitState = DataState.init();

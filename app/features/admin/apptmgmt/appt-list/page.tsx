@@ -5,14 +5,15 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { AdminPageForbidden } from '@/features/shared/components/states/admin-page-forbidden';
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
+import { runInAction } from "mobx";
 import { Observer } from 'mobx-react-lite';
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -48,7 +49,7 @@ export default function ApptListPage() {
     if (!canViewAppt(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable={true} centered={true}>
-                <AdminPageForbidden />
+                <PageForbidden />
             </AdminMain>
         );
     }
@@ -152,7 +153,7 @@ function ApptPageHeader() {
             </AdminTitleGroup>
 
             {/* Hidden on mobile, visible from md and above */}
-            <div className="flex-1 hidden md:flex justify-center items-center gap-2">
+            <div className="flex-1 hidden md:flex justify-center items-center gap-2 min-w-0 px-2">
                 <Observer>
                     {() => (
                         <>
@@ -164,22 +165,22 @@ function ApptPageHeader() {
                             />
 
                             {!isDoctor && (
-                                <div className="min-w-[150px] max-w-[300px] overflow-hidden">
+                                <div className="min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
-                                        // placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
-                                        placeholder={"Search Doctors by Id, Name, Email or Phone Search Doctors by Id, Name, Email or Phone..."}
-                                        loadOptions={(query) =>
+                                        placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
+                                        className="!text-sm"
+                                        loadOptions={useCallback((query) =>
                                             loadDoctors(
                                                 store.doctorPageNumber,
                                                 store.doctorPageSize,
                                                 query
                                             ).then((res) => {
-                                                store.setDoctorTotalItems(
-                                                    res.totalElements
-                                                );
+                                                runInAction(() => {
+                                                    store.doctorTotalItems = res.totalElements;
+                                                });
                                                 return res.content;
-                                            })
+                                            }), [store, store.doctorPageNumber, store.doctorPageSize])
                                         }
                                         selectedIds={store.doctorIdFilters}
                                         labelCache={store.labelCache}
@@ -191,10 +192,7 @@ function ApptPageHeader() {
                                         }}
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
-                                        getLabel={(d) =>
-                                            formatFullName(d.firstName, d.lastName, d.salutation)
-                                        }
-                                        getSecondaryLabel={(d) => d.staffId}
+                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                         displayMode={
                                             store.doctorIdFilters.length > 0
@@ -224,7 +222,7 @@ function ApptPageHeader() {
                 </Observer>
             </div>
 
-            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+            <AdminActionsGroup className="flex-none justify-end gap-2 items-center">
                 <Observer>
                     {() => (
                         <Button
@@ -360,7 +358,7 @@ function ApptFiltersBar() {
                             </div>
                         </div>
 
-                        <div className="ml-4 w-full max-w-[300px] hidden sm:block">
+                        <div className="ml-4 w-full max-w-[300px] hidden text-xs md:block">
                             <SearchInput
                                 placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
                                 value={store.searchQuery}
