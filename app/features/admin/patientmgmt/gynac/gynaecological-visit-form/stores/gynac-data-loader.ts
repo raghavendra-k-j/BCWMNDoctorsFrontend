@@ -8,6 +8,8 @@ import dayjs from "dayjs";
 import { logger } from "@/core/utils/logger";
 import type { DiagnosisRow } from "../../tabs/diagnosis/store/gynac-diagnosis-store";
 import { GynacService } from "../../../api/services/gynac-services/services";
+import { FieldState } from "@/ui/forms/field-state";
+import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
 export class GynacDataLoader {
     // Store loaded values as reference for status change re-application
     public loadedMenarche: string = "";
@@ -119,12 +121,12 @@ export class GynacDataLoader {
                             icd: item.icdCode || existing?.icd || "",
                             status: existing?.status ?? (initialOrigin || null),
                             plan: existing?.plan ?? basePlan,
-                            notes: existing?.notes ?? baseNotes,
+                            notes: existing?.notes ?? new FieldState<string>(baseNotes, { validator: buildAdviceValidator() }),
                             // Preserve Update Review state if it exists; otherwise start empty (Add mode).
                             action: existing?.action,
                             newStatus: existing?.newStatus,
                             newPlan: existing?.newPlan,
-                            newNotes: existing?.newNotes,
+                            newNotes: existing?.newNotes ?? new FieldState<string>("", { validator: buildAdviceValidator() }),
                         };
 
                         if (index === 0) {
@@ -308,9 +310,10 @@ export class GynacDataLoader {
                             icd: d.icdCode || "",
                             status: d.diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
-                            notes: d.notes || "",
+                            notes: new FieldState<string>(d.notes || "", { validator: buildAdviceValidator() }),
+                            newNotes: new FieldState<string>("", { validator: buildAdviceValidator() }),
                             action: d.diagnosisFinalStatus === 'RESOLVED' ? 'Resolved' : 'Maintain Active'
-                        };
+                        } as DiagnosisRow;
                     });
                 }
 
@@ -344,11 +347,11 @@ export class GynacDataLoader {
                             icd: "",
                             status: initialOrigin || null,
                             plan: d.treatment || "",
-                            notes: d.notes || "",
+                            notes: new FieldState<string>(d.notes || "", { validator: buildAdviceValidator() }),
                             action: mappedAction,
                             newStatus: initialOrigin || undefined,
                             newPlan: d.treatment || undefined,
-                            newNotes: d.notes || undefined
+                            newNotes: new FieldState<string>(d.notes || "", { validator: buildAdviceValidator() })
                         };
 
                         logger.info("Loaded follow-up row from visit details", {
@@ -461,13 +464,13 @@ export class GynacDataLoader {
                             icd: d.icdCode || "",
                             status: diagnosisStatus || null,
                             plan: d.treatment || "",
-                            notes: d.notes || "",
+                            notes: new FieldState<string>(d.notes || "", { validator: buildAdviceValidator() }),
                             newPlan: "",
-                            newNotes: "",
+                            newNotes: new FieldState<string>("", { validator: buildAdviceValidator() }),
                             newStatus: undefined,
                             visitDate: d.visitDate ? new Date(d.visitDate) : new Date(),
                             action: undefined
-                        };
+                        } as DiagnosisRow;
                     });
 
                     const mappedNewDiagnoses = prevNewDiagnoses.map((d: any, index: number) => {
@@ -488,13 +491,13 @@ export class GynacDataLoader {
                             icd: d.icdCode || "",
                             status: diagnosisInitialStatus || null,
                             plan: d.diagnosisTreatment || "",
-                            notes: d.notes || "",
+                            notes: new FieldState<string>(d.notes || "", { validator: buildAdviceValidator() }),
                             newPlan: "",
-                            newNotes: "",
+                            newNotes: new FieldState<string>("", { validator: buildAdviceValidator() }),
                             newStatus: undefined,
                             visitDate: this.store.previousVisitData.visitHeaderEntity?.visitDate ? new Date(this.store.previousVisitData.visitHeaderEntity.visitDate) : new Date(),
                             action: undefined
-                        };
+                        } as DiagnosisRow;
                     });
 
                     this.store.diagnosisStore.activeDiagnoses = [...mappedFollowUps, ...mappedNewDiagnoses];
