@@ -148,28 +148,33 @@ function OtpInputPage() {
 function IdentifierSection() {
     const store = useVerificationStore();
 
-    if (store.isPrimaryStep) {
-        return (
-            <Observer>
-                {() => (
-                    <div className="space-y-4">
-                        <IdentifierDisplay maskedIdentifier={store.verificationStepState.maskedIdentifier || ""} />
-                        {store.isPhoneMode && <ChannelSelector />}
-                    </div>
-                )}
-            </Observer>
-        );
-    }
-
     return (
-        <div className="space-y-4">
-            <IdentifierInput />
-            {store.isPhoneMode && (
-                <Observer>
-                    {() => <ChannelSelector />}
-                </Observer>
+        <Observer>
+            {() => (
+                <div className="space-y-4">
+                    {!store.isEditingIdentifier && store.verificationStepState?.maskedIdentifier ? (
+                        <div className="space-y-1">
+                            <IdentifierDisplay maskedIdentifier={store.verificationStepState.maskedIdentifier} />
+                            {store.canChangeIdentifier && (
+                                <div className="flex justify-end pr-1">
+                                    <Button
+                                        type="button"
+                                        variant="link"
+                                        className="h-auto p-0 text-sm text-primary-600 font-medium"
+                                        onClick={() => store.enableIdentifierEdit()}
+                                    >
+                                        Edit
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <IdentifierInput />
+                    )}
+                    {store.isPhoneMode && <ChannelSelector />}
+                </div>
             )}
-        </div>
+        </Observer>
     );
 }
 

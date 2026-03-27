@@ -1,8 +1,9 @@
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/domain/common/const/common-entity-const";
 import { authNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
+import { CheckboxItem } from "@/ui/components/checkbox/checkbox";
 import { PasswordFormField, PasswordRequirementsChecklist } from "@/ui/components/password-field";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { ArrowRight, ExternalLink, KeyRound } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { motion } from "motion/react";
 import { useEffect, useMemo } from "react";
@@ -80,7 +81,7 @@ function PasswordSetupFormFields() {
     return (
         <Observer>
             {() => (
-                <div className="space-y-4">
+                <div className="space-y-6">
                     {/* Password Fields */}
                     <div className="space-y-4">
                         <PasswordFormField
@@ -104,6 +105,55 @@ function PasswordSetupFormFields() {
                             required
                         />
                     </div>
+
+                    {/* Terms & Conditions Checkbox */}
+                    <TermsAndConditionsCheckbox />
+                </div>
+            )}
+        </Observer>
+    );
+}
+//#endregion
+
+//#region Terms and Conditions Checkbox
+/**
+ * Renders the terms and conditions checkbox with a link to the consent document.
+ */
+function TermsAndConditionsCheckbox() {
+    const store = usePasswordSetupStore();
+    const t = store.t;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="space-y-1.5">
+                    <div className="flex items-start gap-2">
+                        <CheckboxItem
+                            id="checkbox-terms"
+                            checked={store.consentAccepted}
+                            onCheckedChange={(checked) => store.setConsentAccepted(!!checked)}
+                            label={
+                                <span className="text-sm text-secondary">
+                                    {t("legal.consentAccept", { ns: authNamespace })}{" "}
+                                    <a
+                                        href="#"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-1"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {t("legal.consentFull", { ns: authNamespace })}
+                                        <ExternalLink className="size-3" />
+                                    </a>
+                                </span>
+                            }
+                        />
+                    </div>
+                    {store.consentAcceptError && (
+                        <p className="text-sm text-destructive pl-6">
+                            {store.consentAcceptError}
+                        </p>
+                    )}
                 </div>
             )}
         </Observer>

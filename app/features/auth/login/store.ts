@@ -4,9 +4,11 @@ import { logger } from "@/core/utils/logger";
 import type { InitiateAccountSetupReq } from "@/domain/auth/models/account-setup-models";
 import type { AuthPreflightReq } from "@/domain/auth/models/login-models";
 import { authPreflight, initiateAccountSetup, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
+import { TWO_FA_ENABLED } from "@/domain/auth/config/two-fa-config";
+import { initiate2fa } from "@/domain/auth/services/two-fa-service";
 import { UserType } from "@/domain/common/models/user-type";
 import { buildIdentifierValidator, buildLoginPasswordValidator } from "@/domain/validation/auth-validators";
-import { buildAccountSetupV2Route, forgotPasswordRoute } from "@/features/shared/routes/auth-routes";
+import { buildAccountSetupV2Route, forgotPasswordRoute, twoFaRoute } from "@/features/shared/routes/auth-routes";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
@@ -261,6 +263,31 @@ export class LoginStore {
                 facilityId: facilityConfig.facilityId,
                 userType: this.userType.value,
             })).getOrThrow();
+
+            if (TWO_FA_ENABLED) {
+                // Initiate 2FA — defer session setup until OTP is verified
+                const twoFaRes = await initiate2fa({
+                    recipient: this.identifierField.value.trim(),
+                    userType: this.userType.value,
+                    channelType: "sms",
+                });
+                if (twoFaRes.isError()) {
+                    errorToast(twoFaRes.error.message, { description: twoFaRes.error.description });
+                    return;
+                }
+                this.navigate(twoFaRoute, {
+                    state: {
+                        currentUser: result.currentUser,
+                        authToken: result.authToken,
+                        userType: this.userType,
+                        rememberMe: this.rememberMe,
+                        redirectPath: this.redirectPath,
+                        otpSessionId: twoFaRes.data!.otpSessionId,
+                        recipient: this.identifierField.value.trim(),
+                    },
+                });
+                return;
+            }
 
             // Update session
             this.sessionStore.updateSession({

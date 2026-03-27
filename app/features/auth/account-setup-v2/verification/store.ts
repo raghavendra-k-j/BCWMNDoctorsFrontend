@@ -58,6 +58,9 @@ export class VerificationStore {
     isVerifyingOtp: boolean = false;
     isSkipping: boolean = false;
 
+    // Edit state
+    isEditingIdentifier: boolean = false;
+
     // OTP session state (from API)
     otpSessionId: string | null = null;
     nextResendAt: Date | null = null;
@@ -79,6 +82,7 @@ export class VerificationStore {
             isResendingOtp: observable,
             isVerifyingOtp: observable,
             isSkipping: observable,
+            isEditingIdentifier: observable,
             otpSessionId: observable,
             nextResendAt: observable.ref,
             resendCountdown: observable,
@@ -91,16 +95,20 @@ export class VerificationStore {
     mount() {
         const state = this.verificationStepState;
 
-        if (this.isPrimaryStep && state?.maskedIdentifier) {
+        if (state?.maskedIdentifier) {
             this.identifierField.set(state.maskedIdentifier);
             this.identifierField.setDisabled(true);
 
             // Auto-initiate OTP for PRIMARY EMAIL verification (no channel selection needed)
             // Only auto-initiate once to prevent duplicate calls from React Strict Mode
-            if (this.isEmailMode && !this._hasAutoInitiated) {
+            if (this.isPrimaryStep && this.isEmailMode && !this._hasAutoInitiated) {
                 this._hasAutoInitiated = true;
                 this.sendOtp(true);
             }
+        } else {
+            runInAction(() => {
+                this.isEditingIdentifier = true;
+            });
         }
 
         // For PHONE mode, default to SMS channel
@@ -179,8 +187,16 @@ export class VerificationStore {
         });
     }
 
+    enableIdentifierEdit() {
+        runInAction(() => {
+            this.isEditingIdentifier = true;
+            this.identifierField.reset("");
+            this.identifierField.setDisabled(false);
+        });
+    }
+
     async sendOtp(skipToast: boolean = false): Promise<void> {
-        if (this.isSecondaryStep && !this.identifierForm.validateForm()) {
+        if (this.isEditingIdentifier && !this.identifierForm.validateForm()) {
             return;
         }
 
@@ -190,7 +206,7 @@ export class VerificationStore {
             const result = await initiateAccountSetupVerification({
                 accountSetupId: this.accountSetupId,
                 currentStep: this.accountSetupV2Store.currentStep!,
-                identifier: this.identifierField.value.trim(),
+                identifier: this.isEditingIdentifier ? this.identifierField.value.trim() : undefined,
                 otpDeliveryChannel: (this.isPhoneMode && this.selectedChannel) ? this.selectedChannel : undefined,
             });
 

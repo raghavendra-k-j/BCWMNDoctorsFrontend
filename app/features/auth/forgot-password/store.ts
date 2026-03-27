@@ -12,7 +12,7 @@ import { FieldState } from "@/ui/forms/field-state";
 import { UserType } from "@/domain/common/models/user-type";
 import { getIdentifierType } from "@/core/utils/identifier-util";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
+import { buildIdentifierValidator } from "@/domain/validation/auth-validators";
 import { buildNewPasswordValidator } from "@/domain/validation/common-validations";
 import type { TFunction } from "i18next";
 import { authNamespace } from "@/i18n/namespaces";
@@ -94,7 +94,7 @@ export class ForgotPasswordStore {
 
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildPatientIdentifierValidator({ t: this.t })
+            validator: buildIdentifierValidator({ t: this.t })
         });
 
         this.otpField = this.form.field<string>("otp", "", {

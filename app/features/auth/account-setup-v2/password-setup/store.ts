@@ -43,6 +43,10 @@ export class PasswordSetupStore {
     newPasswordField!: FieldState<string>;
     confirmPasswordField!: FieldState<string>;
 
+    // Consent Checkbox State
+    consentAccepted: boolean = false;
+    consentAcceptError: string | null = null;
+
     // Submit State
     isSubmitting: boolean = false;
 
@@ -55,6 +59,8 @@ export class PasswordSetupStore {
         this.t = t;
         makeObservable(this, {
             isSubmitting: observable,
+            consentAccepted: observable,
+            consentAcceptError: observable,
         });
         this.initFields();
     }
@@ -93,9 +99,30 @@ export class PasswordSetupStore {
     }
     //#endregion
 
+    //#region Actions
+    setConsentAccepted(value: boolean) {
+        runInAction(() => {
+            this.consentAccepted = value;
+            if (value) {
+                this.consentAcceptError = null;
+            }
+        });
+    }
+    //#endregion
+
     //#region Validate Form
     validateForm(): boolean {
-        return this.form.validateForm();
+        const formValid = this.form.validateForm();
+        
+        let consentValid = true;
+        if (!this.consentAccepted) {
+            runInAction(() => this.consentAcceptError = this.t("validations.consentRequired", { ns: authNamespace }));
+            consentValid = false;
+        } else {
+            runInAction(() => this.consentAcceptError = null);
+        }
+
+        return formValid && consentValid;
     }
     //#endregion
 
