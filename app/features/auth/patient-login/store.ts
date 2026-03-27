@@ -6,7 +6,7 @@ import { login, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { TWO_FA_ENABLED } from "@/domain/auth/config/two-fa-config";
 import { initiate2fa } from "@/domain/auth/services/two-fa-service";
 import { UserType } from "@/domain/common/models/user-type";
-import { buildLoginPasswordValidator, buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
+import { buildLoginPasswordValidator, buildIdentifierValidator } from "@/domain/validation/auth-validators";
 import { forgotPasswordRoute, twoFaRoute } from "@/features/shared/routes/auth-routes";
 import { patientHomePageRoute } from "@/features/shared/routes/patient-routes";
 import { authNamespace } from "@/i18n/namespaces";
@@ -89,7 +89,7 @@ export class PatientLoginStore {
     // #region Init Fields
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildPatientIdentifierValidator({ t: this.t }),
+            validator: buildIdentifierValidator({ t: this.t }),
         });
         this.passwordField = this.form.field<string>("password", "", {
             validator: buildLoginPasswordValidator({ t: this.t }),
@@ -112,7 +112,7 @@ export class PatientLoginStore {
     }
 
     goToForgotPassword() {
-        this.navigate(forgotPasswordRoute);
+        this.navigate(`${forgotPasswordRoute}?userType=PATIENT`);
     }
     // #endregion
 

@@ -9,10 +9,9 @@ import {
 import { toast } from "@/ui/components/toast";
 type OtpChannel = "EMAIL" | "SMS" | "WHATSAPP";
 import { FieldState } from "@/ui/forms/field-state";
-import { UserType } from "@/domain/common/models/user-type";
 import { getIdentifierType } from "@/core/utils/identifier-util";
 import { FieldsController } from "@/ui/forms/fields-controller";
-import { buildPatientIdentifierValidator } from "@/domain/validation/auth-validators";
+import { buildIdentifierValidator } from "@/domain/validation/auth-validators";
 import { buildNewPasswordValidator } from "@/domain/validation/common-validations";
 import type { TFunction } from "i18next";
 import { authNamespace } from "@/i18n/namespaces";
@@ -39,6 +38,7 @@ export class ForgotPasswordStore {
     maskedIdentifier: string = "";
     activeChannel: OtpChannel | null = null;
     t: TFunction;
+    userType: "PATIENT" | "STAFF";
 
     // Countdown state
     resendCountdown: number = 0;
@@ -47,10 +47,11 @@ export class ForgotPasswordStore {
     private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
 
     private readonly MAX_RESEND_ATTEMPTS = 3;
-    private readonly RESEND_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes
+    private readonly RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
 
-    constructor({ t }: { t: TFunction }) {
+    constructor({ t, userType = "PATIENT" }: { t: TFunction; userType?: "PATIENT" | "STAFF" }) {
         this.t = t;
+        this.userType = userType;
 
         makeObservable(this, {
             step: observable,
@@ -94,7 +95,7 @@ export class ForgotPasswordStore {
 
     private initFields() {
         this.identifierField = this.form.field<string>("identifier", "", {
-            validator: buildPatientIdentifierValidator({ t: this.t })
+            validator: buildIdentifierValidator({ t: this.t })
         });
 
         this.otpField = this.form.field<string>("otp", "", {
@@ -144,7 +145,7 @@ export class ForgotPasswordStore {
             try {
                 const res = await initiatePasswordReset({
                     recipient: value,
-                    userType: UserType.PATIENT.value,
+                    userType: this.userType,
                     channelType: "email",
                 });
                 runInAction(() => {
@@ -177,7 +178,7 @@ export class ForgotPasswordStore {
         try {
             const res = await initiatePasswordReset({
                 recipient: this.identifierField.value,
-                userType: UserType.PATIENT.value,
+                userType: this.userType,
                 channelType: method.toLowerCase(),
             });
             runInAction(() => {

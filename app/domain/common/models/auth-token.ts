@@ -1,4 +1,4 @@
-import type { JsonObject } from "@/core/types/json";
+import { z } from "zod";
 
 export class AuthToken {
     public readonly type: string;
@@ -16,3 +16,10 @@ export class AuthToken {
         });
     }
 }
+
+export const AuthTokenSchema = z.object({
+    type: z.string(),
+    accessToken: z.string(),
+});
+
+// export type AuthToken = z.infer<typeof AuthTokenSchema>;

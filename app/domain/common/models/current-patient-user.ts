@@ -1,12 +1,12 @@
-import { z } from "zod";
-import { ConsentAcceptanceJsonSchema, parseConsentAcceptance } from "./consent-acceptance";
-import { CurrentUser, type CurrentUserProps } from "./current-user";
-import { PasswordChangeRequirement } from "./password-change-requirement";
-import { UserType } from "./user-type";
 import { formatFullName } from "@/core/utils/name";
+import { z } from "zod";
+import { parseConsentAcceptance } from "./consent-acceptance";
+import { CurrentUser, type CurrentUserProps } from "./current-user";
+import { UserType } from "./user-type";
 
 // Zod schema for CurrentPatientUser JSON
 export const CurrentPatientUserJsonSchema = z.object({
+    userType: z.literal(UserType.PATIENT.value),
     patientId: z.coerce.string(),
     salutation: z.string().nullable().default(null),
     name: z.string(),
@@ -15,10 +15,8 @@ export const CurrentPatientUserJsonSchema = z.object({
     profilePictureUrl: z.string().nullable(),
     isPhoneVerified: z.boolean(),
     isEmailVerified: z.boolean(),
-    consentAcceptance: ConsentAcceptanceJsonSchema,
-    passwordChangeRequirement: z.enum(PasswordChangeRequirement),
+    consentAccepted: z.boolean(),
     accountSetupCompleted: z.boolean(),
-    onboardingCompleted: z.boolean(),
 });
 
 export type CurrentPatientUserProps = CurrentUserProps & {
@@ -33,7 +31,6 @@ export class CurrentPatientUser extends CurrentUser {
     public readonly salutation: string | null;
     public readonly name: string;
     public readonly profilePictureUrl: string | null;
-    gynaecologyRecords: any;
 
     constructor({ patientId, salutation, name, profilePictureUrl, ...parentProps }: CurrentPatientUserProps) {
         super(parentProps);
@@ -55,10 +52,8 @@ export class CurrentPatientUser extends CurrentUser {
             profilePictureUrl: parsed.profilePictureUrl,
             isPhoneVerified: parsed.isPhoneVerified,
             isEmailVerified: parsed.isEmailVerified,
-            consentAcceptance: parseConsentAcceptance(parsed.consentAcceptance),
-            passwordChangeRequirement: parsed.passwordChangeRequirement,
+            consentAccepted: parsed.consentAccepted,
             accountSetupCompleted: parsed.accountSetupCompleted,
-            onboardingCompleted: parsed.onboardingCompleted,
         });
     }
 

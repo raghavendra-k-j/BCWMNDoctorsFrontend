@@ -1,28 +1,26 @@
+import { formatFullName } from "@/core/utils/name";
 import { z } from "zod";
-import { ConsentAcceptanceJsonSchema, parseConsentAcceptance } from "./consent-acceptance";
 import { CurrentUser, type CurrentUserProps } from "./current-user";
-import { PasswordChangeRequirement } from "./password-change-requirement";
 import { StaffSessionRole, StaffSessionRoleJsonSchema } from "./staff-session-role";
 import { UserType } from "./user-type";
-import { formatFullName } from "@/core/utils/name";
 
-// Zod schema for CurrentStaffUser JSON
 export const CurrentStaffUserJsonSchema = z.object({
+    userType: z.literal(UserType.STAFF.value),
+
+    // Fields specific to Staff
     staffId: z.coerce.string(),
-    salutation: z.string().nullable().default(null),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
+    salutation: z.string().nullable(),
     firstName: z.string(),
     lastName: z.string().nullable(),
     profilePictureUrl: z.string().nullable(),
     sessionRole: StaffSessionRoleJsonSchema,
-    isPhoneVerified: z.boolean(),
+
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
     isEmailVerified: z.boolean(),
-    consentAcceptance: ConsentAcceptanceJsonSchema,
-    passwordChangeRequirement: z.enum(PasswordChangeRequirement),
+    isPhoneVerified: z.boolean(),
+    consentAccepted: z.boolean(),
     accountSetupCompleted: z.boolean(),
-    onboardingCompleted: z.boolean(),
-    doctorProfileCompleted: z.boolean().nullable(),
 });
 
 type CurrentStaffUserProps = CurrentUserProps & {
@@ -32,7 +30,6 @@ type CurrentStaffUserProps = CurrentUserProps & {
     lastName: string | null;
     profilePictureUrl: string | null;
     sessionRole: StaffSessionRole;
-    doctorProfileCompleted: boolean | null;
 }
 
 export class CurrentStaffUser extends CurrentUser {
@@ -42,9 +39,8 @@ export class CurrentStaffUser extends CurrentUser {
     public readonly lastName: string | null;
     public readonly profilePictureUrl: string | null;
     public readonly sessionRole: StaffSessionRole;
-    public readonly doctorProfileCompleted: boolean | null;
 
-    constructor({ staffId, salutation, firstName, lastName, profilePictureUrl, sessionRole, doctorProfileCompleted, ...parentProps }: CurrentStaffUserProps) {
+    constructor({ staffId, salutation, firstName, lastName, profilePictureUrl, sessionRole, ...parentProps }: CurrentStaffUserProps) {
         super(parentProps);
         this._staffId = staffId;
         this.salutation = salutation;
@@ -52,7 +48,6 @@ export class CurrentStaffUser extends CurrentUser {
         this.lastName = lastName;
         this.profilePictureUrl = profilePictureUrl;
         this.sessionRole = sessionRole;
-        this.doctorProfileCompleted = doctorProfileCompleted;
     }
 
     static fromJson(json: unknown): CurrentStaffUser {
@@ -69,11 +64,8 @@ export class CurrentStaffUser extends CurrentUser {
             sessionRole: StaffSessionRole.fromJson(parsed.sessionRole),
             isPhoneVerified: parsed.isPhoneVerified,
             isEmailVerified: parsed.isEmailVerified,
-            consentAcceptance: parseConsentAcceptance(parsed.consentAcceptance),
-            passwordChangeRequirement: parsed.passwordChangeRequirement,
+            consentAccepted: parsed.consentAccepted,
             accountSetupCompleted: parsed.accountSetupCompleted,
-            onboardingCompleted: parsed.onboardingCompleted,
-            doctorProfileCompleted: parsed.doctorProfileCompleted,
         });
     }
 
