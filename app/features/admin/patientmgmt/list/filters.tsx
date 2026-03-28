@@ -132,8 +132,8 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
 
           {/* Date Range - Created Date */}
           <div>
-            <h3 className="text-sm font-semibold mb-2">Created Date Range</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <h3 className="text-xs font-bold text-secondary uppercase tracking-widest">Created Date Range</h3>
+            <div className="grid grid-cols-2 gap-3 mt-2">
               <Input
                 type="date"
                 value={fromDate}
@@ -151,8 +151,8 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
 
           {/* Age Range */}
           <div>
-            <h3 className="text-sm font-semibold mb-2">Age Range</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <h3 className="text-xs font-bold text-secondary uppercase tracking-widest">Age Range</h3>
+            <div className="grid grid-cols-2 gap-3 mt-2">
               <Input
                 type="number"
                 value={ageFrom}
@@ -172,8 +172,8 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
 
           {/* Active Status */}
           <div>
-            <h4 className="font-medium text-sm mb-2">Status</h4>
-            <div className="space-y-2">
+            <h4 className="text-xs font-bold text-secondary uppercase tracking-widest">Status</h4>
+            <div className="space-y-2 mt-2">
               <label className="flex items-center gap-2">
                 <Checkbox
                   checked={selectedStatus === true}
@@ -196,9 +196,9 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
           </div>
 
           {/* Risk Status */}
-          {/* <div>
-            <h4 className="font-medium text-sm mb-2">Risk Status</h4>
-            <div className="space-y-2">
+          <div>
+            <h4 className="text-xs font-bold text-secondary uppercase tracking-widest">Risk Status</h4>
+            <div className="space-y-2 mt-2">
               <label className="flex items-center gap-2">
                 <Checkbox
                   checked={selectedRisk === true}
@@ -218,7 +218,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
                 <span className="text-sm">No Risks</span>
               </label>
             </div>
-          </div> */}
+          </div>
         </div>
 
         {/* Footer */}

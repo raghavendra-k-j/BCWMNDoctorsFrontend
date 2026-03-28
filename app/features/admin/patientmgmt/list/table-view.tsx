@@ -35,7 +35,7 @@ export function PatientTableView() {
                         profileUrl={serverFileUrlSafe(patient.profilePictureUrl)}
                     />
                 ),
-                width: { kind: "flex", min: 240, weight: 2 },
+                width: { kind: "flex", min: 50, max: 250, weight: 2 },
                 sticky: 'left',
             },
             {
