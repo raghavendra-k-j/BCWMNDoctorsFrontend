@@ -73,19 +73,19 @@ function ListTable() {
         {
             id: 'facilityId',
             headerRenderFn: () => t("facilityListTable.id", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => formatHashedId(facility.facilityId),
+            cellRenderFn: (facility) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatHashedId(facility.facilityId)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
             id: 'name',
             headerRenderFn: () => t("facilityListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => facility.name,
+            cellRenderFn: (facility) => <span className="text-[length:var(--data-tabe-font-size-default)]">{facility.name}</span>,
             width: { kind: 'flex', weight: 1, min: 200 },
         },
         {
             id: 'createdAt',
             headerRenderFn: () => t("facilityListTable.createdAt", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => formatDate(facility.createdAt),
+            cellRenderFn: (facility) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(facility.createdAt)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {

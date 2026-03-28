@@ -93,19 +93,19 @@ function ListTable() {
         {
             id: 'branchId',
             headerRenderFn: () => t("branchListTable.id", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatHashedId(branch.branchId),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatHashedId(branch.branchId)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
             id: 'name',
             headerRenderFn: () => t("branchListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.name,
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{branch.name}</span>,
             width: { kind: 'flex', weight: 1, min: 200 },
         },
         {
             id: 'contactNumber',
             headerRenderFn: () => t("branchListTable.contactNumber", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.contactNumber ?? '-',
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{branch.contactNumber ?? '-'}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
@@ -117,7 +117,7 @@ function ListTable() {
         {
             id: 'createdAt',
             headerRenderFn: () => t("branchListTable.createdAt", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatDate(branch.createdAt),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(branch.createdAt)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
     ];

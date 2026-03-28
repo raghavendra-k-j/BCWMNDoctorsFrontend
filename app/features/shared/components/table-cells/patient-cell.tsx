@@ -40,9 +40,9 @@ export function AdminPatientTableCell({
                 sizeClass="size-7 shrink-0 rounded-lg"
             />
             <div className="flex flex-col">
-                <span className="font-medium">{name}</span>
+                <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{name}</span>
                 {secondaryText && (
-                    <span className="text-sm text-secondary">{secondaryText}</span>
+                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary">{secondaryText}</span>
                 )}
             </div>
         </Comp>

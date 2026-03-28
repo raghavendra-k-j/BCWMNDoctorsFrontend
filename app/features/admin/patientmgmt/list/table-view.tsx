@@ -41,19 +41,19 @@ export function PatientTableView() {
             {
                 id: "patientId",
                 headerRenderFn: () => t('patients_list_column_patient_id', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.patientId,
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{patient.patientId}</span>,
                 width: { kind: 'flex', min: 160 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('patients_list_column_phone', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.phone,
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{patient.phone}</span>,
                 width: { kind: 'flex', min: 140 },
             },
             {
                 id: "age",
                 headerRenderFn: () => t('patients_list_column_age', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => formatAge(patient.ageInYears, patient.ageInMonths),
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatAge(patient.ageInYears, patient.ageInMonths)}</span>,
                 width: { kind: "flex", min: 100 },
             },
             {
@@ -65,7 +65,7 @@ export function PatientTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('patients_list_column_created_date', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => formatDate(patient.createdAt),
+                cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(patient.createdAt)}</span>,
                 width: { kind: "flex", min: 130 },
             },
         ];
