@@ -8,6 +8,7 @@ export class ApiError extends AppError {
         description: string | null;
         code?: string;
         debugMessage?: string;
+        data?: any;
         statusCode: number;
         allowRetry?: boolean;
     }) {

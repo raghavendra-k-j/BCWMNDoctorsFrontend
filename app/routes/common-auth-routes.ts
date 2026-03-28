@@ -4,6 +4,9 @@ export const commonAuthRoutes = [
   route("account-setup", "./features/auth/account-setup/page.tsx", {
     id: "common-auth-account-setup",
   }),
+  route("account-setup-v2/:accountSetupId", "./features/auth/account-setup-v2/page.tsx", {
+    id: "common-auth-account-setup-v2",
+  }),
   route("forgot-password", "./features/auth/forgot-password/page.tsx", {
     id: "common-auth-forgot-password",
   }),

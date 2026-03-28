@@ -1,4 +1,4 @@
-import { errorToast } from "@/ui/components/toast";
+import { validationErrorToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
 import type { ObstetricHistoryRow, ModalFieldsState, FetusDetail, RiskFieldState } from "./types";
@@ -13,9 +13,11 @@ export const validateObstetricHistoryModal = (
     editingIndex: number | null
 ): boolean => {
     let isValid = true;
-    let firstError: string | null = null;
+    const errorMessages: string[] = [];
     const setError = (error: string) => {
-        if (!firstError) firstError = error;
+        if (error && !errorMessages.includes(error)) {
+            errorMessages.push(error);
+        }
         isValid = false;
     };
 
@@ -128,13 +130,6 @@ export const validateObstetricHistoryModal = (
                     continue;
                 }
 
-                // Validate outcome (Non-mandatory as per request)
-                // if (!fetus.outcome.value || fetus.outcome.value === "") {
-                //     fetus.outcome.error = `Outcome is required`;
-                //     hasMissingFields = true;
-                //     isValid = false;
-                // }
-
                 // Validate weight
                 if (fetus.weight) {
                     fetus.weight.validate();
@@ -147,7 +142,7 @@ export const validateObstetricHistoryModal = (
             }
 
             // Show simple toast message for missing/invalid fetus data if not already captured
-            if (hasMissingFields && !firstError) {
+            if (hasMissingFields && errorMessages.length === 0) {
                 const msg = "Please check fetus details for errors.";
                 setError(msg);
             }
@@ -167,8 +162,8 @@ export const validateObstetricHistoryModal = (
         }
     }
 
-    if (firstError) {
-       errorToast(firstError);
+    if (errorMessages.length > 0) {
+        validationErrorToast(errorMessages);
     }
 
     return isValid;

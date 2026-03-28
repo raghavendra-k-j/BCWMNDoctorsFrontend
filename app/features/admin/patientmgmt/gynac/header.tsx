@@ -359,10 +359,10 @@ export function AddEditHeader({
         onOpenChange={(open) => {
           if (!open) handleKeepRecording();
         }}
-        title={t("recordingInProgressWarning.title")}
-        description={t("recordingInProgressWarning.description")}
-        confirmLabel={t("recordingInProgressWarning.confirmLabel")}
-        cancelLabel={t("recordingInProgressWarning.cancelLabel")}
+        title={t("recordingInProgressWarning.title", { ns: baseNamespace })}
+        description={t("recordingInProgressWarning.description", { ns: baseNamespace })}
+        confirmLabel={t("recordingInProgressWarning.confirmLabel", { ns: baseNamespace })}
+        cancelLabel={t("recordingInProgressWarning.cancelLabel", { ns: baseNamespace })}
         variant="destructive"
         onConfirm={handleStopAndSwitch}
         onCancel={handleKeepRecording}
@@ -387,7 +387,12 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
 
   return (
     <AdminHeaderContainer className="flex-wrap gap-y-2 py-3">
-      <AdminPageTitle title={t("header.title")} icon={Calendar} />
+      <div className="flex items-center gap-3">
+        <AdminPageTitle title={t("header.title")} icon={Calendar} />
+        <span className="text-tiny ">
+          {t("v.stands.for.visit")}
+        </span>
+      </div>
 
       {/* Desktop Layout */}
       <div className="hidden sm:flex items-center gap-3">
@@ -412,7 +417,7 @@ export const Header = observer(function Header({ mode = 'admin' }: { mode?: 'adm
         <PrintSelectedButton />
         {isAdminMode && <CreateVisitButton />}
       </div>
-    </AdminHeaderContainer>
+    </AdminHeaderContainer >
   );
 })
 //#endregion

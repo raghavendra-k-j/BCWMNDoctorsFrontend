@@ -39,8 +39,8 @@
       "placeholder": "Enter Value"
     },
     "pregnancy_no": {
-      "label": "Pregnancy No",
-      "placeholder": "Pregnancy No"
+      "label": "Pregnancy No.",
+      "placeholder": "Pregnancy No."
     },
     "year": {
       "label": "Year",
@@ -110,7 +110,7 @@
   },
   "table": {
     "columns": {
-      "pregnancy_no": "Pregnancy No",
+      "pregnancy_no": "Pregnancy No.",
       "year": "Year",
       "outcome": "Outcome",
       "gestational_age": "Gest Age(Weeks)",
@@ -170,5 +170,7 @@
     "at_least_one_row": "At least one row is required",
     "invalid_index": "Invalid index for deletion",
     "duplicate_complication": "This complication is already added"
-  }
+  },
+  "v.stands.for.visit": "(V stands for Visit)",
+  "hash.stands.for.number": "(# stands for Number)"
 }

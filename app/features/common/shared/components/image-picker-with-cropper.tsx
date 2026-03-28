@@ -58,7 +58,12 @@ export function ImagePickerWithCropper({
 
     const accept: Record<string, string[]> = extensions
         ? extensions.reduce((acc, ext) => {
-            acc[`image/${ext === 'jpg' ? 'jpeg' : ext}`] = [];
+            const normalizedExt = ext.replace('.', '');
+            const mime = `image/${normalizedExt === 'jpg' ? 'jpeg' : normalizedExt}`;
+            if (!acc[mime]) {
+                acc[mime] = [];
+            }
+            acc[mime].push(ext);
             return acc;
         }, {} as Record<string, string[]>)
         : { 'image/*': [] };

@@ -1,0 +1,261 @@
+import { toAppError } from "@/core/error/app-error-factory";
+import { logger } from "@/core/utils/logger";
+import { formatLocalDateIso } from "@/core/utils/date-fmt";
+import {
+    DOCTOR_QUALIFICATION_MIN_LENGTH,
+    DOCTOR_QUALIFICATION_MAX_LENGTH,
+    DOCTOR_SPECIALITY_MIN_LENGTH,
+    DOCTOR_SPECIALITY_MAX_LENGTH,
+    DOCTOR_REGISTRATION_NO_MIN_LENGTH,
+    DOCTOR_REGISTRATION_NO_MAX_LENGTH,
+} from "@/domain/common/const/staff-const";
+import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildSpecialityValidator } from "@/domain/validation/staff-validations";
+import { calculateAndFormatExperience } from "@/features/shared/utils/experience-calc";
+import { authNamespace, staffManagementNamespace } from "@/i18n/namespaces";
+import { errorToast, successToast } from "@/ui/components/toast";
+import type { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
+import type { TFunction } from "i18next";
+import type { IReactionDisposer } from "mobx";
+import { makeObservable, observable, reaction, runInAction } from "mobx";
+import { createContext, useContext } from "react";
+import { setupDoctorProfile } from "@/domain/auth/services/auth-service";
+
+//#region Context, Hooks
+export const DoctorProfileContext = createContext<DoctorProfileStore | null>(null);
+export const useDoctorProfileStore = () => {
+    const store = useContext(DoctorProfileContext);
+    if (!store) {
+        throw new Error("useDoctorProfileStore must be used within a DoctorProfileContext.Provider");
+    }
+    return store;
+};
+//#endregion
+
+//#region Store Props
+export interface DoctorProfileStoreProps {
+    accountSetupV2Store: import("../store").AccountSetupV2Store;
+    t: TFunction;
+}
+//#endregion
+
+//#region File Upload Constraints
+// Default constraints - these could be made configurable if needed
+const CERTIFICATE_MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const CERTIFICATE_ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
+const SIGNATURE_MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+const SIGNATURE_ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png"];
+const SIGNATURE_ASPECT_RATIO = { width: 3, height: 1 };
+//#endregion
+
+//#region Store
+export class DoctorProfileStore {
+    accountSetupV2Store: import("../store").AccountSetupV2Store;
+    t: TFunction;
+
+    form = new FieldsController();
+    isSubmitting: boolean = false;
+
+    // Form Fields
+    qualification!: FieldState<string>;
+    speciality!: FieldState<string>;
+    registrationNo!: FieldState<string>;
+    careerStartDate!: FieldState<Date | null>;
+    yearsOfExperience!: FieldState<string>;
+
+    // File Storage (stored until submission)
+    registrationCertificateFile: File | null = null;
+    digitalSignatureFile: File | null = null;
+
+    // File Errors
+    certificateError: string | null = null;
+    signatureError: string | null = null;
+
+    // Disposers for mobx
+    private _disposers: IReactionDisposer[] = [];
+
+    //#region Constructor
+    constructor({ accountSetupV2Store, t }: DoctorProfileStoreProps) {
+        this.accountSetupV2Store = accountSetupV2Store;
+        this.t = t;
+        makeObservable(this, {
+            isSubmitting: observable,
+            registrationCertificateFile: observable,
+            digitalSignatureFile: observable,
+            certificateError: observable,
+            signatureError: observable,
+        });
+        this.initFields();
+    }
+    //#endregion
+
+    //#region Getters
+    get accountSetupId() {
+        return this.accountSetupV2Store.accountSetupId;
+    }
+
+    get certificateMaxFileSize(): number {
+        return CERTIFICATE_MAX_SIZE_BYTES;
+    }
+
+    get certificateAllowedExtensions(): string[] {
+        return CERTIFICATE_ALLOWED_EXTENSIONS;
+    }
+
+    get signMaxFileSize(): number {
+        return SIGNATURE_MAX_SIZE_BYTES;
+    }
+
+    get signAllowedExtensions(): string[] {
+        return SIGNATURE_ALLOWED_EXTENSIONS;
+    }
+
+    get signAspectRatio() {
+        return SIGNATURE_ASPECT_RATIO;
+    }
+    //#endregion
+
+    //#region Lifecycle
+    mount() {
+        // Setup experience calculation when career start date changes
+        this._disposers.push(
+            reaction(
+                () => this.careerStartDate.value,
+                (date) => this.yearsOfExperience.set(date ? calculateAndFormatExperience(date) : ""),
+                { fireImmediately: true }
+            )
+        );
+    }
+
+    unmount() {
+        this._disposers.forEach(dispose => dispose());
+        this._disposers = [];
+    }
+    //#endregion
+
+    //#region Init Fields
+    private initFields() {
+        this.qualification = this.form.field<string>("qualification", "", {
+            validator: buildQualificationValidator({
+                label: this.t('fields.qualification.errorLabel', { ns: staffManagementNamespace }),
+                required: () => true,
+                minLength: DOCTOR_QUALIFICATION_MIN_LENGTH,
+                maxLength: DOCTOR_QUALIFICATION_MAX_LENGTH,
+            }),
+        });
+        this.speciality = this.form.field<string>("speciality", "", {
+            validator: buildSpecialityValidator({
+                label: this.t('fields.speciality.errorLabel', { ns: staffManagementNamespace }),
+                required: () => true,
+                minLength: DOCTOR_SPECIALITY_MIN_LENGTH,
+                maxLength: DOCTOR_SPECIALITY_MAX_LENGTH,
+            }),
+        });
+        this.registrationNo = this.form.field<string>("registrationNo", "", {
+            validator: buildRegistrationNoValidator({
+                label: this.t('fields.registrationNumber.errorLabel', { ns: staffManagementNamespace }),
+                required: () => true,
+                minLength: DOCTOR_REGISTRATION_NO_MIN_LENGTH,
+                maxLength: DOCTOR_REGISTRATION_NO_MAX_LENGTH,
+            }),
+        });
+        this.careerStartDate = this.form.field<Date | null>("careerStartDate", null as Date | null, {
+            validator: buildCareerStartDateValidator({
+                label: this.t('fields.careerStartDate.errorLabel', { ns: staffManagementNamespace }),
+                isUpdate: false,
+                previousDate: null,
+                required: () => true
+            }),
+        });
+        this.yearsOfExperience = this.form.field<string>("yearsOfExperience", "", {});
+        this.yearsOfExperience.setDisabled(true);
+    }
+    //#endregion
+
+    //#region File Handlers
+    handleRegistrationCertificateSelect(file: File | null) {
+        runInAction(() => {
+            this.registrationCertificateFile = file;
+            this.certificateError = null;
+        });
+    }
+
+    handleDigitalSignatureSelect(file: File | null) {
+        runInAction(() => {
+            this.digitalSignatureFile = file;
+            this.signatureError = null;
+        });
+    }
+    //#endregion
+
+    //#region Validate Form
+    validateForm(): boolean {
+        const formValid = this.form.validateForm();
+
+        // Validate files are present
+        let filesValid = true;
+
+        if (!this.registrationCertificateFile) {
+            runInAction(() => this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffManagementNamespace }));
+            filesValid = false;
+        } else {
+            runInAction(() => this.certificateError = null);
+        }
+
+        if (!this.digitalSignatureFile) {
+            runInAction(() => this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffManagementNamespace }));
+            filesValid = false;
+        } else {
+            runInAction(() => this.signatureError = null);
+        }
+
+        return formValid && filesValid;
+    }
+    //#endregion
+
+    //#region Submit
+    async submitForm(): Promise<void> {
+        const isValid = this.validateForm();
+        if (!isValid) {
+            return;
+        }
+
+        if (!this.registrationCertificateFile || !this.digitalSignatureFile) {
+            logger.error("Missing required files for submission");
+            return;
+        }
+
+        try {
+            runInAction(() => this.isSubmitting = true);
+
+            // Build request object (service will convert to FormData internally)
+            const request = {
+                qualification: this.qualification.value.trim(),
+                speciality: this.speciality.value.trim(),
+                registrationNo: this.registrationNo.value.trim(),
+                careerStartDate: formatLocalDateIso(this.careerStartDate.value!),
+                registrationCertificate: this.registrationCertificateFile,
+                digitalSignature: this.digitalSignatureFile,
+            };
+
+            const result = await setupDoctorProfile(this.accountSetupId, request);
+
+            if (result.isError()) {
+                throw result.getError();
+            }
+
+            successToast(this.t("doctorProfile.messageSaveSuccess", { ns: authNamespace }));
+            this.accountSetupV2Store.updateState(result.getData());
+        }
+        catch (error) {
+            logger.error("Error submitting doctor profile:", error);
+            const appError = toAppError(error);
+            errorToast(appError.message, { description: appError.description });
+        }
+        finally {
+            runInAction(() => this.isSubmitting = false);
+        }
+    }
+    //#endregion
+}
+//#endregion

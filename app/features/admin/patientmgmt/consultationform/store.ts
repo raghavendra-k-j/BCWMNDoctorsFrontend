@@ -2,7 +2,7 @@ import { FieldsController } from "@/ui/forms/fields-controller";
 import { action, makeAutoObservable, observable, reaction } from "mobx";
 import type { SessionStore } from "@/features/session/store";
 import type { AppStore } from "@/features/app-shell/store";
-import { errorToast, successToast } from "@/ui/components/toast";
+import { errorToast, loadingToast, successToast, warningToast, validationErrorToast, dismissToast } from "@/ui/components/toast";
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
@@ -89,6 +89,7 @@ export class ConsultationFormStore {
   mode: FormMode = "view";
   editingConsultationId: string | null = null;
   selectedItems: Set<number> = new Set();
+  activeTab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment' = 'form';
 
 
   // Pregnancy Data (for header display)
@@ -220,7 +221,8 @@ export class ConsultationFormStore {
       toggleItemSelection: action,
       selectAllItems: action,
       clearSelection: action,
-      printSelectedConsultations: action
+      printSelectedConsultations: action,
+      setActiveTab: action
     });
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
@@ -229,6 +231,10 @@ export class ConsultationFormStore {
     this.initFields();
     this.prescriptionStore = new PrescriptionStore("Anc");
     this.setupReactions();
+  }
+
+  setActiveTab(tab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment') {
+    this.activeTab = tab;
   }
 
   // ============ INITIALIZATION ============
@@ -678,17 +684,25 @@ export class ConsultationFormStore {
     return this.mode === "add" || this.mode === "edit";
   }
 
-  enterAddMode() {
+  enterAddMode(queryParams?: { visitCategory?: string; parentVisitId?: string }) {
     this.mode = "add";
     this.editingConsultationId = null;
-    this.resetForm();
+    this.activeTab = 'form';
     this.resetForm();
     this.updateFollowUpDateValidator();
-    this.prefillGestationalAgeInStatus();
-
 
     if (this.currentPatientId) {
       this.fetchVisitNumberForPatient(this.currentPatientId);
+
+      // Handle query params coming from URL (Follow-up, Triage, etc)
+      if (queryParams?.visitCategory) {
+        this.visitForm.visitType.set(queryParams.visitCategory);
+      }
+
+      if (queryParams?.parentVisitId) {
+        this.parentVisitId = parseInt(queryParams.parentVisitId) || 0;
+      }
+
       // Pre-set ANC or PNC based on stage if pregnancy data exists
       if (this.pregnancyData) {
         const outcome = this.pregnancyData.outCome?.toLowerCase();
@@ -701,6 +715,33 @@ export class ConsultationFormStore {
         }
       }
     }
+  }
+
+  /**
+   * Start a new related visit (Follow-up, Triage, or Reports Review) based on an existing record.
+   */
+  startRelatedVisit(parent: ConsultationRecord, category: string) {
+    this.mode = "add";
+    this.editingConsultationId = null;
+    this.activeTab = 'form';
+    this.resetForm();
+
+    // The new visit's parent is the first visit of this series
+    this.parentVisitId = parent.parentVisitId || parent.visitId || 0;
+
+    // Set the visit stage (Follow-up, Triage, etc)
+    // visitForm.visitType maps to the API's visitCategory
+    this.visitForm.visitType.set(category);
+
+    // Maintain the medical context (ANC, PNC, Others)
+    // visitForm.visitCategory maps to the API's visitType
+    const type = parent.visitType || "Others";
+    this.visitForm.visitCategory.set(type);
+
+    this.updateFollowUpDateValidator();
+
+    // Recalculate gestational/postnatal age for the new visit
+    this.updateVisitStatusBasedOnCategory(true);
   }
 
   enterEditMode(consultationId: string) {
@@ -730,6 +771,7 @@ export class ConsultationFormStore {
 
     this.mode = "edit";
     this.editingConsultationId = String(consultation.visitHistoryId || consultation.visitId);
+    this.activeTab = 'form';
     this.updateFollowUpDateValidator();
 
     this.loadConsultationByVisitHistoryId(this.currentPatientId, consultation.visitId);
@@ -738,6 +780,7 @@ export class ConsultationFormStore {
   exitFormMode() {
     this.mode = "view";
     this.editingConsultationId = null;
+    this.activeTab = 'form';
     this.resetForm();
     this.updateFollowUpDateValidator();
   }
@@ -792,17 +835,12 @@ export class ConsultationFormStore {
     const isFormValid = this.form.validateForm();
     if (!isFormValid) {
       const errors = this.form.getErrors();
-      const errorMessages = Object.values(errors);
+      const errorMessages = Object.values(errors).filter(Boolean) as string[];
 
       logger.error("Form validation failed", errors);
 
       if (errorMessages.length > 0) {
-        // Display the first few errors to avoid flooding the toast
-        const displayMsg = errorMessages.length > 1
-          ? `${errorMessages[0]} (+${errorMessages.length - 1} more errors)`
-          : errorMessages[0];
-
-        errorToast(`Validation Failed: ${displayMsg}`);
+        validationErrorToast(errorMessages);
       } else {
         errorToast("Please fix validation errors before saving");
       }
@@ -973,7 +1011,7 @@ export class ConsultationFormStore {
 
     // Prefill only if status is empty OR it's already a postnatal string
     const currentStatus = this.visitForm.status.value.trim();
-    const isPostnatalPattern = /postnatal$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
+    const isPostnatalPattern = /days?$/.test(currentStatus) || currentStatus === "-" || currentStatus === "";
 
     if (!isPostnatalPattern && !force) return;
 
@@ -1073,48 +1111,59 @@ export class ConsultationFormStore {
 
     logger.info("Creating consultation with data:", requestBody);
 
-    const result = await createConsultation(requestBody);
+    let toastId: string | number | null = null;
+    try {
+      toastId = loadingToast("Saving consultation...");
+      const result = await createConsultation(requestBody);
 
-    if (result.isError()) {
-      const appError = toAppError(result.error);
+      if (result.isError()) {
+        const appError = toAppError(result.error);
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        logger.error(" Error adding consultation:", appError);
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
+
+      if (!result.data) {
+        const appError = toAppError(new Error("No data received from server"));
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
+
+      const savedConsultation = result.data;
+      logger.info(" Consultation saved successfully:", savedConsultation);
+
+      runInAction(() => {
+        // Add to lists
+        this.allConsultations.unshift(savedConsultation);
+        this.submitState = DataState.data(undefined);
+      });
+
+      successToast("Consultation added successfully", { id: toastId });
+      return true;
+    } catch (error) {
+      const appError = toAppError(error);
+      logger.error("Error during consultation save:", appError);
       runInAction(() => {
         this.submitState = DataState.error(appError);
       });
-      logger.error(" Error adding consultation:", appError);
       errorToast(appError.message, {
         description: appError.description,
+        id: toastId ?? undefined,
       });
       return false;
     }
-    if (!result.data) {
-      const appError = toAppError(new Error("No data received from server"));
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    const savedConsultation = result.data;
-    logger.info(" Consultation saved successfully:", savedConsultation);
-
-    runInAction(() => {
-      // Add to lists
-      this.allConsultations.unshift(savedConsultation);
-      // this.consultations.unshift(savedConsultation); // Computed
-      // this.totalItems = this.consultations.length; // Computed
-
-      this.submitState = DataState.data(undefined);
-    });
-
-    // Exit form mode to return to view
-    // this.exitFormMode();
-
-    successToast("Consultation added successfully");
-
-    return true;
   }
 
   private async updateConsultationRecord(): Promise<boolean> {
@@ -1199,62 +1248,76 @@ export class ConsultationFormStore {
       completeAppt: completeAppt
     };
 
-    logger.info("Updating consultation with data:", requestBody);
 
-    const result = await updateConsultation(
-      this.currentPatientId || "",
-      Number(this.visitForm.visitNumber.value),
-      requestBody
-    );
+    logger.info(`Updating consultation ${this.editingConsultationId} with data:`, requestBody);
 
-    if (result.isError()) {
-      const appError = toAppError(result.error);
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      logger.error("Error updating consultation:", appError);
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    if (!result.data) {
-      const appError = toAppError(new Error("No data received from server"));
-      runInAction(() => {
-        this.submitState = DataState.error(appError);
-      });
-      errorToast(appError.message, {
-        description: appError.description,
-      });
-      return false;
-    }
-
-    const updatedConsultation = result.data;
-
-    runInAction(() => {
-      // Update in allConsultations array
-      const allIndex = this.allConsultations.findIndex(
-        c => c.visitHistoryId === updatedConsultation.visitHistoryId
+    let toastId: string | number | null = null;
+    try {
+      toastId = loadingToast("Updating consultation...");
+      const result = await updateConsultation(
+        this.currentPatientId || "",
+        Number(this.visitForm.visitNumber.value),
+        requestBody
       );
-      if (allIndex !== -1) {
-        this.allConsultations[allIndex] = updatedConsultation;
+
+      if (result.isError()) {
+        const appError = toAppError(result.error);
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        logger.error(" Error updating consultation:", appError);
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
       }
 
+      if (!result.data) {
+        const appError = toAppError(new Error("No data received from server"));
+        runInAction(() => {
+          this.submitState = DataState.error(appError);
+        });
+        errorToast(appError.message, {
+          description: appError.description,
+          id: toastId,
+        });
+        return false;
+      }
 
-      this.submitState = DataState.data(undefined);
+      const updatedConsultation = result.data;
+      logger.info(" Consultation updated successfully:", updatedConsultation);
 
-      // Capture the new state as baseline for detecting future changes
-      this.form.captureInitialState();
-    });
+      runInAction(() => {
+        // Update item in allConsultations list
+        const index = this.allConsultations.findIndex(c => c.visitHistoryId === updatedConsultation.visitHistoryId);
+        if (index !== -1) {
+          this.allConsultations[index] = updatedConsultation;
+        }
 
-    logger.info("Consultation updated successfully:", result.data);
-    successToast("Consultation updated successfully");
+        // Capture the new state as baseline for detecting future changes
+        this.form.captureInitialState();
+        this.submitState = DataState.data(undefined);
+      });
 
-    // Start with blank state or detailed view state//3rd-feb-2026(added the exitform)
-    this.exitFormMode();
+      successToast("Consultation updated successfully", { id: toastId });
 
-    return true;
+      // Return to list or detailed view
+      this.exitFormMode();
+
+      return true;
+    } catch (error) {
+      const appError = toAppError(error);
+      logger.error("Error during consultation update:", appError);
+      runInAction(() => {
+        this.submitState = DataState.error(appError);
+      });
+      errorToast(appError.message, {
+        description: appError.description,
+        id: toastId ?? undefined,
+      });
+      return false;
+    }
   }
 
   /**

@@ -1,4 +1,5 @@
 import { toAppError } from "@/core/error/app-error-factory";
+import { formatAge } from "@/core/utils/age-fmt";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
@@ -52,7 +53,7 @@ export function PatientTableView() {
             {
                 id: "age",
                 headerRenderFn: () => t('patients_list_column_age', { ns: patientManagementNamespace }),
-                cellRenderFn: (patient) => patient.age,
+                cellRenderFn: (patient) => formatAge(patient.ageInYears, patient.ageInMonths),
                 width: { kind: "flex", min: 100 },
             },
             {

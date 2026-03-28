@@ -2,7 +2,7 @@ import { DataState } from "@/ui/utils/data-state";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { makeAutoObservable, runInAction } from "mobx";
-import { errorToast, successToast, toast, warningToast } from "@/ui/components/toast";
+import { errorToast, successToast, toast, warningToast, validationErrorToast } from "@/ui/components/toast";
 import { logger } from "@/core/utils/logger";
 import type { TFunction } from "i18next";
 import { obstetricHistoryNamespace } from "@/i18n/namespaces";
@@ -25,6 +25,7 @@ import {
     buildAbortionsValidator,
     buildLivingChildrenValidator,
     buildMiscarriagesValidator,
+    buildEctopicValidator,
     validateGTPALConsistency,
 } from "@/domain/validation/obshistory-validation";
 
@@ -103,7 +104,7 @@ export class ObsSummaryStore {
             validator: buildMiscarriagesValidator(false),
         });
         this.totalEctopic = this.form.field<string>(ObsSummaryFieldNames.TOTAL_ECTOPIC, "", {
-            validator: buildMiscarriagesValidator(false), // Reuse miscarriages validator for now
+            validator: buildEctopicValidator(false),
         });
     }
 
@@ -152,6 +153,7 @@ export class ObsSummaryStore {
     // Validate all summary fields
     validateSummaryFields(): boolean {
         let isValid = true;
+        const errorMessages: string[] = [];
 
         // Validate individual fields
         const fields = [
@@ -169,6 +171,7 @@ export class ObsSummaryStore {
             field.validate();
             if (field.error) {
                 isValid = false;
+                errorMessages.push(field.error);
             }
         }
 
@@ -193,10 +196,7 @@ export class ObsSummaryStore {
                     const errorDetails = exceededFields
                         .map(f => `${f.name} (${f.value})`)
                         .join(', ');
-                    errorToast(
-                        `Invalid values: ${errorDetails} cannot exceed Gravida (${g})`,
-                        { duration: 5000 }
-                    );
+                    errorMessages.push(`Invalid values: ${errorDetails} cannot exceed Gravida (${g})`);
                 }
             }
         }
@@ -211,13 +211,14 @@ export class ObsSummaryStore {
 
             const totalOutcomes = p + a + m + e;
 
-            if (g > 0 && totalOutcomes > g) {
+            if (g >= 0 && totalOutcomes > g) {
                 isValid = false;
-                errorToast(
-                    `Total outcomes (${totalOutcomes}) exceed Gravida (${g})`,
-                    { duration: 5000 }
-                );
+                errorMessages.push(`Total outcomes (${totalOutcomes}) exceed Gravida (${g})`);
             }
+        }
+
+        if (!isValid && errorMessages.length >= 0) {
+            validationErrorToast(errorMessages);
         }
 
         // Validate GTPAL consistency (as warning, not blocking)

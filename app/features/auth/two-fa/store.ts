@@ -15,6 +15,9 @@ import type { AuthToken } from "@/domain/common/models/auth-token";
 import { UserType } from "@/domain/common/models/user-type";
 import type { TwoFaChannel } from "@/domain/auth/models/two-fa-models";
 import { authNamespace } from "@/i18n/namespaces";
+import { calculateRemainingSeconds } from "../account-setup/utils";
+
+const OTP_EXPIRY_SECONDS = 60;
 
 //#region Context
 export const TwoFaContext = createContext<TwoFaStore | null>(null);
@@ -60,9 +63,13 @@ export class TwoFaStore {
     selectedChannel: TwoFaChannel = "sms";
     isVerifying: boolean = false;
     isResending: boolean = false;
+    otpExpiresAt: Date | null = null;
+    otpCountdown: number = 0;
 
     form = new FieldsController();
     otpField!: FieldState<string>;
+
+    private _countdownIntervalId: ReturnType<typeof setInterval> | null = null;
 
     constructor(props: TwoFaStoreProps) {
         this.sessionStore = props.sessionStore;
@@ -81,9 +88,15 @@ export class TwoFaStore {
             selectedChannel: observable,
             isVerifying: observable,
             isResending: observable,
+            otpExpiresAt: observable.ref,
+            otpCountdown: observable,
         });
 
         this.initFields();
+        runInAction(() => {
+            this.otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000);
+        });
+        this.startCountdownTimer();
     }
 
     private initFields() {
@@ -95,6 +108,31 @@ export class TwoFaStore {
             },
         });
     }
+
+    //#region Countdown Timer
+    private startCountdownTimer() {
+        this.stopCountdownTimer();
+        const remaining = calculateRemainingSeconds(this.otpExpiresAt);
+        runInAction(() => { this.otpCountdown = remaining; });
+        if (remaining <= 0) return;
+        this._countdownIntervalId = setInterval(() => {
+            const remaining = calculateRemainingSeconds(this.otpExpiresAt);
+            runInAction(() => { this.otpCountdown = remaining; });
+            if (remaining <= 0) this.stopCountdownTimer();
+        }, 1000);
+    }
+
+    private stopCountdownTimer() {
+        if (this._countdownIntervalId) {
+            clearInterval(this._countdownIntervalId);
+            this._countdownIntervalId = null;
+        }
+    }
+
+    dispose() {
+        this.stopCountdownTimer();
+    }
+    //#endregion
 
     //#region Verify OTP
     async verifyOtp(): Promise<void> {
@@ -147,6 +185,10 @@ export class TwoFaStore {
                 return;
             }
 
+            runInAction(() => {
+                this.otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000);
+            });
+            this.startCountdownTimer();
             this.otpField.set("");
             successToast(`OTP resent via ${this.selectedChannel.toUpperCase()}`);
         } catch (error) {
@@ -178,7 +220,9 @@ export class TwoFaStore {
             runInAction(() => {
                 this.otpSessionId = res.data!.otpSessionId;
                 this.selectedChannel = channelType;
+                this.otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_SECONDS * 1000);
             });
+            this.startCountdownTimer();
 
             this.otpField.set("");
             successToast(`OTP sent via ${channelType.toUpperCase()}`);
