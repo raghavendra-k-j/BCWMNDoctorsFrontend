@@ -72,7 +72,7 @@ function VisitDetailsSection() {
                         id="input-visit-number"
                         label={t("visit.details.number")}
                         required
-                        // className="col-span-2"
+
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                         field={store.formStore.visitNumber}
                         disabled
@@ -82,6 +82,7 @@ function VisitDetailsSection() {
                         label={t("visit.details.date")}
                         required
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                         field={store.formStore.visitDate}
                         disabled
                     />
@@ -91,7 +92,7 @@ function VisitDetailsSection() {
                         type="time"
                         required
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                        // className="col-span-5"
+
                         field={store.formStore.visitTime}
                         placeholder="HH:MM"
                         disabled
@@ -234,7 +235,7 @@ function CervicalScreeningSection() {
                             <div className="grid grid-cols-12 gap-4 p-4 @lg/cs:p-6">
                                 <SelectFormField
                                     id="input-cervical-screening-done"
-                                    className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                    className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                     label={t("cervical.screening.done")}
                                     field={store.formStore.cervicalScreeningDone}
                                     options={YesNo.getValues()}
@@ -245,7 +246,7 @@ function CervicalScreeningSection() {
                                 {isDone && (
                                     <SelectFormField
                                         id="input-cervical-screening-type"
-                                        className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                        className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                         label={t("cervical.screening.type")}
                                         required
                                         field={store.formStore.cervicalScreeningType}
@@ -259,7 +260,7 @@ function CervicalScreeningSection() {
                                     <>
                                         <DateFormField
                                             id="input-cervical-screening-date"
-                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                            className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
@@ -267,7 +268,7 @@ function CervicalScreeningSection() {
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
-                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                            className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.result")}
                                             required
                                             field={store.formStore.cervicalScreeningResult}
@@ -545,7 +546,7 @@ function OtherDetailsSection() {
                 <div className="grid grid-cols-12 gap-6">
                     <MultiSelectFormField
                         id="input-micturition"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.micturition.label")}
                         field={store.formStore.micturition}
                         options={MicturitionStatus.getValues()}
@@ -554,7 +555,7 @@ function OtherDetailsSection() {
                     />
                     <SelectFormField
                         id="input-bowels"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.bowels.label")}
                         field={store.formStore.bowels}
                         options={BowelsStatus.getValues()}
@@ -566,7 +567,7 @@ function OtherDetailsSection() {
                         id="input-recent-weight-change"
                         label={t("other.details.weight.change.recent")}
                         field={store.formStore.recentWeightChange}
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         options={RecentWeightChange.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
@@ -574,7 +575,7 @@ function OtherDetailsSection() {
                     />
                     <TextareaFormField
                         id="input-micturition-comments"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.micturition.comments")}
                         field={store.formStore.micturitionComments}
                         placeholder="Additional comments..."
@@ -586,7 +587,7 @@ function OtherDetailsSection() {
 
                     <TextareaFormField
                         id="input-bowels-comments"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.bowels.comments")}
                         field={store.formStore.bowelsComments}
                         placeholder="Additional comments..."
@@ -598,7 +599,7 @@ function OtherDetailsSection() {
 
                     <TextareaFormField
                         id="v-wcc"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.weight.change.comments")}
                         field={store.formStore.recentWeightChangeComments}
                         placeholder="Enter details..."
