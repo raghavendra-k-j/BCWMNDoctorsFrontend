@@ -10,12 +10,14 @@ type FieldOptions = {
 
 type FieldConfig<T> = {
     validator?: FieldValidator<T>;
+    warningValidator?: FieldValidator<T>;
     options?: FieldOptions;
 };
 
 type ConditionalFieldConfig<T> = {
     initialValue: T;
     validator?: FieldValidator<T>;
+    warningValidator?: FieldValidator<T>;
 };
 
 type ConditionalFieldBuilder<T> = {
@@ -58,7 +60,8 @@ export class FieldsController {
 
     field<T>(name: string, initialValue: T, config: FieldConfig<T> = {}): FieldState<T> {
         const field = new FieldState(initialValue, {
-            validator: config.validator
+            validator: config.validator,
+            warningValidator: config.warningValidator
         });
         this.register(name, field, config.options);
         return field;
@@ -68,7 +71,8 @@ export class FieldsController {
         return {
             when: (condition: () => boolean) => {
                 const field = new FieldState(config.initialValue, {
-                    validator: config.validator
+                    validator: config.validator,
+                    warningValidator: config.warningValidator
                 });
                 this.register(name, field, { isActive: condition });
 
