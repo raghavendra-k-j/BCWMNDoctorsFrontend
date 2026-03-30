@@ -1,4 +1,4 @@
-// GynacFilter.tsx - COMPLETE UPDATED VERSION WITH STANDARD SIZING
+// GynacFilter.tsx - UPDATED VERSION WITHOUT SELECT ALL & SIMPLIFIED COUNTER
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
 import { Checkbox } from "@/ui/components/checkbox";
@@ -47,7 +47,9 @@ export function GynacFilter() {
         setOpen(false);
     };
 
-    const activeCount = store.filterConsultationModes.length + (store.filterDateFrom || store.filterDateTo ? 1 : 0);
+    const activeCount =
+        (dateFrom || dateTo ? 1 : 0) +
+        (selectedModes.length > 0 ? 1 : 0);
 
     return (
         <Observer>
@@ -100,19 +102,6 @@ export function GynacFilter() {
                         count={selectedModes.length > 0 ? 1 : 0}
                     >
                         <div className="space-y-2">
-                            <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
-                                <Checkbox
-                                    checked={selectedModes.length === FilterConsultationMode.values.length && selectedModes.length > 0}
-                                    onCheckedChange={(checked) => {
-                                        if (checked) {
-                                            setSelectedModes(FilterConsultationMode.values.map(m => m.value));
-                                        } else {
-                                            setSelectedModes([]);
-                                        }
-                                    }}
-                                />
-                                <span className="text-sm text-gray">Select All</span>
-                            </label>
                             {FilterConsultationMode.values.map((mode) => (
                                 <label
                                     key={mode.value}
@@ -138,4 +127,3 @@ export function GynacFilter() {
         </Observer>
     );
 }
-
