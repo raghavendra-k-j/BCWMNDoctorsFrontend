@@ -64,7 +64,15 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         field={f.frequency}
                         disabled={isLoading}
                         inputFormatters={[lengthLimitingFormatter(10)]}
+                        list="frequency-options"
                     />
+                    <datalist id="frequency-options">
+                        <option value="1-1-1" />
+                        <option value="1-0-1" />
+                        <option value="1-1-0" />
+                        <option value="0-0-1" />
+                        <option value="1-0-0" />
+                    </datalist>
                 </div>
             )}
             {f.durationValue && f.durationUnit && (
