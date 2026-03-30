@@ -358,9 +358,9 @@ export function ApptAdvancedFilterDrawer() {
                                 )}
 
                                 {store.startDateValue && !store.endDateValue && (
-                                    <FieldError>
+                                    <FieldWarning>
                                         {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
-                                    </FieldError>
+                                    </FieldWarning>
                                 )}
 
                                 {!store.startDateValue && store.endDateValue && (
@@ -541,9 +541,9 @@ export function ApptAdvancedFilterDrawer() {
                             )}
 
                             {store.createdStartDateValue && !store.createdEndDateValue && (
-                                <FieldError>
+                                <FieldWarning>
                                     {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
-                                </FieldError>
+                                </FieldWarning>
                             )}
 
                             {!store.createdStartDateValue && store.createdEndDateValue && (

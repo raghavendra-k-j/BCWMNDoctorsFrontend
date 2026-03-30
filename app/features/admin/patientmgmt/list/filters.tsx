@@ -50,7 +50,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
     const dateRange = (start || end) ? {
-      startDate: start || new Date(),
+      startDate: start,
       endDate: end || (start || new Date()),
     } : null;
 
