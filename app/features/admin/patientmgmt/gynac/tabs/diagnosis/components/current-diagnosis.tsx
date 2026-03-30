@@ -1,6 +1,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
+import { runInAction } from "mobx";
 import { Plus, Eraser, Trash2, Eye, Stethoscope } from "lucide-react";
 import { Button } from "@/ui/components/button/button";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import { TableModalProvider } from "@/features/shared/components/datatable/table
 import { logger } from "@/core/utils/logger";
 import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
 import { MAX_500, MAX_70 } from "@/domain/common/const/textarea-const";
+import { errorToast, validationErrorToast } from "@/ui/components/toast";
 
 
 export function CurrentDiagnosis() {
@@ -34,6 +36,7 @@ export function CurrentDiagnosis() {
                 <DiagnosisSearchCell
                     value={row.diagnosis}
                     conditions={store.diagnosisStore.conditions}
+                    error={row.error}
                     onUpdate={(val) => {
                         store.updateDiagnosisRow(row.id, 'diagnosis', val);
                         store.updateDiagnosisRow(row.id, 'diagnosisName', val);
@@ -217,7 +220,10 @@ export function CurrentDiagnosis() {
                                     onClick={() => {
                                         const rows = store.diagnosisRows;
                                         if (rows.length > 0 && !rows[rows.length - 1].diagnosis) {
-                                            toast.error("Please fill the diagnosis search before adding a new row.");
+                                            runInAction(() => {
+                                                rows[rows.length - 1].error = t("validation.diagnosis.required");
+                                            });
+                                            validationErrorToast([t("validation.diagnosis.missing_in_capture")]);
                                             return;
                                         }
                                         store.addDiagnosisRow();
