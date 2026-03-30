@@ -26,6 +26,7 @@ import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
 import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
 import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
+import { FieldError, FieldWarning } from "@/ui/components/field/field";
 import type { DateRange } from "@/core/types/date-range";
 
 
@@ -348,25 +349,19 @@ export function ApptAdvancedFilterDrawer() {
                         </div>
 
                         {store.apptDateError && (
-                            <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
+                            <FieldError>{store.apptDateError}</FieldError>
                         )}
 
                         {store.startDateValue && !store.endDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldError>
+                                {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
+                            </FieldError>
                         )}
 
                         {!store.startDateValue && store.endDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
                     </FilterSection>
 
@@ -536,25 +531,19 @@ export function ApptAdvancedFilterDrawer() {
                         </div>
 
                         {store.createdDateError && (
-                            <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
+                            <FieldError>{store.createdDateError}</FieldError>
                         )}
 
                         {store.createdStartDateValue && !store.createdEndDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldError>
+                                {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
+                            </FieldError>
                         )}
 
                         {!store.createdStartDateValue && store.createdEndDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
                     </FilterSection>
 
@@ -580,7 +569,7 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
                             getSecondaryLabel={(d) => d.staffId}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{
