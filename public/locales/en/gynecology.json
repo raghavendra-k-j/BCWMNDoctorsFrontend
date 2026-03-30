@@ -129,6 +129,7 @@
         "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",
+            "printTitle": "Recommended Date",
             "option": "Follow-up Option",
             "days": {
                 "number": "Number of Days/Weeks"
@@ -136,6 +137,7 @@
             "date": "Follow-up Date"
         },
         "instructions": "Instructions for Next Visit",
+        "printinstructions": "Instructions",
         "prescriptions": {
             "title": "Prescriptions",
             "medicine_name": "Medicine Name"

@@ -289,7 +289,7 @@ const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
         <div style="border:1px solid #e5e7eb;border-radius:6px;overflow:hidden;">
             <table style="width:100%;border-collapse:collapse;">
                 <tr style="border-bottom:1px solid #e5e7eb;">
-                    <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">${t("management.followup.date")}</td>
+                    <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">${t("management.followup.printTitle")}</td>
                     <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;border-right:1px solid #e5e7eb;">
                         ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
                     </td>
@@ -299,7 +299,7 @@ const buildFollowUpSection = (visit: VisitSummaryPrint, t: any) => `
                     </td>
                 </tr>
                 <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
-                    <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">${t("management.instructions")}</td>
+                    <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">${t("management.printinstructions")}</td>
                 </tr>
                 <tr>
                     <td colspan="4" style="padding:6px 12px;font-size:12px;color:#111827;">
