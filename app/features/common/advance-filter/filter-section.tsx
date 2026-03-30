@@ -12,7 +12,7 @@ export function FilterSection({
 }) {
     return (
         <>
-            <div className="p-4 flex flex-col gap-3 ">
+            <div className="p-2 flex flex-col gap-3 ">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         {typeof label === "string" && (
