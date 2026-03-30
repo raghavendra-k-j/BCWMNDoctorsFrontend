@@ -15,6 +15,60 @@ import { useSessionStore } from "@/features/session/context";
 import { usePatientLayoutStore } from "./context";
 import styles from "./styles.module.css";
 
+//#region Types
+type IconColor = "profile" | "appointments" | "medical" | "gynae" | "anc" | "help";
+//#endregion
+
+
+//#region Sub-components
+
+function SectionLabel({ label }: { label: string }) {
+    return <div className={styles.sectionLabel}>{label}</div>;
+}
+
+function MenuItem({
+    to,
+    label,
+    icon: Icon,
+    iconColor,
+}: {
+    to: string;
+    label: string;
+    icon: React.ComponentType<{ size?: number }>;
+    iconColor: IconColor;
+}) {
+    const location = useLocation();
+    const isActive = location.pathname.startsWith(to);
+
+    const iconStyle = {
+        color: `var(--patient-icon-${iconColor}-fg)`,
+        backgroundColor: `var(--patient-icon-${iconColor}-bg)`,
+    };
+
+    const itemStyle = isActive
+        ? {
+              backgroundColor: `var(--patient-icon-${iconColor}-bg)`,
+              borderLeftColor: `var(--patient-icon-${iconColor}-fg)`,
+          }
+        : undefined;
+
+    return (
+        <NavLink
+            to={to}
+            className={clsx(styles.navItem, isActive && styles.active)}
+            style={itemStyle}
+        >
+            <div className={styles.iconWrapper} style={iconStyle}>
+                <Icon size={15} />
+            </div>
+            <span className={styles.navItemLabel}>{label}</span>
+        </NavLink>
+    );
+}
+
+//#endregion
+
+
 /** Patient menu items */
 export const PatientMenuList = observer(() => {
     const { t } = useTranslation(patientNamespace);
@@ -33,123 +87,115 @@ export const PatientMenuList = observer(() => {
         const ancPncRoutes = [
             "/patient/current-pregnancy",
             "/patient/patient-obstetric-history",
-            "/patient/visit-history"
+            "/patient/visit-history",
         ];
         return ancPncRoutes.some((route) => location.pathname.startsWith(route));
     });
 
-    const NavLinkItem = ({
-        to,
-        label,
-        icon: Icon,
-    }: {
-        to: string;
-        label: string;
-        icon: any;
-    }) => {
-        const isActive = location.pathname.startsWith(to);
-        return (
-            <NavLink
-                to={to}
-                className={clsx(
-                    styles.navItem,
-                    isActive && styles.active,
-                    "flex items-center gap-2 px-3 py-2 rounded-md transition-colors"
-                )}
-            >
-                <Icon className="shrink-0" size={18} />
-                <span className={styles.navItemLabel}>{label}</span>
-            </NavLink>
-        );
+    const hasAncPncSection =
+        layoutStore.hasAncVisits ||
+        layoutStore.hasCurrentPregnancy ||
+        layoutStore.hasObsHistory ||
+        layoutStore.hasVisitHistory;
+
+    const ancPncActive = [
+        "/patient/current-pregnancy",
+        "/patient/patient-obstetric-history",
+        "/patient/visit-history",
+    ].some((r) => location.pathname.startsWith(r));
+
+    const ancPncIconStyle = {
+        color: "var(--patient-icon-anc-fg)",
+        backgroundColor: "var(--patient-icon-anc-bg)",
     };
 
     return (
-        <div className="flex flex-col gap-1 py-4 px-3">
-            <NavLinkItem to="/patient/profile" label="My Profile" icon={User} />
-            <NavLinkItem to="/patient/new-appointment" label="New Online Appointment" icon={CalendarPlus} />
-            <NavLinkItem to="/patient/appointments" label="Appointment History" icon={Calendar} />
-            <NavLinkItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} />
+        <div className={styles.menuList}>
 
-            {/* Gynaecology Records - Independent and Conditional */}
+            {/* ACCOUNT */}
+            <SectionLabel label="Account" />
+            <MenuItem to="/patient/profile" label="My Profile" icon={User} iconColor="profile" />
+
+            {/* APPOINTMENTS */}
+            <SectionLabel label="Appointments" />
+            <MenuItem to="/patient/new-appointment" label="New Online Appointment" icon={CalendarPlus} iconColor="appointments" />
+            <MenuItem to="/patient/appointments" label="Appointment History" icon={Calendar} iconColor="appointments" />
+
+            {/* MEDICAL RECORDS */}
+            <SectionLabel label="Medical Records" />
+            <MenuItem to="/patient/lab-records" label="Medical Records" icon={FlaskConical} iconColor="medical" />
+
             {layoutStore.hasGynaeVisits && (
-                <NavLinkItem to="/patient/gynaecology-records" label="Gynaecological Visits" icon={FileText} />
+                <MenuItem to="/patient/gynaecology-records" label="Gynaecological Visits" icon={FileText} iconColor="gynae" />
             )}
 
-            {/* ANC/PNC visits group - Conditional */}
-            {(layoutStore.hasAncVisits || layoutStore.hasCurrentPregnancy || layoutStore.hasObsHistory || layoutStore.hasVisitHistory) && (
+            {hasAncPncSection && (
                 <div className="flex flex-col">
                     <button
                         onClick={() => setIsAncPncOpen(!isAncPncOpen)}
                         className={clsx(
                             styles.navItem,
-                            "flex items-center justify-between gap-2 px-3 py-2 rounded-md transition-colors cursor-pointer"
+                            ancPncActive && styles.active,
+                            "cursor-pointer justify-between"
                         )}
+                        style={
+                            ancPncActive
+                                ? {
+                                      backgroundColor: "var(--patient-icon-anc-bg)",
+                                      borderLeftColor: "var(--patient-icon-anc-fg)",
+                                  }
+                                : undefined
+                        }
                     >
-                        <div className="flex items-center gap-2">
-                            <Baby className="shrink-0" size={18} />
-                            <span className={styles.navItemLabel}>ANC/PNC visits</span>
+                        <div className="flex items-center gap-[10px]">
+                            <div className={styles.iconWrapper} style={ancPncIconStyle}>
+                                <Baby size={15} />
+                            </div>
+                            <span className={styles.navItemLabel}>ANC/PNC Visits</span>
                         </div>
-                        <div className="shrink-0 transition-transform duration-200">
-                            {isAncPncOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        <div className="shrink-0 text-white/40">
+                            {isAncPncOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </div>
                     </button>
 
                     {isAncPncOpen && (
-                        <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
+                        <div className={styles.subItems}>
                             {layoutStore.hasCurrentPregnancy && (
-                                <NavLinkItem
+                                <MenuItem
                                     to="/patient/current-pregnancy"
                                     label="Current Obstetric Profile"
                                     icon={Baby}
+                                    iconColor="anc"
                                 />
                             )}
                             {layoutStore.hasObsHistory && (
-                                <NavLinkItem
+                                <MenuItem
                                     to="/patient/patient-obstetric-history"
                                     label="Obstetric History"
                                     icon={History}
+                                    iconColor="anc"
                                 />
                             )}
-                            {/* Visit History - Inside ANC/PNC group as requested */}
                             {layoutStore.hasVisitHistory && (
-                                <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
+                                <MenuItem
+                                    to="/patient/visit-history"
+                                    label="Visit History"
+                                    icon={History}
+                                    iconColor="anc"
+                                />
                             )}
                         </div>
                     )}
                 </div>
             )}
 
-            <NavLinkItem to="/patient/faqs" label="FAQs" icon={HelpCircle} />
+            {/* SUPPORT */}
+            <SectionLabel label="Support" />
+            <MenuItem to="/patient/faqs" label="FAQs" icon={HelpCircle} iconColor="help" />
         </div>
     );
 });
 
-/** Single nav link item */
-function NavLinkItem({
-    to,
-    label,
-    icon: Icon,
-}: {
-    to: string;
-    label: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
-}) {
-    return (
-        <NavLink
-            to={to}
-            className={({ isActive }) =>
-                clsx(
-                    styles.navItem,
-                    { [styles.active]: isActive },
-                    "flex items-center gap-2 px-3 py-2 rounded-md"
-                )
-            }
-        >
-            <Icon className="shrink-0" size={18} />
-            <span className={styles.navItemLabel}>{label}</span>
-        </NavLink>
-    );
-}
 
 /** Persistent desktop sidebar */
 function PersistentSidebar() {
@@ -159,6 +205,7 @@ function PersistentSidebar() {
         </aside>
     );
 }
+
 
 /** Mobile drawer sidebar */
 function DrawerSidebar() {
@@ -173,10 +220,10 @@ function DrawerSidebar() {
                     onOpenChange={(open) => !open && layoutStore.closeDrawer()}
                     direction="left"
                 >
-                    <DrawerContent>
-                        <DialogHeader className="px-4 py-2 border-b border-default flex flex-row items-center justify-between gap-2">
+                    <DrawerContent className="bg-[var(--patient-sidebar-bg)]">
+                        <DialogHeader className="px-4 py-2 border-b border-[var(--patient-sidebar-border-color)] flex flex-row items-center justify-between gap-2">
                             <div>
-                                <DialogTitle className="text-lg font-bold mb-0">{t("navMenu.title")}</DialogTitle>
+                                <DialogTitle className="text-lg font-bold mb-0 text-white">{t("navMenu.title")}</DialogTitle>
                                 <VisuallyHidden>
                                     <DialogDescription>{t("navMenu.description")}</DialogDescription>
                                 </VisuallyHidden>
@@ -184,7 +231,7 @@ function DrawerSidebar() {
                             <Button
                                 onClick={() => layoutStore.closeDrawer()}
                                 variant="ghost"
-                                className="shadow-none"
+                                className="shadow-none text-white/70 hover:text-white hover:bg-white/10"
                             >
                                 <X className="size-5" />
                             </Button>
@@ -196,6 +243,7 @@ function DrawerSidebar() {
         </Observer>
     );
 }
+
 
 /**
  * Patient Sidebar - Side navigation for patient portal

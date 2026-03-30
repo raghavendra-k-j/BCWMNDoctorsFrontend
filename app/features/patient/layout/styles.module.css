@@ -1,25 +1,23 @@
 :root {
     --patient-appbar-bg: #2d438f;
-    --patient-sidebar-bg: #fcfcfc;
-    --patient-sidebar-border-color: #e9ebf0;
+    --patient-sidebar-bg: #0a1d2c;
+    --patient-sidebar-border-color: rgba(255, 255, 255, 0.08);
     --patient-appbar-height: 44px;
     --patient-sidebar-width: 250px;
-    --patient-nav-item-padding: 6px 12px;
-    --patient-nav-item-margin: 2px 4px;
-    --patient-nav-item-gap: 8px;
-    --patient-nav-item-border-radius: 6px;
-    --patient-nav-section-margin-bottom: 6px;
-    --patient-nav-section-label-padding: 4px 12px;
-    --patient-nav-section-label-margin: 4px 4px 2px 4px;
-    --patient-nav-divider-margin: 6px 0px;
-    --patient-nav-divider-bg: #e8e8e8;
-    --patient-menu-list-padding-top: 8px;
-    --patient-nav-item-color: var(--color-text-default);
-    --patient-nav-item-hover-bg: var(--color-primary-50);
-    --patient-nav-item-hover-color: var(--color-primary);
-    --patient-nav-item-active-bg: var(--color-primary);
-    --patient-nav-item-active-color: var(--color-on-primary);
-    --patient-nav-section-label-color: var(--color-text-secondary);
+
+    /* Icon colors */
+    --patient-icon-profile-fg: #38bdf8;
+    --patient-icon-profile-bg: rgba(56, 189, 248, 0.15);
+    --patient-icon-appointments-fg: #c084fc;
+    --patient-icon-appointments-bg: rgba(192, 132, 252, 0.15);
+    --patient-icon-medical-fg: #14b8a6;
+    --patient-icon-medical-bg: rgba(20, 184, 166, 0.15);
+    --patient-icon-gynae-fg: #f472b6;
+    --patient-icon-gynae-bg: rgba(244, 114, 182, 0.15);
+    --patient-icon-anc-fg: #34d399;
+    --patient-icon-anc-bg: rgba(52, 211, 153, 0.15);
+    --patient-icon-help-fg: #94a3b8;
+    --patient-icon-help-bg: rgba(148, 163, 184, 0.15);
 }
 
 .appbar {
@@ -34,59 +32,90 @@
 .menuList {
     overflow-y: auto;
     max-height: 100%;
-    padding-top: var(--patient-menu-list-padding-top);
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.menuList::-webkit-scrollbar {
+    width: 4px;
+}
+
+.menuList::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.menuList::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
 }
 
 .navItem {
-    color: var(--patient-nav-item-color);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    position: relative;
     display: flex;
     align-items: center;
-    padding: var(--patient-nav-item-padding);
-    gap: var(--patient-nav-item-gap);
-    border-radius: var(--patient-nav-item-border-radius);
+    height: 36px;
+    margin: 0 4px;
+    padding: 0 12px;
+    gap: 10px;
+    font-size: 13px;
     font-weight: 500;
-    font-size: var(--text-sm);
-    margin: var(--patient-nav-item-margin);
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 
 .navItem:hover {
-    background-color: var(--patient-nav-item-hover-bg);
-    color: var(--patient-nav-item-hover-color);
+    background-color: rgba(45, 67, 143, 0.4);
+    color: #ffffff;
 }
 
 .active {
-    background-color: var(--patient-nav-item-active-bg);
-    color: var(--patient-nav-item-active-color);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
 }
 
 .active:hover {
-    background-color: var(--patient-nav-item-active-bg);
-    color: var(--patient-nav-item-active-color);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
 }
 
-.navSection {
-    margin-bottom: var(--patient-nav-section-margin-bottom);
-}
-
-.navSectionLabel {
-    color: var(--patient-nav-section-label-color);
-    padding: var(--patient-nav-section-label-padding);
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin: var(--patient-nav-section-label-margin);
-}
-
-.navDivider {
-    background-color: var(--patient-nav-divider-bg);
-    margin: var(--patient-nav-divider-margin);
+.iconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    flex-shrink: 0;
 }
 
 .navItemLabel {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1;
+}
+
+.sectionLabel {
+    padding: 16px 16px 6px;
+    margin: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sectionLabel:first-child {
+    padding-top: 8px;
+}
+
+.subItems {
+    display: flex;
+    flex-direction: column;
+    margin-left: 16px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
 }
