@@ -55,7 +55,9 @@
         "calculatedRefund": "Calculated Refund",
         "yourRefund": "Your Refund",
         "refundMode": "Refund Mode",
-        "ineligibleReason": "Ineligible Reason"
+        "ineligibleReason": "Ineligible Reason",
+        "staffOverride": "Staff Override",
+        "finalRefundAmount": "Final Refund Amount"
     },
     "refundTier": {
         "EARLY": "Early Refund",
@@ -85,6 +87,7 @@
         "freeApptStaff": "This is a free appointment. No fee was collected.",
         "linkCopied": "Link copied to clipboard",
         "refundInDays": "Your amount will be refunded within {{days}}.",
+        "staffOverrideNote": "The calculated refund was {{calculated}}, but a staff member overrode it to {{final}}.",
         "fullRefundSoon": "A full refund will be issued shortly.",
         "noPaymentMade": "No payment was made for this appointment.",
         "reconcileSuccess": "Payment status verified successfully.",

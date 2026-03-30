@@ -401,21 +401,15 @@ function getRefundProgressMessage(
 //#endregion
 
 //#region Refund Section (Integrated)
-/**
- * Section displaying refund details with a complete calculation breakdown.
- * Shows: Amount Paid, Processing Fee, Net Refundable, Refund Rate, Calculated & Final Refund.
- */
+/* Refund summary: amount paid, cancellation charges (always shown), and final refund. */
 export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refundInfo: ApptRefundInfo; paymentInfo: ApptPaymentInfo; t: TFunction; actorType: UserType }) {
     const totalAmount = paymentInfo.totalAmount;
-    const pgFee = paymentInfo.pgFee ?? 0;
-    const netRefundable = totalAmount - pgFee;
-    const deduction = netRefundable - refundInfo.calculatedRefundAmount;
-    const hasRefundDifference = refundInfo.calculatedRefundAmount !== refundInfo.refundAmount;
+    const cancellationCharges = totalAmount - refundInfo.refundAmount;
 
     return (
         <div className="p-4">
             {/* Header with Status */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-md bg-amber-100 text-amber-700">
                         <RotateCcw className="size-4" />
@@ -431,114 +425,43 @@ export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refun
                 />
             </div>
 
-            {/* Calculation Box */}
-            <div className="bg-neutral-50 rounded-lg border border-neutral-200/60 p-3">
-                {/* 1. Amount Paid */}
-                <div className="flex justify-between items-center py-1">
-                    <span className="text-secondary text-sm">
+            {/* Summary rows */}
+            <div className="bg-neutral-50 rounded-lg border border-neutral-200/60 overflow-hidden">
+                {/* Amount Paid */}
+                <div className="flex justify-between items-center px-3 py-2.5 border-b border-neutral-200/60">
+                    <span className="text-sm text-secondary">
                         {t("labels.amountPaid", { ns: apptBaseNamespace })}
                     </span>
-                    <span className="font-medium text-default text-sm tabular-nums">
+                    <span className="text-sm font-medium text-default tabular-nums">
                         {formatAmtWithSymbol(totalAmount)}
                     </span>
                 </div>
 
-                {/* 2. Less: Processing Fee */}
-                {pgFee > 0 && (
-                    <div className="flex justify-between items-center py-1">
-                        <span className="text-secondary text-sm">
-                            {t("labels.lessPgFee", { ns: apptBaseNamespace })}
-                        </span>
-                        <span className="font-medium text-destructive text-sm tabular-nums">
-                            - {formatAmtWithSymbol(pgFee)}
-                        </span>
-                    </div>
-                )}
-
-                {/* Divider 1: Net Refundable subtotal (Full Width) */}
-                {pgFee > 0 && (
-                    <div className="border-t border-neutral-200 -mx-3 my-2" />
-                )}
-
-                {/* 3. Net Refundable (if PG fee exists) */}
-                {pgFee > 0 && (
-                    <div className="flex justify-between items-center py-1">
-                        <span className="text-default text-sm font-medium">
-                            {t("labels.netRefundable", { ns: apptBaseNamespace })}
-                        </span>
-                        <span className="font-semibold text-default text-sm tabular-nums">
-                            {formatAmtWithSymbol(netRefundable)}
-                        </span>
-                    </div>
-                )}
-
-                {/* 4. Refund Rate (Tier) */}
-                <div className="flex justify-between items-center py-1">
-                    <span className="text-secondary text-sm">
-                        {t("labels.refundRate", { ns: apptBaseNamespace })} ({t(`refundTier.${refundInfo.refundTier.value}`, { ns: apptBaseNamespace, defaultValue: refundInfo.refundTier.label })})
+                {/* Cancellation Charges */}
+                <div className="flex justify-between items-center px-3 py-2.5 border-b border-neutral-200/60">
+                    <span className="text-sm text-secondary">
+                        {t("labels.lessCancellationCharges", { ns: apptBaseNamespace })}
                     </span>
-                    <span className="font-medium text-default text-sm tabular-nums">
-                        {refundInfo.refundPercentage}%
+                    <span className={cn(
+                        "text-sm font-medium tabular-nums",
+                        cancellationCharges > 0 ? "text-destructive" : "text-secondary"
+                    )}>
+                        {cancellationCharges > 0 ? `- ${formatAmtWithSymbol(cancellationCharges)}` : formatAmtWithSymbol(0)}
                     </span>
                 </div>
 
-                {/* 5. Less: Cancellation Charges */}
-                {deduction > 0 && (
-                    <div className="flex justify-between items-center py-1">
-                        <span className="text-secondary text-sm">
-                            {t("labels.lessCancellationCharges", { ns: apptBaseNamespace })}
-                        </span>
-                        <span className="font-medium text-destructive text-sm tabular-nums">
-                            - {formatAmtWithSymbol(deduction)}
-                        </span>
-                    </div>
-                )}
-
-                {/* Divider 2: Calculated Refund (Full Width) */}
-                {hasRefundDifference && (
-                    <div className="border-t border-neutral-200 -mx-3 my-2" />
-                )}
-
-                {/* 5. Calculated Refund (only if different from final) */}
-                {hasRefundDifference && (
-                    <div className="flex justify-between items-center py-1">
-                        <span className="text-secondary text-sm">
-                            {t("labels.calculatedRefund", { ns: apptBaseNamespace })}
-                        </span>
-                        <span className="text-tertiary text-sm line-through tabular-nums">
-                            {formatAmtWithSymbol(refundInfo.calculatedRefundAmount)}
-                        </span>
-                    </div>
-                )}
-
-                {/* Final Amount - Highlighted Section */}
-                <div className="-mx-3 -mb-3 mt-3 bg-neutral-100 px-3 py-3 border-t border-neutral-200 flex items-center justify-between">
-                    <span className="text-default text-sm font-bold">
-                        {t(actorType.isPatient ? "labels.yourRefund" : "labels.refundAmount", { ns: apptBaseNamespace })}
+                {/* Final Refund Amount */}
+                <div className="flex justify-between items-center px-3 py-3 bg-neutral-100">
+                    <span className="text-sm font-bold text-default">
+                        {t("labels.finalRefundAmount", { ns: apptBaseNamespace })}
                     </span>
                     <span className={cn(
-                        "text-xl font-bold tabular-nums",
+                        "text-base font-bold tabular-nums",
                         refundInfo.refundAmount > 0 ? "text-primary" : "text-destructive"
                     )}>
                         {formatAmtWithSymbol(refundInfo.refundAmount)}
                     </span>
                 </div>
-            </div>
-
-            {/* Footer Metadata (Mode, Reason) */}
-            <div className="flex flex-col gap-2 mt-3 text-xs">
-                {refundInfo.refundMode && (
-                    <div className="flex justify-between items-center">
-                        <span className="text-secondary">{t("labels.refundMode", { ns: apptBaseNamespace })}</span>
-                        <span className="font-medium text-default">{refundInfo.refundMode.label}</span>
-                    </div>
-                )}
-                {refundInfo.ineligibleReason && (
-                    <div className="flex justify-between items-center pt-1 border-t border-default/10">
-                        <span className="text-secondary">{t("labels.ineligibleReason", { ns: apptBaseNamespace })}</span>
-                        <span className="font-medium text-amber-600">{refundInfo.ineligibleReason.label}</span>
-                    </div>
-                )}
             </div>
         </div>
     );

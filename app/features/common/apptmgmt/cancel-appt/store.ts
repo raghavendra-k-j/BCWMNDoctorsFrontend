@@ -10,7 +10,8 @@ import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import { computed, makeObservable, observable, runInAction } from "mobx";
+import type { CancellationReq } from "@/domain/appt/models/appt-upsert-models";
+import { computed, makeObservable, observable, action, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
 
@@ -49,6 +50,8 @@ export class CancelApptStore {
 
     readonly form = new FieldsController();
     reason: FieldState<string>;
+    customRefundAmount: FieldState<string>;
+    refundMode: 'calculated' | 'custom' = 'calculated';
 
     previewState: DataState<ApptCancellationPreview> = DataState.init();
     cancelState: DataState<void> = DataState.init();
@@ -66,11 +69,14 @@ export class CancelApptStore {
         makeObservable(this, {
             previewState: observable.ref,
             cancelState: observable.ref,
+            refundMode: observable,
 
             previewData: computed,
             canCancel: computed,
             cannotCancelReason: computed,
             showRefundInfo: computed,
+            showRefundModeSelector: computed,
+            parsedCustomRefundAmount: computed,
             displayRefundAmount: computed,
             isFullRefund: computed,
             refundPercentage: computed,
@@ -85,6 +91,8 @@ export class CancelApptStore {
             hasRefundDifference: computed,
             earlyRefundCutoffTime: computed,
             earlyRefundCutoffHours: computed,
+
+            setRefundMode: action,
         });
 
         // Initialize form fields
@@ -102,6 +110,26 @@ export class CancelApptStore {
                 return null;
             },
         });
+
+        this.customRefundAmount = this.form.conditionalField<string>('customRefundAmount', {
+            initialValue: '',
+            validator: (value) => {
+                if (!value || value.trim() === '') {
+                    return this.t('cancelAppt.validation.invalidAmount');
+                }
+                const num = parseFloat(value);
+                if (isNaN(num)) {
+                    return this.t('cancelAppt.validation.invalidAmount');
+                }
+                if (num < 0) {
+                    return this.t('cancelAppt.validation.negativeAmount');
+                }
+                if (num > this.paidAmount) {
+                    return this.t('cancelAppt.validation.exceedsPayment');
+                }
+                return null;
+            },
+        }).when(() => this.refundMode === 'custom');
     }
     //#endregion
 
@@ -180,6 +208,25 @@ export class CancelApptStore {
     }
 
     /**
+     * Whether to show the refund mode selector tabs.
+     * Only available for staff users when refund info is visible.
+     */
+    get showRefundModeSelector(): boolean {
+        return this.isStaffUser && this.showRefundInfo;
+    }
+
+    /**
+     * The parsed custom refund amount, or null if not in custom mode or value is invalid.
+     */
+    get parsedCustomRefundAmount(): number | null {
+        if (this.refundMode !== 'custom') return null;
+        const val = this.customRefundAmount.value;
+        if (!val || val.trim() === '') return null;
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+    }
+
+    /**
      * Whether the cancellation qualifies for full refund (EARLY or FULL_REFUND tier).
      */
     get isFullRefund(): boolean {
@@ -218,16 +265,26 @@ export class CancelApptStore {
 
     /**
      * The final refund amount to be processed.
+     * Uses custom amount when in custom mode and value is valid, otherwise uses system-calculated.
      */
     get displayRefundAmount(): number {
+        if (this.refundMode === 'custom' && this.parsedCustomRefundAmount !== null) {
+            return this.parsedCustomRefundAmount;
+        }
         return this.previewData?.payment?.refundCalculation?.refundAmount ?? 0;
     }
 
     /**
-     * Whether the calculated refund is below the minimum threshold.
-     * If true, no refund will be processed.
+     * Whether the active refund amount is below the minimum processing threshold.
+     * In calculated mode: uses the backend flag.
+     * In custom mode: true only when amount is > 0 but below threshold (₹0 is intentional no-refund, not a warning).
      */
     get isBelowMinThreshold(): boolean {
+        if (this.refundMode === 'custom') {
+            const amount = this.parsedCustomRefundAmount;
+            if (amount === null) return false;
+            return amount > 0 && amount < this.minRefundThreshold;
+        }
         return this.previewData?.payment?.refundCalculation?.isBelowMinRefundThreshold ?? false;
     }
 
@@ -288,6 +345,13 @@ export class CancelApptStore {
         const minutes = this.previewData?.payment?.refundCalculation?.earlyRefundCutoffMinutes ?? 0;
         return Math.floor(minutes / 60);
     }
+
+    setRefundMode(mode: 'calculated' | 'custom') {
+        this.refundMode = mode;
+        if (mode === 'calculated') {
+            this.customRefundAmount.reset('');
+        }
+    }
     //#endregion
 
 
@@ -331,9 +395,11 @@ export class CancelApptStore {
                 this.cancelState = DataState.loading();
             });
 
-            // Simplified request - only reason required
-            const request = {
+            const request: CancellationReq = {
                 reason: this.reason.value,
+                ...(this.refundMode === 'custom' && this.parsedCustomRefundAmount !== null
+                    ? { customRefundAmount: this.parsedCustomRefundAmount }
+                    : {}),
             };
 
             const result = await cancelAppointment(this.apptId, request);
