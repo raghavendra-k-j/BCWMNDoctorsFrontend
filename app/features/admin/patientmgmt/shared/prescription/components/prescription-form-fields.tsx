@@ -3,6 +3,7 @@ import { SelectFormField } from '@/ui/components/select-field/select-form-field'
 import { TextareaFormField } from '@/ui/components/textarea-field/textarea-form-field'
 import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } from '@/ui/input-formatters'
 import type { PrescriptionStore } from '../prescription-store'
+import { PRESCRIPTION_MAX_DURATION_VALUE } from '@/domain/common/const/textarea-const'
 
 interface PrescriptionFormFieldsProps {
     store: PrescriptionStore;
@@ -76,7 +77,8 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 placeholder={t('modal.placeholders.duration')}
                                 field={f.durationValue}
                                 disabled={isLoading}
-                                inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                // inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                maxLength={PRESCRIPTION_MAX_DURATION_VALUE}
 
                             />
                         </div>
