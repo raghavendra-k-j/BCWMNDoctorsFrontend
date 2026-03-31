@@ -84,8 +84,20 @@ function IdentifierInput() {
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
     const recaptchaRef = useRef<ReCAPTCHA>(null);
+    const captchaWrapperRef = useRef<HTMLDivElement>(null);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
     const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
+
+    useEffect(() => {
+        const el = captchaWrapperRef.current;
+        if (!el) return;
+        const observer = new ResizeObserver(() => {
+            const scale = Math.min(el.offsetWidth / 304, 1);
+            el.style.setProperty("--rc-scale", String(scale));
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -122,13 +134,25 @@ function IdentifierInput() {
                 />
 
                 {/* reCAPTCHA */}
-                <div className="flex justify-center">
-                    <ReCAPTCHA
-                        ref={recaptchaRef}
-                        sitekey={RECAPTCHA_SITE_KEY}
-                        onChange={setCaptchaToken}
-                        onExpired={() => setCaptchaToken(null)}
-                    />
+                <div
+                    ref={captchaWrapperRef}
+                    className="w-full overflow-hidden"
+                    style={{ height: "calc(78px * var(--rc-scale, 1))" }}
+                >
+                    <div
+                        style={{
+                            width: "304px",
+                            transformOrigin: "top left",
+                            transform: "scale(var(--rc-scale, 1))",
+                        }}
+                    >
+                        <ReCAPTCHA
+                            ref={recaptchaRef}
+                            sitekey={RECAPTCHA_SITE_KEY}
+                            onChange={setCaptchaToken}
+                            onExpired={() => setCaptchaToken(null)}
+                        />
+                    </div>
                 </div>
 
                 <Observer>
@@ -307,6 +331,7 @@ function ResetPasswordForm() {
                     label={t("forgotPassword.unified.confirmPasswordLabel")}
                     placeholder={t("forgotPassword.unified.confirmPasswordPlaceholder")}
                     field={store.confirmPasswordField}
+                    onPaste={(e) => e.preventDefault()}
                 />
 
                 <Observer>
