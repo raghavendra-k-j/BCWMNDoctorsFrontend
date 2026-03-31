@@ -13,7 +13,6 @@ import { RecordButton, type TranscribeResult } from '@/features/transcribe'
 import { prescriptionNamespace } from '@/i18n/namespaces'
 
 import type { PrescriptionStore } from '../prescription-store'
-import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 import type { QueuedPrescription } from '../types'
 import { AdminContainer } from '@/features/shared/components/admin-containers/admin-scrollable-container'
 import { PrescriptionFormFields } from './prescription-form-fields'
@@ -251,11 +250,6 @@ export function AddPrescriptionDrawer({ store, open, onClose, isEditing, editing
             return
         }
         if (!queue.length) { setQueueError('Please Add to the queue at least one prescription before saving.'); return }
-        const invalidEntry = queue.find(e => buildDurationValidator()(e.duration))
-        if (invalidEntry) {
-            errorToast(`Please fix the ${buildDurationValidator()(invalidEntry.duration)} for "${invalidEntry.medName}"`)
-            return
-        }
 
         // Show warning if there is unqueued data in the form (unsaved changes in the input fields)
         if (store.hasUnsavedPrescriptionModalChanges) {

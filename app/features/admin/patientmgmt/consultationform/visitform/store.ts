@@ -33,7 +33,10 @@ export class VisitFormStore {
     planOfManagement!: FieldState<string>;
     doctorNotes!: FieldState<string>;
     visibleToPatient!: FieldState<boolean>;
-    prescriptions!: FieldState<string>; // This was in the main list in store.ts, seems relevant to visit as "Prescriptions" text field, distinct from the list? Checking store.ts... yes line 88.
+    prescriptions!: FieldState<string>; 
+    consultationMode!: FieldState<string | null>;
+    branch!: FieldState<number | null>;
+    branchName!: FieldState<string>;
 
     constructor(private form: FieldsController, private sessionStore: SessionStore) {
         makeAutoObservable(this);
@@ -109,6 +112,10 @@ export class VisitFormStore {
         this.visibleToPatient = this.form.field<boolean>("visibleToPatient", false, {
             validator: composeRules<boolean>([])
         });
+
+        this.consultationMode = this.form.field<string | null>("consultationMode", "Online");
+        this.branch = this.form.field<number | null>("branch", null);
+        this.branchName = this.form.field<string>("branchName", "");
     }
 
     /**
@@ -150,7 +157,9 @@ export class VisitFormStore {
         this.risks.set(consultation.risks || "");
         this.planOfManagement.set(consultation.planOfManagement || "");
         this.doctorNotes.set(consultation.doctorPrivateNotes || "");
-
+        this.consultationMode.set(consultation.consultationMode || "Online");
+        this.branch.set(consultation.branchId || null);
+        // branchName is set from populateForm in parent store using branchOptions lookup
     }
 
     reset() {
@@ -174,6 +183,8 @@ export class VisitFormStore {
         this.prescriptions.set("");
         this.doctorNotes.set("");
         this.visibleToPatient.set(false);
+        this.consultationMode.set("Online");
+        // branch reset in top-level store
 
         // Clear errors after resetting values so they don't show by default
         this.visitType.clearError();

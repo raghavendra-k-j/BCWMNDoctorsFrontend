@@ -9,6 +9,8 @@ import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { VisitType, VisitCategory } from "./constants";
 import { MAX_500 } from "@/domain/common/const/textarea-const";
+import { runInAction } from "mobx";
+import { ConsultationMode } from "@/domain/common/models/gyanerecord";
 
 export default function VisitFormTab() {
     return (
@@ -82,6 +84,59 @@ function VisitInformationSection() {
                                     disabled
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
+                                <Observer>
+                                    {() => {
+                                        if (store.isEditMode && store.visitForm.branchName.value) {
+                                            return (
+                                                <TextFormField
+                                                    id="input-branch-name"
+                                                    label="Branch"
+                                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                                    field={store.visitForm.branchName as any}
+                                                    disabled
+                                                />
+                                            );
+                                        }
+
+                                        return (
+                                            <SelectFormField
+                                                id="input-branch"
+                                                label="Branch"
+                                                placeholder="Select Branch"
+                                                field={store.visitForm.branchName as any}
+                                                options={store.branchStore.branchOptions.filter(opt => opt.isActive)}
+                                                optionValue={(opt: any) => opt.branchId || opt}
+                                                optionLabel={(opt: any) => opt.name || opt}
+                                                required
+                                                className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                                onValueChange={(val: any) => {
+                                                    const selected = store.branchStore.branchOptions.find((b) => b.branchId === val);
+                                                    runInAction(() => {
+                                                        store.visitForm.branch.set(selected ? parseInt(selected.branchId) : null);
+                                                        store.visitForm.branchName.set(val);
+                                                    });
+                                                }}
+                                                disabled={store.branchStore.isLoading}
+                                            />
+                                        );
+                                    }}
+                                </Observer>
+                                <SelectFormField
+                                    id="input-consultation-mode"
+                                    label="Consultation Mode"
+                                    placeholder="Select Mode"
+                                    field={store.visitForm.consultationMode as any}
+                                    options={ConsultationMode.values.map(m => m.value)}
+                                    optionValue={(value) => value}
+                                    optionLabel={(value) => ConsultationMode.values.find(m => m.value === value)?.label || value}
+                                    className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
+                                    onValueChange={() => {
+                                        runInAction(() => {
+                                            store.visitForm.branch.set(null);
+                                            store.visitForm.branchName.set("");
+                                        });
+                                    }}
+                                />
                                 <SelectFormField
                                     id="input-visit-type"
                                     label={t("visit.type")}
@@ -126,6 +181,10 @@ function VisitInformationSection() {
                                     optionLabel={(value) => VisitType.values.find(t => t.value === value)?.label || value}
                                     className="col-span-12 @lg/vi:col-span-6 @3xl/vi:col-span-4"
                                 />
+
+
+
+
                             </>
                         )}
                     </Observer>

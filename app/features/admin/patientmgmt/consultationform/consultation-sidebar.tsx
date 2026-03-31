@@ -29,7 +29,18 @@ function LoadingState() {
 
 // Visit Details Section
 function VisitDetailsSection({ data }: { data: any }) {
+    const store = useConsultationFormStore();
     const { t } = useTranslation("visithistory");
+
+    // Resolve branch name from branchId using branchStore
+    const branchName = (() => {
+        if (!data.branchId) return "-";
+        const branch = store.branchStore.branchOptions.find(
+            (b) => Number(b.branchId) === data.branchId
+        );
+        return branch ? branch.name : `-`;
+    })();
+
     return (
         <div className="flex flex-col gap-3 py-4">
 
@@ -55,10 +66,23 @@ function VisitDetailsSection({ data }: { data: any }) {
                     label={t("seen.by")}
                     value={data.doctorName || "-"}
                 />
+
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+                <VISDataItem
+                    label="Branch"
+                    value={branchName}
+                />
+                <VISDataItem
+                    label="Consultation Mode"
+                    value={data.consultationMode || "-"}
+                />
                 <VISDataItem
                     label={t("visit.category")}
                     value={data.visitCategory || "-"}
                 />
+
             </div>
         </div>
     );

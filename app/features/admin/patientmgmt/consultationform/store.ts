@@ -6,6 +6,8 @@ import { errorToast, loadingToast, successToast, warningToast, validationErrorTo
 import { VisitFormStore } from "./visitform/store";
 import { LabsScansStore } from "./labsscans/store";
 import { NextAppointmentStore } from "./nextappointment/store";
+import { GynacBranchStore } from "../gynac/gynaecological-visit-form/stores/gynac-branch-store";
+import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import type { VisitApptStore } from "../components/visit-appt/store";
 import { PrescriptionStore } from "../shared/prescription/prescription-store";
 import { generateConsultationPrintHTML } from "./print-utils";
@@ -67,6 +69,7 @@ export class ConsultationFormStore {
   visitForm: VisitFormStore;
   labsScans: LabsScansStore;
   nextAppointment: NextAppointmentStore;
+  branchStore: GynacBranchStore;
 
   // Shortcuts for backward compatibility or ease of access if needed
   // (Ideally UI should bind to store.visitForm.visitNumber)
@@ -227,10 +230,25 @@ export class ConsultationFormStore {
     this.visitForm = new VisitFormStore(this.form, this.sessionStore);
     this.labsScans = new LabsScansStore(this.form);
     this.nextAppointment = new NextAppointmentStore(this.form, () => this.visitForm.visitDate.value);
+    this.branchStore = new GynacBranchStore();
 
     this.initFields();
     this.prescriptionStore = new PrescriptionStore("Anc");
     this.setupReactions();
+    this.loadBranchOptions();
+  }
+
+  async loadBranchOptions() {
+    await this.branchStore.loadBranchOptions();
+    if (!this.isEditMode) {
+      const onlineBranch = this.branchStore.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+      if (onlineBranch) {
+        runInAction(() => {
+          this.visitForm.branch.set(parseInt(onlineBranch.branchId));
+          this.visitForm.branchName.set(onlineBranch.branchId); // matches optionValue in SelectFormField
+        });
+      }
+    }
   }
 
   setActiveTab(tab: 'form' | 'prescriptions' | 'TestsScansSection' | 'Nextappointment') {
@@ -807,6 +825,13 @@ export class ConsultationFormStore {
 
     this.parentVisitId = consultation.parentVisitId || 0;
 
+    if (consultation.branchId) {
+      const branchOpt = this.branchStore.branchOptions.find(b => Number(b.branchId) === consultation.branchId);
+      if (branchOpt) {
+        this.visitForm.branchName.set(branchOpt.name);
+      }
+    }
+
     this.form.captureInitialState();
     logger.info("Form populated with consultation data");
   }
@@ -818,6 +843,13 @@ export class ConsultationFormStore {
 
     this.prescriptionStore.clearPrescriptions();
     this.parentVisitId = 0;
+
+    // Reset branch to default online
+    const onlineBranch = this.branchStore.branchOptions.find(b => b.name.toLowerCase() === DEFAULT_ONLINE_BRANCH_NAME);
+    if (onlineBranch) {
+      this.visitForm.branch.set(parseInt(onlineBranch.branchId));
+      this.visitForm.branchName.set(onlineBranch.branchId); // matches optionValue in SelectFormField
+    }
 
     this.form.captureInitialState();
   }
@@ -1103,6 +1135,8 @@ export class ConsultationFormStore {
       paymentAmount: 0,
       followUpDate: localFollowUpDate,
       patientStatus: this.visitForm.status.value || "",
+      consultationMode: this.visitForm.consultationMode.value || "",
+      branchId: this.visitForm.branch.value || 0,
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,
@@ -1242,6 +1276,8 @@ export class ConsultationFormStore {
         ? formatLocalDateIso(this.nextAppointment.followUpDate.value)
         : undefined,
       patientStatus: this.visitForm.status.value || "",
+      consultationMode: this.visitForm.consultationMode.value || "",
+      branchId: this.visitForm.branch.value || 0,
       prescriptions: prescriptions,
       investigations: investigations,
       apptId: apptId,

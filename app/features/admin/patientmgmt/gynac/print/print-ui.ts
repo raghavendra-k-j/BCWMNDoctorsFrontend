@@ -22,9 +22,7 @@ export const formatVisitTime = (time: string | null | undefined): string => {
 export const buildDosageSchedule = (p: any, tPresc: any): string => {
     const fields: string[] = [];
 
-    if (p.dose) {
-        fields.push(`<div><span style="font-weight:600;">${tPresc("columns.dose")}:</span> ${p.dose}</div>`);
-    }
+
 
     if (p.medIntakeTiming) {
         fields.push(`<div><span style="font-weight:600;">${tPresc("columns.timing")}:</span> ${formatTiming(p.medIntakeTiming)}</div>`);
@@ -247,7 +245,7 @@ const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any
                             ${tPresc("columns.medicine.name")}
                         </th>
                         <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:30%;border-right:1px solid #e5e7eb;text-align:left;vertical-align:middle;">
-                            Dosage & Schedule
+                            Schedule
                         </th>
                         <th style="padding:8px 12px;font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;width:50%;text-align:left;vertical-align:middle;">
                             ${tPresc("columns.instructions")}
@@ -259,7 +257,7 @@ const buildPrescriptionsSection = (visit: VisitSummaryPrint, t: any, tPresc: any
         visit.prescriptionDetailsEntityList.map((p) => `
                             <tr style="border-bottom:1px solid #e5e7eb;page-break-inside:avoid;">
                                 <td style="padding:8px 12px;font-size:12px;font-weight:bold;color:#111827;border-right:1px solid #e5e7eb;background-color:#f9fafb;text-transform:uppercase;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">
-                                    ${p.medName || '-'}
+                                    ${p.medName || '-'}${p.dose ? ` - ${p.dose}` : ''}
                                 </td>
                                 <td style="padding:8px 12px;font-size:12px;color:#111827;border-right:1px solid #e5e7eb;vertical-align:top;line-height:1.6;">
                                     ${buildDosageSchedule(p, tPresc)}

@@ -9,8 +9,6 @@ import {
     buildDoseValidator,
     buildMedIntakeTimingValidator,
     buildFrequencyValidator,
-    buildDurationValidator,
-    buildDurationValueValidator,
     buildRouteValidator,
     buildInstructionsValidator
 } from "@/domain/validation/presciption-validation";
@@ -38,32 +36,11 @@ export class PrescriptionStore {
     }
 
     get hasPrescriptionErrors() {
-        return this.prescriptionsList.some(p => {
-            const dvValid = p.durationValue.validate();
-            const duValid = p.durationUnit.validate();
-            const dValid = p.duration.validate();
-            return !dvValid || !duValid || !dValid;
-        });
+        return false;
     }
 
     getPrescriptionErrorMessages(): string[] {
-        const messages: string[] = [];
-        this.prescriptionsList.forEach((p) => {
-            p.durationValue.validate();
-            p.durationUnit.validate();
-            p.duration.validate();
-
-            const errs = [
-                p.durationValue.error,
-                p.durationUnit.error,
-                p.duration.error
-            ].filter((x): x is string => !!x);
-
-            if (errs.length > 0) {
-                messages.push(`${p.medicineName.value}: ${errs.join(", ")}`);
-            }
-        });
-        return messages;
+        return [];
     }
 
     private normalizeDurationUnit(unit: string): string {
@@ -89,12 +66,8 @@ export class PrescriptionStore {
             frequency: this.prescriptionForm.field<string>("frequency", "", {
                 validator: buildFrequencyValidator()
             }),
-            duration: this.prescriptionForm.field<string>("duration", "", {
-                validator: buildDurationValidator()
-            }),
-            durationValue: this.prescriptionForm.field<string>("durationValue", "", {
-                validator: (val) => buildDurationValueValidator(this.prescriptionModalFields.durationUnit?.value)(val)
-            }),
+            duration: this.prescriptionForm.field<string>("duration", ""),
+            durationValue: this.prescriptionForm.field<string>("durationValue", ""),
             durationUnit: this.prescriptionForm.field<string>("durationUnit", "days"),
             route: this.prescriptionForm.field<string>("route", "", {
                 validator: buildRouteValidator()
