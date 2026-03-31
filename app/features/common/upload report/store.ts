@@ -20,7 +20,9 @@ import {
 } from "@/domain/validation/reportvalidations";
 import { toast, validationErrorToast } from "@/ui/components/toast";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import type { FieldState } from "@/ui/forms/field-state";
+import { FieldsController } from "@/ui/forms/fields-controller";
 
 export interface UploadedReport {
     id: number;
@@ -54,11 +56,13 @@ export class UploadFileStore {
 
     // Modal & Form State
     isModalOpen: boolean = false;
+    // Form fields
+    form = new FieldsController();
     modalReportType: string = "";
     modalFile: File | null = null;
     modalDateOfTest: string = "";
-    modalFacilityName: string = "";
-    modalDescription: string = "";
+    modalFacilityName!: FieldState<string>;
+    modalDescription!: FieldState<string>;
     modalTestSource: string = "";
     isExistingFileRemoved: boolean = false;
     showCancelWarning: boolean = false;
@@ -87,8 +91,6 @@ export class UploadFileStore {
             modalReportType: observable,
             modalFile: observable,
             modalDateOfTest: observable,
-            modalFacilityName: observable,
-            modalDescription: observable,
             modalTestSource: observable,
             isExistingFileRemoved: observable,
             showCancelWarning: observable,
@@ -128,6 +130,15 @@ export class UploadFileStore {
             setErrors: action,
             loadBranchOptions: action,
         });
+
+        this.initFields();
+    }
+
+    private initFields() {
+        this.modalFacilityName = this.form.field<string>("facilityName", "", {
+            validator: (val) => validateFacilityName(val)
+        });
+        this.modalDescription = this.form.field<string>("description", "");
     }
 
     setT(t: TFunction) {
@@ -199,19 +210,16 @@ export class UploadFileStore {
     }
 
     setModalFacilityName(name: string) {
-        this.modalFacilityName = name;
-        this.markTouched("facilityName");
-        const error = validateFacilityName(name);
-        this.setErrors({ ...this.errors, facilityName: error || undefined });
+        this.modalFacilityName.set(name);
     }
 
     setModalDescription(desc: string) {
-        this.modalDescription = desc;
+        this.modalDescription.set(desc);
     }
 
     setModalTestSource(source: string) {
         if (this.modalTestSource !== source) {
-            this.modalFacilityName = "";
+            this.modalFacilityName.set("");
         }
         this.modalTestSource = source;
         this.markTouched("testSource");
@@ -260,14 +268,19 @@ export class UploadFileStore {
 
     setErrors(errors: ReportFormErrors) {
         this.errors = errors;
+        if (errors.facilityName) {
+            this.modalFacilityName.error = errors.facilityName;
+        } else {
+            this.modalFacilityName.clearError();
+        }
     }
 
     resetModal() {
         this.modalReportType = "";
         this.modalFile = null;
         this.modalDateOfTest = "";
-        this.modalFacilityName = "";
-        this.modalDescription = "";
+        this.modalFacilityName.reset("");
+        this.modalDescription.reset("");
         this.modalTestSource = "";
         this.isEditMode = false;
         this.isExistingFileRemoved = false;
@@ -292,8 +305,8 @@ export class UploadFileStore {
             this.modalReportType = report.reportType;
             this.modalFile = null;
             this.modalDateOfTest = report.dateOfTest ? formatLocalDateIso(report.dateOfTest) : "";
-            this.modalFacilityName = report.facilityName;
-            this.modalDescription = report.description || "";
+            this.modalFacilityName.set(report.facilityName);
+            this.modalDescription.set(report.description || "");
             this.modalTestSource = report.testSource;
             if (this.modalTestSource === "At this hospital" && this.branchOptions.length === 0) {
                 this.loadBranchOptions();
@@ -413,6 +426,7 @@ export class UploadFileStore {
         // Mark all fields as touched on submit
         runInAction(() => {
             ["reportType", "dateOfTest", "testSource", "facilityName", "file"].forEach(f => this.touchedFields.add(f));
+            this.form.touchAll();
         });
         logger.debug("Final submit Patient Id:", this.patientId, "Appt Id:", this.appointmentId);
 
@@ -429,7 +443,7 @@ export class UploadFileStore {
             reportType: this.modalReportType,
             dateOfTest: this.modalDateOfTest,
             testSource: this.modalTestSource,
-            facilityName: this.modalFacilityName,
+            facilityName: this.modalFacilityName.value,
             isEditMode: this.isEditMode,
             file: this.modalFile,
             isExistingFileRemoved: this.isExistingFileRemoved,
@@ -468,9 +482,9 @@ export class UploadFileStore {
                 appointmentId: this.appointmentId,
                 reportType: this.modalReportType,
                 dateOfTest: this.modalDateOfTest,
-                facilityName: this.modalFacilityName,
+                facilityName: this.modalFacilityName.value,
                 testSource: this.modalTestSource,
-                description: this.modalDescription,
+                description: this.modalDescription.value,
                 branchId: facilityConfig.branchId,
                 patientId: this.patientId,
             };
