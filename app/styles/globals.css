@@ -4,6 +4,11 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+@keyframes blink {
+	0%, 100% { opacity: 1; }
+	50%       { opacity: 0; }
+}
+
 :root {
 	--color-wmn-blue-50: oklch(0.949 0.024 278.41);
 	--color-wmn-blue-100: oklch(0.897 0.05 276.68);

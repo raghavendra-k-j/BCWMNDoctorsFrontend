@@ -8,7 +8,6 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
-import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
@@ -16,7 +15,8 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { TimeFormField } from "@/ui/components/time-field/time-form-field";
+import { AriaDateFormField } from "@/ui/components/aria-datepicker/aria-date-form-field";
+import { AriaTimeFormField } from "@/ui/components/aria-datepicker/aria-time-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
@@ -162,25 +162,22 @@ function BasicInformation() {
                             />
 
 
-                            <DateFormField
+                            <AriaDateFormField
                                 id="input-registration-date"
                                 label="Registration Date"
-                                placeholder="Select registration date"
                                 field={store.formStore.registrationDate}
                                 required
                                 clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
-                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
+                                toYear={new Date().getFullYear()}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
 
-                            <TimeFormField
+                            <AriaTimeFormField
                                 id="input-registration-time"
                                 label="Registration Time"
-                                placeholder="HH:MM"
                                 field={store.formStore.registrationTime}
                                 required
-                                disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -285,12 +282,12 @@ function BasicInformation() {
                             </div>
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
-                                <DateFormField
+                                <AriaDateFormField
                                     id="input-dob"
                                     label={t('field_dob_label', { ns: patientManagementNamespace })}
-                                    placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
                                     field={store.formStore.dob}
                                     clearable
+                                    toYear={new Date().getFullYear()}
                                 />
                             </div>
 
