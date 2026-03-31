@@ -122,6 +122,9 @@
         "investigations": {
             "title": "Investigations"
         },
+        "diagnosis": {
+            "current_encounter": "Current Diagnosis"
+        },
         "lab": {
             "test": "Lab Test/s "
         },
