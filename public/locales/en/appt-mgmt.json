@@ -13,7 +13,13 @@
     "searchPlaceholderStaff": "Search appointments by ID, Patient Name, Doctor Name...",
     "searchPlaceholderDoctor": "Search appointments by Appointment ID, Patient Name.",
     "noDataDescription": "No appointments found.",
-    "noResultsDescription": "No appointments match your search or filters."
+    "noResultsDescription": "No appointments match your search or filters.",
+    "expiredReminder": {
+        "title": "{{count}} appointments need your attention",
+        "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
+        "viewAction": "View Expired Appointments",
+        "laterAction": "Remind Me Later"
+    }
   },
   "apptDetails": {
     "pageTitle": "Appointment Details"

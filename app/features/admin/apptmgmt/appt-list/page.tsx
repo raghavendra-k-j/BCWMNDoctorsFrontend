@@ -20,6 +20,7 @@ import { useNavigate } from "react-router";
 import { formatFullName } from "@/core/utils/name";
 import { ApptStaffListTabStatus } from "@/domain/appt/models/query-appt-models";
 import { DateFilterTabs } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { ExpiredApptReminderModal } from "@/features/common/apptmgmt/appt-list/expired-appt-reminder-modal";
 import { FilterTabs, type FilterTabOption } from "@/features/common/apptmgmt/appt-list/filter-tabs";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
 
@@ -126,6 +127,17 @@ export default function ApptListPage() {
                             onClose={() => store.setApptRescheduleDialogOpen(null)}
                         />
                     ) : null}
+                </Observer>
+
+                <Observer>
+                    {() => (
+                        <ExpiredApptReminderModal
+                            open={store.expiredReminderOpen}
+                            count={store.expiredReminderStatus?.count ?? 0}
+                            onLater={() => store.dismissExpiredReminder()}
+                            onViewExpired={() => store.viewExpiredAppointmentsFromReminder()}
+                        />
+                    )}
                 </Observer>
 
                 <ApptAdvancedFilterDrawer />
