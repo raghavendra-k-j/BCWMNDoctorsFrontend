@@ -65,7 +65,7 @@ export function DiagnosisView() {
                         <SquareTabList className="px-4 pt-2">
                             <SquareTabTrigger value="current" className="uppercase">
                                 <Activity className="w-4 h-4 mr-2 text-blue-500" />
-                                {t("management.diagnosis.current_encounter", "Current Encounter")}
+                                {t("management.diagnosis.current_encounter")}
                             </SquareTabTrigger>
                             {previousDiagnosisData.length > 0 && (
                                 <SquareTabTrigger value="history" className="uppercase">
