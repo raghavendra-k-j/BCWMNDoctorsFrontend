@@ -180,6 +180,7 @@ function ChangePasswordForm() {
               type={showConfirm ? "text" : "password"}
               className="ps-10"
               aria-invalid={!!errors.confirmPassword || undefined}
+              onPaste={(e) => e.preventDefault()}
               {...register("confirmPassword", {
                 validate: (value) => value === newPassword || "New password and confirm password do not match",
               })}
