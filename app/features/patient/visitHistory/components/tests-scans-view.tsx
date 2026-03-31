@@ -18,7 +18,7 @@ export function TestsScansView({ consultation, t }: { consultation: Consultation
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle >{t("labTests")}</FormSectionTitle>
+                        <FormSectionTitle >{t("lab.tests")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-4 sm:p-6">
                         {renderValue(testItems)}
@@ -29,7 +29,7 @@ export function TestsScansView({ consultation, t }: { consultation: Consultation
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle >{t("scansImaging")}</FormSectionTitle>
+                        <FormSectionTitle >{t("scans.imaging")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-4 sm:p-6">
                         {renderValue(scanItems)}

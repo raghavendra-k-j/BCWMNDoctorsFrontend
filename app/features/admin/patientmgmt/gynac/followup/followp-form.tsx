@@ -107,6 +107,7 @@ export function FollowUpView() {
                                                 label={t("management.followup.date")}
                                                 field={store.followUpDate}
                                                 placeholder="Select date"
+                                                required
                                             />
                                         </div>
                                     );

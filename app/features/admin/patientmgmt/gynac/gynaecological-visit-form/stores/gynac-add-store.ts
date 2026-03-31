@@ -23,7 +23,7 @@ import { GynacDiagnosisStore, type DiagnosisRow } from "../../tabs/diagnosis/sto
 import { GynacBranchStore } from "./gynac-branch-store";
 import { GynacDataLoader } from "./gynac-data-loader";
 import { GynacFormStore } from "./gynac-form-store";
-import { errorToast, successToast, validationErrorToast } from "@/ui/components/toast";
+import { errorToast, successToast, validationErrorToast, warningToast } from "@/ui/components/toast";
 import { DEFAULT_ONLINE_BRANCH_NAME } from "@/domain/facilitymgmt/constants/branch-const";
 import { GynacService } from "../../../api/services/gynac-services/services";
 
@@ -181,6 +181,12 @@ export class GynacAddStore {
       const errorMessages = Object.values(errors).filter(Boolean) as string[];
       validationErrorToast(errorMessages);
       return;
+    }
+
+    // Menarche age warning (If <9 or >15, show warning but let them save)
+    const menarcheWarning = this.formStore.menarcheAgeWarning;
+    if (menarcheWarning) {
+      warningToast(menarcheWarning);
     }
 
     // Validate diagnosis rows - ensure all added rows have a diagnosis name

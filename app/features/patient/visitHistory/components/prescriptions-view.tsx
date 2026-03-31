@@ -17,12 +17,12 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
     const columns: ColumnDef<PrescriptionWithIndex>[] = [
         {
             id: "index",
-            headerRenderFn: () => "#",
+            headerRenderFn: () => "No.",
             cellRenderFn: (row) => row.index + 1,
         },
         {
             id: "medName",
-            headerRenderFn: () => t("medicineName"),
+            headerRenderFn: () => t("medicine.name"),
             cellRenderFn: (row) => (
                 <span className="font-medium text-foreground text-xs sm:text-sm">
                     {row.medName || "Unnamed Medicine"}
@@ -38,7 +38,7 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
         },
         {
             id: "medIntakeTiming",
-            headerRenderFn: () => t("medicationTiming"),
+            headerRenderFn: () => t("medication.timing"),
             cellRenderFn: (row) => (
                 <span className="text-xs sm:text-sm">
                     {row.medIntakeTiming

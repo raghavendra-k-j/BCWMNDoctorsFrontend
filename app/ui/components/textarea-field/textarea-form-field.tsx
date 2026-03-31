@@ -105,7 +105,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
           {() => {
             const error = field.errorMessage;
             const isAtLimitReached = showLimitWarning && maxLength && (field.value?.length || 0) >= maxLength;
-            const displayError = error || (isAtLimitReached ? `Maximum limit of ${maxLength} characters reached` : null);
+            const displayError = error || (isAtLimitReached ? `Cannot exceed ${maxLength} Characters` : null);
 
             return displayError ? (
               <FieldError

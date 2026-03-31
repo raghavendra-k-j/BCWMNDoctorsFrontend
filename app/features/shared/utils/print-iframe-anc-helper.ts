@@ -58,19 +58,11 @@ export function printWithIframe(htmlContent: string): void {
     `;
     document.body.appendChild(iframe);
 
-    // Get iframe document
-    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!iframeDoc) {
-        logger.error('Failed to access iframe document');
-        if (overlay.parentNode) document.body.removeChild(overlay);
-        if (iframe.parentNode) document.body.removeChild(iframe);
-        return;
-    }
-
-    // Write content to iframe
-    iframeDoc.open();
-    iframeDoc.write(htmlContent);
-    iframeDoc.close();
+    // Using Blob URL as a modern, safe alternative to document.write that
+    // natively handles cross-origin script executions correctly vs srcdoc.
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    iframe.src = url;
 
     // Extract title for window.open fallback
     const titleMatch = htmlContent.match(/<title>([\s\S]*?)<\/title>/i);
@@ -108,6 +100,8 @@ export function printWithIframe(htmlContent: string): void {
 
     // Wait for paged.js to render pages
     iframe.onload = () => {
+        URL.revokeObjectURL(url);
+        
         const iframeWindow = iframe.contentWindow as any;
 
         // Try to listen for paged.js rendered event

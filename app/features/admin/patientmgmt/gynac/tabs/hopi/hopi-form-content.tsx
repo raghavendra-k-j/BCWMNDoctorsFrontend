@@ -72,6 +72,7 @@ function VisitDetailsSection() {
                         id="input-visit-number"
                         label={t("visit.details.number")}
                         required
+
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                         field={store.formStore.visitNumber}
                         disabled
@@ -81,6 +82,7 @@ function VisitDetailsSection() {
                         label={t("visit.details.date")}
                         required
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                         field={store.formStore.visitDate}
                         disabled
                     />
@@ -90,10 +92,50 @@ function VisitDetailsSection() {
                         type="time"
                         required
                         className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+
                         field={store.formStore.visitTime}
                         placeholder="HH:MM"
                         disabled
                     />
+                    <TextFormField
+                        id="input-seen-by"
+                        placeholder="Enter provider name"
+                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                        required
+                        label={t("visit.details.seen.by")}
+                        field={store.formStore.doctorName}
+                        disabled
+                    />
+                    <Observer>
+
+                        {() => {
+                            if (store.isEdit && store.branchName.value) {
+                                return (
+                                    <TextFormField
+                                        id="input-branch-name"
+                                        label={t("visit.details.branch")}
+                                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                        field={store.branchName}
+                                        disabled
+                                    />
+                                );
+                            }
+
+                            return (
+                                <SelectFormField
+                                    id="input-branch-name"
+                                    label={t("visit.details.branch")}
+                                    placeholder="Select Branch"
+                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
+                                    field={store.formStore.branchName}
+                                    options={store.branchOptions}  // ← Uses branch options array
+                                    optionValue={(option: any) => option.branchId || option}
+                                    optionLabel={(option: any) => option.name || option}
+                                // Enabled for selection
+                                />
+                            );
+                        }}
+                    </Observer>
                     <Observer>
                         {() => (
                             <SelectFormField
@@ -108,15 +150,7 @@ function VisitDetailsSection() {
                             />
                         )}
                     </Observer>
-                    <TextFormField
-                        id="input-seen-by"
-                        placeholder="Enter provider name"
-                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                        required
-                        label={t("visit.details.seen.by")}
-                        field={store.formStore.doctorName}
-                        disabled
-                    />
+
                     <Observer>
                         {() => {
                             const currentValue = store.formStore.visitCategory.value;
@@ -125,7 +159,7 @@ function VisitDetailsSection() {
                             return (
                                 <SelectFormField
                                     id="input-visit-category"
-                                    label="Visit Category"
+                                    label={t("visit.details.category")}
                                     required
                                     className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
                                     field={store.formStore.visitCategory}
@@ -136,36 +170,7 @@ function VisitDetailsSection() {
                             );
                         }}
                     </Observer>
-                    <Observer>
 
-                        {() => {
-                            if (store.isEdit && store.branchName.value) {
-                                return (
-                                    <TextFormField
-                                        id="input-branch-name"
-                                        label="Branch"
-                                        className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                                        field={store.branchName}
-                                        disabled
-                                    />
-                                );
-                            }
-
-                            return (
-                                <SelectFormField
-                                    id="input-branch-name"
-                                    label="Branch"
-                                    placeholder="Select Branch"
-                                    className="col-span-12 @lg/vd:col-span-6 @3xl/vd:col-span-4"
-                                    field={store.formStore.branchName}
-                                    options={store.branchOptions}  // ← Uses branch options array
-                                    optionValue={(option: any) => option.branchId || option}
-                                    optionLabel={(option: any) => option.name || option}
-                                // Enabled for selection
-                                />
-                            );
-                        }}
-                    </Observer>
                 </div>
             </FormSectionContent>
         </FormCardSection>
@@ -196,7 +201,7 @@ function PresentComplaintSection() {
                     <TextareaFormField
                         id="input-doctor-private-notes"
                         className="@2xl/pc:col-span-6"
-                        label="Doctor Private Notes"
+                        label={t("visit.details.doctor_private_notes")}
                         field={store.formStore.doctorPrivateNotes}
                         placeholder="Enter private notes (not visible to patient)..."
                         rows={4}
@@ -230,7 +235,7 @@ function CervicalScreeningSection() {
                             <div className="grid grid-cols-12 gap-4 p-4 @lg/cs:p-6">
                                 <SelectFormField
                                     id="input-cervical-screening-done"
-                                    className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                    className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                     label={t("cervical.screening.done")}
                                     field={store.formStore.cervicalScreeningDone}
                                     options={YesNo.getValues()}
@@ -241,7 +246,7 @@ function CervicalScreeningSection() {
                                 {isDone && (
                                     <SelectFormField
                                         id="input-cervical-screening-type"
-                                        className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                        className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                         label={t("cervical.screening.type")}
                                         required
                                         field={store.formStore.cervicalScreeningType}
@@ -255,7 +260,7 @@ function CervicalScreeningSection() {
                                     <>
                                         <DateFormField
                                             id="input-cervical-screening-date"
-                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                            className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.date.last")}
                                             required
                                             field={store.formStore.cervicalScreeningLastDate}
@@ -263,7 +268,7 @@ function CervicalScreeningSection() {
                                         />
                                         <SelectFormField
                                             id="input-cervical-screening-result"
-                                            className="col-span-12 @lg/cs:col-span-6 @3xl/cs:col-span-3"
+                                            className="col-span-6 @lg/cs:col-span-6 @3xl/cs:col-span-3"
                                             label={t("cervical.screening.result")}
                                             required
                                             field={store.formStore.cervicalScreeningResult}
@@ -389,7 +394,7 @@ function MenstrualDetailsSection() {
                                         field={store.formStore.menarcheAge}
                                         placeholder="e.g. 13"
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        maxLength={2}
+                                        maxLength={3}
                                     />
                                     <SelectFormField
                                         id="input-flow"
@@ -539,19 +544,18 @@ function OtherDetailsSection() {
             </FormSectionHeader>
             <FormSectionContent className="p-6">
                 <div className="grid grid-cols-12 gap-6">
-                    <SelectFormField
+                    <MultiSelectFormField
                         id="input-micturition"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.micturition.label")}
                         field={store.formStore.micturition}
                         options={MicturitionStatus.getValues()}
-                        optionValue={(value: string) => value}
-                        optionLabel={(value: string) => MicturitionStatus.getLabel(value)}
+                        maxDisplay={MicturitionStatus.getValues().length}
                         placeholder="Select..."
                     />
                     <SelectFormField
                         id="input-bowels"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.bowels.label")}
                         field={store.formStore.bowels}
                         options={BowelsStatus.getValues()}
@@ -563,7 +567,7 @@ function OtherDetailsSection() {
                         id="input-recent-weight-change"
                         label={t("other.details.weight.change.recent")}
                         field={store.formStore.recentWeightChange}
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         options={RecentWeightChange.getValues()}
                         optionValue={(value: string) => value}
                         optionLabel={(value: string) => RecentWeightChange.getLabel(value)}
@@ -571,11 +575,11 @@ function OtherDetailsSection() {
                     />
                     <TextareaFormField
                         id="input-micturition-comments"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.micturition.comments")}
                         field={store.formStore.micturitionComments}
                         placeholder="Additional comments..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
@@ -583,11 +587,11 @@ function OtherDetailsSection() {
 
                     <TextareaFormField
                         id="input-bowels-comments"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.bowels.comments")}
                         field={store.formStore.bowelsComments}
                         placeholder="Additional comments..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}
@@ -595,11 +599,11 @@ function OtherDetailsSection() {
 
                     <TextareaFormField
                         id="v-wcc"
-                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        className="col-span-4 md:col-span-4 xl:col-span-4"
                         label={t("other.details.weight.change.comments")}
                         field={store.formStore.recentWeightChangeComments}
                         placeholder="Enter details..."
-                        rows={3}
+                        rows={5}
                         maxLength={COMMENTS_MAX_LENGTH}
                         showCharacterCount={true}
                         inputFormatters={[lengthLimitingFormatter(COMMENTS_MAX_LENGTH)]}

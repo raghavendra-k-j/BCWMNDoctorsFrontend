@@ -180,7 +180,7 @@ export function generateConsultationPrintHTML(
                         <table style="width:100%;border-collapse:collapse;">
                             <tr style="border-bottom:1px solid #e5e7eb;">
                                 <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;vertical-align:top;">
-                                    Laboratory Tests
+                                    Lab Test/s
                                 </td>
                                 <td style="padding:6px 12px;font-size:12px;color:#111827;vertical-align:top;">
                                     ${labTestsContent}
@@ -249,17 +249,12 @@ export function generateConsultationPrintHTML(
                                 <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;border-right:1px solid #e5e7eb;">
                                     ${visit.followUpDate ? formatDateDisplay(visit.followUpDate) : '-'}
                                 </td>
-                                <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Follow Up In</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;">
-                                    ${visit.followUpValue ? `${visit.followUpValue} ${visit.followUpUnit || ''}` : '-'}
-                                </td>
-                            </tr>
-                            <tr style="border-bottom:1px solid #e5e7eb;">
                                 <td style="background-color:#f9fafb;padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;width:25%;border-right:1px solid #e5e7eb;">Mode</td>
-                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:75%;" colspan="3">
-                                    ${formatTiming(visit.followUpMode)}
+                                <td style="padding:6px 12px;font-size:12px;color:#111827;font-weight:500;width:25%;">
+                                   ${formatTiming(visit.followUpMode)}
                                 </td>
                             </tr>
+                          
                             <tr style="background-color:#f9fafb;border-bottom:1px solid #e5e7eb;">
                                 <td colspan="4" style="padding:6px 12px;font-size:10px;font-weight:bold;color:#111827;text-transform:uppercase;">Instructions</td>
                             </tr>

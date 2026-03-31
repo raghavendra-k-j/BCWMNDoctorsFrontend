@@ -1,11 +1,6 @@
 // prescription-section.tsx
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import {
-  DetailPanelCard,
-  DetailPanelContent,
-  DetailPanelHeader,
-  DetailPanelTitle
-} from "@/features/shared/components/card/detail-panel-card";
+
 import { Button } from "@/ui/components/button";
 import { DataTable } from "@/features/shared/components/datatable";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
@@ -20,6 +15,7 @@ import { AddPrescriptionDrawer } from "../../shared/prescription/components/add-
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import type { PrescriptionRow } from "../../shared/prescription/types";
 import { generatePrescriptionTabPrompt, handlePrescriptionTabTranscriptionResult } from "../transcription";
+import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
 
 export function PrescriptionSection() {
   const { t } = useTranslation();
@@ -59,28 +55,28 @@ export function PrescriptionSection() {
 
   return (
     <>
-      <DetailPanelCard>
-        <DetailPanelHeader>
-          <div className="flex justify-between items-center gap-2">
-            <DetailPanelTitle>Prescriptions</DetailPanelTitle>
-            <div className="flex items-center gap-2">
-              <Observer>
-                {() => (
-                  <Button
-                    variant="default"
-                    type="button"
-                    onClick={handleAddNew}
-                    disabled={store.submitState.isLoading}
-                  >
-                    Add Prescription
-                  </Button>
-                )}
-              </Observer>
-            </div>
-          </div>
-        </DetailPanelHeader>
+      <FormCardSection>
+        <FormSectionHeader className="flex justify-between items-center pr-6">
 
-        <DetailPanelContent className="p-4">
+          <FormSectionTitle>Prescriptions</FormSectionTitle>
+          <div className="flex items-center gap-2">
+            <Observer>
+              {() => (
+                <Button
+                  variant="default"
+                  type="button"
+                  onClick={handleAddNew}
+                  disabled={store.submitState.isLoading}
+                >
+                  Add Prescription
+                </Button>
+              )}
+            </Observer>
+          </div>
+
+        </FormSectionHeader>
+
+        <FormSectionContent className="p-4">
           <DataTableContainer>
             <Observer>
               {() => (
@@ -109,8 +105,8 @@ export function PrescriptionSection() {
               )}
             </Observer>
           </DataTableContainer>
-        </DetailPanelContent>
-      </DetailPanelCard>
+        </FormSectionContent>
+      </FormCardSection>
 
       <Observer>
         {() => (

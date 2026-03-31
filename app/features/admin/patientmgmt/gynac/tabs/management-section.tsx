@@ -10,14 +10,14 @@ import {
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import { PrescriptionSection } from "../presciption/prescription-section";
 import { useTranslation } from "react-i18next";
-import { gynecologyNamespace } from "@/i18n/namespaces";
+import { gynecologyNamespace, visitHistoryNamespace } from "@/i18n/namespaces";
 import { FollowUpView } from "../followup/followp-form";
 import { COMPLAINTS_MAX_LENGTH } from "@/domain/common/const/addanc-const";
 import { lengthLimitingFormatter } from "@/ui/input-formatters";
 // Section: Investigations and Prescription
 export function InvestigationsView() {
     const store = usegyaneStore();
-    const { t } = useTranslation(gynecologyNamespace);
+    const { t } = useTranslation([gynecologyNamespace, visitHistoryNamespace]);
 
     return (
         <FormCard>
@@ -32,7 +32,7 @@ export function InvestigationsView() {
                             className="col-span-12 md:col-span-4"
                             label={t("management.lab.test")}
                             field={store.formStore.labTest}
-                            placeholder="Enter lab tests ordered"
+                            placeholder={t("enter.lab.tests.prescribed", { ns: visitHistoryNamespace })}
                             maxLength={COMPLAINTS_MAX_LENGTH}
                             showCharacterCount={true}
                             inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}
@@ -42,7 +42,7 @@ export function InvestigationsView() {
                             className="col-span-12 md:col-span-4"
                             label={t("management.scans")}
                             field={store.formStore.scans}
-                            placeholder="Enter scans ordered"
+                            placeholder={t("enter.scans.imaging", { ns: visitHistoryNamespace })}
                             maxLength={COMPLAINTS_MAX_LENGTH}
                             showCharacterCount={true}
                             inputFormatters={[lengthLimitingFormatter(COMPLAINTS_MAX_LENGTH)]}

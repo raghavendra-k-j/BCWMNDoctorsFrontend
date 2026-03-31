@@ -105,11 +105,16 @@ export default function PatientConsultationPage() {
               <>
                 <AdminPageHeaderBar className="flex-wrap gap-y-2 py-3">
                   <AdminTitleGroup>
-                    <AdminPageCrumb
-                      title={t("page.title")}
-                      variant="active"
-                      icon={FileText}
-                    />
+                    <div className="flex items-center gap-3">
+                      <AdminPageCrumb
+                        title={t("page.title")}
+                        variant="active"
+                        icon={FileText}
+                      />
+                      <span className="text-tiny ">
+                        {t("v.stands.for.visit")}
+                      </span>
+                    </div>
                   </AdminTitleGroup>
 
                   {/* Desktop */}

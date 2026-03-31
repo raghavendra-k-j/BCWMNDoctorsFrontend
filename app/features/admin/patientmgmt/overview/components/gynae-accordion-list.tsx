@@ -28,14 +28,14 @@ export const GynaeAccordionList = observer(({
     const overviewStore = usePatientOverviewStore();
 
     const medHistory = overviewStore.overviewData?.medHisMap;
-    
+
     const accordionItems: AccordionItemConfig[] = [
-        ...((medHistory?.["Gynae-Past-Medical-History"]?.length ?? 0) > 0 || overviewStore.isLoading ? [{
+        ...(((medHistory?.["Gynae-Past-Medical-History"]?.length ?? 0) + (medHistory?.["Gynae-Past-Medical-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
             title: "PAST MEDICAL HISTORY",
             key: "past_medical",
             count: (
                 <MedicalHistoryRecordCount
-                    backendKeys={["Gynae-Past-Medical-History"]}
+                    backendKeys={["Gynae-Past-Medical-History", "Gynae-Past-Medical-history"]}
                 />
             ),
             icon: History,
@@ -48,7 +48,7 @@ export const GynaeAccordionList = observer(({
                         icon={History}
                         headerBg="bg-blue-50/30"
                         headerFg="text-blue-900"
-                        backendKeys={["Gynae-Past-Medical-History"]}
+                        backendKeys={["Gynae-Past-Medical-History", "Gynae-Past-Medical-history"]}
                         renderMode="flat"
                     />
                 </div>
@@ -102,12 +102,12 @@ export const GynaeAccordionList = observer(({
                 </div>
             ),
         }] : []),
-        ...(((medHistory?.["Gynae-Personal-history"]?.length ?? 0) + (medHistory?.["Gynae-Peronal-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
+        ...(((medHistory?.["Gynae-Personal-history"]?.length ?? 0) + (medHistory?.["Gynae-Personal-History"]?.length ?? 0) + (medHistory?.["Gynae-Peronal-history"]?.length ?? 0)) > 0 || overviewStore.isLoading ? [{
             title: "PERSONAL HISTORY",
             key: "personal",
             count: (
                 <MedicalHistoryRecordCount
-                    backendKeys={["Gynae-Personal-history", "Gynae-Peronal-history"]}
+                    backendKeys={["Gynae-Personal-history", "Gynae-Personal-History", "Gynae-Peronal-history"]}
                 />
             ),
             icon: User,
@@ -120,7 +120,7 @@ export const GynaeAccordionList = observer(({
                         icon={User}
                         headerBg="bg-orange-50/30"
                         headerFg="text-orange-900"
-                        backendKeys={["Gynae-Personal-history", "Gynae-Peronal-history"]}
+                        backendKeys={["Gynae-Personal-history", "Gynae-Personal-History", "Gynae-Peronal-history"]}
                         renderMode="flat"
                     />
                 </div>

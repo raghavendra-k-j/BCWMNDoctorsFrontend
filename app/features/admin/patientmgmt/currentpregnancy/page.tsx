@@ -3,12 +3,7 @@ import { logger } from "@/core/utils/logger";
 import { useSessionStore } from "@/features/session/context";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { SaveButton } from "@/features/shared/components/button/save-button";
-import {
-  DetailPanelCard,
-  DetailPanelContent,
-  DetailPanelHeader,
-  DetailPanelTitle
-} from "@/features/shared/components/card/detail-panel-card";
+
 import { PageError } from "@/features/common/shared/components/page-error";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
@@ -35,6 +30,8 @@ import {
 } from "./form";
 import { CurrentPregnancyStore } from "./store";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
+import { FormCardSection, FormSectionContent, FormSectionHeader, FormSectionTitle } from "@/features/shared/components/card/form-card";
+import { DetailPanelCard } from "@/features/shared/components/card/detail-panel-card";
 
 
 
@@ -84,19 +81,21 @@ function PregnancyForm() {
         if (store.isReadOnly) {
           return (
             <DetailPanelCard>
-              <DetailPanelHeader>
-                <div className="flex justify-between items-center">
-                  <DetailPanelTitle>{t("section_current_pregnancy_title")}</DetailPanelTitle>
+              <FormCardSection>
+                <FormSectionHeader className="flex justify-between items-center pr-6">
+
+                  <FormSectionTitle>{t("section_current_pregnancy_title")}</FormSectionTitle>
                   {canEdit && (
                     <Button variant="outline" onClick={() => store.enterEditMode()}>
                       {t("button_edit")}
                     </Button>
                   )}
-                </div>
-              </DetailPanelHeader>
-              <DetailPanelContent className="p-6">
-                <PregnancyFormFields idPrefix="view" disabled={true} />
-              </DetailPanelContent>
+
+                </FormSectionHeader>
+                <FormSectionContent className="p-6">
+                  <PregnancyFormFields idPrefix="view" disabled={true} />
+                </FormSectionContent>
+              </FormCardSection>
             </DetailPanelCard>
           );
         }
@@ -104,14 +103,15 @@ function PregnancyForm() {
         // Create or Edit form
         return (
           <>
-            <form onSubmit={handleSubmit} autoComplete="off">
-              <DetailPanelCard>
-                <DetailPanelHeader>
-                  <div className="flex justify-between items-center">
-                    <DetailPanelTitle>
+            <DetailPanelCard>
+              <form onSubmit={handleSubmit} autoComplete="off">
+                <FormCardSection>
+                  <FormSectionHeader className="flex justify-between items-center pr-6">
+
+                    <FormSectionTitle>
                       {t("section_current_pregnancy_title")}
                       {store.isEditing && " - Edit"}
-                    </DetailPanelTitle>
+                    </FormSectionTitle>
                     <div className="flex items-center gap-2">
                       {(store.isEditing ? canEdit : canCreate) && (
                         <>
@@ -144,16 +144,17 @@ function PregnancyForm() {
                         </>
                       )}
                     </div>
-                  </div>
-                </DetailPanelHeader>
-                <DetailPanelContent className="p-6">
-                  <PregnancyFormFields
-                    idPrefix={store.isEditing ? "edit" : "input"}
-                    disabled={store.isLoading}
-                  />
-                </DetailPanelContent>
-              </DetailPanelCard>
-            </form>
+
+                  </FormSectionHeader >
+                  <FormSectionContent className="p-6">
+                    <PregnancyFormFields
+                      idPrefix={store.isEditing ? "edit" : "input"}
+                      disabled={store.isLoading}
+                    />
+                  </FormSectionContent>
+                </FormCardSection>
+              </form>
+            </DetailPanelCard>
 
             {store.isEditing && (
               <ConfirmationDialog

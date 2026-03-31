@@ -51,11 +51,11 @@ function FollowUpSectionContent() {
                                         <button
                                             key={option.value}
                                             type="button"
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    store.nextAppointment.setFollowUpType(option.value);
-                                                }}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                store.nextAppointment.setFollowUpType(option.value);
+                                            }}
                                             className={`px-4 py-2 rounded border transition-all cursor-pointer ${store.nextAppointment.followUpType.value === option.value
                                                 ? "bg-green-600 text-white border-green-600 font-semibold"
                                                 : "bg-white border-gray-300 hover:border-gray-400"
@@ -117,6 +117,7 @@ function FollowUpSectionContent() {
                                             label={t("follow.up.date")}
                                             field={store.nextAppointment.followUpDate}
                                             placeholder={t("select.date")}
+                                            required
                                         />
                                     </div>
                                 );

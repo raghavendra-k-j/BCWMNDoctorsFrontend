@@ -2,21 +2,26 @@
     "visit": {
         "details": {
             "title": "Visit Details",
-            "number": "Visit No",
+            "number": "Visit No.",
             "date": "Visit Date",
+            "category": "Visit Category",
+            "printTitle": "GYNAECOLOGICAL VISIT SUMMARY",
+            "patientInfo": "PATIENT INFORMATION",
             "time": "Visit Time",
             "consultation": {
                 "mode": "Consultation Mode"
             },
             "seen": {
                 "by": "Seen By"
-            }
+            },
+            "branch": "Branch",
+            "doctor_private_notes": "Doctor Private Notes"
         }
     },
     "present": {
         "complaint": {
-            "title": "Presenting Complaint",
-            "label": "Presenting Complaint"
+            "title": "Presenting Complaints",
+            "label": "Presenting Complaints"
         }
     },
     "cervical": {
@@ -118,19 +123,25 @@
             "title": "Investigations"
         },
         "lab": {
-            "test": "Lab Test"
+            "test": "Lab Test/s "
         },
-        "scans": "Scans/Imaging",
+        "scans": "Scans/Imaging ",
         "remarks": "Remarks",
         "followup": {
             "title": "Follow-up Details",
+            "printTitle": "Recommended Date",
             "option": "Follow-up Option",
             "days": {
                 "number": "Number of Days/Weeks"
             },
             "date": "Follow-up Date"
         },
-        "instructions": "Instructions for Next Visit"
+        "instructions": "Instructions for Next Visit",
+        "printinstructions": "Instructions",
+        "prescriptions": {
+            "title": "Prescriptions",
+            "medicine_name": "Medicine Name"
+        }
     },
     "dialogs": {
         "unsaved": {
@@ -169,8 +180,8 @@
             "by": "Seen By",
             "label": "Seen By:"
         },
-        "complaints": "Presenting Complaint",
-        "labs": "Lab Test",
+        "complaints": "Presenting Complaints",
+        "labs": "Lab Test/s",
         "scans": "Scans/Imaging",
         "mode": {
             "label": "Mode:"
@@ -187,6 +198,7 @@
         "records": {
             "singular": "Visit",
             "plural": "Visits",
+            "last_visit": "Last Visit Information",
             "found": "No appointments found"
         },
         "no": {
@@ -202,7 +214,7 @@
             "selected": "Print Selected"
         },
         "search": {
-            "placeholder": "Search by LabTest/Scans"
+            "placeholder": "Search by LabTest/s and Scans/Imaging"
         }
     },
     "tabs": {

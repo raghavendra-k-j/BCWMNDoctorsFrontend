@@ -16,6 +16,8 @@ import {
     FormSectionContent
 } from "@/features/shared/components/card/form-card";
 import { formatDate } from "@/core/utils/date-fmt";
+import { AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
+import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 
 /**
  * CurrentPregnancyPage - A read-only view of the patient's current pregnancy.
@@ -87,14 +89,19 @@ export default function CurrentPregnancyPage() {
                             const pregnancy = store.pregnancyData;
 
                             return (
-                                <div className="p-4 sm:p-6 lg:p-8 w-full max-w-none">
-                                    {/* Page Header */}
-                                    <div className="flex items-center gap-3 mb-6">
+                                <>
+                                    <AdminPageHeaderBar className="mb-6">
+                                        < AdminTitleGroup >
+                                            <AdminPageCrumb
+                                                title="Current Obstetric Profile"
+                                                variant="active"
+                                                icon={Baby}
+                                            />
 
+                                        </AdminTitleGroup>
+                                    </AdminPageHeaderBar>
 
-                                    </div>
-
-                                    <div className="space-y-6">
+                                    <div className="space-y-6 px-4 sm:px-6 lg:px-8 pb-8">
                                         {/*  Dates Card */}
                                         <FormCard>
                                             <FormSectionHeader>
@@ -180,13 +187,13 @@ export default function CurrentPregnancyPage() {
                                             </FormSectionContent>
                                         </FormCard>
                                     </div>
-                                </div>
+                                </>
                             );
                         }}
                     </Observer>
-                </div>
-            </AdminScrollableContainer>
-        </AdminFixedMain>
+                </div >
+            </AdminScrollableContainer >
+        </AdminFixedMain >
     );
 }
 

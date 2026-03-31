@@ -32,12 +32,13 @@ function VisitDetailsSection({ data }: { data: any }) {
     const { t } = useTranslation("visithistory");
     return (
         <div className="flex flex-col gap-3 py-4">
-            <VISDataItem
-                label={t("visit.number")}
-                value={formatHashedId(data.visitId?.toString() || "")}
-            />
 
-            <div className="grid grid-cols-2 gap-3">
+
+            <div className="grid grid-cols-3 gap-3">
+                <VISDataItem
+                    label={t("visit.number")}
+                    value={formatHashedId(data.visitId?.toString() || "")}
+                />
                 <VISDataItem
                     label={t("date")}
                     value={data.visitDate ? formatDate(data.visitDate) : "-"}
@@ -46,6 +47,7 @@ function VisitDetailsSection({ data }: { data: any }) {
                     label={t("time")}
                     value={formatTimeFromString(data.visitTime)}
                 />
+
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -68,7 +70,7 @@ function ComplaintsSymptomsSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("complaints")}
+                label={t("presenting.complaints")}
                 value={data.complaints || "-"}
             />
             <VISDataItem
@@ -95,16 +97,17 @@ function ClinicalAssessmentSection({ data }: { data: any }) {
             />
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">{t("plan.of.management")}</span>
+                <span className="text-sm text-secondary">{t("plan.of.management")}</span>
                 <VISComment
                     text={data.planOfManagement || ""}
                 />
             </div>
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">{t("doctor.private.notes")}</span>
+                <span className="text-sm text-secondary">{t("doctor.private.notes")}</span>
                 <VISComment
                     text={data.doctorPrivateNotes || ""}
+
                 />
             </div>
         </div>
@@ -128,12 +131,12 @@ function LabsScansSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("labs")}
+                label={t("lab.tests")}
                 value={labs}
             />
 
             <VISDataItem
-                label={t("scans")}
+                label={t("scans.imaging")}
                 value={scans}
             />
         </div>
