@@ -109,6 +109,11 @@ export class RoleUpsertStore {
         return StaffRoleType.values;
     }
 
+    get hasUnsavedChanges(): boolean {
+        if (this.isReadonly || !this.canEdit) return false;
+        return this.formStore.form.hasChanges || this.permissionsStore.hasChanges;
+    }
+
     //endregion
 
 
