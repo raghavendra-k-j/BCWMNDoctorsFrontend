@@ -154,6 +154,8 @@ export function DeactivateDialog({
                             label="Reason for Deactivation"
                             placeholder="Enter reason..."
                             field={store.reason}
+                            required
+                            maxLength={DEACTIVATE_REASON_MAX_LENGTH}
                         />
                     </ActionDialogBody>
 

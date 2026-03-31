@@ -29,7 +29,7 @@ export function AdminPatientTableCell({
 
     return (
         <Comp
-            className={cn("flex flex-row gap-2 items-center", onClick && "cursor-pointer", className)}
+            className={cn("flex flex-row gap-2 items-center min-w-0", onClick && "cursor-pointer", className)}
             onClick={onClick}
             {...props}
         >
@@ -39,10 +39,10 @@ export function AdminPatientTableCell({
                 imageUrl={profileUrl}
                 sizeClass="size-7 shrink-0 rounded-lg"
             />
-            <div className="flex flex-col">
-                <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{name}</span>
+            <div className="flex flex-col min-w-0">
+                <span className="text-[length:var(--data-tabe-font-size-default)] font-medium break-words whitespace-normal">{name}</span>
                 {secondaryText && (
-                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary">{secondaryText}</span>
+                    <span className="text-[length:var(--data-tabe-font-size-secondary)] text-secondary break-words whitespace-normal">{secondaryText}</span>
                 )}
             </div>
         </Comp>
