@@ -11,6 +11,8 @@ import { AdminPatientTableCell } from "@/features/shared/components/table-cells/
 import { canDeactivatePatient, canEditPatient, canViewPatient } from "@/features/shared/permissions";
 import { commonNamespace, patientManagementNamespace } from '@/i18n/namespaces';
 import { serverFileUrlSafe } from "@/infra/api/server-file";
+import { Badge } from "@/ui/components/badge";
+import { cn } from "@/ui/utils/cn";
 import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
@@ -55,6 +57,29 @@ export function PatientTableView() {
                 headerRenderFn: () => t('patients_list_column_age', { ns: patientManagementNamespace }),
                 cellRenderFn: (patient) => formatAge(patient.ageInYears, patient.ageInMonths),
                 width: { kind: "flex", min: 100 },
+            },
+            {
+                id: "risks",
+                headerRenderFn: () => t('patients_list_column_risks', { ns: patientManagementNamespace }),
+                cellRenderFn: (patient) => {
+                    const hasRisks = !!patient.hasRisks;
+                    return (
+                        <div className="flex flex-col gap-1 py-1">
+                            <Badge
+                                variant="outline"
+                                className={cn(
+                                    "border-none w-fit px-2 py-0 h-5 text-[10px] uppercase tracking-wider font-semibold",
+                                    hasRisks
+                                        ? "bg-red-50 text-red-600 hover:bg-red-50 hover:text-red-600"
+                                        : "bg-emerald-50 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-600"
+                                )}
+                            >
+                                {hasRisks ? "Has Risk" : "No Risks"}
+                            </Badge>
+                        </div>
+                    );
+                },
+                width: { kind: "flex", min: 130 },
             },
             {
                 id: "status",
