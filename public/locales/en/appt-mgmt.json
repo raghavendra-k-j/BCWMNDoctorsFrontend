@@ -198,7 +198,9 @@
       "title": "Cannot Reschedule",
       "description": "This appointment cannot be rescheduled at this time.",
       "deadlinePassed": "This appointment can no longer be rescheduled. Rescheduling must be done at least {{leadTime}} before the appointment start time.",
-      "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}."
+      "invalidStatus": "This appointment cannot be rescheduled because it is currently {{status}}.",
+      "meetingLive": "This appointment cannot be rescheduled because the consultation is already live.",
+      "staffOnlyAfterBothJoined": "Once the consultation has started and both doctor and patient have joined, this appointment can only be rescheduled by the clinic staff. Please contact the clinic staff for help."
     },
     "actions": {
       "reviewconfirm": "Review & Confirm",
@@ -228,6 +230,8 @@
         "meetingTitle": "Cancellation is unavailable right now",
         "meetingDescription": "This appointment cannot be cancelled because the consultation is already live.",
         "meetingHelper": "If you still need help, please contact the clinic.",
+        "staffOnlyTitle": "Only clinic staff can cancel this appointment now",
+        "staffOnlyHelper": "Please contact the clinic staff if you still need help with this appointment.",
         "windowHelper": "If you still need help, please contact the clinic.",
         "unavailableTitle": "Cancellation is unavailable right now",
         "unavailableDescription": "We couldn't find a valid cancellation option for this appointment at the moment.",

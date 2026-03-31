@@ -16,9 +16,10 @@ import { errorToast, successToast } from "@/ui/components/toast";
 import { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
+import { ApiError } from "@/infra/api/api-error";
 import { addDays, startOfDay } from "date-fns";
 import type { TFunction } from "i18next";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 
 
@@ -31,9 +32,17 @@ export enum RescheduleStep {
 export type RescheduleApptStoreProps = {
     t: TFunction;
     apptId: string;
+    isStaffUser: boolean;
     onApptRescheduled: () => void;
     onClose: () => void;
 }
+
+export type RescheduleBlockedInfo = {
+    kind: 'status' | 'window' | 'meeting' | 'participantRestriction' | 'unknown';
+    title?: string;
+    description: string;
+    iconKind: 'clock' | 'video' | 'info';
+};
 //#endregion
 
 
@@ -55,6 +64,7 @@ export class RescheduleApptStore {
     //#region Properties
     t: TFunction;
     apptId: string;
+    isStaffUser: boolean;
     onApptRescheduled: () => void;
     onClose: () => void;
 
@@ -77,6 +87,7 @@ export class RescheduleApptStore {
     initDataState: DataState<undefined> = DataState.init();
     slotsListState: DataState<PagedRes<DoctorSlotListItem>> = DataState.init();
     rescheduleState: DataState<void> = DataState.init();
+    rescheduleErrorBlockedInfo: RescheduleBlockedInfo | null = null;
 
     private debouncedLoadSlots: DebouncedFn | null = null;
     //#endregion
@@ -86,6 +97,7 @@ export class RescheduleApptStore {
     constructor(props: RescheduleApptStoreProps) {
         this.t = props.t;
         this.apptId = props.apptId;
+        this.isStaffUser = props.isStaffUser;
         this.onApptRescheduled = props.onApptRescheduled;
         this.onClose = props.onClose;
         makeObservable(this, {
@@ -109,6 +121,14 @@ export class RescheduleApptStore {
             initDataState: observable.ref,
             slotsListState: observable.ref,
             rescheduleState: observable.ref,
+            rescheduleErrorBlockedInfo: observable.ref,
+
+            blockedInfo: computed,
+            canReschedule: computed,
+            rescheduleBlockedReason: computed,
+            rescheduleNoticeMessage: computed,
+            hasBothKeyParticipantsJoined: computed,
+            isMeetingLiveNow: computed,
         });
         
         // Register reason field with form controller and assign to this.reason
@@ -179,8 +199,7 @@ export class RescheduleApptStore {
      * Returns true if rescheduling is allowed (both status and time window checks pass).
      */
     get canReschedule(): boolean {
-        const eligibility = this._rescheduleEligibility;
-        return eligibility?.canReschedule ?? false;
+        return this.blockedInfo === null;
     }
 
     /**
@@ -188,32 +207,7 @@ export class RescheduleApptStore {
      * Shows the deadline time when the rescheduling window closed.
      */
     get rescheduleBlockedReason(): string | null {
-        if (!this._apptDetails || !this._schedulingPolicy) {
-            return null;
-        }
-
-        const eligibility = this._rescheduleEligibility;
-        if (!eligibility || eligibility.canReschedule) {
-            return null;
-        }
-
-        if (eligibility.blockedReason === 'status') {
-            const status = this._apptDetails.status;
-            return this.t('reschedule.blocked.invalidStatus', { status: status.label });
-        }
-
-        if (eligibility.blockedReason === 'window') {
-            const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
-
-            if (leadTimeMinutes > 0) {
-                const leadTime = formatLeadTimeDuration(leadTimeMinutes);
-                return this.t('reschedule.blocked.deadlinePassed', { leadTime });
-            }
-
-            return this.t('reschedule.blocked.description');
-        }
-
-        return null;
+        return this.blockedInfo?.description ?? null;
     }
 
     /**
@@ -222,7 +216,7 @@ export class RescheduleApptStore {
      * Example: "Rescheduling is only allowed at least 1 day before the appointment."
      */
     get rescheduleNoticeMessage(): string {
-        if (!this._schedulingPolicy) {
+        if (!this._schedulingPolicy || this.blockedInfo !== null) {
             return '';
         }
         const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
@@ -234,6 +228,66 @@ export class RescheduleApptStore {
 
         const humanReadableTime = formatLeadTimeDuration(leadTimeMinutes);
         return this.t('reschedule.notice.leadtime', { time: humanReadableTime });
+    }
+
+    get blockedInfo(): RescheduleBlockedInfo | null {
+        if (this.rescheduleErrorBlockedInfo) {
+            return this.rescheduleErrorBlockedInfo;
+        }
+        if (!this._apptDetails || !this._schedulingPolicy) {
+            return null;
+        }
+
+        const eligibility = this._rescheduleEligibility;
+        if (eligibility && !eligibility.canReschedule) {
+            if (eligibility.blockedReason === 'status') {
+                return {
+                    kind: 'status',
+                    description: this.t('reschedule.blocked.invalidStatus', { status: this._apptDetails.status.label }),
+                    iconKind: 'info',
+                };
+            }
+
+            if (eligibility.blockedReason === 'window') {
+                const leadTimeMinutes = this._schedulingPolicy.rescheduleMinLeadTimeMinutes;
+                return {
+                    kind: 'window',
+                    description: leadTimeMinutes > 0
+                        ? this.t('reschedule.blocked.deadlinePassed', { leadTime: formatLeadTimeDuration(leadTimeMinutes) })
+                        : this.t('reschedule.blocked.description'),
+                    iconKind: 'clock',
+                };
+            }
+        }
+
+        if (this.isMeetingLiveNow) {
+            return {
+                kind: 'meeting',
+                description: this.t('reschedule.blocked.meetingLive'),
+                iconKind: 'video',
+            };
+        }
+
+        if (!this.isStaffUser && this.hasBothKeyParticipantsJoined) {
+            return {
+                kind: 'participantRestriction',
+                description: this.t('reschedule.blocked.staffOnlyAfterBothJoined'),
+                iconKind: 'video',
+            };
+        }
+
+        return null;
+    }
+
+    get isMeetingLiveNow(): boolean {
+        return Boolean(this._apptDetails?.meetingDetails?.isLiveNow);
+    }
+
+    get hasBothKeyParticipantsJoined(): boolean {
+        const participants = this._apptDetails?.meetingDetails?.participants ?? [];
+        const staffJoined = participants.some((participant) => participant.userType?.isStaff && participant.isJoined);
+        const patientJoined = participants.some((participant) => participant.userType?.isPatient && participant.isJoined);
+        return staffJoined && patientJoined;
     }
     //#endregion
 
@@ -260,6 +314,7 @@ export class RescheduleApptStore {
     async loadInitData() {
         try {
             runInAction(() => {
+                this.rescheduleErrorBlockedInfo = null;
                 this.initDataState = DataState.loading();
             });
             const [apptDetailsRes, apptConfigurationsRes] = await Promise.all([
@@ -270,6 +325,7 @@ export class RescheduleApptStore {
             this._schedulingPolicy = apptConfigurationsRes.getOrThrow();
             await this.loadDoctors();
             runInAction(() => {
+                this.rescheduleErrorBlockedInfo = null;
                 this.initDataState = DataState.data(undefined);
             });
         }
@@ -381,6 +437,7 @@ export class RescheduleApptStore {
                 return;
             }
             runInAction(() => {
+                this.rescheduleErrorBlockedInfo = null;
                 this.rescheduleState = DataState.loading();
             });
 
@@ -398,15 +455,63 @@ export class RescheduleApptStore {
         catch (error) {
             logger.error("Failed to reschedule appointment", error);
             const appError = toAppError(error);
+            const blockedInfo = this.mapApiErrorToBlockedInfo(appError);
             runInAction(() => {
+                this.rescheduleErrorBlockedInfo = blockedInfo;
                 this.rescheduleState = DataState.error(appError);
             });
+
+            if (blockedInfo) {
+                return;
+            }
+
             errorToast(appError.message, {
                 description: appError.description,
             });
         }
     }
     //#endregion
+
+    private mapApiErrorToBlockedInfo(error: ReturnType<typeof toAppError>): RescheduleBlockedInfo | null {
+        const content = `${error.message} ${error.description ?? ''}`.toLowerCase();
+        const apiError = error instanceof ApiError ? error : null;
+
+        const isLiveMeetingBlock = content.includes('consultation is currently in progress')
+            || content.includes('video consultation is currently in progress')
+            || content.includes('meeting is live')
+            || content.includes('consultation is already live');
+
+        if (isLiveMeetingBlock) {
+            return {
+                kind: 'meeting',
+                description: error.description ?? this.t('reschedule.blocked.meetingLive'),
+                iconKind: 'video',
+            };
+        }
+
+        const isParticipantBlock = content.includes('only be rescheduled by the clinic staff')
+            || content.includes('both doctor and patient have joined');
+        if (isParticipantBlock) {
+            return {
+                kind: 'participantRestriction',
+                description: error.description ?? this.t('reschedule.blocked.staffOnlyAfterBothJoined'),
+                iconKind: 'video',
+            };
+        }
+
+        const isWindowBlock = content.includes('at least')
+            || content.includes('before the appointment start time')
+            || content.includes('can no longer be rescheduled');
+        if (isWindowBlock && (apiError?.statusCode === 400 || apiError?.statusCode === 409)) {
+            return {
+                kind: 'window',
+                description: error.description ?? this.t('reschedule.blocked.description'),
+                iconKind: 'clock',
+            };
+        }
+
+        return null;
+    }
 
 }
 //#endregion

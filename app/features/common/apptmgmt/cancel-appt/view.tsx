@@ -167,14 +167,16 @@ function BlockedView() {
             : 'bg-slate-50 text-slate-600';
 
     return (
-        <div className="px-6 py-10">
-            <div className="flex flex-col items-center gap-4 text-center">
+        <div className="min-h-full px-6 py-10">
+            <div className="flex min-h-full flex-col items-center justify-center gap-4 text-center">
                 <div className={`flex size-14 items-center justify-center rounded-full ${iconClasses}`}>
                     <Icon className="size-6" />
                 </div>
 
                 <div className="max-w-sm space-y-2">
-                    <h3 className="text-base font-semibold text-strong">{blockedInfo.title}</h3>
+                    {blockedInfo.title && (
+                        <h3 className="text-base font-semibold text-strong">{blockedInfo.title}</h3>
+                    )}
                     <p className="text-sm leading-relaxed text-secondary">{blockedInfo.description}</p>
                     {blockedInfo.helperText && (
                         <p className="text-xs leading-relaxed text-tertiary">{blockedInfo.helperText}</p>

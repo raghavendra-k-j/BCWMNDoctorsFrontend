@@ -5,6 +5,7 @@ import { APPT_CANCELLATION_REASON_CODES } from "@/domain/appt/const/cancellation
 import type { ApptRefundPolicy } from "@/domain/appt/models/appt-refund-policy";
 import { ApptRefundPolicyType } from "@/domain/appt/models/appt-refund-policy-type";
 import type { CancellationReasonInfo, ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
+import type { ApptCancellationRestriction } from "@/domain/appt/models/appt-cancellation-restriction";
 import type { CancellationReq } from "@/domain/appt/models/appt-upsert-models";
 import { cancelAppointment, getCancellationPreview } from "@/domain/appt/services/apptmgmt-service";
 import { CHANGE_REASON_MAX_LENGTH } from "@/domain/common/const/consulation-const";
@@ -28,8 +29,8 @@ export type CancelApptStoreProps = {
 }
 
 export type CancelBlockedInfo = {
-    kind: 'window' | 'meeting' | 'unknown';
-    title: string;
+    kind: 'window' | 'meeting' | 'participantRestriction' | 'unknown';
+    title?: string;
     description: string;
     helperText?: string;
     iconKind: 'clock' | 'video' | 'info';
@@ -238,12 +239,14 @@ export class CancelApptStore {
             return null;
         }
 
+        if (this.previewData.restriction) {
+            return this.mapRestrictionToBlockedInfo(this.previewData.restriction);
+        }
+
         if (!this.previewData.cancellationWindow.allowed) {
             return {
                 kind: 'window',
-                title: this.t(this.blockedTitleKey),
                 description: this.buildWindowBlockedDescription(),
-                helperText: this.t('cancelAppt.common.blocked.windowHelper'),
                 iconKind: 'clock',
             };
         }
@@ -253,7 +256,6 @@ export class CancelApptStore {
                 kind: 'unknown',
                 title: this.t('cancelAppt.common.blocked.unavailableTitle'),
                 description: this.t('cancelAppt.common.blocked.unavailableDescription'),
-                helperText: this.t('cancelAppt.common.blocked.unavailableHelper'),
                 iconKind: 'info',
             };
         }
@@ -512,10 +514,16 @@ export class CancelApptStore {
         catch (error) {
             logger.error("Error cancelling appointment", error);
             const appError = toAppError(error);
+            const blockedInfo = this.mapPreviewErrorToBlockedInfo(appError);
 
             runInAction(() => {
+                this.previewErrorBlockedInfo = blockedInfo;
                 this.cancelState = DataState.error(appError);
             });
+
+            if (blockedInfo) {
+                return;
+            }
 
             errorToast(appError.message, {
                 description: appError.description,
@@ -571,6 +579,16 @@ export class CancelApptStore {
     private mapPreviewErrorToBlockedInfo(error: AppError): CancelBlockedInfo | null {
         const content = `${error.message} ${error.description ?? ''}`.toLowerCase();
         const apiError = error instanceof ApiError ? error : null;
+        const isPatientOnlyRestriction = content.includes('only be cancelled by the clinic staff')
+            || content.includes('contact the clinic staff')
+            || (content.includes('both doctor and patient have joined') && content.includes('clinic staff'));
+
+        if (isPatientOnlyRestriction) {
+            return this.mapRestrictionToBlockedInfo({
+                code: 'PATIENT_ONLY_BLOCK_AFTER_BOTH_JOINED',
+                message: error.description ?? error.message,
+            });
+        }
 
         const isMeetingBlock = content.includes('meeting')
             || content.includes('joined')
@@ -581,9 +599,7 @@ export class CancelApptStore {
         if (isMeetingBlock || (apiError?.statusCode === 409 && content.includes('cancel'))) {
             return {
                 kind: 'meeting',
-                title: this.t('cancelAppt.common.blocked.meetingTitle'),
                 description: error.description ?? this.t('cancelAppt.common.blocked.meetingDescription'),
-                helperText: this.t('cancelAppt.common.blocked.meetingHelper'),
                 iconKind: 'video',
             };
         }
@@ -596,10 +612,20 @@ export class CancelApptStore {
         if (isWindowBlock) {
             return {
                 kind: 'window',
-                title: this.t(this.blockedTitleKey),
                 description: error.description ?? this.t(this.blockedDescriptionKey),
-                helperText: this.t('cancelAppt.common.blocked.windowHelper'),
                 iconKind: 'clock',
+            };
+        }
+
+        return null;
+    }
+
+    private mapRestrictionToBlockedInfo(restriction: ApptCancellationRestriction): CancelBlockedInfo | null {
+        if (restriction.code === 'PATIENT_ONLY_BLOCK_AFTER_BOTH_JOINED') {
+            return {
+                kind: 'participantRestriction',
+                description: restriction.message,
+                iconKind: 'video',
             };
         }
 

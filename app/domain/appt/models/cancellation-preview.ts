@@ -3,6 +3,7 @@ import { ApptStatus } from './appt-status';
 import { RefundCalculationSchema } from './refund-calculation';
 import { ApptPaymentStatus } from './appt-payment-status';
 import { ApptRefundPolicySchema } from './appt-refund-policy';
+import { ApptCancellationRestrictionSchema } from './appt-cancellation-restriction';
 
 export const ApptCancellationWindowSchema = z.object({
     allowed: z.boolean(),
@@ -46,6 +47,7 @@ export const ApptCancellationPreviewSchema = z.object({
     isFreeAppointment: z.boolean(),
     cancellationWindow: ApptCancellationWindowSchema,
     payment: CancellationPaymentInfoSchema.nullable(),
+    restriction: ApptCancellationRestrictionSchema.nullish().transform((value) => value ?? null),
     cancellationReasons: z.array(CancellationReasonInfoSchema),
 });
 
