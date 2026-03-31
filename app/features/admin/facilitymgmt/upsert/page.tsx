@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 import { useMatch, useNavigate, useParams } from "react-router";
 import { FacilityUpsertStore } from "./store";
 import { FacilityUpsertForm } from "./view";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
+import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 
 //#region Helper Types & Hooks
 //Code Review: COMPLETED
@@ -30,13 +32,13 @@ function useUpsertRouteParams(): UpsertRouteParams {
     const params = useParams<{ facilityId?: string }>();
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
     const isCreateMode = !params.facilityId && !isSettingsRoute;
-    const facilityId = isSettingsRoute 
-        ? facilityConfig.facilityId 
+    const facilityId = isSettingsRoute
+        ? facilityConfig.facilityId
         : (params.facilityId ?? null);
     return { facilityId, isCreateMode };
 }
 
-function useUpsertUI(isCreateMode: boolean) {
+function useUpsertUI(isCreateMode: boolean, facilityId: string | null) {
     const { t } = useTranslation([facilityMgmtNamespace, baseNamespace]);
     const saveButtonLabel = isCreateMode
         ? t("facilityUpsert.actionCreate", { ns: facilityMgmtNamespace })
@@ -45,7 +47,9 @@ function useUpsertUI(isCreateMode: boolean) {
     const editTitle = t("facilityUpsert.editTitle", { ns: facilityMgmtNamespace });
     const backRoute = adminFacilityListRoute;
     const backLabel = t("facilityUpsert.pageBreadcrumbs.allFacilities", { ns: facilityMgmtNamespace });
-    const editLabel = t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace });
+    const editLabel = isCreateMode
+        ? t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace })
+        : `${t("facilityUpsert.pageBreadcrumbs.edit", { ns: facilityMgmtNamespace })}/${formatHashedId(facilityId!)}`;
 
     return { saveButtonLabel, createTitle, editTitle, backRoute, backLabel, editLabel };
 }
@@ -79,7 +83,7 @@ export default function FacilityUpsertPage() {
         return () => store.unmount();
     }, [store]);
 
-    if(!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
+    if (!canEditFacilitySettings(sessionStore.adminUser.sessionRole)) {
         return (
             <AdminMain scrollable centered>
                 <PageForbidden />
@@ -124,7 +128,7 @@ export default function FacilityUpsertPage() {
 
 //#region Header
 function Header({ store }: { store: FacilityUpsertStore }) {
-    const { saveButtonLabel, createTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.isCreateMode);
+    const { saveButtonLabel, createTitle, backRoute, backLabel, editLabel } = useUpsertUI(store.isCreateMode, store.facilityId);
     const isSettingsRoute = !!useMatch(adminFacilitySettingsRoute);
 
     return (
@@ -147,7 +151,7 @@ function Header({ store }: { store: FacilityUpsertStore }) {
                     <AdminPageCrumb title={createTitle} />
                 ) : (
                     <>
-                        <AdminPageCrumb title={store.facilityDetails.name} />
+                        <AdminPageCrumb title={<OverflowText text={store.facilityDetails.name} maxWidth="12rem" />} />
                         <AdminPageCrumbSeparator />
                         <AdminPageCrumb title={editLabel} />
                     </>
@@ -156,14 +160,26 @@ function Header({ store }: { store: FacilityUpsertStore }) {
 
             <Observer>
                 {() => (
-                    <Button
-                        type="button"
-                        onClick={() => store.saveFacility()}
-                        disabled={store.saveState.isLoading}
-                        loading={store.saveState.isLoading}
-                    >
-                        {saveButtonLabel}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        {!store.isCreateMode && (
+                            <Button
+                                variant="outline"
+                                type="button"
+                                onClick={() => store.navigate(backRoute)}
+                                disabled={store.saveState.isLoading}
+                            >
+                                {store.t("actions.cancel", { ns: baseNamespace })}
+                            </Button>
+                        )}
+                        <Button
+                            type="button"
+                            onClick={() => store.saveFacility()}
+                            disabled={store.saveState.isLoading}
+                            loading={store.saveState.isLoading}
+                        >
+                            {saveButtonLabel}
+                        </Button>
+                    </div>
                 )}
             </Observer>
         </AdminPageHeaderBar>
