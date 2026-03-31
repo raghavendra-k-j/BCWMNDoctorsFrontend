@@ -19,13 +19,15 @@ import { TableModalProvider } from "@/features/shared/components/datatable/table
 import { logger } from "@/core/utils/logger";
 import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
 import { MAX_500, MAX_70 } from "@/domain/common/const/textarea-const";
-import { errorToast, validationErrorToast } from "@/ui/components/toast";
+import { errorToast, successToast, validationErrorToast } from "@/ui/components/toast";
+import { DeleteConfirmationDialog } from '@/ui/components/alert-dialog/delete-confirmation-dialog';
 
 
 export function CurrentDiagnosis() {
     const store = usegyaneStore();
     const { t } = useTranslation(gynecologyNamespace);
     const CLEAR_VALUE = "__CLEAR_SELECTION__";
+    const [deleteWarningRow, setDeleteWarningRow] = useState<any>(null);
 
     const columns: TableWithFormColumn<any>[] = useMemo(() => [
         {
@@ -164,7 +166,7 @@ export function CurrentDiagnosis() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
-                            onClick={() => store.removeDiagnosisRow(row.id)}
+                            onClick={() => setDeleteWarningRow(row)}
                         >
                             <Trash2 className="w-4 h-4" />
                         </Button>
@@ -242,6 +244,28 @@ export function CurrentDiagnosis() {
                             />
 
                         </div>
+
+                        {deleteWarningRow && (
+                            <DeleteConfirmationDialog
+                                open={Boolean(deleteWarningRow)}
+                                onOpenChange={(open) => {
+                                    if (!open) setDeleteWarningRow(null);
+                                }}
+                                itemName={deleteWarningRow.diagnosis || "diagnosis"}
+                                confirmLabel="Delete"
+                                cancelLabel="Cancel"
+                                onConfirm={async () => {
+                                    const r = deleteWarningRow;
+                                    setDeleteWarningRow(null);
+                                    const result = await store.removeDiagnosisRowAsync(r.id);
+                                    if (result?.success === false) {
+                                        errorToast("Failed to delete diagnosis from database.");
+                                    } else if (r.visitDiagnosisId) {
+                                        successToast("Diagnosis deleted successfully.");
+                                    }
+                                }}
+                            />
+                        )}
                     </>
                 );
             }}

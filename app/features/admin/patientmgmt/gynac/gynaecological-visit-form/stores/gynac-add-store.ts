@@ -285,6 +285,7 @@ export class GynacAddStore {
   setFollowUpUnit = (unit: string) => this.followUpStore.setFollowUpUnit(unit);
   addDiagnosisRow = (d = "", i = "") => this.diagnosisStore.addDiagnosisRow(d, i);
   removeDiagnosisRow = (id: string) => this.diagnosisStore.removeDiagnosisRow(id);
+  removeDiagnosisRowAsync = async (id: string) => await this.diagnosisStore.removeDiagnosisRowAsync(id, this.currentPatientId);
   updateDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateDiagnosisRow(id, f, v);
   updateActiveDiagnosisRow = (id: string, f: keyof DiagnosisRow, v: any) => this.diagnosisStore.updateActiveDiagnosisRow(id, f, v);
   clearAllDiagnoses = () => this.diagnosisStore.clearAllDiagnoses();
