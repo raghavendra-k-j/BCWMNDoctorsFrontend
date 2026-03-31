@@ -224,12 +224,6 @@
         "close": "Close",
         "keepAppointment": "Keep Appointment"
       },
-      "fields": {
-        "reasonCode": "Cancellation Reason",
-        "reasonCodePlaceholder": "Select a reason",
-        "additionalComments": "Additional Comments",
-        "additionalCommentsPlaceholder": "Share any helpful details about this cancellation..."
-      },
       "blocked": {
         "meetingTitle": "Cancellation is unavailable right now",
         "meetingDescription": "This appointment cannot be cancelled because the consultation is already live.",
@@ -273,16 +267,19 @@
         "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
+        "reasonCode": "Cancellation reason type",
+        "reasonCodePlaceholder": "Select a reason type",
         "reason": "Why are you cancelling?",
         "reasonPlaceholder": "Share your reason so we can improve...",
-        "additionalCommentsPlaceholder": "Add anything you want the clinic to know about this cancellation..."
+        "additionalComments": "Reason:",
+        "additionalCommentsPlaceholder": "Describe the specific reason for cancelling"
       },
       "refund": {
         "amountPaid": "You paid",
         "title": "Your Refund",
         "subtitle": "Here's what you'll receive back"
       },
-      "success": "Your appointment has been cancelled. We hope to see you again soon!"
+      "success": "Your appointment has been cancelled."
     },
     "staff": {
       "subtitle": "Cancel patient appointment",
@@ -297,9 +294,12 @@
         "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
+        "reasonCode": "Cancellation reason type",
+        "reasonCodePlaceholder": "Select a reason type",
         "reason": "Cancellation Reason",
         "reasonPlaceholder": "Enter the reason for cancellation...",
-        "additionalCommentsPlaceholder": "Add any notes the clinic team should keep for this cancellation..."
+        "additionalComments": "Reason:",
+        "additionalCommentsPlaceholder": "Describe the specific reason for cancelling"
       },
       "refund": {
         "amountPaid": "Amount paid",

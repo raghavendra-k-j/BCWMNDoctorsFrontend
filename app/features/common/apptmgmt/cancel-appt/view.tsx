@@ -1,3 +1,4 @@
+import { CHANGE_REASON_MAX_LENGTH } from "@/domain/common/const/consulation-const";
 import { ComponentError } from "@/features/common/shared/components/component-error";
 import { useSessionStore } from "@/features/session/context";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
@@ -201,7 +202,7 @@ function CancelFormView() {
 
 function ReasonSection() {
     const store = useCancelApptStore();
-    const t = store.t;
+    const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
 
     if (!store.showReasonSelector) {
         return null;
@@ -211,8 +212,8 @@ function ReasonSection() {
         <div className="space-y-4 p-5">
             <SelectFormField
                 id="cancel-reason-code"
-                label={t('cancelAppt.common.fields.reasonCode')}
-                placeholder={t('cancelAppt.common.fields.reasonCodePlaceholder')}
+                label={store.t(`${prefix}.fields.reasonCode`)}
+                placeholder={store.t(`${prefix}.fields.reasonCodePlaceholder`)}
                 field={store.selectedReasonField}
                 options={store.availableReasons}
                 optionValue={(reason) => reason.reasonCode}
@@ -233,10 +234,12 @@ function CommentsSection() {
         <div className="p-5">
             <TextareaFormField
                 id="cancel-reason-comment"
-                label={store.t('cancelAppt.common.fields.additionalComments')}
+                label={store.t(`${prefix}.fields.additionalComments`)}
                 placeholder={store.t(`${prefix}.fields.additionalCommentsPlaceholder`)}
                 field={store.reasonComment}
                 rows={4}
+                maxLength={CHANGE_REASON_MAX_LENGTH}
+                showCharacterCount={true}
                 required
             />
         </div>

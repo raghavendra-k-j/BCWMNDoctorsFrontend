@@ -1,6 +1,7 @@
 import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { APPT_CANCELLATION_REASON_CODES } from "@/domain/appt/const/cancellation-reason-codes";
 import type { ApptRefundPolicy } from "@/domain/appt/models/appt-refund-policy";
 import { ApptRefundPolicyType } from "@/domain/appt/models/appt-refund-policy-type";
 import type { CancellationReasonInfo, ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
@@ -527,8 +528,11 @@ export class CancelApptStore {
             return null;
         }
 
+        const reasonCode = this.selectedReason.reasonCode?.trim()
+            || APPT_CANCELLATION_REASON_CODES.PATIENT_NOT_AVAILABLE;
+
         return {
-            reasonCode: this.selectedReason.reasonCode,
+            reasonCode,
             reason: this.reasonComment.value.trim(),
             ...(this.showCustomRefundInput && this.parsedCustomRefundAmount !== null
                 ? { customRefundAmount: this.parsedCustomRefundAmount }
