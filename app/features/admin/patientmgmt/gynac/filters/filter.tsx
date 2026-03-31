@@ -68,7 +68,7 @@ export function GynacFilter() {
                     {/* DATE RANGE */}
                     <FilterSection
                         label="Date Range"
-                        count={(dateFrom || dateTo) ? 1 : 0}
+
                     >
                         <div className="grid grid-cols-2 gap-3">
                             <div>
@@ -99,10 +99,10 @@ export function GynacFilter() {
                     {/* Consultation Mode */}
                     <FilterSection
                         label={t("filter.consultation.mode")}
-                        count={selectedModes.length > 0 ? 1 : 0}
+
                     >
                         <div className="space-y-2">
-                            {FilterConsultationMode.values.map((mode) => (
+                            {FilterConsultationMode.values.map((mode: any) => (
                                 <label
                                     key={mode.value}
                                     className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors"

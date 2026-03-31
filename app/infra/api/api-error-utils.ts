@@ -34,6 +34,7 @@ export function parseApiError(error: any): AppError {
             description: detail,
             statusCode: status,
             code: data?.errorCode,
+            data: data?.data,
             allowRetry: allowRetry,
         });
     }

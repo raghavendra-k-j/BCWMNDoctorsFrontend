@@ -313,7 +313,7 @@
     "status": "Status",
     "paymentStatus": "Payment Status",
     "createdAt": "Created Date",
-    "actions": "",
+    "actions": "Actions",
     "actionView": "View",
     "actionCancel": "Cancel",
     "actionReschedule": "Reschedule",

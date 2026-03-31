@@ -6,7 +6,7 @@ import type { PatientMedHistoryUpsertReq } from "@/domain/medical-history/models
 import type { SharedMedicalHistoryStore } from "@/features/admin/patientmgmt/medical-history/shared-tab/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import dayjs from "dayjs";
-import { action, makeObservable, reaction, runInAction } from "mobx";
+import { action, computed, makeObservable, reaction, runInAction } from "mobx";
 
 import { ExaminationReqSchema } from "../../../api/models/gynac-models/examination-req";
 import { GynaecologyReqSchema } from "../../../api/models/gynac-models/gynaecology-req";
@@ -103,13 +103,19 @@ export class GynacFormStore {
     scans!: FieldState<string>;
     //endregion
 
+    get menarcheAgeWarning() {
+        return this.menarcheAge.warning;
+    }
+
+
     constructor(parentStore: GynacAddStore) {
         this.parentStore = parentStore;
         this.initFields();
         this.setupReactions();
         makeObservable(this, {
             resetForm: action,
-            populateForm: action
+            populateForm: action,
+            menarcheAgeWarning: computed
         });
     }
 
@@ -169,7 +175,8 @@ export class GynacFormStore {
             validator: GynacValidators.buildMenstrualPatternValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
         });
         this.menarcheAge = this.form.field<string>("menarcheAge", "", {
-            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })
+            validator: GynacValidators.buildMenarcheAgeValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" }),
+            warningValidator: GynacValidators.getMenarcheAgeWarning
         });
         this.flow = this.form.field<string | null>("flow", null, {
             validator: GynacValidators.buildFlowValidator({ isRequired: () => this.menstrualStatus.value === "Reproductive" || this.menstrualStatus.value === "Post Menarche" })

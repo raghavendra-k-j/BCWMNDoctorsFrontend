@@ -47,13 +47,13 @@ export function StaffTableView() {
             {
                 id: "email",
                 headerRenderFn: () => t('listTable.email', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.email,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.email}</span>,
                 width: { kind: "flex", min: 240 },
             },
             {
                 id: "phone",
                 headerRenderFn: () => t('listTable.phone', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.phone,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.phone}</span>,
                 width: { kind: "flex", min: 160 },
             },
             {
@@ -78,7 +78,7 @@ export function StaffTableView() {
             {
                 id: "role",
                 headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.roleName,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.roleName}</span>,
                 width: { kind: "flex", min: 160 },
             },
         ];
@@ -87,25 +87,25 @@ export function StaffTableView() {
             {
                 id: "qualification",
                 headerRenderFn: () => t('listTable.qualification', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.qualification,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.qualification}</span>,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "speciality",
                 headerRenderFn: () => t('listTable.speciality', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.speciality,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.speciality}</span>,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "registrationNo",
                 headerRenderFn: () => t('listTable.registration', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.registrationNo,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.registrationNo}</span>,
                 width: { kind: "flex", min: 200 },
             },
             {
                 id: "experience",
                 headerRenderFn: () => t('listTable.experience', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => user.yearsOfExperience ? `${user.yearsOfExperience} years` : null,
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.yearsOfExperience ? `${user.yearsOfExperience} years` : null}</span>,
                 width: { kind: "flex", min: 100 },
             },
         ];
@@ -114,7 +114,7 @@ export function StaffTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('listTable.created', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => formatDate(user.createdAt),
+                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(user.createdAt)}</span>,
                 width: { kind: "flex", min: 130 },
             },
         ];

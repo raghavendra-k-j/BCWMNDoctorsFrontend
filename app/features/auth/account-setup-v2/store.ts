@@ -1,12 +1,12 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import type { AccountSetupStateRes } from "@/domain/auth/models/account-setup-models";
+import { ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED, ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED, type AccountSetupStateRes } from "@/domain/auth/models/account-setup-models";
 import type { AccountSetupState } from "@/domain/auth/models/account-setup-state";
 import { AccountSetupStep } from "@/domain/auth/models/account-setup-step";
-import { getAccountSetupState } from "@/domain/auth/services/auth-service";
+import { getAccountSetupState, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import type { SessionStore } from "@/features/session/store";
-import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
+import { getLoginPageRoute, getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
@@ -47,6 +47,10 @@ export class AccountSetupV2Store {
     _accountSetupState: AccountSetupState | null = null;
     sessionStore: SessionStore;
 
+    // Error states
+    isExpired: boolean = false;
+    expiredUserType: UserType | null = null;
+
     constructor({ navigate, t, accountSetupId, sessionStore }: AccountSetupV2StoreProps) {
         this.navigate = navigate;
         this.t = t;
@@ -56,6 +60,8 @@ export class AccountSetupV2Store {
         makeObservable<this, "_accountSetupState">(this, {
             accountSetupStateLoadState: observable.ref,
             _accountSetupState: observable.ref,
+            isExpired: observable,
+            expiredUserType: observable.ref,
             currentStep: computed,
             userType: computed,
             isCompleted: computed,
@@ -104,6 +110,26 @@ export class AccountSetupV2Store {
         catch (error) {
             logger.error("Failed to fetch account setup state:", error);
             const appError = toAppError(error);
+
+            if (appError.code === ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED) {
+                const userTypeVal = appError.data?.userType;
+                if (userTypeVal) {
+                    const userType = UserType.requireFromValue(userTypeVal);
+                    this.navigate(getLoginPageRoute(userType), { replace: true });
+                    return;
+                }
+            }
+
+            if (appError.code === ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED) {
+                const userTypeVal = appError.data?.userType;
+                runInAction(() => {
+                    this.isExpired = true;
+                    this.expiredUserType = userTypeVal ? UserType.requireFromValue(userTypeVal) : null;
+                    this.accountSetupStateLoadState = DataState.error(appError);
+                });
+                return;
+            }
+
             runInAction(() => { this.accountSetupStateLoadState = DataState.error(appError); });
             errorToast(appError.message, { description: appError.description });
         }
@@ -116,6 +142,11 @@ export class AccountSetupV2Store {
                     this._accountSetupState = result.accountSetupState;
                 }
                 this.sessionStore.updateSession(result.loginRes);
+                saveAuthDetails({
+                    authToken: result.loginRes.authToken,
+                    userType: result.loginRes.currentUser.userType,
+                    rememberMe: true,
+                });
                 
                 logger.debug("Account setup completed. Redirecting to login page.");
                 const userType = result.loginRes.currentUser.userType;
