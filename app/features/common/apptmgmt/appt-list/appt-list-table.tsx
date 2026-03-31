@@ -142,8 +142,8 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-default font-medium">{formatDate(appt.slotStartsAt)}</span>
-                        <span className="text-secondary text-sm-m">{formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}</span>
+                        <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{formatDate(appt.slotStartsAt)}</span>
+                        <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatTime(appt.slotStartsAt)} - {formatTime(appt.slotEndsAt)}</span>
                     </div>
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },
@@ -174,8 +174,8 @@ export function ApptListTable(props: ApptListTableProps) {
                             imageUrl={serverFileUrlSafe(appt.patientProfilePictureUrl)}
                         />
                         <div className="flex flex-col gap-0.5 justify-center">
-                            <span className="text-default font-medium">{formatFullName(appt.patientName, null, appt.patientSalutation)}</span>
-                            <span className="text-secondary text-sm-m">{formatHashedId(appt.patientId)}</span>
+                            <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{formatFullName(appt.patientName, null, appt.patientSalutation)}</span>
+                            <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatHashedId(appt.patientId)}</span>
                         </div>
                     </div>
                 ),
@@ -190,7 +190,7 @@ export function ApptListTable(props: ApptListTableProps) {
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1 items-start">
                         <ApptDerivedStatusBadge status={appt.derivedStatus} />
-                        <span className="text-secondary text-sm-m">{formatHashedId(appt.apptId)}</span>
+                        <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatHashedId(appt.apptId)}</span>
                     </div>
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },
@@ -209,17 +209,17 @@ export function ApptListTable(props: ApptListTableProps) {
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
                         {appt.clinicalCategoryName ? (
-                            <span className="text-default font-medium">
+                            <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">
                                 {appt.clinicalCategoryName}
                             </span>
                         ) : null}
                         {appt.apptTypeName ? (
-                            <span className="text-secondary text-sm-m">
+                            <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">
                                 {appt.apptTypeName}
                             </span>
                         ) : null}
                         {!appt.clinicalCategoryName && !appt.apptTypeName && (
-                            <span className="text-default">-</span>
+                            <span className="text-[length:var(--data-tabe-font-size-default)]">-</span>
                         )}
                     </div>
                 ),
@@ -249,8 +249,8 @@ export function ApptListTable(props: ApptListTableProps) {
                 ),
                 cellRenderFn: (appt) => (
                     <div className="flex flex-col gap-1">
-                        <span className="text-default font-medium">{formatDate(appt.createdAt)}</span>
-                        <span className="text-secondary text-sm-m">{formatTime(appt.createdAt)}</span>
+                        <span className="text-[length:var(--data-tabe-font-size-default)] font-medium">{formatDate(appt.createdAt)}</span>
+                        <span className="text-secondary text-[length:var(--data-tabe-font-size-secondary)]">{formatTime(appt.createdAt)}</span>
                     </div>
                 ),
                 width: { kind: "auto", whitespace: "nowrap" },

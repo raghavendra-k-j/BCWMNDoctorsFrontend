@@ -12,6 +12,7 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { TwoColCell } from "@/features/shared/components/table-cells/two-col-cell";
+import { WrappedCell } from "@/features/shared/components/table-cells/wrapped-cell";
 import { canCreateFacilityUnavailability, canDeleteFacilityUnavailability, canEditFacilityUnavailability, canViewFacilityUnavailability } from "@/features/shared/permissions/facility-permissions";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { CalendarAvatar } from "@/ui/components/calendar-avatar";
@@ -160,8 +161,8 @@ function FacilityUnavailabilityTable() {
             {
                 id: "reason",
                 headerRenderFn: () => t("facilityHolidayListTable.reason"),
-                cellRenderFn: (item: FacilityUnavailability) => item.reason,
-                width: { kind: "flex", weight: 1, min: 200 },
+                cellRenderFn: (item: FacilityUnavailability) => <WrappedCell text={item.reason} />,
+                width: { kind: "flex", weight: 1, min: 200, max: 350 },
             },
         ];
 

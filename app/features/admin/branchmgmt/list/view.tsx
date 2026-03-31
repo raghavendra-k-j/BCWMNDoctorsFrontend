@@ -12,6 +12,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
+import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
@@ -93,7 +94,7 @@ function ListTable() {
         {
             id: 'branchId',
             headerRenderFn: () => t("branchListTable.id", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatHashedId(branch.branchId),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatHashedId(branch.branchId)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
@@ -105,7 +106,7 @@ function ListTable() {
         {
             id: 'contactNumber',
             headerRenderFn: () => t("branchListTable.contactNumber", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.contactNumber ?? '-',
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{branch.contactNumber ?? '-'}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
@@ -117,7 +118,7 @@ function ListTable() {
         {
             id: 'createdAt',
             headerRenderFn: () => t("branchListTable.createdAt", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => formatDate(branch.createdAt),
+            cellRenderFn: (branch) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(branch.createdAt)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
     ];

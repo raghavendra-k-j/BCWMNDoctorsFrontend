@@ -2,7 +2,7 @@ import type { BranchDetails } from "@/domain/facilitymgmt/models/branch-details"
 import type { BranchUpsertReq } from "@/domain/facilitymgmt/models/branch-models";
 import { BranchUpsertReqSchema } from "@/domain/facilitymgmt/models/branch-models";
 import { BranchType } from "@/domain/facilitymgmt/models/branch-type";
-import { buildEmailValidator, buildNotNullValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator } from "@/domain/validation/common-validations";
+import { buildEmailValidator, buildNotNullValidator, buildPhoneValidator, buildPincodeValidator, buildStringValidator, buildWebsiteValidator } from "@/domain/validation/common-validations";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
@@ -110,7 +110,7 @@ export class BranchFormStore {
             }),
         });
         this.website = this.form.field<string>("website", "", {
-            validator: buildStringValidator({
+            validator: buildWebsiteValidator({
                 label: this.t("contactFields.website.label", { ns: baseNamespace }),
                 required: () => false,
                 minLength: this.parentStore.upsertPolicy.commonFormPolicy.contactDetailsPolicy.websiteMinLength,

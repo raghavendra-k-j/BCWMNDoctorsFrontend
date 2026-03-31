@@ -7,13 +7,18 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import { AuthLegalFooter } from "../components/auth-page-components";
+import { ArrowRight, CircleAlert } from "lucide-react";
 import {
     AuthCenteredContent,
     AuthContent,
+    AuthFormCard,
+    AuthFormHeader,
     AuthPage,
     AuthPageError,
     AuthPageLoader,
 } from "../components/auth-page-container";
+import { Button } from "@/ui/components/button";
+import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { DoctorProfileStepView } from "./doctor-profile/view";
 import { PasswordSetupStepView } from "./password-setup/view";
 import { SetupCompletedStepView } from "./setup-completed/view";
@@ -73,6 +78,11 @@ export default function AccountSetupV2Page() {
                                 );
                             case DataStatus.ERROR: {
                                 const appError = initState.error;
+
+                                if (store.isExpired) {
+                                    return <ExpiredLinkView />;
+                                }
+
                                 return (
                                     <AuthCenteredContent>
                                         <AuthPageError
@@ -153,6 +163,42 @@ function StepRouter() {
                 );
             }}
         </Observer>
+    );
+}
+//#endregion
+
+
+//#region Expired Link View
+function ExpiredLinkView() {
+    const store = useAccountSetupV2Store();
+    const { t } = useTranslation([authNamespace]);
+    const userType = store.expiredUserType;
+
+    const handleGoToLogin = () => {
+        if (userType) {
+            store.navigate(getLoginPageRoute(userType), { replace: true });
+        } else {
+            store.navigate("/", { replace: true });
+        }
+    };
+
+    return (
+        <AuthCenteredContent className="max-w-lg">
+            <AuthFormCard>
+                <AuthFormHeader
+                    icon={<CircleAlert className="size-6 text-destructive" />}
+                    title={t("expiredLink.title", { ns: authNamespace })}
+                    description={t("expiredLink.description", { ns: authNamespace })}
+                />
+                <div className="mt-6">
+                    <Button onClick={handleGoToLogin} className="w-full inline-flex items-center gap-2">
+                        {t("expiredLink.action", { ns: authNamespace })}
+                        <ArrowRight className="size-4" />
+                    </Button>
+                </div>
+            </AuthFormCard>
+            <AuthLegalFooter />
+        </AuthCenteredContent>
     );
 }
 //#endregion

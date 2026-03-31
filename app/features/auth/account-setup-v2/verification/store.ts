@@ -6,6 +6,7 @@ import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel"
 import { VerificationMode } from "@/domain/common/models/verification-mode";
 import { buildEmailValidator, buildOtpValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
 import { calculateRemainingSeconds } from "@/features/auth/account-setup/utils";
+import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -356,6 +357,14 @@ export class VerificationStore {
             this.otpSessionId = null;
         });
         this.stopCountdownTimer();
+    }
+
+    navigateToLogin() {
+        const userType = this.accountSetupV2Store.userType;
+        if (userType) {
+            const loginRoute = getLoginPageRoute(userType);
+            this.accountSetupV2Store.navigate(loginRoute);
+        }
     }
 
     setChannel(channel: OtpDeliveryChannel) {
