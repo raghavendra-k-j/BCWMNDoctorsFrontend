@@ -73,7 +73,7 @@ export function ManagementSection() {
         <div className="space-y-6">
             <DiagnosisView />
             <InvestigationsView />
-            <PrescriptionSection store={store.prescriptionStore} />
+            <PrescriptionSection store={store.prescriptionStore} patientId={store.currentPatientId} />
             <FollowUpView />
         </div>
     );

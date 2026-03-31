@@ -19,6 +19,7 @@ export interface DiagnosisRow {
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagCode?: number;
+    error?: string;
 }
 
 export class GynacDiagnosisStore {
@@ -97,6 +98,10 @@ export class GynacDiagnosisStore {
                 row.notes.set(value);
             } else {
                 (row as any)[field] = value;
+                // Clear error message when user starts typing
+                if (field === 'diagnosis' || field === 'diagnosisName') {
+                    row.error = undefined;
+                }
             }
         }
     }

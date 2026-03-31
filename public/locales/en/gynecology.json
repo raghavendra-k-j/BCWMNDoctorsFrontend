@@ -239,5 +239,12 @@
         "saving": "Saving...",
         "updating": "Updating..."
     },
+    "validation": {
+        "diagnosis": {
+            "required": "Diagnosis  is required",
+            "missing_in_capture": "Diagnosis  is required",
+            "advice_range": "Diagnosis Advice must be between 2 and 500 characters."
+        }
+    },
     "v.stands.for.visit": "(V stands for Visit)"
 }

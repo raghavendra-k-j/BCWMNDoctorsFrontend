@@ -6,6 +6,8 @@ import type { SessionStore } from "@/features/session/store";
 import { VisitInternalCategory } from "@/domain/appt/models/visit-internal-category";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, reaction, runInAction } from "mobx";
+import i18n from "@/i18n/i18n";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 import { toast } from "sonner";
 import type { VisitApptStore } from "../../../components/visit-appt/store";
 import type { MedicalHistoryDataStore } from "../../../medical-history/store";
@@ -175,12 +177,12 @@ export class GynacAddStore {
   //region Operations
   async submit(onSuccess: () => void) {
     logger.debug("Submitting gynac visit");
-    // Validate form and show error if validation fails
-    if (!this.form.validateForm()) {
+    const isFormValid = this.form.validateForm();
+    const errorMessages: string[] = [];
+
+    if (!isFormValid) {
       const errors = this.form.getErrors();
-      const errorMessages = Object.values(errors).filter(Boolean) as string[];
-      validationErrorToast(errorMessages);
-      return;
+      errorMessages.push(...(Object.values(errors).filter(Boolean) as string[]));
     }
 
     // Menarche age warning (If <9 or >15, show warning but let them save)
@@ -191,21 +193,29 @@ export class GynacAddStore {
 
     // Validate diagnosis rows - ensure all added rows have a diagnosis name
     if (this.diagnosisStore.diagnosisRows.length > 0) {
-      const hasEmptyDiagnosis = this.diagnosisStore.diagnosisRows.some(row => !row.diagnosis?.trim());
-      if (hasEmptyDiagnosis) {
-        errorToast("Please select a diagnosis name for all added rows before saving.");
-        return;
+      const emptyRows = this.diagnosisStore.diagnosisRows.filter(row => !row.diagnosis?.trim());
+      if (emptyRows.length > 0) {
+        runInAction(() => {
+          emptyRows.forEach(row => { row.error = i18n.t(`${gynecologyNamespace}:validation.diagnosis.required`); });
+        });
+        errorMessages.push(i18n.t(`${gynecologyNamespace}:validation.diagnosis.missing_in_capture`));
+      } else {
+        runInAction(() => {
+          this.diagnosisStore.diagnosisRows.forEach(row => { row.error = undefined; });
+        });
       }
     }
 
     if (this.diagnosisStore.hasAdviceErrors) {
-      errorToast("Advice must be between 2 and 500 characters.");
-      return;
+      errorMessages.push(i18n.t(`${gynecologyNamespace}:validation.diagnosis.advice_range`));
     }
 
     if (this.prescriptionStore.hasPrescriptionErrors) {
-      const errs = this.prescriptionStore.getPrescriptionErrorMessages();
-      errorToast(`Please fix the following prescription errors:\n${errs.join("\n")}`);
+      errorMessages.push(...this.prescriptionStore.getPrescriptionErrorMessages());
+    }
+
+    if (errorMessages.length > 0) {
+      validationErrorToast(errorMessages);
       return;
     }
 
