@@ -3,7 +3,7 @@ import { AppError } from '@/core/error/app-error';
 import { logger } from '@/core/utils/logger';
 import { ResEither } from '@/core/utils/res-either';
 import { ApptDetailsSchema, type ApptDetails } from '@/domain/appt/models/appt-details';
-import { CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
+import { CancellationReqSchema, CreateApptReqSchema, RescheduleReqSchema, VerifySlotAvailabilityReqSchema, VerifySlotAvailabilityResSchema, type CancellationReq, type CreateApptReq, type RescheduleReq, type VerifySlotAvailabilityReq, type VerifySlotAvailabilityRes } from '@/domain/appt/models/appt-upsert-models';
 import type { DoctorSlotListItem } from '@/domain/appt/models/doctor-slot';
 import { DoctorSlotListItemSchema } from '@/domain/appt/models/doctor-slot';
 import { ApptListPagedRes, QueryApptListReqSchema, type QueryApptListReq } from '@/domain/appt/models/query-appt-models';
@@ -96,7 +96,8 @@ export async function getApptDetails(apptId: string): Promise<ResEither<AppError
 // Cancels an appointment with a reason
 export async function cancelAppointment(apptId: string, req: CancellationReq): Promise<ResEither<AppError, ApptDetails>> {
     try {
-        const response = await api.client.post(cancelAppointmentEndpoint(apptId), req);
+        const parsedReq = CancellationReqSchema.parse(req);
+        const response = await api.client.post(cancelAppointmentEndpoint(apptId), parsedReq);
         const details = ApptDetailsSchema.parse(response.data);
         return ResEither.data(details);
     }

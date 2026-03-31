@@ -12,6 +12,8 @@ export const ApptRefundInfoSchema = z.object({
     refundStatus: z.string().transform((v) => CancellationRefundStatus.requireFromValue(v)),
     ineligibleReason: z.string().nullable().transform((v) => v ? RefundIneligibleReason.requireFromValue(v) : null),
     refundMode: z.string().nullable().transform((v) => v ? RefundMode.requireFromValue(v) : null),
+    pgRefundId: z.string().nullable().optional(),
+    refundedAt: z.coerce.date().nullable().optional(),
 });
 
 export type ApptRefundInfo = z.infer<typeof ApptRefundInfoSchema>;

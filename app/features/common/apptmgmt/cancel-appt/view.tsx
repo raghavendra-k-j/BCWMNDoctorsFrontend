@@ -1,6 +1,7 @@
+import { ComponentError } from "@/features/common/shared/components/component-error";
 import { useSessionStore } from "@/features/session/context";
 import { apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
-import { Spinner } from "@/ui/components/spinner";
+import { Button } from "@/ui/components/button";
 import {
     ActionDialog,
     ActionDialogBody,
@@ -8,44 +9,33 @@ import {
     ActionDialogContent,
     ActionDialogFooter,
     ActionDialogHeader,
-    ActionDialogTitle
+    ActionDialogTitle,
 } from "@/ui/components/dialog/action-dialog";
-import { Button } from "@/ui/components/button";
+import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+import { Spinner } from "@/ui/components/spinner";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
-import { ComponentError } from "@/features/common/shared/components/component-error";
-import { Ban } from "lucide-react";
+import { Clock3, Info, Video } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
-import { RefundInfoSection } from "./refund-info-view";
 import { useTranslation } from "react-i18next";
+import { RefundInfoSection } from "./refund-info-view";
 import { CancelApptContext, CancelApptStore, useCancelApptStore } from "./store";
 
 
 //#region Types
-/**
- * Props for the CancelAppointmentDialog component.
- */
 export type CancelDialogProps = {
-    /** ID of the appointment to cancel */
     appointmentId: string | number;
-    /** Callback triggered when the appointment is successfully cancelled */
     onAppointmentCancelled: () => void;
-    /** Callback triggered when the dialog is closed */
     onClose: () => void;
 }
 //#endregion
 
 
 //#region Main Component
-/**
- * Main dialog component for cancelling an appointment.
- * It initializes the store, handles the modal state, and renders the content.
- */
 export function CancelAppointmentDialog(props: CancelDialogProps) {
     const { t } = useTranslation([apptMgmtNamespace, baseNamespace]);
     const sessionStore = useSessionStore();
 
-    // Initialize the store once per appointmentId
     const store = useMemo(() => new CancelApptStore({
         t,
         apptId: props.appointmentId.toString(),
@@ -54,7 +44,6 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
         onClose: props.onClose,
     }), [props.appointmentId]);
 
-    // Lifecycle management: mount on open, unmount on close
     useEffect(() => {
         store.mount();
         return () => {
@@ -80,16 +69,12 @@ export function CancelAppointmentDialog(props: CancelDialogProps) {
 
 
 //#region Header
-/**
- * Renders the dialog header with title and close button.
- */
 function CancelDialogHeader() {
     const store = useCancelApptStore();
-    const t = store.t;
 
     return (
         <ActionDialogHeader className="border-b border-default">
-            <ActionDialogTitle>{t('cancelAppt.title')}</ActionDialogTitle>
+            <ActionDialogTitle>{store.t('cancelAppt.title')}</ActionDialogTitle>
             <ActionDialogCloseButton onClose={store.onClose} />
         </ActionDialogHeader>
     );
@@ -98,13 +83,6 @@ function CancelDialogHeader() {
 
 
 //#region Main Content
-/**
- * Main content switcher that renders different views based on the store state:
- * - Loading: While fetching context
- * - Error: If context fetch fails
- * - Blocked: If cancellation is not allowed
- * - Form: The main cancellation form
- */
 function CancelDialogMainContent() {
     const store = useCancelApptStore();
 
@@ -117,12 +95,12 @@ function CancelDialogMainContent() {
                     return <LoadingView />;
                 }
 
-                if (state.isError) {
-                    return <ErrorView />;
+                if (store.blockedInfo) {
+                    return <BlockedView />;
                 }
 
-                if (state.isLoaded && !store.canCancel) {
-                    return <BlockedView />;
+                if (state.isError) {
+                    return <ErrorView />;
                 }
 
                 if (state.isLoaded) {
@@ -138,18 +116,14 @@ function CancelDialogMainContent() {
 
 
 //#region Loading View
-/**
- * Renders a spinner while the cancellation context is being loaded.
- */
 function LoadingView() {
     const store = useCancelApptStore();
-    const t = store.t;
     const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
 
     return (
-        <div className="flex flex-col items-center justify-center py-16 gap-4">
+        <div className="flex flex-col items-center justify-center gap-4 py-16">
             <Spinner className="size-8 text-primary" />
-            <p className="text-secondary">{t(`${prefix}.loading`)}</p>
+            <p className="text-secondary">{store.t(`${prefix}.loading`)}</p>
         </div>
     );
 }
@@ -157,15 +131,12 @@ function LoadingView() {
 
 
 //#region Error View
-/**
- * Renders an error message if the cancellation context fails to load,
- * with a retry button.
- */
 function ErrorView() {
     const store = useCancelApptStore();
+
     return (
         <ComponentError
-            error={store.previewState.error!}
+            error={store.previewState.error}
             onRetry={() => store.loadContext()}
         />
     );
@@ -174,28 +145,39 @@ function ErrorView() {
 
 
 //#region Blocked View
-/**
- * Renders a view when cancellation is blocked based on business rules.
- * Displays the reason to the user with a clear visual indicator.
- */
 function BlockedView() {
     const store = useCancelApptStore();
-    const t = store.t;
-    const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+    const blockedInfo = store.blockedInfo;
+
+    if (!blockedInfo) {
+        return null;
+    }
+
+    const Icon = blockedInfo.iconKind === 'clock'
+        ? Clock3
+        : blockedInfo.iconKind === 'video'
+            ? Video
+            : Info;
+
+    const iconClasses = blockedInfo.iconKind === 'clock'
+        ? 'bg-amber-50 text-amber-600'
+        : blockedInfo.iconKind === 'video'
+            ? 'bg-sky-50 text-sky-600'
+            : 'bg-slate-50 text-slate-600';
 
     return (
-        <div className="flex flex-col items-center justify-center py-16 px-6">
-            <div className="flex flex-col items-center gap-4 max-w-sm">
-                <div className="rounded-full bg-border-tertiary p-4">
-                    <Ban className="size-7 text-tertiary" />
+        <div className="px-6 py-10">
+            <div className="flex flex-col items-center gap-4 text-center">
+                <div className={`flex size-14 items-center justify-center rounded-full ${iconClasses}`}>
+                    <Icon className="size-6" />
                 </div>
-                <div className="text-center space-y-2">
-                    <h3 className="font-semibold text-base text-strong">
-                        {t(`${prefix}.blocked.title`)}
-                    </h3>
-                    <p className="text-secondary text-sm leading-relaxed">
-                        {store.cannotCancelReason ?? t(`${prefix}.blocked.description`)}
-                    </p>
+
+                <div className="max-w-sm space-y-2">
+                    <h3 className="text-base font-semibold text-strong">{blockedInfo.title}</h3>
+                    <p className="text-sm leading-relaxed text-secondary">{blockedInfo.description}</p>
+                    {blockedInfo.helperText && (
+                        <p className="text-xs leading-relaxed text-tertiary">{blockedInfo.helperText}</p>
+                    )}
                 </div>
             </div>
         </div>
@@ -205,73 +187,83 @@ function BlockedView() {
 
 
 //#region Cancel Form View
-/**
- * Renders the form for cancellation inputs.
- * Includes refund info (if applicable) and reason field.
- */
 function CancelFormView() {
     const store = useCancelApptStore();
-    const t = store.t;
-    const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
 
     return (
         <div className="divide-y divide-default">
-            {/* Refund Information */}
-            <Observer>
-                {() => store.showRefundInfo ? <RefundInfoSection /> : null}
-            </Observer>
+            <ReasonSection />
+            <Observer>{() => store.showRefundInfo ? <RefundInfoSection /> : null}</Observer>
+            <CommentsSection />
+        </div>
+    );
+}
 
-            {/* Reason Field Section */}
-            <div className="p-5">
-                {/* Reason Textarea */}
-                <Observer>
-                    {() => (
-                        <TextareaFormField
-                            id="cancel-reason"
-                            label={t(`${prefix}.fields.reason`)}
-                            placeholder={t(`${prefix}.fields.reasonPlaceholder`)}
-                            field={store.reason}
-                            rows={3}
-                            required
-                        />
-                    )}
-                </Observer>
-            </div>
+function ReasonSection() {
+    const store = useCancelApptStore();
+    const t = store.t;
+
+    if (!store.showReasonSelector) {
+        return null;
+    }
+
+    return (
+        <div className="space-y-4 p-5">
+            <SelectFormField
+                id="cancel-reason-code"
+                label={t('cancelAppt.common.fields.reasonCode')}
+                placeholder={t('cancelAppt.common.fields.reasonCodePlaceholder')}
+                field={store.selectedReasonField}
+                options={store.availableReasons}
+                optionValue={(reason) => reason.reasonCode}
+                optionLabel={(reason) => reason.label}
+                onValueChange={(reason) => store.setSelectedReason(reason)}
+                clearable={false}
+                required
+            />
+        </div>
+    );
+}
+
+function CommentsSection() {
+    const store = useCancelApptStore();
+    const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+
+    return (
+        <div className="p-5">
+            <TextareaFormField
+                id="cancel-reason-comment"
+                label={store.t('cancelAppt.common.fields.additionalComments')}
+                placeholder={store.t(`${prefix}.fields.additionalCommentsPlaceholder`)}
+                field={store.reasonComment}
+                rows={4}
+                required
+            />
         </div>
     );
 }
 //#endregion
 
 
-//#region Refund Info Section
-// Moved to refund-info-view.tsx
-//#endregion
-//#endregion
-
-
 //#region Footer
-/**
- * Renders the dialog footer actions.
- * - Close/Keep Appointment button
- * - Confirm Cancellation button (red, loading state)
- */
 function CancelDialogFooterView() {
     const store = useCancelApptStore();
-    const t = store.t;
-    const prefix = store.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+    const closeLabel = store.previewState.isLoaded && store.canCancel
+        ? store.t('cancelAppt.common.actions.keepAppointment')
+        : store.t('cancelAppt.common.actions.close');
 
     return (
         <ActionDialogFooter className="border-t border-default bg-border-tertiary">
             <Observer>
                 {() => (
-                    <div className="flex flex-col @md:flex-row gap-2 w-full @md:justify-end">
+                    <div className="flex w-full flex-col gap-2 @md:flex-row @md:justify-end">
                         <Button
                             variant="outline"
                             onClick={() => store.onClose()}
                             disabled={store.cancelState.isLoading}
-                            className="w-full @sm:w-auto"
+                            className="w-full @md:w-auto"
                         >
-                            {t(`cancelAppt.common.actions.close`)}
+                            {closeLabel}
                         </Button>
                         {store.previewState.isLoaded && store.canCancel && (
                             <Button
@@ -280,7 +272,7 @@ function CancelDialogFooterView() {
                                 loading={store.cancelState.isLoading}
                                 className="w-full @md:w-auto"
                             >
-                                {t(`cancelAppt.common.actions.confirm`)}
+                                {store.t('cancelAppt.common.actions.confirm')}
                             </Button>
                         )}
                     </div>

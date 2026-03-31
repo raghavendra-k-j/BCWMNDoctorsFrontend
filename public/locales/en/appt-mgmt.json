@@ -215,13 +215,32 @@
     "common": {
       "actions": {
         "confirm": "Cancel Appointment",
-        "close": "Close"
+        "close": "Close",
+        "keepAppointment": "Keep Appointment"
+      },
+      "fields": {
+        "reasonCode": "Cancellation Reason",
+        "reasonCodePlaceholder": "Select a reason",
+        "additionalComments": "Additional Comments",
+        "additionalCommentsPlaceholder": "Share any helpful details about this cancellation..."
+      },
+      "blocked": {
+        "meetingTitle": "Cancellation is unavailable right now",
+        "meetingDescription": "This appointment cannot be cancelled because the consultation is already live.",
+        "meetingHelper": "If you still need help, please contact the clinic.",
+        "windowHelper": "If you still need help, please contact the clinic.",
+        "unavailableTitle": "Cancellation is unavailable right now",
+        "unavailableDescription": "We couldn't find a valid cancellation option for this appointment at the moment.",
+        "unavailableHelper": "Please close this window and contact the clinic if you need help with this appointment."
       },
       "refund": {
         "paidAmount": "Amount paid",
         "lessPgFee": "Processing fee",
+        "paymentProcessingFee": "Payment processing fee",
         "netRefundable": "Net refundable",
         "refundRate": "Refund rate",
+        "refundBasis": "Refund basis",
+        "cancellationCharges": "Cancellation charges",
         "calculatedRefund": "Calculated refund",
         "yourRefund": "Final Refund Amount",
         "viewPolicy": "View policy",
@@ -229,7 +248,10 @@
         "policyInfo": "Cutoff: {{cutoffTime}}",
         "belowMinThreshold": "Below ₹{{threshold}} minimum threshold. No refund will be processed.",
         "refundEligible": "{{percentage}}% Refund",
-        "refundNote": "Refunds are applicable as per refund policy."
+        "noRefundEligible": "No refund will be processed",
+        "refundNote": "Refunds are applicable as per refund policy.",
+        "fixedPercentageIncludesPgFee": "This reason refunds a fixed percentage of the full amount paid, including processing fee.",
+        "fixedPercentageExcludesPgFee": "This reason refunds a fixed percentage after the processing fee is deducted."
       }
     },
     "patient": {
@@ -239,15 +261,18 @@
       "loading": "Just a moment...",
       "blocked": {
         "title": "Cancellation Unavailable",
-        "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
+        "description": "This appointment cannot be cancelled right now.",
+        "deadlinePassed": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "leadTimeRequired": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
         "reason": "Why are you cancelling?",
-        "reasonPlaceholder": "Share your reason so we can improve..."
+        "reasonPlaceholder": "Share your reason so we can improve...",
+        "additionalCommentsPlaceholder": "Add anything you want the clinic to know about this cancellation..."
       },
       "refund": {
+        "amountPaid": "You paid",
         "title": "Your Refund",
         "subtitle": "Here's what you'll receive back"
       },
@@ -260,15 +285,18 @@
       "loading": "Loading cancellation details...",
       "blocked": {
         "title": "Cancellation Unavailable",
-        "description": "We're sorry, but this appointment can no longer be cancelled.",
-        "deadlinePassed": "This appointment can no longer be cancelled. Appointments must be cancelled at least {{leadTime}} before the appointment start time.",
-        "leadTimeRequired": "Appointments must be cancelled at least {{leadTime}} before the appointment start time to give us time to adjust."
+        "description": "This appointment cannot be cancelled right now.",
+        "deadlinePassed": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "leadTimeRequired": "This appointment can only be cancelled at least {{leadTime}} before it starts.",
+        "cancelBeforeStart": "This appointment can only be cancelled before it starts."
       },
       "fields": {
         "reason": "Cancellation Reason",
-        "reasonPlaceholder": "Enter the reason for cancellation..."
+        "reasonPlaceholder": "Enter the reason for cancellation...",
+        "additionalCommentsPlaceholder": "Add any notes the clinic team should keep for this cancellation..."
       },
       "refund": {
+        "amountPaid": "Amount paid",
         "title": "Refund Details",
         "subtitle": "Payment and refund breakdown",
         "noPayment": "No payment recorded.",
@@ -296,6 +324,7 @@
       "success": "Appointment cancelled successfully."
     },
     "validation": {
+      "reasonCodeRequired": "Please select a cancellation reason",
       "reasonRequired": "Please provide a cancellation reason",
       "reasonMinLength": "Reason must be at least {{min}} characters",
       "reasonMaxLength": "Reason must not exceed {{max}} characters",

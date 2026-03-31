@@ -1,19 +1,21 @@
+import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { formatLeadTimeDuration } from "@/features/shared/utils/time-format";
-import type { ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
-import { RefundTier } from "@/domain/appt/models/refund-tier";
+import type { ApptRefundPolicy } from "@/domain/appt/models/appt-refund-policy";
+import { ApptRefundPolicyType } from "@/domain/appt/models/appt-refund-policy-type";
+import type { CancellationReasonInfo, ApptCancellationPreview } from "@/domain/appt/models/cancellation-preview";
+import type { CancellationReq } from "@/domain/appt/models/appt-upsert-models";
 import { cancelAppointment, getCancellationPreview } from "@/domain/appt/services/apptmgmt-service";
-import { CHANGE_REASON_MAX_LENGTH, CHANGE_REASON_MIN_LENGTH } from "@/domain/common/const/consulation-const";
+import { CHANGE_REASON_MAX_LENGTH } from "@/domain/common/const/consulation-const";
+import { formatLeadTimeDuration } from "@/features/shared/utils/time-format";
+import { ApiError } from "@/infra/api/api-error";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
-import type { CancellationReq } from "@/domain/appt/models/appt-upsert-models";
-import { computed, makeObservable, observable, action, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-
 
 //#region Types
 export type CancelApptStoreProps = {
@@ -23,6 +25,16 @@ export type CancelApptStoreProps = {
     onAppointmentCancelled: () => void;
     onClose: () => void;
 }
+
+export type CancelBlockedInfo = {
+    kind: 'window' | 'meeting' | 'unknown';
+    title: string;
+    description: string;
+    helperText?: string;
+    iconKind: 'clock' | 'video' | 'info';
+}
+
+export type RefundViewMode = 'none' | 'timeBased' | 'fixedPercentage' | 'custom';
 //#endregion
 
 
@@ -38,6 +50,13 @@ export const useCancelApptStore = () => {
 //#endregion
 
 
+//#region Helpers
+function roundCurrency(value: number): number {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+//#endregion
+
+
 //#region Store
 export class CancelApptStore {
 
@@ -49,12 +68,13 @@ export class CancelApptStore {
     onClose: () => void;
 
     readonly form = new FieldsController();
-    reason: FieldState<string>;
+    selectedReasonField: FieldState<CancellationReasonInfo | null>;
+    reasonComment: FieldState<string>;
     customRefundAmount: FieldState<string>;
-    refundMode: 'calculated' | 'custom' = 'calculated';
 
     previewState: DataState<ApptCancellationPreview> = DataState.init();
     cancelState: DataState<void> = DataState.init();
+    previewErrorBlockedInfo: CancelBlockedInfo | null = null;
     //#endregion
 
 
@@ -69,42 +89,61 @@ export class CancelApptStore {
         makeObservable(this, {
             previewState: observable.ref,
             cancelState: observable.ref,
-            refundMode: observable,
+            previewErrorBlockedInfo: observable.ref,
 
             previewData: computed,
+            availableReasons: computed,
+            selectedReason: computed,
+            selectedReasonCode: computed,
+            selectedReasonLabel: computed,
+            selectedRefundPolicy: computed,
+            selectedRefundPolicyType: computed,
+            showReasonSelector: computed,
+            showReasonSummary: computed,
+            blockedInfo: computed,
             canCancel: computed,
-            cannotCancelReason: computed,
             showRefundInfo: computed,
-            showRefundModeSelector: computed,
+            refundViewMode: computed,
+            showCustomRefundInput: computed,
             parsedCustomRefundAmount: computed,
-            displayRefundAmount: computed,
-            isFullRefund: computed,
-            refundPercentage: computed,
             paidAmount: computed,
+            pgFee: computed,
             netAmount: computed,
-            isBelowMinThreshold: computed,
+            fixedPercentageAbsorbsPgFee: computed,
+            fixedPercentageProcessingFeeAmount: computed,
+            fixedPercentageCancellationChargesAmount: computed,
+            refundPercentage: computed,
+            refundBaseAmount: computed,
+            calculatedRefundAmount: computed,
+            displayRefundAmount: computed,
             minRefundThreshold: computed,
+            isBelowMinThreshold: computed,
+            hasRefundDifference: computed,
             earlyRefundPercentage: computed,
             lateRefundPercentage: computed,
-            refundTier: computed,
-            calculatedRefundAmount: computed,
-            hasRefundDifference: computed,
             earlyRefundCutoffTime: computed,
             earlyRefundCutoffHours: computed,
+            shouldShowTimeBasedPolicy: computed,
 
-            setRefundMode: action,
+            setSelectedReason: action,
         });
 
-        // Initialize form fields
-        this.reason = this.form.field<string>('reason', '', {
+        this.selectedReasonField = this.form.field<CancellationReasonInfo | null>('selectedReason', null, {
             validator: (value) => {
-                if (!value || value.trim() === '') {
+                if (!value) {
+                    return this.t('cancelAppt.validation.reasonCodeRequired');
+                }
+                return null;
+            },
+        });
+
+        this.reasonComment = this.form.field<string>('reason', '', {
+            validator: (value) => {
+                const trimmed = value?.trim() || '';
+                if (!trimmed) {
                     return this.t('cancelAppt.validation.reasonRequired');
                 }
-                if (value.length < CHANGE_REASON_MIN_LENGTH) {
-                    return this.t('cancelAppt.validation.reasonMinLength', { min: CHANGE_REASON_MIN_LENGTH });
-                }
-                if (value.length > CHANGE_REASON_MAX_LENGTH) {
+                if (trimmed.length > CHANGE_REASON_MAX_LENGTH) {
                     return this.t('cancelAppt.validation.reasonMaxLength', { max: CHANGE_REASON_MAX_LENGTH });
                 }
                 return null;
@@ -117,8 +156,9 @@ export class CancelApptStore {
                 if (!value || value.trim() === '') {
                     return this.t('cancelAppt.validation.invalidAmount');
                 }
+
                 const num = parseFloat(value);
-                if (isNaN(num)) {
+                if (Number.isNaN(num)) {
                     return this.t('cancelAppt.validation.invalidAmount');
                 }
                 if (num < 0) {
@@ -129,7 +169,7 @@ export class CancelApptStore {
                 }
                 return null;
             },
-        }).when(() => this.refundMode === 'custom');
+        }).when(() => this.showCustomRefundInput);
     }
     //#endregion
 
@@ -140,7 +180,7 @@ export class CancelApptStore {
     }
 
     unmount() {
-        // Cleanup resources if needed
+        // No-op for now
     }
     //#endregion
 
@@ -150,207 +190,252 @@ export class CancelApptStore {
         return this.previewState.value ?? null;
     }
 
-    /**
-     * Whether the cancellation is allowed based on the cancellation window.
-     */
-    get canCancel(): boolean {
-        return this.previewData?.cancellationWindow.allowed ?? false;
+    get availableReasons(): CancellationReasonInfo[] {
+        return this.previewData?.cancellationReasons ?? [];
     }
 
-    /**
-     * The reason why cancellation is not allowed, if applicable.
-     * If the backend provides a message, uses that.
-     * Otherwise, generates a user-friendly message based on timing data using translations.
-     */
-    get cannotCancelReason(): string | null {
-        const cancellationWindow = this.previewData?.cancellationWindow;
+    get selectedReason(): CancellationReasonInfo | null {
+        return this.selectedReasonField.value ?? null;
+    }
 
-        if (!cancellationWindow) {
+    get selectedReasonCode(): string | null {
+        return this.selectedReason?.reasonCode ?? null;
+    }
+
+    get selectedReasonLabel(): string | null {
+        return this.selectedReason?.label ?? null;
+    }
+
+    get selectedRefundPolicy(): ApptRefundPolicy | null {
+        return this.selectedReason?.refundPolicy ?? null;
+    }
+
+    get selectedRefundPolicyType(): ApptRefundPolicyType | null {
+        return this.selectedRefundPolicy?.type ?? null;
+    }
+
+    get showReasonSelector(): boolean {
+        if (this.availableReasons.length === 0) {
+            return false;
+        }
+        if (this.isStaffUser) {
+            return true;
+        }
+        return this.availableReasons.length > 1;
+    }
+
+    get showReasonSummary(): boolean {
+        return !this.showReasonSelector && this.selectedReason !== null;
+    }
+
+    get blockedInfo(): CancelBlockedInfo | null {
+        if (this.previewErrorBlockedInfo) {
+            return this.previewErrorBlockedInfo;
+        }
+
+        if (!this.previewData) {
             return null;
         }
 
-        // Use backend-provided message if available
-        if (cancellationWindow.notAllowedMessage) {
-            return cancellationWindow.notAllowedMessage;
+        if (!this.previewData.cancellationWindow.allowed) {
+            return {
+                kind: 'window',
+                title: this.t(this.blockedTitleKey),
+                description: this.buildWindowBlockedDescription(),
+                helperText: this.t('cancelAppt.common.blocked.windowHelper'),
+                iconKind: 'clock',
+            };
         }
 
-        const prefix = this.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
-        const { deadline, wrtDateTime, leadTimeMinutes } = cancellationWindow;
-
-        // Generate message based on timing data
-        if (deadline && wrtDateTime) {
-            // Check if deadline has passed
-            if (wrtDateTime > deadline) {
-                if (leadTimeMinutes !== undefined && leadTimeMinutes > 0) {
-                    const leadTime = formatLeadTimeDuration(leadTimeMinutes);
-                    return this.t(`${prefix}.blocked.deadlinePassed`, { leadTime });
-                }
-                return this.t(`${prefix}.blocked.description`);
-            }
-        }
-
-        // If we have lead time info
-        if (leadTimeMinutes && leadTimeMinutes > 0) {
-            const leadTime = formatLeadTimeDuration(leadTimeMinutes);
-            return this.t(`${prefix}.blocked.leadTimeRequired`, { leadTime });
+        if (this.availableReasons.length === 0) {
+            return {
+                kind: 'unknown',
+                title: this.t('cancelAppt.common.blocked.unavailableTitle'),
+                description: this.t('cancelAppt.common.blocked.unavailableDescription'),
+                helperText: this.t('cancelAppt.common.blocked.unavailableHelper'),
+                iconKind: 'info',
+            };
         }
 
         return null;
     }
 
-    /**
-     * Show refund information if payment is received and it's not a free appointment.
-     */
+    get canCancel(): boolean {
+        return this.previewState.isLoaded && this.blockedInfo === null && this.selectedReason !== null;
+    }
+
     get showRefundInfo(): boolean {
-        if (!this.previewData) return false;
+        if (!this.previewData) {
+            return false;
+        }
         const payment = this.previewData.payment;
-        return !this.previewData.isFreeAppointment && (payment?.isPaymentReceived ?? false);
+        return !this.previewData.isFreeAppointment && Boolean(payment?.isPaymentReceived);
     }
 
-    /**
-     * Whether to show the refund mode selector tabs.
-     * Only available for staff users when refund info is visible.
-     */
-    get showRefundModeSelector(): boolean {
-        return this.isStaffUser && this.showRefundInfo;
+    get refundViewMode(): RefundViewMode {
+        if (!this.showRefundInfo) {
+            return 'none';
+        }
+        if (this.selectedRefundPolicyType === ApptRefundPolicyType.FIXED_PERCENTAGE) {
+            return 'fixedPercentage';
+        }
+        if (this.selectedRefundPolicyType === ApptRefundPolicyType.CUSTOM_FIXED_AMOUNT) {
+            return 'custom';
+        }
+        return 'timeBased';
     }
 
-    /**
-     * The parsed custom refund amount, or null if not in custom mode or value is invalid.
-     */
+    get showCustomRefundInput(): boolean {
+        return this.isStaffUser && this.refundViewMode === 'custom';
+    }
+
     get parsedCustomRefundAmount(): number | null {
-        if (this.refundMode !== 'custom') return null;
-        const val = this.customRefundAmount.value;
-        if (!val || val.trim() === '') return null;
-        const num = parseFloat(val);
-        return isNaN(num) ? null : num;
+        if (!this.showCustomRefundInput) {
+            return null;
+        }
+        const value = this.customRefundAmount.value;
+        if (!value || value.trim() === '') {
+            return null;
+        }
+
+        const parsed = parseFloat(value);
+        return Number.isNaN(parsed) ? null : parsed;
     }
 
-    /**
-     * Whether the cancellation qualifies for full refund (EARLY or FULL_REFUND tier).
-     */
-    get isFullRefund(): boolean {
-        const refundTier = this.previewData?.payment?.refundCalculation?.refundTier;
-        if (!refundTier) return false;
-        return refundTier.value === RefundTier.EARLY.value || refundTier.value === RefundTier.FULL_REFUND.value;
-    }
-
-    /**
-     * The refund percentage based on the cancellation tier.
-     */
-    get refundPercentage(): number {
-        return this.previewData?.payment?.refundCalculation?.refundPercentage ?? 0;
-    }
-
-    /**
-     * The total amount paid by the patient.
-     */
     get paidAmount(): number {
         return this.previewData?.payment?.totalAmount ?? 0;
     }
 
-    /**
-     * The PG fee deducted from the payment.
-     */
     get pgFee(): number {
         return this.previewData?.payment?.pgFee ?? 0;
     }
 
-    /**
-     * The net amount after PG fee deduction (refundable base amount).
-     */
     get netAmount(): number {
         return this.previewData?.payment?.netAmount ?? 0;
     }
 
-    /**
-     * The final refund amount to be processed.
-     * Uses custom amount when in custom mode and value is valid, otherwise uses system-calculated.
-     */
-    get displayRefundAmount(): number {
-        if (this.refundMode === 'custom' && this.parsedCustomRefundAmount !== null) {
-            return this.parsedCustomRefundAmount;
+    get fixedPercentageAbsorbsPgFee(): boolean {
+        return Boolean(this.selectedRefundPolicy?.absorbPgFee);
+    }
+
+    get fixedPercentageProcessingFeeAmount(): number {
+        if (this.refundViewMode !== 'fixedPercentage' || this.fixedPercentageAbsorbsPgFee) {
+            return 0;
         }
+        return this.pgFee;
+    }
+
+    get fixedPercentageCancellationChargesAmount(): number {
+        if (this.refundViewMode !== 'fixedPercentage') {
+            return 0;
+        }
+
+        const charges = roundCurrency(
+            this.paidAmount - this.fixedPercentageProcessingFeeAmount - this.displayRefundAmount
+        );
+
+        return charges > 0 ? charges : 0;
+    }
+
+    get refundPercentage(): number {
+        if (this.refundViewMode === 'fixedPercentage') {
+            return this.selectedRefundPolicy?.refundPercentage ?? 0;
+        }
+        return this.previewData?.payment?.refundCalculation?.refundPercentage ?? 0;
+    }
+
+    get refundBaseAmount(): number {
+        if (this.refundViewMode === 'fixedPercentage') {
+            return this.fixedPercentageAbsorbsPgFee ? this.paidAmount : this.netAmount;
+        }
+        return this.netAmount;
+    }
+
+    get calculatedRefundAmount(): number {
+        if (this.refundViewMode === 'fixedPercentage') {
+            return roundCurrency(this.refundBaseAmount * (this.refundPercentage / 100));
+        }
+        return this.previewData?.payment?.refundCalculation?.calculatedRefundAmount ?? 0;
+    }
+
+    get displayRefundAmount(): number {
+        if (this.refundViewMode === 'custom') {
+            return this.parsedCustomRefundAmount ?? 0;
+        }
+
+        if (this.refundViewMode === 'fixedPercentage') {
+            return this.isBelowMinThreshold ? 0 : this.calculatedRefundAmount;
+        }
+
         return this.previewData?.payment?.refundCalculation?.refundAmount ?? 0;
     }
 
-    /**
-     * Whether the active refund amount is below the minimum processing threshold.
-     * In calculated mode: uses the backend flag.
-     * In custom mode: true only when amount is > 0 but below threshold (₹0 is intentional no-refund, not a warning).
-     */
-    get isBelowMinThreshold(): boolean {
-        if (this.refundMode === 'custom') {
-            const amount = this.parsedCustomRefundAmount;
-            if (amount === null) return false;
-            return amount > 0 && amount < this.minRefundThreshold;
-        }
-        return this.previewData?.payment?.refundCalculation?.isBelowMinRefundThreshold ?? false;
-    }
-
-    /**
-     * The minimum refund processing threshold amount.
-     */
     get minRefundThreshold(): number {
         return this.previewData?.payment?.refundCalculation?.minRefundProcessingThreshold ?? 0;
     }
 
-    /**
-     * The refund percentage for early cancellations.
-     */
-    get earlyRefundPercentage(): number {
-        return this.previewData?.payment?.refundCalculation?.policyInfo?.earlyPercentage ?? 0;
+    get isBelowMinThreshold(): boolean {
+        if (this.refundViewMode === 'custom') {
+            const amount = this.parsedCustomRefundAmount;
+            if (amount === null) {
+                return false;
+            }
+            return amount > 0 && amount < this.minRefundThreshold;
+        }
+
+        if (this.refundViewMode === 'fixedPercentage') {
+            return this.calculatedRefundAmount > 0 && this.calculatedRefundAmount < this.minRefundThreshold;
+        }
+
+        return this.previewData?.payment?.refundCalculation?.isBelowMinRefundThreshold ?? false;
     }
 
-    /**
-     * The refund percentage for late cancellations.
-     */
-    get lateRefundPercentage(): number {
-        return this.previewData?.payment?.refundCalculation?.policyInfo?.latePercentage ?? 0;
-    }
-
-    /**
-     * The refund tier for the current cancellation.
-     */
-    get refundTier(): RefundTier | null {
-        return this.previewData?.payment?.refundCalculation?.refundTier ?? null;
-    }
-
-    /**
-     * The calculated refund amount before any adjustments (e.g., before threshold check).
-     */
-    get calculatedRefundAmount(): number {
-        return this.previewData?.payment?.refundCalculation?.calculatedRefundAmount ?? 0;
-    }
-
-    /**
-     * Whether the calculated refund differs from the final refund amount.
-     * True when refund is reduced (e.g., due to minimum threshold).
-     */
     get hasRefundDifference(): boolean {
+        if (this.refundViewMode === 'custom') {
+            return false;
+        }
         return this.calculatedRefundAmount !== this.displayRefundAmount;
     }
 
-    /**
-     * The cutoff time for early/full refund eligibility.
-     */
+    get earlyRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo.earlyPercentage ?? 0;
+    }
+
+    get lateRefundPercentage(): number {
+        return this.previewData?.payment?.refundCalculation?.policyInfo.latePercentage ?? 0;
+    }
+
     get earlyRefundCutoffTime(): Date | null {
         return this.previewData?.payment?.refundCalculation?.earlyRefundCutoffTime ?? null;
     }
 
-    /**
-     * The cutoff hours before appointment for early refund eligibility.
-     */
     get earlyRefundCutoffHours(): number {
         const minutes = this.previewData?.payment?.refundCalculation?.earlyRefundCutoffMinutes ?? 0;
         return Math.floor(minutes / 60);
     }
 
-    setRefundMode(mode: 'calculated' | 'custom') {
-        this.refundMode = mode;
-        if (mode === 'calculated') {
-            this.customRefundAmount.reset('');
-        }
+    get shouldShowTimeBasedPolicy(): boolean {
+        return this.refundViewMode === 'timeBased';
+    }
+
+    private get blockedPrefix(): string {
+        return this.isStaffUser ? 'cancelAppt.staff' : 'cancelAppt.patient';
+    }
+
+    private get blockedTitleKey(): string {
+        return `${this.blockedPrefix}.blocked.title`;
+    }
+
+    private get blockedDescriptionKey(): string {
+        return `${this.blockedPrefix}.blocked.description`;
+    }
+    //#endregion
+
+
+    //#region Actions
+    setSelectedReason(reason: CancellationReasonInfo | null) {
+        this.selectedReasonField.set(reason);
+        this.customRefundAmount.reset('');
     }
     //#endregion
 
@@ -359,20 +444,32 @@ export class CancelApptStore {
     async loadContext() {
         try {
             runInAction(() => {
+                this.previewErrorBlockedInfo = null;
                 this.previewState = DataState.loading();
             });
 
             const result = await getCancellationPreview(this.apptId);
-            const ctx = result.getOrThrow();
+            const preview = result.getOrThrow();
 
             runInAction(() => {
-                this.previewState = DataState.data(ctx);
+                const currentReasonCode = this.selectedReasonCode;
+                const defaultReason = preview.cancellationReasons.find((reason) => reason.reasonCode === currentReasonCode)
+                    ?? preview.cancellationReasons[0]
+                    ?? null;
+
+                this.previewErrorBlockedInfo = null;
+                this.previewState = DataState.data(preview);
+                this.selectedReasonField.reset(defaultReason);
+                this.customRefundAmount.reset('');
             });
         }
         catch (error) {
-            logger.error("Error loading cancellation context", error);
+            logger.error("Error loading cancellation preview", error);
             const appError = toAppError(error);
+            const blockedInfo = this.mapPreviewErrorToBlockedInfo(appError);
+
             runInAction(() => {
+                this.previewErrorBlockedInfo = blockedInfo;
                 this.previewState = DataState.error(appError);
             });
         }
@@ -390,17 +487,15 @@ export class CancelApptStore {
             return;
         }
 
+        const request = this.buildCancelRequest();
+        if (!request) {
+            return;
+        }
+
         try {
             runInAction(() => {
                 this.cancelState = DataState.loading();
             });
-
-            const request: CancellationReq = {
-                reason: this.reason.value,
-                ...(this.refundMode === 'custom' && this.parsedCustomRefundAmount !== null
-                    ? { customRefundAmount: this.parsedCustomRefundAmount }
-                    : {}),
-            };
 
             const result = await cancelAppointment(this.apptId, request);
             result.getOrThrow();
@@ -416,13 +511,95 @@ export class CancelApptStore {
         catch (error) {
             logger.error("Error cancelling appointment", error);
             const appError = toAppError(error);
+
             runInAction(() => {
                 this.cancelState = DataState.error(appError);
             });
+
             errorToast(appError.message, {
                 description: appError.description,
             });
         }
+    }
+
+    private buildCancelRequest(): CancellationReq | null {
+        if (!this.selectedReason) {
+            return null;
+        }
+
+        return {
+            reasonCode: this.selectedReason.reasonCode,
+            reason: this.reasonComment.value.trim(),
+            ...(this.showCustomRefundInput && this.parsedCustomRefundAmount !== null
+                ? { customRefundAmount: this.parsedCustomRefundAmount }
+                : {}),
+        };
+    }
+    //#endregion
+
+
+    //#region Blocked Info Helpers
+    private buildWindowBlockedDescription(): string {
+        const cancellationWindow = this.previewData?.cancellationWindow;
+        if (!cancellationWindow) {
+            return this.t(this.blockedDescriptionKey);
+        }
+
+        if (cancellationWindow.notAllowedMessage) {
+            return cancellationWindow.notAllowedMessage;
+        }
+
+        const { deadline, wrtDateTime, leadTimeMinutes } = cancellationWindow;
+
+        if (leadTimeMinutes <= 0) {
+            return this.t(`${this.blockedPrefix}.blocked.cancelBeforeStart`);
+        }
+
+        if (deadline && wrtDateTime && wrtDateTime > deadline) {
+            const leadTime = formatLeadTimeDuration(leadTimeMinutes);
+            return this.t(`${this.blockedPrefix}.blocked.deadlinePassed`, { leadTime });
+        }
+
+        const leadTime = formatLeadTimeDuration(leadTimeMinutes);
+        return this.t(`${this.blockedPrefix}.blocked.leadTimeRequired`, { leadTime });
+    }
+
+    private mapPreviewErrorToBlockedInfo(error: AppError): CancelBlockedInfo | null {
+        const content = `${error.message} ${error.description ?? ''}`.toLowerCase();
+        const apiError = error instanceof ApiError ? error : null;
+
+        const isMeetingBlock = content.includes('meeting')
+            || content.includes('joined')
+            || content.includes('live')
+            || content.includes('currently in progress')
+            || content.includes('already started');
+
+        if (isMeetingBlock || (apiError?.statusCode === 409 && content.includes('cancel'))) {
+            return {
+                kind: 'meeting',
+                title: this.t('cancelAppt.common.blocked.meetingTitle'),
+                description: error.description ?? this.t('cancelAppt.common.blocked.meetingDescription'),
+                helperText: this.t('cancelAppt.common.blocked.meetingHelper'),
+                iconKind: 'video',
+            };
+        }
+
+        const isWindowBlock = content.includes('deadline')
+            || content.includes('lead time')
+            || content.includes('window')
+            || content.includes('no longer be cancelled');
+
+        if (isWindowBlock) {
+            return {
+                kind: 'window',
+                title: this.t(this.blockedTitleKey),
+                description: error.description ?? this.t(this.blockedDescriptionKey),
+                helperText: this.t('cancelAppt.common.blocked.windowHelper'),
+                iconKind: 'clock',
+            };
+        }
+
+        return null;
     }
     //#endregion
 }
