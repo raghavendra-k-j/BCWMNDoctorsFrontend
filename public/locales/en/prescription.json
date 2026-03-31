@@ -9,7 +9,8 @@
         "duration": "Duration ",
         "instructions": "Instructions",
         "actions": "Actions",
-        "edit": "Edit"
+        "edit": "Edit",
+        "delete": "Delete"
     },
     "modal": {
         "add": {
