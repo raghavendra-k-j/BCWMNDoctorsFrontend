@@ -85,7 +85,7 @@ export class PatientListPageStore {
             changePageSize: action,
             changePage: action,
             hasSearchOrFilters: computed,
-            
+
             // New batch update methods
             updateFiltersWithoutLoad: action,
             applyFilters: action,
@@ -113,7 +113,7 @@ export class PatientListPageStore {
         if (updates.searchQuery !== undefined) {
             this.searchQuery = updates.searchQuery;
         }
-        
+
         if (updates.statusFilter !== undefined) {
             this.statusFilter = updates.statusFilter;
         }
@@ -179,7 +179,7 @@ export class PatientListPageStore {
             runInAction(() => {
                 this.patientListState = DataState.loading();
             });
-            
+
             const req: QueryPatientsReq = {
                 pageNumber: this.currentPage,
                 pageSize: this.pageSize,
@@ -191,19 +191,21 @@ export class PatientListPageStore {
             // Add age range filter
             if (this.ageRangeFilter) {
                 if (this.ageRangeFilter.min !== null) {
-                    req.ageFrom = this.ageRangeFilter.min;
+                    req.minAge = this.ageRangeFilter.min;
                 }
                 if (this.ageRangeFilter.max !== null) {
-                    req.ageTo = this.ageRangeFilter.max;
+                    req.maxAge = this.ageRangeFilter.max;
                 }
             }
 
             // Add date range filter
             if (this.dateRangeFilter) {
-                req.createdFrom = this.dateRangeFilter.startDate.toISOString();
-                const endDate = new Date(this.dateRangeFilter.endDate);
-                endDate.setHours(23, 59, 59, 999);
-                req.createdTo = endDate.toISOString();
+                if (this.dateRangeFilter.startDate) {
+                    req.fromDate = this.dateRangeFilter.startDate.toISOString().split("T")[0];
+                }
+                if (this.dateRangeFilter.endDate) {
+                    req.toDate = this.dateRangeFilter.endDate.toISOString().split("T")[0];
+                }
             }
 
             const res = (await queryPatients(req)).getOrThrow();
