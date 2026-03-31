@@ -241,8 +241,8 @@
     },
     "validation": {
         "diagnosis": {
-            "required": "Diagnosis name is required",
-            "missing_in_capture": "'New Diagnosis Capture' is missing a diagnosis name.",
+            "required": "Diagnosis  is required",
+            "missing_in_capture": "Diagnosis  is required",
             "advice_range": "Diagnosis Advice must be between 2 and 500 characters."
         }
     },

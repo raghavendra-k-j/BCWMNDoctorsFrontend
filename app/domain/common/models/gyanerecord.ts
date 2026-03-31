@@ -256,6 +256,23 @@ export class FollowUpOption extends GynacOption {
     );
 }
 
+export class DurationUnit extends GynacOption {
+    static DAYS = new DurationUnit({ value: "Days", label: "Days" });
+    static WEEKS = new DurationUnit({ value: "Weeks", label: "Weeks" });
+    static MONTHS = new DurationUnit({ value: "Months", label: "Months" });
+    static YEARS = new DurationUnit({ value: "Years", label: "Years" });
+
+    static readonly values = [
+        DurationUnit.DAYS,
+        DurationUnit.WEEKS,
+        DurationUnit.MONTHS,
+        DurationUnit.YEARS
+    ];
+    private static readonly _optionsMap = new Map<string, DurationUnit>(
+        DurationUnit.values.map(o => [o.value, o])
+    );
+}
+
 export class VisitCategory extends GynacOption {
     static NORMAL = new VisitCategory({ value: "Normal", label: "Normal" });
     static FOLLOW_UP = new VisitCategory({ value: "Follow-up", label: "Follow-up" });
