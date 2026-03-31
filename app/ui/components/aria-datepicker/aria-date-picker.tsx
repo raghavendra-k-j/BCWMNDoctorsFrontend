@@ -20,8 +20,6 @@ export interface AriaDatePickerComponentProps {
   disabled?: boolean
   fromYear?: number
   toYear?: number
-  /** Override locale to change segment order. "en-US" = MM/DD/YYYY, "en-GB" = DD/MM/YYYY */
-  locale?: string
 }
 
 function toCalDate(d: Date): CalendarDate {
@@ -38,11 +36,9 @@ export function AriaDatePicker({
   disabled = false,
   fromYear = 1900,
   toYear = new Date().getFullYear() + 10,
-  locale: localeProp,
 }: AriaDatePickerComponentProps) {
   const [open, setOpen] = React.useState(false)
-  const { locale: localeDefault } = useLocale()
-  const locale = localeProp ?? localeDefault
+  const { locale } = useLocale()
 
   const calValue = React.useMemo(() => value ? toCalDate(value) : null, [value])
 
@@ -67,7 +63,7 @@ export function AriaDatePicker({
         {...groupProps}
         ref={groupRef}
         className={cn(
-          "flex h-9 items-center gap-1 rounded-(--input-radius) border border-(--input-border-color) bg-(--input-bg) px-3 shadow-(--input-shadow) cursor-text",
+          "flex h-9 items-center gap-1 rounded-(--input-radius) border border-(--input-border-color) bg-(--input-bg) px-3 shadow-(--input-shadow)",
           "focus-within:ring-2 focus-within:ring-(--input-ring-color)/50",
           disabled && "opacity-50 pointer-events-none"
         )}

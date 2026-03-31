@@ -17,7 +17,6 @@ export function Segment({
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const { segmentProps } = useDateSegment(segment, state, ref)
-  const [focused, setFocused] = React.useState(false)
 
   if (segment.type === "literal") {
     return (
@@ -29,23 +28,15 @@ export function Segment({
     <div
       {...segmentProps}
       ref={ref}
-      onFocus={(e) => { segmentProps.onFocus?.(e); setFocused(true) }}
-      onBlur={(e) => { segmentProps.onBlur?.(e); setFocused(false) }}
       className={cn(
-        "relative rounded px-[2px] py-[1px] text-sm tabular-nums outline-none cursor-text",
-        "focus:bg-primary/10 focus:text-primary",
+        "rounded px-[2px] py-[1px] text-sm tabular-nums outline-none",
+        "focus:bg-primary focus:text-white",
         segment.isPlaceholder ? "text-tertiary" : "text-default",
         "text-center"
       )}
       style={{ minWidth: `${Math.max(segment.maxValue?.toString().length ?? 2, 2)}ch` }}
     >
       {segment.isPlaceholder ? segment.placeholder : segment.text}
-      {focused && (
-        <span
-          aria-hidden
-          className="animate-[blink_1s_step-end_infinite] select-none text-primary"
-        >|</span>
-      )}
     </div>
   )
 }
