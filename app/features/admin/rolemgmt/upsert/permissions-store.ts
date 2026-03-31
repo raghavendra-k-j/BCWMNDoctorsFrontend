@@ -18,6 +18,7 @@ export class PermissionsStore {
     selectedPermissionIds = new Set<string>();
     readonly permissionById = new Map<string, Permission>();
     readonly groupsById = new Map<string, PermissionGroup>();
+    private initialPermissionIds = new Set<string>();
 
     dependencyDialogOpen = false;
     pendingPermissionId: string | null = null;
@@ -36,6 +37,7 @@ export class PermissionsStore {
             areAllPermissionsSelected: computed,
             areSomePermissionsSelected: computed,
             allPermissionsState: computed,
+            hasChanges: computed,
             togglePermission: action,
             toggleGroupPermissions: action,
             toggleAllPermissions: action,
@@ -70,10 +72,12 @@ export class PermissionsStore {
     loadSelectedPermissions(permissionIds: string[]): void {
         this.selectedPermissionIds.clear();
         permissionIds.forEach(id => this.selectedPermissionIds.add(id));
+        this.initialPermissionIds = new Set(permissionIds);
     }
 
     clear(): void {
         this.selectedPermissionIds.clear();
+        this.initialPermissionIds = new Set();
     }
     //endregion
 
@@ -121,6 +125,14 @@ export class PermissionsStore {
         if (this.areAllPermissionsSelected) return Bool3.TRUE;
         if (this.areSomePermissionsSelected) return Bool3.NONE;
         return Bool3.FALSE;
+    }
+
+    get hasChanges(): boolean {
+        if (this.selectedPermissionIds.size !== this.initialPermissionIds.size) return true;
+        for (const id of this.selectedPermissionIds) {
+            if (!this.initialPermissionIds.has(id)) return true;
+        }
+        return false;
     }
 
     groupSelectionState(groupId: string): Bool3 {

@@ -46,12 +46,15 @@ export class RoleUpsertFormStore {
         reaction(() => this.type.value, (type) => {
             this.upsertStore.loadPermissions(type);
         });
+
+        this.form.captureInitialState();
     }
 
     populateFormData(roleDetails: RoleDetails): void {
         this.type.set(roleDetails.type);
         this.name.set(roleDetails.name);
         this.description.set(roleDetails.description || "");
+        this.form.captureInitialState();
     }
 
 }
