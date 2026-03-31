@@ -80,11 +80,11 @@ export function buildPhoneValidator({
 
 export function buildNamePartValidator(
     label: string,
-    { 
+    {
         required: isRequired = () => true,
         minLength,
         maxLength
-    }: { 
+    }: {
         required?: () => boolean;
         minLength: number;
         maxLength: number;
@@ -127,7 +127,7 @@ export function buildPasswordValidator({ label = "Password", required: isRequire
 export function buildNewPasswordValidator({ t }: { t: TFunction }) {
     return (value: string) => {
         const trimmed = value?.trim() || '';
-        
+
         // Required check
         if (!trimmed) {
             return t("validations.password.required");
@@ -174,16 +174,16 @@ export function buildNewPasswordValidator({ t }: { t: TFunction }) {
  * Requires TFunction for i18n support and a getter function for the new password value.
  * Caller should pass t configured with auth namespace. Uses validations.password.* keys.
  */
-export function buildConfirmPasswordValidator({ 
-    t, 
-    getNewPassword 
-}: { 
+export function buildConfirmPasswordValidator({
+    t,
+    getNewPassword
+}: {
     t: TFunction;
     getNewPassword: () => string;
 }) {
     return (value: string) => {
         const trimmed = value?.trim() || '';
-        
+
         // Required check
         if (!trimmed) {
             return t("validations.password.confirmRequired");
@@ -443,10 +443,10 @@ export function buildDateNotInFutureValidator({
             if (!value) return null;
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            
+
             const checkDate = new Date(value);
             checkDate.setHours(0, 0, 0, 0);
-            
+
             if (checkDate > today) {
                 return `${label} cannot be in the future`;
             }
@@ -472,7 +472,7 @@ export function buildNumberRangeValidator({
             if (!value) return null;
             const num = Number(value);
             if (isNaN(num)) return `${label} must be a valid number`;
-            
+
             if (min !== undefined && num < min) {
                 return `${label} must be at least ${min}`;
             }
@@ -481,6 +481,40 @@ export function buildNumberRangeValidator({
             }
             return null;
         }
+    ]);
+}
+
+
+/**
+ * Validator for website/URL using the specified regex.
+ */
+export function buildWebsiteValidator({
+    label = "Website",
+    required: isRequired = () => false,
+    minLength,
+    maxLength
+}: {
+    label?: string;
+    required?: () => boolean;
+    minLength?: number;
+    maxLength?: number;
+} = {}) {
+    return composeRules<string>([
+        isRequired() ? required(`${label} is Required`) : () => null,
+        (value: string) => {
+            const trimmed = value?.trim() || '';
+            if (trimmed.length === 0) return null;
+
+            // User provided regex for URL validation
+            // ^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z]{2,6})+([\/\w\-.?=&]*)*\/?$
+            const websiteRegex = /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z]{2,6})+([\/\w\-.?=&]*)*\/?$/;
+            if (!websiteRegex.test(trimmed)) {
+                return `Enter a valid ${label}`;
+            }
+            return null;
+        },
+        minLength !== undefined ? min(minLength, `${label} must be at least {{min}} characters`) : () => null,
+        maxLength !== undefined ? max(maxLength, `${label} must be at most {{max}} characters`) : () => null,
     ]);
 }
 

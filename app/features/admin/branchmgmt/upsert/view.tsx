@@ -13,7 +13,7 @@ import { SelectFormField } from "@/ui/components/select-field/select-form-field"
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
-import { addressFormatter, emailFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
+import { addressFormatter, emailFormatter, locationFormatter, websiteFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
 import { Building } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -64,6 +64,7 @@ function GeneralSection() {
                                 placeholder={t("branchFields.name.placeholder", { ns: facilityMgmtNamespace })}
                                 field={formStore.name}
                                 required
+                                maxLength={policy.nameMaxLength}
                                 className="@2xl/fields:col-span-8"
                                 inputFormatters={[
                                     sentenceTextFormatter(),
@@ -97,6 +98,7 @@ function GeneralSection() {
                                 label={t("contactFields.email.label", { ns: baseNamespace })}
                                 placeholder={t("contactFields.email.placeholder", { ns: baseNamespace })}
                                 field={formStore.email}
+                                maxLength={policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength}
                                 className="@2xl/fields:col-span-4"
                                 inputFormatters={[
                                     emailFormatter(),
@@ -109,8 +111,10 @@ function GeneralSection() {
                                 label={t("contactFields.website.label", { ns: baseNamespace })}
                                 placeholder={t("contactFields.website.placeholder", { ns: baseNamespace })}
                                 field={formStore.website}
+                                maxLength={policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength}
                                 className="@2xl/fields:col-span-4"
                                 inputFormatters={[
+                                    websiteFormatter(),
                                     lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength),
                                 ]}
                             />
@@ -148,6 +152,7 @@ function AddressSection() {
                         placeholder={t("addressFields.line1.placeholder", { ns: baseNamespace })}
                         field={formStore.addressLine1}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.addressLine1MaxLength}
                         className="@2xl/addr:col-span-12 @5xl/addr:col-span-6"
                         inputFormatters={[
                             addressFormatter(),
@@ -160,6 +165,7 @@ function AddressSection() {
                         label={t("addressFields.line2.label", { ns: baseNamespace })}
                         placeholder={t("addressFields.line2.placeholder", { ns: baseNamespace })}
                         field={formStore.addressLandmark}
+                        maxLength={policy.commonFormPolicy.addressPolicy.addressLandmarkMaxLength}
                         className="@2xl/addr:col-span-12 @5xl/addr:col-span-6"
                         inputFormatters={[
                             addressFormatter(),
@@ -173,6 +179,7 @@ function AddressSection() {
                         placeholder={t("addressFields.city.placeholder", { ns: baseNamespace })}
                         field={formStore.city}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.cityMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -186,6 +193,7 @@ function AddressSection() {
                         placeholder={t("addressFields.state.placeholder", { ns: baseNamespace })}
                         field={formStore.state}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.stateMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -199,6 +207,7 @@ function AddressSection() {
                         placeholder={t("addressFields.country.placeholder", { ns: baseNamespace })}
                         field={formStore.country}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.countryMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -212,6 +221,7 @@ function AddressSection() {
                         placeholder={t("addressFields.pincode.placeholder", { ns: baseNamespace })}
                         field={formStore.pincode}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.pincodeMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             lengthLimitingFormatter(policy.commonFormPolicy.addressPolicy.pincodeMaxLength),

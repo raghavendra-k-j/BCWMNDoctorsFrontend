@@ -85,6 +85,19 @@ function IdentifierEntryPage() {
                                 isSkipping={store.isSkipping}
                                 skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
                             />
+                            {store.isPrimaryStep && (
+                                <div className="pt-2 text-center">
+                                    <Button
+                                        type="button"
+                                        variant="link"
+                                        className="text-sm font-medium text-slate-500 hover:text-slate-700 inline-flex items-center gap-1.5 transition-colors p-0 h-auto no-underline hover:no-underline"
+                                        onClick={() => store.navigateToLogin()}
+                                    >
+                                        <ArrowLeft className="size-3.5" />
+                                        {t("actions.backToLogin", { ns: authNamespace })}
+                                    </Button>
+                                </div>
+                            )}
                         </>
                     )}
                 </Observer>
@@ -111,8 +124,12 @@ function OtpInputPage() {
         <AuthFormCard>
             <AuthFormHeader
                 icon={<ShieldCheck className="size-6 text-primary-600" />}
-                title={t("emailVerification.otpTitle", { ns: authNamespace })}
-                description={t("emailVerification.otpDescription", { ns: authNamespace })}
+                title={store.isEmailMode
+                    ? t("emailVerification.otpTitle", { ns: authNamespace })
+                    : t("phoneVerification.otpTitle", { ns: authNamespace })}
+                description={store.isEmailMode
+                    ? t("emailVerification.otpDescription", { ns: authNamespace })
+                    : t("phoneVerification.otpDescription", { ns: authNamespace })}
             />
 
             <Observer>
@@ -132,6 +149,19 @@ function OtpInputPage() {
                                 isSkipping={store.isSkipping}
                                 skipLabel={t("actions.skipForNow", { ns: baseNamespace })}
                             />
+                            {store.isPrimaryStep && (
+                                <div className="pt-2 text-center">
+                                    <Button
+                                        type="button"
+                                        variant="link"
+                                        className="text-sm font-medium text-slate-500 hover:text-slate-700 inline-flex items-center gap-1.5 transition-colors p-0 h-auto no-underline hover:no-underline"
+                                        onClick={() => store.goBackToInitiate()}
+                                    >
+                                        <ArrowLeft className="size-3.5" />
+                                        {t("actions.back", { ns: baseNamespace })}
+                                    </Button>
+                                </div>
+                            )}
                         </>
                     )}
                 </Observer>

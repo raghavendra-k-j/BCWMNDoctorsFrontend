@@ -9,7 +9,7 @@ import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-it
 import { PatientUpsertReqSchema, type PatientUpsertReq } from "@/domain/patientmgmt/models/patient-upsert-models";
 import { buildAddressLine1Validator, buildAddressLine2Validator, buildCityValidator, buildCountryValidator, buildEmailValidator, buildFullNameValidator, buildPhoneValidator, buildPincodeValidator, buildStateValidator, buildStringValidator } from "@/domain/validation/common-validations";
 import { buildAgeValidator, buildHospitalNoValidator, buildOccupationValidator, buildPatientDobValidator } from "@/domain/validation/patient-validators";
-import { addYears, differenceInMonths, differenceInYears } from 'date-fns';
+import { addYears, differenceInMonths, differenceInYears, subMonths, subYears } from 'date-fns';
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { toast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
@@ -129,11 +129,36 @@ export class PatientFormStore {
                     return this.t('field_registration_date_validation_required', { ns: patientManagementNamespace, defaultValue: "Date is Required" });
                 }
 
+                const selectedDate = new Date(val);
+                selectedDate.setHours(0, 0, 0, 0);
+
+                // Restriction 1: Registration year must be after 2000
+                if (selectedDate.getFullYear() <= 2000) {
+                    return this.t('field_registration_date_validation_min_year', { ns: patientManagementNamespace, defaultValue: "Registration year must be after 2000" });
+                }
+
+                // Restriction 2: Registration date cannot be before they were born
+                let birthDate: Date | null = null;
+                if (this.dob.value) {
+                    birthDate = new Date(this.dob.value);
+                } else if (this.age.value) {
+                    const ageYears = parseInt(this.age.value) || 0;
+                    const ageMonths = parseInt(this.ageMonths.value) || 0;
+                    // birthDate = subMonths(subYears(new Date(), ageYears), ageMonths)
+                    birthDate = subYears(new Date(), ageYears);
+                    birthDate = subMonths(birthDate, ageMonths);
+                }
+
+                if (birthDate) {
+                    birthDate.setHours(0, 0, 0, 0);
+                    if (selectedDate < birthDate) {
+                        return this.t('field_registration_date_validation_before_birth', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be before patient's birth date" });
+                    }
+                }
+
                 // Check if date is in the future
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const selectedDate = new Date(val);
-                selectedDate.setHours(0, 0, 0, 0);
 
                 if (selectedDate > today) {
                     return this.t('field_registration_date_validation_future', { ns: patientManagementNamespace, defaultValue: "Registration date cannot be in the future" });
@@ -440,6 +465,18 @@ export class PatientFormStore {
             () => this.registrationDate.value,
             () => {
                 this.registrationTime.validate();
+            }
+        );
+
+        // Re-validate registrationDate when DOB or Age changes
+        reaction(
+            () => ({
+                dob: this.dob.value,
+                age: this.age.value,
+                ageMonths: this.ageMonths.value
+            }),
+            () => {
+                this.registrationDate.validate();
             }
         );
     }

@@ -149,7 +149,7 @@ function RolesTable() {
                 headerRenderFn: () => t('listTable.name'),
                 cellRenderFn: (role: RoleListItem) => (
                     <div className="flex items-center gap-2">
-                        <span>{role.name}</span>
+                        <span className="text-[length:var(--data-tabe-font-size-default)]">{role.name}</span>
                         {role.isDefault && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
                     </div>
                 ),
@@ -158,25 +158,25 @@ function RolesTable() {
             {
                 id: "type",
                 headerRenderFn: () => t('listTable.type'),
-                cellRenderFn: (role: RoleListItem) => role.type.label,
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.type.label}</span>,
                 width: { kind: "flex", weight: 1, min: 200 },
             },
             {
                 id: "description",
                 headerRenderFn: () => t('listTable.description'),
-                cellRenderFn: (role: RoleListItem) => role.description,
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.description}</span>,
                 width: { kind: "flex", weight: 2, min: 200 },
             },
             {
                 id: "totalUsers",
                 headerRenderFn: () => t('listTable.staffCount'),
-                cellRenderFn: (role: RoleListItem) => role.totalStaff.toString(),
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.totalStaff.toString()}</span>,
                 width: { kind: "flex", weight: 1, min: 120 },
             },
             {
                 id: "createdAt",
                 headerRenderFn: () => t('listTable.createdAt'),
-                cellRenderFn: (role: RoleListItem) => formatDate(role.createdAt),
+                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(role.createdAt)}</span>,
                 width: { kind: "flex", weight: 1, min: 140 },
             },
             {
