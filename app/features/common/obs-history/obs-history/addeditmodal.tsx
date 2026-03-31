@@ -40,11 +40,13 @@ export function generateObstetricPrompt(knownComplications: string[] = []): stri
     ? `. Try to match these system names: ${knownComplications.join(", ")}`
     : "";
 
+  const conceptionOptions = Array.from(CONCEPTION_METHOD_OPTIONS).map(o => `"${o}"`).join(", ");
+
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
 - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
-- conceptionMethod: CONTRACEPTION method used (one of ["Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization", "Nil"]). ONLY include if explicitly mentioned. DO NOT default to "Nil" or "Natural".
+- conceptionMethod: Mode of conception used (one of [${conceptionOptions}]). ONLY include if explicitly mentioned.
 - numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
 - complications: array of objects with:

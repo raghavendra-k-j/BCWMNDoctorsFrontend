@@ -22,21 +22,23 @@ import { calculatePostnatalAge } from "@/calculations/pregnancy/postnatal-age-ca
  * Generates prompt for current pregnancy data extraction
  */
 export function generateCurrentPregnancyPrompt(): string {
+    const conceptionOptions = Array.from(MODE_OF_CONCEPTION_OPTIONS).map(o => `"${o}"`).join(", ");
+
     return `You are a medical transcription assistant. Extract structured current pregnancy data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
 - lmpDate: string (Last Menstrual Period date in ISO format, e.g., "2024-01-15")
 - eddDate: string (Expected Date of Delivery in ISO format, e.g., "2024-10-22")
 - scanEddDate: string (Scan-based EDD in ISO format, e.g., "2024-10-25")
-- modeOfConception: string (one of ["Nil", "Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization"])
+- modeOfConception: string (one of [${conceptionOptions}])
 - pregnancyOutcome: string (one of ["Termination", "Miscarriage", "Delivery"])
 - pregnancyEndDate: string (The specific date of the termination, miscarriage, or delivery in ISO format, e.g., "2024-12-01")
 
-Example: "LMP was Jan 15 2024, conception was natural. Patient had a miscarriage on March 20th."
-Response: {"lmpDate": "2024-01-15", "modeOfConception": "Natural", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
+Example: "LMP was Jan 15 2024, conception was spontaneous. Patient had a miscarriage on March 20th."
+Response: {"lmpDate": "2024-01-15", "modeOfConception": "Spontaneous conception", "pregnancyOutcome": "Miscarriage", "pregnancyEndDate": "2024-03-20"}
 
-Example: "EDD by scan is Oct 25 2024. Delivery occurred on Oct 22."
-Response: {"scanEddDate": "2024-10-25", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
+Example: "EDD by scan is Oct 25 2024. Delivery occurred on Oct 22. This was an IVF pregnancy with fresh embryo transfer."
+Response: {"scanEddDate": "2024-10-25", "modeOfConception": "IVF – Fresh embryo transfer", "pregnancyOutcome": "Delivery", "pregnancyEndDate": "2024-10-22"}
 
 IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
 }
