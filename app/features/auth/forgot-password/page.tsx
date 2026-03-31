@@ -256,7 +256,8 @@ function OtpInput() {
                 {/* Resend countdown */}
                 <Observer>
                     {() => (
-                        <div className="flex justify-end">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Didn't receive code?</span>
                             {store.maxResendAttemptsReached ? (
                                 <span className="text-sm text-destructive">
                                     Maximum resend attempts reached
@@ -272,7 +273,7 @@ function OtpInput() {
                                 </button>
                             ) : (
                                 <span className="text-sm text-muted-foreground">
-                                    OTP expires in {formatOtpTimer(store.resendCountdown)}
+                                    Resend in {formatOtpTimer(store.resendCountdown)}
                                 </span>
                             )}
                         </div>
