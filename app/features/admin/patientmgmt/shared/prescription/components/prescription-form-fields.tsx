@@ -5,6 +5,7 @@ import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } f
 import type { PrescriptionStore } from '../prescription-store'
 import { PRESCRIPTION_MAX_DURATION_VALUE } from '@/domain/common/const/textarea-const'
 import { decimalNumberFormatter } from '@/ui/input-formatters/base-formatters'
+import { DurationUnit } from '@/domain/common/models/gyanerecord'
 
 interface PrescriptionFormFieldsProps {
     store: PrescriptionStore;
@@ -102,9 +103,9 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 label={t('modal.fields.unit')}
                                 placeholder={t('modal.placeholders.unit')}
                                 field={f.durationUnit as any}
-                                options={['days', 'weeks', 'months', 'years']}
+                                options={DurationUnit.getValues()}
                                 optionValue={(v) => v}
-                                optionLabel={(v) => t(`units.${v}`)}
+                                optionLabel={(v) => v}
                                 disabled={isLoading}
                                 onValueChange={() => f.durationValue?.validate()}
                             />
