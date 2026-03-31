@@ -241,16 +241,16 @@
         "paidAmount": "Amount paid",
         "lessPgFee": "Processing fee",
         "paymentProcessingFee": "Payment processing fee",
-        "netRefundable": "Net refundable",
+        "netRefundable": "Net Refundable Amount",
         "refundRate": "Refund rate",
         "refundBasis": "Refund basis",
         "cancellationCharges": "Cancellation charges",
         "calculatedRefund": "Calculated refund",
         "yourRefund": "Final Refund Amount",
-        "viewPolicy": "View policy",
+        "viewPolicy": "View Refund Policy",
         "hidePolicy": "Hide",
         "policyInfo": "Cutoff: {{cutoffTime}}",
-        "belowMinThreshold": "Below ₹{{threshold}} minimum threshold. No refund will be processed.",
+        "belowMinThreshold": "Refund amount too low to process",
         "refundEligible": "{{percentage}}% Refund",
         "noRefundEligible": "No refund will be processed",
         "refundNote": "Refunds are applicable as per refund policy.",
@@ -383,10 +383,10 @@
     "closeBtn": "Close"
   },
   "refundPolicyPoints": {
-    "point1": "Early cancellations (before {{cutoffTime}}): {{earlyPercent}}% refund.",
-    "point2": "Late cancellations: {{latePercent}}% refund.",
-    "point3": "Processing fees: Non-refundable.",
-    "point4": "Refunds less than ₹{{threshold}} will not be processed."
+    "point1": "Cancellation {{cutoffTime}} before appointment → {{earlyPercent}}% refund",
+    "point2": "Cancellation less than {{cutoffTime}} before appointment → {{latePercent}}% refund",
+    "point3": "Processing fees are non-refundable",
+    "point4": "Refunds under ₹{{threshold}} are not processed"
   },
   "filters": {
     "advancedTitle": "Advanced Filters",

@@ -38,7 +38,7 @@ export function RefundInfoSection() {
 
             <Observer>
                 {() => store.isBelowMinThreshold ? (
-                    <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+                    <div className="flex items-start gap-2 rounded-none border-0 border-l-4 border-l-amber-400 bg-amber-50 px-3 py-2.5">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p className="text-xs leading-relaxed text-amber-800">
                             {store.t('cancelAppt.common.refund.belowMinThreshold', {
@@ -64,7 +64,7 @@ function TimeBasedRefundCard() {
                 const earlyRefundCutoffMinutes = store.previewData?.payment?.refundCalculation?.earlyRefundCutoffMinutes ?? 0;
 
                 return (
-                    <div className="overflow-hidden rounded-2xl border border-default bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-lg border border-default bg-white shadow-sm">
                         <RefundBanner
                             positive={hasRefund}
                             text={hasRefund
@@ -88,7 +88,10 @@ function TimeBasedRefundCard() {
                                         })}
                                     </li>
                                     <li className="text-xs leading-relaxed text-secondary">
-                                        {store.t('refundPolicyPoints.point2', { latePercent: store.lateRefundPercentage })}
+                                        {store.t('refundPolicyPoints.point2', {
+                                            cutoffTime: formatApptLeadTime(earlyRefundCutoffMinutes, false),
+                                            latePercent: store.lateRefundPercentage,
+                                        })}
                                     </li>
                                     <li className="text-xs leading-relaxed text-secondary">
                                         {store.t('refundPolicyPoints.point3')}
@@ -123,10 +126,22 @@ function TimeBasedRefundCard() {
                                 </>
                             )}
 
-                            <RefundRow
-                                label={store.t('cancelAppt.common.refund.refundRate')}
-                                value={`${store.refundPercentage}%`}
-                            />
+                            {(() => {
+                                const cancellationPercentage = 100 - store.refundPercentage;
+                                const cancellationAmount = store.netAmount * (cancellationPercentage / 100);
+                                const hasCharges = cancellationAmount > 0;
+                                const chargesColor = hasCharges ? 'text-destructive' : 'text-tertiary';
+                                return (
+                                    <RefundRow
+                                        label={`Cancellation Charges (${cancellationPercentage}%)`}
+                                        value={hasCharges
+                                            ? `-${formatAmtWithSymbol(cancellationAmount)}`
+                                            : formatAmtWithSymbol(cancellationAmount)}
+                                        labelClassName={chargesColor}
+                                        valueClassName={chargesColor}
+                                    />
+                                );
+                            })()}
 
                             {store.hasRefundDifference && (
                                 <>
@@ -161,7 +176,7 @@ function FixedPercentageRefundCard() {
                     : store.t('cancelAppt.patient.refund.amountPaid');
 
                 return (
-                    <div className="overflow-hidden rounded-2xl border border-default bg-white shadow-sm">
+                    <div className="overflow-hidden rounded-lg border border-default bg-white shadow-sm">
                         <RefundBanner
                             positive={hasRefund}
                             text={hasRefund
@@ -182,6 +197,13 @@ function FixedPercentageRefundCard() {
                                             label={store.t('cancelAppt.common.refund.paymentProcessingFee')}
                                             value={`-${formatAmtWithSymbol(store.fixedPercentageProcessingFeeAmount)}`}
                                             valueClassName="text-destructive"
+                                        />
+                                        <div className="-mx-4 my-1 border-t border-dashed border-default" />
+                                        <RefundRow
+                                            label={store.t('cancelAppt.common.refund.netRefundable')}
+                                            value={formatAmtWithSymbol(store.fixedPercentageNetRefundableAmount)}
+                                            labelClassName="font-medium text-strong"
+                                            valueClassName="font-semibold text-strong"
                                         />
                                     </>
                                 )}
@@ -213,7 +235,7 @@ function CustomRefundCard() {
     return (
         <Observer>
             {() => (
-                <div className="overflow-hidden rounded-2xl border border-default bg-white shadow-sm">
+                <div className="overflow-hidden rounded-lg border border-default bg-white shadow-sm">
                     <div className="border-b border-default bg-neutral-50 px-4 py-3">
                         <RefundRow
                             label={store.t('cancelAppt.staff.override.breakdownAmountPaid')}
@@ -345,7 +367,7 @@ function RefundBanner({
     onAction?: () => void;
 }) {
     return (
-        <div className={`flex items-center justify-between px-4 py-3 ${positive ? 'bg-emerald-600' : 'bg-amber-600'}`}>
+        <div className={`flex items-center justify-between px-4 py-3 ${positive ? 'bg-emerald-600' : 'bg-amber-500'}`}>
             <div className="flex items-center gap-2">
                 {positive
                     ? <CheckCircle2 className="size-4 shrink-0 text-white" />

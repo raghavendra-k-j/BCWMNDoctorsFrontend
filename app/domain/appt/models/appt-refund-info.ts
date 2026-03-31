@@ -14,6 +14,7 @@ export const ApptRefundInfoSchema = z.object({
     refundMode: z.string().nullable().transform((v) => v ? RefundMode.requireFromValue(v) : null),
     pgRefundId: z.string().nullable().optional(),
     refundedAt: z.coerce.date().nullable().optional(),
+    pgFeeAbsorbed: z.boolean().nullable().optional(),
 });
 
 export type ApptRefundInfo = z.infer<typeof ApptRefundInfoSchema>;

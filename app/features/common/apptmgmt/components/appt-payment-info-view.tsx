@@ -404,7 +404,19 @@ function getRefundProgressMessage(
 /* Refund summary: amount paid, cancellation charges (always shown), and final refund. */
 export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refundInfo: ApptRefundInfo; paymentInfo: ApptPaymentInfo; t: TFunction; actorType: UserType }) {
     const totalAmount = paymentInfo.totalAmount;
-    const cancellationCharges = totalAmount - refundInfo.refundAmount;
+    const pgFee = paymentInfo.pgFee ?? 0;
+    const netAmount = paymentInfo.netAmount ?? totalAmount;
+
+    // Show PG fee breakdown when:
+    // - pgFee > 0 (a fee exists), AND
+    // - pgFeeAbsorbed is NOT true (null = TIME_BASED/CUSTOM: user absorbed; false = FIXED_PERCENTAGE: user absorbed)
+    const showPgFeeBreakdown = pgFee > 0 && refundInfo.pgFeeAbsorbed !== true;
+
+    // When showing PG fee as a separate row, cancellation charges are relative to netAmount.
+    // Otherwise (fee absorbed or no fee), delta from totalAmount.
+    const cancellationCharges = showPgFeeBreakdown
+        ? netAmount - refundInfo.refundAmount
+        : totalAmount - refundInfo.refundAmount;
 
     return (
         <div className="p-4">
@@ -436,6 +448,30 @@ export function RefundSection({ refundInfo, paymentInfo, t, actorType }: { refun
                         {formatAmtWithSymbol(totalAmount)}
                     </span>
                 </div>
+
+                {/* Payment Processing Fee (conditional) */}
+                {showPgFeeBreakdown && (
+                    <div className="flex justify-between items-center px-3 py-2.5 border-b border-neutral-200/60">
+                        <span className="text-sm text-secondary">
+                            {t("labels.paymentProcessingFee", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="text-sm font-medium tabular-nums text-destructive">
+                            {`- ${formatAmtWithSymbol(pgFee)}`}
+                        </span>
+                    </div>
+                )}
+
+                {/* Net Refundable Amount (conditional) */}
+                {showPgFeeBreakdown && (
+                    <div className="flex justify-between items-center px-3 py-2.5 border-b border-neutral-200/60">
+                        <span className="text-sm font-medium text-default">
+                            {t("labels.netRefundableAmount", { ns: apptBaseNamespace })}
+                        </span>
+                        <span className="text-sm font-semibold text-default tabular-nums">
+                            {formatAmtWithSymbol(netAmount)}
+                        </span>
+                    </div>
+                )}
 
                 {/* Cancellation Charges */}
                 <div className="flex justify-between items-center px-3 py-2.5 border-b border-neutral-200/60">

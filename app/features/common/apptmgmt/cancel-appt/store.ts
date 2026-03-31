@@ -113,6 +113,7 @@ export class CancelApptStore {
             netAmount: computed,
             fixedPercentageAbsorbsPgFee: computed,
             fixedPercentageProcessingFeeAmount: computed,
+            fixedPercentageNetRefundableAmount: computed,
             fixedPercentageCancellationChargesAmount: computed,
             refundPercentage: computed,
             refundBaseAmount: computed,
@@ -326,6 +327,17 @@ export class CancelApptStore {
             return 0;
         }
         return this.pgFee;
+    }
+
+    /**
+     * The net refundable base (totalAmount minus pgFee) used when the user absorbed the PG fee.
+     * Returns 0 when not applicable (clinic absorbs fee or non-fixedPercentage mode).
+     */
+    get fixedPercentageNetRefundableAmount(): number {
+        if (this.refundViewMode !== 'fixedPercentage' || this.fixedPercentageAbsorbsPgFee) {
+            return 0;
+        }
+        return this.netAmount;
     }
 
     get fixedPercentageCancellationChargesAmount(): number {

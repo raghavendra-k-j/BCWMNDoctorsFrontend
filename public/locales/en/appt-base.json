@@ -57,7 +57,9 @@
         "refundMode": "Refund Mode",
         "ineligibleReason": "Ineligible Reason",
         "staffOverride": "Staff Override",
-        "finalRefundAmount": "Final Refund Amount"
+        "finalRefundAmount": "Final Refund Amount",
+        "paymentProcessingFee": "Payment Processing Fee",
+        "netRefundableAmount": "Net Refundable Amount"
     },
     "refundTier": {
         "EARLY": "Early Refund",

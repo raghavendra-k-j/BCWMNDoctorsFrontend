@@ -14,7 +14,7 @@ import {
 } from "@/ui/components/dialog/action-dialog";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { Spinner } from "@/ui/components/spinner";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
+import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-textarea-form-field";
 import { Clock3, Info, Video } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
@@ -234,12 +234,13 @@ function CommentsSection() {
 
     return (
         <div className="p-5">
-            <TextareaFormField
+            <FlexTextareaFormField
                 id="cancel-reason-comment"
                 label={store.t(`${prefix}.fields.additionalComments`)}
                 placeholder={store.t(`${prefix}.fields.additionalCommentsPlaceholder`)}
                 field={store.reasonComment}
-                rows={4}
+                minRows={2}
+                maxRows={5}
                 maxLength={CHANGE_REASON_MAX_LENGTH}
                 showCharacterCount={true}
                 required
