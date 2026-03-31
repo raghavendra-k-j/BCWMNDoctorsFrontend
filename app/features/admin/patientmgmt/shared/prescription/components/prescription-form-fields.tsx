@@ -4,6 +4,7 @@ import { TextareaFormField } from '@/ui/components/textarea-field/textarea-form-
 import { alphanumericFormatter, digitsOnlyFormatter, lengthLimitingFormatter } from '@/ui/input-formatters'
 import type { PrescriptionStore } from '../prescription-store'
 import { PRESCRIPTION_MAX_DURATION_VALUE } from '@/domain/common/const/textarea-const'
+import { decimalNumberFormatter } from '@/ui/input-formatters/base-formatters'
 
 interface PrescriptionFormFieldsProps {
     store: PrescriptionStore;
@@ -67,11 +68,16 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                         list="frequency-options"
                     />
                     <datalist id="frequency-options">
-                        <option value="1-1-1" />
-                        <option value="1-0-1" />
-                        <option value="1-1-0" />
-                        <option value="0-0-1" />
-                        <option value="1-0-0" />
+                        <option value="1-1-1-1" />
+                        <option value="1-1-0-1" />
+                        <option value="1-0-1-1" />
+                        <option value="1-0-0-1" />
+                        <option value="1-0-1-0" />
+                        <option value="1-1-0-0" />
+                        <option value="0-1-1-0" />
+                        <option value="0-0-1-1" />
+                        <option value="1-0-0-0" />
+                        <option value="0-0-0-1" />
                     </datalist>
                 </div>
             )}
@@ -85,7 +91,7 @@ export function PrescriptionFormFields({ store, isLoading, t }: PrescriptionForm
                                 placeholder={t('modal.placeholders.duration')}
                                 field={f.durationValue}
                                 disabled={isLoading}
-                                // inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(2)]}
+                                inputFormatters={[decimalNumberFormatter()]}
                                 maxLength={PRESCRIPTION_MAX_DURATION_VALUE}
 
                             />
