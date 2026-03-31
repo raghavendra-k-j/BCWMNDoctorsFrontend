@@ -16,6 +16,7 @@ export class PermissionsStore {
     readonly upsertStore: RoleUpsertStore;
 
     selectedPermissionIds = new Set<string>();
+    initialSelectedPermissionIds = new Set<string>();
     readonly permissionById = new Map<string, Permission>();
     readonly groupsById = new Map<string, PermissionGroup>();
 
@@ -28,6 +29,7 @@ export class PermissionsStore {
 
         makeObservable(this, {
             selectedPermissionIds: observable.shallow,
+            initialSelectedPermissionIds: observable.ref,
             permissionById: observable.shallow,
             groupsById: observable.shallow,
             dependencyDialogOpen: observable,
@@ -36,6 +38,7 @@ export class PermissionsStore {
             areAllPermissionsSelected: computed,
             areSomePermissionsSelected: computed,
             allPermissionsState: computed,
+            hasUnsavedChanges: computed,
             togglePermission: action,
             toggleGroupPermissions: action,
             toggleAllPermissions: action,
@@ -43,6 +46,7 @@ export class PermissionsStore {
             cancelUncheckPermission: action,
             loadPermissionGroups: action,
             loadSelectedPermissions: action,
+            captureInitialSelection: action,
             clear: action,
         });
     }
@@ -70,6 +74,10 @@ export class PermissionsStore {
     loadSelectedPermissions(permissionIds: string[]): void {
         this.selectedPermissionIds.clear();
         permissionIds.forEach(id => this.selectedPermissionIds.add(id));
+    }
+
+    captureInitialSelection(): void {
+        this.initialSelectedPermissionIds = new Set(this.selectedPermissionIds);
     }
 
     clear(): void {
@@ -121,6 +129,20 @@ export class PermissionsStore {
         if (this.areAllPermissionsSelected) return Bool3.TRUE;
         if (this.areSomePermissionsSelected) return Bool3.NONE;
         return Bool3.FALSE;
+    }
+
+    get hasUnsavedChanges(): boolean {
+        if (this.selectedPermissionIds.size !== this.initialSelectedPermissionIds.size) {
+            return true;
+        }
+
+        for (const permissionId of this.selectedPermissionIds) {
+            if (!this.initialSelectedPermissionIds.has(permissionId)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     groupSelectionState(groupId: string): Bool3 {

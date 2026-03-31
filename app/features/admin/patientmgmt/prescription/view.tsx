@@ -44,6 +44,7 @@ export function PrescriptionView({ store }: { store: PrescriptionDataStore }) {
                             onClose={() => store.closeUpsertModal()}
                             onSave={(data: PrescriptionEditable, isEdit: boolean) => store.upsertPrescription(data, isEdit)}
                             onCommitQueue={(items: PrescriptionEditable[]) => store.commitQueueItems(items)}
+                            onUnsavedChangesChange={(hasUnsavedChanges) => store.setDraftUnsavedChanges(hasUnsavedChanges)}
                         />
                     );
                 }}

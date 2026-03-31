@@ -52,6 +52,10 @@ export class RoleUpsertFormStore {
         this.type.set(roleDetails.type);
         this.name.set(roleDetails.name);
         this.description.set(roleDetails.description || "");
+        this.form.captureInitialState();
     }
 
+    get hasUnsavedChanges(): boolean {
+        return this.form.hasChanges;
+    }
 }
