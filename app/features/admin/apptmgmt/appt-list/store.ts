@@ -208,6 +208,7 @@ export class ApptListStore {
             hasSearchOrFilters: computed,
             filterCount: computed,
             statusCounts: computed,
+            expiredApptCount: computed,
 
             // Master Data
             apptTypes: observable.shallow,
@@ -310,6 +311,10 @@ export class ApptListStore {
             completed: 0,
             expired: 0,
         };
+    }
+
+    get expiredApptCount(): number {
+        return this.expiredReminderStatus?.count ?? 0;
     }
 
     private getExpiredReminderStorageContext() {

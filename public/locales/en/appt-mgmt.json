@@ -19,7 +19,8 @@
         "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
         "viewAction": "View Expired Appointments",
         "laterAction": "Remind Me Later"
-    }
+    },
+    "expiredNotificationLabel": "{{count}} expired appointment(s) — click to view"
   },
   "apptDetails": {
     "pageTitle": "Appointment Details"

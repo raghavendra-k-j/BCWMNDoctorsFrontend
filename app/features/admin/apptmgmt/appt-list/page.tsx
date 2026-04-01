@@ -1,19 +1,19 @@
 import { CancelAppointmentDialog } from "@/features/common/apptmgmt/cancel-appt/view";
 import { RescheduleAppointmentModel } from "@/features/common/apptmgmt/reschedule-appt/view";
+import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
-import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
 import { canCancelAppt, canCreateAppt, canManageExpiredAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
-import { Calendar, SlidersHorizontal } from "lucide-react";
+import { Calendar, Clock, SlidersHorizontal } from "lucide-react";
 import { runInAction } from "mobx";
 import { Observer } from 'mobx-react-lite';
-import { useEffect, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -31,6 +31,7 @@ import { loadDoctors } from "@/features/common/appointment-filter/store";
 import { Badge } from "@/ui/components/badge";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input/search-input";
+import { TooltipView } from "@/ui/components/tooltip";
 import { ApptListTable } from "../../../common/apptmgmt/appt-list/appt-list-table";
 import { ApptAdvancedFilterDrawer } from "./filter";
 import { ApptListContext, ApptListStore, useApptListStore } from "./store";
@@ -238,27 +239,32 @@ function ApptPageHeader() {
             <AdminActionsGroup className="flex-none justify-end gap-2 items-center">
                 <Observer>
                     {() => (
-                        <Button
-                            variant="primary-outlined"
-                            size="sm"
-                            className="gap-2 h-9"
-                            onClick={() =>
-                                store.setAdvancedFilterDrawerOpen(true)
-                            }
-                        >
-                            <SlidersHorizontal className="size-4" />
+                        <>
+                            <ApptNotificationTray
+                                expiredCount={store.expiredApptCount}
+                                onViewExpired={() => store.viewExpiredAppointmentsFromReminder()}
+                                expiredLabel={t("apptsList.expiredNotificationLabel", { count: store.expiredApptCount, ns: apptMgmtNamespace })}
+                            />
+                            <Button
+                                variant="primary-outlined"
+                                size="sm"
+                                className="gap-2 h-9"
+                                onClick={() =>
+                                    store.setAdvancedFilterDrawerOpen(true)
+                                }
+                            >
+                                <SlidersHorizontal className="size-4" />
 
-
-
-                            {store.filterCount > 0 && (
-                                <Badge
-                                    variant="default"
-                                    className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
-                                >
-                                    {store.filterCount}
-                                </Badge>
-                            )}
-                        </Button>
+                                {store.filterCount > 0 && (
+                                    <Badge
+                                        variant="default"
+                                        className="px-1.5 py-0 h-5 min-w-[20px] justify-center"
+                                    >
+                                        {store.filterCount}
+                                    </Badge>
+                                )}
+                            </Button>
+                        </>
                     )}
                 </Observer>
 
@@ -396,5 +402,35 @@ function ApptFiltersBar() {
                 );
             }}
         </Observer>
+    );
+}
+
+interface ApptNotificationTrayProps {
+    expiredCount: number;
+    onViewExpired: () => void;
+    expiredLabel: string;
+}
+
+function ApptNotificationTray({ expiredCount, onViewExpired, expiredLabel }: ApptNotificationTrayProps) {
+    if (expiredCount <= 0) return null;
+
+    return (
+        <TooltipView
+            trigger={
+                <button
+                    type="button"
+                    onClick={onViewExpired}
+                    aria-label={expiredLabel}
+                    className="relative cursor-pointer flex items-center justify-center size-9 rounded-md border border-warning-200 bg-warning-50 text-warning-600 hover:bg-warning-100 hover:border-warning-300 hover:text-warning-700 transition-all duration-150 shadow-sm"
+                >
+                    <Clock className="size-4" />
+                    <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center text-xs-m font-bold leading-none bg-error-500 text-white rounded-full min-w-4 h-4 px-0.5 shadow-sm ring-1 ring-white">
+                        {expiredCount > 99 ? "99+" : expiredCount}
+                    </span>
+                </button>
+            }
+            content={`${expiredCount} expired appointment${expiredCount !== 1 ? "s" : ""} need${expiredCount !== 1 ? "" : "s"} attention`}
+            contentProps={{ side: "bottom", variant: "dark", sideOffset: 6 }}
+        />
     );
 }
