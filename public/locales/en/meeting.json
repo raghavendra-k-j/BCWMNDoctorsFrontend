@@ -267,6 +267,12 @@
         "speakingWhileMuted": {
             "message": "You are speaking while muted",
             "unmute": "Unmute"
+        },
+        "participantJoined": {
+            "message": "{{name}} has joined the meeting"
+        },
+        "participantLeft": {
+            "message": "{{name}} has left the meeting"
         }
     },
     "joinIssues": {

@@ -2,8 +2,9 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, Mic, Timer, UserX, X } from "lucide-react";
+import { AlertTriangle, LogOut, Mic, Timer, UserPlus, UserX, X } from "lucide-react";
 import { toast } from "sonner";
+import { MEETING_CONST } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 
 //#region Reusable Meeting Toast Components
@@ -495,6 +496,100 @@ function EarlyJoinWarningToast({
  */
 export function dismissEarlyJoinWarningToast() {
     toast.dismiss("early-join-warning");
+}
+
+//#endregion
+
+//#region Participant Joined Toast
+
+/**
+ * Toast notification shown when the other participant joins while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantJoinedToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantJoinedToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-joined-toast",
+            duration: MEETING_CONST.PARTICIPANT_JOINED_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantJoinedToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="default">
+            <div className="size-8 rounded-full flex items-center justify-center shrink-0 bg-blue-500/20">
+                <UserPlus className="size-4 text-blue-500" aria-hidden="true" />
+            </div>
+            <span className="text-sm text-(--meeting-text-default) flex-1">
+                {t("toast.participantJoined.message", { name: participantName })}
+            </span>
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region Participant Left Toast
+
+/**
+ * Toast notification shown when the other participant leaves while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantLeftToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantLeftToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-left-toast",
+            duration: MEETING_CONST.PARTICIPANT_LEFT_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantLeftToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning">
+            <div className="size-8 rounded-full flex items-center justify-center shrink-0 bg-amber-500/20">
+                <LogOut className="size-4 text-amber-500" aria-hidden="true" />
+            </div>
+            <span className="text-sm text-(--meeting-text-default) flex-1">
+                {t("toast.participantLeft.message", { name: participantName })}
+            </span>
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
+    );
 }
 
 //#endregion
