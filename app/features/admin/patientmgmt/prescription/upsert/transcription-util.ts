@@ -1,37 +1,16 @@
 import { logger } from "@/core/utils/logger";
-import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions, getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
+import { getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
 import type { TranscribeResult } from "@/features/transcribe";
 import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
 import { z } from "zod";
-import type { MedicineDurationUnitOptions } from "../models";
 import { PrescriptionEditable } from "../models";
-
-/**
- * Formats prescription duration.
- * Code Review: COMPLETED
- */
-export function fmtPrescriptionDuration(duration: string | null, durationUnit: MedicineDurationUnitOptions | null): string {
-    if (!duration || !durationUnit) {
-        return "";
-    }
-    return `${duration} ${durationUnit.label}`;
-}
 
 // Transcription
 // Code Review: COMPLETED
-const TIMING_VALUES = getMedicineIntakeTimingOptions().map((o) => o.value) as [string, ...string[]];
-const UNIT_VALUES = getMedicineDurationUnitOptions().map((o) => o.value) as [string, ...string[]];
-
 export const PrescriptionTrascriptionItemSchema = z.object({
     medicineName: z.coerce.string().nullable().catch(null),
     dose: z.coerce.string().nullable().catch(null),
-    medicineTiming: z.enum(TIMING_VALUES).nullable().catch(null),
     frequency: z.string().nullable().catch(null),
-    duration: z.object({
-        value: z.coerce.string().nullable().catch(null),
-        unit: z.enum(UNIT_VALUES).nullable().catch(null),
-    }).nullable().catch(null),
-    instructions: z.coerce.string().nullable().catch(null),
 });
 
 export const PrescriptionTranscriptionSchema = z.object({
@@ -77,16 +56,6 @@ export function validatePrescriptionTranscriptionItem(
         errors.frequency = `Frequency must be at most ${policy.frequencyMaxLength} characters`;
     }
 
-    // Duration value - max length
-    if (item.duration?.value && item.duration.value.length > policy.durationMaxLength) {
-        errors.duration = `Duration must be at most ${policy.durationMaxLength} characters`;
-    }
-
-    // Instructions - max length
-    if (item.instructions && item.instructions.length > policy.instructionsMaxLength) {
-        errors.instructions = `Instructions must be at most ${policy.instructionsMaxLength} characters`;
-    }
-
     return {
         isValid: Object.keys(errors).length === 0,
         errors
@@ -120,13 +89,7 @@ Extract multiple prescriptions into this exact JSON structure:
         {
             "medicineName": "string | null",
             "dose": "string | null",
-            "medicineTiming": "One of: ${TIMING_VALUES.join(", ")} | null",
-            "frequency": "string | null(use format like 1-0-1, 1-0-0, etc)",
-            "duration": {
-                "value": "number | null",
-                "unit": "One of: ${UNIT_VALUES.join(", ")} | null"
-            },
-            "instructions": "string | null"
+            "frequency": "string | null(use format like 1-0-1, 1-0-0, etc)"
         }
     ],
     "clearForm": "boolean - set to true if user wants to clear/reset the current form (e.g., 'clear form', 'reset', 'clear current', 'clear everything')",
@@ -205,20 +168,7 @@ export function applyPrescriptionTranscription(
                 const prescription = new PrescriptionEditable();
                 prescription.setMedicineName(p.medicineName ?? "");
                 prescription.setDose(p.dose ?? "");
-                const intakeTimeOption = p.medicineTiming
-                    ? getMedicineIntakeTimingOptions().find((opt) => opt.value === p.medicineTiming) ?? null
-                    : null;
-                prescription.setIntakeTime(intakeTimeOption);
                 prescription.setFrequency(p.frequency ?? "");
-                const duration = p.duration;
-                if (duration?.value && duration?.unit) {
-                    prescription.setDuration(duration.value);
-                    const durationUnitOption = getMedicineDurationUnitOptions().find((opt) => opt.value === duration.unit) ?? null;
-                    if (durationUnitOption) {
-                        prescription.setDurationUnit(durationUnitOption);
-                    }
-                }
-                prescription.setInstructions(p.instructions ?? "");
 
                 const queueIndex = deps.addToQueue(prescription, null);
 

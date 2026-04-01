@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { usePrescriptionMetaData } from "./metadata-context";
 import type { PrescriptionEditable } from "./models";
 import { PrescriptionDataContext, PrescriptionDataStore, usePrescriptionDataStore } from "./store";
-import { fmtPrescriptionDuration } from "./upsert/transcription-util";
 import { PrescriptionUpsertModel } from "./upsert/upsert-view";
 
 //Root component for the prescription view
@@ -102,38 +101,11 @@ function PrescriptionTable() {
             width: { kind: "auto", whitespace: "nowrap", max: 250 },
         },
         {
-            id: "whenToTake",
-            headerRenderFn: () => t("dataListLabels.whenToTake", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={p.intakeTime?.label || ""}
-                label={t("dataListLabels.whenToTake", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
             id: "frequency",
             headerRenderFn: () => t("dataListLabels.frequency", { ns: medicalPrescriptionNamespace }),
             cellRenderFn: (p) => <OverflowCell
                 text={p.frequency}
                 label={t("dataListLabels.frequency", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
-            id: "duration",
-            headerRenderFn: () => t("dataListLabels.duration", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={fmtPrescriptionDuration(p.duration, p.durationUnit)}
-                label={t("dataListLabels.duration", { ns: medicalPrescriptionNamespace })}
-            />,
-            width: { kind: "auto", whitespace: "nowrap", max: 250 },
-        },
-        {
-            id: "instructions",
-            headerRenderFn: () => t("dataListLabels.instructions", { ns: medicalPrescriptionNamespace }),
-            cellRenderFn: (p) => <OverflowCell
-                text={p.instructions}
-                label={t("dataListLabels.instructions", { ns: medicalPrescriptionNamespace })}
             />,
             width: { kind: "auto", whitespace: "nowrap", max: 250 },
         },

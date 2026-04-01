@@ -407,10 +407,6 @@ export class PrescriptionUpsertStore {
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;
         clone.frequency = p.frequency;
-        clone.duration = p.duration;
-        clone.durationUnit = p.durationUnit;
-        clone.intakeTime = p.intakeTime;
-        clone.instructions = p.instructions;
         return clone;
     }
     //#endregion
