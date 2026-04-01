@@ -10,6 +10,8 @@ import {
 } from "@/features/shared/components/card/form-card";
 import { Clock, Info, Calendar } from "lucide-react";
 import { cn } from "@/ui/utils/cn";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace } from "@/i18n/namespaces";
 
 interface MobilePatientViewProps {
     data: any;
@@ -17,6 +19,7 @@ interface MobilePatientViewProps {
 }
 
 export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
+    const { t } = useTranslation(gynecologyNamespace);
     return (
         <div className="space-y-4">
             {activeTab === 'notes' && (
@@ -24,7 +27,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Presenting Complaints</FormSectionTitle>
+                                <FormSectionTitle >{t("present.complaint.title")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
@@ -37,7 +40,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle>Remarks</FormSectionTitle>
+                                <FormSectionTitle>{t("management.remarks")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
@@ -92,7 +95,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                         </div>
                     ) : (
                         <div className="text-sm text-slate-400 italic bg-slate-50 p-4 border border-slate-100 border-dashed text-center">
-                            No prescriptions recorded for this visit.
+                            {t("management.prescriptions.no_prescriptions")}
                         </div>
                     )}
                 </div>
@@ -103,7 +106,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Labs Test Prescribed</FormSectionTitle>
+                                <FormSectionTitle >{t("management.lab.test")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm">
@@ -124,7 +127,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle>Scans/Imaging Prescribed</FormSectionTitle>
+                                <FormSectionTitle>{t("management.scans")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm">
@@ -155,12 +158,12 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                                     <Calendar className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Next Appointment</span>
+                                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("management.next_visit.next_appointment")}</span>
                                     <div className="flex items-center gap-2 mt-0.5">
                                         <span className="text-base font-bold text-slate-900">
                                             {data.visitHeaderEntity?.followUpDate
                                                 ? dayjs(data.visitHeaderEntity.followUpDate).format(facilityConfig.dateFormat)
-                                                : "Not Scheduled"}
+                                                : t("management.next_visit.not_scheduled")}
                                         </span>
                                         {data.visitHeaderEntity?.followUpMode && (
                                             <span className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] uppercase font-bold rounded-full tracking-wider border border-slate-200 ml-1">
@@ -180,7 +183,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                             <div className="p-4 pl-6 flex flex-col gap-3">
                                 <div className="flex items-center gap-2 mb-1">
                                     <Info className="w-4 h-4 text-amber-500" />
-                                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wide">Instructions</span>
+                                    <span className="text-xs font-bold text-amber-700 uppercase tracking-wide">{t("management.printinstructions")}</span>
                                 </div>
                                 <div className="text-sm text-slate-900 leading-relaxed whitespace-pre-wrap">
                                     {data.visitHeaderEntity.followUpInstruction}

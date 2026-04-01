@@ -10,6 +10,8 @@ import {
 } from "@/features/shared/components/card/form-card";
 import { FormDataItem } from "@/features/shared/components/form/form-data-item";
 import { cn } from "@/ui/utils/cn";
+import { useTranslation } from "react-i18next";
+import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
 
 interface DesktopPatientViewProps {
     data: any;
@@ -17,6 +19,8 @@ interface DesktopPatientViewProps {
 }
 
 export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps) {
+    const { t } = useTranslation(gynecologyNamespace);
+    const { t: tPrescription } = useTranslation(prescriptionNamespace);
     return (
         <div className="space-y-4 h-full">
             {activeTab === 'notes' && (
@@ -24,7 +28,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Presenting Complaints</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("present.complaint.title")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
 
@@ -37,7 +41,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Remarks</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("management.remarks")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
 
@@ -56,11 +60,11 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                             <table className="min-w-full text-sm">
                                 <thead className="bg-slate-50 font-semibold border-b border-slate-200 sticky top-0 z-10 shadow-sm">
                                     <tr className="divide-x divide-slate-200">
-                                        <th className="px-4 py-3 text-left w-1/4 whitespace-nowrap">Medicine</th>
-                                        <th className="px-4 py-3 text-left whitespace-nowrap">Dose</th>
-                                        <th className="px-4 py-3 text-left whitespace-nowrap">Frequency / Duration</th>
-                                        <th className="px-4 py-3 text-left whitespace-nowrap">Timing</th>
-                                        <th className="px-4 py-3 text-left whitespace-nowrap">Instructions</th>
+                                        <th className="px-4 py-3 text-left w-1/4 whitespace-nowrap">{tPrescription("columns.medicine.name")}</th>
+                                        <th className="px-4 py-3 text-left whitespace-nowrap">{tPrescription("columns.dose")}</th>
+                                        <th className="px-4 py-3 text-left whitespace-nowrap">{tPrescription("columns.frequency")} / {tPrescription("columns.duration")}</th>
+                                        <th className="px-4 py-3 text-left whitespace-nowrap">{tPrescription("columns.timing")}</th>
+                                        <th className="px-4 py-3 text-left whitespace-nowrap">{tPrescription("columns.instructions")}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200 bg-white">
@@ -88,7 +92,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                         </div>
                     ) : (
                         <div className="text-sm text-slate-400 italic bg-slate-50 p-4 border border-slate-100 border-dashed text-center">
-                            No prescriptions recorded for this visit.
+                            {t("management.prescriptions.no_prescriptions")}
                         </div>
                     )}
                 </div>
@@ -99,7 +103,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Labs Test Prescribed</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("management.lab.test")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
                                 <div >
@@ -120,7 +124,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Scans/Imaging Prescribed</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("management.scans")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
                                 <div >
@@ -145,17 +149,17 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Next Visit</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("management.next_visit.title")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
                                 <div className="grid grid-cols-12 gap-6">
                                     <FormDataItem
-                                        label="Recommended Date"
+                                        label={t("management.next_visit.recommended_date")}
                                         value={data.visitHeaderEntity?.followUpDate ? dayjs(data.visitHeaderEntity.followUpDate).format(facilityConfig.dateFormat) : "-"}
                                         className="col-span-6"
                                     />
                                     <FormDataItem
-                                        label=" Mode"
+                                        label={t("management.next_visit.mode")}
                                         value={data.visitHeaderEntity?.followUpMode || "-"}
                                         className="col-span-6"
                                     />
@@ -167,7 +171,7 @@ export function DesktopPatientView({ data, activeTab }: DesktopPatientViewProps)
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="text-base">Instructions</FormSectionTitle>
+                                <FormSectionTitle className="text-base">{t("management.printinstructions")}</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-6">
 
