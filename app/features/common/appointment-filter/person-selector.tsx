@@ -101,7 +101,7 @@ export function PersonSelector<T>({
                                     className
                                 )}
                             >
-                                <div className="flex min-w-0 gap-1.5 items-center">
+                                <div className="flex flex-wrap min-w-0 gap-1.5 items-center">
                                     {selectedIds.length === 0 ? (
                                         <span className="text-secondary py-0.5 truncate min-w-0">{placeholder}</span>
                                     ) : displayMode === 'count' ? (
