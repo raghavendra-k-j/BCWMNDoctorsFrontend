@@ -83,27 +83,26 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
  */
 export function buildPrescriptionPrompt(): string {
     return `
-Extract multiple prescriptions into this exact JSON structure:
+Extract prescriptions into this exact JSON structure:
 {
     "prescriptions": [
         {
             "medicineName": "string | null",
             "dose": "string | null",
-            "frequency": "string | null(use format like 1-0-1, 1-0-0, etc)"
+            "frequency": "string | null (format: 1-0-1, 1-0-0, etc)"
         }
     ],
-    "clearForm": "boolean - set to true if user wants to clear/reset the current form (e.g., 'clear form', 'reset', 'clear current', 'clear everything')",
-    "clearQueue": "boolean - set to true if user wants to clear all queue items (e.g., 'clear queue', 'clear all queue items', 'clear everything')"
+    "clearForm": boolean,
+    "clearQueue": boolean
 }
-Note:
-- Extract all prescriptions mentioned in the speech into the array
-- If only one prescription is mentioned, still wrap it in the array
-- If any value is not specified or unclear leave it as null, do not make assumptions
-- Each prescription in the array should be a separate medication
-- If user says "clear everything" or "clear all", set both clearForm and clearQueue to true
-- If user says "clear form" or "clear current" or "reset form", set clearForm to true
-- If user says "clear queue" or "clear all queue items", set clearQueue to true
-- Default clearForm and clearQueue to false if not mentioned
+Rules:
+- Always return an array, even for a single prescription
+- Capitalize medicine names (e.g., "paracetamol" → "Paracetamol")
+- Apply minor corrections if needed (e.g., fix spelling of medicine names)
+- Leave unspecified or unclear values as null
+- clearForm: true if "clear form" / "clear current" / "reset form" / "clear everything"
+- clearQueue: true if "clear queue" / "clear all queue items" / "clear everything"
+- Both default to false
 `;
 }
 
