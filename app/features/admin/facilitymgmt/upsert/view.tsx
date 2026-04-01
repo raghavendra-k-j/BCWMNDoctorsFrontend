@@ -30,7 +30,7 @@ export function FacilityUpsertForm({ store }: { store: FacilityUpsertStore }) {
                     <form id="facility-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
                         <GeneralSection />
                         <AddressSection />
-                        {store.isCreateMode && <AdminSetupSection />}
+                        <AdminSetupSection />
                     </form>
                 </div>
             </UnsavedChangesGuard>
@@ -299,7 +299,7 @@ function AdminSetupSection() {
                         field={formStore.adminEmail}
                         required
                         maxLength={policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength}
-                        className="@2xl/admin:col-span-4"
+                        className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
                         inputFormatters={[
                             emailFormatter(),
                             lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength)
@@ -313,18 +313,20 @@ function AdminSetupSection() {
                         field={formStore.adminPhone}
                         required
                         //maxLength={policy.commonFormPolicy.contactDetailsPolicy.contactNumberMaxLength}
-                        className="@2xl/admin:col-span-4"
+                        className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
                     />
 
-                    <PasswordFormField
-                        id="input-admin-password"
-                        label={t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace })}
-                        placeholder={t("facilityCreate.adminPassword.placeholder", { ns: facilityMgmtNamespace })}
-                        field={formStore.adminPassword}
-                        required
-                        maxLength={20}
-                        className="@2xl/admin:col-span-4"
-                    />
+                    {store.isCreateMode && (
+                        <PasswordFormField
+                            id="input-admin-password"
+                            label={t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace })}
+                            placeholder={t("facilityCreate.adminPassword.placeholder", { ns: facilityMgmtNamespace })}
+                            field={formStore.adminPassword}
+                            required
+                            maxLength={20}
+                            className="@2xl/admin:col-span-4"
+                        />
+                    )}
                 </div>
             </DetailPanelContent>
         </DetailPanelCard>

@@ -19,6 +19,8 @@ export const FacilityDetailsSchema = z.object({
     website: z.string().nullable(),
     email: z.string().nullable(),
     teleconsultationPhone: z.string().nullable(),
+    adminEmail: z.string().nullable().optional(),
+    adminPhone: z.string().nullable().optional(),
     isActive: z.boolean(),
     inactivatedReason: z.string().nullable().optional(),
     createdAt: z.coerce.date(),
