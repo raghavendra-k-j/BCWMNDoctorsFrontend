@@ -157,15 +157,16 @@ function ApptPageHeader() {
                 <Observer>
                     {() => (
                         <>
-                            <DateFilterTabs
-                                activeTab={store.selectedDateFilter}
-                                onTabChange={(type) =>
-                                    store.changeSelectedDateFilter(type)
-                                }
-                            />
+                            <div className="w-full max-w-[250px]">
+                                <SearchInput
+                                    placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
+                                    value={store.searchQuery}
+                                    onTextChanged={(query) => store.changeSearchQuery(query)}
+                                />
+                            </div>
 
                             {!isDoctor && (
-                                <div className="min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
+                                <div className="min-w-[120px] max-w-[300px] flex-1 overflow-hidden">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                         placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
@@ -359,11 +360,12 @@ function ApptFiltersBar() {
                             </div>
                         </div>
 
-                        <div className="ml-4 w-full max-w-[300px] hidden text-xs md:block">
-                            <SearchInput
-                                placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
-                                value={store.searchQuery}
-                                onTextChanged={(query) => store.changeSearchQuery(query)}
+                        <div className="ml-4 hidden md:block">
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) =>
+                                    store.changeSelectedDateFilter(type)
+                                }
                             />
                         </div>
                         {/* <Button
