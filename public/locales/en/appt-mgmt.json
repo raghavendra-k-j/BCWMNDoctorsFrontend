@@ -15,10 +15,10 @@
     "noDataDescription": "No appointments found.",
     "noResultsDescription": "No appointments match your search or filters.",
     "expiredReminder": {
-        "title": "{{count}} appointments need your attention",
-        "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
-        "viewAction": "View Expired Appointments",
-        "laterAction": "Remind Me Later"
+      "title": "{{count}} appointments need your attention",
+      "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
+      "viewAction": "View Expired Appointments",
+      "laterAction": "Remind Me Later"
     },
     "expiredNotificationLabel": "{{count}} expired appointment(s) — click to view"
   },
@@ -404,8 +404,8 @@
     "appointmentType": "Appointment Type",
     "medicalReports": "Medical Reports",
     "setTime": "Set time",
-    "startRange": "Start Range",
-    "endRange": "End Range",
+    "startRange": "Start Date",
+    "endRange": "End Date",
     "pickStartDate": "Pick start date",
     "pickEndDate": "Pick end date",
     "dateFormatPlaceholder": "dd-mm-yyyy",
