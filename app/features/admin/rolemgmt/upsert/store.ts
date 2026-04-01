@@ -187,7 +187,6 @@ export class RoleUpsertStore {
         if (this.hasCapturedInitialState) {
             return;
         }
-
         this.formStore.form.captureInitialState();
         this.permissionsStore.captureInitialSelection();
         this.hasCapturedInitialState = true;
