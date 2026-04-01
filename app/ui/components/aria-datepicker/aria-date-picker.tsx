@@ -49,13 +49,28 @@ export function AriaDatePicker({
     granularity: "day",
   }
 
-  const fieldState = useDateFieldState({ ...ariaProps, locale, createCalendar })
-  const fieldRef = React.useRef<HTMLDivElement>(null)
-  const { fieldProps } = useDateField(ariaProps, fieldState, fieldRef)
-
   const state = useDatePickerState(ariaProps)
   const groupRef = React.useRef<HTMLDivElement>(null)
-  const { groupProps } = useDatePicker(ariaProps, state, groupRef)
+  const { groupProps, fieldProps: pickerFieldProps } = useDatePicker(ariaProps, state, groupRef)
+
+  const fieldState = useDateFieldState({ ...pickerFieldProps, locale, createCalendar })
+  const fieldRef = React.useRef<HTMLDivElement>(null)
+  const { fieldProps } = useDateField(pickerFieldProps, fieldState, fieldRef)
+
+  // When the user partially fills the field (some segments filled, some placeholder),
+  // React Aria doesn't fire onChange — so the external controlled value stays stale
+  // and fights back to restore the cleared segment on next render. Fix: detect partial
+  // state and immediately sync null to the parent so the controlled value matches.
+  const hasPartialInput = React.useMemo(() => {
+    const numeric = fieldState.segments.filter(s => s.type !== 'literal')
+    return numeric.some(s => !s.isPlaceholder) && numeric.some(s => s.isPlaceholder)
+  }, [fieldState.segments])
+
+  const onChangeRef = React.useRef(onChange)
+  onChangeRef.current = onChange
+  React.useEffect(() => {
+    if (hasPartialInput) onChangeRef.current?.(null)
+  }, [hasPartialInput])
 
   return (
     <div className={cn("inline-flex flex-col gap-1", className)}>

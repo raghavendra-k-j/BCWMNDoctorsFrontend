@@ -60,18 +60,15 @@ export function AriaDateRangePicker({
 
   const state = useDateRangePickerState(ariaProps)
   const groupRef = React.useRef<HTMLDivElement>(null)
-  const { groupProps } = useDateRangePicker(ariaProps, state, groupRef)
+  const { groupProps, startFieldProps: pickerStartProps, endFieldProps: pickerEndProps } = useDateRangePicker(ariaProps, state, groupRef)
 
-  // Individual date fields for start/end
-  const startProps = { value: ariaValue?.start ?? null, isDisabled: disabled, granularity: "day" as const }
-  const startFieldState = useDateFieldState({ ...startProps, locale, createCalendar })
+  const startFieldState = useDateFieldState({ ...pickerStartProps, locale, createCalendar })
   const startRef = React.useRef<HTMLDivElement>(null)
-  const { fieldProps: startFieldProps } = useDateField(startProps, startFieldState, startRef)
+  const { fieldProps: startFieldProps } = useDateField(pickerStartProps, startFieldState, startRef)
 
-  const endProps = { value: ariaValue?.end ?? null, isDisabled: disabled, granularity: "day" as const }
-  const endFieldState = useDateFieldState({ ...endProps, locale, createCalendar })
+  const endFieldState = useDateFieldState({ ...pickerEndProps, locale, createCalendar })
   const endRef = React.useRef<HTMLDivElement>(null)
-  const { fieldProps: endFieldProps } = useDateField(endProps, endFieldState, endRef)
+  const { fieldProps: endFieldProps } = useDateField(pickerEndProps, endFieldState, endRef)
 
   const handleCalendarSelect = (range: DayPickerRange | undefined) => {
     setDraft(range)
