@@ -6,6 +6,7 @@ import { MeetingButton } from "../components/button";
 import { MeetingInfoAppBar } from "../components/appbar-components";
 import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import { useMeetingZone } from "../zone-store";
 import { AppointmentDetailsPhase } from "./appointment-phase";
 import { DeviceSetupPhase } from "./device-setup-phase";
@@ -20,7 +21,8 @@ import { PreCallContext, PreCallStore } from "./store";
 export function PreCallView() {
     const meetingZone = useMeetingZone();
     const meetingStore = useMeetingStore();
-    
+    const inAppStore = useOptionalInAppMeetingStore();
+
     const preCallStore = useMemo(() => new PreCallStore({
         meetingStore,
         meetingZone,
@@ -46,6 +48,7 @@ export function PreCallView() {
                                 <MeetingInfoAppBar
                                     meetingStore={meetingStore}
                                     t={t}
+                                    inAppStore={inAppStore}
                                     leading={
                                         <div className="flex items-center gap-2">
                                             <MeetingButton

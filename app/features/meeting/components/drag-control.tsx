@@ -76,10 +76,12 @@ export const DragHandle = observer(function DragHandle() {
     };
 
     // Auto-navigate doctor to patient profile on first minimize
+    // Skip if minimize was triggered by user's explicit navigation click (hasNavigationIntent)
     useEffect(() => {
         if (
             inAppStore?.isMinimized &&
             !inAppStore.hasNavigatedToPatientProfile &&
+            !inAppStore.hasNavigationIntent &&
             meetingStore?.localParticipant?.role === AttendeeRole.DOCTOR
         ) {
             const patientId = meetingStore.meetingDetails?.patientInfo?.patientId;
@@ -88,7 +90,7 @@ export const DragHandle = observer(function DragHandle() {
                 inAppStore.markNavigatedToPatientProfile();
             }
         }
-    }, [inAppStore, meetingStore, navigate, inAppStore?.isMinimized, inAppStore?.hasNavigatedToPatientProfile]);
+    }, [inAppStore, meetingStore, navigate, inAppStore?.isMinimized, inAppStore?.hasNavigatedToPatientProfile, inAppStore?.hasNavigationIntent]);
 
     return (
         <div 

@@ -63,6 +63,12 @@ export class InAppMeetingStore {
     /** Whether the doctor has navigated to the patient profile during this session */
     hasNavigatedToPatientProfile: boolean = false;
 
+    /**
+     * Flag to indicate that minimize was triggered by user's explicit navigation click.
+     * When true, the auto-navigate logic should skip navigation.
+     */
+    hasNavigationIntent: boolean = false;
+
     /** Loading/error state for the recommendation fetch */
     recommendationState: DataState<void> = DataState.init();
 
@@ -83,6 +89,7 @@ export class InAppMeetingStore {
             joinParams: observable,
             displayMode: observable,
             hasNavigatedToPatientProfile: observable,
+            hasNavigationIntent: observable,
             isMinimized: computed,
             isMaximized: computed,
             isOpen: computed,
@@ -92,6 +99,7 @@ export class InAppMeetingStore {
             close: action,
             joinMeeting: action,
             markNavigatedToPatientProfile: action,
+            setNavigationIntent: action,
             recommendationState: observable,
             activeMeetingAppt: observable.ref,
             ongoingAppt: observable.ref,
@@ -245,6 +253,25 @@ export class InAppMeetingStore {
     /** Mark that the doctor has navigated to the patient profile during this session */
     markNavigatedToPatientProfile() {
         this.hasNavigatedToPatientProfile = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Used for general navigation (e.g., appointment details).
+     */
+    setNavigationIntent() {
+        this.hasNavigationIntent = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit patient navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Also marks that patient profile navigation has been handled.
+     */
+    setPatientNavigationIntent() {
+        this.hasNavigatedToPatientProfile = true;
+        this.hasNavigationIntent = true;
     }
 
     //#endregion
