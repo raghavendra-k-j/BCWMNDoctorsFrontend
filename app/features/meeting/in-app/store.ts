@@ -23,6 +23,8 @@ import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/ap
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { MEETING_CONST } from "@/features/meeting/constants";
+import { CallPhase } from "@/features/meeting/models";
+import { CallRoomStore } from "@/features/meeting/call-room/store";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
@@ -78,6 +80,12 @@ export class InAppMeetingStore {
     /** Appointment scheduled for the current time slot. `null` if none or filtered. */
     ongoingAppt: ApptDetails | null = null;
 
+    /** Current phase of the meeting call */
+    callPhase: CallPhase | null = null;
+
+    /** Reference to the active CallRoomStore. `null` if not in call. */
+    callRoomStore: CallRoomStore | null = null;
+
     //#endregion
 
     /** Timer ID for the recommendation polling interval */
@@ -100,9 +108,14 @@ export class InAppMeetingStore {
             joinMeeting: action,
             markNavigatedToPatientProfile: action,
             setNavigationIntent: action,
+            setCallPhase: action,
+            setCallRoomStore: action,
+            leaveActiveCall: action,
             recommendationState: observable,
             activeMeetingAppt: observable.ref,
             ongoingAppt: observable.ref,
+            callPhase: observable.ref,
+            callRoomStore: observable.ref,
             hasAnyRecommendation: computed,
         });
     }
@@ -272,6 +285,23 @@ export class InAppMeetingStore {
     setPatientNavigationIntent() {
         this.hasNavigatedToPatientProfile = true;
         this.hasNavigationIntent = true;
+    }
+
+    /** Update the current call phase */
+    setCallPhase(phase: CallPhase | null) {
+        this.callPhase = phase;
+    }
+
+    /** Set the active CallRoomStore reference */
+    setCallRoomStore(store: CallRoomStore | null) {
+        this.callRoomStore = store;
+    }
+
+    /** Leave the active call if one exists (properly releases media tracks) */
+    async leaveActiveCall() {
+        if (this.callRoomStore) {
+            await this.callRoomStore.leave();
+        }
     }
 
     //#endregion

@@ -64,6 +64,14 @@ export function CallRoomView(callRoomParams: CallRoomParams) {
         return () => callRoomStore.miniPlayerStore.setContentElement(null);
     }, [callRoomStore]);
 
+    // Register callRoomStore with InAppMeetingStore for external access (e.g., logout)
+    useEffect(() => {
+        inAppStore?.setCallRoomStore(callRoomStore);
+        return () => {
+            inAppStore?.setCallRoomStore(null);
+        };
+    }, [callRoomStore, inAppStore]);
+
     return (
         <CallRoomContext.Provider value={callRoomStore}>
             <MiniPlayerNotSupportedModalContainer />
