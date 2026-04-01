@@ -38,7 +38,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
                 store.updateSession({ authToken: savedAuth.authToken });
 
                 // Fetch User From Server
-                const currentUser = (await me({ userType: savedAuth.userType, signal: controller.signal })).getOrThrow();
+                const currentUser = (await me({ signal: controller.signal })).getOrThrow();
                 if (controller.signal.aborted) return;
 
                 // Update the User to Session
