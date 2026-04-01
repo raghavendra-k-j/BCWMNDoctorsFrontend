@@ -17,6 +17,7 @@ import { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "@/domain/common/const/
 import ReCAPTCHA from "react-google-recaptcha";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
+const DISABLE_CAPTCHA = import.meta.env.VITE_DISABLE_CAPTCHA === "true";
 
 const pageVariants = {
     initial: { opacity: 0, y: 10 },
@@ -89,7 +90,7 @@ function IdentifierInput() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!captchaToken) return;
+        if (!DISABLE_CAPTCHA && !captchaToken) return;
         await store.submitIdentifier();
         recaptchaRef.current?.reset();
         setCaptchaToken(null);
@@ -122,14 +123,16 @@ function IdentifierInput() {
                 />
 
                 {/* reCAPTCHA */}
-                <div className="flex justify-center">
-                    <ReCAPTCHA
-                        ref={recaptchaRef}
-                        sitekey={RECAPTCHA_SITE_KEY}
-                        onChange={setCaptchaToken}
-                        onExpired={() => setCaptchaToken(null)}
-                    />
-                </div>
+                {!DISABLE_CAPTCHA && (
+                    <div className="flex justify-center">
+                        <ReCAPTCHA
+                            ref={recaptchaRef}
+                            sitekey={RECAPTCHA_SITE_KEY}
+                            onChange={setCaptchaToken}
+                            onExpired={() => setCaptchaToken(null)}
+                        />
+                    </div>
+                )}
 
                 <Observer>
                     {() => (
@@ -137,7 +140,7 @@ function IdentifierInput() {
                             type="submit"
                             className="w-full"
                             loading={store.isLoading}
-                            disabled={!captchaToken || store.isLoading}
+                            disabled={(!DISABLE_CAPTCHA && !captchaToken) || store.isLoading}
                         >
                             Continue
                             {!store.isLoading && <ArrowRight className="size-4" />}
