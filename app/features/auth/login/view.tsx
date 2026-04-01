@@ -23,6 +23,7 @@ import { SessionConflict } from "../components/session-conflict";
 import { LoginContext, LoginFormState, LoginStore, useLoginStore } from "./store";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
+const DISABLE_CAPTCHA = import.meta.env.VITE_DISABLE_CAPTCHA === "true";
 
 
 //#region Animation Variants
@@ -160,7 +161,7 @@ function LoginContent() {
             return;
         }
         if (store.shouldShowPasswordField) {
-            if (!captchaToken) return;
+            if (!DISABLE_CAPTCHA && !captchaToken) return;
             await store.login();
             recaptchaRef.current?.reset();
             setCaptchaToken(null);
@@ -296,33 +297,35 @@ function LoginContent() {
                                                 </div>
 
                                                 {/* reCAPTCHA */}
-                                                <div
-                                                    ref={captchaWrapperRef}
-                                                    className="w-full overflow-hidden"
-                                                    style={{ height: "calc(78px * var(--rc-scale, 1))" }}
-                                                >
+                                                {!DISABLE_CAPTCHA && (
                                                     <div
-                                                        style={{
-                                                            width: "304px",
-                                                            transformOrigin: "top left",
-                                                            transform: "scale(var(--rc-scale, 1))",
-                                                        }}
+                                                        ref={captchaWrapperRef}
+                                                        className="w-full overflow-hidden"
+                                                        style={{ height: "calc(78px * var(--rc-scale, 1))" }}
                                                     >
-                                                        <ReCAPTCHA
-                                                            ref={recaptchaRef}
-                                                            sitekey={RECAPTCHA_SITE_KEY}
-                                                            onChange={setCaptchaToken}
-                                                            onExpired={() => setCaptchaToken(null)}
-                                                        />
+                                                        <div
+                                                            style={{
+                                                                width: "304px",
+                                                                transformOrigin: "top left",
+                                                                transform: "scale(var(--rc-scale, 1))",
+                                                            }}
+                                                        >
+                                                            <ReCAPTCHA
+                                                                ref={recaptchaRef}
+                                                                sitekey={RECAPTCHA_SITE_KEY}
+                                                                onChange={setCaptchaToken}
+                                                                onExpired={() => setCaptchaToken(null)}
+                                                            />
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                )}
 
                                                 {/* Submit Button */}
                                                 <Button
                                                     type="submit"
                                                     size="lg"
                                                     loading={store.isLoggingIn}
-                                                    disabled={!captchaToken || store.isLoggingIn}
+                                                    disabled={(!DISABLE_CAPTCHA && !captchaToken) || store.isLoggingIn}
                                                     className="w-full mt-2"
                                                 >
                                                     {store.isLoggingIn
