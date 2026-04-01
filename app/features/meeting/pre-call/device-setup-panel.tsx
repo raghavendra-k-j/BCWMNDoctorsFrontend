@@ -119,6 +119,7 @@ export function DeviceSetupPanel({ className }: { className?: string }) {
                         <InternetSpeedTile
                             t={t}
                             isTesting={networkQualityStore.isSpeedTestRunning}
+                            assessment={networkQualityStore.networkAssessment}
                             lastResult={networkQualityStore.lastSpeedTestResult}
                             lastTestedTime={networkQualityStore.lastSpeedTestTime}
                             progress={networkQualityStore.speedTestProgress}
@@ -149,7 +150,7 @@ export function DeviceSetupPanel({ className }: { className?: string }) {
                                     label={t("actions.joinNow")}
                                     onClick={() => preCallStore.joinMeeting()}
                                     loading={preCallStore.joinState.isLoading}
-                                    glowing={canJoin}
+                                    glowing={!preCallStore.networkQualityStore.isSpeedTestRunning}
                                     className="w-full"
                                 />
                             </>

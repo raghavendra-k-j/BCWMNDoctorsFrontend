@@ -2,7 +2,7 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, LogOut, Mic, Timer, UserPlus, UserX, X } from "lucide-react";
+import { AlertTriangle, LogOut, Mic, Timer, UserPlus, UserX, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
 import { MEETING_CONST } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
@@ -496,6 +496,80 @@ function EarlyJoinWarningToast({
  */
 export function dismissEarlyJoinWarningToast() {
     toast.dismiss("early-join-warning");
+}
+
+//#endregion
+
+//#region Low Bandwidth Warning Toast
+
+/**
+ * Toast notification for when network is below thresholds but policy is 'warn'.
+ * Shows a confirmation flow: user can acknowledge and proceed, or cancel.
+ */
+export function showLowBandwidthWarningToast(
+    t: TFunction,
+    onContinue: () => void,
+) {
+    return toast.custom(
+        (toastId) => (
+            <LowBandwidthWarningToast
+                t={t}
+                onContinue={() => {
+                    toast.dismiss(toastId);
+                    onContinue();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "low-bandwidth-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function LowBandwidthWarningToast({
+    t,
+    onContinue,
+    onDismiss,
+}: {
+    t: TFunction;
+    onContinue: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={Wifi} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t("networkWarning.title")}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t("networkWarning.description")}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t("networkWarning.cancelBtn")}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t("networkWarning.continueBtn")}
+                    onClick={onContinue}
+                    variant="primary"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+export function dismissLowBandwidthWarningToast() {
+    toast.dismiss("low-bandwidth-warning");
 }
 
 //#endregion

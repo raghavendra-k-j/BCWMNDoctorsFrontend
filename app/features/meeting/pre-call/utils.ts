@@ -1,9 +1,8 @@
 
 import type { MeetingConfig } from "@/domain/appt/models/meeting-config";
 import type { MeetingDetails } from "@/domain/appt/models/meeting-details";
-import type { SpeedTestResult } from './models';
+import { JoinIssueType, NetworkAssessmentStatus, NetworkAssessmentReason, type JoinIssue, type NetworkAssessment } from './models';
 import type { MeetingStartCountdown } from "../models";
-import { JoinIssueType, type JoinIssue } from "./models";
 
 /**
  * Calculates the remaining time until the meeting starts based on the current time.
@@ -41,10 +40,11 @@ export function getPreCallJoinIssues(
     details: MeetingDetails,
     config: MeetingConfig,
     zonePermissionState: { isCameraPermissionGranted: boolean; isMicrophonePermissionGranted: boolean },
-    speedTestResult: SpeedTestResult | null
+    assessment: NetworkAssessment,
 ): JoinIssue[] {
     const issues: JoinIssue[] = [];
 
+    // --- Device permission checks (unchanged) ---
     if (config.requiredDevicePermissions.includes('camera') && !zonePermissionState.isCameraPermissionGranted) {
         issues.push({
             type: JoinIssueType.CAMERA_REQUIRED,
@@ -61,30 +61,58 @@ export function getPreCallJoinIssues(
         });
     }
 
-    if (config.blockJoinOnLowBandwidth) {
-        if (!speedTestResult) {
+    // --- Network assessment checks (block path only) ---
+    if (assessment.status === NetworkAssessmentStatus.BLOCK) {
+        if (assessment.reason === NetworkAssessmentReason.NO_TEST_RUN) {
             issues.push({
                 type: JoinIssueType.SPEED_TEST_REQUIRED,
                 titleKey: 'joinIssues.speedTestRequired.title',
                 descriptionKey: 'joinIssues.speedTestRequired.description',
             });
-        } else {
-            if (speedTestResult.downloadSpeedMbps < config.minDownloadBandwidthMbps) {
-                issues.push({
-                    type: JoinIssueType.DOWNLOAD_SPEED_LOW,
-                    titleKey: 'joinIssues.downloadSpeedLow.title',
-                    descriptionKey: 'joinIssues.downloadSpeedLow.description',
-                });
-            }
-            if (speedTestResult.uploadSpeedMbps < config.minUploadBandwidthMbps) {
-                issues.push({
-                    type: JoinIssueType.UPLOAD_SPEED_LOW,
-                    titleKey: 'joinIssues.uploadSpeedLow.title',
-                    descriptionKey: 'joinIssues.uploadSpeedLow.description',
-                });
-            }
+        } else if (assessment.reason === NetworkAssessmentReason.DOWNLOAD_LOW ||
+                   assessment.reason === NetworkAssessmentReason.BOTH_LOW) {
+            issues.push({
+                type: JoinIssueType.DOWNLOAD_SPEED_LOW,
+                titleKey: 'joinIssues.downloadSpeedLow.title',
+                descriptionKey: 'joinIssues.downloadSpeedLow.description',
+            });
+        }
+        if (assessment.reason === NetworkAssessmentReason.UPLOAD_LOW ||
+            assessment.reason === NetworkAssessmentReason.BOTH_LOW) {
+            issues.push({
+                type: JoinIssueType.UPLOAD_SPEED_LOW,
+                titleKey: 'joinIssues.uploadSpeedLow.title',
+                descriptionKey: 'joinIssues.uploadSpeedLow.description',
+            });
         }
     }
+
+    if (assessment.status === NetworkAssessmentStatus.TESTING) {
+        issues.push({
+            type: JoinIssueType.NETWORK_TESTING,
+            titleKey: 'joinIssues.networkTesting.title',
+            descriptionKey: 'joinIssues.networkTesting.description',
+        });
+    }
+
+    if (assessment.status === NetworkAssessmentStatus.ERROR) {
+        issues.push({
+            type: JoinIssueType.NETWORK_ERROR,
+            titleKey: 'joinIssues.networkError.title',
+            descriptionKey: 'joinIssues.networkError.description',
+        });
+    }
+
+    // IDLE with block policy — same as SPEED_TEST_REQUIRED
+    if (assessment.status === NetworkAssessmentStatus.IDLE &&
+        config.lowBandwidthAction === 'block') {
+        issues.push({
+            type: JoinIssueType.SPEED_TEST_REQUIRED,
+            titleKey: 'joinIssues.speedTestRequired.title',
+            descriptionKey: 'joinIssues.speedTestRequired.description',
+        });
+    }
+
     return issues;
 }
 

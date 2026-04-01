@@ -82,11 +82,33 @@
         },
         "internet": {
             "label": "Internet Speed",
-            "idleDesc": "Test your internet connection",
+            "idleDesc": "Check your connection speed",
+            "testingPhase": "{{phase}} ({{percent}}%)",
             "testingDesc": "Testing speed...",
-            "completedDesc": "↓ {{download}} Mbps  ↑ {{upload}} Mbps",
-            "errorDesc": "Speed test failed",
-            "lastTested": "Tested {{time}}"
+            "completedDesc": "Test complete in {{seconds}}",
+            "warnDesc": "Speed is lower than recommended",
+            "blockDesc": "Speed may affect your experience",
+            "errorDesc": "Something went wrong. Try again.",
+            "lastTested": "Tested {{time}}",
+            "metrics": {
+                "latency": "Latency",
+                "download": "Download",
+                "upload": "Upload"
+            },
+            "phases": {
+                "starting": "Getting ready…",
+                "latency": "Checking response time",
+                "download": "Measuring download speed",
+                "upload": "Measuring upload speed",
+                "stillRunning": "Still running — {{phase}}"
+            },
+            "errors": {
+                "timeout": "Test timed out — your connection may be too slow to measure.",
+                "offline": "No internet detected. Check your connection and try again.",
+                "connectionLost": "Connection dropped during the test. Try again.",
+                "allTestsFailed": "Couldn't complete the test. Try again.",
+                "unknown": "Something went wrong. Try again."
+            }
         }
     },
     "permissions": {
@@ -289,6 +311,14 @@
             "title": "Speed Test Required",
             "description": "Please complete the internet speed test before joining to ensure a smooth experience."
         },
+        "networkTesting": {
+            "title": "Speed Test In Progress",
+            "description": "Please wait for the internet speed test to complete before joining."
+        },
+        "networkError": {
+            "title": "Speed Test Failed",
+            "description": "The internet speed test failed. Please try again or check your connection."
+        },
         "downloadSpeedLow": {
             "title": "Download Speed Too Low",
             "description": "Your download speed is below the minimum requirement ({{min}} Mbps). Please check your connection."
@@ -307,6 +337,12 @@
         "description": "You are trying to join this meeting before the scheduled start time ({{scheduledTime}}). The patient may not be ready yet. Do you want to continue?",
         "continueBtn": "Yes, Join Now",
         "cancelBtn": "Wait"
+    },
+    "networkWarning": {
+        "title": "Low Internet Speed Detected",
+        "description": "Your connection is below the recommended speed. You may experience poor video quality. Do you still want to join?",
+        "continueBtn": "Join Anyway",
+        "cancelBtn": "Cancel"
     },
     "postCall": {
         "completed": {
