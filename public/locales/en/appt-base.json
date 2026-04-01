@@ -264,7 +264,8 @@
         "cancelledAt": "Cancelled At",
         "cancelledBy": "Cancelled By",
         "system": "System",
-        "reason": "Reason"
+        "reason": "Cancellation Reason",
+        "reasonType": "Cancellation Reason Type"
     },
     "rescheduleDetails": {
         "previousSlot": "Previous Slot",

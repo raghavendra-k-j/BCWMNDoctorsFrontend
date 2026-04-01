@@ -43,6 +43,7 @@ export interface ApptListTableProps {
     showCancelAppt: boolean;
     showRescheduleAppt: boolean;
     showViewReports: boolean;
+    canManageExpiredAppt: boolean;
 
     onViewAppt: (apptId: string) => void;
     onCancelAppt: (apptId: string) => void;
@@ -328,15 +329,18 @@ export function ApptListTable(props: ApptListTableProps) {
 }
 
 function ApptActions({ appt, props }: { appt: ApptListItem, props: ApptListTableProps }) {
-    const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
+    const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, canManageExpiredAppt, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
     const actions = [];
     const isExpired = appt.derivedStatus === ApptDerivedStatus.EXPIRED;
     const canAccessReports = isReportsAccessibleInThisState(appt.status, isExpired);
     const canUploadReports = isReportsUploadableInThisState(appt.status, isExpired);
+    const canManageExpired = isExpired && canManageExpiredAppt;
 
     if (showViewAppt) actions.push({ label: t("apptListTable.actionView", { ns: apptMgmtNamespace }), icon: Edit, onClick: () => onViewAppt(appt.apptId) });
     if (showCancelAppt && isCancellableInThisState(appt.status) && !isExpired) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
+    if (showCancelAppt && isCancellableInThisState(appt.status) && canManageExpired) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
     if (showRescheduleAppt && isReschedulableInThisState(appt.status) && !isExpired) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
+    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && canManageExpired) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
     if (showViewReports && canAccessReports) actions.push({
         label: t(canUploadReports ? "actions.uploadReports" : "actions.viewReports", { ns: apptBaseNamespace }),
         icon: UploadCloud,

@@ -7,7 +7,7 @@ import { AdminPageCrumb } from "@/features/shared/components/admin-containers/ad
 import { CreateButton } from "@/features/shared/components/button/create-button";
 import { PageForbidden } from "@/features/common/shared/components/page-forbidden";
 import { canViewPatientMedicalRecords } from "@/features/shared/permissions";
-import { canCancelAppt, canCreateAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
+import { canCancelAppt, canCreateAppt, canManageExpiredAppt, canRescheduleAppt, canViewAppt } from "@/features/shared/permissions/appt-permissions";
 import { adminNewAppointmentRoute } from "@/features/shared/routes/admin-routes";
 import { apptBaseNamespace, apptMgmtNamespace, baseNamespace } from "@/i18n/namespaces";
 import { Calendar, SlidersHorizontal } from "lucide-react";
@@ -74,6 +74,7 @@ export default function ApptListPage() {
                                     showCancelAppt={canCancelAppt(sessionRole)}
                                     showRescheduleAppt={canRescheduleAppt(sessionRole)}
                                     showViewReports={canViewPatientMedicalRecords(sessionRole)}
+                                    canManageExpiredAppt={canManageExpiredAppt(sessionRole)}
 
                                     isInit={() => store.apptsListState.isInit}
                                     isLoading={() => store.apptsListState.isLoading}
