@@ -27,9 +27,10 @@ interface PrescriptionUpsertModelProps {
     onClose: () => void;
     onSave: (data: PrescriptionEditable, isEdit: boolean) => void;
     onCommitQueue: (items: PrescriptionEditable[]) => void;
+    onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void;
 }
 
-export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave, onCommitQueue }: PrescriptionUpsertModelProps) {
+export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave, onCommitQueue, onUnsavedChangesChange }: PrescriptionUpsertModelProps) {
     const { t } = usePrescriptionMetaData();
     const metaDataStore = useMemo(() => new PrescriptionMetaDataStore(t), [t]);
     const store = useMemo(() => new PrescriptionUpsertStore({
@@ -38,7 +39,8 @@ export function PrescriptionUpsertModel({ existingPrescription, onClose, onSave,
         onSave,
         onClose,
         onCommitQueue,
-    }), [existingPrescription, onSave, onClose, metaDataStore, onCommitQueue]);
+        onUnsavedChangesChange,
+    }), [existingPrescription, onSave, onClose, metaDataStore, onCommitQueue, onUnsavedChangesChange]);
 
     useEffect(() => {
         store.mount();

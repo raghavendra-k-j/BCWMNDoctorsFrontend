@@ -89,7 +89,7 @@ export function ApptOverviewCard({ className }: { className?: string }) {
             />
 
             {/* Medical Records Reports */}
-            {isReportsAccessibleInThisState(apptDetails.status) && (
+            {isReportsAccessibleInThisState(apptDetails.status, apptDetails.isExpired) && (
                 <div className="border-t border-default px-4 py-3">
                     <ReportUploadStatusView
                         status={apptDetails.medicalRecordsStatus}

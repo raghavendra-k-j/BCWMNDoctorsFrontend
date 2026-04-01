@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { ApptStatus } from './appt-status';
 import { RefundCalculationSchema } from './refund-calculation';
 import { ApptPaymentStatus } from './appt-payment-status';
+import { ApptRefundPolicySchema } from './appt-refund-policy';
+import { ApptCancellationRestrictionSchema } from './appt-cancellation-restriction';
 
 export const ApptCancellationWindowSchema = z.object({
     allowed: z.boolean(),
@@ -30,6 +32,13 @@ export const CancellationPaymentInfoSchema = z.object({
 
 export type CancellationPaymentInfo = z.infer<typeof CancellationPaymentInfoSchema>;
 
+export const CancellationReasonInfoSchema = z.object({
+    reasonCode: z.string(),
+    label: z.string(),
+    refundPolicy: ApptRefundPolicySchema,
+});
+
+export type CancellationReasonInfo = z.infer<typeof CancellationReasonInfoSchema>;
 
 export const ApptCancellationPreviewSchema = z.object({
     apptId: z.number(),
@@ -38,6 +47,8 @@ export const ApptCancellationPreviewSchema = z.object({
     isFreeAppointment: z.boolean(),
     cancellationWindow: ApptCancellationWindowSchema,
     payment: CancellationPaymentInfoSchema.nullable(),
+    restriction: ApptCancellationRestrictionSchema.nullish().transform((value) => value ?? null),
+    cancellationReasons: z.array(CancellationReasonInfoSchema),
 });
 
 export type ApptCancellationPreview = z.infer<typeof ApptCancellationPreviewSchema>;

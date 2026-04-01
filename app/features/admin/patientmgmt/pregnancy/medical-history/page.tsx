@@ -5,6 +5,7 @@ import { AdminMain } from "@/features/shared/components/admin-containers/admin-m
 import { AdminActionsGroup, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { canUpsertAncPncMedicalHistory, canViewAncPncMedicalHistory } from "@/features/shared/permissions";
 import { Button } from "@/ui/components/button";
 import { Observer } from "mobx-react-lite";
@@ -54,30 +55,34 @@ export default function PregnancyMedicalHistory() {
 
 function PageInner() {
     const store = usePregnancyMedicalHistoryStore();
-    return (<AdminContainer scrollable={false}>
+    return (
+        <UnsavedChangesGuard hasUnsavedChanges={() => store.medicalHistoryDataStore.hasUnsavedChanges}>
+            <AdminContainer scrollable={false}>
 
-        {/* Header */}
-        <AdminPageHeaderBar>
-            <AdminTitleGroup>
-                <AdminPageCrumb title="Medical History" />
-            </AdminTitleGroup>
-            <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
+                {/* Header */}
+                <AdminPageHeaderBar>
+                    <AdminTitleGroup>
+                        <AdminPageCrumb title="Medical History" />
+                    </AdminTitleGroup>
+                    <AdminActionsGroup className="flex-1 justify-end gap-2 min-w-0 items-center">
 
-                {/* Save Button: Shown When the user has edit permission */}
-                {!store.medicalHistoryDataStore.readOnly && <Observer>
-                    {() => (<Button
-                        onClick={() => store.saveAll()}
-                        disabled={store.saveState.isLoading}
-                        loading={store.saveState.isLoading}
-                    >Save</Button>)}
-                </Observer>}
-                
-            </AdminActionsGroup>
-        </AdminPageHeaderBar>
+                        {/* Save Button: Shown When the user has edit permission */}
+                        {!store.medicalHistoryDataStore.readOnly && <Observer>
+                            {() => (<Button
+                                onClick={() => store.saveAll()}
+                                disabled={store.saveState.isLoading}
+                                loading={store.saveState.isLoading}
+                            >Save</Button>)}
+                        </Observer>}
+                        
+                    </AdminActionsGroup>
+                </AdminPageHeaderBar>
 
-        {/* Content */}
-        <MedicalHistoryView
-            dataStore={store.medicalHistoryDataStore}
-        />
-    </AdminContainer>);
+                {/* Content */}
+                <MedicalHistoryView
+                    dataStore={store.medicalHistoryDataStore}
+                />
+            </AdminContainer>
+        </UnsavedChangesGuard>
+    );
 }

@@ -57,4 +57,7 @@ export class RoleUpsertFormStore {
         this.form.captureInitialState();
     }
 
+    get hasUnsavedChanges(): boolean {
+        return this.form.hasChanges;
+    }
 }

@@ -16,6 +16,7 @@ export class PermissionsStore {
     readonly upsertStore: RoleUpsertStore;
 
     selectedPermissionIds = new Set<string>();
+    initialSelectedPermissionIds = new Set<string>();
     readonly permissionById = new Map<string, Permission>();
     readonly groupsById = new Map<string, PermissionGroup>();
     private initialPermissionIds = new Set<string>();
@@ -29,6 +30,7 @@ export class PermissionsStore {
 
         makeObservable(this, {
             selectedPermissionIds: observable.shallow,
+            initialSelectedPermissionIds: observable.ref,
             permissionById: observable.shallow,
             groupsById: observable.shallow,
             dependencyDialogOpen: observable,
@@ -45,6 +47,7 @@ export class PermissionsStore {
             cancelUncheckPermission: action,
             loadPermissionGroups: action,
             loadSelectedPermissions: action,
+            captureInitialSelection: action,
             clear: action,
         });
     }

@@ -1,5 +1,6 @@
 
 import { PageError } from "@/features/common/shared/components/page-error";
+import { UnsavedChangesGuard } from "@/features/shared/components/unsaved";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { Button } from "@/ui/components/button";
 import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";

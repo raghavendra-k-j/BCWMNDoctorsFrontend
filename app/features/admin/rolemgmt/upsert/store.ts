@@ -69,6 +69,7 @@ export class RoleUpsertStore {
     initLoadState: DataState<undefined> = DataState.init();
     saveState: DataState<string> = DataState.init();
     permissionsLoadState: DataState<undefined> = DataState.init();
+    private hasCapturedInitialState = false;
 
     constructor({ roleId, onClose, onSave, mode, t, sessionStore }: RoleUpsertStoreProps) {
         this.roleId = roleId;
@@ -136,6 +137,7 @@ export class RoleUpsertStore {
                 this.permissionsLoadState = DataState.data(undefined);
             });
             this.permissionsStore.onPermissionsLoaded();
+            this.captureInitialStateIfNeeded();
         }
         catch (error) {
             logger.error("Failed to load permission groups on role type change", error);
@@ -180,6 +182,16 @@ export class RoleUpsertStore {
         }
     }
     //endregion
+
+    private captureInitialStateIfNeeded(): void {
+        if (this.hasCapturedInitialState) {
+            return;
+        }
+
+        this.formStore.form.captureInitialState();
+        this.permissionsStore.captureInitialSelection();
+        this.hasCapturedInitialState = true;
+    }
 
 
 
