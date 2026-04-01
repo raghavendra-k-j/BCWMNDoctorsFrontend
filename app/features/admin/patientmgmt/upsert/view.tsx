@@ -10,7 +10,7 @@ import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { Field, FieldError, FieldLabel, FieldReqMark, FieldWarning } from "@/ui/components/field/field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
+import { InputGroupAddon, InputGroupFormField, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
@@ -101,7 +101,6 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
 function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
-    const [showNameLimitWarning, setShowNameLimitWarning] = useState(false);
     const NAME_MAX_LENGTH = PATIENT_FULL_NAME_MAX_LENGTH;
 
     return (
@@ -216,72 +215,40 @@ function BasicInformation() {
                             )}
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-5">
-                                <Field>
-                                    <FieldLabel htmlFor="input-name">
-                                        {t('field_patient_name_label', { ns: patientManagementNamespace })}
-                                        <FieldReqMark />
-                                    </FieldLabel>
+                                <InputGroupFormField
+                                    id="input-name"
+                                    label={t('field_patient_name_label', { ns: patientManagementNamespace })}
+                                    field={store.formStore.name}
+                                    required
+                                    maxLength={NAME_MAX_LENGTH}
+                                >
+                                    <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
+                                        {/* Salutation stored separately to keep name parsing/formatting simple */}
+                                        <Observer>
+                                            {() => (
+                                                <Select
+                                                    value={store.formStore.salutation.value || undefined}
+                                                    onValueChange={(val) => store.formStore.salutation.set(val)}
+                                                >
+                                                    <SelectTrigger className="border-0 shadow-none rounded-none h-full">
+                                                        <SelectValue placeholder="Mr/Ms" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {store.salutationOptions.map(opt => (
+                                                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            )}
+                                        </Observer>
+                                    </InputGroupAddon>
 
-                                    <Observer>
-                                        {() => (
-                                            <InputGroup className="h-10">
-                                                <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
-                                                    {/* Salutation stored separately to keep name parsing/formatting simple */}
-                                                    <Select
-                                                        value={store.formStore.salutation.value || undefined}
-                                                        onValueChange={(val) => store.formStore.salutation.set(val)}
-                                                    >
-                                                        <SelectTrigger className="border-0 shadow-none rounded-none h-full">
-                                                            <SelectValue placeholder="Mr/Ms" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            {store.salutationOptions.map(opt => (
-                                                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                                                            ))}
-                                                        </SelectContent>
-                                                    </Select>
-                                                </InputGroupAddon>
-
-                                                <InputGroupInput
-                                                    id="input-name"
-                                                    placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
-                                                    className="border-l border-default"
-                                                    value={store.formStore.name.value}
-                                                    maxLength={NAME_MAX_LENGTH}
-                                                    onChange={(e) => {
-                                                        store.formStore.name.set(e.target.value);
-                                                        if (e.target.value.length < NAME_MAX_LENGTH) {
-                                                            setShowNameLimitWarning(false);
-                                                        }
-                                                    }}
-                                                    onKeyDown={(e) => {
-                                                        if (
-                                                            e.currentTarget.value.length >= NAME_MAX_LENGTH &&
-                                                            e.key.length === 1 &&
-                                                            !e.ctrlKey && !e.metaKey && !e.altKey
-                                                        ) {
-                                                            setShowNameLimitWarning(true);
-                                                        }
-                                                    }}
-                                                    onBlur={() => store.formStore.name.touch()}
-                                                    inputFormatters={[personNameFormatter()]}
-                                                />
-                                            </InputGroup>
-                                        )}
-                                    </Observer>
-                                    <Observer>
-                                        {() => {
-                                            const error = store.formStore.name.errorMessage;
-                                            const displayError = error || (showNameLimitWarning ? `Maximum limit of ${NAME_MAX_LENGTH} characters reached` : null);
-                                            return displayError ? (
-                                                <FieldError
-                                                    errors={[{ message: displayError }]}
-                                                    className={cn(!error && showNameLimitWarning ? "text-amber-600 " : "")}
-                                                />
-                                            ) : null;
-                                        }}
-                                    </Observer>
-                                </Field>
+                                    <InputGroupInput
+                                        placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
+                                        className="border-l border-default"
+                                        inputFormatters={[personNameFormatter()]}
+                                    />
+                                </InputGroupFormField>
                             </div>
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
@@ -463,7 +430,7 @@ function AddressInformation() {
                 <Observer>
                     {() => store.addressAutoFillWarning ? (
                         <div className="mb-4 p-3 bg-warning-50 border border-warning-200 rounded-lg flex items-center gap-2">
-                            <span className="text-warning text-sm font-medium">{store.addressAutoFillWarning}</span>
+                            <span className="text-warning-500 text-sm font-medium">{store.addressAutoFillWarning}</span>
                         </div>
                     ) : null}
                 </Observer>

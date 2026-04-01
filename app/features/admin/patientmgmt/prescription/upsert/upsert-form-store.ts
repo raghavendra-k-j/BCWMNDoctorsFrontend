@@ -87,6 +87,7 @@ export class PrescriptionUpsertFormStore {
         this.duration.set(prescription.duration);
         this.durationUnit.set(prescription.durationUnit);
         this.instructions.set(prescription.instructions);
+        this.form.captureInitialState();
     }
 
     resetForm(): void {
@@ -97,6 +98,7 @@ export class PrescriptionUpsertFormStore {
         this.duration.reset("");
         this.durationUnit.reset(getMedicineDurationUnitOptions()[0]);
         this.instructions.reset("");
+        this.form.captureInitialState();
     }
 
     /**

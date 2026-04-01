@@ -3,7 +3,7 @@ import { formatDate, formatTime } from '@/core/utils/date-fmt';
 import { formatFullName } from "@/core/utils/name";
 import { ApptDerivedStatus } from '@/domain/appt/models/appt-derived-statuses';
 import type { ApptListItem } from '@/domain/appt/models/appt-list-item';
-import { isCancellableInThisState, isReportsAccessibleInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
+import { isCancellableInThisState, isReportsAccessibleInThisState, isReportsUploadableInThisState, isReschedulableInThisState } from "@/domain/appt/utils/appt-common-utils";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { formatHashedId } from '@/domain/common/utils/format-hashed-id';
 import { ApptDerivedStatusBadge, ApptPaymentDerivedStatusBadge } from '@/features/shared/components/badges/appt-status-badge';
@@ -12,7 +12,7 @@ import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnD
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { DoctorCell } from '@/features/shared/components/table-cells/doctor-cell';
-import { apptMgmtNamespace } from "@/i18n/namespaces";
+import { apptBaseNamespace, apptMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
@@ -43,6 +43,7 @@ export interface ApptListTableProps {
     showCancelAppt: boolean;
     showRescheduleAppt: boolean;
     showViewReports: boolean;
+    canManageExpiredAppt: boolean;
 
     onViewAppt: (apptId: string) => void;
     onCancelAppt: (apptId: string) => void;
@@ -328,11 +329,22 @@ export function ApptListTable(props: ApptListTableProps) {
 }
 
 function ApptActions({ appt, props }: { appt: ApptListItem, props: ApptListTableProps }) {
-    const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
+    const { t, showViewAppt, showCancelAppt, showRescheduleAppt, showViewReports, canManageExpiredAppt, onViewAppt, onCancelAppt, onRescheduleAppt, onUploadReports } = props;
     const actions = [];
+    const isExpired = appt.derivedStatus === ApptDerivedStatus.EXPIRED;
+    const canAccessReports = isReportsAccessibleInThisState(appt.status, isExpired);
+    const canUploadReports = isReportsUploadableInThisState(appt.status, isExpired);
+    const canManageExpired = isExpired && canManageExpiredAppt;
+
     if (showViewAppt) actions.push({ label: t("apptListTable.actionView", { ns: apptMgmtNamespace }), icon: Edit, onClick: () => onViewAppt(appt.apptId) });
-    if (showCancelAppt && isCancellableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
-    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && appt.derivedStatus !== ApptDerivedStatus.EXPIRED) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
-    if (showViewReports && isReportsAccessibleInThisState(appt.status)) actions.push({ label: t("apptListTable.actionUploadReports", { ns: apptMgmtNamespace }), icon: UploadCloud, onClick: () => onUploadReports(appt.apptId) });
+    if (showCancelAppt && isCancellableInThisState(appt.status) && !isExpired) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
+    if (showCancelAppt && isCancellableInThisState(appt.status) && canManageExpired) actions.push({ label: t("apptListTable.actionCancel", { ns: apptMgmtNamespace }), icon: X, onClick: () => onCancelAppt(appt.apptId) });
+    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && !isExpired) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
+    if (showRescheduleAppt && isReschedulableInThisState(appt.status) && canManageExpired) actions.push({ label: t("apptListTable.actionReschedule", { ns: apptMgmtNamespace }), icon: RotateCcw, onClick: () => onRescheduleAppt(appt.apptId) });
+    if (showViewReports && canAccessReports) actions.push({
+        label: t(canUploadReports ? "actions.uploadReports" : "actions.viewReports", { ns: apptBaseNamespace }),
+        icon: UploadCloud,
+        onClick: () => onUploadReports(appt.apptId)
+    });
     return actions.length ? <ActionCell actions={actions} /> : null;
 }

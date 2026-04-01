@@ -100,8 +100,8 @@ function ListTable() {
         {
             id: 'name',
             headerRenderFn: () => t("branchListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (branch) => branch.name,
-            width: { kind: 'flex', weight: 1, min: 200 },
+            cellRenderFn: (branch) => <WrappedCell className="text-[length:var(--data-tabe-font-size-default)]" text={branch.name} />,
+            width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {
             id: 'contactNumber',

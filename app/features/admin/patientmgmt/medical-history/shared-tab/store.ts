@@ -39,6 +39,7 @@ export class SharedMedicalHistoryStore {
     
     noDataAnswer: NoDataAnswer | null = null;
     showOnlySelected: boolean = false;
+    private baselineSnapshot: string | null = null;
 
     initDataState: DataState<void> = DataState.init();
     private _dataProvider: MedicalHistoryDataProvider | null = null;
@@ -63,6 +64,7 @@ export class SharedMedicalHistoryStore {
             visibleEditableData: computed,
             searchableItems: computed,
             selectedCount: computed,
+            hasUnsavedChanges: computed,
             setEditableData: action,
             setNoDataAnswer: action,
             setShowOnlySelected: action,
@@ -138,6 +140,14 @@ export class SharedMedicalHistoryStore {
         return this.noDataAnswer === NoDataAnswer.YES;
     }
 
+    get hasUnsavedChanges(): boolean {
+        if (this.readOnly || !this.initDataState.isLoaded || this.baselineSnapshot == null) {
+            return false;
+        }
+
+        return this.getCurrentSnapshot() !== this.baselineSnapshot;
+    }
+
     setNoDataAnswer(value: NoDataAnswer) {
         if (this.readOnly) return;
         this.noDataAnswer = value;
@@ -206,6 +216,7 @@ export class SharedMedicalHistoryStore {
                 // If any item is selected (meaning it has data), default to "Yes", otherwise "No"
                 const hasData = editableData.some(item => item.isSelected);
                 this.noDataAnswer = hasData ? NoDataAnswer.YES : NoDataAnswer.NO;
+                this.captureBaseline();
                 
                 this.initDataState = DataState.data(undefined);
             });
@@ -226,6 +237,27 @@ export class SharedMedicalHistoryStore {
 
     handleTranscriptionResult(data: TranscribeResult) {
         handleTranscriptionResult(data, this._editableData, this.columnConfig);
+    }
+
+    private captureBaseline() {
+        this.baselineSnapshot = this.getCurrentSnapshot();
+    }
+
+    private getCurrentSnapshot(): string {
+        return JSON.stringify({
+            noDataAnswer: this.noDataAnswer,
+            items: this._editableData.map(item => ({
+                patientMedicalHistoryId: item.patientMedicalHistoryId,
+                medicalHistoryMasterId: item.medicalHistoryMasterId,
+                selectedOptionIds: [...item.selectedOptionIds],
+                textValue: item.textValue,
+                since: item.since,
+                isRisk: item.isRisk.value,
+                notes: item.notes,
+                planOfManagement: item.planOfManagement,
+                isManuallyAdded: item.isManuallyAdded,
+            })),
+        });
     }
 }
 //#endregion

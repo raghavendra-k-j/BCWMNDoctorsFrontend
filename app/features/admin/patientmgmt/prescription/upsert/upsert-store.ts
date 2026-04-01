@@ -2,7 +2,7 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
 import type { TranscribeResult } from "@/features/transcribe";
 import { errorToast } from "@/ui/components/toast";
-import { makeObservable, observable, runInAction } from "mobx";
+import { makeObservable, observable, reaction, runInAction, type IReactionDisposer } from "mobx";
 import { createContext, useContext } from "react";
 import type { PrescriptionMetaDataStore } from "../metadata-context";
 import { PrescriptionEditable } from "../models";
@@ -27,7 +27,8 @@ export type PrescriptionUpsertStoreProps = {
     metaDataStore: PrescriptionMetaDataStore,
     onSave: (editData: PrescriptionEditable, isEdit: boolean) => void,
     onCommitQueue: (items: PrescriptionEditable[]) => void,
-    onClose: () => void
+    onClose: () => void,
+    onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void,
 }
 
 export enum PrescriptionUpsertMode {
@@ -48,6 +49,7 @@ export class PrescriptionUpsertStore {
     readonly onClose: () => void;
     readonly onSave: (editData: PrescriptionEditable, isEdit: boolean) => void;
     readonly onCommitQueue: (items: PrescriptionEditable[]) => void;
+    readonly onUnsavedChangesChange?: (hasUnsavedChanges: boolean) => void;
 
     existingPrescription: PrescriptionEditable | null = null;
     mode: PrescriptionUpsertMode = PrescriptionUpsertMode.CREATE;
@@ -55,14 +57,16 @@ export class PrescriptionUpsertStore {
     prescriptionQueue: PrescriptionEditable[] = [];
     invalidQueueIndexes: Set<number> = new Set();
     queueItemErrors: Map<number, Record<string, string>> = new Map();
+    private unsavedChangesDisposer: IReactionDisposer | null = null;
 
-    constructor({ existingPrescription, metaDataStore, onSave, onCommitQueue, onClose }: PrescriptionUpsertStoreProps) {
+    constructor({ existingPrescription, metaDataStore, onSave, onCommitQueue, onClose, onUnsavedChangesChange }: PrescriptionUpsertStoreProps) {
         this.existingPrescription = existingPrescription;
         this.metaDataStore = metaDataStore;
         this.formStore = new PrescriptionUpsertFormStore(metaDataStore);
         this.onSave = onSave;
         this.onCommitQueue = onCommitQueue;
         this.onClose = onClose;
+        this.onUnsavedChangesChange = onUnsavedChangesChange;
         makeObservable(this, {
             mode: observable,
             selectedQueueIndex: observable,
@@ -78,10 +82,17 @@ export class PrescriptionUpsertStore {
 
     mount() {
         this.determineMode();
+        this.unsavedChangesDisposer = reaction(
+            () => this.hasUnsavedChanges,
+            (hasUnsavedChanges) => this.onUnsavedChangesChange?.(hasUnsavedChanges),
+            { fireImmediately: true }
+        );
     }
 
     unmount() {
-
+        this.unsavedChangesDisposer?.();
+        this.unsavedChangesDisposer = null;
+        this.onUnsavedChangesChange?.(false);
     }
 
     // Determine the mode of the store based on the existing prescription and queue index
@@ -114,6 +125,10 @@ export class PrescriptionUpsertStore {
 
     get isAddingNewItem() {
         return this.mode === PrescriptionUpsertMode.CREATE && this.selectedQueueIndex === null;
+    }
+
+    get hasUnsavedChanges() {
+        return this.formStore.form.hasChanges || this.prescriptionQueue.length > 0;
     }
 
     // Save prescription based on the action

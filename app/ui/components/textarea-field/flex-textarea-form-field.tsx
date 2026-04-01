@@ -5,7 +5,7 @@ import { cn } from "@/ui/utils/cn"
 import type { FieldState } from "@/ui/forms/field-state"
 import type { InputFormatter } from "@/ui/input-formatters"
 import { Observer } from "mobx-react-lite"
-import { forwardRef } from "react"
+import React, { forwardRef, useState } from "react"
 import { FlexTextarea, type FlexTextareaProps } from "./flex-textarea"
 
 export interface FlexTextareaFormFieldProps extends Omit<FlexTextareaProps, 'onChange' | 'value' | 'disabled'> {
@@ -21,6 +21,8 @@ export interface FlexTextareaFormFieldProps extends Omit<FlexTextareaProps, 'onC
   minRows?: number
   maxRows?: number
   inputFormatters?: InputFormatter[]
+  maxLength?: number
+  showCharacterCount?: boolean
 }
 
 const FlexTextareaFormField = forwardRef<HTMLTextAreaElement, FlexTextareaFormFieldProps>(
@@ -38,12 +40,30 @@ const FlexTextareaFormField = forwardRef<HTMLTextAreaElement, FlexTextareaFormFi
       minRows = 2,
       maxRows,
       inputFormatters,
+      maxLength,
+      showCharacterCount,
       ...props
     },
     ref
   ) => {
+    const [showLimitWarning, setShowLimitWarning] = useState(false)
+
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       field.set(e.target.value)
+      if (maxLength && e.target.value.length < maxLength) {
+        setShowLimitWarning(false)
+      }
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (
+        maxLength &&
+        e.currentTarget.value.length >= maxLength &&
+        e.key.length === 1 &&
+        !e.ctrlKey && !e.metaKey && !e.altKey
+      ) {
+        setShowLimitWarning(true)
+      }
     }
 
     const handleBlur = () => {
@@ -63,6 +83,7 @@ const FlexTextareaFormField = forwardRef<HTMLTextAreaElement, FlexTextareaFormFi
               id={id}
               value={field.value}
               onChange={handleChange}
+              onKeyDown={handleKeyDown}
               onBlur={handleBlur}
               name={name}
               placeholder={placeholder}
@@ -70,17 +91,39 @@ const FlexTextareaFormField = forwardRef<HTMLTextAreaElement, FlexTextareaFormFi
               minRows={minRows}
               maxRows={maxRows}
               inputFormatters={inputFormatters}
+              maxLength={maxLength}
               {...props}
             />
           )}
         </Observer>
+        {showCharacterCount && maxLength && (
+          <Observer>
+            {() => (
+              <div className="flex justify-end pr-2 -mt-0.5 leading-none">
+                <span className="text-tiny text-muted-foreground tabular-nums">
+                  {field.value?.length || 0}/{maxLength}
+                </span>
+              </div>
+            )}
+          </Observer>
+        )}
         {description && <FieldDescription>{description}</FieldDescription>}
         <Observer>
-          {() =>
-            field.errorMessage ? (
-              <FieldError errors={[{ message: field.errorMessage }]} />
+          {() => {
+            const error = field.errorMessage
+            const isAtLimitReached = showLimitWarning && maxLength && (field.value?.length || 0) >= maxLength
+            const displayError = error || (isAtLimitReached ? `Maximum limit of ${maxLength} characters reached` : null)
+
+            return displayError ? (
+              <FieldError
+                errors={[{ message: displayError }]}
+                className={cn(
+                  "text-sm leading-tight",
+                  !error && isAtLimitReached ? "text-warning-500 " : ""
+                )}
+              />
             ) : null
-          }
+          }}
         </Observer>
       </Field>
     )
