@@ -9,7 +9,7 @@ import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsave
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
+import { Field, FieldError, FieldLabel, FieldReqMark, FieldWarning } from "@/ui/components/field/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -316,7 +316,7 @@ function BasicInformation() {
                                 </div>
                                 <Observer>
                                     {() => store.formStore.dobWarning ? (
-                                        <p className="text-sm text-warning">{store.formStore.dobWarning}</p>
+                                        <FieldWarning>{store.formStore.dobWarning}</FieldWarning>
                                     ) : null}
                                 </Observer>
                             </div>
