@@ -58,12 +58,6 @@ function DesktopHeroSection({ hero, widthLg, widthXl }: { hero: React.ReactNode;
       <div className="absolute top-20 right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
       <div className="absolute bottom-20 left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
 
-      <div className="relative z-10 shrink-0">
-        <Link to={getSiteHomePath()} className="inline-block">
-          <BrandLogoImage className="h-12 xl:h-14 w-auto brightness-0 invert" />
-        </Link>
-      </div>
-
       {hero}
     </div>
   );
@@ -119,7 +113,10 @@ function FormSection({ children, formMaxWidth }: { children: React.ReactNode; fo
       </div>
 
       <div className="hidden lg:flex flex-col flex-1 bg-surface">
-        <div className="flex justify-end px-6 pt-6 shrink-0">
+        <div className="flex items-center justify-between px-6 pt-6 shrink-0">
+          <Link to={siteHomeRoute} className="inline-block">
+            <BrandLogoImage className="h-9 lg:h-10 w-auto" />
+          </Link>
           <a
             href={siteHomeRoute}
             className="inline-flex items-center gap-1.5 text-sm text-secondary hover:text-primary transition-colors"
@@ -145,13 +142,10 @@ function FormSection({ children, formMaxWidth }: { children: React.ReactNode; fo
 //#region MobileHeader
 function MobileHeader() {
   return (
-    <div className="lg:hidden relative min-h-[100px] bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-on-primary shrink-0">
-      <AuthBackgroundPattern />
-      <div className="relative z-10 flex justify-center items-center h-full py-10">
-        <Link to={siteHomeRoute}>
-          <BrandLogoImage className="h-14 w-auto brightness-0 invert" />
-        </Link>
-      </div>
+    <div className="lg:hidden bg-surface shrink-0 px-6 py-4 border-b border-default">
+      <Link to={siteHomeRoute} className="inline-block">
+        <BrandLogoImage className="h-9 w-auto" />
+      </Link>
     </div>
   );
 }
