@@ -298,6 +298,7 @@ function AdminSetupSection() {
                         placeholder={t("facilityCreate.adminEmail.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.adminEmail}
                         required
+                        disabled={!store.isCreateMode}
                         maxLength={policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength}
                         className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
                         inputFormatters={[
@@ -312,6 +313,7 @@ function AdminSetupSection() {
                         placeholder={t("facilityCreate.adminPhone.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.adminPhone}
                         required
+                        disabled={!store.isCreateMode}
                         //maxLength={policy.commonFormPolicy.contactDetailsPolicy.contactNumberMaxLength}
                         className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
                     />
