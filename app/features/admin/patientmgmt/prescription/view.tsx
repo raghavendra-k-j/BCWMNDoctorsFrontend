@@ -7,7 +7,7 @@ import { OverflowCell } from "@/features/shared/components/table-cells/overflow-
 import { baseNamespace, medicalPrescriptionNamespace } from "@/i18n/namespaces";
 import { DeleteConfirmationDialog } from "@/ui/components/alert-dialog/delete-confirmation-dialog";
 import { infoToast } from "@/ui/components/toast";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Pill, Trash2 } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -149,7 +149,7 @@ function PrescriptionTable() {
                             isLoaded={() => store.loadState.isLoaded}
                             getError={() => store.loadState.error}
                             getData={() => store.editableList}
-                            emptyRenderFn={() => <DataTableEmpty description={emptyDescription} />}
+                            emptyRenderFn={() => <DataTableEmpty icon={<Pill className="size-6" />} messsage={emptyDescription} />}
                             loadingRenderFn={() => <DataTableLoader />}
                             errorRenderFn={(error) => {
                                 const appError = toAppError(error);
