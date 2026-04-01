@@ -47,7 +47,6 @@ export class PermissionsStore {
             cancelUncheckPermission: action,
             loadPermissionGroups: action,
             loadSelectedPermissions: action,
-            captureInitialSelection: action,
             clear: action,
         });
     }
@@ -81,6 +80,10 @@ export class PermissionsStore {
     clear(): void {
         this.selectedPermissionIds.clear();
         this.initialPermissionIds = new Set();
+    }
+
+    captureInitialSelection(): void {
+        this.initialPermissionIds = new Set(this.selectedPermissionIds);
     }
     //endregion
 
