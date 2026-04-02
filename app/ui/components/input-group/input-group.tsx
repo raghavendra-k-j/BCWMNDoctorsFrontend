@@ -156,7 +156,7 @@ const InputGroupInput = observer(React.forwardRef<HTMLInputElement, InputProps>(
         if (
           ctx.maxLength &&
           e.currentTarget.value.length >= ctx.maxLength &&
-          e.key.length === 1 &&
+          (e.key.length === 1 || e.key === "Unidentified") &&
           !e.ctrlKey && !e.metaKey && !e.altKey
         ) {
           ctx.setShowLimitWarning(true);
@@ -211,7 +211,7 @@ const InputGroupTextarea = observer(React.forwardRef<HTMLTextAreaElement, Textar
         if (
           ctx.maxLength &&
           e.currentTarget.value.length >= ctx.maxLength &&
-          e.key.length === 1 &&
+          (e.key.length === 1 || e.key === "Unidentified") &&
           !e.ctrlKey && !e.metaKey && !e.altKey
         ) {
           ctx.setShowLimitWarning(true);

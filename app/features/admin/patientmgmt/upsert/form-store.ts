@@ -366,28 +366,28 @@ export class PatientFormStore {
         this.salutation = this.form.field<string | null>("salutation", "Ms");
         this.regMode = this.form.field<string | null>("regMode", this.parentStore.isSelfRegistration ? "Online" : null);
 
-        this.authorize = this.form.field<boolean>("authorize", false);
-        this.agree = this.form.field<boolean>("agree", false);
+        this.authorize = this.form.field<boolean>("authorize", false, {
+            validator: (val) => {
+                if (this.parentStore.isSelfRegistration && !val) {
+                    return this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
+                }
+                return null;
+            }
+        });
+        this.agree = this.form.field<boolean>("agree", false, {
+            validator: (val) => {
+                if (this.parentStore.isSelfRegistration && !val) {
+                    return this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
+                }
+                return null;
+            }
+        });
         this.consentTimestamp = this.form.field<Date | null>("consentTimestamp", null);
 
         // OTP
         this.mobileOtp = this.form.field<string>("mobileOtp", "");
         this.emailOtp = this.form.field<string>("emailOtp", "");
 
-        // Form-level validator: require consents for self-registration
-        this.form.addFormValidator(() => {
-            if (this.parentStore.isSelfRegistration) {
-                const errors: Record<string, string> = {};
-                if (!this.authorize.value) {
-                    errors.authorize = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent' });
-                }
-                if (!this.agree.value) {
-                    errors.agree = this.t('field_consent_required', { ns: patientManagementNamespace, defaultValue: 'Please accept the consent for notification' });
-                }
-                return Object.keys(errors).length ? errors : null;
-            }
-            return null;
-        });
     }
     //endregion
 
@@ -505,7 +505,7 @@ export class PatientFormStore {
         if (age < 10 && age >= 5) {
             return "Age is below 10 years. Please verify before proceeding.";
         }
-        if (age > 90) {
+        if (age > 90 && age <= 100) {
             return "Age is above 90 years. Please verify before proceeding.";
         }
         return null;

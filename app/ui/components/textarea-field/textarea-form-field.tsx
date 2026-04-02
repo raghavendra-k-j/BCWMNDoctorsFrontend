@@ -51,7 +51,7 @@ const TextareaFormField = forwardRef<HTMLTextAreaElement, TextareaFormFieldProps
       if (
         maxLength &&
         e.currentTarget.value.length >= maxLength &&
-        e.key.length === 1 &&
+        (e.key.length === 1 || e.key === "Unidentified") &&
         !e.ctrlKey && !e.metaKey && !e.altKey
       ) {
         setShowLimitWarning(true);

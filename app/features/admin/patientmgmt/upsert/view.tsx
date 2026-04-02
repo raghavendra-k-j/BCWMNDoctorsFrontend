@@ -9,7 +9,7 @@ import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsave
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
-import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
+import { Field, FieldError, FieldLabel, FieldReqMark, FieldWarning } from "@/ui/components/field/field";
 import { InputGroupAddon, InputGroupFormField, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
@@ -268,22 +268,26 @@ function BasicInformation() {
                                         label={t('field_age_years_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.age}
-                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(3)
+                                        ]}
                                         required
-                                        maxLength={3}
                                     />
                                     <TextFormField
                                         id="input-age-months"
                                         label={t('field_age_months_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_months_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.ageMonths}
-                                        inputFormatters={[digitsOnlyFormatter()]}
-                                        maxLength={2}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(2)
+                                        ]}
                                     />
                                 </div>
                                 <Observer>
                                     {() => store.formStore.dobWarning ? (
-                                        <p className="text-sm text-warning-500">{store.formStore.dobWarning}</p>
+                                        <FieldWarning>{store.formStore.dobWarning}</FieldWarning>
                                     ) : null}
                                 </Observer>
                             </div>

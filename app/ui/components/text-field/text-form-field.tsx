@@ -49,7 +49,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
             if (
                 props.maxLength &&
                 e.currentTarget.value.length >= props.maxLength &&
-                e.key.length === 1 &&
+                (e.key.length === 1 || e.key === "Unidentified") &&
                 !e.ctrlKey && !e.metaKey && !e.altKey
             ) {
                 setShowLimitWarning(true);
