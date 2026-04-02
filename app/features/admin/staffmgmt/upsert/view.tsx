@@ -90,7 +90,10 @@ function BasicInformationView() {
                                 field={store.formStore.username}
                                 required
                                 className="col-span-4"
-                                onKeyDown={(e) => { if (e.key === ' ') e.preventDefault(); }}
+                                onKeyDown={(e) => {
+                                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                                    if (e.key.length === 1 && !/^[a-z0-9_]$/.test(e.key)) e.preventDefault();
+                                }}
                             />
 
                             <SelectFormField

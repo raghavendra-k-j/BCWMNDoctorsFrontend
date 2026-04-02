@@ -31,7 +31,7 @@ export default function AdminNewUserPage() {
     const upsertStore = useMemo(() => new StaffUpsertStore({
         staffDetails: null,
         onSave: (staffDetails) => {
-            if (routeType === StaffListRouteType.DOCTORS) {
+            if (routeType === StaffListRouteType.DOCTORS || staffDetails.role.type.isDoctor) {
                 navigate(adminDoctorListRoute);
             } else {
                 navigate(adminStaffsListRoute);

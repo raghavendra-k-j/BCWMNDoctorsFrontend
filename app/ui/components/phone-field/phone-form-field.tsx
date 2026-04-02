@@ -41,6 +41,12 @@ const PhoneFormField = forwardRef<any, PhoneFormFieldProps>(({
 
     const handleChange = (value: string | undefined) => {
         const val = value || "";
+
+        if (maxLength && val.length > maxLength) {
+            setShowLimitWarning(true);
+            return;
+        }
+
         field.set(val);
 
         // Remove warning when below limit
