@@ -39,6 +39,7 @@ import {
     PATIENT_EMAIL_MAX_LENGTH,
     PATIENT_FULL_NAME_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
+    PATIENT_HOSPITAL_NO_MIN_LENGTH,
     PATIENT_OCCUPATION_MAX_LENGTH
 } from "@/domain/common/const/patient-const";
 
@@ -156,6 +157,7 @@ function BasicInformation() {
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
                                 maxLength={PATIENT_HOSPITAL_NO_MAX_LENGTH}
+                                minLength={PATIENT_HOSPITAL_NO_MIN_LENGTH}
                                 disabled={store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
