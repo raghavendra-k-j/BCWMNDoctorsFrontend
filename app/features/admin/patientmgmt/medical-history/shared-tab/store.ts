@@ -4,6 +4,7 @@ import type { MedicalHistoryCategory } from "@/domain/medical-history/models/med
 import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-history-input-type";
 import type { PatientMedHistoryUpsertItem } from "@/domain/medical-history/models/patient-med-history-upsert";
 import type { TranscribeResult } from "@/features/transcribe";
+import { showNoChangeTranscriptionWarning } from "@/features/transcribe/toast";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
@@ -236,7 +237,11 @@ export class SharedMedicalHistoryStore {
     }
 
     handleTranscriptionResult(data: TranscribeResult) {
-        handleTranscriptionResult(data, this._editableData, this.columnConfig);
+        const result = handleTranscriptionResult(data, this._editableData, this.columnConfig);
+
+        if (result.status === "no_change") {
+            showNoChangeTranscriptionWarning();
+        }
     }
 
     private captureBaseline() {

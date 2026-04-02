@@ -1,12 +1,27 @@
 import { logger } from "@/core/utils/logger";
 import { getPrescriptionUpsertPolicy } from "@/domain/prescriptions/services/prescription-service";
 import type { TranscribeResult } from "@/features/transcribe";
-import { showApplyTranscriptionError, showApplyTranscriptionSuccess } from "@/features/transcribe/toast";
+import {
+    showApplyTranscriptionError,
+    showApplyTranscriptionSuccess,
+    showNoChangeTranscriptionWarning,
+} from "@/features/transcribe/toast";
 import { z } from "zod";
 import { PrescriptionEditable } from "../models";
 
 // Transcription
 // Code Review: COMPLETED
+export type PrescriptionCurrentStateItemJson = {
+    medicineName?: string;
+    dose?: string;
+    frequency?: string;
+};
+
+export type PrescriptionCurrentStateJson = {
+    form: PrescriptionCurrentStateItemJson | null;
+    queue: PrescriptionCurrentStateItemJson[];
+};
+
 export const PrescriptionTrascriptionItemSchema = z.object({
     medicineName: z.coerce.string().nullable().catch(null),
     dose: z.coerce.string().nullable().catch(null),
@@ -17,6 +32,7 @@ export const PrescriptionTranscriptionSchema = z.object({
     prescriptions: z.array(PrescriptionTrascriptionItemSchema).default([]),
     clearForm: z.boolean().default(false).catch(false),
     clearQueue: z.boolean().default(false).catch(false),
+    noVoiceDetected: z.boolean().default(false).catch(false),
 });
 
 export type PrescriptionTranscription = z.infer<typeof PrescriptionTranscriptionSchema>;
@@ -74,6 +90,27 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
         prescriptions: data.prescriptions ?? [],
         clearForm: data.clearForm ?? false,
         clearQueue: data.clearQueue ?? false,
+        noVoiceDetected: data.noVoiceDetected ?? false,
+    };
+}
+
+function toCurrentStateItem(item: {
+    medicineName: string;
+    dose: string;
+    frequency: string;
+}): PrescriptionCurrentStateItemJson | null {
+    const medicineName = item.medicineName.trim();
+    const dose = item.dose.trim();
+    const frequency = item.frequency.trim();
+
+    if (!medicineName && !dose && !frequency) {
+        return null;
+    }
+
+    return {
+        medicineName: medicineName || undefined,
+        dose: dose || undefined,
+        frequency: frequency || undefined,
     };
 }
 
@@ -81,7 +118,28 @@ export function parsePrescriptionTranscription(transcriptionResult: TranscribeRe
  * Constructs a prompt template for the AI extraction service.
  * Code Review: COMPLETED
  */
-export function buildPrescriptionPrompt(): string {
+export function buildPrescriptionPrompt({
+    currentForm,
+    queue,
+}: {
+    currentForm: {
+        medicineName: string;
+        dose: string;
+        frequency: string;
+    };
+    queue: Array<{
+        medicineName: string;
+        dose: string;
+        frequency: string;
+    }>;
+}): string {
+    const currentState: PrescriptionCurrentStateJson = {
+        form: toCurrentStateItem(currentForm),
+        queue: queue
+            .map((item) => toCurrentStateItem(item))
+            .filter((item): item is PrescriptionCurrentStateItemJson => item !== null),
+    };
+
     return `
 Extract prescriptions into this exact JSON structure:
 {
@@ -93,16 +151,31 @@ Extract prescriptions into this exact JSON structure:
         }
     ],
     "clearForm": boolean,
-    "clearQueue": boolean
+    "clearQueue": boolean,
+    "noVoiceDetected": boolean
 }
+
+Current State:
+${JSON.stringify(currentState)}
+
+Current State includes:
+- "form": values already present in the current prescription form
+- "queue": prescriptions already added in this dialog
+
 Rules:
+- Use Current State as the existing prescription data already entered in this dialog
+- Return only prescriptions that should be added or updated because of this dictation
+- If the dictation does not change Current State, return an empty prescriptions array with "noVoiceDetected": false
 - Always return an array, even for a single prescription
+- If the same medicine is already present in the current form and only dose or frequency changes, "medicineName" may be null
 - Capitalize medicine names (e.g., "paracetamol" → "Paracetamol")
 - Apply minor corrections if needed (e.g., fix spelling of medicine names)
 - Leave unspecified or unclear values as null
 - clearForm: true if "clear form" / "clear current" / "reset form" / "clear everything"
 - clearQueue: true if "clear queue" / "clear all queue items" / "clear everything"
-- Both default to false
+- If no voice is detected, the recording is empty or silent, or the dictation is too unclear to extract a usable prescription update, do not assume anything and return an empty prescriptions array with "noVoiceDetected": true
+- Otherwise set "noVoiceDetected": false
+- All flags default to false
 `;
 }
 
@@ -131,7 +204,7 @@ export function applyPrescriptionTranscription(
 ): void {
     try {
         const data = parsePrescriptionTranscription(transcriptionResult);
-        const { prescriptions, clearForm, clearQueue } = data;
+        const { prescriptions, clearForm, clearQueue, noVoiceDetected } = data;
 
         // Handle clear actions first
         if (clearQueue) {
@@ -148,7 +221,11 @@ export function applyPrescriptionTranscription(
                 showApplyTranscriptionSuccess();
                 return;
             }
-            showApplyTranscriptionError(null, { message: "No prescriptions found in transcription" });
+            if (noVoiceDetected) {
+                showNoChangeTranscriptionWarning();
+                return;
+            }
+            showNoChangeTranscriptionWarning();
             return;
         }
 
