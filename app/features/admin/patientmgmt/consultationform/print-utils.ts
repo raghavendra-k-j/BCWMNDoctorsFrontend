@@ -10,6 +10,7 @@ export interface PatientDetails {
     patientId: string;
     name?: string | null;
     age?: number | null;
+    ageInYears?: number | null;
     dob?: string | null;
     bloodGroup?: string | null;
     bloodRhFactor?: string | null;
@@ -48,7 +49,8 @@ export function generateConsultationPrintHTML(
 
     // Format patient details
     const patientName = `${patientDetails?.salutation || ''} ${patientDetails?.name || '-'}`.trim();
-    const age = patientDetails?.age ? `${patientDetails.age}y` : '';
+    const displayAge = patientDetails?.ageInYears ?? patientDetails?.age;
+    const age = displayAge ? `${displayAge}y` : '';
     const gender = "Female";
     const patientInfo = `${age} / ${gender}`.trim();
 
@@ -93,9 +95,11 @@ export function generateConsultationPrintHTML(
                 <div class="header-content">
                     <!-- Left: Visit Information -->
                     <div class="visit-info">
-                        <div style="font-size:10px;color:black;">
-                            <span style="font-weight:300;margin-right:4px;">Consulted by:</span> 
-                            <span style="font-weight:bold;">${seenBy}</span>
+                        <div style="font-size:10px;color:black;margin-bottom:4px;max-width:200px;line-height:1.2;">
+                            <span style="font-weight:300;">Consulted by:</span> 
+                           <span style="font-weight:bold;overflow-wrap:break-word;word-break:break-word;display:inline;">
+    ${seenBy}
+</span>
                         </div>
                         <div style="font-size:10px;color:black;">
                             <span style="font-weight:bold;">Date:</span> ${formatDateDisplay(visit.visitDate)} 
@@ -106,12 +110,6 @@ export function generateConsultationPrintHTML(
                         </div>
                         <div style="font-size:10px;color:black;">
                             <span style="font-weight:bold;">Type:</span> ${visit.visitType || '-'}
-                        </div>
-                        <div style="font-size:10px;color:black;">
-                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
-                            ${visit.lmp ? `<span style="margin-left:8px;"><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
-                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
-                            <span style="margin-left:8px;"><span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}</span>
                         </div>
                     </div>
                     
@@ -126,14 +124,27 @@ export function generateConsultationPrintHTML(
                     </div>
 
                     <!-- Right: Patient Information -->
-                    <div class="patient-info">
+                    <div class="patient-info" style="display:flex;flex-direction:column;align-items:flex-end;">
                         <div style="font-size:9px;font-weight:bold;color:black;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px;">
                             PATIENT INFORMATION
                         </div>
-                        <h2 style="font-size:16px;font-weight:bold;color:black;line-height:1.1;text-transform:uppercase;">${patientName}</h2>
-                        <div style="font-size:10px;color:black;margin-top:2px;">${patientInfo}</div>
-                        <div style="font-size:10px;color:black;margin-top:2px;">WNID: ${patientDetails?.patientId || '-'}</div>
-                        <div style="font-size:10px;color:black;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                        <div style="font-size:10px;font-weight:bold;color:black;line-height:1.2;max-width:200px;margin:0;overflow-wrap:break-word;word-break:break-word;text-align:right;">
+                            ${patientName}
+                        </div>
+                        <div style="font-size:10px;color:black;margin-top:2px;max-width:200px;overflow-wrap:break-word;text-align:right;">${patientInfo}</div>
+                        <div style="font-size:10px;color:black;margin-top:2px;text-align:right;">WNID: ${patientDetails?.patientId || '-'}</div>
+                        <div style="font-size:10px;color:black;max-width:200px;overflow-wrap:break-word;text-align:right;">Phone: ${patientDetails?.phone || patientDetails?.mobile || '-'}</div>
+                        
+                        <div style="font-size:10px;color:black;margin-top:4px;text-align:right;">
+                            <span style="font-weight:bold;">Obs Score:</span> ${obsSummaryString || '-'}
+                        </div>
+                        <div style="font-size:10px;color:black;text-align:right;">
+                            ${visit.lmp ? `<span><span style="font-weight:bold;">LMP:</span> ${formatDateDisplay(visit.lmp)}</span>` : ''}
+                            ${visit.scanEdd ? `<span style="margin-left:8px;"><span style="font-weight:bold;">EDD:</span> ${formatDateDisplay(visit.scanEdd)}</span>` : ''}
+                        </div>
+                        <div style="font-size:10px;color:black;text-align:right;">
+                            <span style="font-weight:bold;">Status:</span> ${visit.patientStatus || '-'}
+                        </div>
                     </div>
                 </div>
                 <hr style="border-color:#e5e7eb;margin:16px 0;">
