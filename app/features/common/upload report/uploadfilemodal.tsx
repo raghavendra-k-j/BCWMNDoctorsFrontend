@@ -23,6 +23,7 @@ import { TestLocation } from "@/domain/patients/reports_upload/models/test-locat
 import { patientNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
 import { canCreateMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
+import { MAX_FACILITY_NAME_LENGTH, MAX_FILE_NAME_LENGTH } from "@/domain/patients/reports_upload/constants/reportconstants";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -200,7 +201,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                             required
                                             field={store.modalFacilityName}
                                             placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
-                                            maxLength={100}
+                                            maxLength={MAX_FACILITY_NAME_LENGTH}
                                         />
                                     )}
                                 </div>
@@ -297,7 +298,7 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         field={store.modalDescription}
                                         placeholder={store.t("description_placeholder", { ns: patientNamespace })}
                                         maxLength={250}
-                                        showCharacterCount
+                                    //showCharacterCount
                                     />
                                 </div>
                             </div>
