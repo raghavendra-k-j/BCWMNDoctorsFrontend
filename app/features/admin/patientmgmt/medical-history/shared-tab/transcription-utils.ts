@@ -23,6 +23,7 @@ export type MasterDataPromptJson = {
 export const MedicalHistoryTranscriptionItemSchema = z.object({
     id: z.string(),
     option: z.union([z.string(), z.array(z.string())]).nullable().catch(null),
+    unspecifiedOption: z.union([z.string(), z.null()]).catch(null).optional(),
     textValue: z.coerce.string().nullable().optional(),
     since: z.coerce.string().nullable().optional(),
     isRisk: z.boolean().nullable().optional(),
@@ -62,41 +63,54 @@ export function buildTranscriptionPrompt(editableData: MedicalHistoryEditable[],
     ].filter(Boolean).join("\n");
     const prompt = `
 # Task
-Extract medical history items from doctor's dictation into JSON format.
+Extract medical history items from doctor's dictation into structured JSON using the master data below.
 
-# Master Data (Available Items)
+# Master Data
 ${masterDataString}
 
 # Output Format
+\`\`\`json
 {
-    "clearExistingData": true/false (set to true only if doctor explicitly says to clear/remove/replace existing data),
-    "items": [
-        {
-            "id": "item_id_from_master_data",
-            "option": ["optionId_from_master_data"] or ["optionId1", "optionId2"] or null,
-            "textValue": "free text value (only for inputType=FREE_TEXT items, null otherwise)",
-            "since": "year or duration (null if not mentioned)",
-            "isRisk": true/false (null if not mentioned)",
-            "notes": "additional details (null if not mentioned)",
-            "planOfManagement": "treatment plan (null if not mentioned)"
-        }
-    ]
+  "clearExistingData": false,
+  "items": [
+    {
+      "id": "master data id",
+      "option": ["optionId"] or null,
+      "unspecifiedOption": null / "" / "what doctor said",
+      "textValue": "string or null",
+      "since": "year/duration or null",
+      "isRisk": true/false/null,
+      "notes": "string or null",
+      "planOfManagement": "string or null"
+    }
+  ]
 }
-
-# Field Label(Spoken by Doctor)
-${labelMappings || "- All fields use default labels"}
+\`\`\`
 
 # Rules
-1. Set clearExistingData to true only if doctor explicitly asks to clear/remove/replace ALL existing data
-2. Only include items explicitly mentioned
-3. ID must match exactly from Master Data
-4. For SINGLE_SELECT and MULTI_SELECT items: use the "option" field with optionId values (NOT optionName). Each option in Master Data has an optionId and optionName — return only the optionId values.
-5. For FREE_TEXT items (inputType="FREE_TEXT"): use the "textValue" field with the actual spoken text. Do NOT put free text in the "option" field — set "option" to null for FREE_TEXT items.
-6. Use array for multi-select: ["optionId1", "optionId2"]
-7. Use array with one element for single-select: ["optionId"]
-8. Leave fields as null if not mentioned in dictation
+1. **clearExistingData** → \`true\` only if doctor explicitly says to clear/remove/replace/reset all data. Default: \`false\`.
+2. Only include conditions explicitly mentioned in the dictation.
+3. **SINGLE_SELECT / MULTI_SELECT** → populate \`option\` with \`optionId\` values (not names); set \`textValue: null\`.
+4. **FREE_TEXT** (\`inputType: "FREE_TEXT"\`) → populate \`textValue\` with spoken text; set \`option: null\`.
+5. Single-select uses one-element array: \`["optionId"]\`. Multi-select: \`["id1", "id2"]\`.
+6. **unspecifiedOption** → only populated when \`option\` is \`null\`:
+   - Option matched valid master data → \`unspecifiedOption: null\`
+   - Condition mentioned but no subtype spoken → \`unspecifiedOption: ""\`
+   - Subtype spoken but not in master data → \`unspecifiedOption: "exact words spoken"\`
+7. Fields not mentioned → \`null\`.
 
-# Examples of Clear Data Phrases
+# Spoken Field Labels
+${labelMappings || "- All fields use default labels"}
+
+# Examples
+
+| Dictation | \`option\` | \`unspecifiedOption\` |
+|---|---|---|
+| *"diabetes type 2"* | \`["2"]\` | \`null\` |
+| *"diabetes"* | \`null\` | \`""\` |
+| *"diabetes borderline"* | \`null\` | \`"borderline"\` |
+
+# Clear Data Phrases
 - "Clear all existing data and add..."
 - "Remove everything and only include..."
 - "Replace with..."

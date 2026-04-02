@@ -59,6 +59,9 @@ export interface RecordButtonCallbacks {
     /** Called when any error occurs (recording or transcription) */
     onError?: (error: AppError) => void;
 
+    /** Called to show an error toast for transcription errors */
+    onErrorToast?: (error: AppError) => void;
+
     /** Called with retry/discard options when transcription fails */
     onTranscriptionError?: (handler: TranscriptionErrorHandler) => void;
 
