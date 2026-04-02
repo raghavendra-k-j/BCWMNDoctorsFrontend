@@ -199,7 +199,6 @@ function QuestionRow() {
     );
 }
 
-
 function TableContainer({
     tabConfig,
     showHeader,
@@ -215,6 +214,7 @@ function TableContainer({
 }) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+
     return (
         <div className="flex flex-col flex-1 h-full">
             <Observer>
@@ -361,7 +361,13 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         return (
                             <TextArea
                                 value={item.textValue}
-                                onChange={(value) => !store.readOnly && item.setValue(value)}
+                                onChange={(value) => {
+                                    if (store.readOnly) {
+                                        return;
+                                    }
+
+                                    item.setValue(value);
+                                }}
                                 placeholder="Enter text"
                                 minRows={1}
                                 disabled={store.readOnly}
@@ -373,7 +379,13 @@ function OptionsCell({ item }: { item: MedicalHistoryEditable }) {
                         <Select<MedHistoryMasterOptionItem>
                             options={item.visibleOptions}
                             value={isMultiSelect ? item.selectedOptionIds : (item.selectedOptionIds[0] ?? "")}
-                            onChange={(value) => !store.readOnly && item.setValue(value)}
+                            onChange={(value) => {
+                                if (store.readOnly) {
+                                    return;
+                                }
+
+                                item.setValue(value);
+                            }}
                             getLabel={(opt) => opt.name}
                             getValue={(opt) => opt.medHistoryMasterOptionId}
                             placeholder={item.noOptionLabel ?? "Select Option"}
@@ -396,7 +408,13 @@ function SinceCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextInput
                     value={item.since}
-                    onChange={(value) => !store.readOnly && item.setSince(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setSince(value);
+                    }}
                     placeholder={store.columnConfig.sinceLabel || "Since"}
                     disabled={!item.isSelected || store.readOnly}
                 />)}
@@ -412,7 +430,13 @@ function NotesCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextArea
                     value={item.notes}
-                    onChange={(value) => !store.readOnly && item.setNotes(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setNotes(value);
+                    }}
                     placeholder="Notes"
                     minRows={1}
                     maxRows={4}
@@ -432,7 +456,13 @@ function RiskCell({ item }: { item: MedicalHistoryEditable }) {
                     <div className="flex items-center justify-center h-full w-full">
                         <Checkbox
                             checked={item.isRisk.isTrue}
-                            onChange={() => !store.readOnly && item.toggleRisk()}
+                            onChange={() => {
+                                if (store.readOnly) {
+                                    return;
+                                }
+
+                                item.toggleRisk();
+                            }}
                             disabled={!item.isSelected || store.readOnly}
                         />
                     </div>
@@ -449,7 +479,13 @@ function PlanOfManagementCell({ item }: { item: MedicalHistoryEditable }) {
             <Observer>
                 {() => (<TextArea
                     value={item.planOfManagement}
-                    onChange={(value) => !store.readOnly && item.setPlanOfManagement(value)}
+                    onChange={(value) => {
+                        if (store.readOnly) {
+                            return;
+                        }
+
+                        item.setPlanOfManagement(value);
+                    }}
                     placeholder="Plan of management"
                     minRows={1}
                     maxRows={4}

@@ -106,5 +106,11 @@
             "stayHere": "Stay here",
             "completeRecording": "Finish recording"
         }
+    },
+    "feedback": {
+        "noChange": {
+            "title": "This recording did not update this form.",
+            "description": "If you expected changes, please record again and clearly mention what to add or update."
+        }
     }
 }
