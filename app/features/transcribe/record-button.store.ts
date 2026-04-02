@@ -121,6 +121,14 @@ export class RecordButtonStore {
         return this.processingState.isProcessing;
     }
 
+    get isError(): boolean {
+        return this.processingState.isError;
+    }
+
+    get error(): AppError | null {
+        return this.processingState.error;
+    }
+
     get isBusy(): boolean {
         return this.isActive || this.isProcessing;
     }
@@ -194,6 +202,26 @@ export class RecordButtonStore {
     cancel = (): void => {
         this.isCancelled = true;
         this.audioRecorder.cancel();
+        this.callbacks.onStateChange?.(false);
+        this.reset();
+    };
+
+    /**
+     * Retries transcription using the stored audio blob.
+     */
+    retry = (): void => {
+        if (this.processingState.isProcessing) return;
+        if (this.currentAudioBlob) {
+            this.transcribe(this.currentAudioBlob);
+        } else {
+            this.reset();
+        }
+    };
+
+    /**
+     * Discards the current error and resets to idle.
+     */
+    discard = (): void => {
         this.callbacks.onStateChange?.(false);
         this.reset();
     };
@@ -325,15 +353,20 @@ export class RecordButtonStore {
             this.processingState = ProcessingState.failure(error);
         });
 
+        // Show error toast automatically
+        this.callbacks.onErrorToast?.(error);
+
+        // Delegate to external handler if provided
         if (this.callbacks.onTranscriptionError) {
             this.callbacks.onTranscriptionError({
                 error,
-                retry: () => this.transcribe(audioBlob),
-                discard: () => this.reset(),
+                retry: () => this.retry(),
+                discard: () => this.discard(),
             });
-        } else {
-            this.handleError(error);
         }
+
+        this.callbacks.onStateChange?.(false);
+        // Do NOT reset — keep error state visible for built-in retry UI
     }
 
     private handleError(error: AppError): void {
