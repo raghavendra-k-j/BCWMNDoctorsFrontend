@@ -1,5 +1,4 @@
 import { appEnv } from "@/core/config/app-env";
-import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { useSessionStore } from "@/features/session/context";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
@@ -21,7 +20,7 @@ export function PatientAppBar() {
     const isDemoMode = appEnv.isDemoMode;
 
     const patientId = sessionStore.isLoggedIn && sessionStore.currentUser.isPatient
-        ? formatHashedId(sessionStore.currentUser.idString)
+        ? sessionStore.currentUser.idString
         : null;
 
     return (
@@ -51,7 +50,7 @@ export function PatientAppBar() {
                             )}
                             {patientId && (
                                 <span className="text-xs-m leading-3 text-on-primary font-medium opacity-90">
-                                    {patientId}
+                                    Patient ID: {patientId}
                                 </span>
                             )}
                         </div>

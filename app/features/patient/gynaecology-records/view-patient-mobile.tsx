@@ -1,4 +1,3 @@
-import { Button } from "@/ui/components/button";
 import dayjs from "dayjs";
 import { facilityConfig } from "@/core/config/facility-config";
 import {
@@ -9,7 +8,6 @@ import {
     FormSectionContent,
 } from "@/features/shared/components/card/form-card";
 import { Clock, Info, Calendar } from "lucide-react";
-import { cn } from "@/ui/utils/cn";
 
 interface MobilePatientViewProps {
     data: any;
@@ -24,10 +22,10 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Presenting Complaints</FormSectionTitle>
+                                <FormSectionTitle className="px-3 sm:px-6">Presenting Complaints</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
-                                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-all">
                                     {data.gynaecologyEntity?.presentComplaints || "-"}
                                 </div>
                             </FormSectionContent>
@@ -37,10 +35,10 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle>Remarks</FormSectionTitle>
+                                <FormSectionTitle className="px-3 sm:px-6">Remarks</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
-                                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-all">
                                     {data.visitHeaderEntity?.advice || "-"}
                                 </div>
                             </FormSectionContent>
@@ -103,7 +101,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle >Labs Test Prescribed</FormSectionTitle>
+                                <FormSectionTitle className="px-3 sm:px-6">Labs Test Prescribed</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm">
@@ -124,7 +122,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle>Scans/Imaging Prescribed</FormSectionTitle>
+                                <FormSectionTitle className="px-3 sm:px-6">Scans/Imaging Prescribed</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm">
