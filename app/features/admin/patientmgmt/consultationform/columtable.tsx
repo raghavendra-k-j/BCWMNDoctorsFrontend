@@ -243,39 +243,8 @@ export function useConsultationColumns({
           }
 
         },
-        {
-          id: "consultationMode",
-          width: { kind: "flex", min: 140 },
-          headerRenderFn: () => "Mode",
-          cellRenderFn: (row: ConsultationRecord) => (
-            <TruncatedCell
-              text={row.consultationMode || "-"}
-              title={`Consultation Mode (Visit #${row.visitId})`}
-              maxLength={18}
-            />
-          )
-        },
-        {
-          id: "branch",
-          width: { kind: "flex", min: 160 },
-          headerRenderFn: () => "Branch",
-          cellRenderFn: (row: ConsultationRecord) => {
-            const branchName = (() => {
-              if (!row.branchId) return "-";
-              const branch = store.branchStore?.branchOptions?.find(
-                (b: any) => Number(b.branchId) === row.branchId
-              );
-              return branch ? branch.name : "-";
-            })();
-            return (
-              <TruncatedCell
-                text={branchName}
-                title={`Branch (Visit #${row.visitId})`}
-                maxLength={18}
-              />
-            );
-          }
-        },
+
+
       ];
 
       // Only add Action column if there are actions to display

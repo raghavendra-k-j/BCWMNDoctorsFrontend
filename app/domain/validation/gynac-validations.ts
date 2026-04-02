@@ -280,7 +280,7 @@ export function getMenarcheAgeWarning(value: string | undefined): string | null 
 export function buildMenarcheAgeValidator({ label = "Menarche Age", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
   return composeRules<string>([
     (value) => isRequired() && !value ? `${label} is required` : null,
-    // buildNumberRangeValidator({ label, min: 8, max: 20, required: () => false })
+    buildNumberRangeValidator({ label, min: 0, max: 100, required: () => false })
   ]);
 }
 
