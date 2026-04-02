@@ -11,5 +11,7 @@ export const ALLOWED_REPORT_FILE_TYPES = [
 export const ALLOWED_REPORT_FILE_EXTENSIONS_REGEX =
   /\.(pdf|jpe?g|png)$/i;
 
-
+export const MIN_FACILITY_NAME_LENGTH = 2;
+export const MAX_FACILITY_NAME_LENGTH = 200;
+export const MAX_FILE_NAME_LENGTH = 100;
 
