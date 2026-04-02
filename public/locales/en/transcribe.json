@@ -82,5 +82,29 @@
                 "description": "There are no forms on this page that support voice input."
             }
         }
+    },
+    "recordingTabSwitch": {
+        "title": "You have an active recording",
+        "target": "Recording for: {{target}}",
+        "waiting": "Please wait — we're filling the form with your recording. This will only take a moment.",
+        "status": {
+            "idle": "No active recording",
+            "recording": "Recording in progress",
+            "paused": "Recording is paused",
+            "processing": "Filling the form...",
+            "error": "Recording couldn't be completed"
+        },
+        "description": {
+            "idle": "No active recording to resolve.",
+            "recording": "You're still recording for this section. Finish it here before moving on, or stop it to discard.",
+            "paused": "Your recording is paused here. Finish it or stop it before switching sections.",
+            "processing": "We're filling in this section from your recording. Wait a moment, or stop it to move on now.",
+            "error": "We couldn't fill this section from your recording. Try again here, or stop it and move on."
+        },
+        "actions": {
+            "stopAndContinue": "Stop and move on",
+            "stayHere": "Stay here",
+            "completeRecording": "Finish recording"
+        }
     }
 }

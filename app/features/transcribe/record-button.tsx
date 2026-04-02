@@ -58,6 +58,8 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
                     });
                 },
                 onStateChange: props.onStateChange,
+                onStatusChange: props.onStatusChange,
+                onCompletionChange: props.onCompletionChange,
                 onMaxDurationReached: () => {
                     warningToast(
                         t("recording.notifications.maxDurationReached.message"),
@@ -80,6 +82,7 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
     useImperativeHandle(ref, () => ({
         stop: () => store.stop(),
         cancel: () => store.cancel(),
+        retry: () => store.retry(),
     }), [store]);
 
     // Cleanup on unmount
