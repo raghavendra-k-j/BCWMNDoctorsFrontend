@@ -6,7 +6,7 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { DataTable } from "@/features/shared/components/datatable/data-table";
 import { OverflowCell } from "@/features/shared/components/table-cells/overflow-cell";
 import { Button } from "@/ui/components/button";
-import { Eye } from "lucide-react";
+import { Eye, Pill } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import {
@@ -122,7 +122,8 @@ function ViewInner({ dataProvider }: { dataProvider: VisitScopedCurrentMedicatio
                 }}
                 emptyRenderFn={() => (
                     <DataTableEmpty
-                        description="No medications were recorded in the previous visits."
+                        icon={<Pill className="size-6" />}
+                        messsage="No current medications have been added for this visit"
                     />
                 )}
             />
