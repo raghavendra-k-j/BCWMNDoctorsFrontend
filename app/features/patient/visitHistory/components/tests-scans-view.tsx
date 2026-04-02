@@ -1,4 +1,3 @@
-import React from "react";
 import type { ConsultationRecord } from "@/features/admin/patientmgmt/consultationform/model";
 import { FormCard, FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionContent } from "@/features/shared/components/card/form-card";
 
@@ -18,7 +17,7 @@ export function TestsScansView({ consultation, t }: { consultation: Consultation
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle >{t("labTests")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("labTests")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-4 sm:p-6">
                         {renderValue(testItems)}
@@ -29,7 +28,7 @@ export function TestsScansView({ consultation, t }: { consultation: Consultation
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle >{t("scansImaging")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("scansImaging")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-4 sm:p-6">
                         {renderValue(scanItems)}

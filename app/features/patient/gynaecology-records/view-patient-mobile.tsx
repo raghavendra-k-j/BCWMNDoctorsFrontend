@@ -22,7 +22,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <FormCard>
                         <FormCardSection>
                             <FormSectionHeader>
-                                <FormSectionTitle className="px-3 sm:px-6">Present Complaints</FormSectionTitle>
+                                <FormSectionTitle className="px-3 sm:px-6">Presenting Complaints</FormSectionTitle>
                             </FormSectionHeader>
                             <FormSectionContent className="p-3">
                                 <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-all">
