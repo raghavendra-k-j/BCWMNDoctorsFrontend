@@ -21,7 +21,7 @@ export function LMPFormField({ field, label, required }: { field: FieldState<str
     };
 
     return (
-        <Field className="gap-1 col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4">
+        <Field className="gap-1 col-span-6 @lg/md:col-span-6 @3xl/md:col-span-4">
             <FieldLabel>
                 {label}
                 {required && <FieldReqMark />}

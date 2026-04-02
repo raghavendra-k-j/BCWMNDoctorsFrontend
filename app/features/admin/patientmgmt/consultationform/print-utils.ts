@@ -27,8 +27,12 @@ export function generateConsultationPrintHTML(
     printDateTime: string,
     printDateFull: string,
     currentUserFullName: string,
-    logoUrl?: string
+    logoUrl?: string,
+    isMobile: boolean = false
 ) {
+    if (!visits || visits.length === 0) {
+        return null;
+    }
     const HOSPITAL_NAME = "WMN HEALTHCARE";
     const HOSPITAL_ADDRESS = "Bangalore, Karnataka";
 
@@ -68,6 +72,7 @@ export function generateConsultationPrintHTML(
     const visitsHTML = visits.map((visit, index) => {
         const recordId = `#VISIT-${visit.visitId || '000'}`;
         const seenBy = visit.doctorName || currentUserFullName || '-';
+
 
         // Complaints processing
         const complaintsContent = visit.complaints
@@ -268,7 +273,7 @@ export function generateConsultationPrintHTML(
                 </div>
             </div>
 
-    
+
           <!-- Footer -->
             <div class="footer-section">
                 <hr style="border-color:#1f2937;margin:16px 0 16px 0;">
@@ -302,7 +307,7 @@ export function generateConsultationPrintHTML(
             <head>
                 <meta charset="UTF-8">
                 <title>${documentTitle}</title>
-                <script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>
+                ${!isMobile ? '<script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>' : ''}
                 <style>
                     /* Print Styles */
                     @page { 
@@ -313,12 +318,16 @@ export function generateConsultationPrintHTML(
                         @bottom-right { content: element(print-footer-right); }
                     }
                     
+                    ${isMobile ? `
+                    #print-footer-left, .print-footer-right { display: none !important; }
+                    ` : ''}
+                    
                     * { box-sizing: border-box; }
                     
                     body { 
                         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
                         margin: 0; 
-                        padding: 20px;
+                        padding: ${isMobile ? '0' : '20px'};
                         background-color: #f3f4f6;
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
@@ -328,10 +337,10 @@ export function generateConsultationPrintHTML(
                     
                     .print-page {
                         max-width: 800px;
-                        margin: 0 auto 40px auto;
+                        margin: ${isMobile ? '0 auto' : '0 auto 40px auto'};
                         background: white;
                         padding: 24px;
-                        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                        box-shadow: ${isMobile ? 'none' : '0 4px 6px rgba(0,0,0,0.1)'};
                         page-break-after: always;
                         page-break-inside: auto;
                     }
@@ -371,43 +380,77 @@ export function generateConsultationPrintHTML(
                     .mb-4 { margin-bottom: 16px; }
                     .mb-6 { margin-bottom: 24px; }
                     
-                    table { width: 100%; border-collapse: collapse; }
-                    th, td { text-align: left; vertical-align: top; }
+                    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                    th, td { text-align: left; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
                     
-                    /* FOOTER STYLING - Shows on ALL pages */
+                    /* FOOTER STYLING - Shows on ALL pages via Paged.js or simple CSS */
                     #print-footer-left {
-                        position: running(print-footer-left);
+                        position: ${isMobile ? 'static' : 'running(print-footer-left)'};
+                        display: ${isMobile ? 'none' : 'block'};
                         font-size: 8px;
                         color: #111827;
                         text-align: left;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: block;
                     }
                     
                     .print-footer-right {
-                        position: running(print-footer-right);
+                        position: ${isMobile ? 'static' : 'running(print-footer-right)'};
+                        display: ${isMobile ? 'none' : 'block'};
                         font-size: 8px;
                         color: #111827;
                         text-align: right;
-                        white-space: nowrap;
                     }
                     
+                    /* Mobile Print Helper */
+                    .mobile-print-button {
+                        display: none;
+                        position: fixed;
+                        bottom: 30px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: #111827;
+                        color: #fff;
+                        padding: 14px 28px;
+                        border-radius: 99px;
+                        font-weight: 700;
+                        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+                        z-index: 10000;
+                        border: 1px solid rgba(255,255,255,0.1);
+                        cursor: pointer;
+                        font-size: 15px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.025em;
+                        white-space: nowrap;
+                    }
+
+                    @media screen {
+                        .mobile-print-button { display: ${isMobile ? 'block' : 'none'}; }
+                        .print-page { margin-bottom: 40px; }
+                        body { background-color: #f3f4f6; }
+                    }
+
                     @media print {
+                        .mobile-print-button { display: none !important; }
                         body { 
                             background: white !important; 
                             padding: 0 !important;
                             font-size: 12px;
                         }
+                            
                         
                         .print-page { 
                             box-shadow: none !important;
                             margin: 0 !important;
                             padding: 20px !important;
                             page-break-after: always;
-                            orphans: 3;
-                            widows: 3;
+                            page-break-inside: auto;
+                            display: block !important;
+                            visibility: visible !important;
+                        }
+                        
+                        .footer-section {
+                            display: block !important;
+                            visibility: visible !important;
+                            page-break-inside: avoid;
                         }
                         
                         .page-break-before { page-break-before: always; }
@@ -418,16 +461,12 @@ export function generateConsultationPrintHTML(
                         tr { page-break-inside: avoid; }
                         table { table-layout: fixed; }
                         th, td { word-break: break-word; overflow-wrap: anywhere; }
-                        div[style*="overflow:hidden"] { overflow: visible !important; }
-                    }
-                    
-                    @media screen {
-                        .print-page:last-child { page-break-after: auto; margin-bottom: 0; }
-                        .print-footer-right { display: none; }
                     }
                 </style>
             </head>
             <body>
+                <button class="mobile-print-button" onclick="window.print()">Print / Save PDF</button>
+
                 <!-- LEFT: Report Generated Timestamp -->
                 <div id="print-footer-left">Report Generated: ${printDateTime}</div>
                 
