@@ -505,7 +505,7 @@ export class PatientFormStore {
         if (age < 10 && age >= 5) {
             return "Age is below 10 years. Please verify before proceeding.";
         }
-        if (age > 90) {
+        if (age > 90 && age <= 100) {
             return "Age is above 90 years. Please verify before proceeding.";
         }
         return null;
