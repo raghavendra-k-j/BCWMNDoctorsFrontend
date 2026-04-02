@@ -271,8 +271,8 @@ export function buildMenstrualPatternValidator({ label = "Menstrual Pattern", is
 export function getMenarcheAgeWarning(value: string | undefined): string | null {
   if (!value) return null;
   const num = Number(value);
-  if (!isNaN(num) && (num < 9 || num > 15)) {
-    return "Please recheck menarche age (usually 9-15)";
+  if (!isNaN(num) && (num < 7 || num > 17)) {
+    return "Please recheck menarche age";
   }
   return null;
 }
