@@ -71,6 +71,18 @@ export function ApptAdvancedFilterDrawer() {
                         if (snapshot) {
                             runInAction(() => {
                                 Object.assign(store, snapshot);
+                                if (snapshot.apptDateError) {
+                                    store.startDateValue = null;
+                                    store.endDateValue = null;
+                                    store.apptDateRange = null;
+                                    store.apptDateError = null;
+                                }
+                                if (snapshot.createdDateError) {
+                                    store.createdStartDateValue = null;
+                                    store.createdEndDateValue = null;
+                                    store.createdDateRange = null;
+                                    store.createdDateError = null;
+                                }
                             });
                         }
                         store.setAdvancedFilterDrawerOpen(false);
