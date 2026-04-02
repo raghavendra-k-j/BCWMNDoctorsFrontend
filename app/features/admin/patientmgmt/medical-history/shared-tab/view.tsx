@@ -3,12 +3,12 @@ import { MedicalHistoryInputType } from "@/domain/medical-history/models/med-his
 import type { MedHistoryMasterOptionItem } from "@/domain/medical-history/models/med-history-master";
 import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { RecordButton } from "@/features/transcribe";
+import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
 import { useConfirmDialog } from "@/ui/components/alert-dialog";
 import { Center } from "@/ui/components/center";
 import { DataStatus } from "@/ui/utils/data-state";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 import { MedHistoryTitleBar, type NavTabItemConfig } from "../components";
 import type { MedicalHistoryEditable } from "../medical-history-editable";
 import type { MedicalHistoryTab } from "../menu";
@@ -20,11 +20,17 @@ import { TableFooter } from "./table-footer";
 export function SharedMedicalHistoryView({
     store,
     tabConfig,
-    showHeader = true
+    showHeader = true,
+    recordButtonRef,
+    onRecordingStatusChange,
+    onRecordingCompletionChange,
 }: {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
     showHeader?: boolean;
+    recordButtonRef?: MutableRefObject<RecordButtonRef | null>;
+    onRecordingStatusChange?: (status: RecordButtonStatus) => void;
+    onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void;
 }) {
     
     useEffect(() => {
@@ -54,7 +60,15 @@ export function SharedMedicalHistoryView({
                             return <ErrorView appError={appError!} />;
                         }
                         case DataStatus.LOADED: {
-                            return <TableContainer tabConfig={tabConfig} showHeader={showHeader} />;
+                            return (
+                                <TableContainer
+                                    tabConfig={tabConfig}
+                                    showHeader={showHeader}
+                                    recordButtonRef={recordButtonRef}
+                                    onRecordingStatusChange={onRecordingStatusChange}
+                                    onRecordingCompletionChange={onRecordingCompletionChange}
+                                />
+                            );
                         }
                         default:
                             return null;
@@ -186,7 +200,19 @@ function QuestionRow() {
 }
 
 
-function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig<MedicalHistoryTab>, showHeader: boolean }) {
+function TableContainer({
+    tabConfig,
+    showHeader,
+    recordButtonRef,
+    onRecordingStatusChange,
+    onRecordingCompletionChange,
+}: {
+    tabConfig: NavTabItemConfig<MedicalHistoryTab>,
+    showHeader: boolean,
+    recordButtonRef?: MutableRefObject<RecordButtonRef | null>,
+    onRecordingStatusChange?: (status: RecordButtonStatus) => void,
+    onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void,
+}) {
     const store = useSharedMedicalHistoryStore();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     return (
@@ -211,8 +237,11 @@ function TableContainer({ tabConfig, showHeader }: { tabConfig: NavTabItemConfig
                                 (store.showTable && !store.readOnly) ? (
                                     <RecordButton
                                         key={store.category.value}
+                                        ref={recordButtonRef}
                                         prompt={() => store.getTranscriptionPrompt()}
                                         onResult={(e) => store.handleTranscriptionResult(e)}
+                                        onStatusChange={onRecordingStatusChange}
+                                        onCompletionChange={onRecordingCompletionChange}
                                     />
                                 ) : null
                             }
