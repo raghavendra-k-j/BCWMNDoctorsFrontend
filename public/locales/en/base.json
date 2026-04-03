@@ -95,6 +95,7 @@
     },
     "labels": {
         "staff": "Staff",
+        "doctor": "Doctor",
         "patient": "Patient",
         "staffId": "Staff ID",
         "patientId": "Patient ID",
