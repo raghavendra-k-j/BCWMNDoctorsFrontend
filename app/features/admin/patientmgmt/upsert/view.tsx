@@ -434,11 +434,117 @@ function AddressInformation() {
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6 ">
                 <Observer>
-                    {() => store.addressAutoFillWarning ? (
-                        <div className="mb-4 p-3 bg-warning-50 border border-warning-200 rounded-lg flex items-center gap-2">
-                            <span className="text-warning-500 text-sm font-medium">{store.addressAutoFillWarning}</span>
-                        </div>
-                    ) : null}
+                    {() => {
+                        const { locationState, locationErrorMsg, locationAccuracy } = store;
+
+                        // Don't show anything if idle
+                        if (locationState === "idle") return null;
+
+                        let type = "info";
+                        let title = "";
+                        let sub = "";
+                        let icon = null;
+                        let showAllowBtn = false;
+
+                        if (locationState === "checking") {
+                            type = "info";
+                            title = "Checking location permission…";
+                            sub = "Verifying your browser's location access.";
+                            icon = <div className="h-4.5 w-4.5 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />;
+                        } else if (locationState === "loading") {
+                            type = "info";
+                            title = "Fetching your location…";
+                            sub = "Hang on — we're retrieving your current coordinates.";
+                            icon = <div className="h-4.5 w-4.5 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin" />;
+                        } else if (locationState === "prompt") {
+                            type = "warning";
+                            title = "Location access needed";
+                            sub = "Auto-fill works with your GPS. Allow access below to prefill your address instantly.";
+                            showAllowBtn = true;
+                            icon = (
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="10" cy="10" r="8.5" stroke="#d97706" strokeWidth="1.4" />
+                                    <path d="M10 6v4.5" stroke="#d97706" strokeWidth="1.6" strokeLinecap="round" />
+                                    <circle cx="10" cy="13.75" r="0.85" fill="#d97706" />
+                                </svg>
+                            );
+                        } else if (locationState === "success") {
+                            type = "success";
+                            title = "Address auto-filled from your location";
+                            sub = "Fields have been pre-filled using your GPS position. You can edit them anytime.";
+                            icon = (
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="10" cy="10" r="8.5" stroke="#16a34a" strokeWidth="1.4" />
+                                    <path d="M6.5 10.5l2.5 2.5 4.5-5" stroke="#16a34a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            );
+                        } else if (locationState === "denied") {
+                            type = "danger";
+                            title = "Location access is blocked";
+                            sub = "Location permission is blocked for this page. Please enable it in your browser settings and refresh the page to use address auto-fill.";
+                            icon = (
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="10" cy="10" r="8.5" stroke="#dc2626" strokeWidth="1.4" />
+                                    <path d="M7 7l6 6M13 7l-6 6" stroke="#dc2626" strokeWidth="1.6" strokeLinecap="round" />
+                                </svg>
+                            );
+                        } else if (locationState === "error") {
+                            type = "warning";
+                            title = "Could not detect location";
+                            sub = locationErrorMsg || "Something went wrong. Please fill in the form manually.";
+                            icon = (
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="10" cy="10" r="8.5" stroke="#d97706" strokeWidth="1.4" />
+                                    <path d="M10 6v4.5" stroke="#d97706" strokeWidth="1.6" strokeLinecap="round" />
+                                    <circle cx="10" cy="13.75" r="0.85" fill="#d97706" />
+                                </svg>
+                            );
+                        }
+
+                        const bannerClasses = {
+                            info: "bg-[#eef5ff] border-[#b3d1fb] text-[#1a5fcc]",
+                            success: "bg-[#edfaf3] border-[#a3e4bc] text-[#156e3a]",
+                            warning: "bg-[#fff9ed] border-[#fcd18a] text-[#92540b]",
+                            danger: "bg-[#fff1f1] border-[#fca5a5] text-[#991b1b]"
+                        };
+
+                        const titleColors = {
+                            info: "text-[#1a5fcc]",
+                            success: "text-[#156e3a]",
+                            warning: "text-[#92540b]",
+                            danger: "text-[#991b1b]"
+                        };
+
+                        return (
+                            <div className={`mb-4 flex items-start gap-3 rounded-xl border p-3.5 transition-colors duration-300 ${bannerClasses[type as keyof typeof bannerClasses]}`}>
+                                <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                                    {icon}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className={`mb-0.5 text-sm font-semibold ${titleColors[type as keyof typeof titleColors]}`}>{title}</p>
+                                    <p className="text-[13px] leading-relaxed text-gray-600 dark:text-gray-400">{sub}</p>
+                                    {showAllowBtn && (
+                                        <button
+                                            type="button"
+                                            onClick={() => store.requestLocation()}
+                                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-[#d97706] bg-transparent px-3.5 py-1.5 text-[13px] font-medium text-[#92540b] transition-colors hover:bg-[#d97706]/10 active:scale-[0.98]"
+                                        >
+                                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                                <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.3" />
+                                                <path d="M7 4.5v3l1.5 1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                                            </svg>
+                                            Allow location access
+                                        </button>
+                                    )}
+                                </div>
+                                {locationAccuracy !== undefined && locationState === "success" && (
+                                    <span className="self-center whitespace-nowrap rounded-full bg-[#a3e4bc] px-2.5 py-0.5 text-[11px] font-medium text-[#156e3a]">
+                                        ±{Math.round(locationAccuracy)} m
+                                    </span>
+                                )}
+                            </div>
+                        );
+                    }}
                 </Observer>
                 <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
                     <TextFormField
