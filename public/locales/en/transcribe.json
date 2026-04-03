@@ -109,8 +109,13 @@
     },
     "feedback": {
         "noChange": {
-            "title": "This recording did not update this form.",
-            "description": "If you expected changes, please record again and clearly mention what to add or update."
+            "title": "No Changes Applied",
+            "description": "No changes were made. The system can only update the specific fields visible on this screen. Please record again and mention the exact details for these fields.",
+            "actionLabel": "View speaking guide"
+        },
+        "noVoice": {
+            "title": "No Voice Detected",
+            "description": "It looks like the recording was silent, or your microphone isn't working. Please check your microphone and record again."
         }
     }
 }

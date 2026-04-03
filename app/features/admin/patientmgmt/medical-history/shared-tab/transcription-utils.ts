@@ -139,30 +139,29 @@ function buildCurrentStatePrompt(editableData: MedicalHistoryEditable[]): string
 export function buildTranscriptionPrompt(editableData: MedicalHistoryEditable[], columnConfig: ColumnConfig): string {
     const masterDataString = buildMasterDataPrompt(editableData);
     const currentStateString = buildCurrentStatePrompt(editableData);
-    const labelMappings = [
-        columnConfig.showSinceColumn ? `- since -> label: "${columnConfig.sinceLabel || "Since"}"` : null,
-        columnConfig.showNotesColumn ? `- notes -> label: "Notes"` : null,
-        columnConfig.showRiskColumn ? `- isRisk -> label: "Risk"` : null,
-        columnConfig.showPlanOfManagementColumn ? `- planOfManagement -> label: "Plan of Management"` : null,
-    ].filter(Boolean).join("\n");
 
-    const prompt = `
-# Task
-Extract medical history items from doctor's dictation into structured JSON using the master data and current state below.
+    const visibleFields = [
+        columnConfig.showSinceColumn ? `"since"${columnConfig.sinceLabel ? ` (${columnConfig.sinceLabel})` : ""}` : null,
+        columnConfig.showRiskColumn ? `"isRisk" (Risk)` : null,
+        columnConfig.showNotesColumn ? `"notes" (Notes)` : null,
+        columnConfig.showPlanOfManagementColumn ? `"planOfManagement" (Plan of Management)` : null,
+    ].filter(Boolean).join(", ");
 
-# Master Data
+    const prompt =  `
+Extract structured medical-history updates from doctor dictation.
+
+MASTER_DATA:
 ${masterDataString}
 
-# Current State
+CURRENT_STATE:
 ${currentStateString}
 
-Current State includes only items that already have data in this section.
-- "id" maps to the master data item id
-- "option" contains the currently selected option names for reference only
-- supporting fields appear only when they already have values
+Notes:
+- CURRENT_STATE contains only items that already have data.
+- In CURRENT_STATE, "option" contains selected option names only for reference.
+- Only visible supporting fields may be populated: ${visibleFields || "default visible fields only"}.
 
-# Output Format
-\`\`\`json
+Return JSON only:
 {
   "clearExistingData": false,
   "noVoiceDetected": false,
@@ -170,57 +169,49 @@ Current State includes only items that already have data in this section.
     {
       "id": "master data id",
       "option": ["optionId"] or null,
-      "unspecifiedOption": null / "" / "what doctor said",
+      "unspecifiedOption": null | "" | "spoken subtype",
       "textValue": "string or null",
-      "since": "year/duration or null",
-      "isRisk": true/false/null,
+      "since": "string or null",
+      "isRisk": true | false | null,
       "notes": "string or null",
       "planOfManagement": "string or null"
     }
   ]
 }
-\`\`\`
 
-# Rules
-1. Use Current State as the existing data already filled in this section.
-2. Return only the items that should change because of this dictation.
-3. If the dictation does not change the Current State, return "clearExistingData": false, "noVoiceDetected": false, and "items": [].
-4. If no voice is detected, the recording is empty or silent, or the dictation is too unclear to extract a usable medical-history update, do not assume anything. Return "clearExistingData": false, "noVoiceDetected": true, and "items": [].
-5. Otherwise, set "noVoiceDetected": false.
-6. "clearExistingData" -> true only if doctor explicitly says to clear, remove, replace, reset, or start fresh with all data in this section.
-7. Only include conditions explicitly mentioned in the dictation.
-8. For new SINGLE_SELECT or MULTI_SELECT items, populate "option" with optionId values, not names.
-9. For existing SINGLE_SELECT or MULTI_SELECT items already present in Current State, "option" may be null when the selected condition stays the same and only supporting fields such as since, risk, notes, or planOfManagement are changing.
-10. For new FREE_TEXT items, populate "textValue" with spoken text and set "option": null.
-11. For existing FREE_TEXT items already present in Current State, "textValue" may be null when the existing text should stay as it is and only supporting fields are changing.
-12. Single-select uses one-element array: ["optionId"]. Multi-select uses ["id1", "id2"].
-13. "unspecifiedOption" is only populated when "option" is null:
-   - matched valid master data -> unspecifiedOption: null
-   - condition mentioned but no subtype spoken -> unspecifiedOption: ""
-   - subtype spoken but not in master data -> unspecifiedOption: "exact words spoken"
-14. Fields not mentioned should be returned as null.
+Rules:
+1. Use MASTER_DATA and CURRENT_STATE together.
+2. Return only items changed by this dictation.
+3. If nothing changes, return:
+   {"clearExistingData": false, "noVoiceDetected": false, "items": []}
+4. If audio is empty, silent, or too unclear for a reliable update, return:
+   {"clearExistingData": false, "noVoiceDetected": true, "items": []}
+5. Set "clearExistingData": true only when the doctor clearly asks to clear, replace, reset, remove all, or start fresh for this section.
+6. Include only explicitly mentioned conditions or updates. Do not infer new conditions.
+7. For SINGLE_SELECT and MULTI_SELECT:
+   - use optionId values, not names
+   - single select => ["id"]
+   - multi select => ["id1", "id2"]
+8. For FREE_TEXT:
+   - use "textValue"
+   - set "option": null
+9. If an existing item keeps the same selected condition/text and only supporting fields change, "option" or "textValue" may be null.
+10. Populate "unspecifiedOption" only when "option" is null:
+   - matched valid item/subtype -> null
+   - condition mentioned but subtype not spoken -> ""
+   - spoken subtype not present in master data -> exact spoken subtype
+11. Fields not updated by the dictation must be null.
+12. Do not require spoken field labels. If the dictation clearly implies a visible supporting field, map it by meaning:
+   - example: "diabetes from 2018" => "since": "2018"
+   - example: "high risk diabetes" => "isRisk": true
+   - example: "condition + doctor advice/recommendation/follow-up/treatment plan" => map that advice to "planOfManagement"
 
-# Spoken Field Labels
-${labelMappings || "- All fields use default labels"}
-
-# Examples
-
-| Dictation | "option" | "unspecifiedOption" |
-|---|---|---|
-| "diabetes type 2" | ["2"] | null |
-| "diabetes" | null | "" |
-| "diabetes borderline" | null | "borderline" |
-| Current State has diabetes, and dictation says "diabetes has risk" | null | null |
-
-# Clear Data Phrases
-- "Clear all existing data and add..."
-- "Remove everything and only include..."
-- "Replace with..."
-- "Start fresh with..."
-- "Clear previous entries and add..."
-`;
-
-    logger.debug("Transcription Prompt", prompt);
+Examples:
+- "diabetes type 2" => option: ["2"], unspecifiedOption: null
+- "diabetes" => option: null, unspecifiedOption: ""
+- "diabetes borderline" => option: null, unspecifiedOption: "borderline"
+`.trim();
+    logger.debug("Prompt:", prompt);
     return prompt;
 }
 //#endregion
