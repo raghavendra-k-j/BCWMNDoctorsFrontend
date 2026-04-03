@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import styles from "./record-button.module.css";
 import { RecordButtonContext, RecordButtonStore, useRecordButtonStore } from "./record-button.store";
 import type { RecordButtonProps, RecordButtonRef } from "./record-button.types";
+import { SpeakingGuideDialog } from "./guide/view";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Component
@@ -95,6 +96,7 @@ export const RecordButton = forwardRef<RecordButtonRef, RecordButtonProps>(funct
     return (
         <RecordButtonContext.Provider value={store}>
             <RecordButtonContent />
+            <SpeakingGuideDialog />
         </RecordButtonContext.Provider>
     );
 });

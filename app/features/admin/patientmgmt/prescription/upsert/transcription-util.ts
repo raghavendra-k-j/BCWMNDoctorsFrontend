@@ -5,6 +5,7 @@ import {
     showApplyTranscriptionError,
     showApplyTranscriptionSuccess,
     showNoChangeTranscriptionWarning,
+    showNoVoiceDetectedWarning,
 } from "@/features/transcribe/toast";
 import { z } from "zod";
 import { PrescriptionEditable } from "../models";
@@ -222,7 +223,7 @@ export function applyPrescriptionTranscription(
                 return;
             }
             if (noVoiceDetected) {
-                showNoChangeTranscriptionWarning();
+                showNoVoiceDetectedWarning();
                 return;
             }
             showNoChangeTranscriptionWarning();
