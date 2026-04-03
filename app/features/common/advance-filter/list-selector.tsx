@@ -251,8 +251,12 @@ export function AsyncMultipleSelectList<T = any>({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                            setActiveKeys(new Set())
+                            const emptySet = new Set<AsyncMultipleSelectListItemKey>()
+                            setActiveKeys(emptySet)
                             setLimitError(null)
+                            onSelectionChange?.(emptySet)
+                            onOptionsConfirmed?.(emptySet)
+                            setIsOpen(false)
                         }}
                         className="h-8 text-xs"
                     >

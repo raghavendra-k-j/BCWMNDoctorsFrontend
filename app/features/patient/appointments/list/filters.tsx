@@ -77,7 +77,10 @@ export function ApptAdvancedFilterDrawer() {
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
                     title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
-                    onReset={() => store.clearAllFilters(false)}
+                    onReset={async () => {
+                        store.clearAllFilters(true);
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
                         const success = await store.loadAppts();
