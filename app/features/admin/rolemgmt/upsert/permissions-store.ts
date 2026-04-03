@@ -190,7 +190,12 @@ export class PermissionsStore {
         const state = this.groupSelectionState(groupId);
 
         if (state.isTrue) {
-            for (const permission of group.permissions) {
+            const sorted = [...group.permissions].sort((a, b) => {
+                const aHasDeps = (a.implicitIds?.length ?? 0) > 0 ? 0 : 1;
+                const bHasDeps = (b.implicitIds?.length ?? 0) > 0 ? 0 : 1;
+                return aHasDeps - bHasDeps;
+            });
+            for (const permission of sorted) {
                 if (this.selectedPermissionIds.has(permission.permissionId)) {
                     this.handleUncheck(permission.permissionId);
                 }
@@ -258,7 +263,6 @@ export class PermissionsStore {
     private uncheckPermission(permissionId: string): void {
         this.removeDependentPermissions(permissionId);
         this.selectedPermissionIds.delete(permissionId);
-        this.removeImplicitPermissions(permissionId);
     }
     //endregion
 
@@ -274,31 +278,6 @@ export class PermissionsStore {
             }
         }
     }
-
-    private removeImplicitPermissions(permissionId: string): void {
-        const permission = this.permissionById.get(permissionId);
-        if (!permission || !permission.implicitIds) return;
-
-        for (const implicitId of permission.implicitIds) {
-            if (!this.isImplicitlyRequiredByOthers(implicitId, permissionId)) {
-                this.selectedPermissionIds.delete(implicitId);
-            }
-        }
-    }
-
-    private isImplicitlyRequiredByOthers(implicitId: string, excludePermissionId: string): boolean {
-        for (const selectedId of this.selectedPermissionIds) {
-            if (selectedId === excludePermissionId) continue;
-
-            const permission = this.permissionById.get(selectedId);
-            if (permission?.implicitIds?.includes(implicitId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-    //endregion
-
 
     //region Private Helpers - Dependencies
     private getPermissionsThatDependOn(permissionId: string): Permission[] {
@@ -320,7 +299,6 @@ export class PermissionsStore {
             if (this.selectedPermissionIds.has(dependent.permissionId)) {
                 this.removeDependentPermissions(dependent.permissionId);
                 this.selectedPermissionIds.delete(dependent.permissionId);
-                this.removeImplicitPermissions(dependent.permissionId);
             }
         }
     }
