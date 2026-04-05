@@ -1,6 +1,9 @@
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import { SpeedTestPhase, NetworkAssessmentStatus, type SpeedTestProgress, type NetworkAssessment } from "./models";
+
+// Environment flag to control showing test duration
+const SHOW_SPEED_TEST_DURATION = import.meta.env.VITE_MEETING_SHOW_INTERNET_SPEED_TEST_DURATION === "true";
 import {
     AlertTriangle,
     Camera,
@@ -422,11 +425,19 @@ export function InternetSpeedTile({
                 return t("devices.internet.testingDesc");
 
             case NetworkAssessmentStatus.PASS:
-                // Show elapsed time from progress if available
-                if (progress && progress.phaseLabel) {
+                // For fresh tests with progress data showing completed phase
+                if (progress && progress.phase === SpeedTestPhase.COMPLETED && progress.phaseLabel) {
+                    // Store provides the appropriate label based on SHOW_SPEED_TEST_DURATION flag
                     return progress.phaseLabel;
                 }
-                return t("devices.internet.completedDesc", { seconds: 0 });
+                // For cached results (no progress), combine with lastTestedTime
+                if (lastTestedTime && !progress) {
+                    return t("devices.internet.completedTimeAgoDesc", {
+                        timeAgo: formatLastTestedTime(lastTestedTime)
+                    });
+                }
+                // Fallback to idle description
+                return t("devices.internet.idleDesc");
 
             case NetworkAssessmentStatus.WARN:
                 return t("devices.internet.warnDesc");
@@ -483,11 +494,6 @@ export function InternetSpeedTile({
                     <DeviceTileDescription className={assessment.status === NetworkAssessmentStatus.ERROR ? "text-red-400/80" : undefined}>
                         {getDescription()}
                     </DeviceTileDescription>
-                    {lastTestedTime && assessment.status !== NetworkAssessmentStatus.TESTING && (
-                        <p className="text-xs text-(--meeting-text-tertiary)">
-                            {t("devices.internet.lastTested", { time: formatLastTestedTime(lastTestedTime) })}
-                        </p>
-                    )}
                     {/* Live progress values during testing - with Upload/Download icons */}
                     {assessment.status === NetworkAssessmentStatus.TESTING && progress && (
                         <div className="flex items-center gap-3 mt-1 text-xs text-(--meeting-text-tertiary)">

@@ -86,6 +86,8 @@
             "testingPhase": "{{phase}} ({{percent}}%)",
             "testingDesc": "Testing speed...",
             "completedDesc": "Test complete in {{seconds}}",
+            "completedJustNowDesc": "Test complete just now · {{seconds}}",
+            "completedTimeAgoDesc": "Test complete {{timeAgo}}",
             "warnDesc": "Speed is lower than recommended",
             "blockDesc": "Speed may affect your experience",
             "errorDesc": "Something went wrong. Try again.",
@@ -389,18 +391,32 @@
             "close": "Close"
         }
     },
+    "navigationWarning": {
+        "doctor": {
+            "title": "End Meeting?",
+            "description": "Are you sure you want to leave? The meeting will end for everyone.",
+            "confirmLabel": "End Meeting",
+            "cancelLabel": "Stay in Meeting"
+        },
+        "patient": {
+            "title": "Leave the Consultation?",
+            "description": "You're about to leave this consultation.",
+            "confirmLabel": "Leave Session",
+            "cancelLabel": "Stay"
+        }
+    },
     "reloadWarning": {
+        "reloadingMessage": "Reloading page...",
         "doctor": {
             "title": "Refresh During a Call?",
             "description": "Refreshing will disconnect you and end the session for all participants.",
-            "confirmLabel": "End and Refresh",
+            "confirmLabel": "Refresh & End",
             "cancelLabel": "Stay"
         },
         "patient": {
             "title": "Refresh During a Call?",
-            "description": "Refreshing will disconnect you from the ongoing meeting.",
-            "confirmLabel": "Leave and Refresh",
+            "description": "Refreshing will disconnect you from the ongoing consultation.",
+            "confirmLabel": "Refresh & Leave",
             "cancelLabel": "Stay"
         }
-    }
-}
+    }}
