@@ -9,6 +9,7 @@ import { Button } from "@/ui/components/button";
 import { ActionPopover } from "@/ui/components/popover";
 import { cn } from "@/ui/utils/cn";
 import { ChevronDown } from "lucide-react";
+import { Observer } from "mobx-react-lite";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,17 +62,19 @@ function AppbarUserProfileAvatar({ isDarkBg = false }: { isDarkBg?: boolean }) {
     const roleName = user.isStaff ? sessionStore.adminUser.sessionRole.name : undefined;
 
     return (
-        <ActionPopover
-            trigger={<UserProfileTrigger user={user} isDarkBg={isDarkBg} ariaLabel={t('profile.aria.menu')} />}
-            side="bottom"
-            contentClassName="p-0"
-        >
-            <ProfilePopoverContent
-                user={user}
-                roleName={roleName}
-                onLogout={handleLogout}
-            />
-        </ActionPopover>
+        <Observer>
+            {() => (<ActionPopover
+                trigger={<UserProfileTrigger user={sessionStore.currentUser} isDarkBg={isDarkBg} ariaLabel={t('profile.aria.menu')} />}
+                side="bottom"
+                contentClassName="p-0"
+            >
+                <ProfilePopoverContent
+                    user={sessionStore.currentUser}
+                    roleName={roleName}
+                    onLogout={handleLogout}
+                />
+            </ActionPopover>)}
+        </Observer>
     );
 }
 //#endregion
@@ -85,6 +88,6 @@ export function AppBarUserProfile({ isDarkBg = false }: { isDarkBg?: boolean }) 
     if (!sessionStore.isLoggedIn) {
         return <Button>{t('actions.login')}</Button>;
     }
-    return <AppbarUserProfileAvatar isDarkBg={isDarkBg} />;
+    return <Observer>{() => <AppbarUserProfileAvatar isDarkBg={isDarkBg} />}</Observer>;
 }
 //#endregion

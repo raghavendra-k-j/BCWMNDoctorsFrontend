@@ -1,3 +1,4 @@
+import { me } from "@/domain/auth/services/auth-service";
 import { useSessionStore } from "@/features/session/context";
 import { AdminContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
@@ -26,10 +27,14 @@ export function PatientProfileEditView() {
     if (!storeRef.current) {
         storeRef.current = new PatientUpsertStore({
             patientId,
-            onSave: (result) => {
+            onSave: async (result) => {
                 const details = "patientDetails" in result ? result.patientDetails : result;
                 patientDetailsStore.updatePatientDetails(details);
                 patientDetailsStore.enterViewMode();
+                const res = await me({});
+                if (res.isData()) {
+                    sessionStore.updateSession({ currentUser: res.getData() });
+                }
             },
             sessionStore,
             t: t,

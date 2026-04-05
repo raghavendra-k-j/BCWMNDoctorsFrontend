@@ -162,9 +162,9 @@ function ProfilePopoverContent({
 }) {
     const RoleIcon = getRoleIcon(isSuperAdmin, roleType);
     return (
-        <div className="min-w-[var(--profile-popover-min-width)] bg-[var(--sidebar-bg)] text-[color:var(--text-white-primary)]">
+        <div className="min-w-(--profile-popover-min-width) w-full max-w-[300px] bg-(--sidebar-bg) text-(--text-white-primary)">
             {/* Header */}
-            <div className="flex flex-col items-center p-[var(--profile-popover-header-padding)]">
+            <div className="flex flex-col items-center p-(--profile-popover-header-padding)">
                 <Avatar
                     id={user.idString}
                     name={user.firstName}
@@ -173,7 +173,7 @@ function ProfilePopoverContent({
                     textSizeClass="text-[length:var(--profile-popover-name-size)]"
                     className="shrink-0 rounded-none"
                 />
-                <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center">
+                <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center truncate w-full">
                     {user.fullNameWithSalutation}
                 </div>
                 {roleName && (
