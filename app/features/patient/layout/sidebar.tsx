@@ -51,6 +51,7 @@ export const PatientMenuList = observer(() => {
         return (
             <NavLink
                 to={to}
+                onClick={() => { if (isActive) layoutStore.closeDrawer(); }}
                 className={clsx(
                     styles.navItem,
                     isActive && styles.active,
