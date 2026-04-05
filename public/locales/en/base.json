@@ -28,6 +28,7 @@
         "deactivate": "Deactivate",
         "view": "View",
         "download": "Download",
+        "reloadPage": "Reload Page",
         "endMeetingAndLogout": "End Meeting & Logout"
     },
     "logoutWarning": {
