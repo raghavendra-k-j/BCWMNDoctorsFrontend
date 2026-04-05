@@ -33,11 +33,10 @@ import {
     adminNewAppointmentRoute,
     adminNewPatientRoute,
     adminPatientsListRoute,
+    adminMyProfileRoute,
     adminRolesListRoute,
-    adminStaffDetailsProfileRoute,
     adminStaffsListRoute
 } from "@/features/shared/routes/admin-routes";
-import { buildRouteUrl } from "@/features/shared/utils/route-utils";
 import { adminNamespace } from "@/i18n/namespaces";
 import { TooltipView } from "@/ui/components/tooltip/tooltip";
 import { cn } from "@/ui/utils/cn";
@@ -149,12 +148,12 @@ function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel
         <button
             onClick={onToggle}
             className={cn(
-                "flex items-center rounded-[var(--sidebar-item-radius)] transition-colors cursor-pointer",
-                "h-[var(--sidebar-item-height)]",
+                "flex items-center rounded-(--sidebar-item-radius) transition-colors cursor-pointer",
+                "h-(--sidebar-item-height)",
                 isCollapsed
                     ? "justify-center w-full p-0"
-                    : "justify-start w-full gap-[var(--sidebar-item-gap)] px-[var(--sidebar-item-padding-x)]",
-                "text-[var(--sidebar-text-secondary)] hover:text-[var(--sidebar-text)] hover:bg-[var(--sidebar-bg-hover)]"
+                    : "justify-start w-full gap-(--sidebar-item-gap) px-(--sidebar-item-padding-x)",
+                "text-(--sidebar-text-secondary) hover:text-(--sidebar-text) hover:bg-(--sidebar-bg-hover)"
             )}
         >
             {isCollapsed ? (
@@ -162,7 +161,7 @@ function SidebarToggleButton({ isCollapsed, onToggle, collapseLabel, expandLabel
             ) : (
                 <>
                     <PanelLeftClose size={18} className="shrink-0" />
-                    <span className="text-[length:var(--sidebar-font-size)] font-medium whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span className="text-(length:--sidebar-font-size) font-medium whitespace-nowrap overflow-hidden text-ellipsis">
                         {collapseLabel}
                     </span>
                 </>
@@ -302,7 +301,7 @@ export function AdminSidebar() {
                             />
 
                             <MenuItem
-                                to={buildRouteUrl(adminStaffDetailsProfileRoute, { pathParams: { staffId: sessionStore.adminUser.staffId } })}
+                                to={adminMyProfileRoute}
                                 label={t("navmenu.my-profile")}
                                 icon={UserCircle}
                                 iconColor="home"

@@ -12,6 +12,7 @@ export const adminStaffDetailsUnavailabilityRoute = "/admin/staffs/:staffId/unav
 export const adminCreateStaffRoute = "/admin/staffs/new";
 export const adminCreateDoctorRoute = "/admin/doctors/new";
 export const adminRolesListRoute = "/admin/roles";
+export const adminMyProfileRoute = "/admin/my-profile";
 //#endregion
 
 //#region Appointment Routes

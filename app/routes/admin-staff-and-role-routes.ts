@@ -1,6 +1,11 @@
 import { index, route } from "@react-router/dev/routes";
 
 export const adminStaffAndRoleRoutes = [
+  // My Profile
+  route("my-profile", "./features/admin/my-profile/page.tsx", {
+    id: "admin-my-profile",
+  }),
+
   // Roles
   route("roles", "./features/admin/rolemgmt/list/page.tsx", {
     id: "admin-staff-role-list",
