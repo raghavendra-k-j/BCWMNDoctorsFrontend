@@ -9,6 +9,9 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import type { TFunction } from "i18next";
 import { logger } from "@/core/utils/logger";
+
+// Environment flag to control showing test duration
+const SHOW_SPEED_TEST_DURATION = import.meta.env.VITE_MEETING_SHOW_INTERNET_SPEED_TEST_DURATION === "true";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { PREF_KEYS } from "../constants";
@@ -519,10 +522,14 @@ export class NetworkQualityStore {
             this.lastSpeedTestResult = result;
             this.lastSpeedTestTime = testedAt;
 
-            // Final progress update with elapsed time
+            // Final progress update with elapsed time (if enabled)
+            const phaseLabel = SHOW_SPEED_TEST_DURATION
+                ? this.t("devices.internet.completedJustNowDesc", { seconds: elapsedFormatted })
+                : this.t("devices.internet.completedTimeAgoDesc", { timeAgo: this.t("common.justNow") });
+
             this.speedTestProgress = {
                 phase: SpeedTestPhase.COMPLETED,
-                phaseLabel: this.t("devices.internet.completedDesc", { seconds: elapsedFormatted }),
+                phaseLabel,
                 downloadSpeedMbps: result.downloadSpeedMbps,
                 uploadSpeedMbps: result.uploadSpeedMbps,
                 latencyMs,

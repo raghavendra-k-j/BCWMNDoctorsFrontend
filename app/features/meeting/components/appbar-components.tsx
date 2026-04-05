@@ -2,11 +2,14 @@ import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { buildAppointmentDetailsRoute, buildPatientDetailsProfileRoute } from "@/features/shared/routes/admin-routes";
+import { reloadPageWithToast } from "@/features/shared/utils/reload-utils";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
+import { TooltipView } from "@/ui/components/tooltip";
+import { MeetingButton } from "./button";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, RotateCw } from "lucide-react";
 import type { MeetingStore } from "../store";
 import { formatApptDateTimeRange } from "../ui-utils";
 import { MeetingViewMode } from "../models";
@@ -92,34 +95,6 @@ export function AppBarParticipantTile({
             </div>
         </div>
     );
-}
-
-/**
- * Navigation utility that handles in-app vs new-tab navigation based on view mode.
- * - IN_APP: Uses navigate() from react-router-dom for in-app navigation
- * - PAGE: Opens in new tab using window.open()
- */
-function useMeetingNavigation(viewMode: MeetingViewMode) {
-    const navigate = (typeof window !== 'undefined' && (window as any).navigate) ||
-                    (() => {
-                        // Fallback: try to get navigate from react-router-dom context
-                        // This will be overridden by the actual hook usage in components
-                        return null;
-                    });
-
-    return (url: string) => {
-        if (viewMode === MeetingViewMode.IN_APP) {
-            // For in-app mode, use the router navigate function
-            // Note: The actual navigate function should be passed from the component
-            // using useNavigate() hook from react-router-dom
-            if (typeof navigate === 'function' && (navigate as any).call) {
-                (navigate as (url: string) => void)(url);
-            }
-        } else {
-            // For page mode, open in new tab
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-    };
 }
 
 /**
@@ -363,6 +338,50 @@ export function MeetingInfoAppBar({ meetingStore, t, leading, trailing, classNam
                 </div>
             )}
         </header>
+    );
+}
+
+//#endregion
+
+//#region Refresh Button
+
+/**
+ * Mobile-only refresh button for meeting pages.
+ * Shows a refresh icon with tooltip, only visible on mobile screens.
+ * Simply shows a toast and reloads the page.
+ *
+ * For call room usage with confirmation, wrap this with confirmation logic.
+ */
+export function MeetingRefreshButton({
+    t,
+    onClick,
+}: {
+    t: TFunction;
+    onClick?: () => void;
+}) {
+    const handleReload = () => {
+        if (onClick) {
+            onClick();
+        } else {
+            // Default behavior: show toast and reload
+            reloadPageWithToast(t);
+        }
+    };
+
+    return (
+        <TooltipView
+            content={t("actions.reloadPage", { ns: "base" })}
+            trigger={
+                <MeetingButton
+                    className="flex lg:hidden"
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleReload}
+                >
+                    <RotateCw className="size-4" />
+                </MeetingButton>
+            }
+        />
     );
 }
 

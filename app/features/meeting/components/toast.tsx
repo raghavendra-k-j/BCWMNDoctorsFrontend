@@ -667,3 +667,86 @@ function ParticipantLeftToast({
 }
 
 //#endregion
+
+//#region Refresh Confirmation Toast
+
+/**
+ * Toast notification for confirming page refresh during an active call.
+ * Shows role-based warnings and confirmation buttons.
+ */
+export function showRefreshConfirmationToast(
+    t: TFunction,
+    isDoctor: boolean,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <RefreshConfirmationToast
+                t={t}
+                isDoctor={isDoctor}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "refresh-confirmation",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function RefreshConfirmationToast({
+    t,
+    isDoctor,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    isDoctor: boolean;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    const roleKey = isDoctor ? "doctor" : "patient";
+
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={AlertTriangle} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t(`reloadWarning.${roleKey}.title`)}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t(`reloadWarning.${roleKey}.description`)}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t(`reloadWarning.${roleKey}.cancelLabel`)}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t(`reloadWarning.${roleKey}.confirmLabel`)}
+                    onClick={onConfirm}
+                    variant="danger"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+/**
+ * Dismiss the refresh confirmation toast
+ */
+export function dismissRefreshConfirmationToast() {
+    toast.dismiss("refresh-confirmation");
+}
+
+//#endregion

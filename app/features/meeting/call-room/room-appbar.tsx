@@ -1,14 +1,18 @@
 import { AttendeeRole } from "@/domain/appt/models/meeting-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { baseNamespace } from "@/i18n/namespaces";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
 import { buildAppointmentDetailsRoute, buildPatientDetailsProfileRoute } from "@/features/shared/routes/admin-routes";
+import { reloadPageWithToast } from "@/features/shared/utils/reload-utils";
 import { cn } from "@/ui/utils/cn";
-import { Info } from "lucide-react";
+import { Info, RotateCw } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { MeetingAction } from "../components/action-button";
 import { AppBarDivider, AppBarInfoLinkTile, AppBarInfoTile, AppBarParticipantLinkTile, AppBarParticipantTile } from "../components/appbar-components";
+import { showRefreshConfirmationToast } from "../components/toast";
 import { MeetingViewMode } from "../models";
 import { formatApptDateTimeRange } from "../ui-utils";
 import { useOptionalInAppMeetingStore } from "../in-app";
@@ -25,6 +29,7 @@ export function CallRoomAppBar({ className }: { className?: string }) {
     const navigate = useNavigate();
     const inAppStore = useOptionalInAppMeetingStore();
     const { t } = callRoomStore;
+    const { t: tBase } = useTranslation(baseNamespace);
     const { meetingDetails, meetingStore } = callRoomStore;
     const { doctorParticipant, patientParticipant, viewMode } = meetingStore;
 
@@ -140,6 +145,22 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                         variant={callRoomStore.openedPanel === OpenedCallPanel.INFO ? "default-active" : "default"}
                     />)}
                 </Observer>
+
+                {/* Refresh Button (Mobile only) */}
+                <div className="flex lg:hidden">
+                    <MeetingAction
+                        icon={RotateCw}
+                        label={tBase("actions.reloadPage")}
+                        onClick={() => {
+                            const isDoctor = callRoomStore.localParticipant.role === AttendeeRole.DOCTOR;
+                            showRefreshConfirmationToast(t, isDoctor, () => {
+                                reloadPageWithToast(tBase);
+                            });
+                        }}
+                        size="sm"
+                        variant="default"
+                    />
+                </div>
 
                 {/* Timer */}
                 <MeetingTimer />

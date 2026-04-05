@@ -2,6 +2,7 @@ import { appEnv } from "@/core/config/app-env";
 import { AppBarUserProfile } from "@/features/session/components/app-user-profile";
 import { useSessionStore } from "@/features/session/context";
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { reloadPageWithToast } from "@/features/shared/utils/reload-utils";
 import { TooltipView } from "@/ui/components/tooltip";
 import { Button } from "@/ui/components/button";
 import { cn } from "@/ui/utils/cn";
@@ -76,7 +77,7 @@ export function PatientAppBar() {
                             className="flex lg:hidden shadow-none text-on-primary hover:text-on-primary hover:bg-white/10"
                             variant="ghost"
                             size="icon"
-                            onClick={() => window.location.reload()}
+                            onClick={() => reloadPageWithToast(tBase)}
                         >
                             <RotateCw className="size-4" />
                         </Button>

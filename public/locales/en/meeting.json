@@ -388,5 +388,19 @@
             "backToHome": "Back to Home",
             "close": "Close"
         }
+    },
+    "reloadWarning": {
+        "doctor": {
+            "title": "Refresh During a Call?",
+            "description": "Refreshing will disconnect you and end the session for all participants.",
+            "confirmLabel": "End and Refresh",
+            "cancelLabel": "Stay"
+        },
+        "patient": {
+            "title": "Refresh During a Call?",
+            "description": "Refreshing will disconnect you from the ongoing meeting.",
+            "confirmLabel": "Leave and Refresh",
+            "cancelLabel": "Stay"
+        }
     }
 }

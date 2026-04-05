@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useMemo } from "react";
 import { MeetingButton } from "../components/button";
-import { MeetingInfoAppBar } from "../components/appbar-components";
+import { MeetingInfoAppBar, MeetingRefreshButton } from "../components/appbar-components";
 import { MeetingAppBarLogo, MeetingBaseAppBar, MeetingPageRoot } from "../components/page-components";
 import { useMeetingStore } from "../context";
 import { useOptionalInAppMeetingStore } from "../in-app";
@@ -60,6 +60,7 @@ export function PreCallView() {
                                             <MeetingAppBarLogo />
                                         </div>
                                     }
+                                    trailing={<MeetingRefreshButton t={t} />}
                                 />
                             );
                         }
@@ -68,6 +69,7 @@ export function PreCallView() {
                         return (
                             <MeetingBaseAppBar
                                 leading={<MeetingAppBarLogo />}
+                                trailing={<MeetingRefreshButton t={t} />}
                             />
                         );
                     }}
