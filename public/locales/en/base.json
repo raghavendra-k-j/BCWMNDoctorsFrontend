@@ -140,6 +140,10 @@
         "connectionError": {
             "title": "Unable to Connect",
             "description": "Please check your internet connection and try again. If the issue persists, our server may be temporarily down."
+        },
+        "sessionExpired": {
+            "title": "Session Expired",
+            "description": "Your session has expired. Please log in again."
         }
     },
     "addressFields": {
