@@ -45,7 +45,7 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         <ConsultationTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
                         {activeTab === 'form' && (
-                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                            <div className="p-3 pb-20 sm:pb-6 sm:p-6 flex-1 min-h-0">
                                 <div className="h-full overflow-y-auto scrollbar-hide">
                                     <VisitFormView consultation={store.selectedConsultation} t={t} />
                                 </div>
@@ -53,7 +53,7 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         )}
 
                         {activeTab === 'TestsScansSection' && (
-                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                            <div className="p-3 pb-20 sm:pb-6 sm:p-6 flex-1 min-h-0">
                                 <div className="h-full overflow-y-auto scrollbar-hide">
                                     <TestsScansView consultation={store.selectedConsultation} t={t} />
                                 </div>
@@ -61,7 +61,7 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         )}
 
                         {activeTab === 'prescriptions' && (
-                            <div className="p-3 sm:p-6 flex-1 min-h-0">
+                            <div className="p-3 pb-20 sm:pb-6 sm:p-6 flex-1 min-h-0">
                                 <FormCard className="h-full overflow-y-auto scrollbar-hide">
                                     <PrescriptionsView consultation={store.selectedConsultation} t={t} />
                                 </FormCard>
