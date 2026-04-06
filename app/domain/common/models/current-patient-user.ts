@@ -80,4 +80,20 @@ export class CurrentPatientUser extends CurrentUser {
     get profileUrl(): string | null {
         return this.profilePictureUrl;
     }
+
+    copyWith(props: Partial<{ profilePictureUrl: string | null }>): CurrentPatientUser {
+        return new CurrentPatientUser({
+            patientId: this._patientId,
+            userType: this.userType,
+            salutation: this.salutation,
+            name: this.name,
+            email: this.email,
+            phone: this.phone,
+            profilePictureUrl: props.profilePictureUrl !== undefined ? props.profilePictureUrl : this.profilePictureUrl,
+            isPhoneVerified: this.isPhoneVerified,
+            isEmailVerified: this.isEmailVerified,
+            consentAccepted: this.consentAccepted,
+            accountSetupCompleted: this.accountSetupCompleted,
+        });
+    }
 }

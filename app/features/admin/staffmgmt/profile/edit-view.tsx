@@ -1,4 +1,3 @@
-import { me } from "@/domain/auth/services/auth-service";
 import { useSessionStore } from "@/features/session/context";
 import { AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import { AdminSubAppBar, AdminSubAppBarActions, AdminSubAppBarTitle } from "@/features/shared/components/admin-containers/admin-subappbar";
@@ -28,10 +27,6 @@ export function StaffProfileEditView() {
         onSave: async (staffDetails) => {
             staffDetailsStore.updateStaffDetails(staffDetails);
             staffProfileStore.enterViewMode();
-            const res = await me({});
-            if (res.isData()) {
-                sessionStore.updateSession({ currentUser: res.getData() });
-            }
         },
         onStaffDetailsLoaded: (staffDetails) => staffDetailsStore.updateStaffDetails(staffDetails),
         t: t,

@@ -92,4 +92,22 @@ export class CurrentStaffUser extends CurrentUser {
     get profileUrl(): string | null {
         return this.profilePictureUrl;
     }
+
+    copyWith(props: Partial<{ profilePictureUrl: string | null }>): CurrentStaffUser {
+        return new CurrentStaffUser({
+            staffId: this._staffId,
+            userType: this.userType,
+            salutation: this.salutation,
+            email: this.email,
+            phone: this.phone,
+            firstName: this.firstName,
+            lastName: this.lastName,
+            profilePictureUrl: props.profilePictureUrl !== undefined ? props.profilePictureUrl : this.profilePictureUrl,
+            sessionRole: this.sessionRole,
+            isPhoneVerified: this.isPhoneVerified,
+            isEmailVerified: this.isEmailVerified,
+            consentAccepted: this.consentAccepted,
+            accountSetupCompleted: this.accountSetupCompleted,
+        });
+    }
 }

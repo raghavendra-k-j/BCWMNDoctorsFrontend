@@ -34,6 +34,7 @@ export type PatientUpsertStoreProps = {
     patientId?: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void;
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     sessionStore: SessionStore;
     t: TFunction;
     formAction?: "create" | "update" | "self-registration";
@@ -46,6 +47,7 @@ export class PatientUpsertStore {
     patientId: string | null;
     onLoadPatientDetails?: (patientDetails: PatientDetails) => void;
     onSave?: (patientDetails: PatientDetails | PatientSignupRes) => void
+    onPatientDetailsUpdate?: (patientDetails: PatientDetails) => void;
     formAction: "create" | "update" | "self-registration" = "create";
     sessionStore: SessionStore;
     t: TFunction;
@@ -97,6 +99,7 @@ export class PatientUpsertStore {
         this.patientId = props?.patientId ?? null;
         this.onLoadPatientDetails = props?.onLoadPatientDetails;
         this.onSave = props?.onSave;
+        this.onPatientDetailsUpdate = props?.onPatientDetailsUpdate;
         this.formAction = props?.formAction ?? (this.patientId ? "update" : "create");
         this.sessionStore = props!.sessionStore;
         this.t = props!.t;
@@ -211,6 +214,16 @@ export class PatientUpsertStore {
         runInAction(() => {
             this.initDataState = DataState.data(undefined);
         });
+
+        // Notify parent stores (like PatientDetailsStore) to update their data
+        this.onPatientDetailsUpdate?.(patientDetails);
+
+        // Update session if patient is editing their OWN profile
+        // Check: logged-in user IS patient AND editing their own patientId
+        if (this.sessionStore.isPatientLoggedIn &&
+            this.sessionStore.patientUser.userId === this.patientId) {
+            this.sessionStore.updateProfilePictureUrl(patientDetails.profilePictureUrl);
+        }
     }
 
 
