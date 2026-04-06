@@ -82,7 +82,10 @@ export function ApptAdvancedFilterDrawer() {
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
                     title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
-                    onReset={() => store.clearAllFilters(false)}
+                    onReset={async () => {
+                        store.clearAllFilters(true);
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
                         const success = await store.loadAppts();
@@ -576,7 +579,8 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                                 maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                getLabel={(p) => `${p.name} - ${p.phone}`}
+                                getLabel={(p) => p.name}
+                                getSecondaryLabel={(p) => p.phone || ""}
                                 initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                 pagination={{
                                     currentPage: store.patientPageNumber,
@@ -612,7 +616,8 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                                    getSecondaryLabel={(d) => d.phone || ""}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     pagination={{
                                         currentPage: store.doctorPageNumber,

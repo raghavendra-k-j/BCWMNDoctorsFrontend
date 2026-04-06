@@ -178,8 +178,9 @@ function ApptPageHeader() {
                                 }
                             />
 
+
                             {!isDoctor && (
-                                <div className="min-w-[120px] max-w-[200px] flex-1 overflow-hidden">
+                                <div className="min-w-[220px] max-w-[400px] flex-1 overflow-hidden">
                                     <PersonSelector<StaffListItem>
                                         title={t("filters.selectDoctors", { ns: apptMgmtNamespace })}
                                         placeholder={t("filters.searchDoctorsPlaceholder", { ns: apptMgmtNamespace })}
@@ -206,7 +207,8 @@ function ApptPageHeader() {
                                         }}
                                         maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                         getKey={(d) => d.staffId}
-                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
+                                        getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                                        getSecondaryLabel={(d) => d.phone || ""}
                                         initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                         displayMode={
                                             store.doctorIdFilters.length > 0
