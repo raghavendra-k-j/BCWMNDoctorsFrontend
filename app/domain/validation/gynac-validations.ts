@@ -272,7 +272,7 @@ export function getMenarcheAgeWarning(value: string | undefined): string | null 
   if (!value) return null;
   const num = Number(value);
   if (!isNaN(num) && (num < 7 || num > 17)) {
-    return "Please recheck menarche age";
+    return "Please recheck menarche age(usually 7-17)";
   }
   return null;
 }

@@ -6,7 +6,7 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
 import { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { PageError } from "@/features/common/shared/components/page-error";
 import {
@@ -42,7 +42,7 @@ export default function CurrentPregnancyPage() {
 
     return (
         <AdminFixedMain>
-            <AdminScrollableContainer>
+            <AdminContainer scrollable={true}>
                 <div className="min-h-screen w-full">
                     <Observer>
                         {() => {
@@ -104,13 +104,6 @@ export default function CurrentPregnancyPage() {
                                     <div className="space-y-6 px-4 sm:px-6 lg:px-8 pb-8">
                                         {/*  Dates Card */}
                                         <FormCard>
-                                            <FormSectionHeader>
-                                                <FormSectionTitle className="flex items-center gap-2 text-base ">
-                                                    <Calendar className="w-5 h-5" />
-                                                    Pregnancy  Dates
-                                                </FormSectionTitle>
-                                            </FormSectionHeader>
-
                                             <FormSectionContent className="p-4 sm:p-6">
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
                                                     <DataField
@@ -152,28 +145,15 @@ export default function CurrentPregnancyPage() {
                                                         icon={Clock}
                                                         highlight
                                                     />
-                                                </div>
-                                            </FormSectionContent>
-                                        </FormCard>
-
-                                        {/* Other Information Card */}
-                                        <FormCard>
-                                            <FormSectionHeader>
-                                                <FormSectionTitle className="flex items-center gap-2 text-base ">
-                                                    <Baby className="w-5 h-5" />
-                                                    Other Information
-                                                </FormSectionTitle>
-                                            </FormSectionHeader>
-
-                                            <FormSectionContent className="p-4 sm:p-6">
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
                                                     <DataField
                                                         label="Mode of Conception"
                                                         value={pregnancy.conceptionMode || "-"}
+                                                        icon={Zap}
                                                     />
                                                     <DataField
                                                         label="Pregnancy Outcome"
                                                         value={pregnancy.outCome || "-"}
+                                                        icon={Activity}
                                                     />
                                                     {pregnancy.endDate && (
                                                         <DataField
@@ -181,6 +161,7 @@ export default function CurrentPregnancyPage() {
                                                             value={formatDate(
                                                                 new Date(pregnancy.endDate)
                                                             )}
+                                                            icon={Calendar}
                                                         />
                                                     )}
                                                 </div>
@@ -192,7 +173,7 @@ export default function CurrentPregnancyPage() {
                         }}
                     </Observer>
                 </div >
-            </AdminScrollableContainer >
+            </AdminContainer >
         </AdminFixedMain >
     );
 }

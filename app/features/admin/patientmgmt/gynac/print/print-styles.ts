@@ -1,4 +1,4 @@
-export const PRINT_STYLES = `
+export const getPrintStyles = (isMobile: boolean = false) => `
     /* Print Styles */
     @page { 
         margin: 1.5cm !important; 
@@ -9,12 +9,16 @@ export const PRINT_STYLES = `
         @bottom-right { content: element(print-footer-right); }
     }
     
+    ${isMobile ? `
+    #print-footer-left, .print-footer-right { display: none !important; }
+    ` : ''}
+
     * { box-sizing: border-box; }
     
     body { 
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         margin: 0; 
-        padding: 20px;
+        padding: ${isMobile ? '0' : '20px'};
         background-color: #f3f4f6;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -24,10 +28,10 @@ export const PRINT_STYLES = `
     
     .print-page {
         max-width: 900px;
-        margin: 0 auto 40px auto;
+        margin: ${isMobile ? '0 auto' : '0 auto 40px auto'};
         background: white;
         padding: 24px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        box-shadow: ${isMobile ? 'none' : '0 4px 6px rgba(0,0,0,0.1)'};
         page-break-after: always;
         page-break-inside: auto;
     }
@@ -163,7 +167,30 @@ export const PRINT_STYLES = `
         }
     }
     
+    /* Mobile Print Helper */
+    .mobile-print-button {
+        display: none;
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #111827;
+        color: #fff;
+        padding: 14px 28px;
+        border-radius: 99px;
+        font-weight: 700;
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        z-index: 10000;
+        border: 1px solid rgba(255,255,255,0.1);
+        cursor: pointer;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        white-space: nowrap;
+    }
+
     @media screen {
+        .mobile-print-button { display: ${isMobile ? 'block' : 'none'}; }
         .print-page:last-child { page-break-after: auto; margin-bottom: 0; }
         .print-footer-right { display: none; }
     }

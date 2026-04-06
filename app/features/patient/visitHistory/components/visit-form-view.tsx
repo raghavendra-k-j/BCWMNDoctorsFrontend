@@ -22,10 +22,11 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
                             label={t("category")}
                             value={renderValue(consultation.visitCategory)}
                         />
-                        <FormDataItem
-                            label={t("next.appointment")}
+                        {/* <FormDataItem
+                            label={t("followup.date")}
                             value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
-                        />
+                        /> */}
+
                     </FormSectionContent>
                 </FormCardSection>
             </FormCard>
@@ -46,11 +47,26 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle className="px-3 sm:px-6">{t("next.appointment")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("follow.up")}</FormSectionTitle>
                     </FormSectionHeader>
-                    <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
-                        {consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
+                    <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
+
+                        <FormDataItem
+                            label={t("followup.date")}
+                            value={consultation.followUpDate ? formatDate(new Date(consultation.followUpDate)) : "-"}
+                        />
+
+                        <FormDataItem
+                            label={t("followup.mode")}
+                            value={renderValue(consultation.followUpMode)}
+                        />
+                        <FormDataItem
+                            label={t("followup.instructions")}
+                            value={renderValue(consultation.followUpInstructions)}
+                        />
+
                     </FormSectionContent>
+
                 </FormCardSection>
             </FormCard>
 

@@ -11,6 +11,7 @@ import type { AppStore } from "@/features/app-shell/store";
 import { printWithIframe } from "@/features/shared/utils/print-iframe-helper";
 import i18n from "@/i18n/i18n";
 import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
 
 type VisitListStoreProps = {
   navigate: NavigateFunction;
@@ -359,7 +360,8 @@ export class VisitListStore {
       visits,
       printDateTime,
       printDateFull,
-      this.appStore.logoPath
+      this.appStore.logoPath,
+      isMobileDevice()
     );
 
     // Print using iframe

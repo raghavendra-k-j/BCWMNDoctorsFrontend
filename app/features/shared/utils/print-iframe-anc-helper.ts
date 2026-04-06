@@ -16,11 +16,19 @@ declare global {
     }
 }
 
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
+
 /**
  * Print HTML content using a hidden iframe with paged.js support.
  * Shows a loading overlay while preparing the print and handles page numbering.
  */
 export function printWithIframe(htmlContent: string): void {
+    if (isMobileDevice()) {
+        logger.info('Mobile device detected, using direct print window');
+        printDirect(htmlContent);
+        return;
+    }
+
     // Create and show loading overlay
     const overlay = document.createElement('div');
     overlay.style.cssText = `
@@ -45,6 +53,22 @@ export function printWithIframe(htmlContent: string): void {
     overlayText.textContent = 'Preparing print...';
     overlay.appendChild(overlayText);
     document.body.appendChild(overlay);
+
+    // Fail-safe cleanup
+    const timeoutId = setTimeout(() => {
+        if (overlay.parentNode) {
+            document.body.removeChild(overlay);
+            logger.warn('Print preparation timed out for desktop view');
+            
+            // Fallback: try to print anyway
+            try {
+                iframe.contentWindow?.focus();
+                iframe.contentWindow?.print();
+            } catch (e) {
+                logger.error('Failed to trigger fallback print after timeout', e);
+            }
+        }
+    }, 20000); // Increased for safer rendering
 
     // Create hidden iframe
     const iframe = document.createElement('iframe');
@@ -71,6 +95,7 @@ export function printWithIframe(htmlContent: string): void {
 
     // Function to trigger print
     const triggerPrint = () => {
+        clearTimeout(timeoutId);
         try {
             if (printTitle) {
                 document.title = printTitle;
@@ -79,18 +104,18 @@ export function printWithIframe(htmlContent: string): void {
             iframe.contentWindow?.focus();
             iframe.contentWindow?.print();
 
-            // Cleanup after print dialog closes
+            // Cleanup
+            if (overlay.parentNode) {
+                document.body.removeChild(overlay);
+            }
             setTimeout(() => {
                 if (printTitle) {
                     document.title = originalTitle;
                 }
-                if (overlay.parentNode) {
-                    document.body.removeChild(overlay);
-                }
                 if (iframe.parentNode) {
                     document.body.removeChild(iframe);
                 }
-            }, 500);
+            }, 1000);
         } catch (error) {
             logger.error('Print error:', error);
             if (overlay.parentNode) document.body.removeChild(overlay);
@@ -153,27 +178,5 @@ export function printDirect(htmlContent: string): void {
     printWindow.document.write(htmlContent);
     printWindow.document.close();
 
-    // Wait for paged.js to render
-    const maxRetries = 50;
-    let retryCount = 0;
-
-    const checkAndPrint = () => {
-        const win = printWindow as any;
-        if (win?.PagedPolyfill?.handler?.pages) {
-            // Ready to print
-            printWindow.focus();
-            printWindow.print();
-            // Close window after print (user can control this)
-            // setTimeout(() => printWindow.close(), 1000);
-        } else if (retryCount < maxRetries) {
-            retryCount++;
-            setTimeout(checkAndPrint, 100);
-        } else {
-            // Timeout - proceed anyway
-            printWindow.focus();
-            printWindow.print();
-        }
-    };
-
-    setTimeout(checkAndPrint, 500);
+    // No automatic print trigger on mobile; wait for user to click the "Print / Save PDF" button in the HTML
 }

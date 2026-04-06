@@ -1,7 +1,25 @@
+import { isMobileDevice } from "@/features/meeting/core/device-specs";
+import { logger } from "@/core/utils/logger";
+
 /**
  * Print HTML content using a hidden iframe
  */
 export function printWithIframe(htmlContent: string): void {
+    // 1. Mobile/Tablet devices often block window.print() from an iframe.
+    // We use a new window fallback for mobile to ensure compatibility.
+    if (isMobileDevice()) {
+        logger.info('Mobile device detected, using direct print window');
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            
+            // No automatic print trigger on mobile; wait for user to click the "Print / Save PDF" button in the HTML
+        }
+        return;
+    }
+
+    // 2. Desktop implementation using hidden iframe
     const overlay = document.createElement('div');
     overlay.style.cssText = `
         position: fixed;
@@ -26,6 +44,22 @@ export function printWithIframe(htmlContent: string): void {
     overlay.appendChild(overlayText);
     document.body.appendChild(overlay);
 
+    // Fail-safe timeout to remove overlay if something hangs
+    const timeoutId = setTimeout(() => {
+        if (overlay.parentNode) {
+            document.body.removeChild(overlay);
+            logger.warn('Print preparation timed out for desktop view');
+            
+            // Fallback: try to print anyway if it's already in the iframe
+            try {
+                iframe.contentWindow?.focus();
+                iframe.contentWindow?.print();
+            } catch (e) {
+                logger.error('Failed to trigger fallback print after timeout', e);
+            }
+        }
+    }, 20000); // Increased to 20 seconds for safer desktop rendering
+
     const iframe = document.createElement('iframe');
     iframe.style.cssText = `
         position: fixed; right: 0; bottom: 0; 
@@ -46,49 +80,40 @@ export function printWithIframe(htmlContent: string): void {
         const originalTitle = document.title;
         
         const doPrint = () => {
+            clearTimeout(timeoutId);
             if (titleMatch) document.title = titleMatch[1].trim();
             iframe.contentWindow?.focus();
             iframe.contentWindow?.print();
             if (titleMatch) document.title = originalTitle;
             
-            // Cleanup with a small delay to ensure print dialog opened
+            // Cleanup
+            if (overlay.parentNode) document.body.removeChild(overlay);
             setTimeout(() => {
-                if (overlay.parentNode) document.body.removeChild(overlay);
                 if (iframe.parentNode) {
                     document.body.removeChild(iframe);
                     URL.revokeObjectURL(url);
                 }
-            }, 100);
+            }, 1000);
         };
 
-        let foundPagedJs = false;
         const checkPagedJs = (attempts = 0) => {
             const win = iframe.contentWindow as any;
-            if (win && win.Paged && typeof win.Paged.on === 'function') {
-                win.Paged.on('rendered', doPrint);
-                foundPagedJs = true;
-                return;
-            }
-            if (win && win.PagedPolyfill && typeof win.PagedPolyfill.on === 'function') {
-                win.PagedPolyfill.on('rendered', doPrint);
-                foundPagedJs = true;
+            if (win?.PagedPolyfill?.on || win?.Paged?.on) {
+                const handler = win.PagedPolyfill || win.Paged;
+                handler.on('rendered', doPrint);
                 return;
             }
             
-            if (attempts < 20) { // Try for 2 seconds
+            if (attempts < 20) { 
                 setTimeout(() => checkPagedJs(attempts + 1), 100);
             } else {
-                // Fallen back after all attempts
-                if (!foundPagedJs) {
-                    doPrint();
-                }
+                doPrint();
             }
         };
 
         if (needsPagedJs) {
             checkPagedJs();
         } else {
-            // Give a tiny bit of time for stylesheets to settle even without paged.js
             setTimeout(doPrint, 250);
         }
     };

@@ -2,6 +2,7 @@ import { createContext, useContext, useRef, type ReactNode } from "react";
 import { Observer } from "mobx-react-lite";
 import { makeObservable, observable, action } from "mobx";
 import { XIcon } from "lucide-react";
+import { TooltipView } from "@/ui/components/tooltip";
 
 // ============================================================================
 // CONTEXT & STORE
@@ -71,13 +72,17 @@ export function TableModalProvider({ children }: { children: ReactNode }) {
                                         <h2 className="text-lg font-bold">
                                             {store.modalData.title}
                                         </h2>
-                                        <button
-                                            onClick={() => store.closeModal()}
-                                            className="text-gray-400 hover:text-gray-600 transition-colors p-1 ml-4 shrink-0"
-                                            aria-label="Close modal"
-                                        >
-                                            <XIcon className="h-5 w-5" />
-                                        </button>
+                                        <TooltipView
+                                            content="Close"
+                                            trigger={
+                                                <button
+                                                    onClick={() => store.closeModal()}
+                                                    className="text-gray-400 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer transition-colors p-1 ml-4 shrink-0" aria-label="Close modal"
+                                                >
+                                                    <XIcon className="h-5 w-5" />
+                                                </button>
+                                            }
+                                        />
                                     </div>
                                     <div className="border-b border-gray-200"></div>
                                     <div className="overflow-y-auto flex-1 px-6 pt-4 pr-2 pb-6">
@@ -91,7 +96,7 @@ export function TableModalProvider({ children }: { children: ReactNode }) {
                     </>
                 )}
             </Observer>
-        </TableModalContext.Provider>
+        </TableModalContext.Provider >
     );
 }
 

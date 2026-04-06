@@ -78,7 +78,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             focus:ring-(--input-ring-color)
                             focus:ring-offset-(--input-ring-offset-color)
                             disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
-                            min-h-10 text-left font-normal h-auto transition-colors`,
+                            min-h-10 text-left font-normal h-auto transition-colors cursor-pointer`,
                             className
                         )}
                     >
@@ -89,7 +89,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                                         <Badge key={item} variant="secondary" className="mr-1">
                                             {item}
                                             <button
-                                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 cursor-pointer"
                                                 onKeyDown={(e) => {
                                                     if (e.key === "Enter") {
                                                         handleUnselect(item)
@@ -121,7 +121,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                         </div>
                         {value.length > 0 && (
                             <button
-                                className="ml-2"
+                                className="ml-2 cursor-pointer"
                                 onMouseDown={(e) => {
                                     e.preventDefault()
                                     e.stopPropagation()
@@ -206,7 +206,10 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             variant="ghost"
                             size="sm"
                             className="flex-1 px-2 text-muted-foreground"
-                            onClick={() => setOpen(false)}
+                            onClick={() => {
+                                onValueChange([])
+                                setOpen(false)
+                            }}
                         >
                             Close
                         </Button>

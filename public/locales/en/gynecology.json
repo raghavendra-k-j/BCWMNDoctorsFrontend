@@ -143,7 +143,14 @@
         "printinstructions": "Instructions",
         "prescriptions": {
             "title": "Prescriptions",
-            "medicine_name": "Medicine Name"
+            "no_prescriptions": "No prescriptions recorded for this visit."
+        },
+        "next_visit": {
+            "title": "Follow-up Details",
+            "next_appointment": "Next Appointment",
+            "recommended_date": "Recommended Date",
+            "mode": "Mode",
+            "not_scheduled": "Not Scheduled"
         }
     },
     "dialogs": {
