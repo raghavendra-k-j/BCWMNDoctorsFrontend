@@ -176,7 +176,7 @@ function ChangePasswordForm() {
             <InputGroupAddon><Lock className="w-4 h-4" /></InputGroupAddon>
             <InputGroupInput
               id="confirmPassword"
-              placeholder="Confirm new password"
+              placeholder="Confirm new password "
               type={showConfirm ? "text" : "password"}
               className="ps-10"
               aria-invalid={!!errors.confirmPassword || undefined}
