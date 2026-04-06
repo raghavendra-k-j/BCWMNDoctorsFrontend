@@ -479,6 +479,20 @@ export class PatientFormStore {
                 this.registrationDate.validate();
             }
         );
+
+        // Auto-set salutation to "Mrs" when marital status is anything other than "Single"
+        reaction(
+            () => this.maritalStatus.value,
+            (maritalStatus) => {
+                if (maritalStatus) {
+                    if (maritalStatus.toLowerCase() === "single") {
+                        this.salutation.set("Ms");
+                    } else {
+                        this.salutation.set("Mrs");
+                    }
+                }
+            }
+        );
     }
     //endregion
 
