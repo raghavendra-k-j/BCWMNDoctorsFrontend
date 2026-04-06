@@ -202,7 +202,7 @@ export function ApptAdvancedFilterDrawer() {
                             {/* Start Range */}
                             <div className="space-y-1.5 font-sans">
                                 <Label className="text-xs font-medium text-secondary">
-                                    Start Range
+                                    {t("filters.startRange", { ns: apptMgmtNamespace })}
                                 </Label>
                                 <div className="flex gap-2">
                                     <DateInput
@@ -274,7 +274,7 @@ export function ApptAdvancedFilterDrawer() {
                             {/* End Range */}
                             <div className="space-y-1.5 font-sans">
                                 <Label className="text-xs font-medium text-secondary">
-                                    End Range
+                                    {t("filters.endRange", { ns: apptMgmtNamespace })}
                                 </Label>
                                 <div className="flex gap-2">
                                     <DateInput
@@ -543,7 +543,7 @@ export function ApptAdvancedFilterDrawer() {
 
                     {/* ─── Doctor Filter ─── */}
                     <FilterSection
-                        label="Staff"
+                        label={t("filters.doctorSearch", { ns: apptMgmtNamespace })}
                         count={store.doctorIdFilters.length}
                     >
                         <PersonSelector<StaffListItem>
@@ -563,8 +563,8 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " " + "-" + " " + d.phone}
-                            getSecondaryLabel={(d) => d.staffId}
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                            getSecondaryLabel={(d) => d.phone || ""}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{
                                 currentPage: store.doctorPageNumber,

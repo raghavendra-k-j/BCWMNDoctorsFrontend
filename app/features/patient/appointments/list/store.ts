@@ -478,10 +478,6 @@ export class ApptListStore {
 
     toggleUseApptTime(load: boolean = true) {
         this.useApptTime = !this.useApptTime;
-        if (this.useApptTime) {
-            if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
-            if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -506,10 +502,6 @@ export class ApptListStore {
 
     toggleUseCreatedTime(load: boolean = true) {
         this.useCreatedTime = !this.useCreatedTime;
-        if (this.useCreatedTime) {
-            if (!this.createdStartTime) this.createdStartTime = { hours: 0, minutes: 0 };
-            if (!this.createdEndTime) this.createdEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
