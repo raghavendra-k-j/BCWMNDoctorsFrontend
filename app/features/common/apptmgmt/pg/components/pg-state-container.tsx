@@ -2,6 +2,7 @@ import { cn } from "@/ui/utils/cn";
 import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { ApptInfoHeader } from "./appt-info-header";
+import { MobileRefreshButton } from "@/features/shared/components/mobile-refresh-button";
 
 export interface PgStateContainerProps {
     icon: LucideIcon;
@@ -12,6 +13,7 @@ export interface PgStateContainerProps {
     description?: string;
     details?: React.ReactNode;
     children?: React.ReactNode;
+    showRefreshButton?: boolean;
 }
 
 const containerAnimation = {
@@ -40,7 +42,8 @@ export function PgStateContainer({
     title,
     description,
     details,
-    children
+    children,
+    showRefreshButton = true
 }: PgStateContainerProps) {
     return (
         <motion.div 
@@ -53,6 +56,11 @@ export function PgStateContainer({
                 <span className="text-base font-semibold text-white">
                     {title}
                 </span>
+                {showRefreshButton && (
+                    <div className="ml-auto">
+                        <MobileRefreshButton variant="dark" />
+                    </div>
+                )}
             </div>
             {/* #endregion */}
 

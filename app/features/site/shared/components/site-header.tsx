@@ -1,4 +1,5 @@
 import { BrandLogo } from "@/features/shared/components/branding/brand-logo";
+import { MobileRefreshButton } from "@/features/shared/components/mobile-refresh-button";
 import { useSiteStore } from "@/features/site-shell/context";
 import { useSessionStore } from "@/features/session/context";
 import { SiteUserProfile } from "./site-user-profile";
@@ -139,6 +140,7 @@ export const SiteHeader = observer(function SiteHeader() {
               )}
             </nav>
             <div className="lg:hidden flex items-center gap-3">
+              <MobileRefreshButton variant="light" />
               {/* Mobile User Profile - only show when logged in */}
               {isLoggedIn && <SiteUserProfile />}
               <button
