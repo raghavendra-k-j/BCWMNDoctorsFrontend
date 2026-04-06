@@ -4,8 +4,8 @@ import { PatientConsultationStore } from "../store";
 import { ConsultationTabs } from "../tabs";
 import { FormCard } from "@/features/shared/components/card/form-card";
 import { AdminFixedContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
-import { VisitFormView } from "./visit-form-view";
-import { TestsScansView } from "./tests-scans-view";
+import { VisitFormView, MobileVisitFormView } from "./visit-form-view";
+import { TestsScansView, MobileTestsScansView } from "./tests-scans-view";
 import { PrescriptionsView } from "./prescriptions-view";
 
 export function ConsultationDetailContent({ store, t }: { store: PatientConsultationStore, t: any }) {
@@ -47,7 +47,12 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         {activeTab === 'form' && (
                             <div className="p-3 pb-20 sm:pb-6 sm:p-6 flex-1 min-h-0">
                                 <div className="h-full overflow-y-auto scrollbar-hide">
-                                    <VisitFormView consultation={store.selectedConsultation} t={t} />
+                                    <div className="sm:hidden">
+                                        <MobileVisitFormView consultation={store.selectedConsultation} t={t} />
+                                    </div>
+                                    <div className="hidden sm:block">
+                                        <VisitFormView consultation={store.selectedConsultation} t={t} />
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -55,7 +60,12 @@ export function ConsultationDetailContent({ store, t }: { store: PatientConsulta
                         {activeTab === 'TestsScansSection' && (
                             <div className="p-3 pb-20 sm:pb-6 sm:p-6 flex-1 min-h-0">
                                 <div className="h-full overflow-y-auto scrollbar-hide">
-                                    <TestsScansView consultation={store.selectedConsultation} t={t} />
+                                    <div className="sm:hidden">
+                                        <MobileTestsScansView consultation={store.selectedConsultation} t={t} />
+                                    </div>
+                                    <div className="hidden sm:block">
+                                        <TestsScansView consultation={store.selectedConsultation} t={t} />
+                                    </div>
                                 </div>
                             </div>
                         )}
