@@ -10,7 +10,8 @@ import {
     buildMedIntakeTimingValidator,
     buildFrequencyValidator,
     buildRouteValidator,
-    buildInstructionsValidator
+    buildInstructionsValidator,
+    buildDurationWarningValidator
 } from "@/domain/validation/presciption-validation";
 import type { PrescriptionData, PrescriptionRow } from "./types";
 import { DurationUnit } from "@/domain/common/models/gyanerecord";
@@ -68,7 +69,9 @@ export class PrescriptionStore {
                 validator: buildFrequencyValidator()
             }),
             duration: this.prescriptionForm.field<string>("duration", ""),
-            durationValue: this.prescriptionForm.field<string>("durationValue", ""),
+            durationValue: this.prescriptionForm.field<string>("durationValue", "", {
+                warningValidator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
+            }),
             durationUnit: this.prescriptionForm.field<string>("durationUnit", DurationUnit.DAYS.value),
             route: this.prescriptionForm.field<string>("route", "", {
                 validator: buildRouteValidator()
