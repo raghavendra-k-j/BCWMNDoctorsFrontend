@@ -15,10 +15,10 @@
     "noDataDescription": "No appointments found.",
     "noResultsDescription": "No appointments match your search or filters.",
     "expiredReminder": {
-        "title": "{{count}} appointments need your attention",
-        "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
-        "viewAction": "View Expired Appointments",
-        "laterAction": "Remind Me Later"
+      "title": "{{count}} appointments need your attention",
+      "description": "These appointments have expired without a status update. Mark them as completed, cancelled, or rescheduled to keep your records up to date.",
+      "viewAction": "View Expired Appointments",
+      "laterAction": "Remind Me Later"
     },
     "expiredNotificationLabel": "{{count}} expired appointment(s) — click to view"
   },
@@ -153,7 +153,7 @@
     }
   },
   "actions": {
-    "newAppt": "New Appointment",
+    "newAppt": "New Appt",
     "createAppt": "Create Appointment",
     "joinMeeting": "Join Meeting",
     "joinMeetingNewTab": "Join Meeting in New Tab",

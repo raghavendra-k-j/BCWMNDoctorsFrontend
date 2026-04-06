@@ -171,13 +171,13 @@ function ApptPageHeader() {
                 <Observer>
                     {() => (
                         <>
-                            <div className="w-full max-w-[250px]">
-                                <SearchInput
-                                    placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
-                                    value={store.searchQuery}
-                                    onTextChanged={(query) => store.changeSearchQuery(query)}
-                                />
-                            </div>
+                            <DateFilterTabs
+                                activeTab={store.selectedDateFilter}
+                                onTabChange={(type) =>
+                                    store.changeSelectedDateFilter(type)
+                                }
+                            />
+
 
                             {!isDoctor && (
                                 <div className="min-w-[220px] max-w-[400px] flex-1 overflow-hidden">
@@ -379,12 +379,11 @@ function ApptFiltersBar() {
                             </div>
                         </div>
 
-                        <div className="ml-4 hidden md:block">
-                            <DateFilterTabs
-                                activeTab={store.selectedDateFilter}
-                                onTabChange={(type) =>
-                                    store.changeSelectedDateFilter(type)
-                                }
+                        <div className="ml-4 w-full max-w-[300px] hidden text-xs md:block">
+                            <SearchInput
+                                placeholder={t("filters.adminListPageSearchPlaceholder", { ns: apptMgmtNamespace })}
+                                value={store.searchQuery}
+                                onTextChanged={(query) => store.changeSearchQuery(query)}
                             />
                         </div>
                         {/* <Button
