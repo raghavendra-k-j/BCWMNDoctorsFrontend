@@ -8,6 +8,15 @@ import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { PermissionCheckbox } from "./permission-checkbox";
 import { RoleUpsertStore, useRoleUpsertStore } from "./store";
+import {
+    ActionDialog,
+    ActionDialogContent,
+    ActionDialogFooter,
+    ActionDialogHeader,
+    ActionDialogTitle,
+    ActionDialogBody
+} from "@/ui/components/dialog/action-dialog";
+import { Button } from "@/ui/components/button/button";
 
 export function PermissionsContainer() {
     const { t } = useTranslation(roleMgmtNamespace);
@@ -58,6 +67,44 @@ export function PermissionsContainer() {
                 </Observer>
 
             </Field>
+
+            {/* Implicit Permission Dependency Dialog */}
+            <Observer>
+                {() => {
+                    const { implicitPermissionDialogOpen, implicitPermissionInfo } = store.permissionsStore;
+                    return (
+                        <ActionDialog open={implicitPermissionDialogOpen} onOpenChange={(open) => {
+                            if (!open) store.permissionsStore.closeImplicitPermissionDialog();
+                        }}>
+                            <ActionDialogContent>
+                                <ActionDialogHeader>
+                                    <ActionDialogTitle>{t("upsert.permissions.implicitDialog.title")}</ActionDialogTitle>
+                                </ActionDialogHeader>
+                                <ActionDialogBody className="px-4 py-3">
+                                    <div className="space-y-3">
+                                        <p className="text-sm text-muted-foreground">
+                                            {t("upsert.permissions.implicitDialog.description")}
+                                        </p>
+                                        <ul className="list-disc list-inside space-y-1 text-sm">
+                                            {implicitPermissionInfo?.dependentPermissions.map((perm) => (
+                                                <li key={perm.permissionId}>{perm.name}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </ActionDialogBody>
+                                <ActionDialogFooter>
+                                    <Button
+                                        variant="default"
+                                        onClick={() => store.permissionsStore.closeImplicitPermissionDialog()}
+                                    >
+                                        {t("upsert.permissions.implicitDialog.close")}
+                                    </Button>
+                                </ActionDialogFooter>
+                            </ActionDialogContent>
+                        </ActionDialog>
+                    );
+                }}
+            </Observer>
         </div>
     );
 }
@@ -134,6 +181,7 @@ function PermissionItem({ item, store }: { item: Permission; store: RoleUpsertSt
                 return (
                     <PermissionCheckbox
                         onChange={() => store.permissionsStore.togglePermission(item.permissionId)}
+                        onImplicitClick={() => store.permissionsStore.showImplicitPermissionDialog(item.permissionId)}
                         checked={store.permissionsStore.isPermissionSelected(item.permissionId) ? Bool3.TRUE : Bool3.FALSE}
                         id={`checkbox-permission-${item.permissionId}`}
                         label={item.name}
