@@ -27,7 +27,14 @@
         "showLess": "Show less",
         "deactivate": "Deactivate",
         "view": "View",
-        "download": "Download"
+        "download": "Download",
+        "endMeetingAndLogout": "End Meeting & Logout"
+    },
+    "logoutWarning": {
+        "title": "Active Meeting in Progress",
+        "description": "You are currently in a meeting. Logging out will end your meeting session.",
+        "confirmLabel": "End Meeting & Logout",
+        "cancelLabel": "Cancel"
     },
     "common": {
         "yes": "Yes",
@@ -173,11 +180,5 @@
             "label": "Website",
             "placeholder": "Website URL"
         }
-    },
-    "recordingInProgressWarning": {
-        "title": "Recording in Progress",
-        "description": "You have an active recording that may still be recording or processing. Switching tabs now will cause the current recording to be lost.",
-        "confirmLabel": "Stop & Switch",
-        "cancelLabel": "Keep Recording"
     }
 }

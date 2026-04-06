@@ -6,12 +6,10 @@ import type { ResEither } from "@/core/utils/res-either";
 import type { PrescriptionDetails } from "@/domain/prescriptions/models/prescription";
 import type { PrescriptionSummary } from "@/domain/prescriptions/models/prescription-summary";
 import type { PrescriptionDetailsSaveReq } from "@/domain/prescriptions/models/prescription-upsert";
-import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { PrescriptionEditable } from "./models";
-import { fmtPrescriptionDuration } from "./upsert/transcription-util";
 
 //#region Context, Hooks and Types
 //Code Review: COMPLETED
@@ -111,9 +109,9 @@ export class PrescriptionDataStore {
                 medName: item.medicineName,
                 dose: item.dose,
                 frequency: item.frequency,
-                duration: fmtPrescriptionDuration(item.duration, item.durationUnit),
-                instructions: item.instructions,
-                medIntakeTiming: item.intakeTime?.value ?? null,
+                duration: "",
+                instructions: "",
+                medIntakeTiming: null,
             });
         });
         return items;
@@ -132,10 +130,6 @@ export class PrescriptionDataStore {
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;
         clone.frequency = p.frequency;
-        clone.duration = p.duration;
-        clone.durationUnit = p.durationUnit;
-        clone.intakeTime = p.intakeTime;
-        clone.instructions = p.instructions;
         return clone;
     }
 
@@ -245,23 +239,6 @@ export class PrescriptionDataStore {
         editable.medicineName = p.medName;
         editable.dose = p.dose || "";
         editable.frequency = p.frequency || "";
-        editable.instructions = p.instructions || "";
-        const intakeTimeOptions = getMedicineIntakeTimingOptions();
-        editable.intakeTime = intakeTimeOptions.find(opt => opt.value === p.medIntakeTiming) ?? null;
-        if (p.duration) {
-            const parts = p.duration.trim().split(/\s+/);
-            editable.duration = parts[0] || "";
-            const unitString = parts[1]?.toLowerCase() || "";
-            const durationUnitOptions = getMedicineDurationUnitOptions();
-            editable.durationUnit = durationUnitOptions.find(opt => 
-                opt.value.toLowerCase() === unitString || 
-                opt.label.toLowerCase() === unitString ||
-                opt.label.toLowerCase().startsWith(unitString)
-            ) ?? null;
-        } else {
-            editable.duration = "";
-            editable.durationUnit = null;
-        }
         return editable;
     }
 
@@ -272,10 +249,6 @@ export class PrescriptionDataStore {
             medicineName: item.medicineName,
             dose: item.dose,
             frequency: item.frequency,
-            duration: item.duration,
-            durationUnit: item.durationUnit?.value ?? null,
-            intakeTime: item.intakeTime?.value ?? null,
-            instructions: item.instructions,
         })));
     }
 }

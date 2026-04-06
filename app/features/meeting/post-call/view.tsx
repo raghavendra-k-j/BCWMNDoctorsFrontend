@@ -26,6 +26,7 @@ export function PostCallView() {
     const postCallStore = postCallStoreRef.current;
     const meetingStore = useMeetingStore();
     const { t } = useTranslation(meetingNamespace);
+    const inAppStore = useOptionalInAppMeetingStore();
 
     return (
         <PostCallContext.Provider value={postCallStore}>
@@ -33,6 +34,7 @@ export function PostCallView() {
                 <MeetingInfoAppBar
                     meetingStore={meetingStore}
                     t={t}
+                    inAppStore={inAppStore}
                     leading={<MeetingAppBarLogo />}
                 />
                 <MeetingPageContent scrollable className="px-4 sm:px-6 py-6 sm:py-8">

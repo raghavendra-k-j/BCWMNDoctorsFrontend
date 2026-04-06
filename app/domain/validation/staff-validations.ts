@@ -3,7 +3,7 @@ import { CAREER_START_DATE_MIN_YEARS_AGO } from '../common/const/staff-const';
 
 import { required } from "@/core/validation/common";
 import { validDate } from "@/core/validation/date";
-import { max, min } from '@/core/validation/string';
+import { max, min, pattern } from '@/core/validation/string';
 import { composeRules } from '@/core/validation/validator';
 
 export function buildUsernameValidator({ 
@@ -19,6 +19,7 @@ export function buildUsernameValidator({
         required(`${label} is required`),
         min(minLength, `${label} must be at least {{min}} characters`),
         max(maxLength, `${label} must be at most {{max}} characters`),
+        pattern(/^[a-z0-9_]+$/, `${label} can only contain lowercase letters, numbers, and underscores`),
     ]);
 }
 

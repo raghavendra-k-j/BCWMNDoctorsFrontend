@@ -180,6 +180,7 @@ function ApptPageHeader() {
                                             ? "count"
                                             : "list"
                                     }
+                                    countLabel="selected doctors"
                                     pagination={{
                                         currentPage: store.doctorPageNumber,
                                         pageSize: store.doctorPageSize,

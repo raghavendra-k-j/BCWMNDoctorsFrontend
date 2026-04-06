@@ -271,8 +271,8 @@ export function buildMenstrualPatternValidator({ label = "Menstrual Pattern", is
 export function getMenarcheAgeWarning(value: string | undefined): string | null {
   if (!value) return null;
   const num = Number(value);
-  if (!isNaN(num) && (num < 9 || num > 15)) {
-    return "Please recheck menarche age (usually 9-15)";
+  if (!isNaN(num) && (num < 7 || num > 17)) {
+    return "Please recheck menarche age";
   }
   return null;
 }
@@ -280,7 +280,7 @@ export function getMenarcheAgeWarning(value: string | undefined): string | null 
 export function buildMenarcheAgeValidator({ label = "Menarche Age", isRequired = () => false }: { label?: string; isRequired?: () => boolean } = {}) {
   return composeRules<string>([
     (value) => isRequired() && !value ? `${label} is required` : null,
-    // buildNumberRangeValidator({ label, min: 8, max: 20, required: () => false })
+    buildNumberRangeValidator({ label, min: 0, max: 100, required: () => false })
   ]);
 }
 

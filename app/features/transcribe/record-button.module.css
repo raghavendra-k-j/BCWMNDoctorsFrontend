@@ -374,6 +374,121 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   Error State
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.errorOverlay {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    background: var(--recorder-surface);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    color: var(--recorder-danger);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.errorIcon {
+    animation: errorPulse 2s ease-in-out infinite;
+}
+
+.errorText {
+    white-space: nowrap;
+}
+
+.errorActions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+@keyframes errorPulse {
+    0%, 100% {
+        opacity: 0.8;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Retry Button - primary action */
+.retryButton {
+    background: var(--recorder-primary);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(var(--color-primary-rgb), 0.3);
+}
+
+.retryButton:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.4);
+}
+
+.retryButton:active {
+    transform: scale(0.92);
+}
+
+/* Discard button reuse in error overlay */
+
+/* Error Tooltip */
+.errorTooltip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 280px;
+}
+
+.errorTooltipHeader {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.errorTooltipDesc {
+    margin: 0;
+    font-size: 0.6875rem;
+    opacity: 0.8;
+    line-height: 1.4;
+}
+
+.errorTooltipFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.errorTooltipHint {
+    font-size: 0.6875rem;
+    opacity: 0.7;
+}
+
+.errorTooltipRetry {
+    border: none;
+    background: var(--recorder-primary);
+    color: #ffffff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.errorTooltipRetry:hover {
+    filter: brightness(1.15);
+}
+
+.errorTooltipRetry:active {
+    transform: scale(0.95);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
    Mic Icon Animation
    ───────────────────────────────────────────────────────────────────────────── */
 

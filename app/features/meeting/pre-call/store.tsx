@@ -7,11 +7,11 @@ import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { showEarlyJoinWarningToast } from "../components/toast";
+import { showEarlyJoinWarningToast, showLowBandwidthWarningToast } from "../components/toast";
 import type { MeetingStore } from "../store";
 import type { MeetingZoneStore } from "../zone-store";
 import { DeviceSetupStore } from "./device-setup-store";
-import { PreCallPhase, type JoinIssue } from "./models";
+import { PreCallPhase, type JoinIssue, NetworkAssessmentStatus } from "./models";
 import { NetworkQualityStore } from "./network-quality-store";
 import { getPreCallJoinIssues } from "./utils";
 
@@ -39,6 +39,9 @@ export class PreCallStore {
     joinState: DataState<void> = DataState.init();
     showJoinIssuesModal: boolean = false;
 
+    /** The assessmentKey for which the user acknowledged the warning */
+    warningAcknowledgedForKey: string | null = null;
+
     private isMounted: boolean = false;
     private skipEarlyJoinCheck: boolean = false;
     private disposers: (() => void)[] = [];
@@ -53,8 +56,10 @@ export class PreCallStore {
             currentPhase: observable.ref,
             joinState: observable.ref,
             showJoinIssuesModal: observable.ref,
+            warningAcknowledgedForKey: observable.ref,
             canJoinMeeting: computed,
             isJoiningEarly: computed,
+            isWarningAcknowledged: computed,
         });
     }
 
@@ -63,7 +68,16 @@ export class PreCallStore {
     }
 
     get canJoinMeeting(): boolean {
+        // Always allow joining - issues will be shown via modal if needed
         return this.meetingZone.heartbeatStore.isLiveNow;
+    }
+
+    get isWarningAcknowledged(): boolean {
+        const assessment = this.networkQualityStore.networkAssessment;
+        return (
+            assessment.status === NetworkAssessmentStatus.WARN &&
+            this.warningAcknowledgedForKey === assessment.assessmentKey
+        );
     }
 
     get heartbeatStore() {
@@ -105,6 +119,18 @@ export class PreCallStore {
             )
         );
 
+        // Reset warning acknowledgment when the assessment changes
+        this.disposers.push(
+            reaction(
+                () => this.networkQualityStore.networkAssessment.assessmentKey,
+                () => {
+                    runInAction(() => {
+                        this.warningAcknowledgedForKey = null;
+                    });
+                }
+            )
+        );
+
         if (this.meetingStore.autoJoin) {
             runInAction(() => {
                 this.currentPhase = PreCallPhase.DEVICE_SETUP;
@@ -139,7 +165,7 @@ export class PreCallStore {
             this.meetingStore.meetingDetails,
             this.meetingStore.meetingConfig,
             this.meetingZone,
-            this.networkQualityStore.lastSpeedTestResult
+            this.networkQualityStore.networkAssessment
         );
     }
 
@@ -171,10 +197,32 @@ export class PreCallStore {
         return this.proceedWithJoin();
     }
 
+    private showLowBandwidthWarning(): void {
+        showLowBandwidthWarningToast(
+            this.t,
+            () => this.acknowledgeLowBandwidthWarning(),
+        );
+    }
+
+    private acknowledgeLowBandwidthWarning(): void {
+        const key = this.networkQualityStore.networkAssessment.assessmentKey;
+        runInAction(() => {
+            this.warningAcknowledgedForKey = key;
+        });
+        this.proceedWithJoin();
+    }
+
     async joinMeeting(): Promise<void> {
-        // Check for early join first (doctors only)
+        // 1. Early join check (doctors only)
         if (this.isJoiningEarly) {
             this.showEarlyJoinWarning();
+            return;
+        }
+
+        // 2. Warn path: if assessment is WARN and user hasn't acknowledged yet
+        const assessment = this.networkQualityStore.networkAssessment;
+        if (assessment.status === NetworkAssessmentStatus.WARN && !this.isWarningAcknowledged) {
+            this.showLowBandwidthWarning();
             return;
         }
 

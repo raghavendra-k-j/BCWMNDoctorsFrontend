@@ -21,9 +21,11 @@ import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatt
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 import { hospitalNumberFormatter } from "@/ui/input-formatters/patient-formatters";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
+import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
 import {
     ADDRESS_LINE_MAX_LENGTH,
@@ -39,6 +41,7 @@ import {
     PATIENT_EMAIL_MAX_LENGTH,
     PATIENT_FULL_NAME_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
+    PATIENT_HOSPITAL_NO_MIN_LENGTH,
     PATIENT_OCCUPATION_MAX_LENGTH
 } from "@/domain/common/const/patient-const";
 
@@ -156,6 +159,7 @@ function BasicInformation() {
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
                                 maxLength={PATIENT_HOSPITAL_NO_MAX_LENGTH}
+                                minLength={PATIENT_HOSPITAL_NO_MIN_LENGTH}
                                 disabled={store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
@@ -268,17 +272,21 @@ function BasicInformation() {
                                         label={t('field_age_years_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.age}
-                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(3)
+                                        ]}
                                         required
-                                        maxLength={3}
                                     />
                                     <TextFormField
                                         id="input-age-months"
                                         label={t('field_age_months_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_months_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.ageMonths}
-                                        inputFormatters={[digitsOnlyFormatter()]}
-                                        maxLength={2}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(2)
+                                        ]}
                                     />
                                 </div>
                                 <Observer>
@@ -520,6 +528,32 @@ function AddressInformation() {
 function HusbandInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
+    const [showSalutationDialog, setShowSalutationDialog] = useState(false);
+    const hasPromptedRef = useRef(false);
+
+    // Show confirmation dialog when husband name is entered while salutation is "Ms"
+    useEffect(() => {
+        const dispose = reaction(
+            () => store.formStore.husbandName.value,
+            (husbandName) => {
+                const trimmed = (husbandName || "").trim();
+                if (
+                    trimmed.length > 0 &&
+                    store.formStore.salutation.value === "Ms" &&
+                    !hasPromptedRef.current
+                ) {
+                    hasPromptedRef.current = true;
+                    setShowSalutationDialog(true);
+                }
+                // Reset prompt flag when husband name is cleared
+                if (trimmed.length === 0) {
+                    hasPromptedRef.current = false;
+                }
+            }
+        );
+        return () => dispose();
+    }, [store]);
+
     return (
         <FormCardSection>
             <FormSectionHeader>
@@ -557,10 +591,20 @@ function HusbandInformation() {
                         optionValue={(option: BloodType) => option.value}
                         optionLabel={(option: BloodType) => option.label}
                     />
-
-
                 </div>
             </FormSectionContent>
+
+            <ConfirmationDialog
+                open={showSalutationDialog}
+                onOpenChange={setShowSalutationDialog}
+                title="Change Salutation?"
+                description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
+                confirmLabel="Change Salutation"
+                cancelLabel="Cancel"
+                onConfirm={() => {
+                    store.formStore.salutation.set("Mrs");
+                }}
+            />
         </FormCardSection>
     );
 }

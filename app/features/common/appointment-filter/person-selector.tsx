@@ -30,6 +30,7 @@ export interface PersonSelectorProps<T> {
     limitErrorMessage?: string;
     initialMessage?: string;
     className?: string;
+    countLabel?: string;
 }
 
 export function PersonSelector<T>({
@@ -49,6 +50,7 @@ export function PersonSelector<T>({
     limitErrorMessage,
     initialMessage,
     className,
+    countLabel = "selected",
 }: PersonSelectorProps<T>) {
     const localLabelCacheRef = React.useRef<Record<string, string>>({});
     const effectiveLabelCache = { ...localLabelCacheRef.current, ...externalLabelCache };
@@ -105,7 +107,7 @@ export function PersonSelector<T>({
                                     {selectedIds.length === 0 ? (
                                         <span className="text-secondary py-0.5 truncate min-w-0">{placeholder}</span>
                                     ) : displayMode === 'count' ? (
-                                        <span className="text-primary font-medium py-0.5">{selectedIds.length} selected</span>
+                                        <span className="text-primary font-medium py-0.5">{selectedIds.length} {countLabel}</span>
                                     ) : (
                                         selectedIds.map(id => (
                                             <span

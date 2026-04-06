@@ -25,7 +25,7 @@ export function ComponentEmpty({ message, description, actions, icon: Icon, clas
 
             {/* Text Hierarchy */}
             <div className="flex flex-col items-center gap-1.5 w-full max-w-sm">
-                <p className="text-sm font-semibold text-strong leading-snug">
+                <p className="text-sm text-default leading-snug">
                     {message || "No data available"}
                 </p>
                 {description && (

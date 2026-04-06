@@ -164,7 +164,9 @@ function RolesTable() {
             {
                 id: "description",
                 headerRenderFn: () => t('listTable.description'),
-                cellRenderFn: (role: RoleListItem) => <span className="text-[length:var(--data-tabe-font-size-default)]">{role.description}</span>,
+                cellRenderFn: (role: RoleListItem) => (
+                    <div className="break-all whitespace-normal">{role.description}</div>
+                ),
                 width: { kind: "flex", weight: 2, min: 200 },
             },
             {

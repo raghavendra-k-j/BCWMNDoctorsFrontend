@@ -46,6 +46,7 @@ export function StaffUpsertForm({ store }: { store: StaffUpsertStore }) {
 //region Basic Information
 function BasicInformationView() {
     const store = useStaffUpsertStore();
+    const policy = store.upsertPolicy;
 
 
     return (
@@ -73,6 +74,7 @@ function BasicInformationView() {
                                 field={store.formStore.firstName}
                                 required
                                 className="col-span-4"
+                                maxLength={policy.firstNameMaxLength}
                             />
 
                             <TextFormField
@@ -81,6 +83,7 @@ function BasicInformationView() {
                                 placeholder={store.t('fields.lastname.placeholder', { ns: staffMgmtNamespace })}
                                 field={store.formStore.lastName}
                                 className="col-span-4"
+                                maxLength={policy.lastNameMaxLength}
                             />
 
                             <TextFormField
@@ -90,7 +93,11 @@ function BasicInformationView() {
                                 field={store.formStore.username}
                                 required
                                 className="col-span-4"
-                                onKeyDown={(e) => { if (e.key === ' ') e.preventDefault(); }}
+                                maxLength={policy.usernameMaxLength}
+                                onKeyDown={(e) => {
+                                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                                    if (e.key.length === 1 && !/^[a-z0-9_]$/.test(e.key)) e.preventDefault();
+                                }}
                             />
 
                             <SelectFormField
@@ -166,6 +173,7 @@ function BasicInformationView() {
 //region Professional Information
 function ProfessionalInformationView() {
     const store = useStaffUpsertStore();
+    const policy = store.upsertPolicy;
     return (
         <DetailPanelCard>
             <DetailPanelHeader>
@@ -180,6 +188,7 @@ function ProfessionalInformationView() {
                         placeholder={store.t('fields.qualification.placeholder', { ns: staffMgmtNamespace })}
                         field={store.formStore.doctorQualification}
                         className="col-span-4"
+                        maxLength={policy.qualificationMaxLength}
                     />
 
                     <TextFormField
@@ -188,6 +197,7 @@ function ProfessionalInformationView() {
                         placeholder={store.t('fields.speciality.placeholder', { ns: staffMgmtNamespace })}
                         field={store.formStore.doctorSpeciality}
                         className="col-span-4"
+                        maxLength={policy.specialtyMaxLength}
                     />
 
                     <TextFormField
@@ -196,6 +206,7 @@ function ProfessionalInformationView() {
                         placeholder={store.t('fields.registration.placeholder', { ns: staffMgmtNamespace })}
                         field={store.formStore.doctorRegistrationNo}
                         className="col-span-4"
+                        maxLength={policy.registrationNumberMaxLength}
                     />
 
                     <DateFormField

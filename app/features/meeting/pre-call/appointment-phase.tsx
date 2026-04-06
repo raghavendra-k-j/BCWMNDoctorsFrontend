@@ -1,14 +1,19 @@
 //Code Review: Partially Completed
 import { AttendeeRole, PresenceLocation } from "@/domain/appt/models/meeting-details";
 import { formatHashedId } from "@/domain/common/utils/format-hashed-id";
+import { buildAppointmentDetailsRoute, buildPatientDetailsProfileRoute } from "@/features/shared/routes/admin-routes";
 
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar";
 import { Badge } from "@/ui/components/badge";
 import { cn } from "@/ui/utils/cn";
-import { Calendar, Hash } from "lucide-react";
+import { Calendar, ExternalLink, Hash } from "lucide-react";
 import { Observer } from "mobx-react-lite";
+import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { MeetingPageContent } from "../components/page-components";
+import { MeetingViewMode } from "../models";
+import { useOptionalInAppMeetingStore } from "../in-app";
 import type { LocalParticipant } from "../models";
 import { formatScheduleForHost, formatScheduleForParticipant } from "../ui-utils";
 import { JoinMeetingButton, SufaceContainerTileIcon, SurfaceContainerTile, SurfacePanel, SurfacePanelHeader, SurfacePanelTile, SurfaceTileContent, SurfaceTileLabel, SurfaceTileValue } from "./shared-components";
@@ -40,18 +45,56 @@ export function AppointmentDetailsPhase() {
 function ApptIdTile() {
     const preCallStore = usePreCallStore();
     const { t } = preCallStore;
-    const { meetingDetails } = preCallStore.meetingStore;
-    return (
-        <SurfaceContainerTile>
+    const { meetingDetails, localParticipant, viewMode } = preCallStore.meetingStore;
+    const navigate = useNavigate();
+    const inAppStore = useOptionalInAppMeetingStore();
+
+    const isDoctor = localParticipant.role === AttendeeRole.DOCTOR;
+
+    // Navigation handler that handles in-app vs new-tab navigation
+    const handleNavigation = useCallback((url: string) => {
+        if (viewMode === MeetingViewMode.IN_APP) {
+            // Minimize the meeting window if it's maximized
+            if (inAppStore && inAppStore.isMaximized) {
+                // Appointment ID navigation - use setNavigationIntent (preserves auto-navigate for later)
+                inAppStore.setNavigationIntent();
+                inAppStore.minimize();
+            }
+            navigate(url);
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    }, [viewMode, navigate, inAppStore]);
+
+    const targetUrl = buildAppointmentDetailsRoute(meetingDetails.apptId);
+
+    const tileContent = (
+        <>
             <SufaceContainerTileIcon icon={Hash} />
             <SurfaceTileContent>
-                <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
+                <div className="flex items-center gap-1">
+                    <SurfaceTileLabel>{t("labels.apptId")}</SurfaceTileLabel>
+                    <ExternalLink className="size-3 opacity-0 group-hover:opacity-70 transition-opacity" />
+                </div>
                 <SurfaceTileValue className="font-mono">
                     {formatHashedId(meetingDetails.apptId)}
                 </SurfaceTileValue>
             </SurfaceTileContent>
-        </SurfaceContainerTile>
+        </>
     );
+
+    if (isDoctor) {
+        return (
+            <SurfaceContainerTile
+                onClick={() => handleNavigation(targetUrl)}
+                className="group"
+            >
+                {tileContent}
+            </SurfaceContainerTile>
+        );
+    }
+
+    return <SurfaceContainerTile>{tileContent}</SurfaceContainerTile>;
 }
 
 /**
@@ -169,6 +212,7 @@ function ParticipantList() {
 /**
  * Renders a participant's details including their avatar, name, and role label.
  * Optionally displays a "You" badge and presence indicator if the participant is online.
+ * For doctors viewing the patient, the tile is clickable and navigates to patient details.
  */
 function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
     label: string;
@@ -177,8 +221,34 @@ function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
     youLabel?: string;
     presence?: PresenceLocation;
 }) {
-    return (
-        <SurfaceContainerTile>
+    const preCallStore = usePreCallStore();
+    const { localParticipant, viewMode, meetingDetails } = preCallStore.meetingStore;
+    const navigate = useNavigate();
+    const inAppStore = useOptionalInAppMeetingStore();
+
+    const isDoctor = localParticipant.role === AttendeeRole.DOCTOR;
+    const isPatient = participant.role === AttendeeRole.PATIENT;
+    const showLink = isDoctor && isPatient && !isYou;
+
+    // Navigation handler that handles in-app vs new-tab navigation
+    const handleNavigation = useCallback((url: string) => {
+        if (viewMode === MeetingViewMode.IN_APP) {
+            // Minimize the meeting window if it's maximized
+            if (inAppStore && inAppStore.isMaximized) {
+                // Patient navigation - use setPatientNavigationIntent (prevents future auto-navigate)
+                inAppStore.setPatientNavigationIntent();
+                inAppStore.minimize();
+            }
+            navigate(url);
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    }, [viewMode, navigate, inAppStore]);
+
+    const targetUrl = buildPatientDetailsProfileRoute(meetingDetails.patientInfo.patientId.toString());
+
+    const tileContent = (
+        <>
             <Avatar
                 id={participant.id}
                 name={participant.name}
@@ -190,6 +260,7 @@ function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
             <SurfaceTileContent>
                 <div className="flex items-center gap-2">
                     <SurfaceTileLabel>{label}</SurfaceTileLabel>
+                    {showLink && <ExternalLink className="size-3 opacity-0 group-hover:opacity-70 transition-opacity" />}
                     {!isYou && presence && <ParticipantStatusBadge presence={presence} />}
                 </div>
                 <div className="flex items-center gap-2">
@@ -199,6 +270,15 @@ function ParticipantTile({ label, participant, isYou, youLabel, presence }: {
                     )}
                 </div>
             </SurfaceTileContent>
+        </>
+    );
+
+    return (
+        <SurfaceContainerTile
+            onClick={showLink ? () => handleNavigation(targetUrl) : undefined}
+            className={showLink ? "group" : undefined}
+        >
+            {tileContent}
         </SurfaceContainerTile>
     );
 }

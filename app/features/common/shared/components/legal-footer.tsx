@@ -58,7 +58,7 @@ export function LegalFooter({ className }: LegalFooterProps) {
 
                 {/* #region Developer Branding */}
                 <p className="text-sm text-muted">
-                    Developed by{" "}
+                    Designed & Developed by{" "}
                     <a
                         href={facilityConfig.developerBrandingURL}
                         target="_blank"

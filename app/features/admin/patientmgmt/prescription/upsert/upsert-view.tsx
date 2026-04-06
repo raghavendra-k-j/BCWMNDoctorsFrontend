@@ -17,7 +17,6 @@ import { PrescriptionMetaDataContext, PrescriptionMetaDataStore, usePrescription
 import type { PrescriptionEditable } from "../models";
 import { UpsertPrescriptionFormFields, UpsertPrescriptionFormWrapper } from "./prescription-form";
 import { QueueSidebar } from "./prescription-queue";
-import { buildPrescriptionPrompt } from "./transcription-util";
 import { PrescriptionUpsertAction, PrescriptionUpsertContext, PrescriptionUpsertMode, PrescriptionUpsertStore, usePrescriptionUpsertStore } from "./upsert-store";
 
 //#region PrescriptionUpsertModel
@@ -106,7 +105,7 @@ function Header() {
                     </ActionDialogTitle>
                     <div className="flex items-center gap-2">
                         <RecordButton
-                            prompt={buildPrescriptionPrompt}
+                            prompt={() => store.getTranscriptionPrompt()}
                             onError={(appError) => showApplyTranscriptionError(appError)}
                             onResult={(result) => store.applyPrescriptionTranscription(result)}
                         />

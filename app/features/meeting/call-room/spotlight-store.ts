@@ -355,6 +355,28 @@ export class SpotlightStore {
             this.autoPinApplied = false;
         });
     }
+
+    /**
+     * Ensures the target participant (other role) is pinned when the window is minimized.
+     * Unlike tryAutoPin(), this can be called repeatedly and does NOT set autoPinApplied.
+     * Idempotent — no-op if the target is already pinned or not yet in the meeting.
+     */
+    ensureTargetPinnedForMinimize(): void {
+        const targetUserIdentity = this.autoPinTargetUserIdentity;
+        if (!targetUserIdentity) return;
+
+        const participants = this.callRoomStore.participantStore.participants;
+        const targetParticipant = participants.find(
+            p => p.userIdentity === targetUserIdentity && p.id !== this.currentParticipantId
+        );
+
+        if (targetParticipant && this.pinnedParticipantId !== targetParticipant.id) {
+            logger.debug(`Ensuring target pinned for minimize: ${targetParticipant.name} (userIdentity: ${targetParticipant.userIdentity})`);
+            runInAction(() => {
+                this.pinnedParticipantId = targetParticipant.id;
+            });
+        }
+    }
     //#endregion
 
 

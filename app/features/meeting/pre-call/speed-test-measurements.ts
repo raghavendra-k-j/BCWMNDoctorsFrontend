@@ -27,28 +27,28 @@ const CLOUDFLARE_ENDPOINTS = {
 
 /**
  * Test configuration for download speed measurements
- * Multiple sizes help smooth out network fluctuations
+ * Single round for faster testing
  */
 const DOWNLOAD_TEST_CONFIG = {
-    /** File sizes to test (in bytes): 10MB, 10MB */
-    sizes: [10_000_000, 10_000_000] as const,
+    /** File size to test (in bytes): single 10MB round */
+    sizes: [10_000_000] as const,
 } as const;
 
 /**
  * Test configuration for upload speed measurements
- * Same sizes as download for consistent measurements
+ * Single round for faster testing
  */
 const UPLOAD_TEST_CONFIG = {
-    /** Payload sizes to test (in bytes): 10MB, 10MB */
-    sizes: [10_000_000, 10_000_000] as const,
+    /** Payload size to test (in bytes): single 10MB round */
+    sizes: [10_000_000] as const,
 } as const;
 
 /**
  * Test configuration for latency measurements
  */
 const LATENCY_TEST_CONFIG = {
-    /** Number of ping requests to make */
-    iterations: 5,
+    /** Number of ping requests to make — single round */
+    iterations: 1,
 } as const;
 
 /**

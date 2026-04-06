@@ -479,6 +479,20 @@ export class PatientFormStore {
                 this.registrationDate.validate();
             }
         );
+
+        // Auto-set salutation to "Mrs" when marital status is anything other than "Single"
+        reaction(
+            () => this.maritalStatus.value,
+            (maritalStatus) => {
+                if (maritalStatus) {
+                    if (maritalStatus.toLowerCase() === "single") {
+                        this.salutation.set("Ms");
+                    } else {
+                        this.salutation.set("Mrs");
+                    }
+                }
+            }
+        );
     }
     //endregion
 
@@ -505,7 +519,7 @@ export class PatientFormStore {
         if (age < 10 && age >= 5) {
             return "Age is below 10 years. Please verify before proceeding.";
         }
-        if (age > 90) {
+        if (age > 90 && age <= 100) {
             return "Age is above 90 years. Please verify before proceeding.";
         }
         return null;
