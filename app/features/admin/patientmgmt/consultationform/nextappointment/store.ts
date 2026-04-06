@@ -120,32 +120,11 @@ export class NextAppointmentStore {
         // For all modes (add, edit, view), enforce:
         // - Required only when followUpType is "specificDate"
         // - Must be after the visit date
-        // - Must not be in the past (i.e., today or a future date)
-        const baseValidator = GynacValidators.buildFollowUpDateValidator({
+        const validator = GynacValidators.buildFollowUpDateValidator({
             label: "Follow-up Date",
             getVisitDate: this.getVisitDate,
             isRequired: () => this.followUpType.value === "specificDate"
         });
-
-        const noPastValidator = (value: Date | null) => {
-            if (!value) return null;
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const checkDate = new Date(value);
-            checkDate.setHours(0, 0, 0, 0);
-
-            if (checkDate < today) {
-                return "Follow-up Date cannot be in the past";
-            }
-            return null;
-        };
-
-        const validator = composeRules<Date | null>([
-            baseValidator,
-            noPastValidator
-        ]);
 
         this.followUpDate = this.form.field<Date | null>("followUpDate", this.followUpDate.value, {
             validator

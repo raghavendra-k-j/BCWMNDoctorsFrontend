@@ -6,7 +6,7 @@ import { makeObservable, observable, reaction, runInAction, type IReactionDispos
 import { createContext, useContext } from "react";
 import type { PrescriptionMetaDataStore } from "../metadata-context";
 import { PrescriptionEditable } from "../models";
-import { applyPrescriptionTranscription } from "./transcription-util";
+import { applyPrescriptionTranscription, buildPrescriptionPrompt } from "./transcription-util";
 import { PrescriptionUpsertFormStore } from "./upsert-form-store";
 
 //#region Context
@@ -215,6 +215,25 @@ export class PrescriptionUpsertStore {
         });
     }
 
+    getTranscriptionPrompt() {
+        const queue = this.prescriptionQueue
+            .filter((_, index) => index !== this.selectedQueueIndex)
+            .map((item) => ({
+                medicineName: item.medicineName,
+                dose: item.dose,
+                frequency: item.frequency,
+            }));
+
+        return buildPrescriptionPrompt({
+            currentForm: {
+                medicineName: this.formStore.medicineName.value,
+                dose: this.formStore.dose.value,
+                frequency: this.formStore.frequency.value,
+            },
+            queue,
+        });
+    }
+
     // Apply prescription transcription
     applyPrescriptionTranscription(transcriptionResult: TranscribeResult) {
         applyPrescriptionTranscription(transcriptionResult, {
@@ -407,10 +426,6 @@ export class PrescriptionUpsertStore {
         clone.medicineName = p.medicineName;
         clone.dose = p.dose;
         clone.frequency = p.frequency;
-        clone.duration = p.duration;
-        clone.durationUnit = p.durationUnit;
-        clone.intakeTime = p.intakeTime;
-        clone.instructions = p.instructions;
         return clone;
     }
     //#endregion

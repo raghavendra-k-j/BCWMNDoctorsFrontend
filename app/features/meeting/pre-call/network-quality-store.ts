@@ -7,13 +7,16 @@
  */
 
 import { toAppError } from "@/core/error/app-error-factory";
+import type { TFunction } from "i18next";
 import { logger } from "@/core/utils/logger";
 import { DataState } from "@/ui/utils/data-state";
 import { computed, makeObservable, observable, runInAction } from "mobx";
 import { PREF_KEYS } from "../constants";
-import { SpeedTestPhase, SpeedTestErrorType, type CachedSpeedTestResult, type SpeedTestProgress, type SpeedTestResult } from "./models";
-import { measureDownloadSpeed, measureUploadSpeed, measureLatency, isOnline, type MeasurementOutcome } from "./speed-test-measurements";
+import { SpeedTestPhase, SpeedTestErrorType, type CachedSpeedTestResult, type SpeedTestProgress, type SpeedTestResult, NetworkAssessmentStatus, type NetworkAssessment } from "./models";
+import { computeNetworkAssessment } from "./network-assessment";
 import type { MeetingStore } from "../store";
+import { measureDownloadSpeed, measureUploadSpeed, measureLatency, isOnline, type MeasurementOutcome } from "./speed-test-measurements";
+import { formatElapsedTime } from "@/features/common/apptmgmt/utils/appt-date-time-util";
 
 //#region Types
 
@@ -46,6 +49,9 @@ export class NetworkQualityStore {
     /** Timestamp of last completed speed test */
     lastSpeedTestTime: string | null = null;
 
+    /** The error type from the last failed test, null if no error */
+    speedTestErrorType: SpeedTestErrorType | null = null;
+
     //#endregion
 
     //#region Private State
@@ -53,6 +59,8 @@ export class NetworkQualityStore {
     private isMounted: boolean = false;
     private isTestRunning: boolean = false;
     private abortController: AbortController | null = null;
+    private testStartTime: number | null = null;
+    private countdownInterval: ReturnType<typeof setInterval> | null = null;
 
     //#endregion
 
@@ -68,9 +76,17 @@ export class NetworkQualityStore {
             speedTestProgress: observable.ref,
             lastSpeedTestResult: observable.ref,
             lastSpeedTestTime: observable.ref,
+            speedTestErrorType: observable.ref,
+            networkAssessment: computed,
+            isJoinBlockedByNetwork: computed,
+            requiresNetworkWarningAck: computed,
             shouldRunSpeedTest: computed,
             isSpeedTestRunning: computed,
         });
+    }
+
+    get t(): TFunction {
+        return this.meetingStore.t;
     }
 
     //#region Lifecycle
@@ -112,6 +128,7 @@ export class NetworkQualityStore {
         }
 
         this.isTestRunning = false;
+        this.stopCountdownTimer();
         logger.debug("[NetworkQualityStore] Unmounted");
     }
 
@@ -153,7 +170,7 @@ export class NetworkQualityStore {
                 );
                 this.speedTestProgress = {
                     phase: SpeedTestPhase.IDLE,
-                    phaseLabel: 'Connection lost - please check your network',
+                    phaseLabel: this.t("devices.internet.errors.connectionLost"),
                     downloadSpeedMbps: 0,
                     uploadSpeedMbps: 0,
                     latencyMs: 0,
@@ -179,6 +196,43 @@ export class NetworkQualityStore {
         const cached = this.getCachedSpeedTestResult();
         const cacheDuration = this.meetingStore.meetingConfig.speedTestCacheDurationMs;
         return !this.isCacheValid(cached, cacheDuration);
+    }
+
+    /**
+     * Computed network assessment based on current state.
+     * Uses the pure policy layer to normalize raw inputs into a consistent assessment.
+     */
+    get networkAssessment(): NetworkAssessment {
+        return computeNetworkAssessment({
+            lowBandwidthAction: this.meetingStore.meetingConfig.lowBandwidthAction,
+            minDownloadBandwidthMbps: this.meetingStore.meetingConfig.minDownloadBandwidthMbps,
+            minUploadBandwidthMbps: this.meetingStore.meetingConfig.minUploadBandwidthMbps,
+            isTestRunning: this.isSpeedTestRunning,
+            lastResult: this.lastSpeedTestResult,
+            speedTestErrorType: this.speedTestErrorType,
+            lastTestedAt: this.lastSpeedTestTime,
+        });
+    }
+
+    /**
+     * True when the network assessment status is TESTING or BLOCK or ERROR.
+     * Used by PreCallStore and Join buttons to gate joining.
+     */
+    get isJoinBlockedByNetwork(): boolean {
+        const status = this.networkAssessment.status;
+        return (
+            status === NetworkAssessmentStatus.TESTING ||
+            status === NetworkAssessmentStatus.BLOCK ||
+            status === NetworkAssessmentStatus.ERROR
+        );
+    }
+
+    /**
+     * True when the assessment is WARN and the user hasn't yet acknowledged.
+     * PreCallStore uses this to show the warning confirmation toast.
+     */
+    get requiresNetworkWarningAck(): boolean {
+        return this.networkAssessment.status === NetworkAssessmentStatus.WARN;
     }
 
     //#endregion
@@ -212,15 +266,20 @@ export class NetworkQualityStore {
 
         this.abortController = new AbortController();
         this.isTestRunning = true;
+        this.testStartTime = Date.now();
 
         try {
             // Initialize test state
             runInAction(() => {
+                this.speedTestErrorType = null;
                 this.speedTestState = DataState.loading();
                 this.speedTestProgress = this.createInitialProgress();
             });
 
             logger.debug("[NetworkQualityStore] Starting speed test");
+
+            // Start countdown timer
+            this.startCountdownTimer();
 
             // Run phases with error tracking
             const outcome = await this.runAllPhases();
@@ -249,6 +308,7 @@ export class NetworkQualityStore {
         } finally {
             this.isTestRunning = false;
             this.abortController = null;
+            this.stopCountdownTimer();
         }
     }
 
@@ -268,10 +328,18 @@ export class NetworkQualityStore {
         }
 
         this.isTestRunning = false;
+        this.stopCountdownTimer();
+        this.testStartTime = null;
 
         runInAction(() => {
-            this.speedTestState = DataState.init();
+            // Restore last stable result if available, otherwise init
+            if (this.lastSpeedTestResult) {
+                this.speedTestState = DataState.data(this.lastSpeedTestResult);
+            } else {
+                this.speedTestState = DataState.init();
+            }
             this.speedTestProgress = null;
+            this.speedTestErrorType = null;
         });
     }
 
@@ -354,7 +422,6 @@ export class NetworkQualityStore {
     private async runLatencyPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.LATENCY,
-            phaseLabel: 'Testing connection latency...',
             completedSteps: 0,
             progressPercent: 0,
         });
@@ -379,7 +446,6 @@ export class NetworkQualityStore {
     private async runDownloadPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.DOWNLOAD,
-            phaseLabel: 'Measuring download speed...',
         });
 
         const outcome = await measureDownloadSpeed((speed) => {
@@ -407,7 +473,6 @@ export class NetworkQualityStore {
     private async runUploadPhase(): Promise<MeasurementOutcome> {
         this.updateProgress({
             phase: SpeedTestPhase.UPLOAD,
-            phaseLabel: 'Measuring upload speed...',
         });
 
         const outcome = await measureUploadSpeed((speed) => {
@@ -434,6 +499,12 @@ export class NetworkQualityStore {
     private finalizeResults(result: SpeedTestResult, latencyMs: number): void {
         const testedAt = new Date().toISOString();
 
+        // Calculate elapsed time
+        const elapsedSeconds = this.testStartTime
+            ? Math.floor((Date.now() - this.testStartTime) / 1000)
+            : 0;
+        const elapsedFormatted = formatElapsedTime(elapsedSeconds);
+
         // Cache the results
         this.setCachedSpeedTestResult({
             downloadSpeedMbps: result.downloadSpeedMbps,
@@ -443,14 +514,15 @@ export class NetworkQualityStore {
 
         // Update state with final results
         runInAction(() => {
+            this.speedTestErrorType = null;
             this.speedTestState = DataState.data(result);
             this.lastSpeedTestResult = result;
             this.lastSpeedTestTime = testedAt;
 
-            // Final progress update
+            // Final progress update with elapsed time
             this.speedTestProgress = {
                 phase: SpeedTestPhase.COMPLETED,
-                phaseLabel: 'Speed test completed!',
+                phaseLabel: this.t("devices.internet.completedDesc", { seconds: elapsedFormatted }),
                 downloadSpeedMbps: result.downloadSpeedMbps,
                 uploadSpeedMbps: result.uploadSpeedMbps,
                 latencyMs,
@@ -482,6 +554,7 @@ export class NetworkQualityStore {
         logger.error(`[NetworkQualityStore] Speed test error (${type}):`, message);
 
         runInAction(() => {
+            this.speedTestErrorType = type;
             this.speedTestState = DataState.error(toAppError(new Error(message)));
             this.speedTestProgress = {
                 phase: SpeedTestPhase.IDLE,
@@ -498,19 +571,20 @@ export class NetworkQualityStore {
 
     /**
      * Get user-friendly error message for phase label
+     * Uses localized messages for better user experience
      */
     private getErrorPhaseLabel(type: SpeedTestErrorType): string {
         switch (type) {
             case SpeedTestErrorType.NETWORK_OFFLINE:
-                return 'No internet connection';
+                return this.t("devices.internet.errors.offline");
             case SpeedTestErrorType.CONNECTION_LOST:
-                return 'Connection lost during test';
+                return this.t("devices.internet.errors.connectionLost");
             case SpeedTestErrorType.ALL_TESTS_FAILED:
-                return 'Unable to measure speed';
+                return this.t("devices.internet.errors.allTestsFailed");
             case SpeedTestErrorType.TIMEOUT:
-                return 'Test timed out';
+                return this.t("devices.internet.errors.timeout");
             default:
-                return 'Speed test failed';
+                return this.t("devices.internet.errors.unknown");
         }
     }
 
@@ -519,12 +593,70 @@ export class NetworkQualityStore {
     //#region Progress Helpers
 
     /**
+     * Start the countdown timer that updates the phaseLabel with localized messages combined with current phase
+     */
+    private startCountdownTimer(): void {
+        // Clear any existing interval
+        if (this.countdownInterval) {
+            clearInterval(this.countdownInterval);
+        }
+
+        this.countdownInterval = setInterval(() => {
+            if (!this.isTestRunning || !this.testStartTime || !this.speedTestProgress) {
+                this.stopCountdownTimer();
+                return;
+            }
+
+            const currentPhase = this.speedTestProgress.phase;
+
+            // Build phase description
+            const phaseDesc = this.getPhaseDescription(currentPhase);
+
+            runInAction(() => {
+                if (this.speedTestProgress) {
+                    // Create new object to trigger observable.ref reactivity
+                    this.speedTestProgress = {
+                        ...this.speedTestProgress,
+                        phaseLabel: phaseDesc,
+                    };
+                }
+            });
+        }, 1000);
+    }
+
+    /**
+     * Get a short description for the current phase
+     */
+    private getPhaseDescription(phase: SpeedTestPhase): string {
+        switch (phase) {
+            case SpeedTestPhase.LATENCY:
+                return this.t("devices.internet.phases.latency");
+            case SpeedTestPhase.DOWNLOAD:
+                return this.t("devices.internet.phases.download");
+            case SpeedTestPhase.UPLOAD:
+                return this.t("devices.internet.phases.upload");
+            default:
+                return this.t("devices.internet.phases.starting");
+        }
+    }
+
+    /**
+     * Stop the countdown timer
+     */
+    private stopCountdownTimer(): void {
+        if (this.countdownInterval) {
+            clearInterval(this.countdownInterval);
+            this.countdownInterval = null;
+        }
+    }
+
+    /**
      * Create initial progress state
      */
     private createInitialProgress(): SpeedTestProgress {
         return {
             phase: SpeedTestPhase.IDLE,
-            phaseLabel: 'Starting speed test...',
+            phaseLabel: this.t("devices.internet.phases.starting"),
             downloadSpeedMbps: 0,
             uploadSpeedMbps: 0,
             latencyMs: 0,

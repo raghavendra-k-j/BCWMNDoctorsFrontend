@@ -2,30 +2,35 @@
     "recording": {
         "actions": {
             "start": "Start recording",
-            "pause": "Pause recording",
-            "resume": "Resume recording",
-            "stop": "Stop and transcribe",
-            "discard": "Discard recording"
+            "pause": "Pause",
+            "resume": "Resume",
+            "stop": "Done",
+            "discard": "Discard",
+            "retry": "Try again",
+            "errorInfo": "What went wrong?"
         },
         "tooltips": {
-            "startRecording": "Start voice recording",
-            "pauseRecording": "Pause recording",
-            "resumeRecording": "Resume recording",
-            "stopAndTranscribe": "Stop and transcribe audio",
-            "discardRecording": "Discard recording"
+            "startRecording": "Tap to start voice recording",
+            "pauseRecording": "Pause your recording",
+            "resumeRecording": "Continue recording",
+            "stopAndTranscribe": "Finish and fill the form",
+            "discardRecording": "Delete this recording",
+            "retryTranscription": "Try again",
+            "errorInfo": "See error details"
         },
         "notifications": {
             "maxDurationReached": {
-                "message": "Maximum recording duration reached",
-                "description": "You've hit the recording limit. Tap Done to transcribe."
+                "message": "Recording limit reached",
+                "description": "You've reached the maximum recording length. Tap Done to fill the form."
             },
             "resumeBlocked": {
-                "message": "Cannot resume recording",
-                "description": "Maximum duration reached. Tap Done to transcribe."
+                "message": "Can't continue recording",
+                "description": "You've reached the recording limit. Tap Done to fill the form."
             }
         },
         "status": {
-            "processing": "Processing..."
+            "processing": "Filling form...",
+            "error": "Couldn't fill the form"
         },
         "timer": {
             "separator": "/"
@@ -33,47 +38,79 @@
         "errors": {
             "microphoneBlocked": {
                 "message": "Microphone access blocked",
-                "description": "Please enable microphone permissions in your browser settings to use voice input."
+                "description": "It looks like microphone access is blocked. Please enable it in your browser settings and try again."
             },
             "microphoneFailed": {
-                "message": "Failed to access microphone",
-                "description": "Could not get access to your microphone. Please check your browser permissions."
+                "message": "Couldn't access microphone",
+                "description": "We weren't able to reach your microphone. Please check your browser permissions and try again."
             },
             "startFailed": {
-                "message": "Failed to start recording",
-                "description": "Could not initialize the audio recorder."
+                "message": "Couldn't start recording",
+                "description": "Something went wrong while starting the recorder. Please try again."
             },
             "recordingError": {
-                "message": "Recording error",
-                "description": "An error occurred during recording."
+                "message": "Recording interrupted",
+                "description": "Something went wrong during your recording. Please try again."
             },
             "noAudio": {
-                "message": "No audio recorded",
-                "description": "The recording appears to be empty. Please try again."
+                "message": "No audio captured",
+                "description": "Your recording appears to be empty. Please try speaking and record again."
             },
             "tooShort": {
                 "message": "Recording too short",
-                "description": "Please record for at least {{minSeconds}} seconds."
+                "description": "Please record for at least {{minSeconds}} seconds and try again."
             }
         }
     },
     "global": {
         "selector": {
-            "title": "Select Form",
-            "subtitle": "Choose which form to fill with voice"
+            "title": "Select a Form",
+            "subtitle": "Choose which form you'd like to fill using your voice"
         },
         "tooltips": {
-            "startRecording": "Start voice recording to fill form",
-            "pauseRecording": "Pause recording",
-            "resumeRecording": "Resume recording",
-            "stopAndTranscribe": "Stop and transcribe audio",
-            "discardRecording": "Discard recording"
+            "startRecording": "Tap to fill this form with your voice",
+            "pauseRecording": "Pause your recording",
+            "resumeRecording": "Continue recording",
+            "stopAndTranscribe": "Finish and fill the form",
+            "discardRecording": "Delete this recording",
+            "retryTranscription": "Try again",
+            "errorInfo": "See error details"
         },
         "errors": {
             "noForms": {
-                "message": "No forms available",
+                "message": "No forms found",
                 "description": "There are no forms on this page that support voice input."
             }
+        }
+    },
+    "recordingTabSwitch": {
+        "title": "You have an active recording",
+        "target": "Recording for: {{target}}",
+        "waiting": "Please wait — we're filling the form with your recording. This will only take a moment.",
+        "status": {
+            "idle": "No active recording",
+            "recording": "Recording in progress",
+            "paused": "Recording is paused",
+            "processing": "Filling the form...",
+            "error": "Recording couldn't be completed"
+        },
+        "description": {
+            "idle": "No active recording to resolve.",
+            "recording": "You're still recording for this section. Finish it here before moving on, or stop it to discard.",
+            "paused": "Your recording is paused here. Finish it or stop it before switching sections.",
+            "processing": "We're filling in this section from your recording. Wait a moment, or stop it to move on now.",
+            "error": "We couldn't fill this section from your recording. Try again here, or stop it and move on."
+        },
+        "actions": {
+            "stopAndContinue": "Stop and move on",
+            "stayHere": "Stay here",
+            "completeRecording": "Finish recording"
+        }
+    },
+    "feedback": {
+        "noChange": {
+            "title": "This recording did not update this form.",
+            "description": "If you expected changes, please record again and clearly mention what to add or update."
         }
     }
 }

@@ -173,13 +173,13 @@ export class UploadFileStore {
     }
 
     setModalFile(file: File | null) {
-        logger.debug("filename", file?.name)
+        logger.debug("filename", file?.name);
+
+        const isRemoving = this.modalFile !== null && file === null;
+
         if (file) {
-            debugger
             const error = validateReportFile(file);
-            debugger
             if (error) {
-                debugger
                 toast.error("please upload a valid file");
                 this.modalFile = null;
                 this.markTouched("file");
@@ -192,12 +192,16 @@ export class UploadFileStore {
         this.markTouched("file");
         if (file) {
             this.setErrors({ ...this.errors, file: undefined });
+            toast.success("File uploaded successfully");
         } else {
             // Validate if required (if no existing file or existing is removed)
             if (!this.isEditMode || this.isExistingFileRemoved) {
                 this.setErrors({ ...this.errors, file: "Please upload a report file." });
             } else {
                 this.setErrors({ ...this.errors, file: undefined });
+            }
+            if (isRemoving) {
+                toast.success("File removed successfully");
             }
         }
     }
@@ -250,11 +254,15 @@ export class UploadFileStore {
     }
 
     setExistingFileRemoved(removed: boolean) {
+        const isRemovingExisting = !this.isExistingFileRemoved && removed;
         this.isExistingFileRemoved = removed;
         if (removed && !this.modalFile) {
             this.setErrors({ ...this.errors, file: "Please upload a report file." });
         } else {
             this.setErrors({ ...this.errors, file: undefined });
+        }
+        if (isRemovingExisting) {
+            toast.success("File removed successfully");
         }
     }
 

@@ -13,7 +13,6 @@ import {
     DetailPanelSeparator,
     DetailPanelTitle,
 } from "@/features/shared/components/card/detail-panel-card";
-import { canEditStaff } from "@/features/shared/permissions";
 import { baseNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrlSafe } from "@/infra/api/server-file";
 import { Avatar } from "@/ui/components/avatar/avatar";
@@ -58,7 +57,6 @@ function BasicInformationView() {
     const staffDetails = staffDetailsStore.staffDetails;
     const store = useStaffProfileStore();
     const t = store.t;
-    const isOwnProfile = staffDetailsStore.staffId === staffDetailsStore.actor.staffId;
 
     return (
         <DetailPanelCard>
@@ -70,14 +68,6 @@ function BasicInformationView() {
                     </div>
 
                     <div className="@container/basic_fields flex-1 min-w-0 flex flex-col gap-6">
-
-                        <div className="flex justify-end">
-                            {(canEditStaff(staffDetailsStore.actor.sessionRole) || isOwnProfile) && (
-                                <Button variant="outline" size="sm" onClick={() => store.enterEditMode()}>
-                                    {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
-                                </Button>
-                            )}
-                        </div>
 
                         <div className="grid grid-cols-1 @md/basic_fields:grid-cols-2 @xl/basic_fields:grid-cols-3 gap-4">
                             <DetailPanelItem

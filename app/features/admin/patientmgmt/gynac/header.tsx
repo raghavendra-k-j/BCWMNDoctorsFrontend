@@ -3,9 +3,9 @@ import { PatientViewHeader } from "@/features/patient/gynaecology-records/view-h
 import { AdminHeaderContainer, AdminPageHeaderBar, AdminTitleGroup } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb, AdminPageCrumbSeparator, AdminPageTitle } from "@/features/shared/components/admin-containers/admin-page-title";
 import { CreateButton } from "@/features/shared/components/button/create-button";
+import { type RecordingNavigationController, useRecordingAwareTabSwitch } from "@/features/shared/components/recording-navigation";
 import { buildGynecologyRecordsAddRoute, buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, gynecologyNamespace } from "@/i18n/namespaces";
-import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { Button } from "@/ui/components/button";
 import { SearchInput } from "@/ui/components/search-input";
 import { SquareTab, SquareTabContent, SquareTabList, SquareTabTrigger } from "@/ui/components/tabs/square-tab-withoutgap";
@@ -262,10 +262,8 @@ interface AddEditHeaderProps {
   diagnosisContent?: ReactNode;
   managementContent?: ReactNode;
   error?: ReactNode;
-  /** Whether voice recording is currently active (recording/paused/processing) */
-  isRecordingActive?: boolean;
+  recordingController: RecordingNavigationController;
   /** Called when the user confirms "Stop & Switch" — parent should stop the recording */
-  onStopRecording?: () => void;
 }
 
 // Main header component for add/edit visit pages
@@ -283,39 +281,37 @@ export function AddEditHeader({
   examinationContent,
   managementContent,
   error,
-  isRecordingActive = false,
-  onStopRecording,
+  recordingController,
 }: AddEditHeaderProps) {
   const { t } = useTranslation([gynecologyNamespace, baseNamespace]);
   const [activeTab, setActiveTab] = useState("hopi");
-  const [pendingTab, setPendingTab] = useState<string | null>(null);
-  const [showRecordingWarning, setShowRecordingWarning] = useState(false);
-
-  // Guard: intercept tab switch when recording is active
-  const handleTabChange = (newTab: string) => {
-    if (isRecordingActive) {
-      setPendingTab(newTab);
-      setShowRecordingWarning(true);
-      return;
+  const recordingTabGuard = useRecordingAwareTabSwitch({
+    currentValue: activeTab,
+    onCommit: setActiveTab,
+    recordingController,
+  });
+  const getTabLabel = (tab: string) => {
+    switch (tab) {
+      case "hopi":
+        return t("tabs.hopi");
+      case "medical-history":
+        return t("tabs.medical.history");
+      case "examination":
+        return t("tabs.examination");
+      case "management":
+        return t("tabs.management");
+      default:
+        return tab;
     }
-    setActiveTab(newTab);
+  };
+
+  const handleTabChange = (newTab: string) => {
+    recordingTabGuard.requestTabChange(newTab, getTabLabel(newTab));
   };
 
   // "Stop & Switch" — stop recording, then switch tab
-  const handleStopAndSwitch = () => {
-    onStopRecording?.();
-    if (pendingTab) {
-      setActiveTab(pendingTab);
-    }
-    setPendingTab(null);
-    setShowRecordingWarning(false);
-  };
 
   // "Keep Recording" — dismiss dialog, stay on current tab
-  const handleKeepRecording = () => {
-    setPendingTab(null);
-    setShowRecordingWarning(false);
-  };
 
   return (
     <>
@@ -353,20 +349,7 @@ export function AddEditHeader({
         error={error}
       />
 
-      {/* Recording-Active Tab Switch Warning */}
-      <ConfirmationDialog
-        open={showRecordingWarning}
-        onOpenChange={(open) => {
-          if (!open) handleKeepRecording();
-        }}
-        title={t("recordingInProgressWarning.title", { ns: baseNamespace })}
-        description={t("recordingInProgressWarning.description", { ns: baseNamespace })}
-        confirmLabel={t("recordingInProgressWarning.confirmLabel", { ns: baseNamespace })}
-        cancelLabel={t("recordingInProgressWarning.cancelLabel", { ns: baseNamespace })}
-        variant="destructive"
-        onConfirm={handleStopAndSwitch}
-        onCancel={handleKeepRecording}
-      />
+      {recordingTabGuard.dialog}
     </>
   );
 }

@@ -15,7 +15,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("visit.info")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("visit.info")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
                         <FormDataItem
@@ -35,7 +35,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>Presenting Complaints</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("presenting.complaints")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
                         {renderValue(consultation.complaints)}
@@ -47,7 +47,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("follow.up")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("follow.up")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 lg:p-6">
 
@@ -74,7 +74,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("symptoms")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("symptoms")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
                         {renderValue(consultation.symptoms)}
@@ -86,7 +86,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("diagnosis")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("diagnosis")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
                         {renderValue(consultation.diagnosis)}
@@ -98,7 +98,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("risks")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("risks")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
                         {renderValue(consultation.risks)}
@@ -110,7 +110,7 @@ export function VisitFormView({ consultation, t }: { consultation: ConsultationR
             <FormCard>
                 <FormCardSection>
                     <FormSectionHeader>
-                        <FormSectionTitle>{t("plan.of.management")}</FormSectionTitle>
+                        <FormSectionTitle className="px-3 sm:px-6">{t("plan.of.management")}</FormSectionTitle>
                     </FormSectionHeader>
                     <FormSectionContent className="p-3 sm:p-4 lg:p-6 text-sm break-words">
                         {renderValue(consultation.planOfManagement)}

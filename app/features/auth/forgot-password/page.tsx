@@ -85,8 +85,20 @@ function IdentifierInput() {
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
     const recaptchaRef = useRef<ReCAPTCHA>(null);
+    const captchaWrapperRef = useRef<HTMLDivElement>(null);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
     const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
+
+    useEffect(() => {
+        const el = captchaWrapperRef.current;
+        if (!el) return;
+        const observer = new ResizeObserver(() => {
+            const scale = Math.min(el.offsetWidth / 304, 1);
+            el.style.setProperty("--rc-scale", String(scale));
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -235,7 +247,8 @@ function OtpInput() {
                 {/* Resend countdown */}
                 <Observer>
                     {() => (
-                        <div className="flex justify-end">
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm text-muted-foreground">Didn't receive code?</span>
                             {store.maxResendAttemptsReached ? (
                                 <span className="text-sm text-destructive">
                                     Maximum resend attempts reached
@@ -251,7 +264,7 @@ function OtpInput() {
                                 </button>
                             ) : (
                                 <span className="text-sm text-muted-foreground">
-                                    OTP expires in {formatOtpTimer(store.resendCountdown)}
+                                    Resend in {formatOtpTimer(store.resendCountdown)}
                                 </span>
                             )}
                         </div>
@@ -310,6 +323,7 @@ function ResetPasswordForm() {
                     label={t("forgotPassword.unified.confirmPasswordLabel")}
                     placeholder={t("forgotPassword.unified.confirmPasswordPlaceholder")}
                     field={store.confirmPasswordField}
+                    onPaste={(e) => e.preventDefault()}
                 />
 
                 <Observer>

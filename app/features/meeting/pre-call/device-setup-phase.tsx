@@ -50,7 +50,7 @@ export function DeviceSetupPhase() {
                                     label={t("actions.joinNow", {ns: meetingNamespace})}
                                     onClick={() => preCallStore.joinMeeting()}
                                     loading={preCallStore.joinState.isLoading}
-                                    glowing={canJoin}
+                                    glowing={!preCallStore.networkQualityStore.isSpeedTestRunning}
                                     className="w-full"
                                 />
                             </>

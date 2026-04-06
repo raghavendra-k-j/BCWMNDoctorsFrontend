@@ -16,6 +16,7 @@ import { getApptDetails } from "@/domain/appt/services/apptmgmt-service";
 import { useSessionStore } from "@/features/session/context";
 import { CommonUploadReport } from "@/features/common/upload report/page";
 import { PatientPageContainer } from "@/features/shared/components/patient-containers/page-container";
+import { OverflowText } from "@/ui/components/overflow-text/overflow-text";
 
 /* ------------------------------------------------------------------ */
 
@@ -108,9 +109,14 @@ const UploadFilePageInner: React.FC = observer(() => {
               <div className="flex items-center gap-3">
                 <PageTitleItem
                   label="Doctor Name"
-                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
+                  value={
+                    <OverflowText
+                      text={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`.trim()}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                 />
-                
+
 
                 <span className="text-secondary">|</span>
 
@@ -147,7 +153,12 @@ const UploadFilePageInner: React.FC = observer(() => {
                 <PageTitleItem
                   className="text-sm"
                   label="Doctor"
-                  value={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`}
+                  value={
+                    <OverflowText
+                      text={`${store.appointment.doctorInfo.firstName} ${store.appointment.doctorInfo.lastName || ""}`.trim()}
+                      className="max-w-[150px] sm:max-w-[250px]"
+                    />
+                  }
                   labelClassName="text-xs"
                   valueClassName="text-xs font-medium"
                 />

@@ -1,5 +1,5 @@
 import { logger } from "@/core/utils/logger";
-import { showChatMessageToast, showSpeakingWhileMutedToast } from "../components/toast";
+import { showChatMessageToast, showParticipantJoinedToast, showParticipantLeftToast, showSpeakingWhileMutedToast } from "../components/toast";
 import { CALL_SOUND_FILES } from "../constants";
 import { ConnectionState, type ConnectionChangePayload } from "../core/meeting-client";
 import type { ActiveScreenShareChangePayload, ActiveSpeaker, MeetingChatMessage, MeetingParticipant, MeetingParticipantPayload, PeerScreenShareStateChangePayload } from "../core/modals";
@@ -116,12 +116,46 @@ export class MeetingEventsManager {
         this.callRoomStore.healthStore.onParticipantCountChanged();
         // Try auto-pin in case the target participant just joined
         this.screenShareStore.tryAutoPin();
+
+        // Handle minimized state
+        const isMinimized = this.callRoomStore.isViewMinimized || this.callRoomStore.miniPlayerStore.isInPipMode;
+        if (isMinimized) {
+            // Ensure the target participant is pinned in the mini view
+            this.screenShareStore.ensureTargetPinnedForMinimize();
+
+            // Show toast if the target participant (other role) just joined
+            const targetUserIdentity = this.screenShareStore.autoPinTargetUserIdentity;
+            if (targetUserIdentity) {
+                const joinedTarget = users.find(u => u.userIdentity === targetUserIdentity);
+                if (joinedTarget) {
+                    showParticipantJoinedToast(
+                        this.callRoomStore.t,
+                        joinedTarget.name
+                    );
+                }
+            }
+        }
     }
 
     private async onUsersLeft(users: MeetingParticipant[]) {
         logger.debug("Users left:", users.length);
         await this.callRoomStore.participantStore.syncParticipants();
         this.callRoomStore.healthStore.onParticipantCountChanged();
+
+        // Show toast if the target participant (other role) left while minimized
+        const isMinimized = this.callRoomStore.isViewMinimized || this.callRoomStore.miniPlayerStore.isInPipMode;
+        if (isMinimized) {
+            const targetUserIdentity = this.screenShareStore.autoPinTargetUserIdentity;
+            if (targetUserIdentity) {
+                const leftTarget = users.find(u => u.userIdentity === targetUserIdentity);
+                if (leftTarget) {
+                    showParticipantLeftToast(
+                        this.callRoomStore.t,
+                        leftTarget.name
+                    );
+                }
+            }
+        }
     }
 
     private async onUsersUpdated(users: MeetingParticipantPayload[]) {

@@ -9,6 +9,7 @@ import { ActionDialog, ActionDialogBody, ActionDialogCloseButton, ActionDialogCo
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { useSessionStore } from "@/features/session/context";
 
+import { ROLE_DESCRIPTION_MAX_LENGTH, ROLE_NAME_MAX_LENGTH } from "@/domain/common/const/role-const";
 import { baseNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
@@ -156,6 +157,7 @@ function ModalInner({ onRequestClose }: { onRequestClose: () => void }) {
                                     field={store.formStore.name}
                                     required
                                     disabled={disabled}
+                                    maxLength={ROLE_NAME_MAX_LENGTH}
                                 />
 
                                 {/* Role Description */}
@@ -166,6 +168,8 @@ function ModalInner({ onRequestClose }: { onRequestClose: () => void }) {
                                     placeholder={t("fields.description.placeholder", { ns: roleMgmtNamespace })}
                                     field={store.formStore.description}
                                     disabled={disabled}
+                                    maxLength={ROLE_DESCRIPTION_MAX_LENGTH}
+                                    showCharacterCount={true}
                                 />
 
                                 {/* Role Type */}
