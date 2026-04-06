@@ -158,7 +158,7 @@ function BasicInformation() {
                                 inputFormatters={[hospitalNumberFormatter()]}
                                 maxLength={PATIENT_HOSPITAL_NO_MAX_LENGTH}
                                 minLength={PATIENT_HOSPITAL_NO_MIN_LENGTH}
-                                disabled={store.isSelfRegistration}
+                                disabled={store.isSelfRegistration || (store.isUpdate && store.sessionStore.isPatientLoggedIn)}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
