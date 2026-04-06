@@ -25,6 +25,10 @@ export class PermissionsStore {
     pendingPermissionId: string | null = null;
     affectedPermissions: Permission[] = [];
 
+    // State for implicit permission clicked dialog
+    implicitPermissionDialogOpen = false;
+    implicitPermissionInfo: { permission: Permission; dependentPermissions: Permission[] } | null = null;
+
     constructor({ upsertStore }: PermissionsStoreProps) {
         this.upsertStore = upsertStore;
 
@@ -36,6 +40,8 @@ export class PermissionsStore {
             dependencyDialogOpen: observable,
             pendingPermissionId: observable,
             affectedPermissions: observable.shallow,
+            implicitPermissionDialogOpen: observable,
+            implicitPermissionInfo: observable.ref,
             areAllPermissionsSelected: computed,
             areSomePermissionsSelected: computed,
             allPermissionsState: computed,
@@ -45,6 +51,8 @@ export class PermissionsStore {
             toggleAllPermissions: action,
             confirmUncheckPermission: action,
             cancelUncheckPermission: action,
+            showImplicitPermissionDialog: action,
+            closeImplicitPermissionDialog: action,
             loadPermissionGroups: action,
             loadSelectedPermissions: action,
             clear: action,
@@ -238,6 +246,30 @@ export class PermissionsStore {
         this.dependencyDialogOpen = false;
         this.pendingPermissionId = null;
         this.affectedPermissions = [];
+    }
+    //endregion
+
+
+    //region Implicit Permission Dialog
+    showImplicitPermissionDialog(permissionId: string): void {
+        const permission = this.permissionById.get(permissionId);
+        if (!permission) return;
+
+        const dependentPermissions = this.getPermissionsThatDependOn(permissionId)
+            .filter(p => this.selectedPermissionIds.has(p.permissionId));
+
+        if (dependentPermissions.length > 0) {
+            this.implicitPermissionInfo = {
+                permission,
+                dependentPermissions
+            };
+            this.implicitPermissionDialogOpen = true;
+        }
+    }
+
+    closeImplicitPermissionDialog(): void {
+        this.implicitPermissionDialogOpen = false;
+        this.implicitPermissionInfo = null;
     }
     //endregion
 
