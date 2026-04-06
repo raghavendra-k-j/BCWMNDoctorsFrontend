@@ -4,10 +4,10 @@ import { FormCard, FormCardSection, FormSectionHeader, FormSectionTitle, FormSec
 function MobileSectionItem({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div>
-            <div className="px-4 py-2.5 border-b border-default bg-surface">
+            <div className="px-4 pt-3 pb-1 bg-surface">
                 <h3 className="text-sm font-semibold text-primary">{title}</h3>
             </div>
-            <div className="px-4 py-3">{children}</div>
+            <div className="px-4 pt-1 pb-3">{children}</div>
         </div>
     );
 }
@@ -26,6 +26,7 @@ export function MobileTestsScansView({ consultation, t }: { consultation: Consul
                     </ul>
                 ) : <span className="text-sm text-secondary italic">-</span>}
             </MobileSectionItem>
+            <div className="mx-4 border-t border-default" />
             <MobileSectionItem title={t("scansImaging")}>
                 {scanItems.length > 0 ? (
                     <ul className="list-disc list-inside space-y-1">

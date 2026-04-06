@@ -38,10 +38,10 @@ function SectionCard({ children }: { children: React.ReactNode }) {
 function SectionItem({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div>
-            <div className="px-4 py-2.5 border-b border-default bg-surface">
+            <div className="px-4 pt-3 pb-1 bg-surface">
                 <h3 className="text-sm font-semibold text-primary">{title}</h3>
             </div>
-            <div className="px-4 py-3">
+            <div className="px-4 pb-3 pt-1">
                 {children}
             </div>
         </div>
@@ -61,6 +61,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                     <SectionItem title="Presenting Complaints">
                         <ExpandableText text={data.gynaecologyEntity?.presentComplaints || "-"} />
                     </SectionItem>
+                    <div className="mx-4 border-t border-default" />
                     <SectionItem title="Remarks">
                         <ExpandableText text={data.visitHeaderEntity?.advice || "-"} />
                     </SectionItem>
@@ -127,6 +128,7 @@ export function MobilePatientView({ data, activeTab }: MobilePatientViewProps) {
                             ) : <span className="text-secondary italic">-</span>}
                         </div>
                     </SectionItem>
+                    <div className="mx-4 border-t border-default" />
                     <SectionItem title="Scans/Imaging Prescribed">
                         <div className="text-sm">
                             {data.investigationHistoryEntity?.some((inv: any) => inv.scans) ? (
