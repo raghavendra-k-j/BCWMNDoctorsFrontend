@@ -178,27 +178,5 @@ export function printDirect(htmlContent: string): void {
     printWindow.document.write(htmlContent);
     printWindow.document.close();
 
-    // Wait for paged.js to render
-    const maxRetries = 50;
-    let retryCount = 0;
-
-    const checkAndPrint = () => {
-        const win = printWindow as any;
-        if (win?.PagedPolyfill?.handler?.pages) {
-            // Ready to print
-            printWindow.focus();
-            printWindow.print();
-            // Close window after print (user can control this)
-            // setTimeout(() => printWindow.close(), 1000);
-        } else if (retryCount < maxRetries) {
-            retryCount++;
-            setTimeout(checkAndPrint, 100);
-        } else {
-            // Timeout - proceed anyway
-            printWindow.focus();
-            printWindow.print();
-        }
-    };
-
-    setTimeout(checkAndPrint, 500);
+    // No automatic print trigger on mobile; wait for user to click the "Print / Save PDF" button in the HTML
 }

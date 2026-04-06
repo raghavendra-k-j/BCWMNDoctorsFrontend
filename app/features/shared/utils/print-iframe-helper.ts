@@ -14,30 +14,7 @@ export function printWithIframe(htmlContent: string): void {
             printWindow.document.write(htmlContent);
             printWindow.document.close();
             
-            // Wait for paged.js if it's present
-            const win = printWindow as any;
-            const hasPagedJs = htmlContent.includes('paged.polyfill.js');
-            
-            const triggerMobilePrint = () => {
-                printWindow.focus();
-                printWindow.print();
-            };
-
-            if (hasPagedJs) {
-                // If paged.js is used, wait for it to signal completion or timeout
-                let attempts = 0;
-                const checkReady = () => {
-                    if (win?.PagedPolyfill?.handler?.pages || attempts > 20) {
-                        triggerMobilePrint();
-                    } else {
-                        attempts++;
-                        setTimeout(checkReady, 100);
-                    }
-                };
-                checkReady();
-            } else {
-                setTimeout(triggerMobilePrint, 500);
-            }
+            // No automatic print trigger on mobile; wait for user to click the "Print / Save PDF" button in the HTML
         }
         return;
     }

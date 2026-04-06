@@ -2,14 +2,15 @@ import type { VisitSummaryPrint, PatientDetails } from "../../api/index/gynac-mo
 import i18n from "@/i18n/i18n";
 import { gynecologyNamespace, prescriptionNamespace } from "@/i18n/namespaces";
 
-import { PRINT_STYLES } from "./print-styles";
+import { getPrintStyles } from "./print-styles";
 import { buildVisitPageHTML, type PrintContext } from "./print-ui";
 
 export function generateVisitPrintHTML(
     visits: VisitSummaryPrint[],
     printDateTime: string,
     printDateFull: string,
-    logoUrl: string
+    logoUrl: string,
+    isMobile: boolean = false
 ) {
     const t = (key: string) => i18n.t(`${gynecologyNamespace}:${key}`);
     const tPresc = (key: string) => i18n.t(`${prescriptionNamespace}:${key}`);
@@ -32,13 +33,15 @@ export function generateVisitPrintHTML(
             <head>
                 <meta charset="UTF-8">
                 <title>${documentTitle}</title>
-                <script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>
+                ${!isMobile ? '<script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>' : ''}
                 <style>
-                    ${PRINT_STYLES}
+                    ${getPrintStyles(isMobile)}
                 </style>
             </head>
             <body>
             
+                <button class="mobile-print-button" onclick="window.print()">Print / Save PDF</button>
+
                 <!-- LEFT: Report Generated Timestamp -->
                 <div id="print-footer-left">Report Generated: ${printDateTime}</div>
                 
