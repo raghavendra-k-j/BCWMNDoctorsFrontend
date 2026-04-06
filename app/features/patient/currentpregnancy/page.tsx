@@ -6,7 +6,7 @@ import { pregnancyNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
 import { CurrentPregnancyStore } from "@/features/admin/patientmgmt/currentpregnancy/store";
 import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
-import { AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
+import { AdminContainer, AdminScrollableContainer } from "@/features/shared/components/admin-containers/admin-scrollable-container";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { PageError } from "@/features/common/shared/components/page-error";
 import {
@@ -42,7 +42,7 @@ export default function CurrentPregnancyPage() {
 
     return (
         <AdminFixedMain>
-            <AdminScrollableContainer>
+            <AdminContainer scrollable={true}>
                 <div className="min-h-screen w-full">
                     <Observer>
                         {() => {
@@ -173,7 +173,7 @@ export default function CurrentPregnancyPage() {
                         }}
                     </Observer>
                 </div >
-            </AdminScrollableContainer >
+            </AdminContainer >
         </AdminFixedMain >
     );
 }
