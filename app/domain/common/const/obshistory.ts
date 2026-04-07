@@ -1,12 +1,12 @@
 
-export const MAX_GRAVIDA = 30; // Rare but documented cases exist of 20+ pregnancies
-export const MAX_PARA = 25;
-export const MAX_TERM_BIRTHS = 20;
-export const MAX_PRETERM_BIRTHS = 20;
-export const MAX_MISCARRIAGES = 20;
-export const MAX_ABORTIONS = 20;
-export const MAX_ECTOPIC = 20;
-export const MAX_LIVING_CHILDREN = 30;
+export const MAX_GRAVIDA = 10; // Rare but documented cases exist of 20+ pregnancies
+export const MAX_PARA = 10;
+export const MAX_TERM_BIRTHS = 10;
+export const MAX_PRETERM_BIRTHS = 10;
+export const MAX_MISCARRIAGES = 10;
+export const MAX_ABORTIONS = 10;
+export const MAX_ECTOPIC = 10;
+export const MAX_LIVING_CHILDREN = 15;
 
 
 export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 20; // Lower bound for recording
