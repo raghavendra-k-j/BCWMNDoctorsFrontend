@@ -11,6 +11,7 @@ export const RoleListItemSchema = z.object({
     type: z.string().transform(val => StaffRoleType.requiredFromValue(val)),
     isActive: z.boolean(),
     isDefault: z.boolean(),
+    isSuperAdmin: z.boolean(),
     totalStaff: z.number(),
     createdAt: z.string().transform(val => new Date(val)),
 });
