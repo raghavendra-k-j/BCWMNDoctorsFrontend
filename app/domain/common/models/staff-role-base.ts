@@ -5,7 +5,7 @@ import { StaffRoleType } from "./staff-role-type";
 export const StaffRoleBaseJsonSchema = z.object({
     roleId: z.string(),
     type: z.string(),
-    isSuperAdmin: z.boolean(),
+    isSuperAdmin: z.boolean().nullable().default(false),
     name: z.string(),
 });
 

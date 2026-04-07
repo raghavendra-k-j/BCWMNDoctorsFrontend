@@ -145,7 +145,7 @@
     "role": {
       "label": "Role",
       "placeholder": "Select role",
-      "superAdminDisabledHint": "Only super admins can assign the super admin role"
+      "superAdminDisabledHint": "Only super admins are allowed to create staff with super admin role"
     },
     "password": {
       "label": "Password",

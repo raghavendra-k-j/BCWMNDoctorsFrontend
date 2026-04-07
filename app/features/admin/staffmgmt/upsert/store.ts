@@ -106,11 +106,6 @@ export class StaffUpsertStore {
 
     get isDoctorRoleSelected(): boolean { return !!this.formStore?.role?.value?.type?.isDoctor; }
 
-    get hasDisabledSuperAdminRole(): boolean {
-        if (this.sessionStore.adminUser.sessionRole.isSuperAdmin) return false;
-        return this.roles.some(r => r.isSuperAdmin);
-    }
-
     async loadInitData() {
         try {
             runInAction(() => this.initDataLoadState = DataState.loading());
