@@ -30,13 +30,17 @@ export function Segment({
       ref={ref}
       className={cn(
         "rounded px-[2px] py-[1px] text-sm tabular-nums outline-none",
-        "focus:bg-primary focus:text-white",
+        "focus:bg-primary-100 focus:text-primary-700",
         segment.isPlaceholder ? "text-tertiary" : "text-default",
         "text-center"
       )}
       style={{ minWidth: `${Math.max(segment.maxValue?.toString().length ?? 2, 2)}ch` }}
     >
-      {segment.isPlaceholder ? segment.placeholder : segment.text}
+      {segment.isPlaceholder
+        ? segment.placeholder
+        : (segment.type === "month" || segment.type === "day")
+          ? segment.text.padStart(2, "0")
+          : segment.text}
     </div>
   )
 }

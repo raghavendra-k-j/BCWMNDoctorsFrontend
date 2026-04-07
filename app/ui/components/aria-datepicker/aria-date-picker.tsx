@@ -20,13 +20,15 @@ export interface AriaDatePickerComponentProps {
   disabled?: boolean
   fromYear?: number
   toYear?: number
+  /** Override locale to control date format. e.g. "en-US" = MM/DD/YYYY, "en-GB" = DD/MM/YYYY */
+  locale?: string
 }
 
 function toCalDate(d: Date): CalendarDate {
-  return new CalendarDate(d.getFullYear(), d.getMonth() + 1, d.getDate())
+  return new CalendarDate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())
 }
 function fromCalDate(d: DateValue): Date {
-  return new Date(d.year, d.month - 1, d.day)
+  return new Date(Date.UTC(d.year, d.month - 1, d.day))
 }
 
 export function AriaDatePicker({
@@ -36,9 +38,12 @@ export function AriaDatePicker({
   disabled = false,
   fromYear = 1900,
   toYear = new Date().getFullYear() + 10,
+  locale: localeProp,
 }: AriaDatePickerComponentProps) {
   const [open, setOpen] = React.useState(false)
-  const { locale } = useLocale()
+  const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => value ?? new Date())
+  const { locale: systemLocale } = useLocale()
+  const locale = localeProp ?? systemLocale
 
   const calValue = React.useMemo(() => value ? toCalDate(value) : null, [value])
 
@@ -72,6 +77,31 @@ export function AriaDatePicker({
     if (hasPartialInput) onChangeRef.current?.(null)
   }, [hasPartialInput])
 
+  // Sync calendar navigation to selected value when popover opens
+  React.useEffect(() => {
+    if (open) setCalendarMonth(value ?? new Date())
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When popover closes without a date click, commit year/month navigation to the existing date
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && value) {
+      const newYear = calendarMonth.getFullYear()
+      const newMonth = calendarMonth.getMonth()
+      if (value.getUTCFullYear() !== newYear || value.getUTCMonth() !== newMonth) {
+        const day = value.getUTCDate()
+        const maxDay = new Date(newYear, newMonth + 1, 0).getDate()
+        onChange?.(new Date(Date.UTC(newYear, newMonth, Math.min(day, maxDay))))
+      }
+    }
+    setOpen(nextOpen)
+  }
+
+  // Convert UTC-stored date to local-midnight for DayPicker display
+  const calendarSelected = React.useMemo(() => {
+    if (!value) return undefined
+    return new Date(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate())
+  }, [value])
+
   return (
     <div className={cn("inline-flex flex-col gap-1", className)}>
       <div
@@ -89,7 +119,7 @@ export function AriaDatePicker({
           ))}
         </div>
 
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger asChild>
             <button type="button" disabled={disabled}
               className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-tertiary hover:text-default transition-colors outline-none">
@@ -99,12 +129,17 @@ export function AriaDatePicker({
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
-              selected={value ?? undefined}
-              onSelect={(d) => { onChange?.(d ?? null); setOpen(false) }}
+              selected={calendarSelected}
+              onSelect={(d) => {
+                if (!d) { onChange?.(null); setOpen(false); return }
+                onChange?.(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())))
+                setOpen(false)
+              }}
+              month={calendarMonth}
+              onMonthChange={setCalendarMonth}
               captionLayout="dropdown"
               startMonth={new Date(fromYear, 0)}
               endMonth={new Date(toYear, 11)}
-              defaultMonth={value ?? undefined}
               autoFocus
             />
           </PopoverContent>
