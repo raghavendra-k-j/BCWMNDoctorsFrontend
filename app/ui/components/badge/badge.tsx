@@ -21,6 +21,8 @@ const badgeVariants = cva(
                     "border-transparent bg-amber-500 text-white [a&]:hover:bg-amber-600",
                 outline:
                     "border-neutral-300 text-neutral-700 bg-transparent hover:bg-neutral-50 hover:text-neutral-900",
+                primaryTonal:
+                    "border-transparent bg-primary-50 text-primary-700",
             },
         },
         defaultVariants: {

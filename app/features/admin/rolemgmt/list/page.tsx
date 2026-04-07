@@ -152,7 +152,7 @@ function RolesTable() {
                     <div className="flex items-center gap-2">
                         <span className="text-[length:var(--data-tabe-font-size-default)]">{role.name}</span>
                         {role.isDefault && !role.isSuperAdmin && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
-                        {role.isSuperAdmin && <Badge variant="default">{t('listTable.badgeSuperAdmin')}</Badge>}
+                        {role.isSuperAdmin && <Badge variant="primaryTonal">{t('listTable.badgeSuperAdmin')}</Badge>}
                     </div>
                 ),
                 width: { kind: "flex", weight: 1, min: 200 },
