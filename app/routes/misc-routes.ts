@@ -16,10 +16,7 @@ export const siteNotFoundRoute = route("*", "./features/site/not-found/page.tsx"
 
 // Independent Web App Routes
 export const independentRoutes = [
-  route("dev/pickers", "./features/dev/pickers/page.tsx", {
-    id: "dev-pickers",
-  }),
-  route("meeting/:meetingLink", "./features/meeting/page.tsx", {
+route("meeting/:meetingLink", "./features/meeting/page.tsx", {
     id: "independent-meeting",
   }),
   route(
