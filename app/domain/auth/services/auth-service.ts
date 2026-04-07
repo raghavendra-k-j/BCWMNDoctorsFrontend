@@ -37,7 +37,8 @@ import {
     skipAccountSetupVerificationEndpoint,
     getAccountSetupStateEndpoint,
     setAccountSetupPasswordEndpoint,
-    setupDoctorProfileEndpoint
+    setupDoctorProfileEndpoint,
+    getDoctorProfilePrefillEndpoint
 } from "@/features/shared/endpoints/common";
 import { api } from "@/infra/api/api";
 import { parseApiError } from "@/infra/api/api-error-utils";
@@ -60,6 +61,8 @@ import {
     type SetAccountSetupPasswordReq,
     SetupDoctorProfileReqSchema,
     type SetupDoctorProfileReq,
+    DoctorProfilePrefillResSchema,
+    type DoctorProfilePrefillRes,
     AccountSetupStateResSchema,
     type AccountSetupStateRes,
 } from "../models/account-setup-models";
@@ -429,9 +432,13 @@ export async function setupDoctorProfile(accountSetupId: string, req: SetupDocto
         formData.append("speciality", parsedReq.speciality);
         formData.append("registrationNo", parsedReq.registrationNo);
         formData.append("careerStartDate", parsedReq.careerStartDate);
-        formData.append("registrationCertificate", parsedReq.registrationCertificate);
-        formData.append("digitalSignature", parsedReq.digitalSignature);
-        
+        if (parsedReq.registrationCertificate) {
+            formData.append("registrationCertificate", parsedReq.registrationCertificate);
+        }
+        if (parsedReq.digitalSignature) {
+            formData.append("digitalSignature", parsedReq.digitalSignature);
+        }
+
         const response = await api.client.post(setupDoctorProfileEndpoint(accountSetupId), formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
@@ -441,6 +448,17 @@ export async function setupDoctorProfile(accountSetupId: string, req: SetupDocto
         return ResEither.data(data);
     } catch (error) {
         logger.error("Failed to setup doctor profile:", error);
+        return ResEither.error(parseApiError(error));
+    }
+}
+
+export async function getDoctorProfilePrefill(accountSetupId: string): Promise<ResEither<AppError, DoctorProfilePrefillRes>> {
+    try {
+        const response = await api.client.get(getDoctorProfilePrefillEndpoint(accountSetupId));
+        const data = DoctorProfilePrefillResSchema.parse(response.data);
+        return ResEither.data(data);
+    } catch (error) {
+        logger.error("Failed to get doctor profile prefill:", error);
         return ResEither.error(parseApiError(error));
     }
 }
