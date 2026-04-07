@@ -62,7 +62,7 @@ export function RescheduleHistoryItemView({ item }: RescheduleHistoryItemProps) 
             </div>
 
             {/* Footer: Reason, Rescheduled By, Rescheduled On */}
-            <div className="px-3 py-2.5 bg-neutral-50 border-t border-secondary space-y-1 text-[13px]">
+            <div className="px-3 py-2.5 bg-neutral-50 border-t border-secondary space-y-1 text-sm-m">
                 {item.rescheduleReason && (
                     <div className="flex items-baseline gap-2">
                         <span className="text-secondary text-xs font-medium shrink-0 min-w-[105px]">Reason</span>
@@ -102,7 +102,7 @@ interface SlotRowProps {
 function SlotRow({ label, value, variant = "previous" }: SlotRowProps) {
     const isNew = variant === "new";
     return (
-        <div className="flex items-baseline gap-2 text-[12px]">
+        <div className="flex items-baseline gap-2 text-sm-m">
             <span className={`shrink-0 min-w-[40px] font-medium ${isNew ? "text-primary-400" : "text-neutral-400"}`}>
                 {label}
             </span>

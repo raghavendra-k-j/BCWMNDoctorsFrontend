@@ -113,6 +113,10 @@
   --text-base-m: 15px;
   --text-base-p: 17px;
   --text-lg-p: 19px;
+
+  /* Semantic Font Size Tokens */
+  --font-size-default: 14px;    /* table cells, search, inputs, labels */
+  --font-size-secondary: 13px;  /* table headers, secondary/helper text */
 }
 
 :root {
@@ -161,7 +165,7 @@
   --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 6px;
-  --input-font-size: 15px;
+  --input-font-size: var(--font-size-default);
   --input-shadow: var(--shadow-xs-m);
   --input-ring-color: var(--color-primary-400);
   --input-ring-offset-color: var(--color-surface);
@@ -203,7 +207,7 @@
   --dropdown-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --dropdown-item-padding-x: 8px;
   --dropdown-item-padding-y: 6px;
-  --dropdown-item-font-size: 14px;
+  --dropdown-item-font-size: var(--font-size-default);
   --dropdown-item-hover-bg: var(--color-neutral-50);
   --dropdown-item-focus-bg: var(--color-neutral-100);
   --dropdown-separator-margin: 4px;

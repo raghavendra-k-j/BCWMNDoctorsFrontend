@@ -112,7 +112,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                     ))}
                 </colgroup>
                 {/* Header with same styling as DataTable */}
-                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs text-xs [font-weight:var(--table-header-font-weight)] [text-transform:var(--table-header-case)]">
+                <TableHeader className="sticky top-0 bg-(--table-header-bg) text-(--table-header-text-default) z-30 shadow-xs [font-weight:var(--table-header-font-weight)] [text-transform:var(--table-header-case)]">
                     {adjustedHeaderGroups && (
                         <TableRow>
                             {adjustedHeaderGroups.map((group, idx) => {
@@ -156,7 +156,7 @@ export const TableWithForm = observer(function TableWithForm<T = any>({ columns,
                                 key={col.id}
                                 className={cn(
                                     paddingClass,
-                                    "text-xs text-(--table-header-text-default) border-b border-strong",
+                                    "text-(--table-header-text-default) border-b border-strong",
                                     col.stickyLeft && "sticky left-0 z-50 bg-(--table-header-bg) shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]",
                                     col.headerClassName
                                 )}
