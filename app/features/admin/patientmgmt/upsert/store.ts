@@ -190,8 +190,8 @@ export class PatientUpsertStore {
                 this.initDataState = DataState.data(undefined);
             });
 
-            // Trigger address detection for new registrations (create or self-registration)
-            if (this.isSelfRegistration || this.formAction === "create") {
+            // Trigger address detection for new registrations (self-registration only)
+            if (this.isSelfRegistration) {
                 this.detectLocationAndFillAddress();
             }
         }
