@@ -31,6 +31,7 @@ export interface SelectFormFieldProps<T> {
   name?: string
   id?: string
   disabled?: boolean
+  optionDisabled?: (option: T) => boolean
   onValueChange?: (value: T | null) => void
 }
 
@@ -50,6 +51,7 @@ function SelectFormFieldInner<T>(
     name,
     id,
     disabled,
+    optionDisabled,
     onValueChange,
   }: SelectFormFieldProps<T>,
   ref: React.ForwardedRef<HTMLButtonElement>
@@ -109,7 +111,7 @@ function SelectFormFieldInner<T>(
                 {options.map((option) => {
                   const value = String(optionValue(option))
                   return (
-                    <SelectItem key={value} value={value}>
+                    <SelectItem key={value} value={value} disabled={optionDisabled?.(option)}>
                       {optionLabel(option)}
                     </SelectItem>
                   )

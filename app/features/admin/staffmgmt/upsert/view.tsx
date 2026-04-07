@@ -139,7 +139,11 @@ function BasicInformationView() {
                                 options={store.roles}
                                 optionValue={(r: StaffRoleBase) => r.roleId}
                                 optionLabel={(r: StaffRoleBase) => r.name}
+                                optionDisabled={(r: StaffRoleBase) => r.isSuperAdmin && !store.sessionStore.adminUser.sessionRole.isSuperAdmin}
                             />
+                            {store.hasDisabledSuperAdminRole && (
+                                <p className="col-span-4 text-xs text-tertiary">{store.t('fields.role.superAdminDisabledHint', { ns: staffMgmtNamespace })}</p>
+                            )}
 
                             {!store.isUpdate && (
                                 <PasswordFormField

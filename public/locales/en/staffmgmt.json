@@ -144,7 +144,8 @@
     },
     "role": {
       "label": "Role",
-      "placeholder": "Select role"
+      "placeholder": "Select role",
+      "superAdminDisabledHint": "Only super admins can assign the super admin role"
     },
     "password": {
       "label": "Password",
