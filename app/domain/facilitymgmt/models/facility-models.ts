@@ -39,6 +39,8 @@ export const UpsertFacilityReqSchema = z.object({
     abbrevation: z.string().nullable().optional(),
     printableName: z.string().nullable().optional(),
     teleconsultationPhone: z.string(),
+    adminEmail: z.string().optional(),
+    adminPhone: z.string().optional(),
 });
 
 export type UpsertFacilityReq = z.infer<typeof UpsertFacilityReqSchema>;

@@ -205,20 +205,22 @@ export class FacilityFormStore {
             }),
         });
 
-        // Admin Setup Fields (Create Mode Only)
+        // Admin Setup Fields
+        this.adminEmail = this.form.field<string>("adminEmail", "", {
+            validator: buildEmailValidator({
+                label: this.t("facilityCreate.adminEmail.label", { ns: facilityMgmtNamespace }),
+                required: () => true,
+            }),
+        });
+        this.adminPhone = this.form.field<string>("adminPhone", "", {
+            validator: buildPhoneValidator({
+                label: this.t("facilityCreate.adminPhone.label", { ns: facilityMgmtNamespace }),
+                required: () => true,
+            }),
+        });
+
+        // Admin Password Field (Create Mode Only)
         if (this.parentStore.isCreateMode) {
-            this.adminEmail = this.form.field<string>("adminEmail", "", {
-                validator: buildEmailValidator({
-                    label: this.t("facilityCreate.adminEmail.label", { ns: facilityMgmtNamespace }),
-                    required: () => true,
-                }),
-            });
-            this.adminPhone = this.form.field<string>("adminPhone", "", {
-                validator: buildPhoneValidator({
-                    label: this.t("facilityCreate.adminPhone.label", { ns: facilityMgmtNamespace }),
-                    required: () => true,
-                }),
-            });
             this.adminPassword = this.form.field<string>("adminPassword", "", {
                 validator: buildPasswordValidator({
                     label: this.t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace }),
@@ -259,6 +261,10 @@ export class FacilityFormStore {
         this.country.set(facilityDetails.country);
         this.pincode.set(facilityDetails.pincode);
 
+        // Admin Setup Fields (if available in details)
+        if (facilityDetails.adminEmail) this.adminEmail.set(facilityDetails.adminEmail);
+        if (facilityDetails.adminPhone) this.adminPhone.set(facilityDetails.adminPhone);
+
         this.form.captureInitialState();
     }
     //#endregion
@@ -281,6 +287,8 @@ export class FacilityFormStore {
             website: this.website.value || null,
             email: this.email.value,
             teleconsultationPhone: this.teleconsultationPhone.value,
+            adminEmail: this.adminEmail.value,
+            adminPhone: this.adminPhone.value,
         };
         return UpsertFacilityReqSchema.parse(rawReq);
     }
