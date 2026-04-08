@@ -2,9 +2,10 @@ import { toAppError } from "@/core/error/app-error-factory";
 import { formatAge } from "@/core/utils/age-fmt";
 import { formatDate } from "@/core/utils/date-fmt";
 import { formatFullName } from "@/core/utils/name";
+import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import { ActiveStatusBadge } from "@/features/shared/components/badges/active-status-badge";
-import { DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
+import { AscDescSort, AscDescSortValue, DataTable, DataTableFooter, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty, DataTableError } from "@/features/shared/components/datatable/components";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminPatientTableCell } from "@/features/shared/components/table-cells/patient-cell";
@@ -16,7 +17,45 @@ import { cn } from "@/ui/utils/cn";
 import { Eye, PowerOff } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useMemo } from "react";
+import type { PatientSortField } from "./store";
 import { usePatientListStore } from "./store";
+
+
+
+function toAscDescValue(dir: SortDirection | null): AscDescSortValue {
+    if (dir === "ASC")  return AscDescSortValue.ASC;
+    if (dir === "DESC") return AscDescSortValue.DESC;
+    return AscDescSortValue.NONE;
+}
+
+
+function fromAscDescValue(value: AscDescSortValue): SortDirection | null {
+    if (value === AscDescSortValue.ASC)  return "ASC";
+    if (value === AscDescSortValue.DESC) return "DESC";
+    return null;
+}
+
+
+function makeSortTrailing(
+    store: ReturnType<typeof usePatientListStore>,
+    field: PatientSortField,
+    currentDir: () => SortDirection | null,
+) {
+    return () => (
+        <Observer>
+            {() => {
+                const dir = currentDir();
+                return (
+                    <AscDescSort
+                        key={dir ?? "NONE"}
+                        value={toAscDescValue(dir)}
+                        onChange={(v) => store.changeSort(field, fromAscDescValue(v))}
+                    />
+                );
+            }}
+        </Observer>
+    );
+}
 
 export function PatientTableView() {
     const store = usePatientListStore();
@@ -28,6 +67,7 @@ export function PatientTableView() {
             {
                 id: "name",
                 headerRenderFn: () => t('patients_list_column_name', { ns: patientManagementNamespace }),
+                headerTrailing: makeSortTrailing(store, "name", () => store.nameSort),
                 cellRenderFn: (patient) => (
                     <AdminPatientTableCell
                         patientId={patient.patientId}
@@ -43,6 +83,7 @@ export function PatientTableView() {
             {
                 id: "patientId",
                 headerRenderFn: () => t('patients_list_column_patient_id', { ns: patientManagementNamespace }),
+                headerTrailing: makeSortTrailing(store, "patientId", () => store.patientIdSort),
                 cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{patient.patientId}</span>,
                 width: { kind: 'flex', min: 160 },
             },
@@ -55,6 +96,7 @@ export function PatientTableView() {
             {
                 id: "age",
                 headerRenderFn: () => t('patients_list_column_age', { ns: patientManagementNamespace }),
+                headerTrailing: makeSortTrailing(store, "age", () => store.ageSort),
                 cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatAge(patient.ageInYears, patient.ageInMonths)}</span>,
                 width: { kind: "flex", min: 100 },
             },
@@ -90,6 +132,7 @@ export function PatientTableView() {
             {
                 id: "createdAt",
                 headerRenderFn: () => t('patients_list_column_created_date', { ns: patientManagementNamespace }),
+                headerTrailing: makeSortTrailing(store, "createdAt", () => store.createdAtSort),
                 cellRenderFn: (patient) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(patient.createdAt)}</span>,
                 width: { kind: "flex", min: 130 },
             },
