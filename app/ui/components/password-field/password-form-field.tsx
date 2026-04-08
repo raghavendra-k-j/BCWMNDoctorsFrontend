@@ -19,6 +19,7 @@ export interface PasswordFormFieldProps extends Omit<InputProps, 'onChange' | 'v
     placeholder?: string
     description?: React.ReactNode
     tooltip?: React.ReactNode
+    autoFocus?: boolean
 }
 
 const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
@@ -33,6 +34,7 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
             description,
             tooltip,
             className,
+            autoFocus,
             ...props
         },
         ref
@@ -90,6 +92,7 @@ const PasswordFormField = forwardRef<HTMLInputElement, PasswordFormFieldProps>(
                                 disabled={field.isDisabled}
                                 className="pr-10"
                                 maxLength={props.maxLength}
+                                autoFocus={autoFocus}
                                 {...props}
                             />
                         )}
