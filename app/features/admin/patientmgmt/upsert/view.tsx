@@ -27,7 +27,7 @@ import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
-import { LocationPermissionBanner } from "./location-permission-banner";
+
 import {
     ADDRESS_LINE_MAX_LENGTH,
     CITY_MAX_LENGTH,
@@ -436,7 +436,7 @@ function AddressInformation() {
                 <FormSectionTitle>{t('upsert_section_address', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6 ">
-                <LocationPermissionBanner store={store} />
+
                 <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
                     <TextFormField
                         id="input-address-line1"
