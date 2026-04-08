@@ -5,7 +5,7 @@ import { initiateAccountSetupVerification, resendAccountSetupOtp, skipAccountSet
 import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
 import { VerificationMode } from "@/domain/common/models/verification-mode";
 import { buildEmailValidator, buildOtpValidator, buildPhoneValidator } from "@/domain/validation/common-validations";
-import { calculateRemainingSeconds } from "@/features/auth/account-setup/utils";
+import { calculateRemainingSeconds } from "../utils";
 import { getLoginPageRoute } from "@/features/shared/routes/shared-routes";
 import { authNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
