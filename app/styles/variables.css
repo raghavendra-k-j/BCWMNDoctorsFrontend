@@ -162,6 +162,7 @@
   --input-border-color: var(--color-gray-300);
   --input-text-color: var(--color-text-default);
   --input-placeholder-color: var(--color-gray-400);
+  --input-placeholder-font-size: var(--font-size-secondary);
   --input-radius: 8px;
   --input-padding-x: 12px;
   --input-padding-y: 6px;
