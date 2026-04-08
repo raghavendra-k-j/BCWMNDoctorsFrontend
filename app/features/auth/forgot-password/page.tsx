@@ -353,6 +353,14 @@ function SuccessView() {
     const { t } = useTranslation(authNamespace);
     const navigate = useNavigate();
     const loginRoute = store.userType === "STAFF" ? "/admin-login" : "/patient-login";
+    const identifier = store.identifierField.value;
+
+    const handleBackToLogin = () => {
+        const url = identifier
+            ? `${loginRoute}?identifier=${encodeURIComponent(identifier)}`
+            : loginRoute;
+        navigate(url);
+    };
 
     return (
         <div className="w-full max-w-[400px] mx-auto text-center">
@@ -373,7 +381,7 @@ function SuccessView() {
             />
 
             <div className="mt-8">
-                <Button className="w-full" onClick={() => navigate(loginRoute)}>
+                <Button className="w-full" onClick={handleBackToLogin}>
                     {t("forgotPassword.unified.backToLogin")}
                 </Button>
             </div>

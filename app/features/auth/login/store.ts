@@ -47,6 +47,7 @@ export interface LoginStoreProps {
     navigate: NavigateFunction;
     t: TFunction;
     userType: UserType;
+    prefillIdentifier?: string;
 }
 //#endregion
 
@@ -57,6 +58,7 @@ export class LoginStore {
     navigate: NavigateFunction;
     t: TFunction;
     readonly userType: UserType;
+    private readonly prefillIdentifier?: string;
 
     form = new FieldsController();
 
@@ -72,11 +74,12 @@ export class LoginStore {
     loginFormState: LoginFormState = LoginFormState.INITIAL;
 
 
-    constructor({ sessionStore, navigate, t, userType }: LoginStoreProps) {
+    constructor({ sessionStore, navigate, t, userType, prefillIdentifier }: LoginStoreProps) {
         this.sessionStore = sessionStore;
         this.navigate = navigate;
         this.t = t;
         this.userType = userType;
+        this.prefillIdentifier = prefillIdentifier;
         this.redirectPath = this.defaultRedirectPath;
         makeObservable(this, {
             rememberMe: observable,
@@ -133,7 +136,10 @@ export class LoginStore {
 
     //#region Lifecycle
     mount() {
-
+        if (this.prefillIdentifier) {
+            this.identifierField.set(this.prefillIdentifier);
+            this.continueToCheckAccount();
+        }
     }
 
     unmount() {
@@ -169,7 +175,7 @@ export class LoginStore {
     }
 
     goToForgotPassword() {
-        this.navigate(forgotPasswordRoute);
+        this.navigate(`${forgotPasswordRoute}?userType=${this.userType.value}`);
     }
 
     handleEditIdentifier() {
