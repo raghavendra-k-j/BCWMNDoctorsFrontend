@@ -51,8 +51,8 @@
       "placeholder": "Outcome"
     },
     "gestational_age": {
-      "label": "Gestational Age",
-      "placeholder": "Gestational Age"
+      "label": "Gest. Age at Delivery",
+      "placeholder": "Gest. Age at Delivery"
     },
     "delivery_mode": {
       "label": "Delivery Mode",

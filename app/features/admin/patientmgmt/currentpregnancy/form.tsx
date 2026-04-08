@@ -1,6 +1,7 @@
 // form.tsx - Reusable form components and transcription logic
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
+export { SelectFormField };
 import { Observer } from "mobx-react-lite";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,8 @@ import type { TranscribeResult } from "@/features/transcribe";
 import { formatInputDateString } from "@/core/utils/date-input-format";
 import { PREGNANCY_OUTCOMES } from "@/domain/common/const/currentpregancy-const";
 import { TextField } from "@/ui/components/text-field/text-field";
-import { calculatePostnatalAge } from "@/calculations/pregnancy/postnatal-age-calculation";
+import type { PregnancyStatus } from "./current-obs";
+
 
 // ============================================================================
 // TRANSCRIPTION PROMPT GENERATOR
@@ -45,7 +47,6 @@ IMPORTANT: Return ONLY the JSON object. Dates should be in YYYY-MM-DD format.`;
 
 /**
  * Generates prompt for pregnancy outcome date extraction
- * Handles miscarriage, termination, and delivery dates
  */
 export function generatePregnancyOutcomeDatePrompt(outcomeType: string): string {
     return `You are a medical transcription assistant. Extract the date when the pregnancy ${outcomeType.toLowerCase()} occurred.
@@ -67,9 +68,6 @@ IMPORTANT: Return ONLY the JSON object. Date should be in YYYY-MM-DD format.`;
 // SHARED TRANSCRIPTION HANDLERS
 // ============================================================================
 
-/**
- * Main transcription handler for current pregnancy data
- */
 export function useTranscriptionHandler() {
     const store = useCurrentPregnancyStore();
 
@@ -80,75 +78,44 @@ export function useTranscriptionHandler() {
         try {
             let jsonStr = text;
             const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-            if (jsonMatch) {
-                jsonStr = jsonMatch[1].trim();
-            }
+            if (jsonMatch) jsonStr = jsonMatch[1].trim();
 
             const data = JSON.parse(jsonStr);
-            console.log("Current Pregnancy Transcription Data:", data);
 
-            // Parse and set LMP date
             if (data.lmpDate && store.lmpDate) {
                 const lmpDate = new Date(data.lmpDate);
-                if (!isNaN(lmpDate.getTime())) {
-                    store.lmpDate.set(lmpDate);
-                }
+                if (!isNaN(lmpDate.getTime())) store.lmpDate.set(lmpDate);
             }
-
-            // Parse and set EDD date
             if (data.eddDate && store.eddDate) {
                 const eddDate = new Date(data.eddDate);
-                if (!isNaN(eddDate.getTime())) {
-                    store.eddDate.set(eddDate);
-                }
+                if (!isNaN(eddDate.getTime())) store.eddDate.set(eddDate);
             }
-
-            // Parse and set Scan EDD date
             if (data.scanEddDate && store.scanEddDate) {
                 const scanEddDate = new Date(data.scanEddDate);
-                if (!isNaN(scanEddDate.getTime())) {
-                    store.scanEddDate.set(scanEddDate);
-                }
+                if (!isNaN(scanEddDate.getTime())) store.scanEddDate.set(scanEddDate);
             }
-
-            // Set mode of conception (case-insensitive match)
             if (data.modeOfConception && store.modeOfConception) {
                 const modeMatch = Array.from(MODE_OF_CONCEPTION_OPTIONS).find(
                     (option) => option.toLowerCase() === data.modeOfConception.toLowerCase()
                 );
-                if (modeMatch) {
-                    store.modeOfConception.set(modeMatch);
-                }
+                if (modeMatch) store.modeOfConception.set(modeMatch);
             }
-
-            // Set pregnancy outcome
             if (data.pregnancyOutcome && store.pregnancyOutcome) {
                 const outcomeMatch = Array.from(PREGNANCY_OUTCOMES).find(
                     (option) => option.toLowerCase() === data.pregnancyOutcome.toLowerCase()
                 );
-                if (outcomeMatch) {
-                    store.pregnancyOutcome.set(outcomeMatch);
-                }
+                if (outcomeMatch) store.pregnancyOutcome.set(outcomeMatch);
             }
-
-            // Parse and set pregnancy end date
             if (data.pregnancyEndDate && store.pregnancyEndDate) {
                 const endDate = new Date(data.pregnancyEndDate);
-                if (!isNaN(endDate.getTime())) {
-                    store.pregnancyEndDate.set(endDate);
-                }
+                if (!isNaN(endDate.getTime())) store.pregnancyEndDate.set(endDate);
             }
-
         } catch (e) {
             console.error('Failed to parse current pregnancy transcription:', e);
         }
     }, [store]);
 }
 
-/**
- * Specialized transcription handler for pregnancy outcome dates
- * Handles miscarriage, termination, and delivery dates
- */
 export function usePregnancyOutcomeDateTranscriptionHandler() {
     const store = useCurrentPregnancyStore();
 
@@ -159,22 +126,14 @@ export function usePregnancyOutcomeDateTranscriptionHandler() {
         try {
             let jsonStr = text;
             const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-            if (jsonMatch) {
-                jsonStr = jsonMatch[1].trim();
-            }
+            if (jsonMatch) jsonStr = jsonMatch[1].trim();
 
             const data = JSON.parse(jsonStr);
-            console.log(`${outcomeType || 'Pregnancy'} Outcome Date Transcription Data:`, data);
 
-            // Parse and set pregnancy end date
             if (data.pregnancyEndDate && store.pregnancyEndDate) {
                 const endDate = new Date(data.pregnancyEndDate);
-                if (!isNaN(endDate.getTime())) {
-                    store.pregnancyEndDate.set(endDate);
-                    console.log(`${outcomeType || 'Pregnancy'} end date set to:`, endDate);
-                }
+                if (!isNaN(endDate.getTime())) store.pregnancyEndDate.set(endDate);
             }
-
         } catch (e) {
             console.error('Failed to parse pregnancy outcome date transcription:', e);
         }
@@ -212,7 +171,235 @@ export function VoiceInputButton({
 }
 
 // ============================================================================
-// REUSABLE FORM FIELDS COMPONENT
+// PREGNANCY FORM FIELDS — PREGNANT STATUS
+// ============================================================================
+
+interface PregnantFieldsProps {
+    idPrefix: string;
+    disabled: boolean;
+    recordedAt?: Date;
+}
+
+/**
+ * Fields shown when status = "pregnant"
+ * Shows: LMP, EDD (auto), Scan EDD, GA (recorded at date), current GA, Mode of Conception
+ * Hides: Pregnancy Outcome, Pregnancy End Date
+ */
+import { formatDateShort } from "@/core/utils/date-fmt";
+
+export function PregnantFields({ idPrefix, disabled, recordedAt }: PregnantFieldsProps) {
+    const { t } = useTranslation([pregnancyNamespace]);
+    const store = useCurrentPregnancyStore();
+
+    const recordedAtLabel = recordedAt
+        ? `GA (recorded at ${formatDateShort(recordedAt)})`
+        : "GA (recorded)";
+
+    return (
+
+        <Observer>
+
+            {() => (
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* LMP Date — max 42 weeks ago */}
+                    <DateFormField
+                        id={`${idPrefix}-lmp-date`}
+                        label={t("field_lmp_date_label")}
+                        placeholder={t("field_lmp_date_placeholder")}
+                        field={store.lmpDate}
+                        disabled={disabled}
+                        max={formatInputDateString(new Date())}
+                    // min={formatInputDateString(new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000))}
+                    />
+
+                    {/* EDD — auto-calculated, always disabled */}
+                    <DateFormField
+                        id={`${idPrefix}-edd-date`}
+                        label={t("field_edd_date_label")}
+                        placeholder={t("field_edd_date_placeholder")}
+                        field={store.eddDate}
+                        disabled={true}
+                    />
+
+                    {/* Scan EDD */}
+                    <div className="flex flex-col gap-1">
+                        <DateFormField
+                            id={`${idPrefix}-scan-edd-date`}
+                            label={t("field_scan_edd_date_label")}
+                            placeholder={t("field_scan_edd_date_placeholder")}
+                            field={store.scanEddDate}
+                            disabled={disabled}
+                        />
+                        <Observer>
+                            {() => store.scanEddWarning ? (
+                                <p className="text-sm text-warning-500 font-normal mt-1 flex items-center gap-1">
+                                    <AlertTriangle className="size-3" />
+                                    {store.scanEddWarning}
+                                </p>
+                            ) : null}
+                        </Observer>
+                    </div>
+
+                    {/* GA at recorded date (static snapshot) */}
+                    <TextField
+                        id={`${idPrefix}-gestational-age-recorded`}
+                        label={recordedAtLabel}
+                        field={store.gestationalAge as any}
+                        disabled={true}
+                        placeholder="-"
+                    />
+
+                    {/* Current GA — always live-calculated from TODAY's date*/}
+                    <Observer>
+                        {() => {
+                            // ✅ NEVER falls back to stored/DB value.
+                            // Returns null when pregnancy has ended (outcome selected).
+                            const currentGA = store.currentGestationalAge;
+                            return (
+                                <TextField
+                                    id={`${idPrefix}-current-ga`}
+                                    label="Current GA (today)"
+                                    field={{ value: currentGA ?? "", set: () => { } } as any}
+                                    disabled={true}
+                                    placeholder="-"
+                                />
+                            );
+                        }}
+                    </Observer>
+
+                    {/* Mode of Conception */}
+                    <SelectFormField
+                        id={`${idPrefix}-mode-of-conception`}
+                        label="Mode of Conception"
+                        placeholder="Select mode of conception..."
+                        field={store.modeOfConception}
+                        options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                        optionValue={(option: string) => option}
+                        optionLabel={(option: string) => option}
+                        disabled={disabled}
+                    />
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+// ============================================================================
+// PNC / POST-TERMINATION / MISCARRIAGE FIELDS
+// ============================================================================
+
+interface PostPregnancyFieldsProps {
+    idPrefix: string;
+    disabled: boolean;
+    status: "Mother (PNC)" | "Post-Termination" | "Miscarriage";
+}
+
+/**
+ * Fields shown when status = "pnc" | "post-termination" | "miscarriage"
+ * Required: Delivery Date / Termination Date / Miscarriage Date
+ * Optional (not mandatory): LMP, EDD, Scan EDD, Mode of Conception
+ * Gravida: N/A
+ */
+export function PostPregnancyFields({ idPrefix, disabled, status }: PostPregnancyFieldsProps) {
+    const { t } = useTranslation([pregnancyNamespace]);
+    const store = useCurrentPregnancyStore();
+
+    const endDateLabel =
+        status === "Mother (PNC)" ? "Delivery Date" :
+            status === "Post-Termination" ? "Termination Date" :
+                "Miscarriage Date";
+
+    const endDatePlaceholder =
+        status === "Mother (PNC)" ? "Select delivery date..." :
+            status === "Post-Termination" ? "Select termination date..." :
+                "Select miscarriage date...";
+
+    // Min date for delivery: must be after 24 weeks gestation (approx 168 days before today as a proxy)
+    // For termination/miscarriage: 4–24 weeks range — no absolute floor without LMP, so optional
+    const minDeliveryDate = status === "Mother (PNC)"
+        ? formatInputDateString(new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000))
+        : undefined;
+
+    return (
+        <Observer>
+            {() => (
+                <div className="space-y-6">
+                    {/* Required: End date */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1">
+                            <DateFormField
+                                id={`${idPrefix}-pregnancy-end-date`}
+                                label={endDateLabel}
+                                placeholder={endDatePlaceholder}
+                                field={store.pregnancyEndDate}
+                                disabled={disabled}
+                                required
+                                max={formatInputDateString(new Date())}
+                            // min={minDeliveryDate}
+                            />
+                        </div>
+
+                        {/* GA at Outcome (Calculated) */}
+                        <TextField
+                            id={`${idPrefix}-gestational-age-outcome`}
+                            label="GA at Outcome"
+                            field={store.gestationalAge as any}
+                            disabled={true}
+                            placeholder="-"
+                        />
+                    </div>
+
+                    {/* Optional fields */}
+                    <div>
+                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-3">
+                            Optional
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <DateFormField
+                                id={`${idPrefix}-lmp-date`}
+                                label={t("field_lmp_date_label")}
+                                placeholder={t("field_lmp_date_placeholder")}
+                                field={store.lmpDate}
+                                disabled={disabled}
+                                max={formatInputDateString(new Date())}
+                            />
+                            <DateFormField
+                                id={`${idPrefix}-edd-date`}
+                                label={t("field_edd_date_label")}
+                                placeholder={t("field_edd_date_placeholder")}
+                                field={store.eddDate}
+                                disabled={true}
+                            />
+                            <DateFormField
+                                id={`${idPrefix}-scan-edd-date`}
+                                label={t("field_scan_edd_date_label")}
+                                placeholder={t("field_scan_edd_date_placeholder")}
+                                field={store.scanEddDate}
+                                disabled={disabled}
+                            />
+                            <SelectFormField
+                                id={`${idPrefix}-mode-of-conception`}
+                                label="Mode of Conception"
+                                placeholder="Select mode of conception..."
+                                field={store.modeOfConception}
+                                options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                                optionValue={(option: string) => option}
+                                optionLabel={(option: string) => option}
+                                disabled={disabled}
+                            />
+                        </div>
+                    </div>
+
+
+                </div>
+            )}
+        </Observer>
+    );
+}
+
+// ============================================================================
+// LEGACY COMBINED FORM FIELDS (kept for backward compatibility)
 // ============================================================================
 
 interface PregnancyFormFieldsProps {
@@ -222,11 +409,10 @@ interface PregnancyFormFieldsProps {
     isVoiceLoading?: boolean;
 }
 
+/** @deprecated Use PregnantFields or PostPregnancyFields with PregnancyStatusForm instead */
 export function PregnancyFormFields({
     idPrefix,
     disabled,
-    onVoiceInput,
-    isVoiceLoading = false
 }: PregnancyFormFieldsProps) {
     const { t } = useTranslation([pregnancyNamespace]);
     const store = useCurrentPregnancyStore();
@@ -235,11 +421,8 @@ export function PregnancyFormFields({
         <Observer>
             {() => (
                 <div className="space-y-6">
-                    {/* Main Pregnancy Information */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* LMP Date with Voice Input */}
                         <div className="flex flex-col gap-1">
-
                             <DateFormField
                                 id={`${idPrefix}-lmp-date`}
                                 label={t("field_lmp_date_label")}
@@ -249,8 +432,6 @@ export function PregnancyFormFields({
                                 max={formatInputDateString(new Date())}
                             />
                         </div>
-
-                        {/* EDD Date (Auto-calculated) */}
                         <DateFormField
                             id={`${idPrefix}-edd-date`}
                             label={t("field_edd_date_label")}
@@ -258,8 +439,6 @@ export function PregnancyFormFields({
                             field={store.eddDate}
                             disabled={true}
                         />
-
-                        {/* Scan EDD Date */}
                         <div className="flex flex-col gap-1">
                             <DateFormField
                                 id={`${idPrefix}-scan-edd-date`}
@@ -277,8 +456,6 @@ export function PregnancyFormFields({
                                 ) : null}
                             </Observer>
                         </div>
-
-                        {/* Gestational Age (Auto-calculated) */}
                         <TextField
                             id={`${idPrefix}-gestational-age`}
                             label="Gestational Age"
@@ -286,8 +463,6 @@ export function PregnancyFormFields({
                             disabled={true}
                             placeholder="-"
                         />
-
-                        {/* Mode of Conception */}
                         <SelectFormField
                             id={`${idPrefix}-mode-of-conception`}
                             label="Mode of Conception"
@@ -298,8 +473,6 @@ export function PregnancyFormFields({
                             optionLabel={(option: string) => option}
                             disabled={disabled}
                         />
-
-                        {/* Pregnancy Outcome */}
                         <SelectFormField
                             id={`${idPrefix}-pregnancy-outcome`}
                             label="Pregnancy Outcome"
@@ -312,43 +485,22 @@ export function PregnancyFormFields({
                         />
                     </div>
 
-                    {/* Pregnancy End Date (Conditional - shown when outcome selected) */}
                     {store.pregnancyOutcome.value && (
-                        < >
-                            <div className="flex flex-col gap-2">
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
-                                    <div className="flex flex-col">
-                                        <DateFormField
-                                            id={`${idPrefix}-pregnancy-end-date`}
-                                            label={` ${store.pregnancyOutcome.value} date`}
-                                            placeholder={`Select ${store.pregnancyOutcome.value?.toLowerCase()} date...`}
-                                            field={store.pregnancyEndDate}
-                                            disabled={disabled}
-                                            required
-                                            // min={store.pregnancyOutcome.value === "Delivery" ? formatInputDateString(new Date(Date.now() - 42 * 24 * 60 * 60 * 1000)) : undefined}
-                                            max={formatInputDateString(new Date())}
-                                        />
-                                    </div>
-
-                                    {/* {store.pregnancyOutcome.value === "Delivery" && (
-                                        <div className="flex flex-col">
-                                            <TextField
-                                                id={`${idPrefix}-postnatal-age`}
-                                                label="Days from delivery"
-                                                field={{
-                                                    value: calculatePostnatalAge(store.pregnancyEndDate.value?.toISOString()),
-                                                    isDisabled: disabled,
-                                                    errorMessage: null
-                                                } as any}
-                                                disabled={true}
-                                                placeholder="-"
-                                            />
-                                        </div>
-                                    )} */}
+                        <div className="flex flex-col gap-2">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="flex flex-col">
+                                    <DateFormField
+                                        id={`${idPrefix}-pregnancy-end-date`}
+                                        label={`${store.pregnancyOutcome.value} date`}
+                                        placeholder={`Select ${store.pregnancyOutcome.value?.toLowerCase()} date...`}
+                                        field={store.pregnancyEndDate}
+                                        disabled={disabled}
+                                        required
+                                        max={formatInputDateString(new Date())}
+                                    />
                                 </div>
                             </div>
-                        </>
+                        </div>
                     )}
                 </div>
             )}

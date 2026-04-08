@@ -14,6 +14,13 @@ export function formatDate(date: Date): string {
 }
 
 /**
+ * Formats a Date object specifically as "DD/MM/YYYY".
+ */
+export function formatDateShort(date: Date): string {
+    return dayjs(date).format("DD/MM/YYYY");
+}
+
+/**
  * Safely formats a Date object, returning null if the input is null or undefined.
  * Uses formatDate internally to apply the facility's configured date format.
  */

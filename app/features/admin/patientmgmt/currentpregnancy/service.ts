@@ -23,6 +23,7 @@ export type PregnancyDetailsDto = {
     outCome?: string | null;
     conceptionMode?: string | null;
     gestationAge?: string | null;
+    updatedAt?: string | null;
 };
 
 // ============================================================================
@@ -73,7 +74,7 @@ export async function createPregnancy(
             eddDate: payload.eddDate?.trim() || null,
             scanEDD: payload.scanEDD?.trim() || null,
             endDate: payload.endDate?.trim() || null,
-            outCome: payload.outCome?.trim() || null,
+            outCome: typeof payload.outCome === 'object' ? (payload.outCome as any)?.value?.trim() || null : payload.outCome?.trim() || null,
             conceptionMode: payload.conceptionMode?.trim() || null,
             gestationAge: payload.gestationAge?.trim() || null,
         };
@@ -108,7 +109,7 @@ export async function updatePregnancy(
             eddDate: payload.eddDate?.trim() || null,
             scanEDD: payload.scanEDD?.trim() || null,
             endDate: payload.endDate?.trim() || null,
-            outCome: payload.outCome?.trim() || null,
+            outCome: typeof payload.outCome === 'object' ? (payload.outCome as any)?.value?.trim() || null : payload.outCome?.trim() || null,
             conceptionMode: payload.conceptionMode?.trim() || null,
             gestationAge: payload.gestationAge?.trim() || null,
         };
