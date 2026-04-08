@@ -1,6 +1,7 @@
 import { facilityConfig } from "@/core/config/facility-config";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import { debounce, type DebouncedFn } from "@/features/shared/utils/debounce";
 import type { InitiateAccountSetupReq } from "@/domain/auth/models/account-setup-models";
 import type { AuthPreflightReq } from "@/domain/auth/models/login-models";
 import { authPreflight, initiateAccountSetup, login, saveAuthDetails } from "@/domain/auth/services/auth-service";
@@ -60,12 +61,15 @@ export class LoginStore {
 
     form = new FieldsController();
 
+    // Debounced account check
+    private debouncedCheckAccount: DebouncedFn | null = null;
+
     // Form Fields
     identifierField!: FieldState<string>;
     passwordField!: FieldState<string>;
 
     // UI State
-    rememberMe: boolean = false;
+    rememberMe: boolean = true;
     redirectPath: string;
     isLoggingIn: boolean = false;
     isInitiatingSetup: boolean = false;
@@ -133,11 +137,15 @@ export class LoginStore {
 
     //#region Lifecycle
     mount() {
-
+        this.debouncedCheckAccount = debounce({
+            callback: () => this.checkAccountSilently(),
+            delay: 500
+        });
     }
 
     unmount() {
-
+        this.debouncedCheckAccount?.cancel();
+        this.debouncedCheckAccount = null;
     }
     //#endregion
 
@@ -196,6 +204,69 @@ export class LoginStore {
             errorToast(appError.message, { description: appError.description });
         } finally {
             runInAction(() => { this.isInitiatingSetup = false; });
+        }
+    }
+    // #endregion
+
+    // #region Debounced Account Check
+    /**
+     * Triggers a debounced account check. Called from the view when identifier changes.
+     */
+    triggerDebouncedCheck() {
+        this.debouncedCheckAccount?.();
+    }
+
+    /**
+     * Silently check if account exists. Used for debounced auto-check during typing.
+     * Only updates UI if account is found - no error toasts shown.
+     */
+    private async checkAccountSilently(): Promise<void> {
+        const identifier = this.identifierField.value.trim();
+
+        // Skip if identifier is too short or already checked
+        if (identifier.length < 3) return;
+
+        // Skip if already showing password field or setup pending
+        if (this.loginFormState === LoginFormState.ENTER_PASSWORD ||
+            this.loginFormState === LoginFormState.PENDING_ACCOUNT_SETUP) {
+            return;
+        }
+
+        try {
+            const req: AuthPreflightReq = {
+                facilityId: facilityConfig.facilityId,
+                userType: this.userType.value,
+                identifier: identifier,
+            };
+            const result = await authPreflight(req);
+
+            if (result.isError()) {
+                // Silent fail - do nothing on error
+                return;
+            }
+
+            const data = result.getData();
+            if (data === null) {
+                // Account not found - silent, don't show error
+                return;
+            }
+            if (!data.isActive) {
+                // Inactive account - silent
+                return;
+            }
+            if (!data.accountSetupCompleted) {
+                // Account exists but setup pending - show setup flow
+                runInAction(() => {
+                    this.loginFormState = LoginFormState.PENDING_ACCOUNT_SETUP;
+                });
+                return;
+            }
+            // Account exists and is active - show password field
+            runInAction(() => {
+                this.loginFormState = LoginFormState.ENTER_PASSWORD;
+            });
+        } catch (error) {
+            // Silent fail - no error logging or toasts during typing
         }
     }
     // #endregion

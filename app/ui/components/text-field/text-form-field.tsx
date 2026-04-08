@@ -16,6 +16,7 @@ export interface TextFormFieldProps extends Omit<InputProps, 'onChange' | 'value
     placeholder?: string
     description?: React.ReactNode
     tooltip?: React.ReactNode
+    onValueChange?: (value: string) => void
 }
 
 const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
@@ -30,6 +31,7 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
             description,
             tooltip,
             className,
+            onValueChange,
             ...props
         },
         ref
@@ -37,9 +39,11 @@ const TextFormField = forwardRef<HTMLInputElement, TextFormFieldProps>(
         const [showLimitWarning, setShowLimitWarning] = useState(false);
 
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            field.set(e.target.value);
+            const newValue = e.target.value;
+            field.set(newValue);
+            onValueChange?.(newValue);
             // Hide the warning if they're no longer at the limit
-            if (props.maxLength && e.target.value.length < props.maxLength) {
+            if (props.maxLength && newValue.length < props.maxLength) {
                 setShowLimitWarning(false);
             }
         };

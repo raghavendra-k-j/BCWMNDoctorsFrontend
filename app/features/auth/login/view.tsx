@@ -205,6 +205,7 @@ function LoginContent() {
                                                 field={store.identifierField}
                                                 required
                                                 disabled={!store.isIdentifierEditable}
+                                                onValueChange={() => store.triggerDebouncedCheck()}
                                             />
                                             {!store.isIdentifierEditable && (
                                                 <Button
@@ -274,6 +275,7 @@ function LoginContent() {
                                                     placeholder={t("commonLogin.password.placeholder", { ns: authNamespace })}
                                                     field={store.passwordField}
                                                     required
+                                                    autoFocus={true}
                                                 />
 
                                                 {/* Remember Me & Forgot Password */}
