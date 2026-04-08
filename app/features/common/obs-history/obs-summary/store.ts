@@ -27,6 +27,7 @@ import {
     buildMiscarriagesValidator,
     buildEctopicValidator,
     validateGTPALConsistency,
+    buildHighNumberWarningValidator,
 } from "@/domain/validation/obshistory-validation";
 
 export interface ObsSummaryStoreProps {
@@ -84,9 +85,11 @@ export class ObsSummaryStore {
         // Initialize with validators
         this.gravida = this.form.field<string>(ObsSummaryFieldNames.GRAVIDA, "", {
             validator: buildGravidaValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Gravida"),
         });
         this.para = this.form.field<string>(ObsSummaryFieldNames.PARA, "", {
             validator: buildParaValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Para"),
         });
         this.totalTermBirths = this.form.field<string>(ObsSummaryFieldNames.TOTAL_TERM_BIRTHS, "", {
             validator: buildTermBirthsValidator(false),
@@ -96,15 +99,19 @@ export class ObsSummaryStore {
         });
         this.totalAbortions = this.form.field<string>(ObsSummaryFieldNames.TOTAL_ABORTIONS, "", {
             validator: buildAbortionsValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Abortions"),
         });
         this.totalLivingChildren = this.form.field<string>(ObsSummaryFieldNames.TOTAL_LIVING_CHILDREN, "", {
             validator: buildLivingChildrenValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Living children"),
         });
         this.totalMiscarriages = this.form.field<string>(ObsSummaryFieldNames.TOTAL_MISCARRIAGES, "", {
             validator: buildMiscarriagesValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Miscarriages"),
         });
         this.totalEctopic = this.form.field<string>(ObsSummaryFieldNames.TOTAL_ECTOPIC, "", {
             validator: buildEctopicValidator(false),
+            warningValidator: buildHighNumberWarningValidator("Ectopic"),
         });
     }
 

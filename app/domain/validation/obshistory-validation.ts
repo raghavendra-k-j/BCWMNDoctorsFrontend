@@ -16,6 +16,7 @@ import {
   MAX_BIRTH_WEIGHT_GRAMS,
   MIN_PREGNANCY_YEAR,
   MAX_YEARS_IN_FUTURE,
+  HIGH_METRIC_WARNING_THRESHOLD,
   OUTCOME_MIN_LENGTH,
   OUTCOME_MAX_LENGTH,
   GESTATIONAL_AGE_TEXT_MAX_LENGTH,
@@ -53,6 +54,17 @@ export function buildGravidaValidator(isRequired: boolean = false) {
     return null;
   });
   return composeRules<string>(rules);
+}
+
+export function buildHighNumberWarningValidator(fieldName: string) {
+  return (value: string | null) => {
+    if (value === null || value === '') return null;
+    const num = Number(value);
+    if (!isNaN(num) && num > HIGH_METRIC_WARNING_THRESHOLD) {
+      return `High ${fieldName} value detected`;
+    }
+    return null;
+  };
 }
 
 /**
