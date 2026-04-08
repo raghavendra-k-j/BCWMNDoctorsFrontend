@@ -25,7 +25,6 @@ import {
     checkAccountEndpoint,
     completeAccountSetupEndpoint,
     getAccountSetupDataEndpoint,
-    getUserOnboardingStatusEndpoint,
     patientChangePasswordEndpoint,
     patientTokenLoginEndpoint,
     staffChangePasswordEndpoint,
@@ -79,10 +78,6 @@ import {
     type LoginReq,
     type TokenLoginReq,
 } from "../models/login-models";
-import {
-    parseUserOnboardingStatus,
-    type UserOnboardingStatus,
-} from "../models/user-onboarding-status";
 
 
 //#region Auth Preflight
@@ -292,25 +287,6 @@ export async function completeAccountSetup({
 }
 //#endregion
 
-//#region getUserOnboardingStatus
-export async function getUserOnboardingStatus({
-    signal,
-}: { signal?: AbortSignal } = {}): Promise<
-    ResEither<AppError, UserOnboardingStatus>
-> {
-    try {
-        const response = await api.client.get(getUserOnboardingStatusEndpoint, {
-            signal: signal,
-        });
-        const data = parseUserOnboardingStatus(response.data);
-        return ResEither.data(data);
-    } catch (error) {
-        logger.error("Failed to get user onboarding status:", error);
-        const appError = parseApiError(error);
-        return ResEither.error(appError);
-    }
-}
-//#endregion
 
 //#region Change Password
 export async function changePassword({

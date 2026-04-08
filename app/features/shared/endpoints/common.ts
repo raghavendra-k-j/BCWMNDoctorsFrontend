@@ -26,19 +26,12 @@ export const patientTokenLoginEndpoint = "dev/api/auth/patient/token-login";
 
 export const applicationconfigload = `/dev/api/api/config/load`;
 export const applicationconfigsave = `/dev/api/api/config/save`;
-export const getOnboardingContextDataEndpoint = (token: string) =>
-  `/dev/api/onboarding/context/${token}`;
-
 // Account Setup endpoints
 export const getAccountSetupDataEndpoint = (
   token: string,
   facilityId: number,
 ) => `/dev/api/account-setup/tokens/${token}?facilityId=${facilityId}`;
 export const completeAccountSetupEndpoint = "/dev/api/account-setup/complete";
-
-//#region Onboarding Endpoints
-export const getUserOnboardingStatusEndpoint =
-  "dev/api/account-setup/onboarding-status";
 
 //#region Change Password Endpoints
 export const staffChangePasswordEndpoint = "dev/api/auth/staff/change-password";
