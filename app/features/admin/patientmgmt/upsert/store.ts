@@ -80,6 +80,9 @@ export class PatientUpsertStore {
     locationErrorMsg?: string;
     locationAccuracy?: number;
 
+    // Salutation confirmation
+    showSalutationConfirm: boolean = false;
+
     // OTP State
     isMobileOtpSent: boolean = false;
     isMobileVerified: boolean = false;
@@ -133,6 +136,15 @@ export class PatientUpsertStore {
 
             // Profile Picture
             profilePictureFile: observable,
+
+            // Salutation confirmation
+            showSalutationConfirm: observable,
+        });
+    }
+
+    setShowSalutationConfirm(show: boolean) {
+        runInAction(() => {
+            this.showSalutationConfirm = show;
         });
     }
 
@@ -411,7 +423,16 @@ export class PatientUpsertStore {
 
 
     //region Save Action
-    async savePatient() {
+    async savePatient(skipSalutationCheck: boolean = false) {
+        if (!skipSalutationCheck) {
+            const husbandName = this.formStore.husbandName.value?.trim() || "";
+            const salutation = this.formStore.salutation.value;
+            if (husbandName.length > 0 && salutation === "Ms") {
+                this.setShowSalutationConfirm(true);
+                return null;
+            }
+        }
+
         // Explicitly validate the form and emergency contact group
         const formValid = this.formStore.form.validateForm();
         this.validateEmergencyContactGroup();

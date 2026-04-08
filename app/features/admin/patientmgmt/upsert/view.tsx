@@ -84,6 +84,7 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
                                 <EmergencyContactInformation />
                                 {store.isSelfRegistration && <ConsentInformation />}
                             </FormCard>
+                            <SalutationConfirmationDialog />
                         </UnsavedChangesGuard>
                     </PatientUpsertContext.Provider>);
                 }
@@ -523,31 +524,6 @@ function AddressInformation() {
 function HusbandInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
-    const [showSalutationDialog, setShowSalutationDialog] = useState(false);
-    const hasPromptedRef = useRef(false);
-
-    // Show confirmation dialog when husband name is entered while salutation is "Ms"
-    useEffect(() => {
-        const dispose = reaction(
-            () => store.formStore.husbandName.value,
-            (husbandName) => {
-                const trimmed = (husbandName || "").trim();
-                if (
-                    trimmed.length > 0 &&
-                    store.formStore.salutation.value === "Ms" &&
-                    !hasPromptedRef.current
-                ) {
-                    hasPromptedRef.current = true;
-                    setShowSalutationDialog(true);
-                }
-                // Reset prompt flag when husband name is cleared
-                if (trimmed.length === 0) {
-                    hasPromptedRef.current = false;
-                }
-            }
-        );
-        return () => dispose();
-    }, [store]);
 
     return (
         <FormCardSection>
@@ -588,18 +564,6 @@ function HusbandInformation() {
                     />
                 </div>
             </FormSectionContent>
-
-            <ConfirmationDialog
-                open={showSalutationDialog}
-                onOpenChange={setShowSalutationDialog}
-                title="Change Salutation?"
-                description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
-                confirmLabel="Change Salutation"
-                cancelLabel="Cancel"
-                onConfirm={() => {
-                    store.formStore.salutation.set("Mrs");
-                }}
-            />
         </FormCardSection>
     );
 }
@@ -772,6 +736,40 @@ function ConsentInformation() {
                 </div>
             </FormSectionContent>
         </FormCardSection>
+    );
+}
+//endregion
+
+//region Global Dialogs
+/**
+ * SalutationConfirmationDialog — shown when saving if husband name is entered but salutation is "Ms".
+ */
+function SalutationConfirmationDialog() {
+    const store = usePatientUpsertStore();
+    return (
+        <Observer>
+            {() => (
+                <ConfirmationDialog
+                    open={store.showSalutationConfirm}
+                    onOpenChange={(open) => {
+                        if (!open) store.setShowSalutationConfirm(false);
+                    }}
+                    title="Change Salutation?"
+                    description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
+                    confirmLabel="Change Salutation"
+                    cancelLabel="Cancel"
+                    onConfirm={async () => {
+                        store.formStore.salutation.set("Mrs");
+                        store.setShowSalutationConfirm(false);
+                        await store.savePatient(true);
+                    }}
+                    onCancel={async () => {
+                        store.setShowSalutationConfirm(false);
+                        await store.savePatient(true);
+                    }}
+                />
+            )}
+        </Observer>
     );
 }
 //endregion
