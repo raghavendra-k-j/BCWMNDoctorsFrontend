@@ -1,4 +1,5 @@
 import { facilityConfig } from "@/core/config/facility-config";
+import { formatInputDateString } from "@/core/utils/date-input-format";
 import { BloodType } from "@/domain/common/models/blood-type";
 import { MenstrualCycle } from "@/domain/common/models/menstrual-cycle";
 import type { BranchListItem } from "@/domain/facilitymgmt/models/branch-list-item";
@@ -106,6 +107,10 @@ function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
     const NAME_MAX_LENGTH = PATIENT_FULL_NAME_MAX_LENGTH;
+    const today = formatInputDateString(new Date());
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = formatInputDateString(yesterdayDate);
 
     return (
         <FormCardSection>
@@ -175,6 +180,7 @@ function BasicInformation() {
                                 clearable={!(store.sessionStore.isPatientLoggedIn || store.isSelfRegistration)}
                                 disabled={store.sessionStore.isPatientLoggedIn || store.isSelfRegistration}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
+                                max={today}
                             />
 
 
@@ -263,6 +269,7 @@ function BasicInformation() {
                                     placeholder={t('field_dob_placeholder', { ns: patientManagementNamespace })}
                                     field={store.formStore.dob}
                                     clearable
+                                    max={yesterday}
                                 />
                             </div>
 
