@@ -5,6 +5,9 @@ import { Input } from "@/ui/components/input";
 import { usePatientListStore } from "./store";
 import { FilterCard } from "@/ui/components/filter/card";
 import { FilterSection } from "@/features/common/advance-filter/filter-section";
+import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
+import { FieldError } from "@/ui/components/field/field";
+import { errorToast } from "@/ui/components/toast";
 
 type Props = {
   includeSearch?: boolean;
@@ -20,6 +23,14 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   const [ageFrom, setAgeFrom] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [dateError, setDateError] = useState<string | null>(null);
+
+  // Validate dates whenever they change
+  useEffect(() => {
+    const start = fromDate ? new Date(fromDate) : null;
+    const end = toDate ? new Date(toDate) : null;
+    setDateError(validateDateFilterRange(start, end));
+  }, [fromDate, toDate]);
 
   // Sync local state when popover opens
   useEffect(() => {
@@ -38,6 +49,11 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   }, [open]);
 
   const apply = () => {
+    if (dateError) {
+      errorToast("Please fix validation errors before applying filters");
+      return;
+    }
+
     // Build age range
     const minAge = ageFrom ? parseInt(ageFrom) : null;
     const maxAge = ageTo ? parseInt(ageTo) : null;
@@ -115,7 +131,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-medium text-gray-500 mb-1.5 block">
-                  From
+                  Start Date
                 </label>
                 <Input
                   type="date"
@@ -126,7 +142,7 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
               </div>
               <div>
                 <label className="text-xs font-medium text-gray-500 mb-1.5 block">
-                  To
+                  End Date
                 </label>
                 <Input
                   type="date"
@@ -136,6 +152,9 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
                 />
               </div>
             </div>
+            {dateError && (
+              <FieldError>{dateError}</FieldError>
+            )}
           </FilterSection>
 
           {/* Age Range */}
