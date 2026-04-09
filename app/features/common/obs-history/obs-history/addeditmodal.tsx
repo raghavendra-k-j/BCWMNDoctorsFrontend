@@ -24,7 +24,7 @@ import { AlertTriangle, TrashIcon } from "lucide-react";
 import { lengthLimitingFormatter, digitsOnlyFormatter } from "@/ui/input-formatters";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/ui/components/accordion/accordion";
 import { YearFormField } from "@/ui/components/date-field/year-picker";
-import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS } from "../const/config";
+import { CONCEPTION_METHOD_OPTIONS, MODE_OF_DELIVERY_OPTIONS, PREGNANCY_OUTCOME_OPTIONS, MODE_OF_TERMINATION_OPTIONS } from "../const/config";
 import { REMARKS_MAX_LENGTH, OTHER_COMPLICATIONS_MIN_LENGTH, OTHER_COMPLICATIONS_MAX_LENGTH } from "@/domain/common/const/obshistory";
 import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { TableWithForm, type TableWithFormColumn } from "@/features/shared/components/datatable/table-with-form";
@@ -524,7 +524,7 @@ export function AddObstetricHistoryDrawer({
                                             id={`input-fetus-delivery-mode-${index}`}
                                             placeholder={t("fields.delivery_mode.placeholder")}
                                             field={fetus.deliveryMode}
-                                            options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
+                                            options={fetus.outcome.value === "Termination" ? Array.from(MODE_OF_TERMINATION_OPTIONS) : Array.from(MODE_OF_DELIVERY_OPTIONS)}
                                             optionValue={(option: string) => option}
                                             optionLabel={(option: string) => option}
                                             disabled={store.modalSaveState.isLoading || !canFillRow(index)}

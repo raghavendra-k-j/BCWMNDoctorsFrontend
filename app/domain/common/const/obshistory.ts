@@ -1,12 +1,13 @@
 
-export const MAX_GRAVIDA = 30; // Rare but documented cases exist of 20+ pregnancies
-export const MAX_PARA = 25;
+export const MAX_GRAVIDA = 20; // Rare but documented cases exist of 20+ pregnancies
+export const MAX_PARA = 20;
 export const MAX_TERM_BIRTHS = 20;
 export const MAX_PRETERM_BIRTHS = 20;
 export const MAX_MISCARRIAGES = 20;
 export const MAX_ABORTIONS = 20;
 export const MAX_ECTOPIC = 20;
-export const MAX_LIVING_CHILDREN = 30;
+export const MAX_LIVING_CHILDREN = 20;
+export const HIGH_METRIC_WARNING_THRESHOLD = 9; // Show a warning if metric is unusually high
 
 
 export const MIN_VIABLE_GESTATIONAL_AGE_WEEKS = 20; // Lower bound for recording
@@ -27,6 +28,8 @@ export const NORMAL_BIRTH_WEIGHT_MAX = 4000;
 export const MACROSOMIA_THRESHOLD = 4000;
 export const HIGH_MACROSOMIA_THRESHOLD = 4500;
 export const EXTREME_MACROSOMIA_THRESHOLD = 5000;
+export const BABY_WEIGHT_WARNING_LOW_THRESHOLD = 2500; // Grams
+export const BABY_WEIGHT_WARNING_HIGH_THRESHOLD = 3800; // Grams
 export const MAX_BIRTH_WEIGHT_GRAMS = 7000; // Medically implausible beyond this
 
 // Pregnancy Year Constraints

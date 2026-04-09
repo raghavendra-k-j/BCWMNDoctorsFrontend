@@ -18,7 +18,7 @@ import {
 import type { FetusDetail, ObstetricHistoryRow, ModalFieldsState, RiskFieldState } from "./types";
 import { buildHistoryPayload, buildUpdatedApiData, parseRowToFormValues } from "./converters";
 import { validateObstetricHistoryModal } from "./validators";
-import { buildBabyWeightValidator as buildWeightValidator, buildPlanOfManagementValidator } from "@/domain/validation/obshistory-validation";
+import { buildBabyWeightValidator as buildWeightValidator, buildPlanOfManagementValidator, buildBabyWeightWarningValidator } from "@/domain/validation/obshistory-validation";
 
 export class ObstetricHistoryFormStore {
     t: TFunction;
@@ -120,11 +120,18 @@ export class ObstetricHistoryFormStore {
                     const deliveryMode = this.form.field<string | null>(`fetus_${i}_deliveryMode`, null);
                     const gender = this.form.field<Gender | null>(`fetus_${i}_gender`, null);
                     const weight = this.form.field<string>(`fetus_${i}_weight`, "", {
-                        validator: buildWeightValidator(false)
+                        validator: buildWeightValidator(false),
+                        warningValidator: buildBabyWeightWarningValidator()
                     });
 
-                    // Clear validation errors when value changes
+                    // Clear validation errors and reset delivery mode if outcome type changes
                     reaction(() => outcome.value, (val) => { if (val) outcome.error = ""; });
+                    reaction(
+                        () => outcome.value === "Termination",
+                        () => {
+                            deliveryMode.value = null;
+                        }
+                    );
                     reaction(() => deliveryMode.value, (val) => { if (val) deliveryMode.error = ""; });
                     reaction(() => gender.value, (val) => { if (val) gender.error = ""; });
                     reaction(() => weight.value, (val) => { if (val) weight.error = ""; });
@@ -200,7 +207,7 @@ export class ObstetricHistoryFormStore {
             validator: buildPregnancyYearValidator(false),
         });
         this.modalFields.conceptionMethodField = this.form.field<string | null>("conceptionMethodField", null);
-        this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "", {
+        this.modalFields.numberOfFetusField = this.form.field<string>("numberOfFetusField", "1", {
             validator: buildNumberOfFetusValidator(false),
         });
         this.modalFields.outcomeField = this.form.field<string | null>("outcomeField", null);
@@ -209,7 +216,9 @@ export class ObstetricHistoryFormStore {
         });
         this.modalFields.deliveryModeField = this.form.field<string | null>("deliveryModeField", null);
         this.modalFields.babyGenderField = this.form.field<Gender | null>("babyGenderField", null);
-        this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "");
+        this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "", {
+            warningValidator: buildBabyWeightWarningValidator()
+        });
 
         this.modalFields.risksField = this.form.field<string>("risksField", "", {
             validator: buildRisksValidator(false),
