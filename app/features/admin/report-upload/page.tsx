@@ -5,7 +5,7 @@ import { useParams } from "react-router-dom";
 import { UploadFileContext } from "@/features/common/upload report/context";
 import { UploadFileStore } from "@/features/common/upload report/store";
 
-import { AdminFixedMain } from "@/features/shared/components/admin-containers/admin-main";
+import { AdminFixedMain, AdminMain } from "@/features/shared/components/admin-containers/admin-main";
 import {
   AdminPageCrumb,
   AdminPageCrumbSeparator,
@@ -208,7 +208,11 @@ const UploadFilePage: React.FC = () => {
 
   const sessionStore = useSessionStore();
   if (!canViewPatientMedicalRecords(sessionStore.adminUser.sessionRole)) {
-    return <PageForbidden />;
+    return (
+      <AdminMain centered>
+        <PageForbidden />
+      </AdminMain>
+    );
   }
 
   return (
