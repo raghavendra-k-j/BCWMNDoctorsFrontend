@@ -243,6 +243,8 @@ export function useConsultationColumns({
           }
 
         },
+
+
       ];
 
       // Only add Action column if there are actions to display

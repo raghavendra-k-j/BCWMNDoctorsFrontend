@@ -1,6 +1,7 @@
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { ConsultationMode } from "@/domain/common/models/consulation-mode";
+import { CONSULTATION_REASON_MAX_LENGTH, CONSULTATION_SYMPTOMS_MAX_LENGTH } from "@/domain/common/const/consulation-const";
 import { CreateApptFooter } from "@/features/common/apptmgmt/create/components/create-appt-footer";
 import { PanelCard, PanelDescription, PanelHeader, PanelTitle } from "@/features/shared/components/card/panel-card";
 import { baseNamespace } from "@/i18n/namespaces";
@@ -14,7 +15,6 @@ import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
 import { useCreateApptStore } from "../store";
 import { ConsulationDetailsContext, useConsultationDetailsStore } from "../stores/consultation-details-store";
-import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 
 export function ConsultationDetailsView() {
     const parentStore = useCreateApptStore();
@@ -121,14 +121,14 @@ function MainForm() {
         </div>
 
         {/* Reason */}
-        <TextareaFormField
+        <FlexTextareaFormField
             label={t('labels.reason')}
             placeholder={t('fields.reason.placeholder')}
             id="appointment-reason-input"
             field={store.reason}
             required
-            rows={1}
-            maxLength={500}
+            minRows={1}
+            maxLength={CONSULTATION_REASON_MAX_LENGTH}
             showCharacterCount={true}
             inputFormatters={[
                 sentenceTextFormatter(),
@@ -137,19 +137,17 @@ function MainForm() {
 
 
         {/* Symptoms */}
-        <TextareaFormField
+        <FlexTextareaFormField
             label={t('labels.symptoms')}
             placeholder={t('fields.symptoms.placeholder')}
             id="appointment-symptoms-input"
             field={store.symptoms}
-            rows={1}
-            maxLength={500}
+            minRows={1}
+            maxLength={CONSULTATION_SYMPTOMS_MAX_LENGTH}
             showCharacterCount={true}
             inputFormatters={[
                 sentenceTextFormatter(),
             ]}
-
-
         />
     </div>);
 }

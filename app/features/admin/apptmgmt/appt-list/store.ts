@@ -1,17 +1,20 @@
+import { facilityConfig } from "@/core/config/facility-config";
 import { toAppError } from "@/core/error/app-error-factory";
 import type { DateRange } from "@/core/types/date-range";
 import type { TimeValue } from "@/core/utils/date-input-format";
 import { logger } from "@/core/utils/logger";
 import { ApptDerivedPaymentStatus, ApptDerivedStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
+import type { ExpiredApptReminderStatus } from "@/domain/appt/models/expired-appt-reminder-status";
 import type { ApptListItem } from "@/domain/appt/models/appt-list-item";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import { ApptStaffListTabStatus, type ApptListPagedRes, type ApptStatusCounts, type QueryApptListReq } from "@/domain/appt/models/query-appt-models";
-import { queryApptList } from "@/domain/appt/services/apptmgmt-service";
+import { getExpiredApptReminderStatus, queryApptList } from "@/domain/appt/services/apptmgmt-service";
 import type { ApptType } from "@/domain/common/models/appt-type";
 import type { ClinicalCategory } from "@/domain/common/models/clinical-category";
 import type { SortDirection } from "@/domain/common/models/sort-criteria";
 import { getApptTypes, getClinicalCategories } from "@/domain/common/services/master-data-service";
 import { DateFilterType } from "@/features/common/apptmgmt/appt-list/date-filter-tabs";
+import { clearExpiredApptReminderLastClosedAt, getExpiredApptReminderLastClosedAt, setExpiredApptReminderLastClosedAt } from "@/features/common/apptmgmt/appt-list/expired-appt-reminder-storage";
 import type { SessionStore } from "@/features/session/store";
 import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/features/shared/const/pagination-const";
 import { adminAppointmentDetailsRoute, adminAppointmentReportUploadRoute } from "@/features/shared/routes/admin-routes";
@@ -115,8 +118,13 @@ export class ApptListStore {
     // State: Tabs
     activeTabStatus: ApptStaffListTabStatus = ApptStaffListTabStatus.ALL;
     selectedDateFilter: DateFilterType | null = null;
+    expiredReminderOpen: boolean = false;
+    expiredReminderStatus: ExpiredApptReminderStatus | null = null;
+    isRefreshingExpiredReminderStatus: boolean = false;
 
-
+    private expiredReminderPollIntervalId: number | null = null;
+    private expiredReminderFocusHandler: (() => void) | null = null;
+    private expiredReminderVisibilityHandler: (() => void) | null = null;
     private debounceLoadAppts: () => void;
 
     constructor({ t, navigate, sessionStore }: ApptListStoreProps) {
@@ -200,6 +208,7 @@ export class ApptListStore {
             hasSearchOrFilters: computed,
             filterCount: computed,
             statusCounts: computed,
+            expiredApptCount: computed,
 
             // Master Data
             apptTypes: observable.shallow,
@@ -225,6 +234,11 @@ export class ApptListStore {
             selectedDateFilter: observable,
             changeSelectedDateFilter: action,
             syncDateFilterTabs: action,
+            expiredReminderOpen: observable,
+            expiredReminderStatus: observable.ref,
+            isRefreshingExpiredReminderStatus: observable,
+            dismissExpiredReminder: action,
+            viewExpiredAppointmentsFromReminder: action,
             labelCache: observable.shallow,
             updateLabels: action,
         });
@@ -245,10 +259,11 @@ export class ApptListStore {
         if (this.masterDataState.isInit) {
             this.loadMasterData();
         }
+        this.startExpiredReminderLifecycle();
     }
 
     unmount() {
-        // Cleanup if needed
+        this.stopExpiredReminderLifecycle();
     }
     //#endregion
 
@@ -298,6 +313,118 @@ export class ApptListStore {
         };
     }
 
+    get expiredApptCount(): number {
+        return this.expiredReminderStatus?.count ?? 0;
+    }
+
+    private getExpiredReminderStorageContext() {
+        return {
+            facilityId: facilityConfig.facilityId,
+            staffId: this.actor.staffId,
+        };
+    }
+
+    private shouldOpenExpiredReminder(status: ExpiredApptReminderStatus): boolean {
+        if (status.count <= 0) return false;
+        if (status.reminderIntervalMinutes <= 0) return false;
+        if (this.activeTabStatus === ApptStaffListTabStatus.EXPIRED) return false;
+
+        const { facilityId, staffId } = this.getExpiredReminderStorageContext();
+        const lastClosedAt = getExpiredApptReminderLastClosedAt(facilityId, staffId);
+        if (lastClosedAt == null) return true;
+
+        const reminderIntervalMs = status.reminderIntervalMinutes * 60 * 1000;
+        return Date.now() - lastClosedAt >= reminderIntervalMs;
+    }
+
+    private startExpiredReminderLifecycle() {
+        if (typeof window === "undefined") return;
+
+        void this.refreshExpiredReminderStatus();
+
+        this.expiredReminderFocusHandler = () => {
+            void this.refreshExpiredReminderStatus();
+        };
+        this.expiredReminderVisibilityHandler = () => {
+            if (document.visibilityState === "visible") {
+                void this.refreshExpiredReminderStatus();
+            }
+        };
+
+        window.addEventListener("focus", this.expiredReminderFocusHandler);
+        document.addEventListener("visibilitychange", this.expiredReminderVisibilityHandler);
+
+        this.expiredReminderPollIntervalId = window.setInterval(() => {
+            if (document.visibilityState === "visible") {
+                void this.refreshExpiredReminderStatus();
+            }
+        }, 5 * 60 * 1000);
+    }
+
+    private stopExpiredReminderLifecycle() {
+        if (typeof window === "undefined") return;
+
+        if (this.expiredReminderPollIntervalId != null) {
+            window.clearInterval(this.expiredReminderPollIntervalId);
+            this.expiredReminderPollIntervalId = null;
+        }
+        if (this.expiredReminderFocusHandler) {
+            window.removeEventListener("focus", this.expiredReminderFocusHandler);
+            this.expiredReminderFocusHandler = null;
+        }
+        if (this.expiredReminderVisibilityHandler) {
+            document.removeEventListener("visibilitychange", this.expiredReminderVisibilityHandler);
+            this.expiredReminderVisibilityHandler = null;
+        }
+    }
+
+    async refreshExpiredReminderStatus(options?: { showModalIfEligible?: boolean }): Promise<boolean> {
+        if (this.isRefreshingExpiredReminderStatus) return false;
+
+        const showModalIfEligible = options?.showModalIfEligible ?? true;
+
+        try {
+            runInAction(() => {
+                this.isRefreshingExpiredReminderStatus = true;
+            });
+
+            const status = (await getExpiredApptReminderStatus()).getOrThrow();
+
+            runInAction(() => {
+                this.expiredReminderStatus = status;
+            });
+
+            const { facilityId, staffId } = this.getExpiredReminderStorageContext();
+            if (status.count <= 0) {
+                clearExpiredApptReminderLastClosedAt(facilityId, staffId);
+                runInAction(() => {
+                    this.expiredReminderOpen = false;
+                });
+                return true;
+            }
+
+            if (status.reminderIntervalMinutes <= 0) {
+                runInAction(() => {
+                    this.expiredReminderOpen = false;
+                });
+                return true;
+            }
+
+            if (showModalIfEligible && this.shouldOpenExpiredReminder(status)) {
+                runInAction(() => {
+                    this.expiredReminderOpen = true;
+                });
+            }
+            return true;
+        } catch (error) {
+            logger.error("Failed to refresh expired appointment reminder status", error);
+            return false;
+        } finally {
+            runInAction(() => {
+                this.isRefreshingExpiredReminderStatus = false;
+            });
+        }
+    }
 
     //#endregion
 
@@ -320,6 +447,9 @@ export class ApptListStore {
 
     changeActiveTabStatus(status: ApptStaffListTabStatus) {
         this.activeTabStatus = status;
+        if (status === ApptStaffListTabStatus.EXPIRED) {
+            this.expiredReminderOpen = false;
+        }
 
         // Sync with status filters
         if (status === ApptStaffListTabStatus.ALL) {
@@ -340,6 +470,21 @@ export class ApptListStore {
 
         this.currentPage = DEFAULT_PAGE_NUMBER;
         this.loadAppts();
+    }
+
+    dismissExpiredReminder() {
+        const status = this.expiredReminderStatus;
+        if (status?.count && status.count > 0) {
+            const { facilityId, staffId } = this.getExpiredReminderStorageContext();
+            setExpiredApptReminderLastClosedAt(facilityId, staffId, Date.now());
+        }
+        this.expiredReminderOpen = false;
+    }
+
+    viewExpiredAppointmentsFromReminder() {
+        this.dismissExpiredReminder();
+        this.clearAllFilters(false);
+        this.changeActiveTabStatus(ApptStaffListTabStatus.EXPIRED);
     }
 
     clearAllSorts() {
@@ -520,10 +665,6 @@ export class ApptListStore {
 
     toggleUseApptTime(load: boolean = true) {
         this.useApptTime = !this.useApptTime;
-        if (this.useApptTime) {
-            if (!this.apptStartTime) this.apptStartTime = { hours: 0, minutes: 0 };
-            if (!this.apptEndTime) this.apptEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -548,10 +689,6 @@ export class ApptListStore {
 
     toggleUseCreatedTime(load: boolean = true) {
         this.useCreatedTime = !this.useCreatedTime;
-        if (this.useCreatedTime) {
-            if (!this.createdStartTime) this.createdStartTime = { hours: 0, minutes: 0 };
-            if (!this.createdEndTime) this.createdEndTime = { hours: 23, minutes: 59 };
-        }
         if (load) {
             this.currentPage = DEFAULT_PAGE_NUMBER;
             this.loadAppts();
@@ -881,6 +1018,7 @@ export class ApptListStore {
     onAppointmentCancelled() {
         this.setApptCancelDialogOpen(null);
         this.loadAppts();
+        void this.refreshExpiredReminderStatus({ showModalIfEligible: false });
     }
 
     setApptRescheduleDialogOpen(apptId: string | null) {
@@ -900,6 +1038,7 @@ export class ApptListStore {
         logger.debug("onAppointmentRescheduled called");
         this.setApptRescheduleDialogOpen(null);
         this.loadAppts();
+        void this.refreshExpiredReminderStatus({ showModalIfEligible: false });
     }
 
     setAdvancedFilterDrawerOpen(open: boolean) {

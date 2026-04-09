@@ -7,6 +7,7 @@ import { Droplet } from "lucide-react";
 import { Observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { usePatientDetailsStore } from "../context";
+import { formatAge } from "@/core/utils/age-fmt";
 
 export function ProfileSummary() {
     const { t } = useTranslation(baseNamespace);
@@ -44,7 +45,7 @@ export function ProfileSummary() {
                                 </div>
                                 <div className="flex items-center flex-wrap gap-2 text-sm-m font-semibold text-secondary">
                                     <div className="uppercase">
-                                        {patient.age}{t('labels.ageSuffix')}
+                                        {formatAge(patient.ageInYears ?? 0, patient.ageInMonths ?? null)}
                                     </div>
                                     {bloodGroupText && (
                                         <div className="flex items-center gap-0.5 uppercase">

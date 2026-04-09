@@ -14,7 +14,7 @@ import { TextFormField } from "@/ui/components/text-field/text-form-field";
 import { PasswordFormField } from "@/ui/components/password-field/password-form-field";
 import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
-import { addressFormatter, emailFormatter, locationFormatter } from "@/ui/input-formatters/identity-formatters";
+import { addressFormatter, emailFormatter, locationFormatter, websiteFormatter } from "@/ui/input-formatters/identity-formatters";
 import { cn } from "@/ui/utils/cn";
 import { Building } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -30,7 +30,7 @@ export function FacilityUpsertForm({ store }: { store: FacilityUpsertStore }) {
                     <form id="facility-upsert-form" autoComplete="off" className={cn("@container/mc flex flex-col gap-6 p-6")}>
                         <GeneralSection />
                         <AddressSection />
-                        {store.isCreateMode && <AdminSetupSection />}
+                        <AdminSetupSection />
                     </form>
                 </div>
             </UnsavedChangesGuard>
@@ -64,8 +64,9 @@ function GeneralSection() {
                         placeholder={t("facilityFields.name.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.name}
                         required
+                        maxLength={policy.nameMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
-                        inputFormatters={[lengthLimitingFormatter(policy.nameMaxLength)]}
+                        inputFormatters={[sentenceTextFormatter(), lengthLimitingFormatter(policy.nameMaxLength)]}
                     />
 
                     <SelectFormField<FacilityType>
@@ -87,8 +88,9 @@ function GeneralSection() {
                         tooltip={t("facilityFields.brandName.tooltip", { ns: facilityMgmtNamespace })}
                         field={formStore.brandName}
                         required
+                        maxLength={policy.brandNameMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
-                        inputFormatters={[lengthLimitingFormatter(policy.brandNameMaxLength)]}
+                        inputFormatters={[sentenceTextFormatter(), lengthLimitingFormatter(policy.brandNameMaxLength)]}
                     />
 
                     {/* Row 2: Abbrev + Printable + Phone */}
@@ -97,7 +99,7 @@ function GeneralSection() {
                         label={t("facilityFields.abbrevation.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityFields.abbrevation.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.abbrevation}
-                        required
+                        maxLength={policy.abbrevationMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                         inputFormatters={[lengthLimitingFormatter(policy.abbrevationMaxLength)]}
                     />
@@ -108,6 +110,7 @@ function GeneralSection() {
                         placeholder={t("facilityFields.printableName.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.printableName}
                         required
+                        maxLength={policy.printableNameMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                         inputFormatters={[lengthLimitingFormatter(policy.printableNameMaxLength)]}
                     />
@@ -117,6 +120,7 @@ function GeneralSection() {
                         label={t("contactFields.phone.label", { ns: baseNamespace })}
                         placeholder={t("contactFields.phone.placeholder", { ns: baseNamespace })}
                         field={formStore.contactNumber}
+                        required
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                     />
 
@@ -126,7 +130,13 @@ function GeneralSection() {
                         label={t("contactFields.email.label", { ns: baseNamespace })}
                         placeholder={t("contactFields.email.placeholder", { ns: baseNamespace })}
                         field={formStore.email}
+                        required
+                        maxLength={policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
+                        inputFormatters={[
+                            emailFormatter(),
+                            lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength)
+                        ]}
                     />
 
                     <TextFormField
@@ -134,8 +144,12 @@ function GeneralSection() {
                         label={t("contactFields.website.label", { ns: baseNamespace })}
                         placeholder={t("contactFields.website.placeholder", { ns: baseNamespace })}
                         field={formStore.website}
+                        maxLength={policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength}
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
-                        inputFormatters={[lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)]}
+                        inputFormatters={[
+                            websiteFormatter(),
+                            lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.websiteMaxLength)
+                        ]}
                     />
 
                     <PhoneFormField
@@ -143,6 +157,7 @@ function GeneralSection() {
                         label={t("facilityFields.teleconsultationPhone.label", { ns: facilityMgmtNamespace })}
                         placeholder={t("facilityFields.teleconsultationPhone.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.teleconsultationPhone}
+                        required
                         className="col-span-12 @md/gen:col-span-6 @2xl/gen:col-span-4"
                     />
                 </div>
@@ -177,6 +192,7 @@ function AddressSection() {
                         placeholder={t("addressFields.line1.placeholder", { ns: baseNamespace })}
                         field={formStore.addressLine1}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.addressLine1MaxLength}
                         className="@2xl/addr:col-span-12 @5xl/addr:col-span-6"
                         inputFormatters={[
                             addressFormatter(),
@@ -189,6 +205,7 @@ function AddressSection() {
                         label={t("addressFields.line2.label", { ns: baseNamespace })}
                         placeholder={t("addressFields.line2.placeholder", { ns: baseNamespace })}
                         field={formStore.addressLandmark}
+                        maxLength={policy.commonFormPolicy.addressPolicy.addressLandmarkMaxLength}
                         className="@2xl/addr:col-span-12 @5xl/addr:col-span-6"
                         inputFormatters={[
                             addressFormatter(),
@@ -202,6 +219,7 @@ function AddressSection() {
                         placeholder={t("addressFields.city.placeholder", { ns: baseNamespace })}
                         field={formStore.city}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.cityMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -215,6 +233,7 @@ function AddressSection() {
                         placeholder={t("addressFields.state.placeholder", { ns: baseNamespace })}
                         field={formStore.state}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.stateMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -228,6 +247,7 @@ function AddressSection() {
                         placeholder={t("addressFields.country.placeholder", { ns: baseNamespace })}
                         field={formStore.country}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.countryMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             locationFormatter(),
@@ -241,6 +261,7 @@ function AddressSection() {
                         placeholder={t("addressFields.pincode.placeholder", { ns: baseNamespace })}
                         field={formStore.pincode}
                         required
+                        maxLength={policy.commonFormPolicy.addressPolicy.pincodeMaxLength}
                         className="@2xl/addr:col-span-6 @5xl/addr:col-span-3"
                         inputFormatters={[
                             lengthLimitingFormatter(policy.commonFormPolicy.addressPolicy.pincodeMaxLength),
@@ -259,6 +280,7 @@ function AddressSection() {
 function AdminSetupSection() {
     const store = useFacilityUpsertStore();
     const { t, formStore } = store;
+    const policy = store.upsertPolicy;
 
     return (
         <DetailPanelCard>
@@ -276,8 +298,13 @@ function AdminSetupSection() {
                         placeholder={t("facilityCreate.adminEmail.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.adminEmail}
                         required
-                        className="@2xl/admin:col-span-4"
-                        inputFormatters={[emailFormatter()]}
+                        disabled={!store.isCreateMode}
+                        maxLength={policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength}
+                        className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
+                        inputFormatters={[
+                            emailFormatter(),
+                            lengthLimitingFormatter(policy.commonFormPolicy.contactDetailsPolicy.emailMaxLength)
+                        ]}
                     />
 
                     <PhoneFormField
@@ -286,17 +313,22 @@ function AdminSetupSection() {
                         placeholder={t("facilityCreate.adminPhone.placeholder", { ns: facilityMgmtNamespace })}
                         field={formStore.adminPhone}
                         required
-                        className="@2xl/admin:col-span-4"
+                        disabled={!store.isCreateMode}
+                        //maxLength={policy.commonFormPolicy.contactDetailsPolicy.contactNumberMaxLength}
+                        className={cn(store.isCreateMode ? "@2xl/admin:col-span-4" : "@2xl/admin:col-span-6")}
                     />
 
-                    <PasswordFormField
-                        id="input-admin-password"
-                        label={t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace })}
-                        placeholder={t("facilityCreate.adminPassword.placeholder", { ns: facilityMgmtNamespace })}
-                        field={formStore.adminPassword}
-                        required
-                        className="@2xl/admin:col-span-4"
-                    />
+                    {store.isCreateMode && (
+                        <PasswordFormField
+                            id="input-admin-password"
+                            label={t("facilityCreate.adminPassword.label", { ns: facilityMgmtNamespace })}
+                            placeholder={t("facilityCreate.adminPassword.placeholder", { ns: facilityMgmtNamespace })}
+                            field={formStore.adminPassword}
+                            required
+                            maxLength={20}
+                            className="@2xl/admin:col-span-4"
+                        />
+                    )}
                 </div>
             </DetailPanelContent>
         </DetailPanelCard>

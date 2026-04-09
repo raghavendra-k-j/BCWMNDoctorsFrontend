@@ -5,6 +5,8 @@ import { Button } from "@/ui/components/button/button";
 import { Input } from "@/ui/components/input";
 import { Textarea } from "@/ui/components/textarea";
 import { Label } from "@/ui/components/label";
+import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { TextareaFormField } from "@/ui/components/textarea-field/textarea-form-field";
 import {
     Select,
     SelectTrigger,
@@ -21,6 +23,7 @@ import { TestLocation } from "@/domain/patients/reports_upload/models/test-locat
 import { patientNamespace } from "@/i18n/namespaces";
 import { useSessionStore } from "@/features/session/context";
 import { canCreateMedicalReport, canEditMedicalReport } from "@/features/shared/permissions";
+import { MAX_FACILITY_NAME_LENGTH, MAX_FILE_NAME_LENGTH } from "@/domain/patients/reports_upload/constants/reportconstants";
 
 interface UploadFileModalProps {
     onSave: () => void;
@@ -32,7 +35,7 @@ const BranchSelect = observer(() => {
 
     return (
         <Select
-            value={store.modalFacilityName}
+            value={store.modalFacilityName.value}
             onValueChange={(v) => store.setModalFacilityName(v)}
         >
             <SelectTrigger
@@ -59,8 +62,8 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
             store.modalReportType ||
             store.modalFile ||
             store.modalDateOfTest ||
-            store.modalFacilityName ||
-            store.modalDescription ||
+            store.modalFacilityName.value ||
+            store.modalDescription.value ||
             store.modalTestSource;
 
         const closeModalSafely = () => {
@@ -176,38 +179,31 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                         )}
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label>
-                                            {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value
-                                                ? store.t("select_branch_placeholder", {
+                                    {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value ? (
+                                        <div className="space-y-2">
+                                            <Label>
+                                                {store.t("select_branch_placeholder", {
                                                     ns: patientNamespace,
-
-                                                })
-                                                : store.t("facility_name_label", {
-                                                    ns: patientNamespace,
-                                                })}{" "}
-                                            <span className="text-destructive">*</span>
-                                        </Label>
-                                        {store.modalTestSource === TestLocation.AT_THIS_HOSPITAL.value ? (
+                                                })}
+                                                <span className="text-destructive">*</span>
+                                            </Label>
                                             <BranchSelect />
-                                        ) : (
-
-                                            <Input
-                                                value={store.modalFacilityName}
-                                                onChange={(e) => store.setModalFacilityName(e.target.value)}
-                                                onBlur={() => store.markTouched("facilityName")}
-                                                placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
-                                                maxLength={100}
-                                                className={showError("facilityName") ? "border-destructive" : ""}
-                                            />
-                                        )}
-                                        {showError("facilityName") && (
-                                            <div className="flex items-center gap-1 text-destructive text-sm">
-                                                <AlertCircle className="h-4 w-4" />
-                                                <span>{store.errors.facilityName}</span>
-                                            </div>
-                                        )}
-                                    </div>
+                                            {showError("facilityName") && (
+                                                <div className="flex items-center gap-1 text-destructive text-sm">
+                                                    <AlertCircle className="h-4 w-4" />
+                                                    <span>{store.errors.facilityName}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <TextFormField
+                                            label={store.t("facility_name_label", { ns: patientNamespace })}
+                                            required
+                                            field={store.modalFacilityName}
+                                            placeholder={store.t("enter_facility_placeholder", { ns: patientNamespace })}
+                                            maxLength={MAX_FACILITY_NAME_LENGTH}
+                                        />
+                                    )}
                                 </div>
 
                                 {/* File Upload */}
@@ -295,18 +291,15 @@ export const UploadFileModal: React.FC<UploadFileModalProps> = observer(
                                 </div>
 
                                 {/* Description */}
-                                <div className="col-span-2 space-y-2">
-                                    <Label>{store.t("description_optional_label", { ns: patientNamespace })}</Label>
-                                    <Textarea
+                                <div className="col-span-2">
+                                    <TextareaFormField
                                         rows={3}
-                                        value={store.modalDescription}
-                                        onChange={(e) => store.setModalDescription(e.target.value)}
+                                        label={store.t("description_optional_label", { ns: patientNamespace })}
+                                        field={store.modalDescription}
                                         placeholder={store.t("description_placeholder", { ns: patientNamespace })}
                                         maxLength={250}
+                                    //showCharacterCount
                                     />
-                                    <p className="text-xs text-secondary mt-1">
-                                        {store.modalDescription.length}/250 {store.t("characters_label", { ns: patientNamespace })}
-                                    </p>
                                 </div>
                             </div>
                         </ActionDialogBody>

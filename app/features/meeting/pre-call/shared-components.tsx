@@ -12,22 +12,32 @@ import { MeetingButton } from "../components/button";
 /**
  * Renders a styled container for grouping related content within a surface panel.
  * Provides consistent background color, rounding, and padding.
+ * Supports optional onClick for clickable tiles.
  */
 export function SurfaceContainerTile({
     children,
-    className
+    className,
+    onClick
 }: {
     children: ReactNode;
     className?: string;
+    onClick?: () => void;
 }) {
+    const Component = onClick ? 'button' : 'div';
+
     return (
-        <div className={cn(
-            "flex flex-col flex-row items-center gap-3 px-3 py-2.5 rounded-xl",
-            "bg-(--meeting-surface-secondary)",
-            className
-        )}>
+        <Component
+            onClick={onClick}
+            type={onClick ? 'button' : undefined}
+            className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl",
+                "bg-(--meeting-surface-secondary)",
+                onClick && "cursor-pointer hover:bg-(--meeting-hover) transition-colors w-full text-left",
+                className
+            )}
+        >
             {children}
-        </div>
+        </Component>
     );
 }
 

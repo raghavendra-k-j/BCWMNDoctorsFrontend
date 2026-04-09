@@ -2,7 +2,7 @@ import { ResEither } from "@/core/utils/res-either";
 import { AppError } from "@/core/error/app-error";
 import { parseApiError } from "@/infra/api/api-error-utils";
 import { api } from "@/infra/api/api";
-import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint } from "../../enpoints/gynac-endpoints";
+import { getVisitNumberEndpoint, createVisitEndpoint, updateVisitEndpoint, getVisitHistoryEndpoint, getVisitDetailsEndpoint, getPatientDetailsEndpoint, getDiagnosisFlowEndpoint, getActiveDiagnosisEndpoint, getMenarcheHeightEndpoint, getVisitSummaryForPrintEndpoint, deletePrescriptionEndpoint, deleteDiagnosisEndpoint } from "../../enpoints/gynac-endpoints";
 import {
     VisitNumberResponseSchema,
     type CreateGynacVisitReq,
@@ -177,6 +177,31 @@ export class GynacService {
             const response = await api.client.get(url);
             const data = VisitSummaryPrintSchema.parse(response.data);
             return ResEither.data(data);
+        } catch (e) {
+            return ResEither.error(parseApiError(e));
+        }
+    }
+
+    static async deletePrescription(
+        patientId: string | number,
+        prescriptionId: string | number
+    ): Promise<ResEither<AppError, any>> {
+        try {
+            const url = deletePrescriptionEndpoint(patientId, prescriptionId);
+            const response = await api.client.post(url);
+            return ResEither.data(response.data);
+        } catch (e) {
+            return ResEither.error(parseApiError(e));
+        }
+    }
+    static async deleteDiagnosis(
+        patientId: string | number,
+        visitDiagnosisId: string | number
+    ): Promise<ResEither<AppError, any>> {
+        try {
+            const url = deleteDiagnosisEndpoint(patientId, visitDiagnosisId);
+            const response = await api.client.post(url);
+            return ResEither.data(response.data);
         } catch (e) {
             return ResEither.error(parseApiError(e));
         }

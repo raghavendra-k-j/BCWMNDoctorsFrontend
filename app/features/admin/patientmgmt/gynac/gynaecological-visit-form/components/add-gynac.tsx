@@ -5,13 +5,14 @@ import { PageError } from "@/features/common/shared/components/page-error";
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
 import { canCreateGynaeVisit } from "@/features/shared/permissions/patient-permissions";
 import { buildGynecologyRecordsRoute } from "@/features/shared/routes/admin-routes";
-import { RecordButton, type RecordButtonRef, type TranscribeResult } from "@/features/transcribe";
+import { useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
+import { RecordButton, type TranscribeResult } from "@/features/transcribe";
 import { gynecologyNamespace } from "@/i18n/namespaces";
 import { ApiError } from "@/infra/api/api-error";
 import { DataState } from "@/ui/utils/data-state";
 import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { AddEditHeader } from "../../header";
@@ -95,8 +96,7 @@ function AddPageInner({ onBack }: AncAddPageProps) {
 
 function PageInner({ onBack }: AncAddPageProps) {
   const store = usegyaneStore();
-  const recordButtonRef = useRef<RecordButtonRef>(null);
-  const [isRecordingActive, setIsRecordingActive] = useState(false);
+  const recordingController = useRecordingNavigationController();
   const { t } = useTranslation(gynecologyNamespace);
   const navigate = useNavigate(); // call useNavigate here at component level
   const { patientId } = useParams();
@@ -225,21 +225,21 @@ function PageInner({ onBack }: AncAddPageProps) {
                 }
                 isLoading={store.submitState.isLoading}
                 error={inlineError}
-                isRecordingActive={isRecordingActive}
-                onStopRecording={() => recordButtonRef.current?.cancel()}
+                recordingController={recordingController}
                 headerActions={
                   <Observer>
                     {() =>
                       !store.medicalHistoryStore.isMounted ? (
                         <RecordButton
-                          ref={recordButtonRef}
+                          ref={recordingController.recordButtonRef}
                           prompt={() => generateFormFillingPrompt(
                             store.activeDiagnoses.map((d) => d.diagnosis),
                             store.branchOptions.map((b) => (b as any).name || (b as any).branchName),
                             store.diagnosisStore?.conditions?.map((c) => c.conditionName) || []
                           )}
                           onResult={handleTranscription}
-                          onStateChange={setIsRecordingActive}
+                          onStatusChange={recordingController.handleStatusChange}
+                          onCompletionChange={recordingController.handleCompletionChange}
                         />
                       ) : null
                     }

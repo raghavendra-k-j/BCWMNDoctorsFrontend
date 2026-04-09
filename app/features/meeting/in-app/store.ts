@@ -23,6 +23,8 @@ import { getApptDetails, getOngoingAppointment } from "@/domain/appt/services/ap
 import { getActiveMeeting } from "@/domain/appt/services/meeting-service";
 import { ConsultationMode } from "@/domain/common/models/consulation-mode";
 import { MEETING_CONST } from "@/features/meeting/constants";
+import { CallPhase } from "@/features/meeting/models";
+import { CallRoomStore } from "@/features/meeting/call-room/store";
 import { DataState } from "@/ui/utils/data-state";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 
@@ -63,6 +65,12 @@ export class InAppMeetingStore {
     /** Whether the doctor has navigated to the patient profile during this session */
     hasNavigatedToPatientProfile: boolean = false;
 
+    /**
+     * Flag to indicate that minimize was triggered by user's explicit navigation click.
+     * When true, the auto-navigate logic should skip navigation.
+     */
+    hasNavigationIntent: boolean = false;
+
     /** Loading/error state for the recommendation fetch */
     recommendationState: DataState<void> = DataState.init();
 
@@ -71,6 +79,12 @@ export class InAppMeetingStore {
 
     /** Appointment scheduled for the current time slot. `null` if none or filtered. */
     ongoingAppt: ApptDetails | null = null;
+
+    /** Current phase of the meeting call */
+    callPhase: CallPhase | null = null;
+
+    /** Reference to the active CallRoomStore. `null` if not in call. */
+    callRoomStore: CallRoomStore | null = null;
 
     //#endregion
 
@@ -83,6 +97,7 @@ export class InAppMeetingStore {
             joinParams: observable,
             displayMode: observable,
             hasNavigatedToPatientProfile: observable,
+            hasNavigationIntent: observable,
             isMinimized: computed,
             isMaximized: computed,
             isOpen: computed,
@@ -92,9 +107,15 @@ export class InAppMeetingStore {
             close: action,
             joinMeeting: action,
             markNavigatedToPatientProfile: action,
+            setNavigationIntent: action,
+            setCallPhase: action,
+            setCallRoomStore: action,
+            leaveActiveCall: action,
             recommendationState: observable,
             activeMeetingAppt: observable.ref,
             ongoingAppt: observable.ref,
+            callPhase: observable.ref,
+            callRoomStore: observable.ref,
             hasAnyRecommendation: computed,
         });
     }
@@ -245,6 +266,42 @@ export class InAppMeetingStore {
     /** Mark that the doctor has navigated to the patient profile during this session */
     markNavigatedToPatientProfile() {
         this.hasNavigatedToPatientProfile = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Used for general navigation (e.g., appointment details).
+     */
+    setNavigationIntent() {
+        this.hasNavigationIntent = true;
+    }
+
+    /**
+     * Mark that minimize was triggered by user's explicit patient navigation click.
+     * This prevents the auto-navigate logic from triggering.
+     * Also marks that patient profile navigation has been handled.
+     */
+    setPatientNavigationIntent() {
+        this.hasNavigatedToPatientProfile = true;
+        this.hasNavigationIntent = true;
+    }
+
+    /** Update the current call phase */
+    setCallPhase(phase: CallPhase | null) {
+        this.callPhase = phase;
+    }
+
+    /** Set the active CallRoomStore reference */
+    setCallRoomStore(store: CallRoomStore | null) {
+        this.callRoomStore = store;
+    }
+
+    /** Leave the active call if one exists (properly releases media tracks) */
+    async leaveActiveCall() {
+        if (this.callRoomStore) {
+            await this.callRoomStore.leave();
+        }
     }
 
     //#endregion

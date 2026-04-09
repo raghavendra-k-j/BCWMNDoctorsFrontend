@@ -126,13 +126,7 @@ function QueueItem({ prescription, index }: QueueItemProps) {
                             </p>
                             <div className={cn("grid gap-y-0.5", isActive ? "text-primary/70" : "text-neutral-500")}>
                                 <QueueItemField label={t("dataListLabels.dose")} value={prescription.dose} />
-                                <QueueItemField label={t("dataListLabels.whenToTake")} value={prescription.intakeTime?.label ?? ""} />
                                 <QueueItemField label={t("dataListLabels.frequency")} value={prescription.frequency} />
-                                <QueueItemField
-                                    label={t("dataListLabels.duration")}
-                                    value={[prescription.duration, prescription.durationUnit?.label].filter(Boolean).join(" ")}
-                                />
-                                <QueueItemField label={t("dataListLabels.instructions")} value={prescription.instructions} />
                             </div>
                         </div>
 

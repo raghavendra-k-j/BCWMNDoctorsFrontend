@@ -1,10 +1,10 @@
 import { type AppError } from "@/core/error/app-error";
 import { BrandLogoImage } from "@/features/shared/components/branding/brand-logo";
+import { MobileRefreshButton } from "@/features/shared/components/mobile-refresh-button";
 import { siteHomeRoute } from "@/features/shared/routes/site-routes";
 import { SiteUserProfile } from "@/features/site/shared/components/site-user-profile";
 import { baseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
-import { Center } from "@/ui/components/center";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/ui/components/empty/empty";
 import { Spinner } from "@/ui/components/spinner";
 import { cn } from "@/ui/utils/cn";
@@ -39,6 +39,7 @@ export function AuthHeader({ className, disableNavigation = false }: { className
       </Link>
 
       <div className="flex items-center gap-2 lg:gap-4">
+        <MobileRefreshButton variant="light" />
         <SiteUserProfile disableNavigation={disableNavigation} />
 
         <div className="h-6 w-px bg-default/10 mx-1 hidden sm:block" />

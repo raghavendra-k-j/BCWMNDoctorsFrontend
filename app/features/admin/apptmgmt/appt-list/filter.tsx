@@ -22,6 +22,7 @@ import { Label } from "@/ui/components/label";
 import { TimeInput } from "@/ui/components/time-input/time-input";
 import { cn } from "@/ui/utils/cn";
 import { AlertTriangle } from "lucide-react";
+import { FieldError, FieldWarning } from "@/ui/components/field/field";
 import { runInAction } from "mobx";
 import { Observer } from "mobx-react-lite";
 import React from "react";
@@ -81,7 +82,10 @@ export function ApptAdvancedFilterDrawer() {
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
                     title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
-                    onReset={() => store.clearAllFilters(false)}
+                    onReset={async () => {
+                        store.clearAllFilters(true);
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
                         const success = await store.loadAppts();
@@ -353,25 +357,19 @@ export function ApptAdvancedFilterDrawer() {
                                 </div>
 
                                 {store.apptDateError && (
-                                    <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
+                                    <FieldError>{store.apptDateError}</FieldError>
                                 )}
 
                                 {store.startDateValue && !store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
-                                        </p>
-                                    </div>
+                                    <FieldWarning>
+                                        {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
+                                    </FieldWarning>
                                 )}
 
                                 {!store.startDateValue && store.endDateValue && (
-                                    <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                        <p className="text-xs font-medium tracking-wider">
-                                            {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                        </p>
-                                    </div>
+                                    <FieldWarning>
+                                        {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
+                                    </FieldWarning>
                                 )}
                             </div>
                         </FilterSection>
@@ -542,25 +540,19 @@ export function ApptAdvancedFilterDrawer() {
                             </div>
 
                             {store.createdDateError && (
-                                <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
+                                <FieldError>{store.createdDateError}</FieldError>
                             )}
 
                             {store.createdStartDateValue && !store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
-                                    </p>
-                                </div>
+                                <FieldWarning>
+                                    {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
+                                </FieldWarning>
                             )}
 
                             {!store.createdStartDateValue && store.createdEndDateValue && (
-                                <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    <p className="text-xs font-medium tracking-wider">
-                                        {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                    </p>
-                                </div>
+                                <FieldWarning>
+                                    {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
+                                </FieldWarning>
                             )}
                         </FilterSection>
 
@@ -587,7 +579,8 @@ export function ApptAdvancedFilterDrawer() {
                                 }}
                                 maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                 getKey={(p) => p.patientId}
-                                getLabel={(p) => `${p.name} - ${p.phone}`}
+                                getLabel={(p) => p.name}
+                                getSecondaryLabel={(p) => p.phone || ""}
                                 initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                 pagination={{
                                     currentPage: store.patientPageNumber,
@@ -623,7 +616,8 @@ export function ApptAdvancedFilterDrawer() {
                                     }}
                                     maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                                     getKey={(d) => d.staffId}
-                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
+                                    getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                                    getSecondaryLabel={(d) => d.phone || ""}
                                     initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                                     pagination={{
                                         currentPage: store.doctorPageNumber,

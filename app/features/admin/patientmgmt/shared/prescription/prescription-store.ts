@@ -9,12 +9,12 @@ import {
     buildDoseValidator,
     buildMedIntakeTimingValidator,
     buildFrequencyValidator,
-    buildDurationValidator,
-    buildDurationValueValidator,
     buildRouteValidator,
-    buildInstructionsValidator
+    buildInstructionsValidator,
+    buildDurationWarningValidator
 } from "@/domain/validation/presciption-validation";
 import type { PrescriptionData, PrescriptionRow } from "./types";
+import { DurationUnit } from "@/domain/common/models/gyanerecord";
 
 export class PrescriptionStore {
     prescriptionForm = new FieldsController();
@@ -38,41 +38,20 @@ export class PrescriptionStore {
     }
 
     get hasPrescriptionErrors() {
-        return this.prescriptionsList.some(p => {
-            const dvValid = p.durationValue.validate();
-            const duValid = p.durationUnit.validate();
-            const dValid = p.duration.validate();
-            return !dvValid || !duValid || !dValid;
-        });
+        return false;
     }
 
     getPrescriptionErrorMessages(): string[] {
-        const messages: string[] = [];
-        this.prescriptionsList.forEach((p) => {
-            p.durationValue.validate();
-            p.durationUnit.validate();
-            p.duration.validate();
-
-            const errs = [
-                p.durationValue.error,
-                p.durationUnit.error,
-                p.duration.error
-            ].filter((x): x is string => !!x);
-
-            if (errs.length > 0) {
-                messages.push(`${p.medicineName.value}: ${errs.join(", ")}`);
-            }
-        });
-        return messages;
+        return [];
     }
 
-    private normalizeDurationUnit(unit: string): string {
+    normalizeDurationUnit(unit: string): string {
+        if (!unit) return DurationUnit.DAYS.value;
         const u = unit.toLowerCase().trim();
-        if (u.includes("day")) return "days";
-        if (u.includes("week")) return "weeks";
-        if (u.includes("month")) return "months";
-        if (u.includes("year")) return "years";
-        return "days";
+        for (const val of DurationUnit.getValues()) {
+            if (u === val.toLowerCase() || u === val.toLowerCase() + "s" || u + "s" === val.toLowerCase()) return val;
+        }
+        return DurationUnit.DAYS.value;
     }
 
     initializePrescriptionModalFields() {
@@ -89,13 +68,11 @@ export class PrescriptionStore {
             frequency: this.prescriptionForm.field<string>("frequency", "", {
                 validator: buildFrequencyValidator()
             }),
-            duration: this.prescriptionForm.field<string>("duration", "", {
-                validator: buildDurationValidator()
-            }),
+            duration: this.prescriptionForm.field<string>("duration", ""),
             durationValue: this.prescriptionForm.field<string>("durationValue", "", {
-                validator: (val) => buildDurationValueValidator(this.prescriptionModalFields.durationUnit?.value)(val)
+                warningValidator: (val) => buildDurationWarningValidator(this.prescriptionModalFields.durationUnit?.value)(val)
             }),
-            durationUnit: this.prescriptionForm.field<string>("durationUnit", "days"),
+            durationUnit: this.prescriptionForm.field<string>("durationUnit", DurationUnit.DAYS.value),
             route: this.prescriptionForm.field<string>("route", "", {
                 validator: buildRouteValidator()
             }),
@@ -125,13 +102,13 @@ export class PrescriptionStore {
             const durationStr = row.duration.value;
             this.prescriptionModalFields.duration.set(durationStr);
 
-            const match = durationStr.match(/^(\d+)\s*(.*)$/);
+            const match = durationStr.match(/^([\d.]+)\s*(.*)$/);
             if (match && this.prescriptionModalFields.durationValue && this.prescriptionModalFields.durationUnit) {
                 this.prescriptionModalFields.durationValue.set(match[1]);
                 this.prescriptionModalFields.durationUnit.set(this.normalizeDurationUnit(match[2]));
             } else if (this.prescriptionModalFields.durationValue && this.prescriptionModalFields.durationUnit) {
-                this.prescriptionModalFields.durationValue.set("");
-                this.prescriptionModalFields.durationUnit.set("days");
+                this.prescriptionModalFields.durationValue.set(durationStr);
+                this.prescriptionModalFields.durationUnit.set(DurationUnit.DAYS.value);
             }
         }
 
@@ -149,7 +126,7 @@ export class PrescriptionStore {
         Object.values(this.prescriptionModalFields).forEach(field => {
             if (field && typeof field === 'object' && 'set' in field && typeof (field as any).set === 'function') {
                 const f = field as any;
-                f.set(f.name === "durationUnit" ? "days" : "");
+                f.set(f.name === "durationUnit" ? DurationUnit.DAYS.value : "");
             }
         });
         this.prescriptionForm.captureInitialState();
@@ -233,7 +210,7 @@ export class PrescriptionStore {
                 frequency: this.prescriptionForm.field<string>("frequency_saved_" + timestamp, this.prescriptionModalFields.frequency?.value || ""),
                 duration: this.prescriptionForm.field<string>("duration_saved_" + timestamp, combinedDuration),
                 durationValue: this.prescriptionForm.field<string>("durationValue_saved_" + timestamp, this.prescriptionModalFields.durationValue?.value || ""),
-                durationUnit: this.prescriptionForm.field<string>("durationUnit_saved_" + timestamp, this.prescriptionModalFields.durationUnit?.value || "days"),
+                durationUnit: this.prescriptionForm.field<string>("durationUnit_saved_" + timestamp, this.prescriptionModalFields.durationUnit?.value || DurationUnit.DAYS.value),
                 route: this.prescriptionForm.field<string>("route_saved_" + timestamp, this.prescriptionModalFields.route?.value || ""),
                 instructions: this.prescriptionForm.field<string>("instructions_saved_" + timestamp, this.prescriptionModalFields.instructions?.value || "")
             };
@@ -264,9 +241,9 @@ export class PrescriptionStore {
 
     createPrescriptionRow(data: Partial<PrescriptionData>, index: number = 0): PrescriptionRow {
         const durationStr = data.duration || "";
-        const match = durationStr.match(/^(\d+)\s*(.*)$/);
-        const durationValue = match ? match[1] : "";
-        const durationUnit = this.normalizeDurationUnit(match ? match[2] : "days");
+        const match = durationStr.match(/^([\d.]+)\s*(.*)$/);
+        const durationValue = match ? match[1] : durationStr;
+        const durationUnit = this.normalizeDurationUnit(match ? match[2] : DurationUnit.DAYS.value);
         const timestamp = Date.now();
 
         return {

@@ -32,7 +32,7 @@ export function OverflowCell({ text, label, className }: OverflowCellProps) {
         <span
             ref={spanRef}
             onMouseEnter={handleMouseEnter}
-            className={cn("block truncate", isOverflowing && "cursor-pointer", className)}
+            className={cn("block truncate text-[length:var(--data-tabe-font-size-default)]", isOverflowing && "cursor-pointer", className)}
         >
             {text}
         </span>
@@ -43,9 +43,9 @@ export function OverflowCell({ text, label, className }: OverflowCellProps) {
             <TooltipView
                 trigger={inner}
                 content={
-                    <div className="font-medium text-sm max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
-                        {label && <span className="text-sm font-bold">{label}</span>}
-                        <span>{text}</span>
+                    <div className="font-medium text-[length:var(--data-tabe-font-size-default)] max-h-60 overflow-y-auto pr-1 [scrollbar-width:thin] flex flex-col gap-1">
+                        {label && <span className="text-[length:var(--data-tabe-font-size-default)] font-bold">{label}</span>}
+                        <span className="text-[length:var(--data-tabe-font-size-default)]">{text}</span>
                     </div>
                 }
                 contentProps={{

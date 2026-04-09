@@ -1,3 +1,4 @@
+import { type RecordingNavigationController, useRecordingAwareTabSwitch, useRecordingNavigationController } from "@/features/shared/components/recording-navigation";
 import { useEffect, useState } from "react";
 import { CurrentMedicationsView } from "./current-medications";
 import { VisitScopedCurrentMedicationsView } from "./current-medications-visit-scoped/view";
@@ -15,22 +16,37 @@ export type MedHistoryViewProps = {
 
 export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
     const [activeTab, setActiveTab] = useState<MedicalHistoryTab>(MedicalHistoryTab.PAST_MEDICAL_HISTORY);
+    const recordingController = useRecordingNavigationController();
+
     useEffect(() => {
         dataStore.mount();
         return () => {
             dataStore.unmount();
         };
     }, [dataStore]);
+
+    useEffect(() => {
+        dataStore.setActiveTab(activeTab);
+    }, [activeTab, dataStore]);
+
+    const recordingTabGuard = useRecordingAwareTabSwitch({
+        currentValue: activeTab,
+        onCommit: setActiveTab,
+        recordingController,
+    });
+
     return (
         <div className="flex flex-row h-full overflow-y-hidden">
             <MedicalHistorySidebar
                 activeTab={activeTab}
-                onTabChange={setActiveTab}
+                onTabChange={(tab) => recordingTabGuard.requestTabChange(tab, getTabConfig(tab)?.label)}
             />
             <MedicalHistoryTabContent
                 activeTab={activeTab}
                 dataStore={dataStore}
+                recordingController={recordingController}
             />
+            {recordingTabGuard.dialog}
         </div>
     );
 }
@@ -38,33 +54,46 @@ export function MedicalHistoryView({ dataStore }: MedHistoryViewProps) {
 function MedicalHistoryTabContent({
     activeTab,
     dataStore,
+    recordingController,
 }: {
     activeTab: MedicalHistoryTab;
     dataStore: MedicalHistoryDataStore;
+    recordingController: RecordingNavigationController;
 }) {
     const tabConfig = getTabConfig(activeTab);
     const isVisitScoped = isVisitScopedTab(activeTab, dataStore.visitCategory);
-    const renderSharedHistoryView = (store: SharedMedicalHistoryStore) => {
+    const renderSharedHistoryView = (
+        store: SharedMedicalHistoryStore,
+        recordingController: RecordingNavigationController,
+    ) => {
         const ViewComponent = isVisitScoped ? VisitScopedView : SharedMedicalHistoryView;
-        return <ViewComponent store={store} tabConfig={tabConfig!} />;
+        return (
+            <ViewComponent
+                store={store}
+                tabConfig={tabConfig!}
+                recordButtonRef={recordingController.recordButtonRef}
+                onRecordingStatusChange={recordingController.handleStatusChange}
+                onRecordingCompletionChange={recordingController.handleCompletionChange}
+            />
+        );
     };
 
     switch (activeTab) {
         case MedicalHistoryTab.PAST_MEDICAL_HISTORY:
-            return renderSharedHistoryView(dataStore.pastMedicalHistoryStore);
+            return renderSharedHistoryView(dataStore.pastMedicalHistoryStore, recordingController);
         case MedicalHistoryTab.SURGICAL_HISTORY:
-            return renderSharedHistoryView(dataStore.surgicalHistoryStore);
+            return renderSharedHistoryView(dataStore.surgicalHistoryStore, recordingController);
         case MedicalHistoryTab.FAMILY_HISTORY:
-            return renderSharedHistoryView(dataStore.familyHistoryStore);
+            return renderSharedHistoryView(dataStore.familyHistoryStore, recordingController);
         case MedicalHistoryTab.PERSONAL_HISTORY:
-            return renderSharedHistoryView(dataStore.personalHistoryStore);
+            return renderSharedHistoryView(dataStore.personalHistoryStore, recordingController);
         case MedicalHistoryTab.CURRENT_MEDICATIONS:
             if (isVisitScoped) {
                 return <VisitScopedCurrentMedicationsView dataStore={dataStore} tabConfig={tabConfig!} />;
             }
             return <CurrentMedicationsView dataStore={dataStore} tabConfig={tabConfig!} />;
         case MedicalHistoryTab.DRUG_ALLERGIES:
-            return renderSharedHistoryView(dataStore.drugAllergiesStore);
+            return renderSharedHistoryView(dataStore.drugAllergiesStore, recordingController);
         default:
             return null;
     }

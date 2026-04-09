@@ -8,8 +8,8 @@ import { AdminPageLoader } from "@/features/shared/components/states/admin-page-
 import { UnsavedChangesGuard } from "@/features/shared/components/unsaved/unsaved-changes-guard";
 import { patientManagementNamespace } from '@/i18n/namespaces';
 import { Checkbox } from "@/ui/components/checkbox";
-import { Field, FieldError, FieldLabel, FieldReqMark } from "@/ui/components/field/field";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/ui/components/input-group";
+import { Field, FieldError, FieldLabel, FieldReqMark, FieldWarning } from "@/ui/components/field/field";
+import { InputGroupAddon, InputGroupFormField, InputGroupInput } from "@/ui/components/input-group";
 import { PhoneFormField } from "@/ui/components/phone-field";
 import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/components/select/select";
@@ -21,10 +21,13 @@ import { digitsOnlyFormatter, lengthLimitingFormatter } from "@/ui/input-formatt
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { addressFormatter, emailFormatter, locationFormatter, personNameFormatter } from "@/ui/input-formatters/identity-formatters";
 import { hospitalNumberFormatter } from "@/ui/input-formatters/patient-formatters";
+import { ConfirmationDialog } from "@/ui/components/alert-dialog/confirmation-dialog";
 import { cn } from "@/ui/utils/cn";
+import { reaction } from "mobx";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProfilePictureUpload } from "./profile-picture";
+import { LocationPermissionBanner } from "./location-permission-banner";
 import {
     ADDRESS_LINE_MAX_LENGTH,
     CITY_MAX_LENGTH,
@@ -39,6 +42,7 @@ import {
     PATIENT_EMAIL_MAX_LENGTH,
     PATIENT_FULL_NAME_MAX_LENGTH,
     PATIENT_HOSPITAL_NO_MAX_LENGTH,
+    PATIENT_HOSPITAL_NO_MIN_LENGTH,
     PATIENT_OCCUPATION_MAX_LENGTH
 } from "@/domain/common/const/patient-const";
 
@@ -101,7 +105,6 @@ export default function PatientUpsertView({ store }: { store: PatientUpsertStore
 function BasicInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
-    const [showNameLimitWarning, setShowNameLimitWarning] = useState(false);
     const NAME_MAX_LENGTH = PATIENT_FULL_NAME_MAX_LENGTH;
 
     return (
@@ -157,7 +160,8 @@ function BasicInformation() {
                                 field={store.formStore.hospitalNo}
                                 inputFormatters={[hospitalNumberFormatter()]}
                                 maxLength={PATIENT_HOSPITAL_NO_MAX_LENGTH}
-                                disabled={store.isSelfRegistration}
+                                minLength={PATIENT_HOSPITAL_NO_MIN_LENGTH}
+                                disabled={store.isSelfRegistration || (store.isUpdate && store.sessionStore.isPatientLoggedIn)}
                                 className="@md/bic:col-span-6 @3xl/bic:col-span-3"
                             />
 
@@ -213,72 +217,40 @@ function BasicInformation() {
                             )}
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-5">
-                                <Field>
-                                    <FieldLabel htmlFor="input-name">
-                                        {t('field_patient_name_label', { ns: patientManagementNamespace })}
-                                        <FieldReqMark />
-                                    </FieldLabel>
+                                <InputGroupFormField
+                                    id="input-name"
+                                    label={t('field_patient_name_label', { ns: patientManagementNamespace })}
+                                    field={store.formStore.name}
+                                    required
+                                    maxLength={NAME_MAX_LENGTH}
+                                >
+                                    <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
+                                        {/* Salutation stored separately to keep name parsing/formatting simple */}
+                                        <Observer>
+                                            {() => (
+                                                <Select
+                                                    value={store.formStore.salutation.value || undefined}
+                                                    onValueChange={(val) => store.formStore.salutation.set(val)}
+                                                >
+                                                    <SelectTrigger className="border-0 shadow-none rounded-none h-full">
+                                                        <SelectValue placeholder="Mr/Ms" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {store.salutationOptions.map(opt => (
+                                                            <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            )}
+                                        </Observer>
+                                    </InputGroupAddon>
 
-                                    <Observer>
-                                        {() => (
-                                            <InputGroup className="h-10">
-                                                <InputGroupAddon className="p-0 w-auto px-3 border-r border-default">
-                                                    {/* Salutation stored separately to keep name parsing/formatting simple */}
-                                                    <Select
-                                                        value={store.formStore.salutation.value || undefined}
-                                                        onValueChange={(val) => store.formStore.salutation.set(val)}
-                                                    >
-                                                        <SelectTrigger className="border-0 shadow-none rounded-none h-full">
-                                                            <SelectValue placeholder="Mr/Ms" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            {store.salutationOptions.map(opt => (
-                                                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                                                            ))}
-                                                        </SelectContent>
-                                                    </Select>
-                                                </InputGroupAddon>
-
-                                                <InputGroupInput
-                                                    id="input-name"
-                                                    placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
-                                                    className="border-l border-default"
-                                                    value={store.formStore.name.value}
-                                                    maxLength={NAME_MAX_LENGTH}
-                                                    onChange={(e) => {
-                                                        store.formStore.name.set(e.target.value);
-                                                        if (e.target.value.length < NAME_MAX_LENGTH) {
-                                                            setShowNameLimitWarning(false);
-                                                        }
-                                                    }}
-                                                    onKeyDown={(e) => {
-                                                        if (
-                                                            e.currentTarget.value.length >= NAME_MAX_LENGTH &&
-                                                            e.key.length === 1 &&
-                                                            !e.ctrlKey && !e.metaKey && !e.altKey
-                                                        ) {
-                                                            setShowNameLimitWarning(true);
-                                                        }
-                                                    }}
-                                                    onBlur={() => store.formStore.name.touch()}
-                                                    inputFormatters={[personNameFormatter()]}
-                                                />
-                                            </InputGroup>
-                                        )}
-                                    </Observer>
-                                    <Observer>
-                                        {() => {
-                                            const error = store.formStore.name.errorMessage;
-                                            const displayError = error || (showNameLimitWarning ? `Maximum limit of ${NAME_MAX_LENGTH} characters reached` : null);
-                                            return displayError ? (
-                                                <FieldError
-                                                    errors={[{ message: displayError }]}
-                                                    className={cn(!error && showNameLimitWarning ? "text-amber-600 " : "")}
-                                                />
-                                            ) : null;
-                                        }}
-                                    </Observer>
-                                </Field>
+                                    <InputGroupInput
+                                        placeholder={t('field_patient_name_placeholder', { ns: patientManagementNamespace })}
+                                        className="border-l border-default"
+                                        inputFormatters={[personNameFormatter()]}
+                                    />
+                                </InputGroupFormField>
                             </div>
 
                             <div className="@md/bic:col-span-6 @3xl/bic:col-span-3 flex flex-col gap-1">
@@ -298,22 +270,26 @@ function BasicInformation() {
                                         label={t('field_age_years_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.age}
-                                        inputFormatters={[digitsOnlyFormatter()]}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(3)
+                                        ]}
                                         required
-                                        maxLength={3}
                                     />
                                     <TextFormField
                                         id="input-age-months"
                                         label={t('field_age_months_label', { ns: patientManagementNamespace })}
                                         placeholder={t('field_age_months_placeholder', { ns: patientManagementNamespace })}
                                         field={store.formStore.ageMonths}
-                                        inputFormatters={[digitsOnlyFormatter()]}
-                                        maxLength={2}
+                                        inputFormatters={[
+                                            digitsOnlyFormatter(),
+                                            lengthLimitingFormatter(2)
+                                        ]}
                                     />
                                 </div>
                                 <Observer>
                                     {() => store.formStore.dobWarning ? (
-                                        <p className="text-sm text-warning">{store.formStore.dobWarning}</p>
+                                        <FieldWarning>{store.formStore.dobWarning}</FieldWarning>
                                     ) : null}
                                 </Observer>
                             </div>
@@ -457,13 +433,7 @@ function AddressInformation() {
                 <FormSectionTitle>{t('upsert_section_address', { ns: patientManagementNamespace })}</FormSectionTitle>
             </FormSectionHeader>
             <FormSectionContent className="p-4 lg:p-6 ">
-                <Observer>
-                    {() => store.addressAutoFillWarning ? (
-                        <div className="mb-4 p-3 bg-warning-50 border border-warning-200 rounded-lg flex items-center gap-2">
-                            <span className="text-warning text-sm font-medium">{store.addressAutoFillWarning}</span>
-                        </div>
-                    ) : null}
-                </Observer>
+                <LocationPermissionBanner store={store} />
                 <div className="grid grid-cols-1 gap-4 @2xl:gap-6 @2xl:grid-cols-12">
                     <TextFormField
                         id="input-address-line1"
@@ -550,6 +520,32 @@ function AddressInformation() {
 function HusbandInformation() {
     const store = usePatientUpsertStore();
     const t = store.t;
+    const [showSalutationDialog, setShowSalutationDialog] = useState(false);
+    const hasPromptedRef = useRef(false);
+
+    // Show confirmation dialog when husband name is entered while salutation is "Ms"
+    useEffect(() => {
+        const dispose = reaction(
+            () => store.formStore.husbandName.value,
+            (husbandName) => {
+                const trimmed = (husbandName || "").trim();
+                if (
+                    trimmed.length > 0 &&
+                    store.formStore.salutation.value === "Ms" &&
+                    !hasPromptedRef.current
+                ) {
+                    hasPromptedRef.current = true;
+                    setShowSalutationDialog(true);
+                }
+                // Reset prompt flag when husband name is cleared
+                if (trimmed.length === 0) {
+                    hasPromptedRef.current = false;
+                }
+            }
+        );
+        return () => dispose();
+    }, [store]);
+
     return (
         <FormCardSection>
             <FormSectionHeader>
@@ -587,10 +583,20 @@ function HusbandInformation() {
                         optionValue={(option: BloodType) => option.value}
                         optionLabel={(option: BloodType) => option.label}
                     />
-
-
                 </div>
             </FormSectionContent>
+
+            <ConfirmationDialog
+                open={showSalutationDialog}
+                onOpenChange={setShowSalutationDialog}
+                title="Change Salutation?"
+                description='The current salutation is "Ms". Would you like to change it to "Mrs" since a husband/partner name has been entered?'
+                confirmLabel="Change Salutation"
+                cancelLabel="Cancel"
+                onConfirm={() => {
+                    store.formStore.salutation.set("Mrs");
+                }}
+            />
         </FormCardSection>
     );
 }

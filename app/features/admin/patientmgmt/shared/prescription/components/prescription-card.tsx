@@ -2,7 +2,6 @@ import { SquarePen, Trash2, Mic } from 'lucide-react'
 import { TruncatedCell } from '@/features/shared/components/datatable/tablemodal'
 import { TooltipView } from '@/ui/components/tooltip/tooltip'
 import type { QueuedPrescription } from '../types'
-import { buildDurationValidator } from '@/domain/validation/presciption-validation'
 
 const ACCENT_PALETTE = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6']
 
@@ -32,14 +31,11 @@ export function PrescriptionCard({
 }: PrescriptionCardProps) {
     const accentColor = isActiveEdit ? '#F59E0B' : ACCENT_PALETTE[idx % ACCENT_PALETTE.length]
 
-    const durationValidator = buildDurationValidator();
-    const durationError = durationValidator(entry.duration);
-
     const attributeData = [
         { label: 'Dose', icon: '💊', value: entry.dose },
         { label: 'Timing', icon: getTimingIcon(entry.medIntakeTiming), value: entry.medIntakeTiming },
         { label: 'Freq', icon: '🔄', value: entry.frequency },
-        { label: 'Dur', icon: '📅', value: entry.duration, error: durationError },
+        { label: 'Dur', icon: '📅', value: entry.duration },
     ].filter(attr => attr.value?.trim())
 
     return (
@@ -95,26 +91,16 @@ export function PrescriptionCard({
                     {/* Attributes - compact single row */}
                     {attributeData.length > 0 && (
                         <div className="flex gap-2 flex-wrap">
-                            {attributeData.map(({ label, icon, value, error }) => (
+                            {attributeData.map(({ label, icon, value }) => (
                                 <div
                                     key={label}
-                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium flex-shrink-0 ${error
-                                        ? 'bg-red-100 text-red-700'
-                                        : 'bg-gray-100 text-gray-700'
-                                        }`}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium flex-shrink-0 bg-gray-100 text-gray-700"
                                 >
                                     <span>{icon}</span>
                                     <span>{value}</span>
                                 </div>
                             ))}
                         </div>
-                    )}
-
-                    {/* Duration error */}
-                    {durationError && (
-                        <p className="text-[9px] text-red-600 mt-1 font-medium">
-                            ⚠️ {durationError}
-                        </p>
                     )}
 
                     {/* Instructions */}

@@ -11,6 +11,7 @@ import { getReadOnlyColumns } from "./read-only-review-active";
 import { TableModalProvider } from "@/features/shared/components/datatable/tablemodal";
 import { logger } from "@/core/utils/logger";
 import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
+import { FieldState } from "@/ui/forms/field-state";
 
 export function ReviewActiveDiagnosis() {
     const store = usegyaneStore();
@@ -105,7 +106,13 @@ export function ReviewActiveDiagnosis() {
                     if (existing.icd) mergedRow.icd = existing.icd;
                     if (existing.status) mergedRow.status = existing.status;
                     if (existing.plan) mergedRow.plan = existing.plan;
-                    if (existing.notes) mergedRow.notes = existing.notes;
+                    
+                    if (existing.notes && mergedRow.notes instanceof FieldState) {
+                        mergedRow.notes.set(existing.notes);
+                    } else if (existing.notes) {
+                        mergedRow.notes = existing.notes;
+                    }
+                    
                     if (existing.visitNumber) mergedRow.visitNumber = existing.visitNumber;
 
                     return mergedRow;

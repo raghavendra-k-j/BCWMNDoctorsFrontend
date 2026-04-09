@@ -60,13 +60,25 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
         return (
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <Button
+                    <button
+                        type="button"
                         ref={ref}
-                        variant="outline"
                         role="combobox"
                         aria-expanded={open}
                         className={cn(
-                            "w-full justify-between h-auto min-h-10",
+                            `w-full flex items-center justify-between
+                            rounded-(--input-radius)
+                            border border-(--input-border-color)
+                            bg-(--input-bg)
+                            px-(--input-padding-x) py-[calc(var(--input-padding-y)-2px)]
+                            [font-size:var(--input-font-size)] text-(--input-text-color)
+                            shadow-(--input-shadow)
+                            focus:outline-none
+                            focus:ring-2
+                            focus:ring-(--input-ring-color)
+                            focus:ring-offset-(--input-ring-offset-color)
+                            disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-(--input-bg-disabled)
+                            min-h-10 text-left font-normal h-auto transition-colors cursor-pointer`,
                             className
                         )}
                     >
@@ -77,7 +89,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                                         <Badge key={item} variant="secondary" className="mr-1">
                                             {item}
                                             <button
-                                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                                                className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 cursor-pointer"
                                                 onKeyDown={(e) => {
                                                     if (e.key === "Enter") {
                                                         handleUnselect(item)
@@ -104,12 +116,12 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                                     )}
                                 </>
                             ) : (
-                                <span className="text-(--input-placeholder-color)">{placeholder}</span>
+                                <span className="text-(--input-placeholder-color) font-normal [font-size:var(--input-font-size)]">{placeholder}</span>
                             )}
                         </div>
                         {value.length > 0 && (
                             <button
-                                className="ml-2"
+                                className="ml-2 cursor-pointer"
                                 onMouseDown={(e) => {
                                     e.preventDefault()
                                     e.stopPropagation()
@@ -124,9 +136,9 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                             </button>
                         )}
                         <ChevronDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
-                    </Button>
+                    </button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0" align="start" side="bottom">
+                <PopoverContent className="w-[240px] p-0" align="start" side="bottom">
                     <div className="p-2">
                         <div
                             className="flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
@@ -143,27 +155,41 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                     <Separator />
                     <ScrollArea className="h-[200px]">
                         <div className="p-2">
-                            {options.map((option) => (
-                                <div
-                                    key={option}
-                                    className="flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent"
-                                    onClick={() => toggleOption(option)}
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") {
-                                            e.preventDefault()
-                                            toggleOption(option)
-                                        }
-                                    }}
-                                >
-                                    <Checkbox
-                                        checked={value.includes(option)}
-                                        onCheckedChange={() => toggleOption(option)}
-                                        className="pointer-events-none data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                    />
-                                    <span className="text-sm">{option}</span>
-                                </div>
-                            ))}
+                            {options.map((option) => {
+                                const isSelected = value.includes(option);
+                                return (
+                                    <div
+                                        key={option}
+                                        className={cn(
+                                            "flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-sm hover:bg-accent transition-colors",
+                                            isSelected && "bg-accent/50"
+                                        )}
+                                        onClick={() => toggleOption(option)}
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault()
+                                                toggleOption(option)
+                                            }
+                                        }}
+                                    >
+                                        <Checkbox
+                                            checked={isSelected}
+                                            onCheckedChange={() => toggleOption(option)}
+                                            className="pointer-events-none"
+                                        />
+                                        <span className={cn(
+                                            "text-sm flex-1",
+                                            isSelected && "font-medium"
+                                        )}>
+                                            {option}
+                                        </span>
+                                        {isSelected && (
+                                            <Check className="h-4 w-4 text-primary" />
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </ScrollArea>
                     <Separator />
@@ -171,7 +197,7 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="flex-1"
+                            className="flex-1 px-2"
                             onClick={() => onValueChange([])}
                         >
                             Clear
@@ -179,10 +205,21 @@ export const MultiSelection = React.forwardRef<HTMLButtonElement, MultiSelectPro
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="flex-1"
-                            onClick={() => setOpen(false)}
+                            className="flex-1 px-2 text-muted-foreground"
+                            onClick={() => {
+                                onValueChange([])
+                                setOpen(false)
+                            }}
                         >
                             Close
+                        </Button>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            className="flex-1 px-2"
+                            onClick={() => setOpen(false)}
+                        >
+                            OK
                         </Button>
                     </div>
                 </PopoverContent>

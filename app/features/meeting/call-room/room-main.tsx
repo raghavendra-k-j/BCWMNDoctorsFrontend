@@ -103,7 +103,7 @@ function MiniPlayerContent({ callRoomStore }: { callRoomStore: CallRoomStore }) 
                 let displayParticipant = 
                     participants.find(p => p.id === currentParticipantId) ?? currentParticipant;
 
-                if (spotlight.userId) {
+                if (spotlight.userId && spotlight.userId !== currentParticipantId) {
                     const p = participants.find(p => p.id === spotlight.userId);
                     if (p) { displayParticipant = p; }
                 } else {

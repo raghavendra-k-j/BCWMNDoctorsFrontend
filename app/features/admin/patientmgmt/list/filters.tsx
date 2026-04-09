@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { Observer } from "mobx-react-lite";
-import { Popover, PopoverTrigger, PopoverContent } from "@/ui/components/popover";
 import { Checkbox } from "@/ui/components/checkbox";
-import { Button } from "@/ui/components/button";
 import { Input } from "@/ui/components/input";
-import { Filter } from "lucide-react";
 import { usePatientListStore } from "./store";
+import { FilterCard } from "@/ui/components/filter/card";
+import { FilterSection } from "@/features/common/advance-filter/filter-section";
 
 type Props = {
   includeSearch?: boolean;
@@ -15,7 +14,6 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   const store = usePatientListStore();
 
   const [open, setOpen] = useState(false);
-  const [localSearch, setLocalSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<boolean | null>(null);
   const [selectedRisk, setSelectedRisk] = useState<boolean | null>(null);
   const [ageTo, setAgeTo] = useState("");
@@ -26,7 +24,6 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
   // Sync local state when popover opens
   useEffect(() => {
     if (open) {
-      setLocalSearch(store.searchQuery);
       setSelectedStatus(store.statusFilter);
       setSelectedRisk(store.riskFilter);
 
@@ -53,28 +50,22 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
     const start = fromDate ? new Date(fromDate) : null;
     const end = toDate ? new Date(toDate) : null;
     const dateRange = (start || end) ? {
-      startDate: start || new Date(),
-      endDate: end || (start || new Date()),
+      startDate: start,
+      endDate: end,
     } : null;
 
-    // Update all filters at once WITHOUT triggering individual loads
     store.updateFiltersWithoutLoad({
-      searchQuery: includeSearch ? localSearch : store.searchQuery,
       statusFilter: selectedStatus,
       riskFilter: selectedRisk,
       ageRangeFilter: ageRange,
       dateRangeFilter: dateRange,
     });
 
-    // Now trigger a SINGLE request with all filters applied
     store.applyFilters();
-
     setOpen(false);
   };
 
   const clearAll = () => {
-    // Clear local state
-    setLocalSearch("");
     setSelectedStatus(null);
     setSelectedRisk(null);
     setAgeFrom("");
@@ -82,7 +73,6 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
     setFromDate("");
     setToDate("");
 
-    // Update store and trigger single request
     store.updateFiltersWithoutLoad({
       searchQuery: "",
       statusFilter: null,
@@ -91,146 +81,153 @@ export function UnifiedPatientFilterPopover({ includeSearch = false }: Props) {
       dateRangeFilter: null,
     });
     store.applyFilters();
-
     setOpen(false);
   };
 
+  // Calculate total active filters count
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (store.statusFilter !== null) count++;
+    if (store.riskFilter !== null) count++;
+    if (store.ageRangeFilter) count++;
+    if (store.dateRangeFilter) count++;
+    return count;
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="flex items-center gap-2">
-          <Filter size={16} />
-
-          <Observer>
-            {() => {
-              const labels: string[] = [];
-
-              if (store.searchQuery) labels.push(`"${store.searchQuery}"`);
-              if (store.statusFilter !== null) labels.push("status");
-              if (store.riskFilter !== null) labels.push("risk");
-              if (store.ageRangeFilter) labels.push("age");
-              if (store.dateRangeFilter) labels.push("date");
-
-              return <span>{labels.length ? labels.join(" · ") : "Filters"}</span>;
-            }}
-          </Observer>
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent className="w-80 p-0">
-        <div className="max-h-96 overflow-y-auto p-4 space-y-5">
-          {includeSearch && (
-            <div>
-              <h3 className="text-sm font-semibold mb-2">Search</h3>
-              <Input
-                placeholder="Search patients ..."
-                value={localSearch}
-                onChange={(e) => setLocalSearch(e.target.value)}
-              />
-            </div>
-          )}
-
-          {/* Date Range - Created Date */}
-          <div>
-            <h3 className="text-sm font-semibold mb-2">Created Date Range</h3>
+    <Observer>
+      {() => (
+        <FilterCard
+          open={open}
+          onOpenChange={setOpen}
+          activeFiltersCount={getActiveFiltersCount()}
+          onApply={apply}
+          onClear={clearAll}
+          clearLabel="Clear All"
+          applyLabel="Apply"
+          width="w-80"
+        >
+          {/* Created Date Range */}
+          <FilterSection
+            label="Created Date Range"
+            count={(fromDate || toDate) ? 1 : 0}
+          >
             <div className="grid grid-cols-2 gap-3">
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                placeholder="From"
-              />
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                placeholder="To"
-              />
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                  From
+                </label>
+                <Input
+                  type="date"
+                  className="text-sm h-9"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                  To
+                </label>
+                <Input
+                  type="date"
+                  className="text-sm h-9"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
+          </FilterSection>
 
           {/* Age Range */}
-          <div>
-            <h3 className="text-sm font-semibold mb-2">Age Range</h3>
+          <FilterSection
+            label="Age Range"
+            count={(ageFrom || ageTo) ? 1 : 0}
+          >
             <div className="grid grid-cols-2 gap-3">
-              <Input
-                type="number"
-                value={ageFrom}
-                onChange={(e) => setAgeFrom(e.target.value)}
-                placeholder="Min age"
-                min="0"
-              />
-              <Input
-                type="number"
-                value={ageTo}
-                onChange={(e) => setAgeTo(e.target.value)}
-                placeholder="Max age"
-                min="0"
-              />
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                  Min Age
+                </label>
+                <Input
+                  type="number"
+                  className="text-sm h-9"
+                  value={ageFrom}
+                  onChange={(e) => setAgeFrom(e.target.value)}
+                  placeholder="Min"
+                  min="0"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-500 mb-1.5 block">
+                  Max Age
+                </label>
+                <Input
+                  type="number"
+                  className="text-sm h-9"
+                  value={ageTo}
+                  onChange={(e) => setAgeTo(e.target.value)}
+                  placeholder="Max"
+                  min="0"
+                />
+              </div>
             </div>
-          </div>
+          </FilterSection>
 
-          {/* Active Status */}
-          <div>
-            <h4 className="font-medium text-sm mb-2">Status</h4>
+          {/* Status */}
+          <FilterSection
+            label="Status"
+            count={selectedStatus !== null ? 1 : 0}
+          >
             <div className="space-y-2">
-              <label className="flex items-center gap-2">
+              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedStatus === true}
                   onCheckedChange={() =>
                     setSelectedStatus(selectedStatus === true ? null : true)
                   }
                 />
-                <span className="text-sm">Active</span>
+                <span className="text-sm text-gray">Active</span>
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedStatus === false}
                   onCheckedChange={() =>
                     setSelectedStatus(selectedStatus === false ? null : false)
                   }
                 />
-                <span className="text-sm">Inactive</span>
+                <span className="text-sm text-gray">Inactive</span>
               </label>
             </div>
-          </div>
+          </FilterSection>
 
           {/* Risk Status */}
-          {/* <div>
-            <h4 className="font-medium text-sm mb-2">Risk Status</h4>
+          <FilterSection
+            label="Risk Status"
+            count={selectedRisk !== null ? 1 : 0}
+          >
             <div className="space-y-2">
-              <label className="flex items-center gap-2">
+              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedRisk === true}
                   onCheckedChange={() =>
                     setSelectedRisk(selectedRisk === true ? null : true)
                   }
                 />
-                <span className="text-sm">Has Risks</span>
+                <span className="text-sm text-gray">Has Risks</span>
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded transition-colors">
                 <Checkbox
                   checked={selectedRisk === false}
                   onCheckedChange={() =>
                     setSelectedRisk(selectedRisk === false ? null : false)
                   }
                 />
-                <span className="text-sm">No Risks</span>
+                <span className="text-sm text-gray">No Risks</span>
               </label>
             </div>
-          </div> */}
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-between border-t p-3 bg-white sticky bottom-0">
-          <Button variant="ghost" size="sm" onClick={clearAll}>
-            Clear All
-          </Button>
-          <Button size="sm" onClick={apply}>
-            Apply
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+          </FilterSection>
+        </FilterCard>
+      )}
+    </Observer>
   );
 }

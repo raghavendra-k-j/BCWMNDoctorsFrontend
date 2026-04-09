@@ -6,12 +6,16 @@ import { Spinner } from "@/ui/components/spinner";
 import { useEffect, useMemo, useState } from "react";
 import { SessionContext } from "./context";
 import { SessionStore } from "./store";
+import { useAuthMonitor } from "./use-auth-monitor";
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
     // Initialize Store
     const store = useMemo(() => new SessionStore(), []);
+
+    // Auth revalidation — periodically checks if session is still valid
+    const { SessionExpiredDialogComponent } = useAuthMonitor(store);
 
     // Store Lifecycle
     useEffect(() => {
@@ -38,7 +42,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
                 store.updateSession({ authToken: savedAuth.authToken });
 
                 // Fetch User From Server
-                const currentUser = (await me({ userType: savedAuth.userType, signal: controller.signal })).getOrThrow();
+                const currentUser = (await me({ signal: controller.signal })).getOrThrow();
                 if (controller.signal.aborted) return;
 
                 // Update the User to Session
@@ -77,6 +81,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
     return (
         <SessionContext.Provider value={store}>
+            <SessionExpiredDialogComponent />
             {children}
         </SessionContext.Provider>
     );

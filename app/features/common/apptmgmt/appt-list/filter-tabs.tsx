@@ -34,7 +34,7 @@ export function FilterTabs<T extends string>({
                                 key={item.value}
                                 onClick={() => onTabChange(item.value)}
                                 className={cn(
-                                    "group flex items-center justify-between gap-2 px-2 py-1.5 text-xs rounded-md transition-all duration-200 ease-out cursor-pointer min-w-[5rem]",
+                                    "group flex items-center justify-between gap-2 px-2 py-1.5 text-xs rounded-md transition-all duration-200 ease-out cursor-pointer",
                                     !isActive
                                         ? "text-secondary font-medium hover:text-default"
                                         : (item.colorClass || "bg-white shadow-sm ring-1 ring-black/5 font-bold text-primary-700")

@@ -137,9 +137,11 @@ function ConsultationMobileCard({
                     )}
                 </div>
                 {/* Seen By — always on its own line */}
-                <div className="flex items-center gap-1 mt-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{t("seen.by")}:</span>
-                    <span className="text-xs font-medium text-primary">
+                <div className="flex items-start gap-1 mt-1">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 whitespace-nowrap">
+                        {t("seen.by")}:
+                    </span>
+                    <span className="text-xs font-medium text-primary break-all">
                         {record.doctorName || "—"}
                     </span>
                 </div>
@@ -207,10 +209,10 @@ function CategoryBadge({ category }: { category: string }) {
     const lower = category.toLowerCase();
     const colorClass =
         lower.includes("first") ? "bg-blue-50 text-blue-700" :
-        lower.includes("follow") ? "bg-purple-50 text-purple-700" :
-        lower.includes("normal") || lower.includes("routine") ? "bg-green-50 text-green-700" :
-        lower.includes("urgent") || lower.includes("emergency") ? "bg-red-50 text-red-700" :
-        "bg-slate-100 text-slate-600";
+            lower.includes("follow") ? "bg-purple-50 text-purple-700" :
+                lower.includes("normal") || lower.includes("routine") ? "bg-green-50 text-green-700" :
+                    lower.includes("urgent") || lower.includes("emergency") ? "bg-red-50 text-red-700" :
+                        "bg-slate-100 text-slate-600";
 
     return (
         <span className={cn("text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0", colorClass)}>

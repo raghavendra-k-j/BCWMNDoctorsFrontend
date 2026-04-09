@@ -2,8 +2,9 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import type { TFunction } from "i18next";
 import type { LucideIcon } from "lucide-react";
-import { AlertTriangle, Mic, Timer, UserX, X } from "lucide-react";
+import { AlertTriangle, LogOut, Mic, Timer, UserPlus, UserX, Wifi, X } from "lucide-react";
 import { toast } from "sonner";
+import { MEETING_CONST } from "../constants";
 import type { MeetingChatMessage } from "../core/modals";
 
 //#region Reusable Meeting Toast Components
@@ -495,6 +496,257 @@ function EarlyJoinWarningToast({
  */
 export function dismissEarlyJoinWarningToast() {
     toast.dismiss("early-join-warning");
+}
+
+//#endregion
+
+//#region Low Bandwidth Warning Toast
+
+/**
+ * Toast notification for when network is below thresholds but policy is 'warn'.
+ * Shows a confirmation flow: user can acknowledge and proceed, or cancel.
+ */
+export function showLowBandwidthWarningToast(
+    t: TFunction,
+    onContinue: () => void,
+) {
+    return toast.custom(
+        (toastId) => (
+            <LowBandwidthWarningToast
+                t={t}
+                onContinue={() => {
+                    toast.dismiss(toastId);
+                    onContinue();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "low-bandwidth-warning",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function LowBandwidthWarningToast({
+    t,
+    onContinue,
+    onDismiss,
+}: {
+    t: TFunction;
+    onContinue: () => void;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={Wifi} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t("networkWarning.title")}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t("networkWarning.description")}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t("networkWarning.cancelBtn")}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t("networkWarning.continueBtn")}
+                    onClick={onContinue}
+                    variant="primary"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+export function dismissLowBandwidthWarningToast() {
+    toast.dismiss("low-bandwidth-warning");
+}
+
+//#endregion
+
+//#region Participant Joined Toast
+
+/**
+ * Toast notification shown when the other participant joins while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantJoinedToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantJoinedToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-joined-toast",
+            duration: MEETING_CONST.PARTICIPANT_JOINED_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantJoinedToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="default">
+            <div className="size-8 rounded-full flex items-center justify-center shrink-0 bg-blue-500/20">
+                <UserPlus className="size-4 text-blue-500" aria-hidden="true" />
+            </div>
+            <span className="text-sm text-(--meeting-text-default) flex-1">
+                {t("toast.participantJoined.message", { name: participantName })}
+            </span>
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region Participant Left Toast
+
+/**
+ * Toast notification shown when the other participant leaves while the meeting window is minimized.
+ * Simple notification — no action button.
+ */
+export function showParticipantLeftToast(t: TFunction, participantName: string) {
+    toast.custom(
+        (toastId) => (
+            <ParticipantLeftToast
+                t={t}
+                participantName={participantName}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "participant-left-toast",
+            duration: MEETING_CONST.PARTICIPANT_LEFT_TOAST_DURATION,
+            position: "top-center",
+        }
+    );
+}
+
+function ParticipantLeftToast({
+    t,
+    participantName,
+    onDismiss
+}: {
+    t: TFunction;
+    participantName: string;
+    onDismiss: () => void;
+}) {
+    return (
+        <MeetingToastContainer variant="warning">
+            <div className="size-8 rounded-full flex items-center justify-center shrink-0 bg-amber-500/20">
+                <LogOut className="size-4 text-amber-500" aria-hidden="true" />
+            </div>
+            <span className="text-sm text-(--meeting-text-default) flex-1">
+                {t("toast.participantLeft.message", { name: participantName })}
+            </span>
+            <MeetingToastDismissButton onDismiss={onDismiss} />
+        </MeetingToastContainer>
+    );
+}
+
+//#endregion
+
+//#region Refresh Confirmation Toast
+
+/**
+ * Toast notification for confirming page refresh during an active call.
+ * Shows role-based warnings and confirmation buttons.
+ */
+export function showRefreshConfirmationToast(
+    t: TFunction,
+    isDoctor: boolean,
+    onConfirm: () => void
+) {
+    return toast.custom(
+        (toastId) => (
+            <RefreshConfirmationToast
+                t={t}
+                isDoctor={isDoctor}
+                onConfirm={() => {
+                    toast.dismiss(toastId);
+                    onConfirm();
+                }}
+                onDismiss={() => toast.dismiss(toastId)}
+            />
+        ),
+        {
+            id: "refresh-confirmation",
+            duration: Infinity,
+            position: "top-center",
+        }
+    );
+}
+
+function RefreshConfirmationToast({
+    t,
+    isDoctor,
+    onConfirm,
+    onDismiss,
+}: {
+    t: TFunction;
+    isDoctor: boolean;
+    onConfirm: () => void;
+    onDismiss: () => void;
+}) {
+    const roleKey = isDoctor ? "doctor" : "patient";
+
+    return (
+        <MeetingToastContainer variant="warning" className="flex-col">
+            <div className="flex items-center gap-3 w-full">
+                <MeetingToastIcon icon={AlertTriangle} variant="warning" />
+                <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-(--meeting-text-default)">
+                        {t(`reloadWarning.${roleKey}.title`)}
+                    </p>
+                    <p className="text-xs text-(--meeting-text-secondary) mt-0.5">
+                        {t(`reloadWarning.${roleKey}.description`)}
+                    </p>
+                </div>
+                <MeetingToastDismissButton onDismiss={onDismiss} />
+            </div>
+            <div className="flex items-center justify-end gap-2 w-full">
+                <MeetingToastActionButton
+                    label={t(`reloadWarning.${roleKey}.cancelLabel`)}
+                    onClick={onDismiss}
+                    variant="secondary"
+                />
+                <MeetingToastActionButton
+                    label={t(`reloadWarning.${roleKey}.confirmLabel`)}
+                    onClick={onConfirm}
+                    variant="danger"
+                />
+            </div>
+        </MeetingToastContainer>
+    );
+}
+
+/**
+ * Dismiss the refresh confirmation toast
+ */
+export function dismissRefreshConfirmationToast() {
+    toast.dismiss("refresh-confirmation");
 }
 
 //#endregion

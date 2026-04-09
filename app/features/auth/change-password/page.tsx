@@ -87,7 +87,7 @@ function ChangePasswordForm() {
 
       <AuthCardHeader
         title="Change Password"
-        description="Update your account password"
+        description="Your new password must be different from previously used password"
       />
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
@@ -171,17 +171,18 @@ function ChangePasswordForm() {
 
         {/* Confirm Password */}
         <Field>
-          <FieldLabel htmlFor="confirmPassword">Confirm Password</FieldLabel>
+          <FieldLabel htmlFor="confirmPassword">Confirm New Password</FieldLabel>
           <InputGroup>
             <InputGroupAddon><Lock className="w-4 h-4" /></InputGroupAddon>
             <InputGroupInput
               id="confirmPassword"
-              placeholder="Confirm new password"
+              placeholder="Confirm new password "
               type={showConfirm ? "text" : "password"}
               className="ps-10"
               aria-invalid={!!errors.confirmPassword || undefined}
+              onPaste={(e) => e.preventDefault()}
               {...register("confirmPassword", {
-                validate: (value) => value === newPassword || "Passwords do not match",
+                validate: (value) => value === newPassword || "New password and confirm password do not match",
               })}
             />
             <InputGroupAddon align="inline-end">

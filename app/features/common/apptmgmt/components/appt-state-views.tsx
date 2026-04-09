@@ -197,6 +197,18 @@ export function ApptCancellationSection({ cancellationInfo, t, actor }: {
                     </p>
                 </div>
 
+                {/* Reason Type */}
+                {cancellationInfo.reasonLabel && (
+                    <div>
+                        <span className="text-xs text-secondary tracking-wide">
+                            {t("cancellationDetails.reasonType", { ns: apptBaseNamespace })}
+                        </span>
+                        <p className="text-sm text-default font-medium mt-1">
+                            {cancellationInfo.reasonLabel}
+                        </p>
+                    </div>
+                )}
+
                 {/* Reason */}
                 <div className="col-span-1 @lg:col-span-2">
                     <span className="text-xs text-secondary tracking-wide">

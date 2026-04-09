@@ -185,14 +185,26 @@ function Header({
 
             <Observer>
                 {() => (
-                    <Button
-                        type="button"
-                        onClick={() => store.saveBranch()}
-                        disabled={store.saveState.isLoading}
-                        loading={store.saveState.isLoading}
-                    >
-                        {saveButtonLabel}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        {isUpdate && (
+                            <Button
+                                variant="outline"
+                                type="button"
+                                onClick={() => store.navigate(backRoute)}
+                                disabled={store.saveState.isLoading}
+                            >
+                                {store.t("actions.cancel", { ns: baseNamespace })}
+                            </Button>
+                        )}
+                        <Button
+                            type="button"
+                            onClick={() => store.saveBranch()}
+                            disabled={store.saveState.isLoading}
+                            loading={store.saveState.isLoading}
+                        >
+                            {saveButtonLabel}
+                        </Button>
+                    </div>
                 )}
             </Observer>
         </AdminPageHeaderBar>

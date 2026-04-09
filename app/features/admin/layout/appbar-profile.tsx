@@ -5,6 +5,9 @@
 import type { CurrentStaffUser } from "@/domain/common/models/current-staff-user";
 import type { StaffRoleType } from "@/domain/common/models/staff-role-type";
 import { useSessionStore } from "@/features/session/context";
+import { useOptionalInAppMeetingStore } from "@/features/meeting/in-app";
+import { CallPhase } from "@/features/meeting/models";
+import { useConfirmDialog } from "@/ui/components/alert-dialog/use-confirm-dialog";
 import { getUserHomeRoute } from "@/features/shared/routes/shared-routes";
 import { changePasswordRoute } from "@/features/shared/routes/auth-routes";
 import { baseNamespace } from "@/i18n/namespaces";
@@ -159,9 +162,9 @@ function ProfilePopoverContent({
 }) {
     const RoleIcon = getRoleIcon(isSuperAdmin, roleType);
     return (
-        <div className="min-w-[var(--profile-popover-min-width)] bg-[var(--sidebar-bg)] text-[color:var(--text-white-primary)]">
+        <div className="min-w-(--profile-popover-min-width) w-full max-w-[300px] bg-(--sidebar-bg) text-(--text-white-primary)">
             {/* Header */}
-            <div className="flex flex-col items-center p-[var(--profile-popover-header-padding)]">
+            <div className="flex flex-col items-center p-(--profile-popover-header-padding)">
                 <Avatar
                     id={user.idString}
                     name={user.firstName}
@@ -170,7 +173,7 @@ function ProfilePopoverContent({
                     textSizeClass="text-[length:var(--profile-popover-name-size)]"
                     className="shrink-0 rounded-none"
                 />
-                <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center">
+                <div className="mt-2 font-semibold text-[length:var(--profile-popover-name-size)] text-center truncate w-full">
                     {user.fullNameWithSalutation}
                 </div>
                 {roleName && (
@@ -211,8 +214,35 @@ export function AdminUserProfile() {
     const navigate = useNavigate();
     const { t } = useTranslation(baseNamespace);
     const adminUser = sessionStore.adminUser;
+    const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+    const inAppStore = useOptionalInAppMeetingStore();
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        // Check if user is actually in the active call room (not just pre-call/post-call)
+        const isInActiveCall = inAppStore?.callPhase === CallPhase.CALL_ROOM;
+
+        if (isInActiveCall) {
+            // Show confirmation dialog
+            const confirmed = await confirm({
+                title: t('logoutWarning.title'),
+                description: t('logoutWarning.description'),
+                confirmLabel: t('logoutWarning.confirmLabel'),
+                cancelLabel: t('logoutWarning.cancelLabel'),
+                variant: "destructive"
+            });
+
+            if (!confirmed) {
+                return; // User cancelled
+            }
+
+            // Properly leave the active call (releases media tracks)
+            await inAppStore?.leaveActiveCall();
+
+            // Then close the meeting window
+            inAppStore?.close();
+        }
+
+        // Proceed with logout
         const homeRoute = getUserHomeRoute(adminUser.userType);
         sessionStore.logout();
         navigate(homeRoute);
@@ -228,30 +258,33 @@ export function AdminUserProfile() {
     const roleType = sessionRole.type;
 
     return (
-        <ActionPopover
-            trigger={
-                <ProfileTrigger
+        <>
+            <ActionPopover
+                trigger={
+                    <ProfileTrigger
+                        user={adminUser}
+                        ariaLabel={t('profile.aria.menu')}
+                        roleName={roleName}
+                        isSuperAdmin={isSuperAdmin}
+                        roleType={roleType}
+                    />
+                }
+                side="bottom"
+                align="end"
+                contentClassName="p-0 rounded-none shadow-lg"
+                contentStyle={{ border: 'none' }}
+            >
+                <ProfilePopoverContent
                     user={adminUser}
-                    ariaLabel={t('profile.aria.menu')}
                     roleName={roleName}
                     isSuperAdmin={isSuperAdmin}
                     roleType={roleType}
+                    onLogout={handleLogout}
+                    onChangePassword={handleChangePassword}
+                    logoutLabel={t('actions.logout')}
                 />
-            }
-            side="bottom"
-            align="end"
-            contentClassName="p-0 rounded-none shadow-lg"
-            contentStyle={{ border: 'none' }}
-        >
-            <ProfilePopoverContent
-                user={adminUser}
-                roleName={roleName}
-                isSuperAdmin={isSuperAdmin}
-                roleType={roleType}
-                onLogout={handleLogout}
-                onChangePassword={handleChangePassword}
-                logoutLabel={t('actions.logout')}
-            />
-        </ActionPopover>
+            </ActionPopover>
+            <ConfirmDialogComponent />
+        </>
     );
 }
