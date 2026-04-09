@@ -28,6 +28,7 @@ import { Rnd } from "react-rnd";
 import { MEETING_CONST } from "../constants";
 import { InAppMeetingContext } from "./context";
 import { DisplayMode, InAppMeetingStore } from "./store";
+import { setGlobalInAppMeetingStore } from "./global-registry";
 
 const MeetingView = lazy(() => import("@/features/meeting/view"));
 
@@ -35,8 +36,14 @@ const MeetingView = lazy(() => import("@/features/meeting/view"));
 export function InAppMeetingLayout({ children }: { children: React.ReactNode }) {
     const store = useMemo(() => new InAppMeetingStore(), []);
     useEffect(() => {
+        // Register store in global registry
+        setGlobalInAppMeetingStore(store);
         store.mount();
-        return () => store.unmount();
+        return () => {
+            store.unmount();
+            // Unregister store from global registry
+            setGlobalInAppMeetingStore(null);
+        };
     }, [store]);
     return (
         <InAppMeetingContext.Provider value={store}>
