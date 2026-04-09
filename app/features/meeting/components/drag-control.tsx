@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useOptionalInAppMeetingStore } from "../in-app";
 import { useOptionalCallRoomStore } from "../call-room/store";
+import { showEndCallConfirmationToast } from "./toast";
 
 interface WindowControlButtonProps {
     onClick: () => void;
@@ -128,27 +129,40 @@ export const DragHandle = observer(function DragHandle() {
                         {inAppStore.isMaximized ? t("window.minimize") : t("window.maximize")}
                     </WindowControlButton>
 
-                    {/* Hide end call/close button when minimized to prevent accidental clicks */}
-                    {inAppStore.isMaximized && (
-                        <WindowControlButton
-                            onClick={async () => {
-                                // Leave the meeting first if in an active call
-                                if (callRoomStore) {
-                                    await callRoomStore.leave();
+                    {/* End call/close button - shown in both minimized and maximized */}
+                    <WindowControlButton
+                        onClick={() => {
+                            if (isInCall) {
+                                // In active call
+                                if (!inAppStore.isMaximized) {
+                                    // Minimized - show confirmation toast
+                                    inAppStore.setEndCallToastActive(true);
+                                    showEndCallConfirmationToast(t, async () => {
+                                        if (callRoomStore) {
+                                            await callRoomStore.leave();
+                                        }
+                                        inAppStore.close();
+                                    });
+                                } else {
+                                    // Already maximized - end directly (no toast needed)
+                                    callRoomStore?.leave();
+                                    inAppStore.close();
                                 }
+                            } else {
+                                // Pre-call or post-call - just close without confirmation
                                 inAppStore.close();
-                            }}
-                            isMaximized={inAppStore.isMaximized}
-                            icon={isInCall ? <PhoneOff className="size-3.5" /> : <X className="size-3.5" />}
-                            tooltip={isInCall ? t("footer.endCall") : t("window.close")}
-                            className={isInCall
-                                ? "bg-(--meeting-action-btn-destructive-soft-bg) border-(--meeting-action-btn-destructive-soft-text) text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
-                                : "hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
                             }
-                        >
-                            {isInCall ? t("footer.endCall") : t("window.close")}
-                        </WindowControlButton>
-                    )}
+                        }}
+                        isMaximized={inAppStore.isMaximized}
+                        icon={isInCall ? <PhoneOff className="size-3.5" /> : <X className="size-3.5" />}
+                        tooltip={isInCall ? t("footer.endCall") : t("window.close")}
+                        className={isInCall
+                            ? "bg-(--meeting-action-btn-destructive-soft-bg) border-(--meeting-action-btn-destructive-soft-text) text-(--meeting-action-btn-destructive-soft-text) hover:bg-(--meeting-action-btn-destructive-soft-bg-hover)"
+                            : "hover:bg-(--meeting-action-btn-destructive-soft-bg-hover) hover:border-[var(--meeting-action-btn-destructive-soft-text)] hover:text-(--meeting-action-btn-destructive-soft-text)"
+                        }
+                    >
+                        {inAppStore.isMaximized && (isInCall ? t("footer.endCall") : t("window.close"))}
+                    </WindowControlButton>
                 </div>
             )}
         </div>

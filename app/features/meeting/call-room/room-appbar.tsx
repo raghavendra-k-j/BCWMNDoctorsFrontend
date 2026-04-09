@@ -125,11 +125,6 @@ export function CallRoomAppBar({ className }: { className?: string }) {
                     />
                 )}
                 <AppBarDivider className="hidden @3xl:flex" />
-                {/* <AppBarInfoTile
-                    label={t("labels.apptDateTime")}
-                    value={apptDateText}
-                    className="hidden @5xl:flex"
-                /> */}
             </div>
 
             {/* Trailing Content */}
