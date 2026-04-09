@@ -4,6 +4,7 @@ import { logger } from "@/core/utils/logger";
 import { ResEither } from "@/core/utils/res-either";
 import type { DateRange } from "@/core/types/date-range";
 import { PagedRes } from "@/domain/common/models/paged-res";
+import type { SortCriteria, SortDirection } from "@/domain/common/models/sort-criteria";
 import type { PatientListItem } from "@/domain/patientmgmt/models/patient-list-item";
 import type { QueryPatientsReq } from "@/domain/patientmgmt/models/query-patients-models";
 import { deactivatePatient, queryPatients } from "@/domain/patientmgmt/services/patients-service";
@@ -17,6 +18,9 @@ import type { TFunction } from "i18next";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import type { NavigateFunction } from "react-router";
+
+
+export type PatientSortField = "name" | "patientId" | "age" | "createdAt";
 
 //region Context and Hook
 export const PatientListContext = createContext<PatientListPageStore | null>(null);
@@ -58,6 +62,12 @@ export class PatientListPageStore {
     ageRangeFilter: AgeRange | null = null;
     dateRangeFilter: DateRange | null = null;
 
+    // Sorting — at most one active column at a time (single-sort model)
+    nameSort: SortDirection | null = null;
+    patientIdSort: SortDirection | null = null;
+    ageSort: SortDirection | null = null;
+    createdAtSort: SortDirection | null = null;
+
     // List State
     patientListState: DataState<PagedRes<PatientListItem>> = DataState.init();
 
@@ -85,6 +95,14 @@ export class PatientListPageStore {
             changePageSize: action,
             changePage: action,
             hasSearchOrFilters: computed,
+
+            // Sorting
+            nameSort: observable,
+            patientIdSort: observable,
+            ageSort: observable,
+            createdAtSort: observable,
+            changeSort: action,
+            clearAllSorts: action,
 
             // New batch update methods
             updateFiltersWithoutLoad: action,
@@ -163,6 +181,47 @@ export class PatientListPageStore {
         this.currentPage = page;
         this.loadPatientsList();
     }
+
+    /**
+     * Cycles the sort direction for a single column.
+     * Clears all other columns first (single-sort model — consistent with apptmgmt).
+     * Passing null direction clears the sort entirely.
+     */
+    changeSort(field: PatientSortField, direction: SortDirection | null) {
+        this.clearAllSorts();
+        switch (field) {
+            case "name":      this.nameSort = direction;      break;
+            case "patientId": this.patientIdSort = direction; break;
+            case "age":       this.ageSort = direction;       break;
+            case "createdAt": this.createdAtSort = direction; break;
+        }
+        this.currentPage = DEFAULT_PAGE_NUMBER;
+        this.loadPatientsList();
+    }
+
+    /**
+     * Clears all column sorts without triggering a load.
+     * Called internally before applying a new sort, and on full reset.
+     */
+    clearAllSorts() {
+        this.nameSort = null;
+        this.patientIdSort = null;
+        this.ageSort = null;
+        this.createdAtSort = null;
+    }
+
+    /**
+     * Builds the sortCriteria array for the API request.
+     * Returns null when no sort is active (API omits the field).
+     */
+    private buildSortCriteria(): SortCriteria[] | null {
+        const criteria: SortCriteria[] = [];
+        if (this.nameSort)      criteria.push({ field: "name",      direction: this.nameSort });
+        if (this.patientIdSort) criteria.push({ field: "patientId", direction: this.patientIdSort });
+        if (this.ageSort)       criteria.push({ field: "age",       direction: this.ageSort });
+        if (this.createdAtSort) criteria.push({ field: "createdAt", direction: this.createdAtSort });
+        return criteria.length > 0 ? criteria : null;
+    }
     //endregion
 
     //region Load Patients
@@ -186,6 +245,7 @@ export class PatientListPageStore {
                 searchQuery: this.searchQuery,
                 isActive: this.statusFilter,
                 hasRisks: this.riskFilter,
+                sortCriteria: this.buildSortCriteria(),
             };
 
             // Add age range filter
@@ -240,6 +300,7 @@ export class PatientListPageStore {
             this.riskFilter = null;
             this.ageRangeFilter = null;
             this.dateRangeFilter = null;
+            this.clearAllSorts();
         });
         this.loadPatientsList();
     }
