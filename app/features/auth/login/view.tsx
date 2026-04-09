@@ -40,6 +40,7 @@ const pageTransition = {
 export interface LoginViewProps {
     userType: UserType;
     redirectPath?: string;
+    prefillIdentifier?: string;
 }
 //#endregion
 
@@ -49,7 +50,7 @@ export interface LoginViewProps {
  * Unified login view component that handles both patient and staff authentication.
  * The behavior is determined by the userType prop.
  */
-export function LoginView({ userType, redirectPath }: LoginViewProps) {
+export function LoginView({ userType, redirectPath, prefillIdentifier }: LoginViewProps) {
     const sessionStore = useSessionStore();
     const { t } = useTranslation([authNamespace, baseNamespace]);
     const navigate = useNavigate();
@@ -59,7 +60,8 @@ export function LoginView({ userType, redirectPath }: LoginViewProps) {
         sessionStore,
         navigate,
         t,
-        userType
+        userType,
+        prefillIdentifier,
     }), [sessionStore, navigate, t, userType]);
 
     // Update redirect path when provided

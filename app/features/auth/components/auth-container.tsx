@@ -96,43 +96,36 @@ export function AuthHeroContent({
 //#region FormSection
 function FormSection({ children, formMaxWidth }: { children: React.ReactNode; formMaxWidth: string }) {
   const { t } = useTranslation(authNamespace);
-  const currentYear = new Date().getFullYear();
 
   return (
     <div className="w-full flex flex-col min-h-screen lg:h-screen lg:overflow-y-auto flex-1">
       <MobileHeader />
 
-      <div className="lg:hidden flex-1 -mt-6 relative z-10 flex flex-col">
-        <div className="bg-surface rounded-t-3xl shadow-lg flex-1 px-6 pt-8 pb-6 flex flex-col">
-          <div className="w-full max-w-[400px] mx-auto flex-1">
-            {children}
-          </div>
-
-
-        </div>
+      {/* Desktop logo + home link — hidden on mobile */}
+      <div className="hidden lg:flex items-center justify-between px-6 pt-6 shrink-0 bg-surface">
+        <Link to={siteHomeRoute} className="inline-block">
+          <BrandLogoImage className="h-9 lg:h-10 w-auto" />
+        </Link>
+        <a
+          href={siteHomeRoute}
+          className="inline-flex items-center gap-1.5 text-sm text-secondary hover:text-primary transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          <span>{t("links.home")}</span>
+        </a>
       </div>
 
-      <div className="hidden lg:flex flex-col flex-1 bg-surface">
-        <div className="flex items-center justify-between px-6 pt-6 shrink-0">
-          <Link to={siteHomeRoute} className="inline-block">
-            <BrandLogoImage className="h-9 lg:h-10 w-auto" />
-          </Link>
-          <a
-            href={siteHomeRoute}
-            className="inline-flex items-center gap-1.5 text-sm text-secondary hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="size-4" />
-            <span>{t("links.home")}</span>
-          </a>
+      {/* Single content area — rendered once, styled differently per breakpoint */}
+      <div className={cn(
+        "flex-1 flex flex-col bg-surface",
+        // Mobile: slide-up card with rounded top
+        "-mt-6 relative z-10 rounded-t-3xl shadow-lg px-6 pt-8 pb-6",
+        // Desktop: centered, wider padding, no card styling
+        "lg:mt-0 lg:rounded-none lg:shadow-none lg:z-auto lg:justify-center lg:px-8 xl:px-12 lg:py-8"
+      )}>
+        <div className={cn("w-full max-w-[400px] mx-auto", formMaxWidth)}>
+          {children}
         </div>
-
-        <div className="flex-1 flex flex-col justify-center px-8 xl:px-12 py-8">
-          <div className={cn("w-full mx-auto", formMaxWidth)}>
-            {children}
-          </div>
-        </div>
-
-
       </div>
     </div>
   );
