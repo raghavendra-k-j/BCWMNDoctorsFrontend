@@ -1,9 +1,5 @@
 import { ApptComputedStatus } from "@/domain/appt/models/appt-common-types";
 import type { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
-import {
-    isReportsAccessibleInThisState,
-    isReportsUploadableInThisState
-} from "@/domain/appt/utils/appt-common-utils";
 import { ApptActionsView } from "@/features/common/apptmgmt/components/appt-actions-view";
 import { ApptBasicInfo } from "@/features/common/apptmgmt/components/appt-basic-info";
 import { ApptCard } from "@/features/common/apptmgmt/components/appt-card";
@@ -16,6 +12,10 @@ import {
 import { ApptStatusHeader } from "@/features/common/apptmgmt/components/appt-status-header";
 import { RescheduleHistoryDialog } from "@/features/common/apptmgmt/components/reschedule-history-dialog";
 import { reportUploadStatusUIConfigs } from "@/features/common/apptmgmt/components/status-ui-config";
+import {
+    shouldShowMedicalRecordsViewButton,
+    shouldShowMedicalReportsWriteButton
+} from "@/features/common/permissions/appt-permission-util";
 import { apptBaseNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button/button";
 import { cn } from "@/ui/utils/cn";
@@ -29,6 +29,16 @@ export function ApptOverviewCard({ className }: { className?: string }) {
     const store = useApptDetailsStore();
     const apptDetails = store.apptDetails;
     const computedApptStatus = store.computedApptStatus;
+
+    const canViewReports = shouldShowMedicalRecordsViewButton({
+        currentUser: store.actor,
+        apptDerivedStatus: apptDetails.derivedStatus
+    });
+
+    const canWriteReports = shouldShowMedicalReportsWriteButton({
+        currentUser: store.actor,
+        apptDerivedStatus: apptDetails.derivedStatus
+    });
 
     return (
         <>
@@ -85,15 +95,14 @@ export function ApptOverviewCard({ className }: { className?: string }) {
                 doctorInfo={apptDetails.doctorInfo}
                 lastRescheduleInfo={apptDetails.lastRescheduleInfo}
                 actor={store.actor}
-                // onViewRescheduleHistory={() => store.setRescheduleHistoryDialogOpen(true)}
             />
 
             {/* Medical Records Reports */}
-            {isReportsAccessibleInThisState(apptDetails.status, apptDetails.isExpired) && (
+            {canViewReports && (
                 <div className="border-t border-default px-4 py-3">
                     <ReportUploadStatusView
                         status={apptDetails.medicalRecordsStatus}
-                        isUploadable={isReportsUploadableInThisState(apptDetails.status, apptDetails.isExpired)}
+                        isUploadable={canWriteReports}
                         onAction={() => store.goToReportsRoute()}
                         t={store.t}
                     />
