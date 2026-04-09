@@ -10,6 +10,8 @@ import { DataTableEmpty, DataTableError } from "@/features/shared/components/dat
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { AdminUserTableCell } from "@/features/shared/components/table-cells/user-cell";
 import { canDeactivateStaff, canViewStaff } from "@/features/shared/permissions";
+import { Badge } from "@/ui/components/badge";
+import { canShowDeactivateAction } from "../utils";
 import { staffMgmtNamespace } from "@/i18n/namespaces";
 import { serverFileUrl } from "@/infra/api/server-file";
 import { Eye, PowerOff } from "lucide-react";
@@ -78,7 +80,14 @@ export function StaffTableView() {
             {
                 id: "role",
                 headerRenderFn: () => t('listTable.role', { ns: staffMgmtNamespace }),
-                cellRenderFn: (user) => <span className="text-[length:var(--data-tabe-font-size-default)]">{user.roleName}</span>,
+                cellRenderFn: (user) => (
+                    <div className="flex items-center gap-2">
+                        {user.isSuperAdmin
+                            ? <Badge variant="primaryTonal">{user.roleName}</Badge>
+                            : <span className="text-[length:var(--data-tabe-font-size-default)]">{user.roleName}</span>
+                        }
+                    </div>
+                ),
                 width: { kind: "flex", min: 160 },
             },
         ];
@@ -130,7 +139,7 @@ export function StaffTableView() {
                             icon: Eye,
                             onClick: () => { store.navigateToStaffDetails(staff.staffId) }
                         }] : []),
-                        ...(staff.isActive && canDeactivateStaff(store.actor.sessionRole) ? [{
+                        ...(canShowDeactivateAction(staff, store.actor.sessionRole) ? [{
                             label: "Deactivate",
                             icon: PowerOff,
                             onClick: () => { store.setDeactivateModalStaffMember(staff); },

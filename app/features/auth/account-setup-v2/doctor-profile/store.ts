@@ -15,11 +15,12 @@ import { authNamespace, staffManagementNamespace } from "@/i18n/namespaces";
 import { errorToast, successToast } from "@/ui/components/toast";
 import type { FieldState } from "@/ui/forms/field-state";
 import { FieldsController } from "@/ui/forms/fields-controller";
+import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import type { IReactionDisposer } from "mobx";
 import { makeObservable, observable, reaction, runInAction } from "mobx";
 import { createContext, useContext } from "react";
-import { setupDoctorProfile } from "@/domain/auth/services/auth-service";
+import { getDoctorProfilePrefill, setupDoctorProfile } from "@/domain/auth/services/auth-service";
 
 //#region Context, Hooks
 export const DoctorProfileContext = createContext<DoctorProfileStore | null>(null);
@@ -56,6 +57,9 @@ export class DoctorProfileStore {
     form = new FieldsController();
     isSubmitting: boolean = false;
 
+    // Init data loading state
+    initDataLoadState: DataState<void> = DataState.init();
+
     // Form Fields
     qualification!: FieldState<string>;
     speciality!: FieldState<string>;
@@ -66,6 +70,10 @@ export class DoctorProfileStore {
     // File Storage (stored until submission)
     registrationCertificateFile: File | null = null;
     digitalSignatureFile: File | null = null;
+
+    // Existing file URLs from DoctorEntity (for pre-populated documents)
+    existingCertificateUrl: string | null = null;
+    existingSignatureUrl: string | null = null;
 
     // File Errors
     certificateError: string | null = null;
@@ -80,8 +88,11 @@ export class DoctorProfileStore {
         this.t = t;
         makeObservable(this, {
             isSubmitting: observable,
+            initDataLoadState: observable.ref,
             registrationCertificateFile: observable,
             digitalSignatureFile: observable,
+            existingCertificateUrl: observable,
+            existingSignatureUrl: observable,
             certificateError: observable,
             signatureError: observable,
         });
@@ -117,6 +128,9 @@ export class DoctorProfileStore {
 
     //#region Lifecycle
     mount() {
+        // Load existing doctor profile data for pre-fill
+        this.loadInitData();
+
         // Setup experience calculation when career start date changes
         this._disposers.push(
             reaction(
@@ -130,6 +144,30 @@ export class DoctorProfileStore {
     unmount() {
         this._disposers.forEach(dispose => dispose());
         this._disposers = [];
+    }
+    //#endregion
+
+    //#region Init Data Loading
+    async loadInitData() {
+        try {
+            runInAction(() => this.initDataLoadState = DataState.loading());
+            const result = await getDoctorProfilePrefill(this.accountSetupId);
+            if (result.isError()) throw result.getError();
+            const prefill = result.getData();
+            runInAction(() => {
+                if (prefill.qualification) this.qualification.set(prefill.qualification);
+                if (prefill.speciality) this.speciality.set(prefill.speciality);
+                if (prefill.registrationNo) this.registrationNo.set(prefill.registrationNo);
+                if (prefill.careerStartDate) this.careerStartDate.set(new Date(prefill.careerStartDate));
+                this.existingCertificateUrl = prefill.registrationCertificateUrl;
+                this.existingSignatureUrl = prefill.digitalSignatureUrl;
+                this.initDataLoadState = DataState.data(undefined);
+            });
+        } catch (error) {
+            logger.error("Failed to load doctor profile prefill", error);
+            const appError = toAppError(error);
+            runInAction(() => this.initDataLoadState = DataState.error(appError));
+        }
     }
     //#endregion
 
@@ -186,23 +224,37 @@ export class DoctorProfileStore {
             this.signatureError = null;
         });
     }
+
+    removeExistingCertificate() {
+        runInAction(() => {
+            this.existingCertificateUrl = null;
+            this.certificateError = null;
+        });
+    }
+
+    removeExistingSignature() {
+        runInAction(() => {
+            this.existingSignatureUrl = null;
+            this.signatureError = null;
+        });
+    }
     //#endregion
 
     //#region Validate Form
     validateForm(): boolean {
         const formValid = this.form.validateForm();
 
-        // Validate files are present
+        // Validate files are present (either newly selected or already existing)
         let filesValid = true;
 
-        if (!this.registrationCertificateFile) {
+        if (!this.registrationCertificateFile && !this.existingCertificateUrl) {
             runInAction(() => this.certificateError = this.t("fields.registrationCertificate.requiredError", { ns: staffManagementNamespace }));
             filesValid = false;
         } else {
             runInAction(() => this.certificateError = null);
         }
 
-        if (!this.digitalSignatureFile) {
+        if (!this.digitalSignatureFile && !this.existingSignatureUrl) {
             runInAction(() => this.signatureError = this.t("fields.digitalSignature.requiredError", { ns: staffManagementNamespace }));
             filesValid = false;
         } else {
@@ -220,15 +272,10 @@ export class DoctorProfileStore {
             return;
         }
 
-        if (!this.registrationCertificateFile || !this.digitalSignatureFile) {
-            logger.error("Missing required files for submission");
-            return;
-        }
-
         try {
             runInAction(() => this.isSubmitting = true);
 
-            // Build request object (service will convert to FormData internally)
+            // Build request object — files are optional (null if keeping existing)
             const request = {
                 qualification: this.qualification.value.trim(),
                 speciality: this.speciality.value.trim(),

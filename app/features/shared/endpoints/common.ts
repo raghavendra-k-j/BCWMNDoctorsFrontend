@@ -54,5 +54,6 @@ export const skipAccountSetupVerificationEndpoint = "dev/api/account-setup/verif
 export const getAccountSetupStateEndpoint = (accountSetupId: string) => `dev/api/account-setup/${accountSetupId}/state`;
 export const setAccountSetupPasswordEndpoint = (accountSetupId: string) => `dev/api/account-setup/${accountSetupId}/password`;
 export const setupDoctorProfileEndpoint = (accountSetupId: string) => `dev/api/account-setup/${accountSetupId}/doctor-profile`;
+export const getDoctorProfilePrefillEndpoint = (accountSetupId: string) => `dev/api/account-setup/${accountSetupId}/doctor-profile/prefill`;
 //#endregion
 

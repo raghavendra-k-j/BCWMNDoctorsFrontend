@@ -81,10 +81,21 @@ export const SetupDoctorProfileReqSchema = z.object({
     speciality: z.string(),
     registrationNo: z.string(),
     careerStartDate: z.string(),
-    registrationCertificate: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
-    digitalSignature: typeof File !== "undefined" ? z.instanceof(File) : z.any(),
+    registrationCertificate: typeof File !== "undefined" ? z.instanceof(File).nullable().optional() : z.any().nullable().optional(),
+    digitalSignature: typeof File !== "undefined" ? z.instanceof(File).nullable().optional() : z.any().nullable().optional(),
 });
 export type SetupDoctorProfileReq = z.infer<typeof SetupDoctorProfileReqSchema>;
+
+export const DoctorProfilePrefillResSchema = z.object({
+    qualification: z.string().nullable(),
+    speciality: z.string().nullable(),
+    registrationNo: z.string().nullable(),
+    careerStartDate: z.string().nullable(),
+    yearsOfExperience: z.number().nullable(),
+    registrationCertificateUrl: z.string().nullable(),
+    digitalSignatureUrl: z.string().nullable(),
+});
+export type DoctorProfilePrefillRes = z.infer<typeof DoctorProfilePrefillResSchema>;
 
 
 

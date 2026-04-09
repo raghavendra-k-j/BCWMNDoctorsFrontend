@@ -5,6 +5,7 @@ import { StaffRoleType } from "./staff-role-type";
 export const StaffRoleBaseJsonSchema = z.object({
     roleId: z.string(),
     type: z.string(),
+    isSuperAdmin: z.boolean().nullable().default(false),
     name: z.string(),
 });
 
@@ -14,11 +15,13 @@ export const StaffRoleBaseJsonSchema = z.object({
 export class StaffRoleBase {
     public readonly roleId: string;
     public readonly type: StaffRoleType;
+    public readonly isSuperAdmin: boolean;
     public readonly name: string;
 
-    constructor({ roleId, type, name }: { roleId: string; type: StaffRoleType; name: string; }) {
+    constructor({ roleId, type, isSuperAdmin, name }: { roleId: string; type: StaffRoleType; isSuperAdmin: boolean; name: string; }) {
         this.roleId = roleId;
         this.type = type;
+        this.isSuperAdmin = isSuperAdmin;
         this.name = name;
     }
 
@@ -27,6 +30,7 @@ export class StaffRoleBase {
         return new StaffRoleBase({
             roleId: parsed.roleId,
             type: StaffRoleType.fromValue(parsed.type),
+            isSuperAdmin: parsed.isSuperAdmin,
             name: parsed.name
         });
     }

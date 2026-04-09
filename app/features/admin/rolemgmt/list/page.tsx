@@ -15,6 +15,7 @@ import { PageForbidden } from "@/features/common/shared/components/page-forbidde
 import { DeactivateDialog } from "@/features/shared/components/status-change-dialog/deactivate-dialog";
 import { ActionCell } from "@/features/shared/components/table-cells/action-cell";
 import { canCreateRole, canDeactivateRole, canEditRole, canViewRole } from "@/features/shared/permissions";
+import { canShowDeactivateAction } from "../utils";
 import { commonNamespace, roleMgmtNamespace } from "@/i18n/namespaces";
 import { Badge } from "@/ui/components/badge";
 import { SearchInput } from "@/ui/components/search-input";
@@ -150,7 +151,8 @@ function RolesTable() {
                 cellRenderFn: (role: RoleListItem) => (
                     <div className="flex items-center gap-2">
                         <span className="text-[length:var(--data-tabe-font-size-default)]">{role.name}</span>
-                        {role.isDefault && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
+                        {role.isDefault && !role.isSuperAdmin && <Badge variant="secondary">{t('listTable.badgeDefault')}</Badge>}
+                        {role.isSuperAdmin && <Badge variant="primaryTonal">{t('listTable.badgeSuperAdmin')}</Badge>}
                     </div>
                 ),
                 width: { kind: "flex", weight: 1, min: 200 },
@@ -210,7 +212,7 @@ function RolesTable() {
                                 onClick: () => store.openRoleUpsertModal({ roleId: role.roleId })
                             }] : []),
                             // Deactivate action - shown when user has deactivate permission
-                            ...(role.isActive && !role.isDefault && canDeactivateRole(store.actor.sessionRole) ? [
+                            ...(canShowDeactivateAction(role, store.actor.sessionRole) ? [
                                 {
                                     label: t('action_deactivate', { ns: commonNamespace }),
                                     icon: ToggleLeft,
