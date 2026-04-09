@@ -28,6 +28,8 @@ export const NORMAL_BIRTH_WEIGHT_MAX = 4000;
 export const MACROSOMIA_THRESHOLD = 4000;
 export const HIGH_MACROSOMIA_THRESHOLD = 4500;
 export const EXTREME_MACROSOMIA_THRESHOLD = 5000;
+export const BABY_WEIGHT_WARNING_LOW_THRESHOLD = 2500; // Grams
+export const BABY_WEIGHT_WARNING_HIGH_THRESHOLD = 3800; // Grams
 export const MAX_BIRTH_WEIGHT_GRAMS = 7000; // Medically implausible beyond this
 
 // Pregnancy Year Constraints

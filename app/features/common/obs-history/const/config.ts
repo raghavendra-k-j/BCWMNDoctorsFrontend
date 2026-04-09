@@ -26,6 +26,14 @@ export const MODE_OF_DELIVERY_OPTIONS = [
 ] as const;
 
 /**
+ * Mode of Termination options
+ */
+export const MODE_OF_TERMINATION_OPTIONS = [
+  "Medical Termination",
+  "Surgical Termination"
+] as const;
+
+/**
  * Pregnancy Outcome options (per fetus)
  */
 export const PREGNANCY_OUTCOME_OPTIONS = [

@@ -35,6 +35,8 @@ import {
   EXTREME_MACROSOMIA_THRESHOLD,
   OTHER_COMPLICATIONS_MIN_LENGTH,
   OTHER_COMPLICATIONS_MAX_LENGTH,
+  BABY_WEIGHT_WARNING_LOW_THRESHOLD,
+  BABY_WEIGHT_WARNING_HIGH_THRESHOLD,
 } from '../common/const/obshistory';
 
 
@@ -437,6 +439,27 @@ export function buildBabyWeightValidator(isRequired: boolean = false) {
     return null;
   });
   return composeRules<string>(rules);
+}
+
+/**
+ * Warning validator for Baby Weight
+ * Medical context:
+ * - Risks mentioned: < 2.5kg or >= 3.8kg
+ */
+export function buildBabyWeightWarningValidator() {
+  return (value: string | null) => {
+    if (value === null || value === '') return null;
+    const num = parseFloat(value);
+    if (isNaN(num)) return null;
+
+    if (num < BABY_WEIGHT_WARNING_LOW_THRESHOLD) {
+      return `Alert: Low birth weight (< ${BABY_WEIGHT_WARNING_LOW_THRESHOLD}g)`;
+    }
+    if (num >= BABY_WEIGHT_WARNING_HIGH_THRESHOLD) {
+      return `Alert: High birth weight (>= ${BABY_WEIGHT_WARNING_HIGH_THRESHOLD}g)`;
+    }
+    return null;
+  };
 }
 
 /**
