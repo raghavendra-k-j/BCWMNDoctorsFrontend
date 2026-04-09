@@ -4,7 +4,7 @@ import { logger } from "@/core/utils/logger";
 import { AttendeeRole, PresenceLocation, type MeetingToken } from "@/domain/appt/models/meeting-details";
 import { leaveMeeting } from "@/domain/appt/services/meeting-service";
 import { DataState } from "@/ui/utils/data-state";
-import { makeObservable, observable, runInAction } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { createContext, useContext } from "react";
 import { CALL_SOUND_FILES } from "../constants";
 import type { MeetingClient } from "../core";
@@ -67,6 +67,12 @@ export class CallRoomStore {
     // UI State
     openedPanel: OpenedCallPanel = OpenedCallPanel.NONE;
 
+    // Minimization Bridge State (synced from InAppMeetingStore)
+    isViewMinimized: boolean = false;
+
+    /** Callback to restore the meeting window from minimized state. Set by view.tsx. */
+    onMaximizeMeeting: (() => void) | null = null;
+
     constructor({ meetingToken, localParticipant, meetingClient, meetingStore, meetingZone }: {
         meetingToken: MeetingToken,
         localParticipant: LocalParticipant,
@@ -96,6 +102,8 @@ export class CallRoomStore {
             joinStatus: observable.ref,
             leaveState: observable.ref,
             openedPanel: observable.ref,
+            isViewMinimized: observable,
+            setViewMinimized: action,
         });
     }
 
@@ -107,6 +115,13 @@ export class CallRoomStore {
 
     get meetingDetails() {
         return this.meetingStore.meetingDetails;
+    }
+    //#endregion
+
+
+    //#region View Minimized State
+    setViewMinimized(value: boolean) {
+        this.isViewMinimized = value;
     }
     //#endregion
 

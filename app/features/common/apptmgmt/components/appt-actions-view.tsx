@@ -54,28 +54,22 @@ export function ApptActionsView({
     onComplete,
     t
 }: ApptActionsViewProps) {
-    if (isApptExpired) {
-        return null;
-    }
-
     const hasCancelPermission = actor.isStaff ? canCancelAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasReschedulePermission = actor.isStaff ? canRescheduleAppt((actor as CurrentStaffUser).sessionRole) : true;
     const hasCompletePermission = actor.isStaff ? canCompleteAppt((actor as CurrentStaffUser).sessionRole) : false;
+    const canStaffManageExpiredAppt = isApptExpired && actor.isStaff;
 
-    // Status Logic
-    const isSlotExpiredOrPassed = isSlotExpired; // Logic might need refinement if slot expiry is different from "passed" time
-
-    const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission;
-    const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission;
-    const canComplete = status.isConfirmed && hasCompletePermission && hasVisitInfo && !!onComplete;
+    const canReschedule = !isSlotExpired && isReschedulableInThisState(status) && hasReschedulePermission && (!isApptExpired || canStaffManageExpiredAppt);
+    const canCancel = !isSlotExpired && isCancellableInThisState(status) && hasCancelPermission && (!isApptExpired || canStaffManageExpiredAppt);
+    const canComplete = !isApptExpired && status.isConfirmed && hasCompletePermission && hasVisitInfo && !!onComplete;
 
     const isDoctor = actor.isStaff && actor.userId === doctorId;
     const isPatient = actor.isPatient && actor.userId === patientId;
     const isApptRelatedUser = isDoctor || isPatient;
 
     // Status Logic
-    const showJoinMeeting = isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
-    const showViewLocation = isPatient && consultationMode.isOffline && status.isConfirmed;
+    const showJoinMeeting = !isApptExpired && isApptRelatedUser && consultationMode.isOnline && status.isConfirmed && !!meetingDetails;
+    const showViewLocation = !isApptExpired && isPatient && consultationMode.isOffline && status.isConfirmed;
     const showViewVisit = !!hasVisitInfo && status.isCompleted && false;
 
     let primaryActionConfig: ActionButtonConfig | null = null;

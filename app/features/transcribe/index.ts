@@ -6,7 +6,15 @@
 export { RecordButton } from "./record-button";
 
 // Types
-export type { RecordButtonProps, RecordButtonConfig, RecordButtonCallbacks, TranscriptionErrorHandler, RecordButtonRef } from "./record-button.types";
+export type {
+    RecordButtonProps,
+    RecordButtonConfig,
+    RecordButtonCallbacks,
+    RecordButtonCompletion,
+    RecordButtonRef,
+    RecordButtonStatus,
+    TranscriptionErrorHandler,
+} from "./record-button.types";
 export type { Transcriber, TranscribeResult, TranscribeInput, PromptProvider } from "./transcriber";
 export { resolvePrompt } from "./transcriber";
 

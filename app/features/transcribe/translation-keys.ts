@@ -42,6 +42,8 @@ export const RecordingActionKeys = {
     resume: "recording.actions.resume",
     stop: "recording.actions.stop",
     discard: "recording.actions.discard",
+    retry: "recording.actions.retry",
+    errorInfo: "recording.actions.errorInfo",
 } as const;
 
 /**
@@ -49,4 +51,5 @@ export const RecordingActionKeys = {
  */
 export const RecordingStatusKeys = {
     processing: "recording.status.processing",
+    error: "recording.status.error",
 } as const;

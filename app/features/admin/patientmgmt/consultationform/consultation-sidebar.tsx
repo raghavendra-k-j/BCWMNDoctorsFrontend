@@ -29,15 +29,27 @@ function LoadingState() {
 
 // Visit Details Section
 function VisitDetailsSection({ data }: { data: any }) {
+    const store = useConsultationFormStore();
     const { t } = useTranslation("visithistory");
+
+    // Resolve branch name from branchId using branchStore
+    const branchName = (() => {
+        if (!data.branchId) return "-";
+        const branch = store.branchStore.branchOptions.find(
+            (b) => Number(b.branchId) === data.branchId
+        );
+        return branch ? branch.name : `-`;
+    })();
+
     return (
         <div className="flex flex-col gap-3 py-4">
-            <VISDataItem
-                label={t("visit.number")}
-                value={formatHashedId(data.visitId?.toString() || "")}
-            />
 
-            <div className="grid grid-cols-2 gap-3">
+
+            <div className="grid grid-cols-3 gap-3">
+                <VISDataItem
+                    label={t("visit.number")}
+                    value={formatHashedId(data.visitId?.toString() || "")}
+                />
                 <VISDataItem
                     label={t("date")}
                     value={data.visitDate ? formatDate(data.visitDate) : "-"}
@@ -46,6 +58,7 @@ function VisitDetailsSection({ data }: { data: any }) {
                     label={t("time")}
                     value={formatTimeFromString(data.visitTime)}
                 />
+
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -53,10 +66,23 @@ function VisitDetailsSection({ data }: { data: any }) {
                     label={t("seen.by")}
                     value={data.doctorName || "-"}
                 />
+
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+                <VISDataItem
+                    label="Branch"
+                    value={branchName}
+                />
+                <VISDataItem
+                    label="Consultation Mode"
+                    value={data.consultationMode || "-"}
+                />
                 <VISDataItem
                     label={t("visit.category")}
                     value={data.visitCategory || "-"}
                 />
+
             </div>
         </div>
     );
@@ -68,7 +94,7 @@ function ComplaintsSymptomsSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("complaints")}
+                label={t("presenting.complaints")}
                 value={data.complaints || "-"}
             />
             <VISDataItem
@@ -95,16 +121,17 @@ function ClinicalAssessmentSection({ data }: { data: any }) {
             />
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">{t("plan.of.management")}</span>
+                <span className="text-sm text-secondary">{t("plan.of.management")}</span>
                 <VISComment
                     text={data.planOfManagement || ""}
                 />
             </div>
 
             <div className="flex flex-col gap-1">
-                <span className="text-xs text-secondary">{t("doctor.private.notes")}</span>
+                <span className="text-sm text-secondary">{t("doctor.private.notes")}</span>
                 <VISComment
                     text={data.doctorPrivateNotes || ""}
+
                 />
             </div>
         </div>
@@ -128,12 +155,12 @@ function LabsScansSection({ data }: { data: any }) {
     return (
         <div className="flex flex-col gap-3 py-4">
             <VISDataItem
-                label={t("labs")}
+                label={t("lab.tests")}
                 value={labs}
             />
 
             <VISDataItem
-                label={t("scans")}
+                label={t("scans.imaging")}
                 value={scans}
             />
         </div>

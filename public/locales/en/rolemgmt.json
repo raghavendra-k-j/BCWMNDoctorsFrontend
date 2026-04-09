@@ -30,7 +30,12 @@
       "label": "Permissions",
       "selectAll": "Select All",
       "implicitTooltip": "Auto-selected as dependency",
-      "requiresLabel": "Requires:"
+      "requiresLabel": "Requires:",
+      "implicitDialog": {
+        "title": "Unable to Remove This Permission",
+        "description": "This permission is currently in use by other permissions you've enabled. To remove it, first turn off the permissions listed below:",
+        "close": "Got it"
+      }
     },
     "messages": {
       "created": "Role Created Successfully",

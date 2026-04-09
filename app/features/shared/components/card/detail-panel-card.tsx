@@ -49,7 +49,7 @@ const DetailPanelTitle = React.forwardRef<HTMLHeadingElement, PanelCardProps>(
             <Comp
                 ref={ref}
                 className={cn(
-                    "text-base-p font-semibold leading-none tracking-tight text-strong text-primary",
+                    "text-base-p font-semibold leading-none tracking-tight text-strong text-primary-700",
                     className
                 )}
                 {...props}

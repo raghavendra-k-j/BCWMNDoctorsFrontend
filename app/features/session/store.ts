@@ -114,4 +114,14 @@ export class SessionStore {
         this._authToken = null;
         clearSavedAuthDetails();
     }
+
+    /**
+     * Update the current user's profile picture URL immediately after upload/remove.
+     * Use this to instantly reflect profile picture changes in the UI.
+     * Only call this when the logged-in user is updating their OWN profile picture.
+     */
+    updateProfilePictureUrl(profilePictureUrl: string | null): void {
+        if (!this._currentUser) return;
+        this._currentUser = this._currentUser.copyWith({ profilePictureUrl });
+    }
 }

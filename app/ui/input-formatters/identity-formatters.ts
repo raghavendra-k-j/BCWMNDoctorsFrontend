@@ -175,3 +175,30 @@ export function addressFormatter(): InputFormatter {
         };
     };
 }
+
+
+/**
+ * Formatter for website/URL fields.
+ * Allows letters, numbers, dots, hyphens, slashes, and common URL characters.
+ * Converts input to lowercase.
+ */
+export function websiteFormatter(): InputFormatter {
+    return (oldValue: TextEditingValue, newValue: TextEditingValue): TextEditingValue => {
+        const filtered = newValue.text
+            .toLowerCase()
+            .replace(/[^a-z0-9.\-/_:?=&]/g, "");
+
+        if (filtered === newValue.text.toLowerCase()) {
+            return newValue;
+        }
+
+        const diff = newValue.text.length - filtered.length;
+        const cursorPosition = Math.max(0, newValue.selectionStart - diff);
+
+        return {
+            text: filtered,
+            selectionStart: cursorPosition,
+            selectionEnd: cursorPosition,
+        };
+    };
+}

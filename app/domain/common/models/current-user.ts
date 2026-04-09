@@ -50,4 +50,6 @@ export abstract class CurrentUser {
     get isPatient(): boolean {
         return this.userType === UserType.PATIENT;
     }
+
+    abstract copyWith(props: Partial<{ profilePictureUrl: string | null }>): CurrentUser;
 }

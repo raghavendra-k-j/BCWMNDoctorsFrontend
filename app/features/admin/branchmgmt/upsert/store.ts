@@ -5,7 +5,7 @@ import type { BranchDetails } from "@/domain/facilitymgmt/models/branch-details"
 import { type BranchUpsertPolicy } from "@/domain/facilitymgmt/models/branch-models";
 import { createBranch, getBranchDetails, getBranchUpsertPolicy, removeBranchLogo, updateBranch, uploadBranchLogo } from "@/domain/facilitymgmt/services/branch-service";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
-import { errorToast, loadingToast, successToast, toast, type ToastId } from "@/ui/components/toast";
+import { errorToast, loadingToast, successToast, toast, validationErrorToast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
@@ -153,7 +153,9 @@ export class BranchUpsertStore {
 
         try {
             if (!this.formStore.form.validateForm()) {
-                errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
+                const errors = this.formStore.form.getErrors();
+                const errorMessages = Object.values(errors);
+                validationErrorToast(errorMessages);
                 return;
             }
 

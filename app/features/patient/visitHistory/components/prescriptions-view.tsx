@@ -4,6 +4,7 @@ import { FormCardSection, FormSectionHeader, FormSectionTitle, FormSectionConten
 import { DataTable, type ColumnDef } from "@/features/shared/components/datatable";
 import { DataTableEmpty } from "@/features/shared/components/datatable/components";
 import { DataTableContainer } from "@/features/shared/components/containers/data-table-container";
+import { TableModalProvider, TruncatedCell } from "@/features/shared/components/datatable/tablemodal";
 
 export function PrescriptionsView({ consultation, t }: { consultation: ConsultationRecord, t: any }) {
     const hasPrescriptions = consultation.prescriptions && consultation.prescriptions.length > 0;
@@ -17,16 +18,20 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
     const columns: ColumnDef<PrescriptionWithIndex>[] = [
         {
             id: "index",
-            headerRenderFn: () => "#",
+            headerRenderFn: () => "No.",
             cellRenderFn: (row) => row.index + 1,
         },
         {
             id: "medName",
-            headerRenderFn: () => t("medicineName"),
+            headerRenderFn: () => t("medicine.name"),
             cellRenderFn: (row) => (
-                <span className="font-medium text-foreground text-xs sm:text-sm">
-                    {row.medName || "Unnamed Medicine"}
-                </span>
+                <div className="text-left">
+                    <TruncatedCell
+                        text={row.medName}
+                        maxLength={25}
+                        title={t("medicine.name")}
+                    />
+                </div>
             ),
             width: { kind: "flex", min: 150 }
         },
@@ -38,7 +43,7 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
         },
         {
             id: "medIntakeTiming",
-            headerRenderFn: () => t("medicationTiming"),
+            headerRenderFn: () => t("medication.timing"),
             cellRenderFn: (row) => (
                 <span className="text-xs sm:text-sm">
                     {row.medIntakeTiming
@@ -63,8 +68,19 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
         {
             id: "instructions",
             headerRenderFn: () => t("instructions"),
-            cellRenderFn: (row) => <span className="text-xs sm:text-sm">{row.instructions || "-"}</span>,
-            width: { kind: "flex", min: 200 }
+            cellRenderFn: (row) => (
+                <div className="text-left">
+                    {row.instructions ? (
+                        <TruncatedCell
+                            text={row.instructions}
+                            maxLength={30}
+                            title={t("instructions")}
+                        />
+                    ) : (
+                        <span>-</span>
+                    )}
+                </div>
+            ), width: { kind: "flex", min: 200 }
         }
     ];
 
@@ -80,30 +96,34 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                     <DataTableContainer>
                         {/* Desktop View */}
                         <div className="hidden sm:block">
-                            <DataTable
-                                columns={columns}
-                                isInit={() => false}
-                                isLoading={() => false}
-                                isError={() => false}
-                                isLoaded={() => true}
-                                getError={() => new Error(t("unknownError"))}
-                                getData={() => data}
-                                errorRenderFn={() => null}
-                                emptyRenderFn={() => (
-                                    <DataTableEmpty description={t("noRecords")} />
-                                )}
-                            />
+                            <TableModalProvider>
+                                <DataTable
+                                    columns={columns}
+                                    isInit={() => false}
+                                    isLoading={() => false}
+                                    isError={() => false}
+                                    isLoaded={() => true}
+                                    getError={() => new Error(t("unknownError"))}
+                                    getData={() => data}
+                                    errorRenderFn={() => null}
+                                    emptyRenderFn={() => (
+                                        <DataTableEmpty description={t("noRecords")} />
+                                    )}
+                                />
+                            </TableModalProvider>
                         </div>
 
                         {/* Mobile View */}
                         <div className="block sm:hidden space-y-4 px-2">
                             {hasPrescriptions ? (
                                 data.map((prescription) => (
-                                    <div key={prescription.index} className="bg-white border rounded-lg p-4 shadow-sm space-y-3">
+                                    <div key={prescription.index} className="bg-white border rounded-lg p-4 shadow-sm">
                                         <div className="flex justify-between items-start border-b pb-2">
-                                            <h4 className="font-semibold text-base text-primary">
-                                                {prescription.medName || "Unnamed Medicine"}
-                                            </h4>
+                                            < div className="flex items-start gap-2 pb-2 min-w-0" >
+                                                <h4 className="font-semibold text-base text-primary leading-snug whitespace-normal break-words min-w-0 flex-1">
+                                                    {prescription.medName}
+                                                </h4>
+                                            </div>
                                             <span className="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded">
                                                 #{prescription.index + 1}
                                             </span>
@@ -112,7 +132,8 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                                         <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                                             <div>
                                                 <span className="text-slate-500 text-xs block mb-1">{t("dose")}</span>
-                                                <span className="font-medium text-slate-900">{prescription.dose || "-"}</span>
+
+                                                <span className="font-medium text-slate-900 leading-snug whitespace-normal break-words min-w-0 flex-1">{prescription.dose || "-"}</span>
                                             </div>
                                             <div>
                                                 <span className="text-slate-500 text-xs block mb-1">{t("frequency")}</span>
@@ -146,9 +167,9 @@ export function PrescriptionsView({ consultation, t }: { consultation: Consultat
                                 <DataTableEmpty description={t("noRecords")} />
                             )}
                         </div>
-                    </DataTableContainer>
-                </div>
-            </FormSectionContent>
-        </FormCardSection>
+                    </DataTableContainer >
+                </div >
+            </FormSectionContent >
+        </FormCardSection >
     );
 }

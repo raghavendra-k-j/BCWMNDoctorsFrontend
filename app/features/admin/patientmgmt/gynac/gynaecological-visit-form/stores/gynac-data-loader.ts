@@ -243,17 +243,12 @@ export class GynacDataLoader {
                     this.store.formStore.cycleLength.set(gyn.cycleLength?.toString() || "");
                     this.store.formStore.bleedingDuration.set(gyn.bleedingDuration?.toString() || "");
                     this.store.formStore.painWithPeriods.set(gyn.painWithPeriods || null);
-                    // painDuration
-                    if (gyn.painDuration) {
-                        const days = [];
-                        for (let i = 1; i <= gyn.painDuration; i++) days.push(i.toString());
-                        this.store.formStore.durationOfPain.set(days);
-                    }
+                    this.store.formStore.durationOfPain.set(gyn.painDuration || []);
 
                     this.store.formStore.interMenstrualBleeding.set(gyn.interMenstrualSpotting === true ? "yes" : (gyn.interMenstrualSpotting === false ? "no" : ""));
                     this.store.formStore.postCoitalBleeding.set(gyn.postcoitalBleeding === true ? "yes" : (gyn.postcoitalBleeding === false ? "no" : ""));
 
-                    this.store.formStore.micturition.set(gyn.micturition || null);
+                    this.store.formStore.micturition.set(gyn.micturition || []);
                     this.store.formStore.micturitionComments.set(gyn.micturitionComments || "");
                     this.store.formStore.bowels.set(gyn.bowels || null);
                     this.store.formStore.bowelsComments.set(gyn.bowelsComments || "");

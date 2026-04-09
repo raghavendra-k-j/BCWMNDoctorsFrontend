@@ -18,7 +18,9 @@ export type CreateApptReq = z.infer<typeof CreateApptReqSchema>;
 
 //#region Cancel Appointment
 export const CancellationReqSchema = z.object({
+    reasonCode: z.string(),
     reason: z.string(),
+    customRefundAmount: z.number().optional(),
 });
 export type CancellationReq = z.infer<typeof CancellationReqSchema>;
 //#endregion

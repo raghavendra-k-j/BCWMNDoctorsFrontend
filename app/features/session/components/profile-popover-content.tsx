@@ -9,8 +9,10 @@ import { Avatar } from "@/ui/components/avatar";
 import { cn } from "@/ui/utils/cn";
 import { changePasswordRoute } from "@/features/shared/routes/auth-routes";
 import { KeyRound, LayoutDashboard, LogOut, User, type LucideIcon } from "lucide-react";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { ActionPopoverContext } from "@/ui/components/popover";
 
 //#region Props
 type ProfilePopoverContentProps = {
@@ -57,24 +59,26 @@ function DetailRow({
 /**
  * Compact menu item button for actions like Dashboard, Profile, Logout.
  */
-function MenuItem({ 
-    icon: Icon, 
-    label, 
+function MenuItem({
+    icon: Icon,
+    label,
     onClick,
+    onClose,
     variant = "default",
-}: { 
-    icon: LucideIcon; 
-    label: string; 
+}: {
+    icon: LucideIcon;
+    label: string;
     onClick?: () => void;
+    onClose?: () => void;
     variant?: "default" | "danger";
 }) {
     return (
         <button
-            onClick={onClick}
+            onClick={() => { onClick?.(); onClose?.(); }}
             className={cn(
                 "flex items-center w-full gap-2 px-4 py-2.5 text-sm transition-colors cursor-pointer",
-                variant === "danger" 
-                    ? "text-destructive hover:bg-red-50" 
+                variant === "danger"
+                    ? "text-destructive hover:bg-red-50"
                     : "text-default hover:bg-neutral-50"
             )}
         >
@@ -90,18 +94,21 @@ function MenuItem({
 /**
  * Menu item that navigates to a route using Link component.
  */
-function NavigationMenuItem({ 
-    icon: Icon, 
-    label, 
+function NavigationMenuItem({
+    icon: Icon,
+    label,
     to,
-}: { 
-    icon: LucideIcon; 
-    label: string; 
+    onClose,
+}: {
+    icon: LucideIcon;
+    label: string;
     to: string;
+    onClose?: () => void;
 }) {
     return (
         <Link
             to={to}
+            onClick={onClose}
             className="flex items-center w-full gap-2 px-4 py-2.5 text-sm text-default hover:bg-neutral-50 transition-colors cursor-pointer"
         >
             <Icon className="size-4" />
@@ -126,6 +133,8 @@ export function ProfilePopoverContent({
     disableActions = false,
 }: ProfilePopoverContentProps) {
     const { t } = useTranslation(baseNamespace);
+    const popoverCtx = useContext(ActionPopoverContext);
+    const close = popoverCtx?.close;
     
     // Determine labels based on user type
     const userRoleLabel = user.isStaff 
@@ -140,7 +149,7 @@ export function ProfilePopoverContent({
     const homeRoute = getUserHomeRoute(user.userType);
     
     return (
-        <div className="min-w-[280px] bg-surface">
+        <div className="min-w-[280px] w-full max-w-[300px] bg-surface">
             {/* Header - Avatar, Name, Role */}
             <div className="flex flex-col items-center py-5 px-4 border-b border-neutral-100 bg-neutral-50/30">
                 <Avatar
@@ -153,7 +162,7 @@ export function ProfilePopoverContent({
                 />
                 
                 {/* Name */}
-                <h3 className="mt-2 text-sm font-semibold text-default text-center leading-tight">
+                <h3 className="mt-2 text-sm font-semibold text-default text-center leading-tight truncate max-w-full">
                     {user.fullNameWithSalutation}
                 </h3>
                 
@@ -194,19 +203,21 @@ export function ProfilePopoverContent({
             <div className="py-1">
                 {/* Dashboard/Profile Action (can be disabled) */}
                 {!disableActions && (
-                    <NavigationMenuItem 
+                    <NavigationMenuItem
                         icon={user.isStaff ? LayoutDashboard : User}
                         label={user.isStaff ? t('profile.actions.dashboard') : t('profile.actions.myProfile')}
                         to={homeRoute}
+                        onClose={close}
                     />
                 )}
-                
+
                 {/* Change Password - Patients only */}
                 {!disableActions && user.isPatient && (
                     <NavigationMenuItem
                         icon={KeyRound}
                         label="Change Password"
                         to={changePasswordRoute}
+                        onClose={close}
                     />
                 )}
 
@@ -215,6 +226,7 @@ export function ProfilePopoverContent({
                     icon={LogOut}
                     label={t('actions.logout')}
                     onClick={onLogout}
+                    onClose={close}
                     variant="danger"
                 />
             </div>

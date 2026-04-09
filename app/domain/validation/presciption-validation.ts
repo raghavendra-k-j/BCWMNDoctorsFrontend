@@ -8,7 +8,12 @@ import {
   DURATION_MAX_LENGTH,
   ROUTE_MAX_LENGTH,
   INSTRUCTIONS_MIN_LENGTH,
-  INSTRUCTIONS_MAX_LENGTH
+  INSTRUCTIONS_MAX_LENGTH,
+  MAX_DAYS_LIMIT,
+  MAX_WEEKS_LIMIT,
+  MAX_MONTHS_LIMIT,
+  MAX_YEARS_LIMIT,
+  MIN_DURATION
 } from "../common/const/presciption-const";
 
 export const buildMedicineNameValidator = () => {
@@ -137,30 +142,31 @@ export const buildInstructionsValidator = () => {
     return null;
   };
 };
-export const buildDurationValueValidator = (unit?: string) => {
+
+export const buildDurationWarningValidator = (unit?: string) => {
   return (value: string) => {
     if (!value || !value.trim()) {
       return null;
     }
     const num = parseInt(value);
-    if (isNaN(num) || num <= 0) {
-      return "Must be a positive number";
+    if (isNaN(num) || num <= MIN_DURATION) {
+      return `Must be a greater than ${MIN_DURATION}`;
     }
 
     if (!unit) return null;
 
     const lowerUnit = unit.toLowerCase();
-    if (lowerUnit.startsWith("day") && num > 31) {
-      return "Max 31 days (use weeks/months)";
+    if (lowerUnit.startsWith("day") && num > MAX_DAYS_LIMIT) {
+      return `Max ${MAX_DAYS_LIMIT} days recommended`;
     }
-    if (lowerUnit.startsWith("week") && num > 4) {
-      return "Max 4 weeks (use months)";
+    if (lowerUnit.startsWith("week") && num > MAX_WEEKS_LIMIT) {
+      return `Max ${MAX_WEEKS_LIMIT} weeks recommended`;
     }
-    if (lowerUnit.startsWith("month") && num > 12) {
-      return "Max 12 months (use years)";
+    if (lowerUnit.startsWith("month") && num > MAX_MONTHS_LIMIT) {
+      return `Max ${MAX_MONTHS_LIMIT} months recommended`;
     }
-    if (lowerUnit.startsWith("year") && num > 10) {
-      return "Max 10 years";
+    if (lowerUnit.startsWith("year") && num > MAX_YEARS_LIMIT) {
+      return `Max ${MAX_YEARS_LIMIT} years recommended`;
     }
 
     return null;

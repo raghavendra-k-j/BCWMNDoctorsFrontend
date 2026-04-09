@@ -12,6 +12,7 @@ import { DataTable, DataTableFooter, type ColumnDef } from '@/features/shared/co
 import { DataTableEmpty, DataTableError } from '@/features/shared/components/datatable/components';
 import { ActionCell } from '@/features/shared/components/table-cells/action-cell';
 import { FilterByStatusPopover } from "@/features/shared/components/filters/activate-status-filter";
+import { WrappedCell } from '@/features/shared/components/table-cells/wrapped-cell';
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
 import { SearchInput } from "@/ui/components/search-input";
 import { Building, Building2, Edit, Network } from "lucide-react";
@@ -73,19 +74,19 @@ function ListTable() {
         {
             id: 'facilityId',
             headerRenderFn: () => t("facilityListTable.id", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => formatHashedId(facility.facilityId),
+            cellRenderFn: (facility) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatHashedId(facility.facilityId)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {
             id: 'name',
             headerRenderFn: () => t("facilityListTable.name", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => facility.name,
-            width: { kind: 'flex', weight: 1, min: 200 },
+            cellRenderFn: (facility) => <WrappedCell className="text-[length:var(--data-tabe-font-size-default)]" text={facility.name} />,
+            width: { kind: 'flex', weight: 1, min: 200, max: 350 },
         },
         {
             id: 'createdAt',
             headerRenderFn: () => t("facilityListTable.createdAt", { ns: facilityMgmtNamespace }),
-            cellRenderFn: (facility) => formatDate(facility.createdAt),
+            cellRenderFn: (facility) => <span className="text-[length:var(--data-tabe-font-size-default)]">{formatDate(facility.createdAt)}</span>,
             width: { kind: 'flex', weight: 1, min: 160 },
         },
         {

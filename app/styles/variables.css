@@ -86,7 +86,7 @@
   --color-warning-800: var(--color-amber-800);
   --color-warning-900: var(--color-amber-900);
   --color-warning-950: var(--color-amber-950);
- --color-warning-500: var(--color-orange-500);
+  --color-warning: var(--color-amber-500);
 
   /* Neutrals */
   --color-neutral-50: var(--color-gray-50);
@@ -228,6 +228,8 @@
   /* Data Table specific */
   --data-table-max-height: calc(100vh - 300px);
   --data-table-header-sticky-bg: var(--color-neutral-200);
+  --data-tabe-font-size-default: 14px;
+  --data-tabe-font-size-secondary: 12px;
 
 
   --panel-card-radius: 8px;

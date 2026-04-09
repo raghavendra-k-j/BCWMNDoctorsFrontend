@@ -2,6 +2,7 @@ import { makeObservable, observable, action, computed, runInAction } from "mobx"
 import { buildAdviceValidator } from "@/domain/validation/gynac-validations";
 import type { DiagnosisCondition } from "../../../../api/models/gynac-models/diagnosis-search-schema";
 import { DiagnosisService } from "@/features/admin/patientmgmt/api/services/gynac-services/diagnosis-service";
+import { GynacService } from "@/features/admin/patientmgmt/api/services/gynac-services/services";
 import { FieldState } from "@/ui/forms/field-state";
 import { logger } from "@/core/utils/logger";
 
@@ -19,6 +20,7 @@ export interface DiagnosisRow {
     newStatus?: 'CLINICAL' | 'CONFIRMED' | '';
     action?: string;
     diagCode?: number;
+    error?: string;
 }
 
 export class GynacDiagnosisStore {
@@ -87,6 +89,28 @@ export class GynacDiagnosisStore {
         this.diagnosisRows = this.diagnosisRows.filter(r => r.id !== id);
     }
 
+    async removeDiagnosisRowAsync(id: string, patientId: string) {
+        const row = this.diagnosisRows.find(r => r.id === id);
+        if (row && row.visitDiagnosisId) {
+            try {
+                const resp = await GynacService.deleteDiagnosis(patientId, row.visitDiagnosisId);
+                if (resp.isData()) {
+                    runInAction(() => {
+                        this.removeDiagnosisRow(id);
+                    });
+                    return { success: true };
+                } else {
+                    return { success: false, error: "Failed" };
+                }
+            } catch (e) {
+                return { success: false, error: "Failed" };
+            }
+        } else {
+            this.removeDiagnosisRow(id);
+            return { success: true };
+        }
+    }
+
     // AFTER
     updateDiagnosisRow(id: string, field: keyof DiagnosisRow, value: any) {
         const row = this.diagnosisRows.find(r => r.id === id);
@@ -97,6 +121,10 @@ export class GynacDiagnosisStore {
                 row.notes.set(value);
             } else {
                 (row as any)[field] = value;
+                // Clear error message when user starts typing
+                if (field === 'diagnosis' || field === 'diagnosisName') {
+                    row.error = undefined;
+                }
             }
         }
     }

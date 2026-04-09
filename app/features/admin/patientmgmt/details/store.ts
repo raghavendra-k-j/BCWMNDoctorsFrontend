@@ -50,11 +50,13 @@ export class PatientDetailsStore {
     }
 
     unmount() {
-        this.initDataState = DataState.init();
-        this._patientDetails = null;
-        this._currentPregnancy = null;
-        this._obsSummary = null;
-        this._drugAllergies = null;
+        runInAction(() => {
+            this.initDataState = DataState.init();
+            this._patientDetails = null;
+            this._currentPregnancy = null;
+            this._obsSummary = null;
+            this._drugAllergies = null;
+        });
     }
     //#endregion
 

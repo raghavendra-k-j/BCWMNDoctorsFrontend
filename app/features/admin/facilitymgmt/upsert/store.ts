@@ -6,7 +6,7 @@ import { type FacilityUpsertPolicy } from "@/domain/facilitymgmt/models/facility
 import { getFacilityDetails, getFacilityUpsertPolicy, removeFacilityLogo, updateFacility, uploadFacilityLogo, createFacility } from "@/domain/facilitymgmt/services/facility-service";
 import { adminFacilityListRoute } from "@/features/shared/routes/admin-routes";
 import { baseNamespace, facilityMgmtNamespace } from "@/i18n/namespaces";
-import { errorToast, loadingToast, successToast, toast, type ToastId } from "@/ui/components/toast";
+import { errorToast, loadingToast, successToast, toast, validationErrorToast, type ToastId } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { makeObservable, observable, runInAction } from "mobx";
@@ -156,7 +156,9 @@ export class FacilityUpsertStore {
 
         try {
             if (!this.formStore.form.validateForm()) {
-                errorToast(this.t("validation.formHasErrors", { ns: baseNamespace }));
+                const errors = this.formStore.form.getErrors();
+                const errorMessages = Object.values(errors);
+                validationErrorToast(errorMessages);
                 return;
             }
 

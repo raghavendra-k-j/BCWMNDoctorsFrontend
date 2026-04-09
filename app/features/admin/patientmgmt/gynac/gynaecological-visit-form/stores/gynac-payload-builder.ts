@@ -77,7 +77,11 @@ export class GynacPayloadBuilder {
         return {
             ...this.store.gynaecologyReqPayloadBase,
             patientId: this.store.currentPatientId,
-            visitId: this.store.currentVisitId || null
+            visitId: this.store.currentVisitId || null,
+            painDuration: this.store.durationOfPain.value || [],
+            micturition: this.store.micturition.value || [],
+            interMenstrualSpotting: this.store.interMenstrualBleeding.value === "" ? null : this.store.interMenstrualBleeding.value === "yes",
+            postcoitalBleeding: this.store.postCoitalBleeding.value === "" ? null : this.store.postCoitalBleeding.value === "yes",
         };
     }
 
@@ -139,7 +143,7 @@ export class GynacPayloadBuilder {
             diagnosisFinalStatus: row.action || null,
             diagnosisFinalVisitId: null,
             diagnosisResolvedDate: row.action === 'Resolved' ? new Date().toISOString().split('T')[0] : undefined,
-            notes: row.notes
+            notes: row.notes.value
         }));
     }
 
@@ -160,7 +164,7 @@ export class GynacPayloadBuilder {
                 initialOrigin: row.newStatus || null,
                 diagnosisStatus: row.action || null,
                 treatment: row.newPlan || "",
-                notes: row.newNotes || "",
+                notes: row.newNotes.value || "",
                 visitType: "Gynae"
             };
         });

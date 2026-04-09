@@ -40,11 +40,13 @@ export function generateObstetricPrompt(knownComplications: string[] = []): stri
     ? `. Try to match these system names: ${knownComplications.join(", ")}`
     : "";
 
+  const conceptionOptions = Array.from(CONCEPTION_METHOD_OPTIONS).map(o => `"${o}"`).join(", ");
+
   return `You are a medical transcription assistant. Extract structured obstetric history data from the doctor's dictation.
 
 Return ONLY a valid JSON object with the following fields (ONLY if mentioned in the dictation):
 - pregnancyYear: string (year, e.g., "2020"). ONLY include if explicitly mentioned.
-- conceptionMethod: CONTRACEPTION method used (one of ["Natural", "Barrier", "Cu-T", "IUD(Mirena)", "Implant", "Injectables", "OCP", "Sterilization", "Nil"]). ONLY include if explicitly mentioned. DO NOT default to "Nil" or "Natural".
+- conceptionMethod: Mode of conception used (one of [${conceptionOptions}]). ONLY include if explicitly mentioned.
 - numberOfFetus: string (number, e.g., "1", "2", "3")
 - gestationalAge: string (e.g., "38 weeks", "40")
 - complications: array of objects with:
@@ -108,7 +110,7 @@ export function AddObstetricHistoryDrawer({
   const riskColumns: TableWithFormColumn<string>[] = useMemo(() => [
     {
       id: "complication",
-      header: "Complication",
+      header: t("drawer.complication"),
       width: "33.3%",
       cellRender: (risk) => (
         <div className="text-xs font-semibold text-destructive truncate pr-1" title={risk}>
@@ -118,7 +120,7 @@ export function AddObstetricHistoryDrawer({
     },
     {
       id: "isRisk",
-      header: "Mark as Risk?",
+      header: t("drawer.mark_as_risk"),
       width: "16.6%",
       cellRender: (risk) => (
         <Observer>
@@ -132,7 +134,7 @@ export function AddObstetricHistoryDrawer({
                 disabled={isReadonly}
                 className={`px-2 py-0.5 text-[9px] font-bold border transition-all min-w-[38px] rounded-none ${isReadonly ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${isMarked ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200'}`}
               >
-                {isMarked ? "YES" : "NO"}
+                {isMarked ? t("drawer.yes") : t("drawer.no")}
               </button>
             );
           }}
@@ -141,7 +143,7 @@ export function AddObstetricHistoryDrawer({
     },
     {
       id: "management",
-      header: "Plan of Management",
+      header: t("fields.planofmangement.label"),
       width: "41.6%",
       cellRender: (risk) => (
         <TextareaFormField
@@ -155,9 +157,9 @@ export function AddObstetricHistoryDrawer({
     },
     {
       id: "actions",
-      header: "DEL",
+      header: t("actions.delete").substring(0, 3).toUpperCase(),
       width: "8.5%",
-      headerRenderFn: () => <div className="text-center font-bold text-[10px]">DELETE</div>,
+      headerRenderFn: () => <div className="text-center font-bold text-[10px]">{t("actions.delete").toUpperCase()}</div>,
       cellRender: (risk) => (
         <div className="flex justify-center">
           <TooltipView
@@ -392,8 +394,8 @@ export function AddObstetricHistoryDrawer({
                     <div className="col-span-4">
                       <SelectFormField
                         id="input-conception-method"
-                        label="Conception"
-                        placeholder="Select method..."
+                        label={t("fields.conception.label")}
+                        placeholder={t("fields.conception.placeholder")}
                         field={store.modalFields.conceptionMethodField}
                         options={Array.from(CONCEPTION_METHOD_OPTIONS)}
                         optionValue={(option: string) => option}
@@ -422,9 +424,9 @@ export function AddObstetricHistoryDrawer({
                     <div className="col-span-4">
                       <TextFormField
                         id="input-number-of-fetus"
-                        label="# of Fetus"
+                        label={t("fields.number_of_fetus.label")}
                         // required
-                        placeholder="Enter number of fetus"
+                        placeholder={t("fields.number_of_fetus.placeholder")}
                         field={store.modalFields.numberOfFetusField}
                         disabled={store.modalSaveState.isLoading || isReadonly}
                         inputFormatters={[
@@ -479,7 +481,7 @@ export function AddObstetricHistoryDrawer({
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                       <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
-                                    <span className="text-sm font-semibold pl-[52px]">Fetus Details</span>
+                                      <span className="text-sm font-semibold pl-[52px]">{t("drawer.fetus_details")}</span>
                                   </AccordionTrigger>
                                 }
                                 content={t("actions.expand_collapse")}
@@ -487,10 +489,10 @@ export function AddObstetricHistoryDrawer({
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
                                   <div className="col-span-1 text-xs font-semibold">#</div>
-                                  <div className="col-span-3 text-xs font-semibold">Outcome</div>
-                                  <div className="col-span-3 text-xs font-semibold">Delivery Mode</div>
-                                  <div className="col-span-2 text-xs font-semibold">Gender</div>
-                                  <div className="col-span-3 text-xs font-semibold">Birth Weight (g)</div>
+                                  <div className="col-span-3 text-xs font-semibold">{t("fields.outcome.label")}</div>
+                                  <div className="col-span-3 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
+                                  <div className="col-span-2 text-xs font-semibold">{t("fields.baby_gender.label")}</div>
+                                  <div className="col-span-3 text-xs font-semibold">{t("fields.baby_weight.label")}</div>
 
                                 </div>
 
@@ -508,7 +510,7 @@ export function AddObstetricHistoryDrawer({
                                         <div className="col-span-3">
                                           <SelectFormField
                                             id={`input-fetus-outcome-${index}`}
-                                            placeholder="Select..."
+                                            placeholder={t("fields.outcome.placeholder")}
                                             field={fetus.outcome}
                                             options={Array.from(PREGNANCY_OUTCOME_OPTIONS)}
                                             optionValue={(option: string) => option}
@@ -520,7 +522,7 @@ export function AddObstetricHistoryDrawer({
                                         <div className="col-span-3">
                                           <SelectFormField
                                             id={`input-fetus-delivery-mode-${index}`}
-                                            placeholder="Delivery..."
+                                            placeholder={t("fields.delivery_mode.placeholder")}
                                             field={fetus.deliveryMode}
                                             options={Array.from(MODE_OF_DELIVERY_OPTIONS)}
                                             optionValue={(option: string) => option}
@@ -533,7 +535,7 @@ export function AddObstetricHistoryDrawer({
                                         <div className="col-span-2">
                                           <SelectFormField
                                             id={`input-fetus-gender-${index}`}
-                                            placeholder="Select..."
+                                            placeholder={t("fields.baby_gender.placeholder")}
                                             field={fetus.gender}
                                             options={Gender.values}
                                             optionValue={(g: Gender) => g.value}
@@ -545,7 +547,7 @@ export function AddObstetricHistoryDrawer({
                                         <div className="col-span-3">
                                           <TextFormField
                                             id={`input-fetus-weight-${index}`}
-                                            placeholder="Enter weight"
+                                            placeholder={t("fields.baby_weight.placeholder")}
                                             field={fetus.weight}
                                             disabled={store.modalSaveState.isLoading || !canFillRow(index)}
                                             inputFormatters={[digitsOnlyFormatter(), lengthLimitingFormatter(5)]}
@@ -578,7 +580,7 @@ export function AddObstetricHistoryDrawer({
                                   <AlertTriangle className="w-4 h-4 " />
                                 </div>
                               </div>
-                              <span className="text-sm font-semibold pl-[52px]">Previous Pregnancy Complications</span>
+                              <span className="text-sm font-semibold pl-[52px]">{t("drawer.previous_pregnancy_complications")}</span>
                             </AccordionTrigger>
                           }
                           content={t("actions.expand_collapse")}
@@ -601,7 +603,7 @@ export function AddObstetricHistoryDrawer({
                             <div className="px-4 grid grid-cols-12 gap-4 items-start mb-2">
                               <div className="col-span-12 md:col-span-6">
                                 <SearchInput
-                                  placeholder="Search complications ..."
+                                  placeholder={t("drawer.search_complications")}
                                   value={complicationSearchQuery}
                                   onTextChanged={setComplicationSearchQuery}
                                 />
@@ -612,7 +614,7 @@ export function AddObstetricHistoryDrawer({
                                     <TextFormField
                                       id="input-risks-other"
                                       label=""
-                                      placeholder="Add other complications..."
+                                      placeholder={t("drawer.add_other_complications")}
                                       field={store.modalFields.riskInputField}
                                       className="gap-0"
                                       maxLength={MAX_70}
@@ -641,7 +643,7 @@ export function AddObstetricHistoryDrawer({
                                       }
                                     }}
                                   >
-                                    + Add
+                                    + {t("actions.add")}
                                   </Button>
                                 </div>
                               )}
@@ -653,7 +655,7 @@ export function AddObstetricHistoryDrawer({
                                 {store.conditions
                                   .filter(c => c.conditionName.toLowerCase().includes(complicationSearchQuery.toLowerCase())).length === 0 ? (
                                   <div className="px-4 py-8 text-center">
-                                    <p className="text-sm text-tertiary">No complications found</p>
+                                    <p className="text-sm text-tertiary">{t("drawer.no_complications_found")}</p>
                                   </div>
                                 ) : (
                                   store.conditions
@@ -722,7 +724,7 @@ export function AddObstetricHistoryDrawer({
                       id="input-remarks"
                       label={t("fields.remarks.label")}
                       field={store.modalFields.remarksField}
-                      placeholder="Enter remarks"
+                      placeholder={t("fields.remarks.placeholder")}
                       rows={3}
                       maxLength={500}
                       showCharacterCount={true}

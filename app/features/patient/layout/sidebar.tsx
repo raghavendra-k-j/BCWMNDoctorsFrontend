@@ -51,6 +51,7 @@ export const PatientMenuList = observer(() => {
         return (
             <NavLink
                 to={to}
+                onClick={() => { if (isActive) layoutStore.closeDrawer(); }}
                 className={clsx(
                     styles.navItem,
                     isActive && styles.active,
@@ -95,7 +96,7 @@ export const PatientMenuList = observer(() => {
                     </button>
 
                     {isAncPncOpen && (
-                        <div className="flex flex-col ml-4 border-l border-[var(--patient-sidebar-border-color)]">
+                        <div className="flex flex-col ml-4 border-l border-(--patient-sidebar-border-color)">
                             {layoutStore.hasCurrentPregnancy && (
                                 <NavLinkItem
                                     to="/patient/current-pregnancy"
@@ -112,7 +113,7 @@ export const PatientMenuList = observer(() => {
                             )}
                             {/* Visit History - Inside ANC/PNC group as requested */}
                             {layoutStore.hasVisitHistory && (
-                                <NavLinkItem to="/patient/visit-history" label="Visit History" icon={History} />
+                                <NavLinkItem to="/patient/visit-history" label="ANC/PNC Visits" icon={History} />
                             )}
                         </div>
                     )}
@@ -154,7 +155,7 @@ function NavLinkItem({
 /** Persistent desktop sidebar */
 function PersistentSidebar() {
     return (
-        <aside className="h-full shadow-xs z-50 border-r border-[var(--patient-sidebar-border-color)] w-[var(--patient-sidebar-width)] min-w-[var(--patient-sidebar-width)] bg-[var(--patient-sidebar-bg)] hidden lg:flex flex-col overflow-y-auto">
+        <aside className="h-full shadow-xs z-50 border-r border-(--patient-sidebar-border-color) w-(--patient-sidebar-width) min-w-(--patient-sidebar-width) bg-(--patient-sidebar-bg) hidden lg:flex flex-col overflow-y-auto">
             <PatientMenuList />
         </aside>
     );

@@ -24,7 +24,7 @@ export function StaffProfileEditView() {
 
     const upsertStore = useMemo(() => new StaffUpsertStore({
         staffDetails: staffDetailsStore.staffDetails,
-        onSave: (staffDetails) => {
+        onSave: async (staffDetails) => {
             staffDetailsStore.updateStaffDetails(staffDetails);
             staffProfileStore.enterViewMode();
         },

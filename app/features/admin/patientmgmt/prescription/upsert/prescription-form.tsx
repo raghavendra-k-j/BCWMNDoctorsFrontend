@@ -1,12 +1,7 @@
-import type { MedicineDurationUnitOption } from "@/domain/prescriptions/models/medicine-duration-unit";
-import { getMedicineDurationUnitOptions, getMedicineIntakeTimingOptions } from "@/domain/prescriptions/services/prescription-service";
-import { SelectFormField } from "@/ui/components/select-field/select-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
-import { FlexTextareaFormField } from "@/ui/components/textarea-field/flex-textarea-form-field";
-import { digitsOnlyFormatter, sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
+import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Observer } from "mobx-react-lite";
 import { usePrescriptionMetaData } from "../metadata-context";
-import type { MedicineIntakeTiming } from "../models";
 import { EditingBanner } from "./editing-banner";
 import { usePrescriptionUpsertStore } from "./upsert-store";
 
@@ -48,69 +43,27 @@ export function UpsertPrescriptionFormFields() {
                 required
                 className="col-span-12"
                 inputFormatters={[sentenceTextFormatter()]}
+                maxLength={formStore.upsertPolicy.medicineNameMaxLength}
             />
 
             {/* Dose */}
             <TextFormField
                 id="input-dose"
-                className="col-span-6"
+                className="col-span-12"
                 label={t("fields.dose.label")}
                 placeholder={t("fields.dose.placeholder")}
                 field={formStore.dose}
-            />
-
-            {/* Medicine Intake Timing */}
-            <SelectFormField<MedicineIntakeTiming | null>
-                id="input-medicine-intake-time"
-                label={t("fields.medicineIntakeTime.label")}
-                placeholder={t("fields.medicineIntakeTime.placeholder")}
-                className="col-span-6"
-                field={formStore.medicineIntakeTime}
-                options={getMedicineIntakeTimingOptions()}
-                optionValue={(opt) => opt != null ? opt.value : null}
-                optionLabel={(opt) => opt != null ? opt.label : null}
+                maxLength={formStore.upsertPolicy.doseMaxLength}
             />
 
             {/* Frequency */}
             <TextFormField
                 id="input-frequency"
                 label={t("fields.frequency.label")}
-                className="col-span-6"
+                className="col-span-12"
                 placeholder={t("fields.frequency.placeholder")}
                 field={formStore.frequency}
-            />
-
-            {/* Duration */}
-            <TextFormField
-                id="input-duration"
-                label={t("fields.duration.label")}
-                placeholder={t("fields.duration.placeholder")}
-                field={formStore.duration}
-                className="col-span-3"
-                inputFormatters={[digitsOnlyFormatter()]}
-            />
-
-            {/* Duration Unit */}
-            <SelectFormField<MedicineDurationUnitOption | null>
-                id="input-duration-unit"
-                label={t("fields.durationUnit.label")}
-                placeholder={t("fields.durationUnit.placeholder")}
-                field={formStore.durationUnit}
-                className="col-span-3"
-                options={getMedicineDurationUnitOptions()}
-                optionValue={(opt) => opt != null ? opt.value : null}
-                optionLabel={(opt) => opt != null ? opt.label : null}
-            />
-
-            {/* Instructions */}
-            <FlexTextareaFormField
-                id="input-instructions"
-                label={t("fields.instructions.label")}
-                placeholder={t("fields.instructions.placeholder")}
-                className="col-span-12"
-                field={formStore.instructions}
-                rows={2}
-                inputFormatters={[sentenceTextFormatter()]}
+                maxLength={formStore.upsertPolicy.frequencyMaxLength}
             />
         </div>
     );

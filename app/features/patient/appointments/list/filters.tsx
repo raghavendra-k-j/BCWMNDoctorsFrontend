@@ -7,7 +7,7 @@ import { apptMgmtNamespace } from "@/i18n/namespaces";
 import { DateInput } from "@/ui/components/date-input/date-input";
 import { Label } from "@/ui/components/label";
 import React from "react";
-import { ApptDerivedPaymentStatus, ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
+import { ApptDerivedUserStatus, ApptPaymentDerivedUserStatus } from "@/domain/appt/models/appt-derived-statuses";
 import { MedicalRecordsStatus } from "@/domain/appt/models/medical-records-status";
 import {
     apptStatusUIConfigs,
@@ -24,8 +24,8 @@ import { loadDoctors } from "@/features/common/appointment-filter/store";
 import type { StaffListItem } from "@/domain/usermgmt/models/staff-list-item";
 import { PERSON_SELECTOR_MAX_LENGTH } from "@/domain/appt/const/appt-const";
 import { validateDateFilterRange } from "@/domain/validation/date-filter-validations";
-import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
+import { FieldError, FieldWarning } from "@/ui/components/field/field";
 import type { DateRange } from "@/core/types/date-range";
 
 
@@ -34,33 +34,26 @@ import type { DateRange } from "@/core/types/date-range";
 export function ApptAdvancedFilterDrawer() {
     const store = useApptListStore();
     const { t } = store;
-    const [snapshot, setSnapshot] = React.useState<any>(null);
+    const revalidateApptDate = (startTime?: typeof store.apptStartTime, endTime?: typeof store.apptEndTime) => {
+        const s = store.startDateValue ? new Date(store.startDateValue) : null;
+        const e = store.endDateValue ? new Date(store.endDateValue) : null;
+        const st = startTime !== undefined ? startTime : store.apptStartTime;
+        const et = endTime !== undefined ? endTime : store.apptEndTime;
+        if (s) s.setHours(store.useApptTime && st ? st.hours : 0, store.useApptTime && st ? st.minutes : 0, 0, 0);
+        if (e) e.setHours(store.useApptTime && et ? et.hours : 23, store.useApptTime && et ? et.minutes : 59, 59, 999);
+        runInAction(() => { store.apptDateError = validateDateFilterRange(s, e); });
+    };
 
-    React.useEffect(() => {
-        if (store.advancedFilterDrawerOpen) {
-            setSnapshot({
-                apptUserStatusFilters: [...store.apptUserStatusFilters],
-                apptDerivedPaymentStatuses: [...store.apptDerivedPaymentStatuses],
-                startDateValue: store.startDateValue,
-                endDateValue: store.endDateValue,
-                apptStartTime: store.apptStartTime ? { ...store.apptStartTime } : null,
-                apptEndTime: store.apptEndTime ? { ...store.apptEndTime } : null,
-                useApptTime: store.useApptTime,
-                createdStartDateValue: store.createdStartDateValue,
-                createdEndDateValue: store.createdEndDateValue,
-                apptDateRange: store.apptDateRange ? { ...store.apptDateRange } : null,
-                createdDateRange: store.createdDateRange ? { ...store.createdDateRange } : null,
-                doctorIdFilters: [...store.doctorIdFilters],
-                clinicalCategoryFilters: [...store.clinicalCategoryFilters],
-                apptTypeFilters: [...store.apptTypeFilters],
-                medicalRecordsStatuses: [...store.medicalRecordsStatuses],
-                apptDateError: store.apptDateError,
-                createdDateError: store.createdDateError,
-            });
-        } else {
-            setSnapshot(null);
-        }
-    }, [store.advancedFilterDrawerOpen]);
+    const revalidateCreatedDate = (startTime?: typeof store.createdStartTime, endTime?: typeof store.createdEndTime) => {
+        const s = store.createdStartDateValue ? new Date(store.createdStartDateValue) : null;
+        const e = store.createdEndDateValue ? new Date(store.createdEndDateValue) : null;
+        const st = startTime !== undefined ? startTime : store.createdStartTime;
+        const et = endTime !== undefined ? endTime : store.createdEndTime;
+        if (s) s.setHours(store.useCreatedTime && st ? st.hours : 0, store.useCreatedTime && st ? st.minutes : 0, 0, 0);
+        if (e) e.setHours(store.useCreatedTime && et ? et.hours : 23, store.useCreatedTime && et ? et.minutes : 59, 59, 999);
+        runInAction(() => { store.createdDateError = validateDateFilterRange(s, e); });
+    };
+
 
     return (
         <Observer>
@@ -68,17 +61,19 @@ export function ApptAdvancedFilterDrawer() {
                 <FilterDrawer
                     isOpen={store.advancedFilterDrawerOpen}
                     onClose={() => {
-                        if (snapshot) {
-                            runInAction(() => {
-                                Object.assign(store, snapshot);
-                            });
-                        }
+                        store.clearAllFilters(false);
                         store.setAdvancedFilterDrawerOpen(false);
                     }}
                     title={t("filters.advancedTitle", { ns: apptMgmtNamespace })}
-                    onReset={() => store.clearAllFilters(false)}
+                    onReset={async () => {
+                        store.clearAllFilters(true);
+                        store.setAdvancedFilterDrawerOpen(false);
+                    }}
                     resetLabel={t("filters.resetAll", { ns: apptMgmtNamespace })}
                     onApply={async () => {
+                        revalidateApptDate();
+                        revalidateCreatedDate();
+                        if (store.apptDateError || store.createdDateError) return;
                         const success = await store.loadAppts();
                         if (success) {
                             store.setAdvancedFilterDrawerOpen(false);
@@ -207,7 +202,7 @@ export function ApptAdvancedFilterDrawer() {
                             {/* Start Range */}
                             <div className="space-y-1.5 font-sans">
                                 <Label className="text-xs font-medium text-secondary">
-                                    Start Range
+                                    {t("filters.startRange", { ns: apptMgmtNamespace })}
                                 </Label>
                                 <div className="flex gap-2">
                                     <DateInput
@@ -258,7 +253,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime);
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
@@ -268,7 +263,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <TimeInput
                                             className="w-[124px] flex-shrink-0"
                                             value={store.apptStartTime}
-                                            onTimeChange={(time) => store.changeApptStartTime(time, false)}
+                                            onTimeChange={(time) => { store.changeApptStartTime(time, false); revalidateApptDate(time, undefined); }}
                                         />
                                     )}
                                 </div>
@@ -279,7 +274,7 @@ export function ApptAdvancedFilterDrawer() {
                             {/* End Range */}
                             <div className="space-y-1.5 font-sans">
                                 <Label className="text-xs font-medium text-secondary">
-                                    End Range
+                                    {t("filters.endRange", { ns: apptMgmtNamespace })}
                                 </Label>
                                 <div className="flex gap-2">
                                     <DateInput
@@ -330,7 +325,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.apptDateError = validateDateFilterRange(store.startDateValue, store.endDateValue);
+                                                store.apptDateError = validateDateFilterRange(startDateTime, endDateTime);
                                                 store.syncDateFilterTabs();
                                             });
                                         }}
@@ -340,7 +335,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <TimeInput
                                             className="w-[124px] flex-shrink-0"
                                             value={store.apptEndTime}
-                                            onTimeChange={(time) => store.changeApptEndTime(time, false)}
+                                            onTimeChange={(time) => { store.changeApptEndTime(time, false); revalidateApptDate(undefined, time); }}
                                         />
                                     )}
                                 </div>
@@ -348,25 +343,19 @@ export function ApptAdvancedFilterDrawer() {
                         </div>
 
                         {store.apptDateError && (
-                            <p className="text-xs text-destructive mt-1">{store.apptDateError}</p>
+                            <FieldError>{store.apptDateError}</FieldError>
                         )}
 
                         {store.startDateValue && !store.endDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.appointmentDateAfterWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
 
                         {!store.startDateValue && store.endDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.appointmentDateBeforeWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
                     </FilterSection>
 
@@ -448,7 +437,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
                                         placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
@@ -457,7 +446,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <TimeInput
                                             className="w-[124px] flex-shrink-0"
                                             value={store.createdStartTime}
-                                            onTimeChange={(time) => store.changeCreatedStartTime(time, false)}
+                                            onTimeChange={(time) => { store.changeCreatedStartTime(time, false); revalidateCreatedDate(time, undefined); }}
                                         />
                                     )}
                                 </div>
@@ -519,7 +508,7 @@ export function ApptAdvancedFilterDrawer() {
                                             }
 
                                             runInAction(() => {
-                                                store.createdDateError = validateDateFilterRange(store.createdStartDateValue, store.createdEndDateValue);
+                                                store.createdDateError = validateDateFilterRange(startDateTime, endDateTime);
                                             });
                                         }}
                                         placeholder={t("filters.dateFormatPlaceholder", { ns: apptMgmtNamespace })}
@@ -528,7 +517,7 @@ export function ApptAdvancedFilterDrawer() {
                                         <TimeInput
                                             className="w-[124px] flex-shrink-0"
                                             value={store.createdEndTime}
-                                            onTimeChange={(time) => store.changeCreatedEndTime(time, false)}
+                                            onTimeChange={(time) => { store.changeCreatedEndTime(time, false); revalidateCreatedDate(undefined, time); }}
                                         />
                                     )}
                                 </div>
@@ -536,31 +525,25 @@ export function ApptAdvancedFilterDrawer() {
                         </div>
 
                         {store.createdDateError && (
-                            <p className="text-xs text-destructive mt-1">{store.createdDateError}</p>
+                            <FieldError>{store.createdDateError}</FieldError>
                         )}
 
                         {store.createdStartDateValue && !store.createdEndDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.createdDateAfterWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
 
                         {!store.createdStartDateValue && store.createdEndDateValue && (
-                            <div className="flex items-center gap-1.5 mt-1 text-amber-600">
-                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                <p className="text-xs font-medium tracking-wider">
-                                    {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
-                                </p>
-                            </div>
+                            <FieldWarning>
+                                {t("filters.createdDateBeforeWarning", { ns: apptMgmtNamespace })}
+                            </FieldWarning>
                         )}
                     </FilterSection>
 
                     {/* ─── Doctor Filter ─── */}
                     <FilterSection
-                        label="Staff"
+                        label={t("filters.doctorSearch", { ns: apptMgmtNamespace })}
                         count={store.doctorIdFilters.length}
                     >
                         <PersonSelector<StaffListItem>
@@ -580,8 +563,8 @@ export function ApptAdvancedFilterDrawer() {
                             }}
                             maxSelection={PERSON_SELECTOR_MAX_LENGTH}
                             getKey={(d) => d.staffId}
-                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation) + " "+"-"+" " + d.phone }
-                            getSecondaryLabel={(d) => d.staffId}
+                            getLabel={(d) => formatFullName(d.firstName, d.lastName, d.salutation)}
+                            getSecondaryLabel={(d) => d.phone || ""}
                             initialMessage={t("filters.personSelectorInitialMessage", { ns: apptMgmtNamespace })}
                             pagination={{
                                 currentPage: store.doctorPageNumber,

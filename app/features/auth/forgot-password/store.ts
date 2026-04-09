@@ -98,9 +98,7 @@ export class ForgotPasswordStore {
             validator: buildIdentifierValidator({ t: this.t })
         });
 
-        this.otpField = this.form.field<string>("otp", "", {
-            validator: (val) => !val ? this.t("validations.required", { ns: authNamespace, defaultValue: "Required" }) : null
-        });
+        this.otpField = this.form.field<string>("otp", "");
 
         this.newPasswordField = this.form.field<string>("newPassword", "", {
             validator: buildNewPasswordValidator({ t: this.t })
@@ -236,7 +234,9 @@ export class ForgotPasswordStore {
         if (!this.otpSessionId) return;
 
         if (!this.otpField.value) {
-            this.otpField.validate();
+            runInAction(() => {
+                this.otpField.error = this.t("forgotPassword.otp.required", { ns: authNamespace, defaultValue: "Please enter the verification code" });
+            });
             return;
         }
 

@@ -1,8 +1,13 @@
 import { AdminPageLoader } from "@/features/shared/components/states/admin-page-loader";
-import { RecordButton } from "@/features/transcribe";
+import {
+    type RecordingNavigationController,
+    useRecordingAwareTabSwitch,
+    useRecordingNavigationController,
+} from "@/features/shared/components/recording-navigation";
+import { RecordButton, type RecordButtonCompletion, type RecordButtonRef, type RecordButtonStatus } from "@/features/transcribe";
 import { FilePen, ListChecks } from "lucide-react";
 import { observer, Observer } from "mobx-react-lite";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type MutableRefObject } from "react";
 import { MedHistoryTitleBar, NavTabItem, type NavTabItemConfig } from "../../components";
 import type { MedicalHistoryTab } from "../../models";
 import type { SharedMedicalHistoryStore } from "../store";
@@ -40,12 +45,31 @@ const VISIT_TABS: NavTabItemConfig<VisitScopedTab>[] = [
 export interface VisitScopedViewProps {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+    recordButtonRef?: MutableRefObject<RecordButtonRef | null>;
+    onRecordingStatusChange?: (status: RecordButtonStatus) => void;
+    onRecordingCompletionChange?: (completion: RecordButtonCompletion) => void;
 }
 //#endregion
 
 //#region Root
-export const VisitScopedView = observer(({ store, tabConfig }: VisitScopedViewProps) => {
+export const VisitScopedView = observer(({
+    store,
+    tabConfig,
+    recordButtonRef,
+    onRecordingStatusChange,
+    onRecordingCompletionChange,
+}: VisitScopedViewProps) => {
     const visitScopedStore = useMemo(() => new VisitScopedStore(), []);
+    const recordingController = useRecordingNavigationController({
+        recordButtonRef,
+        onStatusChange: onRecordingStatusChange,
+        onCompletionChange: onRecordingCompletionChange,
+    });
+    const recordingTabGuard = useRecordingAwareTabSwitch({
+        currentValue: visitScopedStore.activeTab,
+        onCommit: (tab) => visitScopedStore.setActiveTab(tab),
+        recordingController,
+    });
 
     useEffect(() => {
         visitScopedStore.mount();
@@ -57,7 +81,13 @@ export const VisitScopedView = observer(({ store, tabConfig }: VisitScopedViewPr
     return (
         <VisitScopedStoreContext.Provider value={visitScopedStore}>
             <div className="flex flex-col h-full bg-white relative w-full">
-                <ViewInner sharedStore={store} tabConfig={tabConfig} />
+                <ViewInner
+                    sharedStore={store}
+                    tabConfig={tabConfig}
+                    recordingController={recordingController}
+                    onTabChange={(tab, label) => recordingTabGuard.requestTabChange(tab, label)}
+                />
+                {recordingTabGuard.dialog}
             </div>
         </VisitScopedStoreContext.Provider>
     );
@@ -65,17 +95,20 @@ export const VisitScopedView = observer(({ store, tabConfig }: VisitScopedViewPr
 //#endregion
 
 //#region Inner View
-function ViewInner({ sharedStore, tabConfig }: {
+function ViewInner({ sharedStore, tabConfig, recordingController, onTabChange }: {
     sharedStore: SharedMedicalHistoryStore,
     tabConfig: NavTabItemConfig<MedicalHistoryTab>,
+    recordingController: RecordingNavigationController,
+    onTabChange: (tab: VisitScopedTab, label?: string) => void,
 }) {
     return (
         <div className="w-full flex flex-col h-full overflow-hidden divide-y divide-default">
             <Header
                 store={sharedStore}
                 tabConfig={tabConfig}
+                recordingController={recordingController}
             />
-            <TabList />
+            <TabList onTabChange={onTabChange} />
             <MainContent
                 store={sharedStore}
                 tabConfig={tabConfig}
@@ -87,9 +120,11 @@ function ViewInner({ sharedStore, tabConfig }: {
 function Header({
     store,
     tabConfig,
+    recordingController,
 }: {
     store: SharedMedicalHistoryStore;
     tabConfig: NavTabItemConfig<MedicalHistoryTab>;
+    recordingController: RecordingNavigationController;
 }) {
     const visitStore = useVisitScopedStore();
     return (
@@ -115,8 +150,11 @@ function Header({
                             (isUpsertTab && store.showTable && !store.readOnly) ? (
                                 <RecordButton
                                     key={store.category.value}
+                                    ref={recordingController.recordButtonRef}
                                     prompt={() => store.getTranscriptionPrompt()}
                                     onResult={(e) => store.handleTranscriptionResult(e)}
+                                    onStatusChange={recordingController.handleStatusChange}
+                                    onCompletionChange={recordingController.handleCompletionChange}
                                 />
                             ) : null
                         }
@@ -127,7 +165,7 @@ function Header({
     );
 }
 
-function TabList() {
+function TabList({ onTabChange }: { onTabChange: (tab: VisitScopedTab, label?: string) => void }) {
     const store = useVisitScopedStore();
     return (
         <div className="flex flex-row bg-surface">
@@ -139,7 +177,7 @@ function TabList() {
                                 key={tab.id}
                                 tab={tab}
                                 isActive={store.activeTab === tab.id}
-                                onClick={() => store.setActiveTab(tab.id)}
+                                onClick={() => onTabChange(tab.id, tab.label)}
                                 className="w-auto"
                                 hideIcon={tab.hideIcon}
                             />
