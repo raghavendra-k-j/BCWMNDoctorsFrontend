@@ -6,13 +6,11 @@ import { StaffDetailsContext, useStaffDetailsStore } from "@/features/admin/staf
 import { StaffDetailsStore } from "@/features/admin/staffmgmt/details/store";
 import { StaffProfileContext, StaffProfileStore, useStaffProfileStore } from "@/features/admin/staffmgmt/profile/store";
 import { ProfileViewMode } from "@/features/admin/staffmgmt/details/types";
-import { StaffProfileReadView } from "@/features/admin/staffmgmt/profile/read-view";
-import { StaffProfileEditView } from "@/features/admin/staffmgmt/profile/edit-view";
 import { adminNamespace, baseNamespace, staffManagementNamespace, staffMgmtNamespace } from "@/i18n/namespaces";
 import { Button } from "@/ui/components/button";
 import { UserCircle } from "lucide-react";
 import { Observer } from "mobx-react-lite";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StaffListRouteType } from "@/features/admin/staffmgmt/route-type";
 import {
@@ -20,8 +18,12 @@ import {
     AdminTitleGroup,
 } from "@/features/shared/components/admin-containers/admin-page-header-container";
 import { AdminPageCrumb } from "@/features/shared/components/admin-containers/admin-page-title";
+import { AdminNavTabs, AdminNavTabsList, AdminNavTabsTrigger } from "@/features/shared/components/navigation/admin-nav-tabs";
+import { Outlet, useLocation } from "react-router";
+import { staffDetailsTabRoute } from "@/features/admin/staffmgmt/details/utils";
+import { adminMyProfileProfileRoute, adminStaffDetailsAvailabilityRoute, adminStaffDetailsUnavailabilityRoute } from "@/features/shared/routes/admin-routes";
 
-export default function MyProfilePage() {
+export default function MyProfileLayout() {
     const sessionStore = useSessionStore();
     const staffId = sessionStore.adminUser.staffId;
     const { t } = useTranslation([staffManagementNamespace, staffMgmtNamespace, baseNamespace]);
@@ -56,18 +58,12 @@ export default function MyProfilePage() {
             <StaffProfileContext.Provider value={profileStore}>
                 <Observer>
                     {() => {
-                        let content;
+                        let content: ReactNode;
                         if (store.staffDetailsState.isLoaded) {
                             content = (
                                 <>
                                     <MyProfileHeader />
-                                    <Observer>
-                                        {() =>
-                                            profileStore.profileViewMode === ProfileViewMode.VIEW
-                                                ? <StaffProfileReadView />
-                                                : <StaffProfileEditView />
-                                        }
-                                    </Observer>
+                                    <Outlet />
                                 </>
                             );
                         } else if (store.staffDetailsState.isError) {
@@ -93,9 +89,12 @@ export default function MyProfilePage() {
 }
 
 function MyProfileHeader() {
+    const store = useStaffDetailsStore();
     const profileStore = useStaffProfileStore();
     const { t: tAdmin } = useTranslation(adminNamespace);
-    const t = useStaffDetailsStore().t;
+    const t = store.t;
+    const location = useLocation();
+    const isOnProfileTab = location.pathname.endsWith('/profile');
 
     return (
         <AdminTabbedPageHeaderBar>
@@ -107,21 +106,46 @@ function MyProfileHeader() {
                         icon={UserCircle}
                     />
                 </AdminTitleGroup>
-                <Observer>
-                    {() =>
-                        profileStore.profileViewMode === ProfileViewMode.VIEW ? (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => profileStore.enterEditMode()}
-                            >
-                                {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
-                            </Button>
-                        ) : null
-                    }
-                </Observer>
+                {isOnProfileTab && (
+                    <Observer>
+                        {() =>
+                            profileStore.profileViewMode === ProfileViewMode.VIEW ? (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => profileStore.enterEditMode()}
+                                >
+                                    {t('staffUpsert.actions.editProfile', { ns: staffMgmtNamespace })}
+                                </Button>
+                            ) : null
+                        }
+                    </Observer>
+                )}
             </>
-            {null}
+            {store.staffDetails.role.type.isDoctor && <NavigationSection />}
         </AdminTabbedPageHeaderBar>
+    );
+}
+
+function NavigationSection() {
+    const store = useStaffDetailsStore();
+    const t = store.t;
+
+    return (
+        <AdminNavTabs>
+            <AdminNavTabsList>
+                <AdminNavTabsTrigger to={adminMyProfileProfileRoute}>
+                    {t('staffDetailsLayout.tabs.profile')}
+                </AdminNavTabsTrigger>
+                <AdminNavTabsTrigger
+                    to={staffDetailsTabRoute(adminStaffDetailsAvailabilityRoute, store.staffId)}>
+                    {t('staffDetailsLayout.tabs.availability')}
+                </AdminNavTabsTrigger>
+                <AdminNavTabsTrigger
+                    to={staffDetailsTabRoute(adminStaffDetailsUnavailabilityRoute, store.staffId)}>
+                    {t('staffDetailsLayout.tabs.unavailability')}
+                </AdminNavTabsTrigger>
+            </AdminNavTabsList>
+        </AdminNavTabs>
     );
 }
