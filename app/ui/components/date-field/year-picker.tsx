@@ -44,18 +44,22 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
     ) => {
         const [isOpen, setIsOpen] = useState(false);
         const [displayYear, setDisplayYear] = useState(new Date().getFullYear());
+        const [pendingYear, setPendingYear] = useState<number | null>(null);
 
         const startYear = Math.floor(displayYear / 10) * 10;
         const years = Array.from({ length: 10 }, (_, i) => startYear + i);
 
+        const handleOpenChange = (open: boolean) => {
+            setIsOpen(open);
+            if (open) {
+                setPendingYear(field.value ? field.value.getFullYear() : null);
+                setDisplayYear(field.value ? field.value.getFullYear() : new Date().getFullYear());
+            }
+        };
+
         const handleYearSelect = (year: number) => {
             if (maxYear !== undefined && year > maxYear) return;  // ✅ block future years
-
-            const oldDate = field.value ?? new Date();
-            const newDate = new Date(oldDate);
-            newDate.setFullYear(year);
-            field.set(newDate);
-            field.touch();
+            setPendingYear(year);
         };
 
         const handlePrevDecade = () => {
@@ -68,7 +72,20 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
 
         const handleClear = () => {
             field.set(null);
+            setPendingYear(null);
+        };
+
+        const handleDone = () => {
+            if (pendingYear === null) {
+                field.set(null);
+            } else {
+                const oldDate = field.value ?? new Date();
+                const newDate = new Date(oldDate);
+                newDate.setFullYear(pendingYear);
+                field.set(newDate);
+            }
             field.touch();
+            setIsOpen(false);
         };
 
         return (
@@ -85,7 +102,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
 
                             const actionButtons = (
                                 <div className="flex gap-2 " >
-                                    {allowClear && currentYear && (
+                                    {allowClear && (
                                         <Button
                                             type="button"
                                             variant="clear"
@@ -100,7 +117,10 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                         type="button"
                                         variant="destructive"
                                         size="sm"
-                                        onClick={() => setIsOpen(false)}
+                                        onClick={() => {
+                                            field.set(null);
+                                            setIsOpen(false);
+                                        }}
                                         className="flex-1"
                                     >
                                         Close
@@ -109,7 +129,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                         type="button"
                                         variant="default"
                                         size="sm"
-                                        onClick={() => setIsOpen(false)}
+                                        onClick={handleDone}
                                         className="flex-1"
                                     >
                                         Done
@@ -118,7 +138,7 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                             );
 
                             return (
-                                <Popover open={isOpen} onOpenChange={setIsOpen}>
+                                <Popover open={isOpen} onOpenChange={handleOpenChange}>
                                     <PopoverTrigger asChild>
                                         <Button
                                             ref={ref}
@@ -164,12 +184,11 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                                                     <Button
                                                         key={year}
                                                         type="button"
-                                                        variant={currentYear === year ? "default" : "secondary"}
+                                                        variant={pendingYear === year ? "default" : "secondary"}
                                                         size="sm"
                                                         onClick={() => handleYearSelect(year)}
                                                         className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}  // ✅
                                                         disabled={isFuture}  // ✅
-                                                        title={currentYear === year && allowClear ? "Click again to deselect" : ""}
                                                     >
                                                         {year}
                                                     </Button>
