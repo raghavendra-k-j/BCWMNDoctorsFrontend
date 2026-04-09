@@ -231,7 +231,7 @@ body {
 	font-size: 10px;
 }
 .table-header {
-	font-size: 11px;
+	font-size: var(--font-size-secondary);
 	font-weight: 900;
 	text-transform: uppercase;
 	color: var(--color-text-secondary);
@@ -240,5 +240,5 @@ body {
 	font-size:18px;
 }
 .text-content{
-	font-size:16px;
+	font-size: var(--font-size-default);
 }

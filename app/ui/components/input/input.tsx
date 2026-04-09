@@ -42,7 +42,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({ className, type, input
         px-(--input-padding-x) py-(--input-padding-y)
         [font-size:var(--input-font-size)] text-(--input-text-color)
         shadow-(--input-shadow)
-        placeholder:text-(--input-placeholder-color)
+        placeholder:text-(--input-placeholder-color) placeholder:[font-size:var(--input-placeholder-font-size)]
         focus:outline-none
         focus:ring-2
         focus:ring-(--input-ring-color)
