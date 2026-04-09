@@ -73,7 +73,7 @@ export function usePrescriptionColumns({
                 id: "actions",
                 sticky: "right",
                 width: { kind: "fixed", value: 30 },
-                headerRenderFn: () => t("columns.actions"),
+                headerRenderFn: () => "",
                 cellRenderFn: (row: PrescriptionRow) => {
                     // Find the actual index in the array
                     const actualIndex = data.indexOf(row);

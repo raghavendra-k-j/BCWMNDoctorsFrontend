@@ -159,7 +159,7 @@ function DoctorUnavailabilityTable() {
         if (canEdit || canDelete) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => "Actions",
+                headerRenderFn: () => "",
                 sticky: 'right',
                 cellRenderFn: (item: DoctorUnavailabilityNew) => (
                     <ActionCell

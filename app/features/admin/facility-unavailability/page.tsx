@@ -172,7 +172,7 @@ function FacilityUnavailabilityTable() {
         if (canEdit || canDelete) {
             baseColumns.push({
                 id: "actions",
-                headerRenderFn: () => t("facilityHolidayListTable.actions"),
+                headerRenderFn: () => "",
                 sticky: 'right',
                 cellRenderFn: (item: FacilityUnavailability) => (
                     <ActionCell

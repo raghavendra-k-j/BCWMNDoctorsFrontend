@@ -59,7 +59,7 @@ export function usePrescriptionColumns({
       {
         id: "actions",
         sticky: "right",
-        headerRenderFn: () => "Actions",
+        headerRenderFn: () => "",
         cellRenderFn: (row: PrescriptionRow) => (
           <ActionCell
             actions={[

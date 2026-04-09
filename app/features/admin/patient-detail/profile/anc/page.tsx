@@ -157,7 +157,7 @@ function VisitTable() {
     
       {
   id: "Action",
-  headerRenderFn: () => "Action",
+  headerRenderFn: () => "",
   cellRenderFn: (anc) => (
     <Observer>
       {() => (

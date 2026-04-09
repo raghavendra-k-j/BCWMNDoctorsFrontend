@@ -159,7 +159,7 @@ export function AddObstetricHistoryDrawer({
       id: "actions",
       header: t("actions.delete").substring(0, 3).toUpperCase(),
       width: "8.5%",
-      headerRenderFn: () => <div className="text-center font-bold text-[10px]">{t("actions.delete").toUpperCase()}</div>,
+      headerRenderFn: () => "",
       cellRender: (risk) => (
         <div className="flex justify-center">
           <TooltipView

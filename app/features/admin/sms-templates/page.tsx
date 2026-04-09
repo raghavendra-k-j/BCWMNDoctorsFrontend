@@ -86,7 +86,7 @@ function TemplatesTable() {
       },
       {
         id: "actions",
-        headerRenderFn: () => "Actions",
+        headerRenderFn: () => "",
         cellRenderFn: (t) => (
           <ActionCell
             actions={[
