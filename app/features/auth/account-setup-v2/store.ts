@@ -1,13 +1,19 @@
+import type { AppError } from "@/core/error/app-error";
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
-import { ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED, ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED, type AccountSetupStateRes } from "@/domain/auth/models/account-setup-models";
+import {
+    ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED,
+    ACCOUNT_SETUP_ERROR_OUTDATED,
+    ACCOUNT_SETUP_ERROR_PAGE_INACTIVE,
+    ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED,
+    type AccountSetupStateRes
+} from "@/domain/auth/models/account-setup-models";
 import type { AccountSetupState } from "@/domain/auth/models/account-setup-state";
 import { AccountSetupStep } from "@/domain/auth/models/account-setup-step";
 import { getAccountSetupState, saveAuthDetails } from "@/domain/auth/services/auth-service";
 import { UserType } from "@/domain/common/models/user-type";
 import type { SessionStore } from "@/features/session/store";
 import { getLoginPageRoute, getUserHomeRoute } from "@/features/shared/routes/shared-routes";
-import { errorToast } from "@/ui/components/toast";
 import { DataState } from "@/ui/utils/data-state";
 import type { TFunction } from "i18next";
 import { computed, makeObservable, observable, runInAction } from "mobx";
@@ -36,6 +42,14 @@ export interface AccountSetupV2StoreProps {
 }
 //#endregion
 
+export type AccountSetupRecoveryAction = "login" | "reload";
+
+export interface AccountSetupRecoveryState {
+    appError: AppError;
+    action: AccountSetupRecoveryAction;
+    userType: UserType | null;
+}
+
 
 //#region Store
 export class AccountSetupV2Store {
@@ -46,10 +60,7 @@ export class AccountSetupV2Store {
     accountSetupStateLoadState: DataState<AccountSetupState> = DataState.init();
     _accountSetupState: AccountSetupState | null = null;
     sessionStore: SessionStore;
-
-    // Error states
-    isExpired: boolean = false;
-    expiredUserType: UserType | null = null;
+    recoveryState: AccountSetupRecoveryState | null = null;
 
     constructor({ navigate, t, accountSetupId, sessionStore }: AccountSetupV2StoreProps) {
         this.navigate = navigate;
@@ -60,8 +71,7 @@ export class AccountSetupV2Store {
         makeObservable<this, "_accountSetupState">(this, {
             accountSetupStateLoadState: observable.ref,
             _accountSetupState: observable.ref,
-            isExpired: observable,
-            expiredUserType: observable.ref,
+            recoveryState: observable.ref,
             currentStep: computed,
             userType: computed,
             isCompleted: computed,
@@ -102,7 +112,10 @@ export class AccountSetupV2Store {
 
     //#region Fetch State
     async fetchState() {
-        runInAction(() => { this.accountSetupStateLoadState = DataState.loading(); });
+        runInAction(() => {
+            this.recoveryState = null;
+            this.accountSetupStateLoadState = DataState.loading();
+        });
         try {
             const result = (await getAccountSetupState(this.accountSetupId)).getOrThrow();
             this.updateState(result);
@@ -110,33 +123,16 @@ export class AccountSetupV2Store {
         catch (error) {
             logger.error("Failed to fetch account setup state:", error);
             const appError = toAppError(error);
-
-            if (appError.code === ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED) {
-                const userTypeVal = appError.data?.userType;
-                if (userTypeVal) {
-                    const userType = UserType.requireFromValue(userTypeVal);
-                    this.navigate(getLoginPageRoute(userType), { replace: true });
-                    return;
-                }
-            }
-
-            if (appError.code === ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED) {
-                const userTypeVal = appError.data?.userType;
-                runInAction(() => {
-                    this.isExpired = true;
-                    this.expiredUserType = userTypeVal ? UserType.requireFromValue(userTypeVal) : null;
-                    this.accountSetupStateLoadState = DataState.error(appError);
-                });
+            if (this.applyRecoveryState(appError)) {
                 return;
             }
-
             runInAction(() => { this.accountSetupStateLoadState = DataState.error(appError); });
-            errorToast(appError.message, { description: appError.description });
         }
     }
 
     updateState(result: AccountSetupStateRes) {
         runInAction(() => {
+            this.recoveryState = null;
             if (result.loginRes !== null) {
                 if (result.accountSetupState) {
                     this._accountSetupState = result.accountSetupState;
@@ -148,7 +144,7 @@ export class AccountSetupV2Store {
                     rememberMe: true,
                 });
                 
-                logger.debug("Account setup completed. Redirecting to login page.");
+                logger.debug("Account setup completed. Redirecting to the user home page.");
                 const userType = result.loginRes.currentUser.userType;
                 const homeRoute = getUserHomeRoute(userType);
                 this.navigate(homeRoute);
@@ -163,6 +159,61 @@ export class AccountSetupV2Store {
 
     async refreshState() {
         await this.fetchState();
+    }
+
+    /**
+     * Centralizes page-level recovery for account-setup actions so child stores
+     * can switch to guided recovery screens instead of showing generic toasts.
+     */
+    async handleAccountSetupError(appError: AppError): Promise<boolean> {
+        if (appError.code === ACCOUNT_SETUP_ERROR_OUTDATED) {
+            await this.fetchState();
+            return true;
+        }
+
+        return this.applyRecoveryState(appError);
+    }
+
+    navigateToLogin() {
+        const userType = this.recoveryState?.userType;
+        if (userType) {
+            this.navigate(getLoginPageRoute(userType), { replace: true });
+            return;
+        }
+        this.navigate("/", { replace: true });
+    }
+
+    private applyRecoveryState(appError: AppError): boolean {
+        const recoveryState = this.createRecoveryState(appError);
+        if (!recoveryState) {
+            return false;
+        }
+
+        runInAction(() => {
+            this.recoveryState = recoveryState;
+            this.accountSetupStateLoadState = DataState.error(appError);
+        });
+        return true;
+    }
+
+    private createRecoveryState(appError: AppError): AccountSetupRecoveryState | null {
+        const userTypeVal = appError.data?.userType;
+        const userType = userTypeVal
+            ? UserType.requireFromValue(userTypeVal)
+            : this._accountSetupState?.userType ?? null;
+
+        switch (appError.code) {
+            case ACCOUNT_SETUP_ERROR_ALREADY_COMPLETED:
+            case ACCOUNT_SETUP_ERROR_TOKEN_EXPIRED:
+            case ACCOUNT_SETUP_ERROR_PAGE_INACTIVE:
+                return {
+                    appError,
+                    action: "login",
+                    userType,
+                };
+            default:
+                return null;
+        }
     }
     //#endregion
 

@@ -9,6 +9,7 @@ import {
     DOCTOR_REGISTRATION_NO_MIN_LENGTH,
     DOCTOR_REGISTRATION_NO_MAX_LENGTH,
 } from "@/domain/common/const/staff-const";
+import type { DoctorProfilePrefillRes } from "@/domain/auth/models/account-setup-models";
 import { buildCareerStartDateValidator, buildQualificationValidator, buildRegistrationNoValidator, buildSpecialityValidator } from "@/domain/validation/staff-validations";
 import { calculateAndFormatExperience } from "@/features/shared/utils/experience-calc";
 import { authNamespace, staffManagementNamespace } from "@/i18n/namespaces";
@@ -40,15 +41,6 @@ export interface DoctorProfileStoreProps {
 }
 //#endregion
 
-//#region File Upload Constraints
-// Default constraints - these could be made configurable if needed
-const CERTIFICATE_MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
-const CERTIFICATE_ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
-const SIGNATURE_MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
-const SIGNATURE_ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png"];
-const SIGNATURE_ASPECT_RATIO = { width: 3, height: 1 };
-//#endregion
-
 //#region Store
 export class DoctorProfileStore {
     accountSetupV2Store: import("../store").AccountSetupV2Store;
@@ -59,6 +51,7 @@ export class DoctorProfileStore {
 
     // Init data loading state
     initDataLoadState: DataState<void> = DataState.init();
+    prefillMetadata: DoctorProfilePrefillRes | null = null;
 
     // Form Fields
     qualification!: FieldState<string>;
@@ -89,6 +82,7 @@ export class DoctorProfileStore {
         makeObservable(this, {
             isSubmitting: observable,
             initDataLoadState: observable.ref,
+            prefillMetadata: observable.ref,
             registrationCertificateFile: observable,
             digitalSignatureFile: observable,
             existingCertificateUrl: observable,
@@ -106,23 +100,35 @@ export class DoctorProfileStore {
     }
 
     get certificateMaxFileSize(): number {
-        return CERTIFICATE_MAX_SIZE_BYTES;
+        return this.prefillMetadata?.registrationCertificateMaxFileSizeInBytes ?? 0;
     }
 
     get certificateAllowedExtensions(): string[] {
-        return CERTIFICATE_ALLOWED_EXTENSIONS;
+        return normalizeExtensions(this.prefillMetadata?.registrationCertificateAllowedExtensions);
     }
 
     get signMaxFileSize(): number {
-        return SIGNATURE_MAX_SIZE_BYTES;
+        return this.prefillMetadata?.digitalSignatureMaxFileSizeInBytes ?? 0;
     }
 
     get signAllowedExtensions(): string[] {
-        return SIGNATURE_ALLOWED_EXTENSIONS;
+        return normalizeExtensions(this.prefillMetadata?.digitalSignatureAllowedExtensions);
     }
 
     get signAspectRatio() {
-        return SIGNATURE_ASPECT_RATIO;
+        return this.prefillMetadata?.digitalSignatureAspectRatio ?? { width: 3, height: 1 };
+    }
+
+    get qualificationMaxLength(): number {
+        return this.prefillMetadata?.qualificationMaxLength ?? DOCTOR_QUALIFICATION_MAX_LENGTH;
+    }
+
+    get specialityMaxLength(): number {
+        return this.prefillMetadata?.specialityMaxLength ?? DOCTOR_SPECIALITY_MAX_LENGTH;
+    }
+
+    get registrationNoMaxLength(): number {
+        return this.prefillMetadata?.registrationNoMaxLength ?? DOCTOR_REGISTRATION_NO_MAX_LENGTH;
     }
     //#endregion
 
@@ -155,6 +161,7 @@ export class DoctorProfileStore {
             if (result.isError()) throw result.getError();
             const prefill = result.getData();
             runInAction(() => {
+                this.prefillMetadata = prefill;
                 if (prefill.qualification) this.qualification.set(prefill.qualification);
                 if (prefill.speciality) this.speciality.set(prefill.speciality);
                 if (prefill.registrationNo) this.registrationNo.set(prefill.registrationNo);
@@ -166,6 +173,9 @@ export class DoctorProfileStore {
         } catch (error) {
             logger.error("Failed to load doctor profile prefill", error);
             const appError = toAppError(error);
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             runInAction(() => this.initDataLoadState = DataState.error(appError));
         }
     }
@@ -297,6 +307,9 @@ export class DoctorProfileStore {
         catch (error) {
             logger.error("Error submitting doctor profile:", error);
             const appError = toAppError(error);
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {
@@ -306,3 +319,14 @@ export class DoctorProfileStore {
     //#endregion
 }
 //#endregion
+
+function normalizeExtensions(extensions?: string[] | null): string[] {
+    if (!extensions || extensions.length === 0) {
+        return [];
+    }
+
+    return extensions.map((extension) => {
+        const normalized = extension.trim().toLowerCase();
+        return normalized.startsWith(".") ? normalized : `.${normalized}`;
+    });
+}

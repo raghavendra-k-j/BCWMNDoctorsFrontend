@@ -187,6 +187,10 @@ export class LoginStore {
     }
 
     async goToAccountSetup() {
+        if (this.isInitiatingSetup) {
+            return;
+        }
+
         const identifier = this.identifierField.value.trim();
         runInAction(() => { this.isInitiatingSetup = true; });
         try {
@@ -317,7 +321,6 @@ export class LoginStore {
         }
     }
     // #endregion
-
 
     // #region Login
     async login(): Promise<void> {

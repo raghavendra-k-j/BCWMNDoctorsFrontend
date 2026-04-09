@@ -6,6 +6,7 @@ import { DataStatus } from "@/ui/utils/data-state";
 import { Button } from "@/ui/components/button";
 import { DateFormField } from "@/ui/components/date-field/date-form-field";
 import { TextFormField } from "@/ui/components/text-field/text-form-field";
+import { lengthLimitingFormatter } from "@/ui/input-formatters";
 import { sentenceTextFormatter } from "@/ui/input-formatters/base-formatters";
 import { Check, Stethoscope } from "lucide-react";
 import { Observer } from "mobx-react-lite";
@@ -97,7 +98,8 @@ export function DoctorProfileStepView() {
                                                 tooltip={t("fields.qualification.helperTextSelf", { ns: staffManagementNamespace })}
                                                 field={store.qualification}
                                                 required
-                                                inputFormatters={[sentenceTextFormatter()]}
+                                                maxLength={store.qualificationMaxLength}
+                                                inputFormatters={[sentenceTextFormatter(), lengthLimitingFormatter(store.qualificationMaxLength)]}
                                             />
 
                                             <TextFormField
@@ -107,7 +109,8 @@ export function DoctorProfileStepView() {
                                                 tooltip={t("fields.speciality.helperTextSelf", { ns: staffManagementNamespace })}
                                                 field={store.speciality}
                                                 required
-                                                inputFormatters={[sentenceTextFormatter()]}
+                                                maxLength={store.specialityMaxLength}
+                                                inputFormatters={[sentenceTextFormatter(), lengthLimitingFormatter(store.specialityMaxLength)]}
                                             />
                                         </div>
 
@@ -120,7 +123,8 @@ export function DoctorProfileStepView() {
                                                 tooltip={t("fields.registrationNumber.helperTextSelf", { ns: staffManagementNamespace })}
                                                 field={store.registrationNo}
                                                 required
-                                                inputFormatters={[sentenceTextFormatter()]}
+                                                maxLength={store.registrationNoMaxLength}
+                                                inputFormatters={[sentenceTextFormatter(), lengthLimitingFormatter(store.registrationNoMaxLength)]}
                                             />
 
                                             <DateFormField

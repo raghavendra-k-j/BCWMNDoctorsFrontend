@@ -1,5 +1,10 @@
 import { toAppError } from "@/core/error/app-error-factory";
 import { logger } from "@/core/utils/logger";
+import {
+    ACCOUNT_SETUP_ERROR_OTP_SESSION_EXPIRED,
+    ACCOUNT_SETUP_ERROR_RATE_LIMITED,
+    ACCOUNT_SETUP_ERROR_RESEND_COOLDOWN
+} from "@/domain/auth/models/account-setup-models";
 import { AccountSetupStep } from "@/domain/auth/models/account-setup-step";
 import { initiateAccountSetupVerification, resendAccountSetupOtp, skipAccountSetupVerification, verifyAccountSetupOtp } from "@/domain/auth/services/auth-service";
 import { OtpDeliveryChannel } from "@/domain/common/models/otp-delivery-channel";
@@ -61,6 +66,7 @@ export class VerificationStore {
 
     // Edit state
     isEditingIdentifier: boolean = false;
+    isInitRateLimited: boolean = false;
 
     // OTP session state (from API)
     otpSessionId: string | null = null;
@@ -84,6 +90,7 @@ export class VerificationStore {
             isVerifyingOtp: observable,
             isSkipping: observable,
             isEditingIdentifier: observable,
+            isInitRateLimited: observable,
             otpSessionId: observable,
             nextResendAt: observable.ref,
             resendCountdown: observable,
@@ -95,21 +102,29 @@ export class VerificationStore {
 
     mount() {
         const state = this.verificationStepState;
+        const otpSessionData = state?.otpSessionData;
 
         if (state?.maskedIdentifier) {
             this.identifierField.set(state.maskedIdentifier);
             this.identifierField.setDisabled(true);
-
-            // Auto-initiate OTP for PRIMARY EMAIL verification (no channel selection needed)
-            // Only auto-initiate once to prevent duplicate calls from React Strict Mode
-            if (this.isPrimaryStep && this.isEmailMode && !this._hasAutoInitiated) {
-                this._hasAutoInitiated = true;
-                this.sendOtp(true);
-            }
         } else {
             runInAction(() => {
                 this.isEditingIdentifier = true;
             });
+        }
+
+        if (otpSessionData) {
+            runInAction(() => {
+                this.otpSessionId = otpSessionData.otpSessionId;
+                this.nextResendAt = otpSessionData.nextResendAt;
+                this.otpExpiryMinutes = otpSessionData.expiryMinutes;
+                this.currentStep = VerificationStep.OTP_INPUT;
+            });
+            this.startCountdownTimer();
+        } else if (this.isPrimaryStep && this.isEmailMode && !this._hasAutoInitiated) {
+            // Primary email verification can bootstrap itself, but only when no active OTP session exists yet.
+            this._hasAutoInitiated = true;
+            this.sendOtp(true);
         }
 
         // For PHONE mode, default to SMS channel
@@ -158,7 +173,7 @@ export class VerificationStore {
     }
 
     get canChangeIdentifier(): boolean {
-        return this.isSecondaryStep;
+        return this.verificationStepState?.canEditIdentifier === true;
     }
 
     get canSkip(): boolean {
@@ -167,6 +182,10 @@ export class VerificationStore {
 
     get canResend(): boolean {
         return this.resendCountdown === 0;
+    }
+
+    get isInitSubmitBlocked(): boolean {
+        return this.isInitStep && this.isInitRateLimited && this.resendCountdown > 0;
     }
 
     get accountSetupId(): string {
@@ -221,6 +240,7 @@ export class VerificationStore {
             const otpSessionData = newState.verificationStepState?.otpSessionData;
 
             runInAction(() => {
+                this.isInitRateLimited = false;
                 this.identifierField.setDisabled(true);
                 this.otpSessionId = otpSessionData?.otpSessionId ?? null;
                 this.nextResendAt = otpSessionData?.nextResendAt ?? null;
@@ -238,6 +258,12 @@ export class VerificationStore {
         catch (error) {
             logger.error("Error in sendOtp:", error);
             const appError = toAppError(error);
+            if (this.handleRetryDelayError(appError, VerificationStep.INITIATE)) {
+                return;
+            }
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {
@@ -268,6 +294,7 @@ export class VerificationStore {
             const otpSessionData = newState.verificationStepState?.otpSessionData;
 
             runInAction(() => {
+                this.isInitRateLimited = false;
                 this.otpSessionId = otpSessionData?.otpSessionId ?? null;
                 this.nextResendAt = otpSessionData?.nextResendAt ?? null;
                 this.otpExpiryMinutes = otpSessionData?.expiryMinutes ?? null;
@@ -280,6 +307,15 @@ export class VerificationStore {
         catch (error) {
             logger.error("Error in resendOtp:", error);
             const appError = toAppError(error);
+            if (this.handleRetryDelayError(appError, VerificationStep.OTP_INPUT)) {
+                return;
+            }
+            if (this.handleExpiredOtpSessionError(appError)) {
+                return;
+            }
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {
@@ -313,6 +349,12 @@ export class VerificationStore {
         catch (error) {
             logger.error("Error in verifyOtp:", error);
             const appError = toAppError(error);
+            if (this.handleExpiredOtpSessionError(appError)) {
+                return;
+            }
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {
@@ -339,6 +381,9 @@ export class VerificationStore {
         catch (error) {
             logger.error("Error in skipVerification:", error);
             const appError = toAppError(error);
+            if (await this.accountSetupV2Store.handleAccountSetupError(appError)) {
+                return;
+            }
             errorToast(appError.message, { description: appError.description });
         }
         finally {
@@ -349,12 +394,16 @@ export class VerificationStore {
     goBackToInitiate(): void {
         runInAction(() => {
             this.currentStep = VerificationStep.INITIATE;
+            this.isInitRateLimited = false;
             if (this.canChangeIdentifier) {
                 this.identifierField.setDisabled(false);
             }
             // Use reset() to clear both value and validation state (error, touched)
             this.otpField.reset("");
             this.otpSessionId = null;
+            this.nextResendAt = null;
+            this.resendCountdown = 0;
+            this.otpExpiryMinutes = null;
         });
         this.stopCountdownTimer();
     }
@@ -375,19 +424,11 @@ export class VerificationStore {
 
     private startCountdownTimer() {
         this.stopCountdownTimer();
-        const remaining = calculateRemainingSeconds(this.nextResendAt);
-        runInAction(() => {
-            this.resendCountdown = remaining;
-        });
-        if (remaining <= 0) {
+        if (this.syncCountdownState() <= 0) {
             return;
         }
         this._countdownIntervalId = setInterval(() => {
-            const remaining = calculateRemainingSeconds(this.nextResendAt);
-            runInAction(() => {
-                this.resendCountdown = remaining;
-            });
-            if (remaining <= 0) {
+            if (this.syncCountdownState() <= 0) {
                 this.stopCountdownTimer();
             }
         }, 1000);
@@ -398,5 +439,65 @@ export class VerificationStore {
             clearInterval(this._countdownIntervalId);
             this._countdownIntervalId = null;
         }
+    }
+
+    // The INIT step reuses nextResendAt for rate-limit blocks, but it should not behave like a resend cooldown once expired.
+    private syncCountdownState(): number {
+        const remaining = calculateRemainingSeconds(this.nextResendAt);
+        runInAction(() => {
+            this.resendCountdown = remaining;
+            if (remaining <= 0 && this.isInitRateLimited) {
+                this.isInitRateLimited = false;
+            }
+        });
+        return remaining;
+    }
+
+    /**
+     * Rate limiting and resend cooldown both pause the same user action, so the
+     * UI reuses a single countdown path for both cases.
+     */
+    private handleRetryDelayError(error: ReturnType<typeof toAppError>, targetStep: VerificationStep): boolean {
+        if (error.code !== ACCOUNT_SETUP_ERROR_RATE_LIMITED && error.code !== ACCOUNT_SETUP_ERROR_RESEND_COOLDOWN) {
+            return false;
+        }
+
+        const retryAt = this.parseRetryAt(error.data?.blockedUntil ?? error.data?.nextResendAt, error.data?.retryAfterSeconds);
+        if (!retryAt) {
+            return false;
+        }
+
+        runInAction(() => {
+            this.nextResendAt = retryAt;
+            this.currentStep = targetStep;
+            this.isInitRateLimited = targetStep === VerificationStep.INITIATE;
+        });
+        this.startCountdownTimer();
+        return true;
+    }
+
+    private handleExpiredOtpSessionError(error: ReturnType<typeof toAppError>): boolean {
+        if (error.code !== ACCOUNT_SETUP_ERROR_OTP_SESSION_EXPIRED) {
+            return false;
+        }
+
+        this.goBackToInitiate();
+        errorToast(error.message, { description: error.description });
+        return true;
+    }
+
+    private parseRetryAt(timestampValue: unknown, retryAfterSecondsValue?: unknown): Date | null {
+        if (typeof timestampValue === "string") {
+            const retryAt = new Date(timestampValue);
+            if (!Number.isNaN(retryAt.getTime())) {
+                return retryAt;
+            }
+        }
+
+        if (typeof retryAfterSecondsValue === "number" && retryAfterSecondsValue > 0) {
+            return new Date(Date.now() + (retryAfterSecondsValue * 1000));
+        }
+
+        return null;
     }
 }
