@@ -37,6 +37,7 @@ import {
   OTHER_COMPLICATIONS_MAX_LENGTH,
   BABY_WEIGHT_WARNING_LOW_THRESHOLD,
   BABY_WEIGHT_WARNING_HIGH_THRESHOLD,
+  BABY_WEIGHT_MIN_GRAMS,
 } from '../common/const/obshistory';
 
 
@@ -421,20 +422,13 @@ export function buildDeliveryModeValidator(isRequired: boolean = false) {
  */
 export function buildBabyWeightValidator(isRequired: boolean = false) {
   const rules: any[] = [];
-  if (isRequired) {
-    rules.push(required('Baby weight is required'));
-  }
+
   rules.push((value: string | null) => {
     if (value === null || value === '') return null;
     const num = parseFloat(value);
-    if (isNaN(num)) {
-      return 'Baby weight must be a valid number';
-    }
-    if (num < MIN_VIABLE_BIRTH_WEIGHT_GRAMS) {
-      return `Weight (${num}g) is below viability threshold (${MIN_VIABLE_BIRTH_WEIGHT_GRAMS}g)`;
-    }
-    if (num > MAX_BIRTH_WEIGHT_GRAMS) {
-      return `Weight (${num}g) exceeds maximum plausible weight (${MAX_BIRTH_WEIGHT_GRAMS}g)`;
+
+    if (num <= BABY_WEIGHT_MIN_GRAMS) {
+      return `Weight cannot be ${BABY_WEIGHT_MIN_GRAMS} `;
     }
     return null;
   });
@@ -452,7 +446,7 @@ export function buildBabyWeightWarningValidator() {
     const num = parseFloat(value);
     if (isNaN(num)) return null;
 
-    if (num < BABY_WEIGHT_WARNING_LOW_THRESHOLD) {
+    if (num > 0 && num < BABY_WEIGHT_WARNING_LOW_THRESHOLD) {
       return `Alert: Low birth weight (< ${BABY_WEIGHT_WARNING_LOW_THRESHOLD}g)`;
     }
     if (num >= BABY_WEIGHT_WARNING_HIGH_THRESHOLD) {

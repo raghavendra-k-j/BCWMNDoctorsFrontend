@@ -53,3 +53,6 @@ export const OTHER_COMPLICATIONS_MAX_LENGTH = 70;
 // Plan of Management free-text input
 export const PLAN_OF_MANAGEMENT_MIN_LENGTH = 2;
 export const PLAN_OF_MANAGEMENT_MAX_LENGTH = 100;
+
+export const BABY_WEIGHT_MIN_GRAMS = 0;
+

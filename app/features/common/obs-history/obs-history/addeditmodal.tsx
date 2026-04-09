@@ -481,16 +481,16 @@ export function AddObstetricHistoryDrawer({
                                     <div className="absolute left-4 top-1/2 -translate-y-1/2 w-[48px] h-[48px] flex items-center justify-center">
                                       <img src={BabyImg} alt="Baby" className="max-h-full max-w-full scale-x-[-1]" />
                                     </div>
-                                      <span className="text-sm font-semibold pl-[52px]">{t("drawer.fetus_details")}</span>
+                                    <span className="text-sm font-semibold pl-[52px]">{t("drawer.fetus_details")}</span>
                                   </AccordionTrigger>
                                 }
                                 content={t("actions.expand_collapse")}
                               />
                               <AccordionContent className="px-0 pb-0 border border-strong border-t-0">
                                 <div className="grid grid-cols-12 gap-3 px-3 py-2 bg-background border-b bg-muted/50 border-strong">
-                                  <div className="col-span-1 text-xs font-semibold">#</div>
-                                  <div className="col-span-3 text-xs font-semibold">{t("fields.outcome.label")}</div>
-                                  <div className="col-span-3 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
+                                  <div className=" text-xs font-semibold">#</div>
+                                  <div className="col-span-2 text-xs font-semibold">{t("fields.outcome.label")}</div>
+                                  <div className="col-span-4 text-xs font-semibold">{t("fields.delivery_mode.label")}</div>
                                   <div className="col-span-2 text-xs font-semibold">{t("fields.baby_gender.label")}</div>
                                   <div className="col-span-3 text-xs font-semibold">{t("fields.baby_weight.label")}</div>
 
@@ -507,7 +507,7 @@ export function AddObstetricHistoryDrawer({
                                             {index + 1}
                                           </div>
                                         </div>
-                                        <div className="col-span-3">
+                                        <div className="col-span-2">
                                           <SelectFormField
                                             id={`input-fetus-outcome-${index}`}
                                             placeholder={t("fields.outcome.placeholder")}
@@ -519,7 +519,7 @@ export function AddObstetricHistoryDrawer({
                                             label=""
                                           />
                                         </div>
-                                        <div className="col-span-3">
+                                        <div className="col-span-4">
                                           <SelectFormField
                                             id={`input-fetus-delivery-mode-${index}`}
                                             placeholder={t("fields.delivery_mode.placeholder")}

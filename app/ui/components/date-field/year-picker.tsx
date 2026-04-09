@@ -6,6 +6,8 @@ import type { FieldState } from "@/ui/forms/field-state"
 import { cn } from "@/ui/utils/cn"
 import { Observer } from "mobx-react-lite"
 import { forwardRef, useState, type ReactNode } from "react"
+import { ChevronDown } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/components/popover/popover-view"
 
 export interface YearFormFieldProps {
     label: ReactNode
@@ -49,20 +51,11 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
         const handleYearSelect = (year: number) => {
             if (maxYear !== undefined && year > maxYear) return;  // ✅ block future years
 
-            const currentYear = field.value ? field.value.getFullYear() : null;
-            if (allowClear && currentYear === year) {
-                field.set(null);
-                field.touch();
-                setIsOpen(false);
-                return;
-            }
-
             const oldDate = field.value ?? new Date();
             const newDate = new Date(oldDate);
             newDate.setFullYear(year);
             field.set(newDate);
             field.touch();
-            setIsOpen(false);
         };
 
         const handlePrevDecade = () => {
@@ -76,7 +69,6 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
         const handleClear = () => {
             field.set(null);
             field.touch();
-            setIsOpen(false);
         };
 
         return (
@@ -90,97 +82,105 @@ const YearFormField = forwardRef<HTMLButtonElement, YearFormFieldProps>(
                     <Observer>
                         {() => {
                             const currentYear = field.value ? field.value.getFullYear() : null;
-                            return (
-                                <Button
-                                    ref={ref}
-                                    type="button"
-                                    variant="outline"
-                                    id={id}
-                                    disabled={disabled || field.isDisabled}
-                                    onClick={() => !disabled && !field.isDisabled && setIsOpen(!isOpen)}
-                                    className="w-full justify-start font-normal"
-                                >
-                                    {currentYear ? <span className="text-muted">{currentYear.toString()}</span> : <span className="text-tertiary">{placeholder}</span>}
-                                </Button>
-                            );
-                        }}
-                    </Observer>
 
-                    <Observer>
-                        {() => {
-                            if (!isOpen || disabled || field.isDisabled) return null;
-                            const currentYear = field.value ? field.value.getFullYear() : null;
-
-                            return (
-                                <div className="absolute top-full left-0 mt-2 bg-surface border border-neutral-300/70 rounded-lg shadow-lg p-4 z-50 w-72">
-                                    {/* Header with navigation */}
-                                    <div className="flex justify-between items-center mb-4">
+                            const actionButtons = (
+                                <div className="flex gap-2 " >
+                                    {allowClear && currentYear && (
                                         <Button
                                             type="button"
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            onClick={handlePrevDecade}
-                                        >
-                                            ←
-                                        </Button>
-                                        <span className="font-semibold text-center flex-1 text-sm">
-                                            {startYear} - {startYear + 9}
-                                        </span>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            onClick={handleNextDecade}
-                                        >
-                                            →
-                                        </Button>
-                                    </div>
-
-                                    {/* Year grid (5 columns) */}
-                                    <div className="grid grid-cols-5 gap-2 mb-3">
-                                        {years.map((year) => {
-                                            const isFuture = maxYear !== undefined && year > maxYear;  // ✅
-                                            return (
-                                                <Button
-                                                    key={year}
-                                                    type="button"
-                                                    variant={currentYear === year ? "default" : "secondary"}
-                                                    size="sm"
-                                                    onClick={() => handleYearSelect(year)}
-                                                    className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}  // ✅
-                                                    disabled={isFuture}  // ✅
-                                                    title={currentYear === year && allowClear ? "Click again to deselect" : ""}
-                                                >
-                                                    {year}
-                                                </Button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    {/* Clear and Close buttons */}
-                                    <div className="flex gap-2">
-                                        {allowClear && currentYear && (
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={handleClear}
-                                                className="flex-1"
-                                            >
-                                                Clear
-                                            </Button>
-                                        )}
-                                        <Button
-                                            type="button"
-                                            variant="outline"
+                                            variant="clear"
                                             size="sm"
-                                            onClick={() => setIsOpen(false)}
+                                            onClick={handleClear}
                                             className="flex-1"
                                         >
-                                            Done
+                                            Clear
                                         </Button>
-                                    </div>
+                                    )}
+                                    <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="sm"
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex-1"
+                                    >
+                                        Close
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="default"
+                                        size="sm"
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex-1"
+                                    >
+                                        Done
+                                    </Button>
                                 </div>
+                            );
+
+                            return (
+                                <Popover open={isOpen} onOpenChange={setIsOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            ref={ref}
+                                            type="button"
+                                            variant="outline"
+                                            id={id}
+                                            disabled={disabled || field.isDisabled}
+                                            className="w-full justify-between font-normal px-3"
+                                        >
+                                            {currentYear ? <span className="text-muted">{currentYear.toString()}</span> : <span className="text-tertiary">{placeholder}</span>}
+                                            <ChevronDown className="size-4 opacity-50 ml-2" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-72 p-4 space-y-4" align="start">
+                                        {/* Header with navigation */}
+                                        <div className="flex justify-between items-center mb-4">
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                onClick={handlePrevDecade}
+                                            >
+                                                ←
+                                            </Button>
+                                            <span className="font-semibold text-center flex-1 text-sm">
+                                                {startYear} - {startYear + 9}
+                                            </span>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                onClick={handleNextDecade}
+                                            >
+                                                →
+                                            </Button>
+                                        </div>
+
+                                        {/* Year grid (5 columns) */}
+                                        <div className="grid grid-cols-5 gap-2 mb-3">
+                                            {years.map((year) => {
+                                                const isFuture = maxYear !== undefined && year > maxYear;  // ✅
+                                                return (
+                                                    <Button
+                                                        key={year}
+                                                        type="button"
+                                                        variant={currentYear === year ? "default" : "secondary"}
+                                                        size="sm"
+                                                        onClick={() => handleYearSelect(year)}
+                                                        className={cn("h-10", isFuture && "opacity-40 cursor-not-allowed")}  // ✅
+                                                        disabled={isFuture}  // ✅
+                                                        title={currentYear === year && allowClear ? "Click again to deselect" : ""}
+                                                    >
+                                                        {year}
+                                                    </Button>
+                                                );
+                                            })}
+                                        </div>
+
+                                        {/* Action buttons at bottom */}
+                                        {actionButtons}
+                                    </PopoverContent>
+                                </Popover>
                             );
                         }}
                     </Observer>

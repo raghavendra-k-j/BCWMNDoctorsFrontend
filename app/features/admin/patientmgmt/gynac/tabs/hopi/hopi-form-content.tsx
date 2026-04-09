@@ -343,7 +343,7 @@ function MenstrualDetailsSection() {
                                     <TextFormField
                                         id="input-para"
                                         inputFormatters={[digitsOnlyFormatter()]}
-                                        className="col-span-12 @lg/md:col-span-6 @3xl/md:col-span-4"
+                                        className="col-span-6 @lg/md:col-span-6 @3xl/md:col-span-4"
                                         label={t("menstrual.details.para")}
                                         required
                                         field={store.formStore.para}

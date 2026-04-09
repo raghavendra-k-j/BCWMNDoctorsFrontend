@@ -21,6 +21,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         "default": "bg-primary text-on-primary hover:bg-primary-700",
+        "clear": "bg-neutral-200 text-neutral-700 hover:bg-neutral-300",
         "secondary": "bg-neutral-200/50 text-on-neutral-200/50 hover:bg-neutral-300/50",
         "primary-outlined": "border border-primary bg-surface text-primary hover:bg-primary-50",
         "primary-soft": "bg-primary/10 text-primary hover:bg-primary/20",

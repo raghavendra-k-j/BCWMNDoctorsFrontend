@@ -124,17 +124,17 @@ export class ObstetricHistoryFormStore {
                         warningValidator: buildBabyWeightWarningValidator()
                     });
 
-                    // Clear validation errors and reset delivery mode if outcome type changes
-                    reaction(() => outcome.value, (val) => { if (val) outcome.error = ""; });
+                    // Trigger validation when values change
+                    reaction(() => outcome.value, () => outcome.validate());
                     reaction(
                         () => outcome.value === "Termination",
                         () => {
                             deliveryMode.value = null;
                         }
                     );
-                    reaction(() => deliveryMode.value, (val) => { if (val) deliveryMode.error = ""; });
-                    reaction(() => gender.value, (val) => { if (val) gender.error = ""; });
-                    reaction(() => weight.value, (val) => { if (val) weight.error = ""; });
+                    reaction(() => deliveryMode.value, () => deliveryMode.validate());
+                    reaction(() => gender.value, () => gender.validate());
+                    reaction(() => weight.value, () => weight.validate());
 
                     this.fetusDetails.push({
                         outcome,
@@ -217,6 +217,7 @@ export class ObstetricHistoryFormStore {
         this.modalFields.deliveryModeField = this.form.field<string | null>("deliveryModeField", null);
         this.modalFields.babyGenderField = this.form.field<Gender | null>("babyGenderField", null);
         this.modalFields.babyWeightField = this.form.field<string>("babyWeightField", "", {
+            validator: buildWeightValidator(true),
             warningValidator: buildBabyWeightWarningValidator()
         });
 
@@ -237,6 +238,10 @@ export class ObstetricHistoryFormStore {
 
         // Setup reaction for fetus count
         if (this.fetusCountDisposer) this.fetusCountDisposer();
+        
+        // Add immediate validation for baby weight
+        reaction(() => this.modalFields.babyWeightField?.value, () => this.modalFields.babyWeightField?.validate());
+
         this.fetusCountDisposer = reaction(
             () => this.modalFields.numberOfFetusField?.value,
             (val) => {
