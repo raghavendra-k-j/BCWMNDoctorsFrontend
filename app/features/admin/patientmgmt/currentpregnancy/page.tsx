@@ -93,10 +93,9 @@ function PregnancyForm() {
 
                 </FormSectionHeader>
                 <FormSectionContent className="p-6">
-                  <PregnancyStatusForm 
-                    idPrefix="view" 
-                    disabled={true} 
-                    recordedAt={store.pregnancyData?.updatedAt ? new Date(store.pregnancyData.updatedAt) : undefined}
+                  <PregnancyStatusForm
+                    idPrefix="view"
+                    disabled={true}
                   />
                 </FormSectionContent>
               </FormCardSection>
@@ -154,7 +153,6 @@ function PregnancyForm() {
                     <PregnancyStatusForm
                       idPrefix={store.isEditing ? "edit" : "input"}
                       disabled={store.isLoading}
-                      recordedAt={store.pregnancyData?.updatedAt ? new Date(store.pregnancyData.updatedAt) : undefined}
                     />
                   </FormSectionContent>
                 </FormCardSection>

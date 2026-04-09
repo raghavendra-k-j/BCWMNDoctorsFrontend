@@ -74,8 +74,6 @@ const STATUS_OPTIONS: StatusOption[] = [
 interface PregnancyStatusFormProps {
     idPrefix?: string;
     disabled?: boolean;
-    /** Date when this record was created/last updated (for GA snapshot label) */
-    recordedAt?: Date;
     /** Optional voice input handler (fires the transcription flow externally) */
     onVoiceInput?: (type: "main" | "outcome", prompt: string) => void;
     isVoiceLoading?: boolean;
@@ -84,7 +82,6 @@ interface PregnancyStatusFormProps {
 export const PregnancyStatusForm = observer(({
     idPrefix = "preg-status",
     disabled = false,
-    recordedAt,
     onVoiceInput,
     isVoiceLoading = false,
 }: PregnancyStatusFormProps) => {
@@ -158,7 +155,6 @@ export const PregnancyStatusForm = observer(({
                                     <PregnantFields
                                         idPrefix={idPrefix}
                                         disabled={disabled}
-                                        recordedAt={recordedAt}
                                     />
                                 </Section>
                             )}

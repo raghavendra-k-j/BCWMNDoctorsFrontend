@@ -177,7 +177,6 @@ export function VoiceInputButton({
 interface PregnantFieldsProps {
     idPrefix: string;
     disabled: boolean;
-    recordedAt?: Date;
 }
 
 /**
@@ -187,100 +186,102 @@ interface PregnantFieldsProps {
  */
 import { formatDateShort } from "@/core/utils/date-fmt";
 
-export function PregnantFields({ idPrefix, disabled, recordedAt }: PregnantFieldsProps) {
+export function PregnantFields({ idPrefix, disabled }: PregnantFieldsProps) {
     const { t } = useTranslation([pregnancyNamespace]);
     const store = useCurrentPregnancyStore();
 
-    const recordedAtLabel = recordedAt
-        ? `GA (recorded at ${formatDateShort(recordedAt)})`
-        : "GA (recorded)";
-
     return (
-
         <Observer>
+            {() => {
+                const recordedAt = store.gaRecordedAtDate;
+                const recordedAtLabel = recordedAt
+                    ? `GA (recorded at ${formatDateShort(recordedAt)})`
+                    : "GA (recorded)";
 
-            {() => (
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* LMP Date — max 42 weeks ago */}
-                    <DateFormField
-                        id={`${idPrefix}-lmp-date`}
-                        label={t("field_lmp_date_label")}
-                        placeholder={t("field_lmp_date_placeholder")}
-                        field={store.lmpDate}
-                        disabled={disabled}
-                        max={formatInputDateString(new Date())}
-                    // min={formatInputDateString(new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000))}
-                    />
-
-                    {/* EDD — auto-calculated, always disabled */}
-                    <DateFormField
-                        id={`${idPrefix}-edd-date`}
-                        label={t("field_edd_date_label")}
-                        placeholder={t("field_edd_date_placeholder")}
-                        field={store.eddDate}
-                        disabled={true}
-                    />
-
-                    {/* Scan EDD */}
-                    <div className="flex flex-col gap-1">
+                return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* LMP Date — max 42 weeks ago */}
                         <DateFormField
-                            id={`${idPrefix}-scan-edd-date`}
-                            label={t("field_scan_edd_date_label")}
-                            placeholder={t("field_scan_edd_date_placeholder")}
-                            field={store.scanEddDate}
+                            id={`${idPrefix}-lmp-date`}
+                            label={t("field_lmp_date_label")}
+                            placeholder={t("field_lmp_date_placeholder")}
+                            field={store.lmpDate}
+                            disabled={disabled}
+                            required={store.lmpOrScanEddRequired}
+                            max={formatInputDateString(new Date())}
+                        // min={formatInputDateString(new Date(Date.now() - 42 * 7 * 24 * 60 * 60 * 1000))}
+                        />
+
+                        {/* EDD — auto-calculated, always disabled */}
+                        <DateFormField
+                            id={`${idPrefix}-edd-date`}
+                            label={t("field_edd_date_label")}
+                            placeholder={t("field_edd_date_placeholder")}
+                            field={store.eddDate}
+                            disabled={true}
+                        />
+
+                        {/* Scan EDD */}
+                        <div className="flex flex-col gap-1">
+                            <DateFormField
+                                id={`${idPrefix}-scan-edd-date`}
+                                label={t("field_scan_edd_date_label")}
+                                placeholder={t("field_scan_edd_date_placeholder")}
+                                field={store.scanEddDate}
+                                disabled={disabled}
+                                required={store.lmpOrScanEddRequired}
+                            />
+                            <Observer>
+                                {() => store.scanEddWarning ? (
+                                    <p className="text-sm text-warning-500 font-normal mt-1 flex items-center gap-1">
+                                        <AlertTriangle className="size-3" />
+                                        {store.scanEddWarning}
+                                    </p>
+                                ) : null}
+                            </Observer>
+                        </div>
+
+                        {/* GA at recorded date (static snapshot) */}
+                        <TextField
+                            id={`${idPrefix}-gestational-age-recorded`}
+                            label={recordedAtLabel}
+                            field={store.gestationalAge as any}
+                            disabled={true}
+                            placeholder="-"
+                        />
+
+                        {/* Current GA — always live-calculated from TODAY's date*/}
+                        <Observer>
+                            {() => {
+                                // ✅ NEVER falls back to stored/DB value.
+                                // Returns null when pregnancy has ended (outcome selected).
+                                const currentGA = store.currentGestationalAge;
+                                return (
+                                    <TextField
+                                        id={`${idPrefix}-current-ga`}
+                                        label="Current GA (today)"
+                                        field={{ value: currentGA ?? "", set: () => { } } as any}
+                                        disabled={true}
+                                        placeholder="-"
+                                    />
+                                );
+                            }}
+                        </Observer>
+
+                        {/* Mode of Conception */}
+                        <SelectFormField
+                            id={`${idPrefix}-mode-of-conception`}
+                            label="Mode of Conception"
+                            placeholder="Select mode of conception..."
+                            field={store.modeOfConception}
+                            options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
+                            optionValue={(option: string) => option}
+                            optionLabel={(option: string) => option}
                             disabled={disabled}
                         />
-                        <Observer>
-                            {() => store.scanEddWarning ? (
-                                <p className="text-sm text-warning-500 font-normal mt-1 flex items-center gap-1">
-                                    <AlertTriangle className="size-3" />
-                                    {store.scanEddWarning}
-                                </p>
-                            ) : null}
-                        </Observer>
                     </div>
-
-                    {/* GA at recorded date (static snapshot) */}
-                    <TextField
-                        id={`${idPrefix}-gestational-age-recorded`}
-                        label={recordedAtLabel}
-                        field={store.gestationalAge as any}
-                        disabled={true}
-                        placeholder="-"
-                    />
-
-                    {/* Current GA — always live-calculated from TODAY's date*/}
-                    <Observer>
-                        {() => {
-                            // ✅ NEVER falls back to stored/DB value.
-                            // Returns null when pregnancy has ended (outcome selected).
-                            const currentGA = store.currentGestationalAge;
-                            return (
-                                <TextField
-                                    id={`${idPrefix}-current-ga`}
-                                    label="Current GA (today)"
-                                    field={{ value: currentGA ?? "", set: () => { } } as any}
-                                    disabled={true}
-                                    placeholder="-"
-                                />
-                            );
-                        }}
-                    </Observer>
-
-                    {/* Mode of Conception */}
-                    <SelectFormField
-                        id={`${idPrefix}-mode-of-conception`}
-                        label="Mode of Conception"
-                        placeholder="Select mode of conception..."
-                        field={store.modeOfConception}
-                        options={Array.from(MODE_OF_CONCEPTION_OPTIONS)}
-                        optionValue={(option: string) => option}
-                        optionLabel={(option: string) => option}
-                        disabled={disabled}
-                    />
-                </div>
-            )}
+                );
+            }}
         </Observer>
     );
 }

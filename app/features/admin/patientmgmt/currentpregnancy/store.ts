@@ -45,6 +45,7 @@ export class CurrentPregnancyStore {
     gestationalAge!: FieldState<string>;
     modeOfConception!: FieldState<string | null>;
     statusField!: FieldState<string | null>;
+    gaRecordedAtDate: Date | null = null;
 
     // Data
     patientId: string | null = null;
@@ -95,6 +96,7 @@ export class CurrentPregnancyStore {
             mode: true,
             statusField: true,
             status: true,
+            gaRecordedAtDate: true,
 
             hasUnsavedChanges: computed,
             isReadOnly: computed,
@@ -110,8 +112,8 @@ export class CurrentPregnancyStore {
 
     // Initialize form fields
     private initFields() {
-        // Initial state: mandatory if it's a new form and both are currently empty (which they are)
-        const initialRequired = true;
+        // Initial state: mandatory only if woman is pregnant and fields are empty
+        const initialRequired = this.status === "Pregnant";
 
         this.lmpDate = this.form.field<Date | null>("lmpDate", null, {
             validator: buildLmpDateValidator(initialRequired, this.regDate),
@@ -158,8 +160,8 @@ export class CurrentPregnancyStore {
     // Setup field reactions for dependent validations
     private setupReactions() {
         reaction(
-            () => this.lmpDate.value,
-            (lmpValue) => {
+            () => [this.lmpDate.value, this.status] as const,
+            ([lmpValue, status]) => {
                 this.eddDate.validator = buildEddDateValidator(false, lmpValue);
                 this.pregnancyEndDate.validator = buildPregnancyEndDateValidator(
                     false,
@@ -186,6 +188,7 @@ export class CurrentPregnancyStore {
 
                     // Calculate Gestational Age
                     this.recalculateGestationalAge();
+                    if (!this.isReadOnly) this.gaRecordedAtDate = new Date();
                 } else {
                     // LMP is cleared - clear all dependent fields and their errors
                     this.eddDate.set(null);
@@ -196,7 +199,7 @@ export class CurrentPregnancyStore {
                 }
 
                 // Update validators for either-or requirement
-                const isRequired = !lmpValue && !this.scanEddDate.value;
+                const isRequired = this.status === "Pregnant" && !this.lmpDate.value && !this.scanEddDate.value;
                 this.lmpDate.validator = buildLmpDateValidator(isRequired, this.regDate);
                 this.scanEddDate.validator = buildScanEddDateValidator(isRequired, this.eddDate.value);
 
@@ -208,6 +211,9 @@ export class CurrentPregnancyStore {
                 // Validate remaining fields if they have values
                 if (this.eddDate.value) this.eddDate.validate();
                 if (this.pregnancyEndDate.value) this.pregnancyEndDate.validate();
+
+                // Trigger unified recalculation
+                this.recalculateGestationalAge();
             }
         );
 
@@ -232,13 +238,14 @@ export class CurrentPregnancyStore {
 
         // Reaction for Scan EDD changes
         reaction(
-            () => this.scanEddDate.value,
-            () => {
+            () => [this.scanEddDate.value, this.status] as const,
+            ([scanEddValue, status]) => {
+                if (!this.isReadOnly) this.gaRecordedAtDate = new Date();
                 // Recalculate Gestational Age when Scan EDD changes
                 this.recalculateGestationalAge();
 
                 // Update validators for either-or requirement
-                const isRequired = !this.lmpDate.value && !this.scanEddDate.value;
+                const isRequired = this.status === "Pregnant" && !this.lmpDate.value && !this.scanEddDate.value;
                 this.lmpDate.validator = buildLmpDateValidator(isRequired, this.regDate);
                 this.scanEddDate.validator = buildScanEddDateValidator(isRequired, this.eddDate.value);
 
@@ -246,6 +253,9 @@ export class CurrentPregnancyStore {
                     if (this.lmpDate.value) this.lmpDate.validate(); else this.lmpDate.clearError();
                     if (this.scanEddDate.value) this.scanEddDate.validate(); else this.scanEddDate.clearError();
                 }
+
+                // Trigger unified recalculation
+                this.recalculateGestationalAge();
             }
         );
 
@@ -269,6 +279,9 @@ export class CurrentPregnancyStore {
                 }
 
                 this.pregnancyEndDate.clearError();
+
+                // Trigger unified recalculation
+                this.recalculateGestationalAge();
             }
         );
 
@@ -276,9 +289,12 @@ export class CurrentPregnancyStore {
         reaction(
             () => this.pregnancyEndDate.value,
             (endDate) => {
-                const outcome = this.pregnancyOutcome.value;
-                if (endDate && outcome && !this.isReadOnly) {
-                    this.recalculateGestationalAgeAtOutcome();
+                if (!this.isReadOnly) {
+                    this.recalculateGestationalAge();
+                    // If outcome date is cleared, also clear any existing validation errors on GA
+                    if (!endDate) {
+                        this.gestationalAge.clearError();
+                    }
                 }
             }
         );
@@ -304,6 +320,11 @@ export class CurrentPregnancyStore {
                 const normalized = (next && typeof next === 'object') ? (next as any).value : next;
                 if (normalized !== this.status) {
                     this.setStatus(normalized);
+                } else {
+                    // Even if status string is same, re-validate requirements in case field values changed
+                    const isRequired = normalized === "Pregnant" && !this.lmpDate.value && !this.scanEddDate.value;
+                    this.lmpDate.validator = buildLmpDateValidator(isRequired, this.regDate);
+                    this.scanEddDate.validator = buildScanEddDateValidator(isRequired, this.eddDate.value);
                 }
             }
         );
@@ -315,18 +336,29 @@ export class CurrentPregnancyStore {
         // The LIVE "Current GA (today)" is handled separately by currentGestationalAge getter.
         if (this.isReadOnly) return;
 
-        // Only calculate GA from EDD or Scan EDD (NOT from LMP)
         // Priority: Scan EDD > Calculated EDD
         const scanEddValue = this.scanEddDate.value;
         const eddValue = this.eddDate.value;
-
-        // Determine which EDD to use (Scan EDD takes priority)
         const finalEDD = scanEddValue || eddValue;
 
         if (finalEDD) {
-            // Use EDD-based calculation only (uses TODAY's date internally)
             const eddIsoStr = finalEDD.toISOString();
-            const formattedAge = formatGestationalAgeFromEDDLong(eddIsoStr);
+
+            // Determine reference date: If not pregnant, use the outcome (end) date
+            const isPregnant = this.status === "Pregnant";
+            const isOutcomeReached = !isPregnant && this.status !== null;
+
+            // If an outcome is reached but no date is provided, GE shouldn't be calculated yet
+            if (isOutcomeReached && !this.pregnancyEndDate.value) {
+                this.gestationalAge.set("");
+                return;
+            }
+
+            const referenceDate = (isOutcomeReached && this.pregnancyEndDate.value)
+                ? this.pregnancyEndDate.value
+                : undefined;
+
+            const formattedAge = formatGestationalAgeFromEDDLong(eddIsoStr, referenceDate);
             this.gestationalAge.set(formattedAge);
         } else {
             // No EDD available, clear GA
@@ -334,24 +366,7 @@ export class CurrentPregnancyStore {
         }
     }
 
-    /**
-     * Recalculates GA based on the OUTCOME date (Delivery/Termination date)
-     */
-    private recalculateGestationalAgeAtOutcome() {
-        const endDate = this.pregnancyEndDate.value;
-        if (!endDate || this.isReadOnly) return;
 
-        const scanEddValue = this.scanEddDate.value;
-        const eddValue = this.eddDate.value;
-        const finalEDD = scanEddValue || eddValue;
-
-        if (finalEDD) {
-            // Calculate GA relative to the outcome date, not today
-            const eddIsoStr = finalEDD.toISOString();
-            const formattedAge = formatGestationalAgeFromEDDLong(eddIsoStr, endDate);
-            this.gestationalAge.set(formattedAge);
-        }
-    }
 
     /**
      * Capture current values as initial baseline for unsaved changes detection
@@ -403,8 +418,8 @@ export class CurrentPregnancyStore {
     }
 
     get lmpOrScanEddRequired(): boolean {
-        // Only mandatory if pregnancy is active (no outcome selected)
-        if (this.pregnancyOutcome.value) return false;
+        // Only mandatory if woman is currently pregnant
+        if (this.status !== "Pregnant") return false;
         return !this.lmpDate.value && !this.scanEddDate.value;
     }
 
@@ -493,6 +508,7 @@ export class CurrentPregnancyStore {
                     this.status = rawOutcome;
                     this.gestationalAge.set(data.gestationAge || "");
                     this.modeOfConception.set(data.conceptionMode || null);
+                    this.gaRecordedAtDate = data.updatedAt ? new Date(data.updatedAt) : null;
 
                     this.mode = "view";
                     this.captureInitialValues(); // Capture after loading
@@ -556,6 +572,10 @@ export class CurrentPregnancyStore {
             this.pregnancyOutcome.clearError();
             this.statusField.clearError();
             this.modeOfConception.clearError();
+            this.gestationalAge.clearError();
+
+            // Revert recorded at date to original backend value
+            this.gaRecordedAtDate = this.pregnancyData!.updatedAt ? new Date(this.pregnancyData!.updatedAt) : null;
 
             this.mode = "view";
             this.captureInitialValues(); // Update initial values after revert
@@ -593,6 +613,12 @@ export class CurrentPregnancyStore {
         if (!this.scanEddDate.validate()) {
             hasError = true;
             if (this.scanEddDate.errorMessage) errorMessages.push(this.scanEddDate.errorMessage);
+        }
+
+        // Always validate Gestational Age (e.g. checks against outcome threshold)
+        if (!this.gestationalAge.validate()) {
+            hasError = true;
+            if (this.gestationalAge.errorMessage) errorMessages.push(this.gestationalAge.errorMessage);
         }
 
         // Only validate end date and outcome for non-pregnant statuses
